@@ -1,0 +1,25 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.33s
+────────────
+ Nextest run ID dcc39466-6294-4759-a186-5eba6d8f64e0 with nextest profile: default
+    Starting 1 test across 7 binaries (836 tests skipped)
+       START [         ] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_seam_rejects_conflicting_fixed_floor_operands_atomically
+
+running 1 test
+pai: Err(Unsupported("missing external canopy provenance"))
+canopy: Err(Unsupported("generic cold support"))
+vis: Err(Unsupported("generic cold support"))
+nir: Err(Unsupported("generic cold support"))
+emissivity: Err(Unsupported("generic cold support"))
+test native_ground::resolved::solver::tests::generic_cold_seam_rejects_conflicting_fixed_floor_operands_atomically ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 809 filtered out; finished in 1.72s
+
+        PASS [   1.722s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_seam_rejects_conflicting_fixed_floor_operands_atomically
+────────────
+     Summary [   1.725s] 1 test run: 1 passed, 836 skipped

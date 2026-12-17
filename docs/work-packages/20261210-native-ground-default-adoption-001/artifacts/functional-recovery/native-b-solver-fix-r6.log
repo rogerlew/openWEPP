@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.84s
+────────────
+ Nextest run ID e7bc401c-74d6-4d29-a1a6-70e87713b945 with nextest profile: default
+    Starting 1 test across 7 binaries (835 tests skipped)
+        FAIL [   1.245s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 808 filtered out; finished in 1.24s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw' (2156916) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1234:17:
+    stage=-3586.4886740073443 raw=-1.9924937077818579
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   1.247s] 1 test run: 0 passed, 1 failed, 835 skipped
+        FAIL [   1.245s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 808 filtered out; finished in 1.24s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw' (2156916) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1234:17:
+    stage=-3586.4886740073443 raw=-1.9924937077818579
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

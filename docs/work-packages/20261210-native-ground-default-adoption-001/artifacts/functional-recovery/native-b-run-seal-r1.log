@@ -1,0 +1,29 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0631]: type mismatch in function arguments
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1702:23
+     |
+1702 |             .and_then(crate::direct_runtime::DirectNativeGroundOwner::generic_cold_run_seal)
+     |              -------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected due to this
+     |              |
+     |              required by a bound introduced by this call
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:322:5
+     |
+ 322 |     pub(crate) fn generic_cold_run_seal(&self) -> Option<&crate::supplied_native_contract::DirectGenericColdRunSeal> {
+     |     ---------------------------------------------------------------------------------------------------------------- found signature defined here
+     |
+     = note: expected function signature `fn(&Box<DirectNativeGroundOwner>) -> _`
+                found function signature `fn(&DirectNativeGroundOwner) -> _`
+note: required by a bound in `std::option::Option::<T>::and_then`
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/option.rs:1541:4
+help: consider wrapping the function in a closure
+     |
+1702 |             .and_then(|arg0: &Box<DirectNativeGroundOwner>| crate::direct_runtime::DirectNativeGroundOwner::generic_cold_run_seal(/* &DirectNativeGroundOwner */))
+     |                       +++++++++++++++++++++++++++++++++++++                                                                      ++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0631`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 1 previous error

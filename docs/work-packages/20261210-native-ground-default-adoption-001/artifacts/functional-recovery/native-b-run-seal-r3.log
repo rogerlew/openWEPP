@@ -1,0 +1,49 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0369]: binary operation `==` cannot be applied to type `std::option::Option<DirectGenericColdRunSeal>`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:317:5
+    |
+311 | #[derive(Debug, Clone, PartialEq)]
+    |                        --------- in this derive macro expansion
+...
+317 |     generic_cold_run_seal: Option<crate::supplied_native_contract::DirectGenericColdRunSeal>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: an implementation of `PartialEq` might be missing for `DirectGenericColdRunSeal`
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:205:1
+    |
+205 | pub(crate) struct DirectGenericColdRunSeal(std::sync::Arc<()>);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ must implement `PartialEq`
+help: consider annotating `DirectGenericColdRunSeal` with `#[derive(PartialEq)]`
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:205:1
+    |
+205 + #[derive(PartialEq)]
+206 | pub(crate) struct DirectGenericColdRunSeal(std::sync::Arc<()>);
+    |
+
+error[E0369]: binary operation `==` cannot be applied to type `DirectGenericColdRunSeal`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:144:5
+    |
+134 | #[derive(Debug, Clone, PartialEq)]
+    |                        --------- in this derive macro expansion
+...
+144 |     run_seal: crate::supplied_native_contract::DirectGenericColdRunSeal,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: an implementation of `PartialEq` might be missing for `DirectGenericColdRunSeal`
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:205:1
+    |
+205 | pub(crate) struct DirectGenericColdRunSeal(std::sync::Arc<()>);
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ must implement `PartialEq`
+help: consider annotating `DirectGenericColdRunSeal` with `#[derive(PartialEq)]`
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:205:1
+    |
+205 + #[derive(PartialEq)]
+206 | pub(crate) struct DirectGenericColdRunSeal(std::sync::Arc<()>);
+    |
+
+For more information about this error, try `rustc --explain E0369`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors

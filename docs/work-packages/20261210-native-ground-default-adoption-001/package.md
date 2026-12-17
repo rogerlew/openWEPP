@@ -18,7 +18,7 @@ ordinary execution and V2 publication remain under integration. NP18/PC5 witness
 custody authority, PC5 adapter component and premeasurement oracle now pass both
 independent reviews; connected V2 execution/publication remain unqualified.
 No B numerical trajectory has run. No qualified default switch.
-Outage/restart credit17.6467h is excluded. Latest posted active total11.5759h plus
+Outage/restart credit17.6467h is excluded. Latest posted active total12.4685h plus
 ongoing work remains within the unchanged24-hour hillslope allowance. Full delivery
 within that allowance is unestablished; see the shared ledger and B forecast.
 
@@ -383,6 +383,10 @@ next acceptance test with each decision.
 | 2026-12-17T04:27:45Z | 10.8861 | 10.8861 | Outage credit unchanged; all overlapping author/review/root effort once | Root hourly reassessment; cold_owner_delivery sole writer; same primary and QA reviews | Fresh unbound owner and corrected arrival fixture11PASS; shared DTO/admission and opaque V2 result compile. Full constructor now compiles with endpoint re-admission; behavior matrix, solver and sink review fixes remain open.13.1139h remain; no functional milestone. |
 | 2026-12-17T04:48:29Z | 11.2318 | 11.2318 | Outage credit unchanged; concurrent wall time counted once | Root metadata correction; cold_run_qualifier sole production writer | Run qualifier reassigned after prior author returned without implementation. In-progress A0 r4 PASS after splitting radiation NG/NP into atomic bindings. No cold trajectory; 12.7682h remain. |
 | 2026-12-17T05:09:08Z | 11.5759 | 11.5759 | Outage credit unchanged; recovery of agent-caused source loss is charged | Root preservation/history extraction; cold_owner_delivery artifact-only recovery | Later author overwrote uncommitted runner V2 file with HEAD. Live source frozen; surviving source archived, original intake recovered and17 recent public patches retained. 12.4241h remain; no functional milestone. |
+| 2026-12-17T05:26:07Z | 11.8592 | 11.8592 | Outage credit unchanged; overlapping root/author/review time once | Root hourly reassessment; cold_boundary_finish solver writer; same primary admission review | Recovery evidence pushed02d8901ab; recovered runner4PASS; executor profile/binding atomic negative1PASS. No ordinary cold run or functional milestone; 12.1408h remain. |
+| 2026-12-17T05:35:17Z | 12.0118 | 12.0118 | Outage credit unchanged; no functional reset | Root mandatory four-hour reassessment; sole solver writer; same primary R3 complete | Twelve-hour boundary reached. Last ordinary job remains bare two-day; R3 cross-batch seal HIGH and phase/zero evidence open. Solver full vectors now execute, independent residual assertions still being completed. 11.9882h remain. |
+
+| 2026-12-17T06:02:41Z | 12.4685 | 12.4685 | Outage credit unchanged; all overlapping work charged once | Root; bounded fixture worker completed; cold_boundary_finish sole production writer; same QA read-only | Solver same-primary R3 PASS; synthetic ten-layer V2 fixture compiles but fails inventory interval lineage. Run-seal regression and sink corrections remain open. 11.5315h remain; no functional milestone. |
 
 ### Prospective hydraulic aggregate correction, 03:44Z
 
@@ -648,6 +652,174 @@ implementation, not scientific qualification. Original ten-layer header coverage
 must be reconciled with the public executor guard. `cold_boundary_finish` is now
 sole production writer for that guard and a no-mutation negative; previous writers
 are frozen. Solver and output corrections and both same-review checks remain open.
+
+### 05:26Z hourly reassessment — freeze and finish the connected cold job
+
+Recovery evidence commit `02d8901ab00551a22f946dd991f68212ef3a6fcf`
+is pushed and remote-verified. It contains no production source activation.
+Recovered runner tests4PASS, public V2 executor one-layer/binding/day rejection
+1PASS (`native-b-executor-profile-r4.log`); import typo and zero-test selection
+failures remain in r1/r3. The author also formatted connected files; accepted
+PC5/radiation hashes are unchanged. The admission/owner files are now frozen for
+same-primary R3 verification while `cold_boundary_finish` exclusively corrects
+solver R1 in disjoint solver/test files. A possible same-binding cross-batch
+substitution gap is explicitly assigned to that review, not presumed closed.
+
+The last functional job remains bdb97a2ff's ordinary bare two-day CLI run. The
+first cold-control run has not been dispatched; source correctness/evidence
+prerequisites remain open. Next actions are: finish canonical solver boundary and
+bilateral vectors; resolve admitted custody findings; correct the three sink QA
+findings; obtain same-review verification; freeze source and complete the required
+critical regression and ordinary V1/V2 workflows with independent reconstruction.
+Avoid new unrelated harness or architecture work; all retained scientific/output
+acceptance remains binding. The authentic first cold case is the intended next
+functional milestone, not these helper tests or evidence commits.
+
+The first-cold-run forecast is now06:00–07:00Z, explicitly unmeasured and dependent
+on these open corrections; it supersedes05:40–06:30Z. Full B plus the existing11h
+C–E forecast, security and F still do not establish a fit in the remaining
+allowance. No extra F allocation or default waiver follows. The next four-hour
+without-functional-milestone boundary remains near05:34:35Z (12 cumulative active
+hours); the24h mandatory pause remains near17:34:35Z unless an actual recorded
+pure wait changes the clock. Source recovery consumed the existing budget.
+
+### Twelve-hour / four-hour-without-functional-milestone reassessment
+
+The unchanged24h allowance is half consumed; no new functional milestone resets
+the clock. Last working job remains the ordinary bare two-day CLI at bdb97a2ff.
+No original cold-control trajectory has run. The first known blocking acceptance
+operation is the public V2 run-seal check: same-primary R3 demonstrates a static
+A-day0/B-day1 substitution counterexample for separately qualified batches with
+the same Binding/count. This is a source counterexample, not an executed cold-job
+failure. R3 is retained as `native-b-generic-owner-primary-r3.md`, SHA256
+`024f611506c6a6af58f730152e98e299f9c373b13900273b199c9b19dd03fe0d`.
+All other prior R1/R2 source findings are statically closed, but nonzero phase/
+hydraulic chronology and owner Null-versus-Zero invariance/custody tests remain.
+
+Decision: continue within the remaining allowance, concentrating on one connected
+ordinary cold job. Replace the insufficient per-day count proof with an immutable
+complete-run seal retained through the frame transaction; prove foreign batch/site/
+registry rejection before mutation and retry safety. Finish the existing solver and
+sink review corrections, then use the frozen ordinary workflows for connected
+output and conservation evidence. Do not add unrelated architecture or validation
+machinery. Existing acceptance, independent review and critical regression remain
+required; this decision grants no waiver or new hours.
+
+Solver canonical pretrial/fixed floor rejection now passes. Initial six-vector
+checks were inadequate: finite-only LW and sign-bit inversion did not independently
+reconstruct exchange. Root rejected that evidence. The corrected matrix uses
+Tl269/270/271 with Ts270, sky205/340 W m^-2 bracketing blackbody emission, evaluates
+actual canonical stages with their1800s support, and executes six complete clocks
+(r11 PASS). Producer `Clock::close` alone is still not independent closure;
+explicit test-local stored-energy/ledger residuals are being added before review.
+These synthetic vectors do not execute or alter the frozen ordinary control.
+
+Remaining hours are given by the current ledger row. First ordinary cold-day
+forecast remains06:00–07:00Z, unmeasured; full B/C/D/E completion inside the
+remaining allowance is not established. Security remains an A/default blocker;
+F still has no automatic allocation. No deployable whole-run cost is measured by
+these component tests. Next no-functional boundary is16 active hours; mandatory
+24h pause is unchanged. The outage credit is unchanged and the recovery work is
+charged, with overlapping agent/root wall time counted once.
+
+### Solver evidence correction and minimal batch identity
+
+Same-primary solver R2 (`native-b-generic-solver-primary-r2.md`) closed the
+production pretrial/fixed-floor defect but held two evidence gaps: helper-only
+negative tests and a snow residual derived from the same producer helper as the
+final heat. These findings were accepted. The actual canonical solver seam now
+runs a valid control and five precise typed rejection cases, preserving owner/
+deposit state; the snow residual uses explicit snow terms plus contact. Final
+combined `native-b-solver-fix-r18.log` reports2PASS; frozen solver SHA256 is
+`f4223ac1ce9de86f8c4ea43beaa14b135e2a2863643cf9a9167269e6869d852e`.
+Same-primary R3 verification is in progress. r14's missing test seal fields and
+r15's overly uniform error assertion were corrected under an internal two-cycle
+reassessment; r16's generic error predicate was not accepted as final evidence.
+No production guard was relaxed to satisfy these tests.
+
+The initial run-seal draft compiled but copied a full Debug representation into
+each day; it is not accepted. Root adopts a private in-memory qualification
+identity: one Arc-owned token for a completely qualified batch, shared by its
+private days and retained in the owner transaction. Equality uses pointer identity,
+not structural equality over an empty payload. A separate qualification produces
+a distinct identity, so otherwise identical-looking batches cannot be spliced.
+This is an implementation of existing immutable-run custody, not a new input/wire
+schema or physics contract. It avoids full-input duplication and arbitrary Debug
+encoding. The all-days factory still validates and privately owns all cold data;
+no token/day constructor is exposed publicly. Cross-batch, same-batch, rollback
+and retry tests and same-review acceptance remain required. V2 restart/checkpoint
+support remains explicitly open under C; no persistence-across-process claim is made.
+
+
+### 06:02Z connected V2 fixture failure
+
+Same-primary solver R3 PASS is retained in
+`artifacts/functional-recovery/native-b-generic-solver-primary-r3.md`;
+solver source remains frozen at f4223ac1ce9de86f8c4ea43beaa14b135e2a2863643cf9a9167269e6869d852e.
+The private pointer-identity run seal compiles (`native-b-run-seal-r4.log`),
+but required cross-batch, continuation and retry tests have not passed.
+
+A bounded test-only writer constructed a ten-layer, two-day warm/null V2
+fixture from the existing ordinary V1 control, with ordered hydraulic aggregate
+joins and complete cold clock custody. Compilation passes; actual day-zero
+execution fails `native_daily_inventory.interval_lineage`
+(`native-b-warm-v2-fixture-r2.log`). The unchanged V1 dry control passes.
+The earlier r1 syntax failure is retained. This synthetic test neither changes
+the frozen occupied control nor establishes a functional milestone.
+
+Intent: trace and correct canonical interval lineage at the V2 owner/Direct
+handoff without weakening the inventory guard, then reuse the real successful
+result for batch-custody and publication tests. `cold_boundary_finish` owns
+production writing and Cargo; `warm_v2_fixture` is frozen. Same QA prepares the
+existing sink correction packet read-only. Acceptance, budget, first-cold-run
+forecast and last working ordinary job remain as recorded above.
+
+
+Same QA solver R1 (`native-b-generic-solver-qa-r1.md`) finds no additional static
+solver defect; HOLD is existing May-path preservation plus formatting/strict-lint
+evidence. Those checks are assigned with the connected validation batch. Its sink
+fix packet confirms separate signed contact join c0+c1 and absolute scale
+|c0|+|c1|; cancellation must not reduce the latter.
+
+Same-primary owner R3 test-adequacy clarification: occupied generic clocks require
+thawed soil and preserve soil water during thermal exchange. Their phase arrays
+contain liquid/ice only, so a thermal ice-fraction change cannot be a supported
+discriminator. Required evidence instead reconstructs each phase array from its
+own stored state, proves nonzero thermal enthalpy evolution and clock continuity,
+and independently reconstructs an actual hydraulic transfer changing layer liquid
+mass through the next clock. Static inspection binds the corrected pre-state
+projection. This does not expand the occupied domain or waive hydraulic evidence.
+The unchanged original control starts at/below hydraulic field capacity and may
+have no nonzero edge; if so, a separate labeled supported synthetic V2 transport
+vector is required. Do not alter the original prescribed control to obtain one.
+Bare and occupied Null/Zero comparisons must preserve all physical stores, age,
+cover and report values while retaining distinct endpoint/replay custody; include
+late failure rollback and retry. These remain acceptance obligations, not PASS.
+
+
+### 06:09Z V2 full-day and continuation checkpoint
+
+`native-b-warm-v2-lineage-r1.log` now passes the real ten-layer warm/null V2
+executor day. The exact daily lineage proof previously counted24 hourly requests
+only; V2 also consumes96 thermal/cover IDs from48 clocks. Inventory now derives
+those auxiliary IDs from accepted immutable records and verifies the complete
+prior-plus-new set before commit. Same-primary R4 (`native-b-generic-owner-primary-r4.md`)
+accepts the mechanism statically; tamper and explicit V1-empty evidence remain open.
+
+`native-b-run-seal-r5.log` passes A-day0, exact pre-mutation `run_seal` rejection
+of B-day1 (same public binding/count but different site/support/disjoint clock IDs),
+then A-day1 continuation. This is a synthetic two-day library test, not an ordinary
+CLI milestone or occupied control. Required first-failure/retry evidence and
+same-review seal disposition remain open. No frozen input, physical tolerances,
+solver or default selection changed. Source remains uncommitted pending connected
+corrections/verification; preservation evidence will retain the complete increment.
+
+
+Recoverable in-progress production source is additionally retained in
+`artifacts/functional-recovery/native-b-connected-recovery-20261217T061051Z.tar.gz`
+(15 Rust files, internal per-file SHA256 inventory, base02d8901ab). This is a
+recovery snapshot while test work continues, not an execution freeze or acceptance
+commit. The archive includes the new radiation module and generic integration test.
 
 ## NP18/PC5 witness custody checkpoint, 2026-12-17
 

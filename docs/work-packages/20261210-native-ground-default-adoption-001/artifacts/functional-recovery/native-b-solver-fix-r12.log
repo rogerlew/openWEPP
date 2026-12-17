@@ -1,0 +1,92 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0425]: cannot find value `LF` in this scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1277:62
+     |
+1277 |                     clock.initial_heat + integrated.heat() - LF * drainage - final_heat;
+     |                                                              ^^
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground.rs:44:1
+     |
+  44 | const TF: f64 = 273.15;
+     | ----------------------- similarly named constant `TF` defined here
+     |
+help: a constant with a similar name exists
+     |
+1277 -                     clock.initial_heat + integrated.heat() - LF * drainage - final_heat;
+1277 +                     clock.initial_heat + integrated.heat() - TF * drainage - final_heat;
+     |
+help: consider importing this constant
+     |
+1098 +     use crate::native_ground::LF;
+     |
+
+error[E0425]: cannot find value `LF` in this scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1281:76
+     |
+1281 |                     litter_delta - integrated.litter.iter().sum::<f64>() - LF * drainage
+     |                                                                            ^^
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground.rs:44:1
+     |
+  44 | const TF: f64 = 273.15;
+     | ----------------------- similarly named constant `TF` defined here
+     |
+help: a constant with a similar name exists
+     |
+1281 -                     litter_delta - integrated.litter.iter().sum::<f64>() - LF * drainage
+1281 +                     litter_delta - integrated.litter.iter().sum::<f64>() - TF * drainage
+     |
+help: consider importing this constant
+     |
+1098 +     use crate::native_ground::LF;
+     |
+
+error[E0425]: cannot find value `LF` in this scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1336:31
+     |
+1336 | ...                   - LF * drainage
+     |                         ^^
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground.rs:44:1
+     |
+  44 | const TF: f64 = 273.15;
+     | ----------------------- similarly named constant `TF` defined here
+     |
+help: a constant with a similar name exists
+     |
+1336 -                             - LF * drainage
+1336 +                             - TF * drainage
+     |
+help: consider importing this constant
+     |
+1098 +     use crate::native_ground::LF;
+     |
+
+error[E0425]: cannot find value `LF` in this scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1339:79
+     |
+1339 |                         litter_delta - corrupted.litter.iter().sum::<f64>() - LF * drainage
+     |                                                                               ^^
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground.rs:44:1
+     |
+  44 | const TF: f64 = 273.15;
+     | ----------------------- similarly named constant `TF` defined here
+     |
+help: a constant with a similar name exists
+     |
+1339 -                         litter_delta - corrupted.litter.iter().sum::<f64>() - LF * drainage
+1339 +                         litter_delta - corrupted.litter.iter().sum::<f64>() - TF * drainage
+     |
+help: consider importing this constant
+     |
+1098 +     use crate::native_ground::LF;
+     |
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 4 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101
