@@ -1,0 +1,88 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: fields `schema` and `version` are never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1018:9
+     |
+1017 | pub(crate) struct SuppliedNativeGroundRunV2 {
+     |                   ------------------------- fields in this struct
+1018 |     pub schema: String,
+     |         ^^^^^^
+1019 |     pub version: u32,
+     |         ^^^^^^^
+     |
+     = note: `SuppliedNativeGroundRunV2` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `validate_v2_preflight` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1474:15
+     |
+1474 | pub(crate) fn validate_v2_preflight(input: &SuppliedNativeGroundRunV2) -> Result<(), &'static str> {
+     |               ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `valid_cold_provenance` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1848:4
+     |
+1848 | fn valid_cold_provenance(value: &openwepp_hillslope_orchestrator::supplied_native_contract::Provenance) -> bool {
+     |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: `openwepp-runner` (lib) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.24s
+────────────
+ Nextest run ID d44ced8c-3145-476c-9731-6eb4565b9f44 with nextest profile: default
+    Starting 1200 tests across 21 binaries (6 tests skipped)
+        FAIL [   0.028s] ( 952/1200) openwepp-runner hillslope::supplied_native_runfile::tests::public_entry_rejects_later_day_receipt_and_roughness_before_native_days
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::public_entry_rejects_later_day_receipt_and_roughness_before_native_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::public_entry_rejects_later_day_receipt_and_roughness_before_native_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 286 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::public_entry_rejects_later_day_receipt_and_roughness_before_native_days' (2089642) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:920:9:
+    assertion failed: matches!(receipt_error, HillslopeCliError::SuppliedNativeGroundAdmission
+        {
+            source: SuppliedNativeGroundAdmissionError::NativeGroundAdmission
+            { .. }
+        })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 7 tests still running
+────────────
+     Summary [  66.820s] 959/1200 tests run: 958 passed, 1 failed, 6 skipped
+        FAIL [   0.028s] ( 952/1200) openwepp-runner hillslope::supplied_native_runfile::tests::public_entry_rejects_later_day_receipt_and_roughness_before_native_days
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::public_entry_rejects_later_day_receipt_and_roughness_before_native_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::public_entry_rejects_later_day_receipt_and_roughness_before_native_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 286 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::public_entry_rejects_later_day_receipt_and_roughness_before_native_days' (2089642) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:920:9:
+    assertion failed: matches!(receipt_error, HillslopeCliError::SuppliedNativeGroundAdmission
+        {
+            source: SuppliedNativeGroundAdmissionError::NativeGroundAdmission
+            { .. }
+        })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 241/1200 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

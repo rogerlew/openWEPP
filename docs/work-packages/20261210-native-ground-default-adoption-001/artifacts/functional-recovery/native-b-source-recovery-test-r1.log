@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.04s
+────────────
+ Nextest run ID 2ffd0d17-83df-4169-8fd9-aab3e8c1cd81 with nextest profile: default
+    Starting 4 tests across 14 binaries (370 tests skipped)
+────────────
+     Summary [   0.030s] 4 tests run: 4 passed, 370 skipped

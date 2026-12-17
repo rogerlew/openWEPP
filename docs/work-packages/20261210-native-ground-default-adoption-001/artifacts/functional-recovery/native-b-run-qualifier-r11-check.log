@@ -1,0 +1,58 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0425]: cannot find function `validate_v2_required_nullable_presence` in module `supplied_native`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:101:26
+     |
+ 101 |         supplied_native::validate_v2_required_nullable_presence(&supplied_bytes)
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/openwepp-runner/src/hillslope/supplied_native.rs:1176:1
+     |
+1176 | pub(crate) fn validate_required_nullable_presence(bytes: &[u8]) -> Result<(), &'static str> {
+     | ------------------------------------------------------------------------------------------- similarly named function `validate_required_nullable_presence` defined here
+     |
+help: a function with a similar name exists
+     |
+ 101 -         supplied_native::validate_v2_required_nullable_presence(&supplied_bytes)
+ 101 +         supplied_native::validate_required_nullable_presence(&supplied_bytes)
+     |
+
+error[E0425]: cannot find function `decode_v2` in module `supplied_native`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:103:38
+     |
+ 103 |         let input = supplied_native::decode_v2(&supplied_bytes)
+     |                                      ^^^^^^^^^
+     |
+    ::: crates/openwepp-runner/src/hillslope/supplied_native.rs:1170:1
+     |
+1170 | pub(crate) fn decode(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV1, serde_json::Error> {
+     | ------------------------------------------------------------------------------------------ similarly named function `decode` defined here
+     |
+help: a function with a similar name exists
+     |
+ 103 -         let input = supplied_native::decode_v2(&supplied_bytes)
+ 103 +         let input = supplied_native::decode(&supplied_bytes)
+     |
+
+error[E0425]: cannot find function `validate_v2_header` in module `supplied_native`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:105:26
+     |
+ 105 |         supplied_native::validate_v2_header(&input).map_err(admission)?;
+     |                          ^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/openwepp-runner/src/hillslope/supplied_native.rs:1225:1
+     |
+1225 | pub(crate) fn validate_header(input: &SuppliedNativeGroundRunV1) -> Result<(), &'static str> {
+     | -------------------------------------------------------------------------------------------- similarly named function `validate_header` defined here
+     |
+help: a function with a similar name exists
+     |
+ 105 -         supplied_native::validate_v2_header(&input).map_err(admission)?;
+ 105 +         supplied_native::validate_header(&input).map_err(admission)?;
+     |
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-runner` (lib) due to 3 previous errors

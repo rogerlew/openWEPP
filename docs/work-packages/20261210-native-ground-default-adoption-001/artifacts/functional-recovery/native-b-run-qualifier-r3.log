@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.55s
+────────────
+ Nextest run ID 6dea5b05-97bd-4462-9c6e-2bd627f1b008 with nextest profile: default
+    Starting 1 test across 14 binaries (372 tests skipped)
+        FAIL [   0.015s] (1/1) openwepp-runner hillslope::supplied_native::tests::v2_cold_wire_accepts_complete_ten_layer_preflight_fixture
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v2_cold_wire_accepts_complete_ten_layer_preflight_fixture ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v2_cold_wire_accepts_complete_ten_layer_preflight_fixture
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 286 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v2_cold_wire_accepts_complete_ten_layer_preflight_fixture' (2104834) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:2293:71:
+    envelope: Invalid("supplied_native_v1.initial_hydraulics")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.017s] 1 test run: 0 passed, 1 failed, 372 skipped
+        FAIL [   0.015s] (1/1) openwepp-runner hillslope::supplied_native::tests::v2_cold_wire_accepts_complete_ten_layer_preflight_fixture
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v2_cold_wire_accepts_complete_ten_layer_preflight_fixture ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v2_cold_wire_accepts_complete_ten_layer_preflight_fixture
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 286 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v2_cold_wire_accepts_complete_ten_layer_preflight_fixture' (2104834) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:2293:71:
+    envelope: Invalid("supplied_native_v1.initial_hydraulics")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

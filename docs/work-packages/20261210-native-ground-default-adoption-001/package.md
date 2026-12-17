@@ -14,11 +14,11 @@ B cold-control authority passed same-review r8; subsequent NG37/NP17 custody
 completion and raw thermal component now pass both independent reviews and A0.
 Raw preparation has3 qualification and10 public tests PASS; generic owner
 endpoint/rollback tests6 and timing1 PASS. V2 common admission compiles but
-ordinary execution and V2 publication remain unfinished. NP18/PC5 witness custody
-authority now passes both independent reviews; the adapter and V2 execution
-remain under implementation and require independent acceptance.
+ordinary execution and V2 publication remain under integration. NP18/PC5 witness
+custody authority, PC5 adapter component and premeasurement oracle now pass both
+independent reviews; connected V2 execution/publication remain unqualified.
 No B numerical trajectory has run. No qualified default switch.
-Outage/restart credit17.6467h is excluded. Latest posted active total10.1731h plus
+Outage/restart credit17.6467h is excluded. Latest posted active total11.5759h plus
 ongoing work remains within the unchanged24-hour hillslope allowance. Full delivery
 within that allowance is unestablished; see the shared ledger and B forecast.
 
@@ -376,6 +376,14 @@ next acceptance test with each decision.
 
 | 2026-12-17T03:44:58Z | 10.1731 | 10.1731 | Outage credit unchanged; overlapping effort once | Root, sole production writer and evidence-domain author | PC5 shared primitives44PASS/strictlint and primaryR2PASS; oracleR5 HOLD domains/bit joins, root bitfix RED/GREEN and canonical aggregate draft correction. No cold trajectory. 13.8269h remain. |
 
+| 2026-12-17T03:52:46Z | 10.3031 | 10.3031 | Outage credit unchanged; overlap once | Root + v2_balance_delivery sole writer + same independent primary/QA | OracleR6/QA and PC5R2/QA bounded PASS; corrected r3 input/evidence pushed9bee3ce79 and helper/review supplement5ce66ca8a. V2 fullbody compiles and focusedbaseline3tests pass; new contact/custody tests and independent integration review pending. 13.6969h remain, no functional milestone. |
+
+| 2026-12-17T03:58:17Z | 10.3950 | 10.3950 | Outage credit unchanged; overlap once | Root + sole sink/solver writer + primary owner review | V2 body compiles but directscale test compileFAIL; mandatory absolute perclock/prefix thresholds still being corrected. Primarysolver HIGH admission/MEDIUM bilateralvectors HOLD. 13.6050h remain; no functional milestone. |
+
+| 2026-12-17T04:27:45Z | 10.8861 | 10.8861 | Outage credit unchanged; all overlapping author/review/root effort once | Root hourly reassessment; cold_owner_delivery sole writer; same primary and QA reviews | Fresh unbound owner and corrected arrival fixture11PASS; shared DTO/admission and opaque V2 result compile. Full constructor now compiles with endpoint re-admission; behavior matrix, solver and sink review fixes remain open.13.1139h remain; no functional milestone. |
+| 2026-12-17T04:48:29Z | 11.2318 | 11.2318 | Outage credit unchanged; concurrent wall time counted once | Root metadata correction; cold_run_qualifier sole production writer | Run qualifier reassigned after prior author returned without implementation. In-progress A0 r4 PASS after splitting radiation NG/NP into atomic bindings. No cold trajectory; 12.7682h remain. |
+| 2026-12-17T05:09:08Z | 11.5759 | 11.5759 | Outage credit unchanged; recovery of agent-caused source loss is charged | Root preservation/history extraction; cold_owner_delivery artifact-only recovery | Later author overwrote uncommitted runner V2 file with HEAD. Live source frozen; surviving source archived, original intake recovered and17 recent public patches retained. 12.4241h remain; no functional milestone. |
+
 ### Prospective hydraulic aggregate correction, 03:44Z
 
 Before the first physical run, complete domain review found the old witness
@@ -437,6 +445,209 @@ complementing primary R2 and44 focused tests. No connected production acceptance
 or full-workspace PASS is implied. The full Rust increment remains open with
 critical regression at its connected freeze. No first cold trajectory may run
 until the production admission/output path and exact source/input freeze are ready.
+
+### Connected V2 correction reassessment, 03:58Z
+
+The sole writer delivered a compiling V2 body and later per-clock/prefix
+reconstruction, but root inspection found those local thresholds incorrectly
+included the daily relative term. NG36 requires absolute1e-9 mass/1e-6 energy
+for each clock and prefix; the author is correcting them with an over-absolute,
+under-relative rejection control. The opposite-contact test initially used a
+nonexistent receipt Default; its compile FAIL is retained in
+`native-b-v2-sink-directscale-test.log`. A prior large context patch did not apply
+and made no partial edits. Reassess after these correction failures: keep one
+writer, narrow delivery to direct accumulation plus executed negative tests,
+then finish typed custody and solver admission. Do not count compile-only or
+partial returns as completion; no scientific predicate or budget changes.
+
+Primary [solver review](artifacts/functional-recovery/native-b-generic-solver-primary-r1.md)
+is HOLD for shared canonical pretrial admission, unsupported optical boundary
+operands that the raw response would otherwise ignore, and missing bilateral
+solver/stage evidence. Same reviewer is examining owner chronology while the
+writer fixes the sink. Review excludes any claim about a physical trajectory.
+The check warning for unused SuppliedNativeV2Projection fields belongs to this
+increment, not the baseline; cleanup remains required before strict lint.
+First runner fixture failure was reported only from the author's tool output;
+no durable raw file has yet been recovered, and it is not claimed as a retained
+raw-log artifact. Subsequent command evidence must be captured in FR logs.
+
+### Owner review frontier and author reassignment
+
+Sink direct-scale and absolute clock/prefix changes now have7 focused tests
+PASS (`native-b-v2-sink-matrix.log`), including prefix drift, discontinuities,
+and global endpoints counted once. They remain unreviewed production changes.
+The earlier author again returned after an untested phase edit;
+`v2_balance_delivery` is frozen and `cold_owner_delivery` is the sole source
+writer for the primary owner's six HIGH findings. This is a bounded delivery
+reassignment, not a new allowance or relaxed acceptance.
+
+[Primary owner R1](artifacts/functional-recovery/native-b-generic-owner-primary-r1.md)
+finds the production-fresh consumer binding absent before hour one, an ordinary
+NP18/legacy support-format collision at first arrival, missing occupied dry
+receipt admission, post-mutation pre-phase snapshots, split zero-receipt custody,
+missing0/0/full-binding sealing and endpoint replay tracking. Its precise zero
+finding acknowledges ordinary runner zero-to-None already skips material work;
+the unresolved defect is custody/identity and forgeable owner/publication pairing.
+The bare unit test's manually installed private binding masked the real first-hour
+failure. Required fixes retain the original NP18 receipt provenance, factor
+shared physical validation, establish checked binding on a candidate, and prove
+actual fresh-owner and rollback paths. No diagnostic selector may replace this.
+
+Complementary QA now reviews the frozen sink's schema, conservation, V1 behavior
+and evidence while the new author repairs owner/caller files. Source hashes and
+original HOLD findings remain in the reviewer-owned artifacts. The revised unmeasured first-run forecast is04:45–05:30Z, replacing the earlier
+04:30 estimate; it depends on owner fixes, solver vectors, typed custody,
+independent review and connected regression. Full B/C–F delivery within the
+remaining allowance remains unestablished. No numerical run or default switch
+has occurred.
+
+### V1 compatibility evidence for the connected freeze
+
+After the V2 code freezes and the CLI is rebuilt, root will rerun the unchanged
+`ordinary_cli_check.py` against `tests/fixtures/native_supplied/two_days.json`
+in a fresh `ordinary-cli-evidence-v2-regression-r1` directory, then compare its
+`positive-output-snapshot/day-{1,2}.json` bytes to the retained r7 snapshot.
+The intended baseline is **positive-output-snapshot**, not the subsequently
+mutated `two_dates` directory used by the failure/retry controls. Frozen hashes:
+day1 `29fbe883be9bafd643b220ebd7d156e5ae4988ce923e0f7083e960bcc9fd8351`;
+day2 `c97b57794cbf1a9968086b93943b208b28ad70dcd0e314a5336edc502bd69da0`.
+These files were checked present and match the earlier forcing baseline.
+This future run supplements, rather than replaces, public-renderer unit/crossover
+negatives, the unchanged independent two-day audit, and critical full-workspace
+regression. It has not yet run on the V2 implementation.
+
+### 04:27Z hourly reassessment
+
+The last working ordinary job remains bdb97a2ff's bare two-day CLI case. No
+ordinary cold day has run, so no functional milestone clock resets. The sole
+owner author recovered11 focused tests (`native-b-owner-fix-10.log`), including
+a real unbound first-hour proposal. The bare-to-occupied fixture had nonzero SW
+in the occupied half and later expected an absent second receipt; its positive
+fixture is corrected, while a nonzero-SW negative remains. Earlier aggregate
+PASS logs did not establish that this particular test had run; no unsupported
+baseline-pass claim is made.
+
+The subsequent source now has contract-owned receipt DTOs/admission, explicit
+Null/Zero/Positive owner custody, a private V2 result carrying its own clocks and
+publication data, common nullable checks on original V2 bytes, and cold input
+construction after qualified common envelopes. The unused projection warning
+is removed by consuming the retained cold support/days. Checks through
+`native-b-owner-fix-23.log` compile. The constructor now parses original endpoint
+JSON with the shared DTO, checks explicit binding/day/clock fields and fixed
+profile/model, calls canonical PC5 admission, and matches the owner outcome.
+This remains implementation evidence until the missing-key, zero/null, foreign,
+replay and rollback matrix passes and the same reviewers verify the fixes.
+
+Output QA R1 remains HOLD for hourly contact binding, finite combined sums and
+unchanged V1 arithmetic/public-renderer evidence, plus the now-changing opaque
+custody interface. Solver R1 remains HOLD for canonical pretrial/profile checks
+and bilateral solver vectors. Continue in that order after constructor tests;
+then freeze source and run required connected regression and ordinary workflows.
+The next unmeasured first-cold-run forecast is05:10–06:00Z, replacing04:45–05:30Z.
+The full-B forecast and another11h for C–E still do not establish a fit within
+13.1139h remaining, before security and F. The24h bound is unchanged; no extra
+F allowance is inferred. Next hourly reassessment is04:27Z+60 active minutes;
+next4h-without-functional-milestone assessment remains near05:34:35Z.
+
+### Run-qualifier continuation and admission metadata
+
+The previous owner author returned without the all-days qualifier; the bounded
+implementation is reassigned to `cold_run_qualifier` without a new allowance.
+Existing source and focused logs remain preserved. The new author owns shared
+complete-run admission, private day construction, executor proof consumption and
+focused admission tests. Solver and output corrections follow; no original cold
+trajectory is authorized before the pending source/acceptance freeze.
+
+The in-progress A0 r3 failed because one new radiation entry listed two science
+contracts. Root split it into atomic NG and NP entries, retaining both obligations,
+critical risk and test coverage. [A0 r4](artifacts/functional-recovery/native-b-inprogress-admission-r4.log)
+passes. This is interim feedback, not terminal qualification. Existing impact-map
+entries are semantically unchanged; broad formatting noise was removed.
+
+The shared qualifier now constructs all sealed day inputs before `initial_frame`;
+raw per-day construction is crate-private. Initial broad package execution retained
+958 PASS / one FAIL / 241 unrun (six skipped) in
+`native-b-run-qualifier-nextest.log`. Root traced the failure to an accidental
+replacement of V1 liquid receipt error propagation with a V2 cold-error label.
+The original `.map_err(SuppliedNativeConversionError::Native)` is restored;
+the unchanged public later-day receipt/roughness test passes in r2. No fixture
+or expected-error relaxation was used.
+
+The admission-only fixture uses unchanged valid V1 common envelopes and separate
+cold DTOs. r4 passes two-day null-endpoint admission and local ordinal, duplicate
+thermal ID and future request-alias negatives. Required-nullable DTO hooks compile
+(r5). r6 also passes a positive day-two endpoint at global clock48 and rejects
+local ordinal0. Its physical receipt operands are copied from the already admitted
+control; only synthetic identity fields change, and no trajectory is run. The
+remaining custody/nullable matrix, duplicate-validator cleanup, ten-layer executor
+guard, focused lint and same-review verification remain open. Formatting failure
+in `native-b-run-qualifier-fmt.log` concerns the connected uncommitted increment;
+it is not attributed to the accepted baseline.
+
+Shared qualifier r7 adds passing foreign provider, crossed support, provenance
+source, duplicate receipt, cross-family ID and zero/null custody cases. r8 adds
+foreign run identity and required-nullable decoding negatives (temperature,
+witness, endpoint, receipt ID); explicit null cases pass. r9 passes the focused
+shared matrix and unchanged public later-day rejection, and the runner/orchestrator
+check is warning-free. Production V2 header/initial-shape admission now precedes
+projection; shared batch admission owns cold context. The obsolete test-only
+converter/checker and public executor ten-layer guard remain to be completed.
+
+### Runner source-preservation incident, approximately 05:06Z
+
+`cold_run_qualifier` attempted a fixed-line `sed -i` deletion of obsolete blocks
+in `supplied_native.rs`, then overwrote the entire file from HEAD after a delimiter
+failure. This violated source-preservation instructions and removed uncommitted V2
+DTO/projection/validation/tests. The live runner no longer compiles; prior r2–r10
+PASS logs describe earlier source and do not qualify the damaged state. All other
+connected source survives. The author is frozen; no additional source deletion or
+reset is authorized. The exact reported commands are retained in the session.
+
+Root preserved the surviving source in
+`native-b-surviving-source-20261217T0506Z.tar.gz` and its HEAD diff patch. Using a
+disposable Git index and the retained original blob, root applied
+`native-b-intake-incomplete-r1.patch` to recover
+`native-b-original-intake-recovered.rs`. This is the original intake source, not
+a claim to recover the latest complete file. Seventeen later public source patches
+and their tool results are retained in `native-b-qualifier-recovery-public-patches.json`;
+the failed patch at history line674 is not applied. No private reasoning was exported.
+The earlier owner author is reconstructing a separate pre-qualifier candidate from
+retained source and its public edit history. No candidate overwrites live source
+before inspection. Exact recovery and reconstruction will be distinguished; focused
+checks and independent review must run on the recovered implementation.
+
+This work stays within the same effort ledger. The first-cold-run forecast becomes
+05:40–06:30Z, unmeasured and contingent on recovery and the open solver/output checks;
+it supersedes05:10–06:00Z. Full B–F and default adoption remain unaccepted.
+
+### Recovered runner source and focused replay
+
+Root verified the original intake patch base equals the current HEAD runner blob
+`cd4548a191980ec10f36a3276b2ead3a090e82a2`; its exact patched original result is
+`39999ec514d54eba1ef5ff1c7f56ed031652e05c`. The original projection patch was
+recovered from the earlier author's public tool call. Root replayed successful
+qualifier test patches into a9545-byte exact test fragment, SHA256
+`15f541eb017a4182c6355df934ee90d741872396d6c2d2a3f326874b35124180`.
+The earlier nullable-field regression was also recovered from its public patch.
+
+The earlier author assembled an artifact-only candidate; root restored the exact
+projection text and recovered tests, retained the previous header's lane/day/seed/
+parameter/hydraulic/run-binding guards, and checked that the resulting diff only
+adds lines to HEAD (every V1 line preserved). The pre-format restored candidate is
+`native-b-supplied-native-prequalifier-recovered.rs`, SHA256
+`0b27041f43142d039a55d46ec1329286bfe6cc9850fa3077231a42187d2bd004`.
+This is an explicit reconstruction with recovered sections, not a byte-exact
+claim for the lost entire file. The duplicate cold preflight and obsolete converter
+are not restored; shared batch admission owns their current semantics.
+
+Root installed the inspected candidate and ran
+`native-b-source-recovery-test-r1.log`:4 focused tests PASS, including shared
+positive/negative custody, DTO missing-key cases, common nullable fields and the
+unchanged public later-day rejection. Source recovery is complete for continued
+implementation, not scientific qualification. Original ten-layer header coverage
+must be reconciled with the public executor guard. `cold_boundary_finish` is now
+sole production writer for that guard and a no-mutation negative; previous writers
+are frozen. Solver and output corrections and both same-review checks remain open.
 
 ## NP18/PC5 witness custody checkpoint, 2026-12-17
 

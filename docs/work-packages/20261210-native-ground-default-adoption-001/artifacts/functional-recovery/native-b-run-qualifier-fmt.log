@@ -1,0 +1,1405 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:23:
+     NativeGroundCapacityState, NativeGroundCollapseReport, NativeGroundConsumer,
+     NativeGroundDrySnow, NativeGroundError, NativeGroundEventKey, NativeGroundForcing,
+     NativeGroundGenericColdClock, NativeGroundGenericColdClockIdentity,
+-    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal, NativeGroundHourlyRainReceipt, NativeGroundIdentity,
+-    NativeGroundInterval, NativeGroundLedger, NativeGroundLiquidCaloricModel,
+-    NativeGroundLiquidTransfer, NativeGroundLitter, NativeGroundMassTemperatureSeed,
+-    NativeGroundMaterialClosure, NativeGroundMaterialEvent, NativeGroundMaterialEventReport,
+-    NativeGroundMaterialLayerReport, NativeGroundMaterialTransferReceipt, NativeGroundMayClock,
+-    NativeGroundNightReport, NativeGroundNumericalProfile, NativeGroundParameters,
+-    NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundReceipt,
+-    NativeGroundRemapReport, NativeGroundResolvedReport, NativeGroundResolvedRequest,
+-    NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
++    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal,
++    NativeGroundHourlyRainReceipt, NativeGroundIdentity, NativeGroundInterval, NativeGroundLedger,
++    NativeGroundLiquidCaloricModel, NativeGroundLiquidTransfer, NativeGroundLitter,
++    NativeGroundMassTemperatureSeed, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
++    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
++    NativeGroundMaterialTransferReceipt, NativeGroundMayClock, NativeGroundNightReport,
++    NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundRadiationCustody,
++    NativeGroundRadiationInput, NativeGroundReceipt, NativeGroundRemapReport,
++    NativeGroundResolvedReport, NativeGroundResolvedRequest, NativeGroundRunReport,
++    NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
+     NativeGroundSnowContactRequest, NativeGroundSnowDepositionRequest,
+     NativeGroundSnowExhaustionReport, NativeGroundSnowExhaustionRequest,
+     NativeGroundSnowMeltReceipt, NativeGroundSnowMeltReport, NativeGroundSnowMeltRequest,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:98:
+     DirectExecutionReport, DirectExecutorMode, DirectFiveMinuteGenerationEvent,
+     DirectFiveMinuteGenerationInterval, DirectFrameExecutor, DirectFrostFineLayerCarry,
+     DirectFrostLayerCarryProjection, DirectFrostLayerShadowCarry, DirectFrostRuntimeCarry,
+-    DirectGenericColdDayInput, DirectGenericColdPublicationCustody, DirectV2DailyResult, DirectGroundwaterAuthority,
++    DirectGenericColdDayInput, DirectGenericColdPublicationCustody, DirectGroundwaterAuthority,
+     DirectGroundwaterDayOutput, DirectGroundwaterRunState, DirectGrowthAction,
+     DirectGrowthActiveContext, DirectGrowthDownstreamOperands, DirectGrowthInputs,
+     DirectGrowthShadowProjection, DirectGrowthSpanReport, DirectGrowthState,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:171:
+     DirectSubsurfaceLossShadowProjection, DirectSubsurfaceLossSpanReport,
+     DirectSubsurfaceLossState, DirectSubsurfaceSaturationTraceEvent,
+     DirectSuppliedNativeDailyOrigin, DirectSuppliedNativeDailyResult, DirectTransferBuffers,
+-    DirectWaterBalanceCadence, DirectWaterLedgerState, DirectWaterState,
++    DirectV2DailyResult, DirectWaterBalanceCadence, DirectWaterLedgerState, DirectWaterState,
+     DirectWave1ContinuityInputs, DirectWave1ContinuityState, DirectWave1SlopeSegment,
+     DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S,
+     NativePmetError, Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:664:
+ #[derive(Debug, Clone, PartialEq)]
+ pub enum NativeGroundGenericColdEndpointSeal {
+     Null,
+-    Zero { event_id: u64, source: SnowReceiptIdentity },
++    Zero {
++        event_id: u64,
++        source: SnowReceiptIdentity,
++    },
+     Positive(NativeGroundGenericColdEndpoint),
+ }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:730:
+         ];
+         let endpoint_ids = clocks
+             .iter()
+-            .filter_map(|clock| clock.endpoint.identity().map(|(event_id, source)| [
+-                format!("event:{event_id}"),
+-                format!("receipt:{}", source.receipt_id),
+-            ]))
++            .filter_map(|clock| {
++                clock.endpoint.identity().map(|(event_id, source)| {
++                    [
++                        format!("event:{event_id}"),
++                        format!("receipt:{}", source.receipt_id),
++                    ]
++                })
++            })
+             .flatten()
+             .collect::<Vec<_>>();
+         let fresh_bare = self.last.is_none()
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:746:
+             || self
+                 .consumed_interval_ids
+                 .contains(&request.interval.interval_id)
+-            || self.binding.as_ref().is_some_and(|binding| binding != &requested_binding)
++            || self
++                .binding
++                .as_ref()
++                .is_some_and(|binding| binding != &requested_binding)
+             || request.boundary.provider_id != requested_binding.provider_id
+             || request.boundary.area_id != requested_binding.area_id
+             || rain.mass.as_kg_m2() != 0.
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:761:
+                 .enumerate()
+                 .any(|(index, id)| ids.iter().skip(index + 1).any(|other| other == id))
+             || endpoint_ids.iter().enumerate().any(|(index, endpoint)| {
+-                endpoint_ids.iter().skip(index + 1).any(|other| other == endpoint)
++                endpoint_ids
++                    .iter()
++                    .skip(index + 1)
++                    .any(|other| other == endpoint)
+                     || self.generic_cold_endpoint_ids.contains(endpoint)
+             })
+             || clocks[0].clock.ordinal.checked_add(1) != Some(clocks[1].clock.ordinal)
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:886:
+             }
+             let zero = SnowMassKgM2::new(0.).map_err(|_| invalid.clone())?;
+             let (snowfall, snowfall_id) = match &identity.endpoint {
+-                NativeGroundGenericColdEndpointSeal::Positive(endpoint) if endpoint.source.clock == identity.clock => (
+-                    SnowMassKgM2::new(endpoint.receipt.mass().as_kg_m2())
+-                        .map_err(|_| invalid.clone())?,
+-                    endpoint.source.clone(),
+-                ),
+-                NativeGroundGenericColdEndpointSeal::Positive(_) | NativeGroundGenericColdEndpointSeal::Zero { .. } => {
+-                    let (_, source) = identity.endpoint.identity().ok_or_else(|| invalid.clone())?;
+-                    if source.clock != identity.clock { return Err(invalid); }
++                NativeGroundGenericColdEndpointSeal::Positive(endpoint)
++                    if endpoint.source.clock == identity.clock =>
++                {
++                    (
++                        SnowMassKgM2::new(endpoint.receipt.mass().as_kg_m2())
++                            .map_err(|_| invalid.clone())?,
++                        endpoint.source.clone(),
++                    )
++                }
++                NativeGroundGenericColdEndpointSeal::Positive(_)
++                | NativeGroundGenericColdEndpointSeal::Zero { .. } => {
++                    let (_, source) = identity
++                        .endpoint
++                        .identity()
++                        .ok_or_else(|| invalid.clone())?;
++                    if source.clock != identity.clock {
++                        return Err(invalid);
++                    }
+                     (zero, source.clone())
+                 }
+                 NativeGroundGenericColdEndpointSeal::Null => (
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:934:
+                     )
+                     .map(Some)?
+                 }
+-                NativeGroundGenericColdEndpointSeal::Null | NativeGroundGenericColdEndpointSeal::Zero { .. } => None,
++                NativeGroundGenericColdEndpointSeal::Null
++                | NativeGroundGenericColdEndpointSeal::Zero { .. } => None,
+             };
+             let end_snow = SnowMassKgM2::new(
+                 snow.as_ref()
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:971:
+             }
+             self.consumed_interval_ids
+                 .insert(identity.cover_proposal_id);
+-            let pre_ground_phase = project_native_ground_soil_phases(&pre_ground, &self.parameters)?;
++            let pre_ground_phase =
++                project_native_ground_soil_phases(&pre_ground, &self.parameters)?;
+             let post_ground_phase =
+                 project_native_ground_soil_phases(&bare.poststate, &self.parameters)?;
+             return Ok(NativeGroundGenericColdClock {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1011:
+         }
+         let zero = SnowMassKgM2::new(0.).map_err(|_| invalid.clone())?;
+         let (snowfall, snowfall_id) = match &identity.endpoint {
+-            NativeGroundGenericColdEndpointSeal::Positive(endpoint) if endpoint.source.clock == identity.clock => (
+-                SnowMassKgM2::new(endpoint.receipt.mass().as_kg_m2())
+-                    .map_err(|_| invalid.clone())?,
+-                endpoint.source.clone(),
+-            ),
+-            NativeGroundGenericColdEndpointSeal::Positive(_) | NativeGroundGenericColdEndpointSeal::Zero { .. } => {
+-                let (_, source) = identity.endpoint.identity().ok_or_else(|| invalid.clone())?;
+-                if source.clock != identity.clock { return Err(invalid); }
++            NativeGroundGenericColdEndpointSeal::Positive(endpoint)
++                if endpoint.source.clock == identity.clock =>
++            {
++                (
++                    SnowMassKgM2::new(endpoint.receipt.mass().as_kg_m2())
++                        .map_err(|_| invalid.clone())?,
++                    endpoint.source.clone(),
++                )
++            }
++            NativeGroundGenericColdEndpointSeal::Positive(_)
++            | NativeGroundGenericColdEndpointSeal::Zero { .. } => {
++                let (_, source) = identity
++                    .endpoint
++                    .identity()
++                    .ok_or_else(|| invalid.clone())?;
++                if source.clock != identity.clock {
++                    return Err(invalid);
++                }
+                 (zero, source.clone())
+             }
+             NativeGroundGenericColdEndpointSeal::Null => (
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1060:
+             NativeGroundGenericColdEndpointSeal::Positive(endpoint) => {
+                 Self::generic_endpoint_mix(&survivor, endpoint, proposal.f_pre_flux().get())?
+             }
+-            NativeGroundGenericColdEndpointSeal::Null | NativeGroundGenericColdEndpointSeal::Zero { .. } => survivor,
++            NativeGroundGenericColdEndpointSeal::Null
++            | NativeGroundGenericColdEndpointSeal::Zero { .. } => survivor,
+         };
+         let mut history_receipts = Vec::new();
+         if report.frost.as_kg_m2() > 0. {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1786:
+         // The first clock is valid and is evaluated in the cloned candidate.
+         // Make only clock two's sealed endpoint foreign, so this cannot be
+         // rejected by the hour-level preflight before clock one runs.
+-        clocks[1].endpoint = NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
+-            event_id: 77,
+-            source: SnowReceiptIdentity {
+-                clock: clocks[0].clock.clone(),
+-                receipt_id: "foreign-second-endpoint".into(),
+-            },
+-            receipt: owner
+-                .occupied_snow_event
+-                .as_ref()
+-                .expect("occupied")
+-                .snow
+-                .receipt()
+-                .clone(),
+-        });
++        clocks[1].endpoint =
++            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
++                event_id: 77,
++                source: SnowReceiptIdentity {
++                    clock: clocks[0].clock.clone(),
++                    receipt_id: "foreign-second-endpoint".into(),
++                },
++                receipt: owner
++                    .occupied_snow_event
++                    .as_ref()
++                    .expect("occupied")
++                    .snow
++                    .receipt()
++                    .clone(),
++            });
+         let source = NativeGroundDirectSourceIdentity {
+             source_id: "source".into(),
+             tile_id: "tile:0".into(),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1850:
+                     SnowFraction::new(0.).expect("fraction"),
+                     SnowMassKgM2::new(0.).expect("history"),
+                     SnowMassKgM2::new(0.).expect("drainage"),
+-                    SnowCoverSiteIdentity { tile: 0, provider: 0, sigma_topo_m: 25. },
++                    SnowCoverSiteIdentity {
++                        tile: 0,
++                        provider: 0,
++                        sigma_topo_m: 25.,
++                    },
+                     SnowCoverClockIdentity {
+-                        tile: 0, provider: 0, ordinal: 0, exact_start_seconds: 0, exact_end_seconds: 1800,
++                        tile: 0,
++                        provider: 0,
++                        ordinal: 0,
++                        exact_start_seconds: 0,
++                        exact_end_seconds: 1800,
+                     },
+                     SnowCoverSourceRegime::SelectedNonlakeNonurban,
+                 )
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1863:
+             NativeGroundGenericColdClockIdentity {
+                 thermal_interval_id: 10_001,
+                 cover_proposal_id: 10_002,
+-                clock: SnowCoverClockIdentity { tile: 0, provider: 0, ordinal: 0, exact_start_seconds: 0, exact_end_seconds: 1800 },
++                clock: SnowCoverClockIdentity {
++                    tile: 0,
++                    provider: 0,
++                    ordinal: 0,
++                    exact_start_seconds: 0,
++                    exact_end_seconds: 1800,
++                },
+                 endpoint: NativeGroundGenericColdEndpointSeal::Null,
+             },
+             NativeGroundGenericColdClockIdentity {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1870:
+                 thermal_interval_id: 10_003,
+                 cover_proposal_id: 10_004,
+-                clock: SnowCoverClockIdentity { tile: 0, provider: 0, ordinal: 1, exact_start_seconds: 1800, exact_end_seconds: 3600 },
++                clock: SnowCoverClockIdentity {
++                    tile: 0,
++                    provider: 0,
++                    ordinal: 1,
++                    exact_start_seconds: 1800,
++                    exact_end_seconds: 3600,
++                },
+                 endpoint: NativeGroundGenericColdEndpointSeal::Null,
+             },
+         ];
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1884:
+             .propose_generic_cold_hour(
+                 &request,
+                 &rain,
+-                NativeGroundDirectSourceIdentity { source_id: "source".into(), tile_id: "tile:0".into(), day_index: 0 },
++                NativeGroundDirectSourceIdentity {
++                    source_id: "source".into(),
++                    tile_id: "tile:0".into(),
++                    day_index: 0,
++                },
+                 clocks,
+                 radiation_input(),
+             )
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1891:
+             .expect("fresh unbound bare hour");
+         assert_eq!(owner, before, "proposal must not bind live owner");
+-        assert_eq!(pending.consumer.binding.as_ref().expect("candidate binding").provider_id, "provider:0");
++        assert_eq!(
++            pending
++                .consumer
++                .binding
++                .as_ref()
++                .expect("candidate binding")
++                .provider_id,
++            "provider:0"
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1964:
+         let before = owner.clone();
+         let mut failing_clocks = clocks.clone();
+         let foreign_clock = failing_clocks[0].clock.clone();
+-        failing_clocks[1].endpoint = NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
+-            event_id: 2,
+-            source: SnowReceiptIdentity {
+-                clock: foreign_clock,
+-                receipt_id: "foreign-second-endpoint".into(),
+-            },
+-            receipt: snow.receipt().clone(),
+-        });
++        failing_clocks[1].endpoint =
++            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
++                event_id: 2,
++                source: SnowReceiptIdentity {
++                    clock: foreign_clock,
++                    receipt_id: "foreign-second-endpoint".into(),
++                },
++                receipt: snow.receipt().clone(),
++            });
+         assert!(
+             owner
+                 .propose_generic_cold_hour(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2008:
+             records[0].bare.as_ref().expect("bare").receipt
+         );
+ 
+-        assert!(matches!(records[0].identity.endpoint, NativeGroundGenericColdEndpointSeal::Positive(_)));
+-        assert!(matches!(records[1].identity.endpoint, NativeGroundGenericColdEndpointSeal::Null));
++        assert!(matches!(
++            records[0].identity.endpoint,
++            NativeGroundGenericColdEndpointSeal::Positive(_)
++        ));
++        assert!(matches!(
++            records[1].identity.endpoint,
++            NativeGroundGenericColdEndpointSeal::Null
++        ));
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:18:
+     ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
+     ColdThermalPrepared, GenericColdClock, NativeGroundCollapseReport,
+     NativeGroundGenericColdClock, NativeGroundGenericColdClockIdentity,
+-    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal, NativeGroundMayClock, NativeGroundNightReport,
+-    NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundRemapReport,
+-    NativeGroundResolvedReport, prepare_cold_radiation_geometry, prepare_cold_thermal_optics,
++    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal, NativeGroundMayClock,
++    NativeGroundNightReport, NativeGroundRadiationCustody, NativeGroundRadiationInput,
++    NativeGroundRemapReport, NativeGroundResolvedReport, prepare_cold_radiation_geometry,
++    prepare_cold_thermal_optics,
+ };
+ 
+ #[cfg(test)]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:735:
+     fraction: f64,
+ ) -> Result<NativeGroundDrySnow, NativeGroundError> {
+     dry_snow_arrival_store_with_support(
+-        event_id, source, receipt, density_kg_m3, clock, fraction, None,
++        event_id,
++        source,
++        receipt,
++        density_kg_m3,
++        clock,
++        fraction,
++        None,
+     )
+ }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:758:
+         || receipt.caloric_model_id() != PrecipitationCaloricModelId::ExternalDrySnowV1
+         || receipt.producer_profile() != PrecipitationCaloricProducerProfile::ExternalHpCaloricV1
+         || receipt.vapor_pressure_provenance().source_identity() != source.receipt_id
+-        || receipt.vapor_pressure_provenance().support().trim().is_empty()
+-        || expected_support.is_some_and(|support| receipt.vapor_pressure_provenance().support() != support)
++        || receipt
++            .vapor_pressure_provenance()
++            .support()
++            .trim()
++            .is_empty()
++        || expected_support
++            .is_some_and(|support| receipt.vapor_pressure_provenance().support() != support)
+         || !valid(mass_value)
+         || mass_value <= 1e-9
+         || !valid(enthalpy_value)
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:1:
++use crate::snow_cover::{
++    SnowCoverClockIdentity, SnowCoverSiteIdentity, SnowCoverSourceRegime, SnowCoverState,
++    SnowFraction, SnowMassKgM2, SnowReceiptIdentity,
++};
++use crate::{
++    DirectGenericColdDayInput, DirectGenericColdPublicationCustody, DirectRuntimeError,
++    NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
++    NativeGroundGenericColdEndpointSeal,
++};
++use openwepp_meteorology::precipitation_caloric::{
++    ActualVaporPressurePascals, ExternalDryReceiptInput, ExternalDryReceiptWitness,
++    HumidityConvention, PrecipitationCaloricReceipt, PrecipitationCaloricResult,
++    VaporPressureProvenance, admit_external_dry_receipt,
++};
++use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+ use serde::Deserialize;
+ use time::{Date, Month};
+ use unicode_normalization::UnicodeNormalization;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:4:
+-use openwepp_meteorology::precipitation_caloric::{admit_external_dry_receipt, ActualVaporPressurePascals, ExternalDryReceiptInput, ExternalDryReceiptWitness, HumidityConvention, PrecipitationCaloricReceipt, PrecipitationCaloricResult, VaporPressureProvenance};
+-use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+-use crate::snow_cover::{SnowCoverClockIdentity, SnowCoverSiteIdentity, SnowCoverSourceRegime, SnowCoverState, SnowFraction, SnowMassKgM2, SnowReceiptIdentity};
+-use crate::{DirectGenericColdDayInput, DirectGenericColdPublicationCustody, DirectRuntimeError, NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal};
+ 
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+-pub enum DrySnowAdmissionError { Invalid }
++pub enum DrySnowAdmissionError {
++    Invalid,
++}
+ 
+-pub fn admit_dry_snow_receipt(value: &DrySnowReceipt) -> Result<Option<PrecipitationCaloricReceipt>, DrySnowAdmissionError> {
++pub fn admit_dry_snow_receipt(
++    value: &DrySnowReceipt,
++) -> Result<Option<PrecipitationCaloricReceipt>, DrySnowAdmissionError> {
+     let convention = match value.provenance.humidity_convention.as_str() {
+         "DirectVaporPressure" => HumidityConvention::DirectVaporPressure,
+         "RelativeHumidityWater" => HumidityConvention::RelativeHumidityWater,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:16:
+         "RelativeHumidityIce" => HumidityConvention::RelativeHumidityIce,
+         _ => return Err(DrySnowAdmissionError::Invalid),
+     };
+-    let provenance = VaporPressureProvenance::try_new(convention, value.provenance.conversion_method.clone(), value.provenance.conversion_reference.clone(), value.provenance.source_identity.clone(), value.provenance.support.clone(), value.provenance.units.clone()).map_err(|_| DrySnowAdmissionError::Invalid)?;
+-    let witness = value.solver_witness.as_ref().map(|w| Ok(ExternalDryReceiptWitness {
+-        air_temperature: TemperatureKelvin::try_new(w.air_temperature_k).map_err(|_| DrySnowAdmissionError::Invalid)?,
+-        actual_vapor_pressure: ActualVaporPressurePascals::try_new(w.actual_vapor_pressure_pa).map_err(|_| DrySnowAdmissionError::Invalid)?,
+-        evaluations:w.evaluations, midpoint_evaluations:w.midpoint_evaluations, half_width_k:w.half_width_k, absolute_residual_kg_m3:w.absolute_residual_kg_m3,
+-    })).transpose()?;
++    let provenance = VaporPressureProvenance::try_new(
++        convention,
++        value.provenance.conversion_method.clone(),
++        value.provenance.conversion_reference.clone(),
++        value.provenance.source_identity.clone(),
++        value.provenance.support.clone(),
++        value.provenance.units.clone(),
++    )
++    .map_err(|_| DrySnowAdmissionError::Invalid)?;
++    let witness = value
++        .solver_witness
++        .as_ref()
++        .map(|w| {
++            Ok(ExternalDryReceiptWitness {
++                air_temperature: TemperatureKelvin::try_new(w.air_temperature_k)
++                    .map_err(|_| DrySnowAdmissionError::Invalid)?,
++                actual_vapor_pressure: ActualVaporPressurePascals::try_new(
++                    w.actual_vapor_pressure_pa,
++                )
++                .map_err(|_| DrySnowAdmissionError::Invalid)?,
++                evaluations: w.evaluations,
++                midpoint_evaluations: w.midpoint_evaluations,
++                half_width_k: w.half_width_k,
++                absolute_residual_kg_m3: w.absolute_residual_kg_m3,
++            })
++        })
++        .transpose()?;
+     match admit_external_dry_receipt(ExternalDryReceiptInput {
+         mass: AreaMass::try_new(value.mass_kg_m2).map_err(|_| DrySnowAdmissionError::Invalid)?,
+-        enthalpy: AreaEnergy::try_new(value.enthalpy_j_m2).map_err(|_| DrySnowAdmissionError::Invalid)?,
+-        temperature: value.temperature_k.map(TemperatureKelvin::try_new).transpose().map_err(|_| DrySnowAdmissionError::Invalid)?,
+-        vapor_pressure_provenance: provenance, witness,
+-    }).map_err(|_| DrySnowAdmissionError::Invalid)? {
++        enthalpy: AreaEnergy::try_new(value.enthalpy_j_m2)
++            .map_err(|_| DrySnowAdmissionError::Invalid)?,
++        temperature: value
++            .temperature_k
++            .map(TemperatureKelvin::try_new)
++            .transpose()
++            .map_err(|_| DrySnowAdmissionError::Invalid)?,
++        vapor_pressure_provenance: provenance,
++        witness,
++    })
++    .map_err(|_| DrySnowAdmissionError::Invalid)?
++    {
+         PrecipitationCaloricResult::Receipt(receipt) => Ok(Some(receipt)),
+         PrecipitationCaloricResult::ZeroMass(_) => Ok(None),
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:38:
+ #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub struct DrySnowReceipt {
+-    pub receipt_id: String, pub run_id: u64, pub source_id: String,
+-    pub provider_id: String, pub tile_id: String, pub area_id: String,
+-    pub utc_date: String, pub day_ordinal: u64, pub clock_ordinal: u64,
+-    pub start_epoch_s: u64, pub end_epoch_s: u64, pub phase: String,
+-    pub producer_profile: String, pub caloric_model_id: String,
+-    pub mass_kg_m2: f64, pub enthalpy_j_m2: f64, pub temperature_k: Option<f64>,
+-    pub receiver_lineage: String, pub provenance: DrySnowProvenance,
++    pub receipt_id: String,
++    pub run_id: u64,
++    pub source_id: String,
++    pub provider_id: String,
++    pub tile_id: String,
++    pub area_id: String,
++    pub utc_date: String,
++    pub day_ordinal: u64,
++    pub clock_ordinal: u64,
++    pub start_epoch_s: u64,
++    pub end_epoch_s: u64,
++    pub phase: String,
++    pub producer_profile: String,
++    pub caloric_model_id: String,
++    pub mass_kg_m2: f64,
++    pub enthalpy_j_m2: f64,
++    pub temperature_k: Option<f64>,
++    pub receiver_lineage: String,
++    pub provenance: DrySnowProvenance,
+     pub solver_witness: Option<DrySnowSolverWitness>,
+ }
+ #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:51:
+ #[serde(deny_unknown_fields)]
+-pub struct DrySnowSolverWitness { pub air_temperature_k:f64, pub actual_vapor_pressure_pa:f64, pub evaluations:u64, pub midpoint_evaluations:u64, pub half_width_k:f64, pub absolute_residual_kg_m3:f64 }
++pub struct DrySnowSolverWitness {
++    pub air_temperature_k: f64,
++    pub actual_vapor_pressure_pa: f64,
++    pub evaluations: u64,
++    pub midpoint_evaluations: u64,
++    pub half_width_k: f64,
++    pub absolute_residual_kg_m3: f64,
++}
+ #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+-pub struct DrySnowProvenance { pub humidity_convention:String, pub conversion_method:String, pub conversion_reference:String, pub source_identity:String, pub support:String, pub units:String }
++pub struct DrySnowProvenance {
++    pub humidity_convention: String,
++    pub conversion_method: String,
++    pub conversion_reference: String,
++    pub source_identity: String,
++    pub support: String,
++    pub units: String,
++}
+ 
+ #[derive(Debug, Clone, serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:59:
+-pub struct ColdSnowDayV1 { pub control: String, pub support_id: String, pub clocks: Vec<ColdSnowClock> }
++pub struct ColdSnowDayV1 {
++    pub control: String,
++    pub support_id: String,
++    pub clocks: Vec<ColdSnowClock>,
++}
+ #[derive(Debug, Clone, serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+-pub struct ColdSnowClock { pub clock_ordinal:u64, pub start_epoch_s:u64, pub end_epoch_s:u64, pub thermal_interval_id:u64, pub cover_proposal_id:u64, pub right_endpoint_dry_snow:Option<DrySnowReceipt> }
++pub struct ColdSnowClock {
++    pub clock_ordinal: u64,
++    pub start_epoch_s: u64,
++    pub end_epoch_s: u64,
++    pub thermal_interval_id: u64,
++    pub cover_proposal_id: u64,
++    pub right_endpoint_dry_snow: Option<DrySnowReceipt>,
++}
+ #[derive(Debug, Clone, serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+-pub struct ColdSnowRawSupportV1 { pub support_id:String, pub material:ColdSnowMaterial, pub site:ColdSnowSite, pub cover:ColdSnowCover, pub raw_basis:ColdSnowRawBasis }
++pub struct ColdSnowRawSupportV1 {
++    pub support_id: String,
++    pub material: ColdSnowMaterial,
++    pub site: ColdSnowSite,
++    pub cover: ColdSnowCover,
++    pub raw_basis: ColdSnowRawBasis,
++}
+ #[derive(Debug, Clone, serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+-pub struct ColdSnowCover { pub sigma_topo_m:f64, pub provenance:Provenance }
++pub struct ColdSnowCover {
++    pub sigma_topo_m: f64,
++    pub provenance: Provenance,
++}
+ #[derive(Debug, Clone, serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+-pub struct ColdSnowMaterial { pub density_kg_m3:f64, pub grain_radius_um:f64 }
++pub struct ColdSnowMaterial {
++    pub density_kg_m3: f64,
++    pub grain_radius_um: f64,
++}
+ #[derive(Debug, Clone, serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+-pub struct ColdSnowSite { pub area_id:String, pub provider_id:String, pub latitude_deg:f64, pub longitude_deg:f64, pub elevation_m:f64, pub timezone:String }
++pub struct ColdSnowSite {
++    pub area_id: String,
++    pub provider_id: String,
++    pub latitude_deg: f64,
++    pub longitude_deg: f64,
++    pub elevation_m: f64,
++    pub timezone: String,
++}
+ #[derive(Debug, Clone, serde::Deserialize)]
+ #[serde(deny_unknown_fields)]
+-pub struct ColdSnowRawBasis { pub basis_id:String, pub sha256:String, pub length_bytes:u64 }
++pub struct ColdSnowRawBasis {
++    pub basis_id: String,
++    pub sha256: String,
++    pub length_bytes: u64,
++}
+ 
+ /// Run-wide, non-forgeable cold admission.  A day can only be obtained from
+ /// this complete all-days qualification, never from a public raw-day input.
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:90:
+         cold_days: &[ColdSnowDayV1],
+         envelopes: &[SuppliedNativeDayEnvelope],
+     ) -> Result<Self, DirectRuntimeError> {
+-        let invalid = || DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.cold_run" };
+-        if cold_days.is_empty() || cold_days.len() != envelopes.len()
++        let invalid = || DirectRuntimeError::DirectDomainViolation {
++            field: "supplied_native_v2.cold_run",
++        };
++        if cold_days.is_empty()
++            || cold_days.len() != envelopes.len()
+             || support.material.density_kg_m3.to_bits() != 100.0_f64.to_bits()
+             || support.material.grain_radius_um.to_bits() != 100.0_f64.to_bits()
+             || support.raw_basis.basis_id != "OPENWEPP_COLD_RAW_BASIS_V1"
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:98:
+-            || support.raw_basis.sha256 != "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7"
++            || support.raw_basis.sha256
++                != "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7"
+             || support.raw_basis.length_bytes != 9_227_603
+             || support.site.timezone != "UTC"
+-            || !support.site.latitude_deg.is_finite() || !support.site.longitude_deg.is_finite()
+-            || !support.site.elevation_m.is_finite() || !(-90.0..=90.0).contains(&support.site.latitude_deg)
++            || !support.site.latitude_deg.is_finite()
++            || !support.site.longitude_deg.is_finite()
++            || !support.site.elevation_m.is_finite()
++            || !(-90.0..=90.0).contains(&support.site.latitude_deg)
+             || !(0.0..360.0).contains(&support.site.longitude_deg)
+-            || !support.cover.sigma_topo_m.is_finite() || support.cover.sigma_topo_m.to_bits() != 25.0_f64.to_bits()
+-        { return Err(invalid()); }
++            || !support.cover.sigma_topo_m.is_finite()
++            || support.cover.sigma_topo_m.to_bits() != 25.0_f64.to_bits()
++        {
++            return Err(invalid());
++        }
+         let binding = envelopes.first().ok_or_else(invalid)?.binding.clone();
+-        if binding.calendar != "proleptic_gregorian_utc" || support.site.provider_id != binding.provider_id || support.site.area_id != binding.area_id { return Err(invalid()); }
+-        let request_ids = envelopes.iter().flat_map(|day| day.requests().iter().map(|request| request.interval_id)).collect::<std::collections::BTreeSet<_>>();
+-        if request_ids.len() != cold_days.len() * 24 { return Err(invalid()); }
++        if binding.calendar != "proleptic_gregorian_utc"
++            || support.site.provider_id != binding.provider_id
++            || support.site.area_id != binding.area_id
++        {
++            return Err(invalid());
++        }
++        let request_ids = envelopes
++            .iter()
++            .flat_map(|day| day.requests().iter().map(|request| request.interval_id))
++            .collect::<std::collections::BTreeSet<_>>();
++        if request_ids.len() != cold_days.len() * 24 {
++            return Err(invalid());
++        }
+         let mut auxiliary_ids = std::collections::BTreeSet::new();
+         let mut receipt_ids = std::collections::BTreeSet::new();
+         let mut days = Vec::with_capacity(cold_days.len());
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:113:
+         for (index, (cold, envelope)) in cold_days.iter().zip(envelopes).enumerate() {
+             envelope.validate_shape().map_err(|_| invalid())?;
+             let index = u64::try_from(index).map_err(|_| invalid())?;
+-            if envelope.binding != binding || envelope.identity.day_ordinal != index
+-                || envelope.identity.start_epoch_s != index.checked_mul(86_400).ok_or_else(invalid)?
+-                || cold.control != "ASSUMED_FOR_EXECUTION" || cold.support_id != support.support_id || cold.clocks.len() != 48
+-            { return Err(invalid()); }
+-            let (utc_year, utc_day_of_year) = cold_utc_date(&envelope.identity.utc_date).ok_or_else(invalid)?;
++            if envelope.binding != binding
++                || envelope.identity.day_ordinal != index
++                || envelope.identity.start_epoch_s
++                    != index.checked_mul(86_400).ok_or_else(invalid)?
++                || cold.control != "ASSUMED_FOR_EXECUTION"
++                || cold.support_id != support.support_id
++                || cold.clocks.len() != 48
++            {
++                return Err(invalid());
++            }
++            let (utc_year, utc_day_of_year) =
++                cold_utc_date(&envelope.identity.utc_date).ok_or_else(invalid)?;
+             let mut clocks = Vec::with_capacity(48);
+             for (slot, clock) in cold.clocks.iter().enumerate() {
+                 let slot = u64::try_from(slot).map_err(|_| invalid())?;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:124:
+-                let ordinal = index.checked_mul(48).and_then(|base| base.checked_add(slot)).ok_or_else(invalid)?;
+-                let start = envelope.identity.start_epoch_s.checked_add(slot.checked_mul(1800).ok_or_else(invalid)?).ok_or_else(invalid)?;
+-                if clock.clock_ordinal != ordinal || clock.start_epoch_s != start || Some(clock.end_epoch_s) != start.checked_add(1800)
+-                    || clock.thermal_interval_id == 0 || clock.cover_proposal_id == 0
+-                    || request_ids.contains(&clock.thermal_interval_id) || request_ids.contains(&clock.cover_proposal_id)
+-                    || !auxiliary_ids.insert(clock.thermal_interval_id) || !auxiliary_ids.insert(clock.cover_proposal_id)
+-                { return Err(invalid()); }
+-                let identity = SnowCoverClockIdentity { tile: 0, provider: 0, ordinal, exact_start_seconds: start, exact_end_seconds: clock.end_epoch_s };
++                let ordinal = index
++                    .checked_mul(48)
++                    .and_then(|base| base.checked_add(slot))
++                    .ok_or_else(invalid)?;
++                let start = envelope
++                    .identity
++                    .start_epoch_s
++                    .checked_add(slot.checked_mul(1800).ok_or_else(invalid)?)
++                    .ok_or_else(invalid)?;
++                if clock.clock_ordinal != ordinal
++                    || clock.start_epoch_s != start
++                    || Some(clock.end_epoch_s) != start.checked_add(1800)
++                    || clock.thermal_interval_id == 0
++                    || clock.cover_proposal_id == 0
++                    || request_ids.contains(&clock.thermal_interval_id)
++                    || request_ids.contains(&clock.cover_proposal_id)
++                    || !auxiliary_ids.insert(clock.thermal_interval_id)
++                    || !auxiliary_ids.insert(clock.cover_proposal_id)
++                {
++                    return Err(invalid());
++                }
++                let identity = SnowCoverClockIdentity {
++                    tile: 0,
++                    provider: 0,
++                    ordinal,
++                    exact_start_seconds: start,
++                    exact_end_seconds: clock.end_epoch_s,
++                };
+                 let event_id = ordinal.checked_add(1).ok_or_else(invalid)?;
+                 let endpoint = match &clock.right_endpoint_dry_snow {
+                     None => NativeGroundGenericColdEndpointSeal::Null,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:135:
+                     Some(receipt) => {
+-                        validate_cold_receipt(receipt, &binding, &envelope.identity, clock, event_id, &mut receipt_ids).map_err(|_| invalid())?;
+-                        let source = SnowReceiptIdentity { clock: identity.clone(), receipt_id: receipt.receipt_id.clone() };
++                        validate_cold_receipt(
++                            receipt,
++                            &binding,
++                            &envelope.identity,
++                            clock,
++                            event_id,
++                            &mut receipt_ids,
++                        )
++                        .map_err(|_| invalid())?;
++                        let source = SnowReceiptIdentity {
++                            clock: identity.clone(),
++                            receipt_id: receipt.receipt_id.clone(),
++                        };
+                         match admit_dry_snow_receipt(receipt).map_err(|_| invalid())? {
+-                            Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint { event_id, source, receipt }),
++                            Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(
++                                NativeGroundGenericColdEndpoint {
++                                    event_id,
++                                    source,
++                                    receipt,
++                                },
++                            ),
+                             None => NativeGroundGenericColdEndpointSeal::Zero { event_id, source },
+                         }
+                     }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:143:
+                 };
+-                clocks.push(NativeGroundGenericColdClockIdentity { thermal_interval_id: clock.thermal_interval_id, cover_proposal_id: clock.cover_proposal_id, clock: identity, endpoint });
++                clocks.push(NativeGroundGenericColdClockIdentity {
++                    thermal_interval_id: clock.thermal_interval_id,
++                    cover_proposal_id: clock.cover_proposal_id,
++                    clock: identity,
++                    endpoint,
++                });
+             }
+             let first = clocks.first().ok_or_else(invalid)?.clock.clone();
+-            let cover = SnowCoverState::new(SnowFraction::new(0.0).map_err(|_| invalid())?, SnowMassKgM2::new(0.0).map_err(|_| invalid())?, SnowMassKgM2::new(0.0).map_err(|_| invalid())?, SnowCoverSiteIdentity { tile: 0, provider: 0, sigma_topo_m: support.cover.sigma_topo_m }, first, SnowCoverSourceRegime::SelectedNonlakeNonurban).map_err(|_| invalid())?;
+-            let publication = DirectGenericColdPublicationCustody { run_id: binding.run_id, day_ordinal: envelope.identity.day_ordinal, raw_basis_sha256: support.raw_basis.sha256.clone(), latitude_deg: support.site.latitude_deg, longitude_deg: support.site.longitude_deg, utc_date: envelope.identity.utc_date.clone(), utc_year, utc_day_of_year, utc_hours: cold.clocks.iter().map(|clock| u8::try_from((clock.start_epoch_s % 86_400) / 3600).map_err(|_| invalid())).collect::<Result<Vec<_>, _>>()?.into_boxed_slice(), endpoint_receipts_json: cold.clocks.iter().map(|clock| clock.right_endpoint_dry_snow.as_ref().map(serde_json::to_string).transpose().map_err(|_| invalid())).collect::<Result<Vec<_>, _>>()?.into_boxed_slice() };
+-            days.push(DirectGenericColdDayInput::new_qualified(cover, clocks.into_boxed_slice(), publication, binding.clone(), envelope.identity.clone(), cold_days.len()));
++            let cover = SnowCoverState::new(
++                SnowFraction::new(0.0).map_err(|_| invalid())?,
++                SnowMassKgM2::new(0.0).map_err(|_| invalid())?,
++                SnowMassKgM2::new(0.0).map_err(|_| invalid())?,
++                SnowCoverSiteIdentity {
++                    tile: 0,
++                    provider: 0,
++                    sigma_topo_m: support.cover.sigma_topo_m,
++                },
++                first,
++                SnowCoverSourceRegime::SelectedNonlakeNonurban,
++            )
++            .map_err(|_| invalid())?;
++            let publication = DirectGenericColdPublicationCustody {
++                run_id: binding.run_id,
++                day_ordinal: envelope.identity.day_ordinal,
++                raw_basis_sha256: support.raw_basis.sha256.clone(),
++                latitude_deg: support.site.latitude_deg,
++                longitude_deg: support.site.longitude_deg,
++                utc_date: envelope.identity.utc_date.clone(),
++                utc_year,
++                utc_day_of_year,
++                utc_hours: cold
++                    .clocks
++                    .iter()
++                    .map(|clock| {
++                        u8::try_from((clock.start_epoch_s % 86_400) / 3600).map_err(|_| invalid())
++                    })
++                    .collect::<Result<Vec<_>, _>>()?
++                    .into_boxed_slice(),
++                endpoint_receipts_json: cold
++                    .clocks
++                    .iter()
++                    .map(|clock| {
++                        clock
++                            .right_endpoint_dry_snow
++                            .as_ref()
++                            .map(serde_json::to_string)
++                            .transpose()
++                            .map_err(|_| invalid())
++                    })
++                    .collect::<Result<Vec<_>, _>>()?
++                    .into_boxed_slice(),
++            };
++            days.push(DirectGenericColdDayInput::new_qualified(
++                cover,
++                clocks.into_boxed_slice(),
++                publication,
++                binding.clone(),
++                envelope.identity.clone(),
++                cold_days.len(),
++            ));
+         }
+-        Ok(Self { binding, days: days.into_boxed_slice() })
++        Ok(Self {
++            binding,
++            days: days.into_boxed_slice(),
++        })
+     }
+-    #[must_use] pub fn days(&self) -> &[DirectGenericColdDayInput] { &self.days }
+-    #[must_use] pub fn binding(&self) -> &Binding { &self.binding }
++    #[must_use]
++    pub fn days(&self) -> &[DirectGenericColdDayInput] {
++        &self.days
++    }
++    #[must_use]
++    pub fn binding(&self) -> &Binding {
++        &self.binding
++    }
+ }
+ 
+-fn validate_cold_receipt(receipt: &DrySnowReceipt, binding: &Binding, day: &SuppliedNativeEnvelopeDayIdentity, clock: &ColdSnowClock, event_id: u64, receipt_ids: &mut std::collections::BTreeSet<String>) -> Result<(), ()> {
+-    if receipt.receipt_id.is_empty() || !receipt_ids.insert(receipt.receipt_id.clone()) || clock.clock_ordinal.checked_add(1) != Some(event_id)
+-        || receipt.run_id != binding.run_id || receipt.source_id != binding.source_id || receipt.provider_id != binding.provider_id || receipt.tile_id != binding.tile_id || receipt.area_id != binding.area_id
+-        || receipt.utc_date != day.utc_date || receipt.day_ordinal != day.day_ordinal || receipt.clock_ordinal != clock.clock_ordinal || receipt.start_epoch_s != clock.start_epoch_s || receipt.end_epoch_s != clock.end_epoch_s
+-        || receipt.phase != "dry_snow_v1" || receipt.producer_profile != "EXTERNAL_HP_CALORIC_V1" || receipt.caloric_model_id != "EXTERNAL_DRY_SNOW_V1" || receipt.receiver_lineage.is_empty()
+-        || receipt.provenance.source_identity != receipt.receipt_id || receipt.provenance.units != "Pa" { return Err(()); }
++fn validate_cold_receipt(
++    receipt: &DrySnowReceipt,
++    binding: &Binding,
++    day: &SuppliedNativeEnvelopeDayIdentity,
++    clock: &ColdSnowClock,
++    event_id: u64,
++    receipt_ids: &mut std::collections::BTreeSet<String>,
++) -> Result<(), ()> {
++    if receipt.receipt_id.is_empty()
++        || !receipt_ids.insert(receipt.receipt_id.clone())
++        || clock.clock_ordinal.checked_add(1) != Some(event_id)
++        || receipt.run_id != binding.run_id
++        || receipt.source_id != binding.source_id
++        || receipt.provider_id != binding.provider_id
++        || receipt.tile_id != binding.tile_id
++        || receipt.area_id != binding.area_id
++        || receipt.utc_date != day.utc_date
++        || receipt.day_ordinal != day.day_ordinal
++        || receipt.clock_ordinal != clock.clock_ordinal
++        || receipt.start_epoch_s != clock.start_epoch_s
++        || receipt.end_epoch_s != clock.end_epoch_s
++        || receipt.phase != "dry_snow_v1"
++        || receipt.producer_profile != "EXTERNAL_HP_CALORIC_V1"
++        || receipt.caloric_model_id != "EXTERNAL_DRY_SNOW_V1"
++        || receipt.receiver_lineage.is_empty()
++        || receipt.provenance.source_identity != receipt.receipt_id
++        || receipt.provenance.units != "Pa"
++    {
++        return Err(());
++    }
+     Ok(())
+ }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:166:
+ fn cold_utc_date(value: &str) -> Option<(i32, u16)> {
+     let mut part = value.split('-');
+-    let year = part.next()?.parse().ok()?; let month: u8 = part.next()?.parse().ok()?; let day: u8 = part.next()?.parse().ok()?;
+-    if part.next().is_some() { return None; }
+-    let month = time::Month::try_from(month).ok()?; let date = time::Date::from_calendar_date(year, month, day).ok()?;
++    let year = part.next()?.parse().ok()?;
++    let month: u8 = part.next()?.parse().ok()?;
++    let day: u8 = part.next()?.parse().ok()?;
++    if part.next().is_some() {
++        return None;
++    }
++    let month = time::Month::try_from(month).ok()?;
++    let date = time::Date::from_calendar_date(year, month, day).ok()?;
+     Some((year, date.ordinal()))
+ }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output/src/native_daily_sink.rs:1258:
+     use openwepp_unit_boundary::{AreaEnergy, AreaMass};
+ 
+     use super::{
+-        add, closure, finite, req, v2_snow_residuals, wb, Auth, Litter, NativeDailySinkError,
+-        Scales, Soil, State,
++        Auth, Litter, NativeDailySinkError, Scales, Soil, State, add, closure, finite, req,
++        v2_snow_residuals, wb,
+     };
+ 
+     fn state(total: f64, liquid: f64, ice: f64, enthalpy: f64) -> State {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output/src/native_daily_sink.rs:1428:
+     #[test]
+     fn closure_accepts_balanced_snapshot_and_rejects_mass_energy_and_phase_drift() {
+         let initial = state(10.0, 7.0, 3.0, 50.0);
+-        assert!(closure(
+-            &initial,
+-            &initial,
+-            &Auth::default(),
+-            &mut Scales::default(),
+-            0.0,
+-            0.0,
+-        )
+-        .is_ok());
++        assert!(
++            closure(
++                &initial,
++                &initial,
++                &Auth::default(),
++                &mut Scales::default(),
++                0.0,
++                0.0,
++            )
++            .is_ok()
++        );
+ 
+         assert!(matches!(
+             closure(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:4:
+ //! transaction converts this DTO to its typed native/WB14/PMET operands.
+ 
+ use openwepp_hillslope_orchestrator::supplied_native_contract::{
+-    admit_dry_snow_receipt, ColdSnowDayV1, ColdSnowRawSupportV1,
+-    SuppliedNativeDayEnvelope, SuppliedNativeEnvelopeBoundary, SuppliedNativeEnvelopeDayIdentity,
+-    SuppliedNativeEnvelopeForcing, SuppliedNativeEnvelopeRainReceipt,
+-    SuppliedNativeEnvelopeRequest,
++    ColdSnowDayV1, ColdSnowRawSupportV1, SuppliedNativeDayEnvelope, SuppliedNativeEnvelopeBoundary,
++    SuppliedNativeEnvelopeDayIdentity, SuppliedNativeEnvelopeForcing,
++    SuppliedNativeEnvelopeRainReceipt, SuppliedNativeEnvelopeRequest, admit_dry_snow_receipt,
+ };
+ use openwepp_hillslope_orchestrator::{
++    DirectLaneConstructorInputs, DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
++    DirectNativeGroundHourlyDayInput, DirectNativeGroundInitialColumn,
++    DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness, DirectPercolationInputs,
++    DirectPublicationCalendarDay, DirectPublicationDayInput, DirectRunConstructorInputs,
++    DirectRunFrame, DirectRunIdentity, DirectRuntimeError, DirectSubsurfaceComputeInputs,
++    DirectSubsurfaceLayerState, DirectWaterBalanceCadence, NativeGroundBoundary, NativeGroundError,
++    NativeGroundForcing, NativeGroundHourlyRainReceipt, NativeGroundInterval,
++    NativeGroundMassTemperatureSeed, NativeGroundParameters, NativeGroundRunRequest,
+     project_native_ground_mass_temperature_seed, project_native_ground_soil_phases,
+-    DirectLaneConstructorInputs, DirectNativeGroundDayIdentity,
+-    DirectNativeGroundDemandWitness, DirectNativeGroundHourlyDayInput,
+-    DirectNativeGroundInitialColumn, DirectNativeGroundRootDemandWitness,
+-    DirectNativeGroundWb14Witness, DirectPercolationInputs, DirectPublicationCalendarDay,
+-    DirectPublicationDayInput, DirectRunConstructorInputs, DirectRunFrame, DirectRunIdentity,
+-    DirectRuntimeError, DirectSubsurfaceComputeInputs, DirectSubsurfaceLayerState,
+-    DirectWaterBalanceCadence, NativeGroundBoundary, NativeGroundError, NativeGroundForcing,
+-    NativeGroundHourlyRainReceipt, NativeGroundInterval, NativeGroundMassTemperatureSeed,
+-    NativeGroundParameters, NativeGroundRunRequest,
+ };
+ use openwepp_unit_boundary::{
+     AreaEnergy, AreaMass, ElapsedTimeSeconds, FiniteDimensionless, LinearRateMetersPerSecond,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1507:
+         return Err("supplied_native_v2.preflight");
+     }
+     let mut cold_ids = std::collections::BTreeSet::new();
+-    let request_ids = input.days.iter().flat_map(|day| day.requests.iter().map(|request| request.interval_id)).collect::<std::collections::BTreeSet<_>>();
++    let request_ids = input
++        .days
++        .iter()
++        .flat_map(|day| day.requests.iter().map(|request| request.interval_id))
++        .collect::<std::collections::BTreeSet<_>>();
+     let mut endpoint_ids = std::collections::BTreeSet::new();
+     for day in &input.days {
+         if day.cold_snow.control != "ASSUMED_FOR_EXECUTION"
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1843:
+             .all(|x| !x.is_empty() && x.chars().eq(x.nfc()))
+ }
+ 
+-fn valid_cold_provenance(value: &openwepp_hillslope_orchestrator::supplied_native_contract::Provenance) -> bool {
++fn valid_cold_provenance(
++    value: &openwepp_hillslope_orchestrator::supplied_native_contract::Provenance,
++) -> bool {
+     !value.producer_id.is_empty() && !value.source_uri.is_empty() && !value.method.is_empty()
+ }
+ fn same_binding(left: &Binding, right: &Binding) -> bool {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2229:
+     use super::{
+         admission, day_envelope, day_packet, decode, decode_v2, initial_column, initial_frame,
+         qualified_plant_free, validate_canonical_receipts, validate_canonical_requests,
+-        validate_header, validate_required_nullable_presence, validate_v2_preflight, validate_warm_bare_semantics,
++        validate_header, validate_required_nullable_presence, validate_v2_preflight,
++        validate_warm_bare_semantics,
+     };
+     use crate::errors::SuppliedNativeGroundAdmissionError;
+     use openwepp_hillslope_orchestrator::supplied_native_contract::{
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2294:
+         let mut cross_family = decode_v2(&encoded).expect("v2 decode");
+         let id = cross_family.days[0].cold_snow.clocks[0].thermal_interval_id;
+         cross_family.days[0].cold_snow.clocks[0].cover_proposal_id = id;
+-        assert_eq!(validate_v2_preflight(&cross_family), Err("supplied_native_v2.clock"));
++        assert_eq!(
++            validate_v2_preflight(&cross_family),
++            Err("supplied_native_v2.clock")
++        );
+         let mut future_request_alias = decode_v2(&encoded).expect("v2 decode");
+         let later_request = future_request_alias.days[1].requests[0].interval_id;
+         future_request_alias.days[0].cold_snow.clocks[0].thermal_interval_id = later_request;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2301:
+-        assert_eq!(validate_v2_preflight(&future_request_alias), Err("supplied_native_v2.clock"));
++        assert_eq!(
++            validate_v2_preflight(&future_request_alias),
++            Err("supplied_native_v2.clock")
++        );
+         input.initial.native_parameters.soil_depth_m.pop();
+         assert_eq!(
+             validate_v2_preflight(&input),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2306:
+         );
+     }
+ 
+-    fn admission_cold_fixture() -> (ColdSnowRawSupportV1, Vec<ColdSnowDayV1>, Vec<openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeDayEnvelope>) {
+-        let input = decode(include_bytes!("../../../../tests/fixtures/native_supplied/two_days.json")).expect("common fixture");
+-        let envelopes = input.days.iter().enumerate().map(|(index, _)| day_envelope(&input, index).expect("valid common envelope")).collect::<Vec<_>>();
+-        let support = ColdSnowRawSupportV1 { support_id:"cold-support".into(), material:ColdSnowMaterial { density_kg_m3:100., grain_radius_um:100. }, site:ColdSnowSite { area_id:"area".into(), provider_id:"provider".into(), latitude_deg:43., longitude_deg:243., elevation_m:1., timezone:"UTC".into() }, cover:ColdSnowCover { sigma_topo_m:25., provenance:Provenance { producer_id:"test".into(), source_uri:"test".into(), method:"test".into(), assumptions:vec!["test".into()] } }, raw_basis:ColdSnowRawBasis { basis_id:"OPENWEPP_COLD_RAW_BASIS_V1".into(), sha256:"183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7".into(), length_bytes:9_227_603 } };
+-        let days = envelopes.iter().map(|envelope| ColdSnowDayV1 { control:"ASSUMED_FOR_EXECUTION".into(), support_id:"cold-support".into(), clocks:(0_u64..48).map(|slot| { let ordinal=envelope.identity.day_ordinal*48+slot; let start=envelope.identity.start_epoch_s+slot*1800; ColdSnowClock { clock_ordinal:ordinal, start_epoch_s:start, end_epoch_s:start+1800, thermal_interval_id:1_000_000+ordinal*2, cover_proposal_id:1_000_001+ordinal*2, right_endpoint_dry_snow:None } }).collect() }).collect();
++    fn admission_cold_fixture() -> (
++        ColdSnowRawSupportV1,
++        Vec<ColdSnowDayV1>,
++        Vec<openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeDayEnvelope>,
++    ) {
++        let input = decode(include_bytes!(
++            "../../../../tests/fixtures/native_supplied/two_days.json"
++        ))
++        .expect("common fixture");
++        let envelopes = input
++            .days
++            .iter()
++            .enumerate()
++            .map(|(index, _)| day_envelope(&input, index).expect("valid common envelope"))
++            .collect::<Vec<_>>();
++        let support = ColdSnowRawSupportV1 {
++            support_id: "cold-support".into(),
++            material: ColdSnowMaterial {
++                density_kg_m3: 100.,
++                grain_radius_um: 100.,
++            },
++            site: ColdSnowSite {
++                area_id: "area".into(),
++                provider_id: "provider".into(),
++                latitude_deg: 43.,
++                longitude_deg: 243.,
++                elevation_m: 1.,
++                timezone: "UTC".into(),
++            },
++            cover: ColdSnowCover {
++                sigma_topo_m: 25.,
++                provenance: Provenance {
++                    producer_id: "test".into(),
++                    source_uri: "test".into(),
++                    method: "test".into(),
++                    assumptions: vec!["test".into()],
++                },
++            },
++            raw_basis: ColdSnowRawBasis {
++                basis_id: "OPENWEPP_COLD_RAW_BASIS_V1".into(),
++                sha256: "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7".into(),
++                length_bytes: 9_227_603,
++            },
++        };
++        let days = envelopes
++            .iter()
++            .map(|envelope| ColdSnowDayV1 {
++                control: "ASSUMED_FOR_EXECUTION".into(),
++                support_id: "cold-support".into(),
++                clocks: (0_u64..48)
++                    .map(|slot| {
++                        let ordinal = envelope.identity.day_ordinal * 48 + slot;
++                        let start = envelope.identity.start_epoch_s + slot * 1800;
++                        ColdSnowClock {
++                            clock_ordinal: ordinal,
++                            start_epoch_s: start,
++                            end_epoch_s: start + 1800,
++                            thermal_interval_id: 1_000_000 + ordinal * 2,
++                            cover_proposal_id: 1_000_001 + ordinal * 2,
++                            right_endpoint_dry_snow: None,
++                        }
++                    })
++                    .collect(),
++            })
++            .collect();
+         (support, days, envelopes)
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2317:
+     #[test]
+     fn shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases() {
+         let (support, days, envelopes) = admission_cold_fixture();
+-        assert_eq!(DirectGenericColdRunInput::try_new(&support, &days, &envelopes).expect("qualified").days().len(), 2);
+-        let mut local = days.clone(); local[1].clocks[0].clock_ordinal = 0;
++        assert_eq!(
++            DirectGenericColdRunInput::try_new(&support, &days, &envelopes)
++                .expect("qualified")
++                .days()
++                .len(),
++            2
++        );
++        let mut local = days.clone();
++        local[1].clocks[0].clock_ordinal = 0;
+         assert!(DirectGenericColdRunInput::try_new(&support, &local, &envelopes).is_err());
+-        let mut duplicate = days.clone(); duplicate[1].clocks[0].thermal_interval_id = days[0].clocks[0].thermal_interval_id;
++        let mut duplicate = days.clone();
++        duplicate[1].clocks[0].thermal_interval_id = days[0].clocks[0].thermal_interval_id;
+         assert!(DirectGenericColdRunInput::try_new(&support, &duplicate, &envelopes).is_err());
+-        let mut future = days.clone(); future[0].clocks[0].thermal_interval_id = envelopes[1].requests()[0].interval_id;
++        let mut future = days.clone();
++        future[0].clocks[0].thermal_interval_id = envelopes[1].requests()[0].interval_id;
+         assert!(DirectGenericColdRunInput::try_new(&support, &future, &envelopes).is_err());
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2330:
+     fn common_nullable_fields_remain_required_for_v2_wire() {
+         let base: serde_json::Value = serde_json::from_slice(include_bytes!(
+             "../../../../tests/fixtures/native_supplied/two_days.json"
+-        )).expect("fixture");
++        ))
++        .expect("fixture");
+         let paths = [
+-            ("initial.mass_temperature_seed.litter_liquid_fraction_at_freezing", 0_usize),
++            (
++                "initial.mass_temperature_seed.litter_liquid_fraction_at_freezing",
++                0_usize,
++            ),
+             ("days.0.root_demand.management_pltol", 1_usize),
+             ("days.0.requests.0.boundary.canopy_provider_id", 2_usize),
+         ];
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2339:
+         for (label, kind) in paths {
+             let mut value = base.clone();
+             match kind {
+-                0 => { value["initial"]["mass_temperature_seed"].as_object_mut().expect(label).remove("litter_liquid_fraction_at_freezing"); }
+-                1 => { value["days"][0]["root_demand"].as_object_mut().expect(label).remove("management_pltol"); }
+-                _ => { value["days"][0]["requests"][0]["boundary"].as_object_mut().expect(label).remove("canopy_provider_id"); }
++                0 => {
++                    value["initial"]["mass_temperature_seed"]
++                        .as_object_mut()
++                        .expect(label)
++                        .remove("litter_liquid_fraction_at_freezing");
++                }
++                1 => {
++                    value["days"][0]["root_demand"]
++                        .as_object_mut()
++                        .expect(label)
++                        .remove("management_pltol");
++                }
++                _ => {
++                    value["days"][0]["requests"][0]["boundary"]
++                        .as_object_mut()
++                        .expect(label)
++                        .remove("canopy_provider_id");
++                }
+             }
+-            assert!(validate_required_nullable_presence(&serde_json::to_vec(&value).expect(label)).is_err(), "{label}");
++            assert!(
++                validate_required_nullable_presence(&serde_json::to_vec(&value).expect(label))
++                    .is_err(),
++                "{label}"
++            );
+         }
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2914:
+             late_requests, envelopes[0].rain_receipts().to_vec(),
+         ).expect("matched late envelope");
+         let late_before = frame.clone();
+-        assert!(executor
+-            .run_supplied_native_daily_packet(&mut frame, &late_packet, &proofs[0], &late_envelope)
+-            .is_err());
++        assert!(
++            executor
++                .run_supplied_native_daily_packet(
++                    &mut frame,
++                    &late_packet,
++                    &proofs[0],
++                    &late_envelope
++                )
++                .is_err()
++        );
+         assert_eq!(frame, late_before);
+         let mut nonzero_root = packets[0].clone();
+         nonzero_root
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:3072:
+         let mut mutable_source_copy = envelopes[1].clone();
+         mutable_source_copy.identity.utc_date = "2026-01-03".into();
+         let source_copy_before = frame.clone();
+-        assert!(executor
+-            .run_supplied_native_daily_packet(
+-                &mut frame,
+-                &packets[1],
+-                &proofs[1],
+-                &mutable_source_copy
+-            )
+-            .is_err());
++        assert!(
++            executor
++                .run_supplied_native_daily_packet(
++                    &mut frame,
++                    &packets[1],
++                    &proofs[1],
++                    &mutable_source_copy
++                )
++                .is_err()
++        );
+         assert_eq!(frame, source_copy_before);
+         assert_eq!(
+             frame.lanes[0]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:3258:
+             assert!(wb14.runoff_energy.as_j_m2().is_finite());
+         }
+         let hourly = first.receipt_snapshots().collect::<Vec<_>>();
+-        assert!(hourly
+-            .iter()
+-            .any(|receipt| receipt.transport_poststate() != receipt.thermal_poststate()));
++        assert!(
++            hourly
++                .iter()
++                .any(|receipt| receipt.transport_poststate() != receipt.thermal_poststate())
++        );
+         for pair in hourly.windows(2) {
+             assert_eq!(pair[0].transport_poststate(), pair[1].thermal_prestate());
+             assert_eq!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:3296:
+                 .last_end_time_s(),
+             Some(172_800.0)
+         );
+-        assert!(second
+-            .inventory()
+-            .accepted_piece_counts()
+-            .iter()
+-            .all(|count| *count > 0));
++        assert!(
++            second
++                .inventory()
++                .accepted_piece_counts()
++                .iter()
++                .all(|count| *count > 0)
++        );
+         let first_sink =
+             openwepp_hillslope_output::native_daily_sink::render_native_daily_sink(&first)
+                 .expect("first sealed result renders as native sink");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4:
+ use std::fs;
+ use std::path::{Path, PathBuf};
+ 
+-use openwepp_hillslope_orchestrator::{supplied_native_contract::DirectGenericColdRunInput, DirectExecutorMode, DirectFrameExecutor};
++use openwepp_hillslope_orchestrator::{
++    DirectExecutorMode, DirectFrameExecutor, supplied_native_contract::DirectGenericColdRunInput,
++};
+ use serde::{Deserialize, Serialize};
+ 
+ use crate::api::{HillslopeRunReport, HillslopeRunRequest};
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:18:
+ 
+ use super::supplied_native::{self, SuppliedNativeGroundRunV1};
+ use super::supplied_native_publication::{
+-    atomic_create_only, publish_native_day, AtomicCreateOnly, NativeDayPublication,
++    AtomicCreateOnly, NativeDayPublication, atomic_create_only, publish_native_day,
+ };
+ 
+ const NATIVE_KEY: &str = "supplied_native_ground_v1";
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:96:
+             source,
+         })?;
+     if v2 {
+-        supplied_native::validate_required_nullable_presence(&supplied_bytes)
+-            .map_err(admission)?;
++        supplied_native::validate_required_nullable_presence(&supplied_bytes).map_err(admission)?;
+         supplied_native::validate_v2_required_nullable_presence(&supplied_bytes)
+             .map_err(admission)?;
+         let input = supplied_native::decode_v2(&supplied_bytes)
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:123:
+                 .push(supplied_native::qualified_plant_free(&day.plant_free_day).map_err(convert)?);
+         }
+         let cold_run = DirectGenericColdRunInput::try_new(
+-            &projection.cold_support, &projection.cold_days, &envelopes,
+-        ).map_err(|_| admission("supplied_native_v2.cold_run"))?;
++            &projection.cold_support,
++            &projection.cold_days,
++            &envelopes,
++        )
++        .map_err(|_| admission("supplied_native_v2.cold_run"))?;
+         let mut frame = supplied_native::initial_frame(&projection.common).map_err(convert)?;
+         let run_digest = sha256_bytes_hex(&runfile_bytes);
+         let supplied_digest = sha256_bytes_hex(&supplied_bytes);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:142:
+                 .map_err(
+                     |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source: error },
+                 )?;
+-            let sink = openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(
+-                &result,
+-            )
+-            .map_err(sink_commit)?;
++            let sink =
++                openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(&result)
++                    .map_err(sink_commit)?;
+             let identity = &projection.common.days[index].identity;
+             publish_native_day(&NativeDayPublication {
+                 native_daily: &config.native_daily,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:738:
+     use crate::api::HillslopeRunRequest;
+     use crate::errors::{HillslopeCliError, SuppliedNativeGroundAdmissionError};
+     use crate::policy::SidecarPolicy;
+-    use crate::{execute_hillslope_run_with_runtime_policy, HillslopeRuntimeSelectionPolicy};
++    use crate::{HillslopeRuntimeSelectionPolicy, execute_hillslope_run_with_runtime_policy};
+ 
+     use super::super::supplied_native_publication::{
+         set_test_day_manifest_publication_failure, set_test_final_manifest_failure,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:745:
+     };
+     use super::{
+-        set_test_snapshot_mutation, TEST_MUTATE_RUNFILE_AFTER_DAY_ONE,
+-        TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST, TEST_MUTATE_SUPPLIED_AFTER_DAY_ONE,
+-        TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE,
++        TEST_MUTATE_RUNFILE_AFTER_DAY_ONE, TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST,
++        TEST_MUTATE_SUPPLIED_AFTER_DAY_ONE, TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE,
++        set_test_snapshot_mutation,
+     };
+ 
+     static TEST_ID: AtomicUsize = AtomicUsize::new(0);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:838:
+ 
+     fn assert_no_stage(dir: &Path) {
+         let lane = dir.join("native-days/42/lane-000");
+-        assert!(fs::read_dir(lane)
+-            .expect("native day directory")
+-            .all(|entry| !entry
+-                .expect("day entry")
+-                .file_name()
+-                .to_string_lossy()
+-                .ends_with(".stage")));
++        assert!(
++            fs::read_dir(lane)
++                .expect("native day directory")
++                .all(|entry| !entry
++                    .expect("day entry")
++                    .file_name()
++                    .to_string_lossy()
++                    .ends_with(".stage"))
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1097:
+                 source: SuppliedNativeGroundAdmissionError::SinkCommit { .. }
+             }
+         ));
+-        assert!(error
+-            .to_string()
+-            .contains("injected manifest publication failure"));
++        assert!(
++            error
++                .to_string()
++                .contains("injected manifest publication failure")
++        );
+         assert_eq!(day_pair_bytes(&dir).len(), 2);
+         assert!(!manifest.exists());
+         assert_no_stage(&dir);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1120:
+             let days = day_pair_bytes(&dir);
+             assert_eq!(days.len(), 4);
+             assert!(!manifest.exists());
+-            assert!(fs::read_dir(manifest.parent().expect("manifest parent"))
+-                .expect("manifest directory")
+-                .all(|entry| !entry
+-                    .expect("manifest entry")
+-                    .file_name()
+-                    .to_string_lossy()
+-                    .contains(".native-final-")));
++            assert!(
++                fs::read_dir(manifest.parent().expect("manifest parent"))
++                    .expect("manifest directory")
++                    .all(|entry| !entry
++                        .expect("manifest entry")
++                        .file_name()
++                        .to_string_lossy()
++                        .contains(".native-final-"))
++            );
+             execute_native(&dir, manifest.clone()).expect("retry succeeds");
+             assert_eq!(day_pair_bytes(&dir), days);
+             assert!(manifest.is_file());

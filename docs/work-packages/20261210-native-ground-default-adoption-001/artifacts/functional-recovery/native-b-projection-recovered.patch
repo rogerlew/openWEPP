@@ -1,0 +1,75 @@
+*** Begin Patch
+*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs
+@@
+ pub(crate) struct SuppliedNativeGroundRunV2 {
+@@
+     pub days: Vec<DayV2>,
+ }
++
++/// Lossless mechanical projection of the common V2 wire into the retained V1
++/// admission surfaces.  This is deliberately a move, not JSON
++/// serialization/reparsing: V2 shares every non-cold source operand with V1,
++/// while the cold envelope remains separately typed for the actual owner.
++pub(crate) struct SuppliedNativeV2Projection {
++    pub(crate) common: SuppliedNativeGroundRunV1,
++    pub(crate) cold_support: ColdSnowRawSupportV1,
++    pub(crate) cold_days: Vec<ColdSnowDayV1>,
++}
++
++impl SuppliedNativeGroundRunV2 {
++    pub(crate) fn into_v1_projection(self) -> SuppliedNativeV2Projection {
++        let Self {
++            schema: _,
++            version: _,
++            run_binding,
++            lane,
++            initial,
++            hydraulics,
++            plant_free,
++            cold_support,
++            days,
++        } = self;
++        let (days, cold_days) = days
++            .into_iter()
++            .map(|day| {
++                let DayV2 {
++                    identity,
++                    forcing_source,
++                    requests,
++                    rain_receipts,
++                    wb14,
++                    root_demand,
++                    plant_free_day,
++                    cold_snow,
++                } = day;
++                (
++                    Day {
++                        identity,
++                        forcing_source,
++                        requests,
++                        rain_receipts,
++                        wb14,
++                        root_demand,
++                        plant_free_day,
++                    },
++                    cold_snow,
++                )
++            })
++            .unzip();
++        SuppliedNativeV2Projection {
++            common: SuppliedNativeGroundRunV1 {
++                schema: "openwepp.supplied-native-ground".into(),
++                version: 1,
++                run_binding,
++                lane,
++                initial,
++                hydraulics,
++                plant_free,
++                days,
++            },
++            cold_support,
++            cold_days,
++        }
++    }
++}
+*** End Patch

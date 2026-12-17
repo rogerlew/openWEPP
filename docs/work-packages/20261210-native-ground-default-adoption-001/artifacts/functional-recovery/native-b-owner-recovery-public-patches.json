@@ -1,0 +1,324 @@
+[
+  {
+    "history_line": 532,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-            let endpoint = clock\n-                .right_endpoint_dry_snow\n-                .as_ref()\n-                .map(|receipt| {\n-                    let sealed = admit_dry_snow_receipt(receipt)?;\n-                    Ok(sealed.map(|receipt| NativeGroundGenericColdEndpoint {\n-                        event_id,\n-                        source: SnowReceiptIdentity {\n-                            clock: identity.clone(),\n-                            receipt_id: receipt_id(&clock.right_endpoint_dry_snow).to_string(),\n-                        },\n-                        receipt,\n-                    }))\n-                })\n-                .transpose()?\n-                .flatten();\n+            let source = SnowReceiptIdentity {\n+                clock: identity.clone(),\n+                receipt_id: receipt_id(&clock.right_endpoint_dry_snow).to_string(),\n+            };\n+            let endpoint = match &clock.right_endpoint_dry_snow {\n+                None => NativeGroundGenericColdEndpointSeal::Null,\n+                Some(receipt) => match admit_dry_snow_receipt(receipt)? {\n+                    Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(\n+                        NativeGroundGenericColdEndpoint { event_id, source, receipt },\n+                    ),\n+                    None => NativeGroundGenericColdEndpointSeal::Zero { event_id, source },\n+                },\n+            };\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 546,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-    NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,\n+    NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,\n+    NativeGroundGenericColdEndpointSeal,\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs\n@@\n-        assert!(records[0].identity.endpoint.is_some());\n-        assert!(records[1].identity.endpoint.is_none());\n+        assert!(matches!(records[0].identity.endpoint, NativeGroundGenericColdEndpointSeal::Positive(_)));\n+        assert!(matches!(records[1].identity.endpoint, NativeGroundGenericColdEndpointSeal::Null));\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 748,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-    Ok(DirectGenericColdDayInput {\n-        cover,\n-        clocks: clocks.into_boxed_slice(),\n-        publication: openwepp_hillslope_orchestrator::DirectGenericColdPublicationCustody {\n+    DirectGenericColdDayInput::try_new(\n+        cover,\n+        clocks.into_boxed_slice(),\n+        openwepp_hillslope_orchestrator::DirectGenericColdPublicationCustody {\n@@\n-        },\n-    })\n+        },\n+    )\n+    .map_err(|_| SuppliedNativeConversionError::Invalid(\"supplied_native_v2.cold_day\"))\n }\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 832,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n use openwepp_hillslope_orchestrator::supplied_native_contract::{\n+    DrySnowProvenance, DrySnowReceipt, DrySnowSolverWitness,\n@@\n-#[derive(Debug, Deserialize, Serialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct DrySnowReceipt {\n-    pub receipt_id: String,\n-    pub run_id: u64,\n-    pub source_id: String,\n-    pub provider_id: String,\n-    pub tile_id: String,\n-    pub area_id: String,\n-    pub utc_date: String,\n-    pub day_ordinal: u64,\n-    pub clock_ordinal: u64,\n-    pub start_epoch_s: u64,\n-    pub end_epoch_s: u64,\n-    pub phase: String,\n-    pub producer_profile: String,\n-    pub caloric_model_id: String,\n-    pub mass_kg_m2: f64,\n-    pub enthalpy_j_m2: f64,\n-    pub temperature_k: Option<f64>,\n-    pub receiver_lineage: String,\n-    pub provenance: DrySnowProvenance,\n-    pub solver_witness: Option<DrySnowSolverWitness>,\n-}\n-\n-#[derive(Debug, Deserialize, Serialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct DrySnowSolverWitness {\n-    pub air_temperature_k: f64,\n-    pub actual_vapor_pressure_pa: f64,\n-    pub evaluations: u64,\n-    pub midpoint_evaluations: u64,\n-    pub half_width_k: f64,\n-    pub absolute_residual_kg_m3: f64,\n-}\n-\n-#[derive(Debug, Deserialize, Serialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct DrySnowProvenance {\n-    pub humidity_convention: String,\n-    pub conversion_method: String,\n-    pub conversion_reference: String,\n-    pub source_identity: String,\n-    pub support: String,\n-    pub units: String,\n-}\n-\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 851,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-    DrySnowProvenance, DrySnowReceipt, DrySnowSolverWitness,\n+    DrySnowReceipt,\n@@\n-use serde::{Deserialize, Serialize};\n+use serde::Deserialize;\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 903,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n use openwepp_hillslope_orchestrator::supplied_native_contract::{\n-    DrySnowReceipt,\n+    admit_dry_snow_receipt, DrySnowReceipt,\n@@\n-pub(crate) fn admit_dry_snow_receipt(\n+fn admit_dry_snow_receipt_legacy(\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 910,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-                Some(receipt) => match admit_dry_snow_receipt(receipt)? {\n+                Some(receipt) => match admit_dry_snow_receipt(receipt)\n+                    .map_err(|_| SuppliedNativeConversionError::Invalid(\"supplied_native_v2.cold_receipt\"))? {\n@@\n-                admit_dry_snow_receipt(receipt).map_err(|_| \"supplied_native_v2.cold_receipt\")?;\n+                admit_dry_snow_receipt(receipt).map_err(|_| \"supplied_native_v2.cold_receipt\")?;\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 953,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-/// Converts a sealed V2 endpoint receipt through the meteorology-owned PC5\n-/// admission seam.  This does not run the caloric producer or replace source\n-/// P/H/T; it only returns its checked receiver copy.\n-fn admit_dry_snow_receipt_legacy(\n-    value: &DrySnowReceipt,\n-) -> Result<Option<PrecipitationCaloricReceipt>, SuppliedNativeConversionError> {\n-    let convention = match value.provenance.humidity_convention.as_str() {\n-        \"DirectVaporPressure\" => HumidityConvention::DirectVaporPressure,\n-        \"RelativeHumidityWater\" => HumidityConvention::RelativeHumidityWater,\n-        \"RelativeHumidityIce\" => HumidityConvention::RelativeHumidityIce,\n-        _ => {\n-            return Err(SuppliedNativeConversionError::Invalid(\n-                \"supplied_native_v2.cold_receipt\",\n-            ));\n-        }\n-    };\n-    let provenance = VaporPressureProvenance::try_new(\n-        convention,\n-        value.provenance.conversion_method.clone(),\n-        value.provenance.conversion_reference.clone(),\n-        value.provenance.source_identity.clone(),\n-        value.provenance.support.clone(),\n-        value.provenance.units.clone(),\n-    )\n-    .map_err(|_| SuppliedNativeConversionError::Invalid(\"supplied_native_v2.cold_receipt\"))?;\n-    let witness = value\n-        .solver_witness\n-        .as_ref()\n-        .map(|witness| {\n-            Ok(ExternalDryReceiptWitness {\n-                air_temperature: kelvin(witness.air_temperature_k)?,\n-                actual_vapor_pressure: ActualVaporPressurePascals::try_new(\n-                    witness.actual_vapor_pressure_pa,\n-                )\n-                .map_err(|_| {\n-                    SuppliedNativeConversionError::Invalid(\"supplied_native_v2.cold_receipt\")\n-                })?,\n-                evaluations: witness.evaluations,\n-                midpoint_evaluations: witness.midpoint_evaluations,\n-                half_width_k: witness.half_width_k,\n-                absolute_residual_kg_m3: witness.absolute_residual_kg_m3,\n-            })\n-        })\n-        .transpose()?;\n-    let result = admit_external_dry_receipt(ExternalDryReceiptInput {\n-        mass: mass(value.mass_kg_m2)?,\n-        enthalpy: energy(value.enthalpy_j_m2)?,\n-        temperature: value.temperature_k.map(kelvin).transpose()?,\n-        vapor_pressure_provenance: provenance,\n-        witness,\n-    })\n-    .map_err(|_| SuppliedNativeConversionError::Invalid(\"supplied_native_v2.cold_receipt\"))?;\n-    match result {\n-        PrecipitationCaloricResult::Receipt(receipt) => Ok(Some(receipt)),\n-        PrecipitationCaloricResult::ZeroMass(_) => Ok(None),\n-    }\n-}\n-\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 974,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-use openwepp_meteorology::precipitation_caloric::{\n-    admit_external_dry_receipt, ActualVaporPressurePascals, ExternalDryReceiptInput,\n-    ExternalDryReceiptWitness, HumidityConvention, PrecipitationCaloricReceipt,\n-    PrecipitationCaloricResult, VaporPressureProvenance,\n-};\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1008,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n pub(crate) fn generic_cold_day(\n     support: &ColdSnowRawSupportV1,\n     day: &DayV2,\n-    run_id: u64,\n+    envelope: &SuppliedNativeDayEnvelope,\n@@\n-            run_id,\n+            run_id: envelope.binding.run_id,\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1029,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-    envelope: &SuppliedNativeDayEnvelope,\n+    run_id: u64,\n@@\n-            run_id: envelope.binding.run_id,\n+            run_id,\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs\n@@\n         supplied_native::validate_v2_preflight(&input).map_err(admission)?;\n+        let cold_days = input\n+            .days\n+            .iter()\n+            .map(|day| supplied_native::generic_cold_day(\n+                &input.cold_support, day, input.run_binding.run_id\n+            ).map_err(convert))\n+            .collect::<Result<Vec<_>, _>>()?;\n@@\n-        let cold_days = projection\n-            .cold_days\n-            .iter()\n-            .zip(&envelopes)\n-            .map(|(day, envelope)| supplied_native::generic_cold_day(\n-                &projection.cold_support, day, envelope\n-            ).map_err(convert))\n-            .collect::<Result<Vec<_>, _>>()?;\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1056,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n pub(crate) fn generic_cold_day(\n     support: &ColdSnowRawSupportV1,\n-    day: &DayV2,\n-    run_id: u64,\n+    cold: &ColdSnowDayV1,\n+    envelope: &SuppliedNativeDayEnvelope,\n ) -> Result<DirectGenericColdDayInput, SuppliedNativeConversionError> {\n-    let (utc_year, utc_day_of_year) = cold_utc_date(&day.identity.utc_date)?;\n-    let first = day\n-        .cold_snow\n+    let (utc_year, utc_day_of_year) = cold_utc_date(&envelope.identity.utc_date)?;\n+    let first = cold\n@@\n-    let clocks = day\n-        .cold_snow\n-        .clocks\n+    let clocks = cold.clocks\n@@\n-            run_id,\n-            day_ordinal: day.identity.day_ordinal,\n+            run_id: envelope.binding.run_id,\n+            day_ordinal: envelope.identity.day_ordinal,\n@@\n-            utc_date: day.identity.utc_date.clone(),\n+            utc_date: envelope.identity.utc_date.clone(),\n@@\n-            utc_hours: day\n-                .cold_snow\n-                .clocks\n+            utc_hours: cold.clocks\n@@\n-            endpoint_receipts_json: day\n-                .cold_snow\n-                .clocks\n+            endpoint_receipts_json: cold.clocks\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1109,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n         },\n+        envelope.binding.clone(),\n+        envelope.identity.clone(),\n     )\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1211,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n         qualified_plant_free, validate_canonical_receipts, validate_canonical_requests,\n-        validate_header, validate_v2_preflight, validate_warm_bare_semantics,\n+        validate_header, validate_required_nullable_presence, validate_v2_preflight, validate_warm_bare_semantics,\n@@\n     fn v2_cold_wire_accepts_complete_ten_layer_preflight_fixture() {\n@@\n     }\n+\n+    #[test]\n+    fn common_nullable_fields_remain_required_for_v2_wire() {\n+        let base: serde_json::Value = serde_json::from_slice(include_bytes!(\n+            \"../../../../tests/fixtures/native_supplied/two_days.json\"\n+        )).expect(\"fixture\");\n+        let paths = [\n+            (\"initial.mass_temperature_seed.litter_liquid_fraction_at_freezing\", 0_usize),\n+            (\"days.0.root_demand.management_pltol\", 1_usize),\n+            (\"days.0.requests.0.boundary.canopy_provider_id\", 2_usize),\n+        ];\n+        for (label, kind) in paths {\n+            let mut value = base.clone();\n+            match kind {\n+                0 => { value[\"initial\"][\"mass_temperature_seed\"].as_object_mut().expect(label).remove(\"litter_liquid_fraction_at_freezing\"); }\n+                1 => { value[\"days\"][0][\"root_demand\"].as_object_mut().expect(label).remove(\"management_pltol\"); }\n+                _ => { value[\"days\"][0][\"requests\"][0][\"boundary\"].as_object_mut().expect(label).remove(\"canopy_provider_id\"); }\n+            }\n+            assert!(validate_required_nullable_presence(&serde_json::to_vec(&value).expect(label)).is_err(), \"{label}\");\n+        }\n+    }\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1381,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-    let mut thermal_ids = std::collections::BTreeSet::new();\n-    let mut proposal_ids = std::collections::BTreeSet::new();\n+    let mut cold_ids = std::collections::BTreeSet::new();\n+    let request_ids = input.days.iter().flat_map(|day| day.requests.iter().map(|request| request.interval_id)).collect::<std::collections::BTreeSet<_>>();\n@@\n-                || !thermal_ids.insert(clock.thermal_interval_id)\n-                || !proposal_ids.insert(clock.cover_proposal_id)\n+                || request_ids.contains(&clock.thermal_interval_id)\n+                || request_ids.contains(&clock.cover_proposal_id)\n+                || !cold_ids.insert(clock.thermal_interval_id)\n+                || !cold_ids.insert(clock.cover_proposal_id)\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1388,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-                .map(|i| serde_json::json!({\"clock_ordinal\":day_ordinal*48+i,\"start_epoch_s\":start+i*1800,\"end_epoch_s\":start+(i+1)*1800,\"thermal_interval_id\":day_ordinal*48+i+1,\"cover_proposal_id\":day_ordinal*48+i+1,\"right_endpoint_dry_snow\":null}))\n+                .map(|i| serde_json::json!({\"clock_ordinal\":day_ordinal*48+i,\"start_epoch_s\":start+i*1800,\"end_epoch_s\":start+(i+1)*1800,\"thermal_interval_id\":1_000_000+day_ordinal*96+i*2,\"cover_proposal_id\":1_000_001+day_ordinal*96+i*2,\"right_endpoint_dry_snow\":null}))\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1420,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-                        receipt.clock_ordinal != index\n+                        receipt.clock_ordinal != global_clock\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1427,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n         let mut input = decode_v2(&serde_json::to_vec(&value).expect(\"encode\")).expect(\"v2 decode\");\n         assert_eq!(validate_v2_preflight(&input), Ok(()));\n+        let mut cross_family = input.clone();\n+        let id = cross_family.days[0].cold_snow.clocks[0].thermal_interval_id;\n+        cross_family.days[0].cold_snow.clocks[0].cover_proposal_id = id;\n+        assert_eq!(validate_v2_preflight(&cross_family), Err(\"supplied_native_v2.clock\"));\n+        let mut future_request_alias = input.clone();\n+        let later_request = future_request_alias.days[1].requests[0].interval_id;\n+        future_request_alias.days[0].cold_snow.clocks[0].thermal_interval_id = later_request;\n+        assert_eq!(validate_v2_preflight(&future_request_alias), Err(\"supplied_native_v2.clock\"));\n         input.initial.native_parameters.soil_depth_m.pop();\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1448,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-        let mut input = decode_v2(&serde_json::to_vec(&value).expect(\"encode\")).expect(\"v2 decode\");\n+        let encoded = serde_json::to_vec(&value).expect(\"encode\");\n+        let mut input = decode_v2(&encoded).expect(\"v2 decode\");\n@@\n-        let mut cross_family = input.clone();\n+        let mut cross_family = decode_v2(&encoded).expect(\"v2 decode\");\n@@\n-        let mut future_request_alias = input.clone();\n+        let mut future_request_alias = decode_v2(&encoded).expect(\"v2 decode\");\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1521,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-    admit_dry_snow_receipt, DrySnowReceipt,\n+    admit_dry_snow_receipt, ColdSnowClock, ColdSnowDayV1, DrySnowReceipt,\n@@\n-#[derive(Debug, Deserialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct ColdSnowDayV1 {\n-    pub control: String,\n-    pub support_id: String,\n-    pub clocks: Vec<ColdSnowClock>,\n-}\n-\n-#[derive(Debug, Deserialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct ColdSnowClock {\n-    pub clock_ordinal: u64,\n-    pub start_epoch_s: u64,\n-    pub end_epoch_s: u64,\n-    pub thermal_interval_id: u64,\n-    pub cover_proposal_id: u64,\n-    pub right_endpoint_dry_snow: Option<DrySnowReceipt>,\n-}\n-\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1544,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-    admit_dry_snow_receipt, ColdSnowClock, ColdSnowDayV1, DrySnowReceipt,\n+    admit_dry_snow_receipt, ColdSnowDayV1, DrySnowReceipt,\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1596,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-    admit_dry_snow_receipt, ColdSnowDayV1, DrySnowReceipt,\n+    admit_dry_snow_receipt, ColdSnowDayV1, ColdSnowRawSupportV1, DrySnowReceipt,\n@@\n-#[derive(Debug, Deserialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct ColdSnowRawSupportV1 {\n-    pub support_id: String,\n-    pub material: ColdSnowMaterial,\n-    pub site: ColdSnowSite,\n-    pub cover: ColdSnowCover,\n-    pub raw_basis: ColdSnowRawBasis,\n-}\n-\n-#[derive(Debug, Deserialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct ColdSnowCover {\n-    pub sigma_topo_m: f64,\n-    pub provenance: Provenance,\n-}\n-\n-#[derive(Debug, Deserialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct ColdSnowMaterial {\n-    pub density_kg_m3: f64,\n-    pub grain_radius_um: f64,\n-}\n-\n-#[derive(Debug, Deserialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct ColdSnowSite {\n-    pub area_id: String,\n-    pub provider_id: String,\n-    pub latitude_deg: f64,\n-    pub longitude_deg: f64,\n-    pub elevation_m: f64,\n-    pub timezone: String,\n-}\n-\n-#[derive(Debug, Deserialize)]\n-#[serde(deny_unknown_fields)]\n-pub(crate) struct ColdSnowRawBasis {\n-    pub basis_id: String,\n-    pub sha256: String,\n-    pub length_bytes: u64,\n-}\n-\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  },
+  {
+    "history_line": 1610,
+    "patch": "*** Begin Patch\n*** Update File: /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs\n@@\n-        || !valid_provenance(&input.cold_support.cover.provenance)\n+        || !valid_cold_provenance(&input.cold_support.cover.provenance)\n@@\n fn valid_provenance(value: &Provenance) -> bool {\n@@\n }\n+\n+fn valid_cold_provenance(value: &openwepp_hillslope_orchestrator::supplied_native_contract::Provenance) -> bool {\n+    !value.producer_id.is_empty() && !value.source_uri.is_empty() && !value.method.is_empty()\n+}\n*** End Patch",
+    "output": [
+      {
+        "type": "input_text",
+        "text": "Script completed\nWall time 0.0 seconds\nOutput:\n"
+      },
+      {
+        "type": "input_text",
+        "text": "{}"
+      }
+    ]
+  }
+]
