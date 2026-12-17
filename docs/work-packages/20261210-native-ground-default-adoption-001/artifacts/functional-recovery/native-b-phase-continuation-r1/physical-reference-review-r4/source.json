@@ -1,0 +1,16 @@
+{
+  "status": "HOLD_FINAL_FROZEN_PARTIAL_REFERENCE",
+  "captured_utc": "2026-12-17T16:50:34.474794+00:00",
+  "files_sha256": {
+    "native_b_phase_reference.py": "ad8f3823bc9d4e8436b5bdcc8ca820d3ae42b2a0803b8662a84d223189e34476",
+    "native_b_phase_reference_selfcheck.py": "cc39df7ee57b6c17178eacbad92f5e20b3563a6656b1fd0d836638005039fda0",
+    "native_b_phase_v3_audit.py": "d6a1bb4722561b30eafbab1e61cdbc3000f5add4a4a5abde0ee96b4c60f721b7"
+  },
+  "limitations": [
+    "No authentic phase trajectory",
+    "Mixed hourly/request/rain and hydraulic-edge joins incomplete",
+    "Global daily/prefix ground fold and scales incomplete",
+    "Executable dependency custody incomplete"
+  ],
+  "selfcheck_log": "../../r3-phase-ground-r1.log"
+}

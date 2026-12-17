@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-phase-frozen-r3/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-daylight-regression-r1",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-daylight-regression-r1/output",
+    "--policy",
+    "compat"
+  ],
+  "source_base": "c1d11f02bcb91983464e073e7bbb8307a224c24c",
+  "source_patch_sha256": "52a4add5924bd01f07776c6a709705fd4c8331c46b1b78d36b698314e0891ce0",
+  "binary_sha256": "57671b06d3767ae155a4fca09ac8e69c5fe93f5f0a0a6fc2265c035e6500a79e",
+  "input_sha256": "366715485fc3cc411b97d5bcaab53e68467ba1cd4f1b5bae3cd63008d932ee72",
+  "start_utc": "2026-12-17T17:01:21.117581+00:00",
+  "exit_code": 0,
+  "wall_seconds": 9.40163006001967,
+  "expected_output_sha256": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca",
+  "output_sha256": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca",
+  "byte_preservation": true
+}

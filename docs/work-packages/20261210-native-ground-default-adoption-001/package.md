@@ -2,7 +2,18 @@
 
 ## Functional model ExecPlan
 
-**Current recovery state (2026-12-17T12:41:15Z):** Both original independent reviewers
+**Current execution (17:04Z):** First frozen phase regression:2976PASS/1FAIL/40skip;
+the accidental test solar/forcing mismatch is restored and its focused test
+passes. Full rerun is active on reconstructed eleven-file patch8e2ee17d
+againstc1d11f02 (`phase-source-freeze-r4`), session97934; production is unchanged
+from the tested release cut52a4add5. Strict Clippy FAIL27; no waiver. Fresh release
+binary57671b06 completes unchanged dark/daylight controls with byte-identical
+outputs (6.105s/9.402s). Fmt/doctests/auth11 and static authority checks PASS.
+V3 publication remains fail-closed. Independent reference local fixes are accepted,
+but mixed-day audit, complete dependency admission and physical trajectory remain
+HOLD. No fullB, default or deployment qualification; no new functional milestone.
+
+**Last accepted functional milestone (2026-12-17T12:41:15Z):** Both original independent reviewers
 accept the ordinary prescribed cold full-day **positive-shortwave** milestone.
 The real V2 CLI publishes the entire day (release wall8.727s); unchanged dark
 control output is byte-identical to its accepted result. Full independent oracle
@@ -10,7 +21,7 @@ and separately carried10/3 references PASS unchanged predicates. Worst gross
 energy discrepancy8.7894e-9J/m² and litterSW refinement1.8627e-8J/m² are below
 1e-6; worst history refinement5.8208e-11kg/m² is below1e-9. The accepted daylight source cut has full correctness
 PASS2962/40skip; strictworkspace Clippy, fmt, doctests, auth11 and authority checks
-PASS on that cut. The later dirty phase increment has no current full regression or dual acceptance. Failed checker/invocation versions remain retained and corrected under
+PASS on that cut. The later phase increment remains unaccepted; its current checks and blockers are recorded above. Failed checker/invocation versions remain retained and corrected under
 same-review verification. This is a prescribed control, not actual-May qualification.
 
 FullB remains incomplete: phase transitions, melt/refreeze/drainage and
@@ -21,8 +32,7 @@ observation is not deployment/performance qualification. The reviewed NP20 full-
 admission. Its unchanged-input runtime attempt stops at NG-E-003 generic cold
 optical response and publishes nothing. One independently reviewed
 error-only probe identifies snowT=273.150032742467090K at trial stage
-62044.8486328125s; other optical operands remain in bounds. Production source
-is restored exactly. NG40/SnowCover3 static authority is now adopted after original dual review;
+62044.8486328125s; other optical operands remain in bounds. Probe source was restored exactly before the later phase edits. NG40/SnowCover3 static authority is now adopted after original dual review;
 production implementation of warming-to-melt/drain continuation and already-
 isothermal next-clock entry is active. The trial time is not a qualified
 event-onset time. All12 positive dry receipts have canonical producer
@@ -36,10 +46,10 @@ Completed source/evidence committed and pushed as
 NP20 input authority and full-May attempt records pushed as4f0f5b36c; remote
 main equality verified. Previous accepted cold commitsb0abed64/dbdfb0df remain pushed.
 
-Effort active22.4719h, remaining1.5281h at16:02:54Z; outage
+Effort active23.4654h, remaining0.5346h at17:02:30Z; outage
 credit17.6467h stays excluded, concurrent work charged once. Only the functional
 milestone clock resets at this acceptance; the24h allowance does not reset.
-Next four-hour no-milestone assessment16:41:15Z; next hourly reassessment~16:25Z.
+Four-hour no-milestone assessment completed16:43:53Z (due16:41:15Z); next hourly reassessment~17:25Z.
 Hard24h assessment remains17:34:35Z. FullB+C–E/security within remaining allowance
 is not credibly forecast; F has no automatic allocation.
 
@@ -439,6 +449,11 @@ next acceptance test with each decision.
 
 | 2026-12-17T16:02:54Z | 22.4719 | 0.6382 | Outage17.6467h unchanged; no new exclusion | Root, sole Rust writer phase_publication_complete, Python writer wet_endpoint_finish, original primary serialized; concurrent wall once | Actual wet-cold daylight solver/receiver component PASS; recursive duplicate parser15PASS. Original physical-reference R2 HOLD, first conservation fixes underway. Frozen unaccepted11-file source reconstructs fromca962 pluspatch5d496be0; preserving/publishing evidence only. No ordinary phase day/newmilestone.1.5281h remain; fullB/C–F/default notcredible; hardstop17:34:35Z. |
 
+| 2026-12-17T16:24:37Z | 22.8339 | 0.3620 | Outage17.6467h unchanged; no new exclusion | Root hourly reassessment; sole Rust publication writer, Python carry author completed, original primary kernel review active; concurrent wall once | Mixed clock schema/continuity and wet referencecarry components PASS; primaryR3 closes two conservation findings, sourcekernelreview nowactive. V3 guard remains; shared coldcustody routing/inheritedbody, completeaudit/dependencycustody/fullcorrectness/dualreview/ordinaryphaseexecution remain.1.1661h remain, no milestone since12:41:15Z. Continue bounded fixes; readiness decision by16:45Z to reserve required validation or safe HOLD preservation. FullB/C–F/default notcredible, no renewed allowance. Hardstop17:34:35Z. |
+
+| 2026-12-17T16:43:53Z | 23.1550 | 0.3211 | Outage17.6467h unchanged; no new exclusion | Root mandatory four-hour assessment; Rustwriterpaused; originalprimary same-review and Python mixed-groundaudit active; concurrent wall once | No new functional milestone. Exactzero/historicalguard fixes and singlecontroller focusedgreen; frozen11-file patch52a4add5 reconstructs fromc1d11f02. Fullcritical nextest RUNNING session54051; sourcefixverification active.0.8450h remain. Phase/defaultqualification notforecast; stopnewRustfeatures, validatefrozenHOLDcut and preserveevidence. Python boundedfold/custody only through~17:00 thenfreeze. Hardstop17:34:35Z. |
+| 2026-12-17T17:02:30Z | 23.4654 | 0.3104 | Outage17.6467h unchanged; no new exclusions | Root final validation; original primary/QA; bounded Rust fixture and Python custody correction; overlap once | Frozen full2976PASS/1fixtureFAIL; Clippy27FAIL. Fresh dark/daylight controls byte-identical; source/binary52a4/57671b06. Only test restoration and bounded custody correction authorized; full rerun then preservation. 0.5346h remain; hardstop17:34:35Z, no phase/default acceptance. |
+
 ### 14:40Z reassessment — finish the physical carry and publication
 
 Last accepted functional milestone remains the prescribed cold daylight full day
@@ -715,6 +730,208 @@ and current full correctness/independent production reviews are absent.
 This checkpoint publishes source recovery and failed/partial evidence only;
 it does not commit the dirty production files or grant phase/default acceptance.
 Later active corrections require a later frozen cut.
+Recovery/evidence checkpoint committed and pushed as c1d11f02bcb91983464e073e7bbb8307a224c24c;
+remote main equality verified. No dirty production source was included.
+
+### Reference R3 partial fix verification and remaining carry gap
+
+Frozen `physical-reference-review-r3` (reference86d6113f…,selfchecked2f8281…,
+audit e3607e73… unchanged) is with the original primary for R2 findings1/2/5
+and clarification of the one audited ground-seed protocol. The current source
+gates the reconstructed liquid remainder, maps all litter liquid/vapor energy
+components with outward sensible sign, and gates mapped litter W/H plus all ten
+soil faces. `ground-negatives-r1.log` executes W/H/soil/omitted-Hv corruptions;
+`comparator-matrix-r1/r3.log` exercises carried six-family and limited producer
+energy/identity boundaries. These are component tests, not a full physical run.
+The earlier `ground-closure-r1.log` is a retained failure; a later temporary
+`/tmp/g.log` PASS was not promoted as durable evidence. Current later retained
+PASS logs, not that temporary file, support the corrected source.
+
+Root identified an additional open reference carry defect at16:14Z:
+`ColdComplete` returns evolved wet litter water, but `advance_48_carry` still
+uses the prior carry water for its entirely-cold branch. Wet gross coordinates
+are also discarded to35 entries. Correct returned wet W/gross carry and compare
+mixed cold clocks before claiming a continuous phase reference. This is not a
+reason to weaken production physical refreeze guards. Inherited V3 grammar,
+complete seed joins/dependency custody and independent acceptance remain open.
+
+### Original primary R3 disposition and bounded continuation
+
+`native_recovery_correctness` same-review verification is retained in
+`artifacts/functional-recovery/native-b-phase-continuation-r1/physical-reference-primary-r3.md`.
+R2 findings1 (remainder closure) and2 (wet ground ledger) are CLOSED; the concrete
+finding5 unit-precedence defect is CLOSED, with a MEDIUM producer-path boundary
+matrix gap still open. Finding4 is adjudicated: one fully audited producer
+preGROUND seed is permitted by the recorded protocol for conditional phase-on-
+qualified-ground component qualification only, never independent bare-prefix or
+fullB qualification. Complete inherited V2 audit and exact seed joins (finding3)
+and executable dependency custody (finding6) remain blocking. Verdict HOLD before
+any result-bearing phase trajectory.
+
+The two-HOLD reassessment supports a concrete continuation: verified physical
+closure/ledger corrections are real progress, not a renewed allowance. Finish
+entirely-cold wet reference carry, inherited schema/input joins and dependency
+custody; the Rust writer finishes mixed48-clock validation and integrated V3
+construction. Current remaining acceptance includes original dual source/references
+review, full critical correctness/quality and the frozen authentic attempt/control
+pair. No new functional milestone, tolerance relaxation or budget exclusion.
+FullB/C–F/default still cannot credibly fit the remaining original allowance.
+
+### 16:24Z hourly feasibility assessment
+
+Active22.8339h leaves1.1661h of the original allowance. The last accepted
+functional milestone is still12:41:15Z; component fixtures do not reset it.
+Mixed V3 schemas/clock continuity and actual wet-cold receiver support are
+improved, and the independent reference's evolved wet-water carry is corrected.
+The original primary is reviewing the eight frozen orchestrator source files;
+root verified their current hashes equal the pushed5d496be0 recovery patch.
+The publication writer may edit only output/runner until that review completes.
+
+Default adoption and fullB/C–F remain infeasible within this remaining allowance.
+A qualified phase increment is also uncertain: complete V3 body validation,
+reference admission/dependency custody, complementary reviews, full critical
+correctness/quality and authentic unchanged execution remain required. Continue
+only concrete outstanding corrections, then make a readiness decision by16:45Z
+so the remaining time supports meaningful validation or a truthful reviewed HOLD
+and recoverable source. This is an internal sequencing decision, not a renewed
+budget, acceptance waiver or owner stop. The four-hour no-milestone assessment
+is still due16:41:15Z and the mandatory24h assessment at17:34:35Z.
+
+### Production kernel primary R1: HOLD
+
+Original primary reviewed the eight frozen orchestrator files (Static plus supplied
+focused logs); full report is
+`artifacts/functional-recovery/native-b-phase-continuation-r1/PH/phase-kernel-primary-r1.md`.
+HIGH: a bit-exact Hs=0 cold trial misses the strictly-positive crossing outcome
+and then fails the cold Ts<Tf guard. HIGH: GenericCold warming inadvertently
+re-enables the historical vapor-reversal selector. MEDIUM/blocking drift risk:
+the cold-prefix adaptive loop duplicates the canonical controller. The primary
+verified transactional candidate ownership, forcing-bound optics, directional
+phase/receiver ledgers, paired inward D/HD, wet cold carry and deterministic
+history. It lists the still-missing full NG40 positive/negative matrix, independent
+onset/remainder proof and full critical regression. No kernel acceptance granted.
+
+After the current common-radiation/top-keyset checkpoint, the sole Rust writer
+must prioritize these kernel defects before further output expansion. Frozen
+review-source custody remains retained; later edits are a new cut requiring
+same-review verification. No final V3 guard removal or scientific relaxation.
+
+### Frozen phase validation and original-review followup, 16:54Z
+
+Original primary kernel R2 verifies all three R1 source fixes: exact-zero cold
+crossing, GenericCold warming direction, and single adaptive controller. Its
+report is [phase-kernel-primary-r2.md](artifacts/functional-recovery/native-b-phase-continuation-r1/PH/phase-kernel-primary-r2.md).
+That closes those concrete source findings only. The scientific NG40 matrix,
+independent onset/remainder, complete publication and physical trajectory remain
+unqualified. Original QA's [integrated review](artifacts/functional-recovery/native-b-phase-continuation-r1/phase-integrated-qa-r1.md)
+confirms the unconditional final V3 guard and retains HOLD. No Rust source edits
+are permitted during frozen regression; patch52a4add5 remains the current cut.
+
+Full2977-test correctness is still running. Serial quality checks, doctests,
+auth11, release build and unchanged dark/daylight byte-regression controls are
+queued in `phase-terminal-checks-r1.py`, session48602; raw logs and machine
+results remain under functional-recovery. Static admission, anti-evasion,
+NG/SnowCover exposure and unit checks PASS in `phase-authority-checks-r1.json`.
+These do not replace workflow or scientific evidence.
+
+Python r4 exact source is preserved in `physical-reference-review-r4`. A root
+rerun of its component selfcheck passes in13.643s with source/command/time/log,
+fixture/helper hashes and environment recorded in
+[phase-reference-final-selfcheck-r1.json](artifacts/functional-recovery/phase-reference-final-selfcheck-r1.json).
+It includes mocked integration assembly and is not a physical trajectory.
+This repairs the component-log custody gap, not the result-manifest admission
+finding. Original primary R4 finds two additional HIGH defects: valid null top
+snow rejection and missing cold GroundClock conservation. The bounded author
+fix at audit48c846a6 is returned to that same reviewer; independent acceptance
+is pending. Mixed hourly/request/rain, hydraulic-edge and global ground fold/
+scale reconstruction remain open. Remaining Python work is limited through
+17:00Z to executable dependency custody and its controls; no authentic phase run.
+
+### Recoverable phase checkpoint, 17:04Z
+
+Current eleven Rust files reconstruct exactly from available basec1d11f02 plus
+`phase-source-freeze-r4/unaccepted-source.patch`, SHA256
+8e2ee17de1262e5473212fa107131617e5cd89b82c700a79bfda052cda98e1cf.
+Only the cap-test fixture differs from the earlier52a4add5 cut; focused test and
+fmt PASS after restoration. Current full rerun is
+`phase-full-correctness-r2.{log,json}`, session97934. Its result is pending and
+is not included as completed evidence in this checkpoint.
+
+Frozen release binary57671b06d3767ae155a4fca09ac8e69c5fe93f5f0a0a6fc2265c035e6500a79e
+is retained at `/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-phase-frozen-r3/openwepp-cli-hill`.
+Actual controls in `phase-dark-regression-r1` and `phase-daylight-regression-r1`
+exit0 and preserve accepted outputs byte-for-byte: b984bfe3 and55fe76be,
+wall6.105s and9.402s respectively. These observations are not deployment
+qualification or a new functional milestone. Original QA is checking the
+source/binary/control bindings and the single test-only delta.
+
+Primary reference R6 and QA r3 accept the corrected local components and exact
+component selfcheck custody, not the complete reference. R7 preserves the first
+manifest-custody correction before followup. Its author overwrote one initial
+17:02:31 unexpected-keyword selfcheck failure; that raw failure is unavailable
+and is not claimed recovered. Current custody-only fix verification is pending.
+All source snapshots, original failure reports and successful raw controls are
+retained; no production phase/default change is accepted or staged as source.
+
+### Terminal validation correction decision, 17:01Z
+
+Frozen full correctness completed:2976PASS/1FAIL/40skip in962.368s including
+compilation; raw run/summary retained in `phase-full-correctness-r1`. The sole
+failure is an accidental test-only solar edit: prepared groups1000 disagree
+with unchanged fixture forcing0, correctly rejected before integration. The
+source author diagnosed it read-only and root confirmed the accepted-base
+fixture. After frozen controls finish, restore only `generic_cold_solar(fraction)`
+in that cap-capture test and rerun focused/full correctness. No production
+physics, admission guard, tolerance or solver change is authorized by this fix.
+
+Strict Clippy FAILs27 orchestrator lib/test findings (19 production, eight
+additional test findings). Enum payload size, by-value ledgers and long phase
+functions need substantive mechanical refactoring estimated30–60minutes by the
+author; that does not fit safely with the remaining full validation. Preserve
+this failure as an increment blocker, without waiver. Fmt/doctests/auth11 PASS;
+release build and unchanged control pair are still running on the frozen cut.
+
+Original reference primary R6 accepts the nullable top and local cold ground
+phase/energy corrections, and original QA r3 independently ran the exact r6
+selfcheck with full component evidence custody. Broader mixed-day audit and
+physical execution remain HOLD. Reallocate one bounded Python custody-only
+correction through17:10Z while Rust validation runs: repair manifest dependency
+admission and its mutation controls, then same-review verification. This extends
+only the internal17:00 Python cutoff, not the shared24h owner allowance or hard
+17:34:35Z stop. No new physical/reference trajectory or global-fold redesign.
+
+### Mandatory four-hour assessment and readiness decision, 16:43Z
+
+Last working qualified job: unchanged prescribed cold daylight full-day CLI,
+source/binary5b8a2c20/b595d9a5, output55fe76be, accepted12:41:15Z. Last authentic
+full-May attempt remains the older cold-source rejection at trial62044.8486328125s
+with Ts273.150032742467090K and no output. The new phase code has not run that
+ordinary job; its first downstream failure is unknown. Focused warming, wet
+receiver, exact-zero/end, mixed-wire and reference checks are not a milestone.
+
+The kernel's two HIGH defects are patched with direct component tests, and
+one typed `integrate_outcome` now owns the adaptive controller. Six orchestrator
+and five runner focused tests pass; the source still lacks the full NG40 matrix,
+independent phase onset/remainder qualification and complete V3 publication.
+The unchanged V3 final guard prevents publishing an incomplete result.
+
+Change of approach: freeze Rust now instead of expanding more unverified
+features. Exact eleven-file patch52a4add5924bd01f07776c6a709705fd4c8331c46b1b78d36b698314e0891ce0
+againstc1d11f02 is retained in `phase-source-freeze-r3` and reconstructed with
+matching hashes. Full-workspace nextest is running with raw log/metadata
+`artifacts/functional-recovery/phase-full-correctness-r1.{log,json}`;
+root session54051 collects it via write_stdin. Original primary verifies the
+kernel fixes; complementary review and scoped quality/authority checks follow.
+Python work is bounded to the remaining mixed-ground reconstruction/custody
+through~17:00, then freezes for review. No authentic phase run is authorized
+from an unqualified reference or incomplete integration.
+
+Active23.1550h leaves0.8450h. FullB/C–F/security/default adoption cannot fit;
+a qualified phase increment is not forecast. Required acceptance is not waived.
+At17:34:35Z stop implementation and finish only safe preservation/collection and
+the mandatory cost/feasibility disposition. Preserve exact source, tests and
+reviews with their known gaps; commit/push completed recovery records. No F
+allocation, tolerance relaxation, outage re-credit or renewed24h allowance.
 
 ### Prospective hydraulic aggregate correction, 03:44Z
 
@@ -11499,3 +11716,7 @@ producer prestate only once, independently input-derived snowM/H/cover, then
 independent carry throughout. A later missing full-day output may require a
 prospectively reviewed test-only ordinary candidate trace; no partial production
 publication or new public selector is permitted.
+
+Phase recovery checkpoint staged whitespace check: only 61 required
+single-space blank context markers in three retained raw patches are flagged.
+Every flagged line was inspected; original patch bytes remain unchanged.

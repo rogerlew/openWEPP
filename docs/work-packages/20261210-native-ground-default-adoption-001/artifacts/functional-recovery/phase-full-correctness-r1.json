@@ -1,0 +1,18 @@
+{
+  "status": "FAIL",
+  "source_base": "c1d11f02bcb91983464e073e7bbb8307a224c24c",
+  "source_patch_sha256": "52a4add5924bd01f07776c6a709705fd4c8331c46b1b78d36b698314e0891ce0",
+  "started_utc": "2026-12-17T16:43:44.619528+00:00",
+  "command": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo nextest run --locked --workspace --profile full --status-level fail"
+  ],
+  "scope": "Full correctness on unaccepted frozen phase source; no qualification claim",
+  "exit_code": 100,
+  "wall_seconds": 962.3676897889818,
+  "ended_utc": "2026-12-17T16:59:46.987220+00:00",
+  "log_sha256": "6be48b1113f08a41fb15688573c2d8162dca078d73449f84bb593d6bd5962703"
+}

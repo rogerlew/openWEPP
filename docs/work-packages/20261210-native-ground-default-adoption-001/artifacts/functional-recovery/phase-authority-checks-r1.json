@@ -1,0 +1,101 @@
+{
+  "source_patch_sha256": "52a4add5924bd01f07776c6a709705fd4c8331c46b1b78d36b698314e0891ce0",
+  "executions": [
+    {
+      "name": "admission",
+      "command": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "c1d11f02bcb91983464e073e7bbb8307a224c24c",
+        "--worktree"
+      ],
+      "started_utc": "2026-12-17T16:46:06.675660+00:00",
+      "exit_code": 0,
+      "wall_seconds": 0.2999177830060944,
+      "log": "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-check-admission-r1.log",
+      "log_sha256": "fd017b6bcf4f00a29803669e3554b5c1bfb26dee7c2806e64bfde11fb075ffb3"
+    },
+    {
+      "name": "antievasion",
+      "command": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "started_utc": "2026-12-17T16:46:06.675959+00:00",
+      "exit_code": 0,
+      "wall_seconds": 0.06996325898217037,
+      "log": "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-check-antievasion-r1.log",
+      "log_sha256": "1e057ba888f5fc5382d0858bfa25221e1c24fdf911782e1e1c24ef3bae3bc585"
+    },
+    {
+      "name": "diff",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "started_utc": "2026-12-17T16:46:06.676364+00:00",
+      "exit_code": 0,
+      "wall_seconds": 0.0836062369926367,
+      "log": "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-check-diff-r1.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ng-exposure",
+      "command": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ],
+      "started_utc": "2026-12-17T16:46:06.676636+00:00",
+      "exit_code": 0,
+      "wall_seconds": 0.06761585100321099,
+      "log": "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-check-ng-exposure-r1.log",
+      "log_sha256": "2b4252cf3a9d4a4501d9eb8aa973b5d30c7c3f38576bca9044963aecbb6479e4"
+    },
+    {
+      "name": "ng-units",
+      "command": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ],
+      "started_utc": "2026-12-17T16:46:06.677099+00:00",
+      "exit_code": 0,
+      "wall_seconds": 0.12416938299429603,
+      "log": "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-check-ng-units-r1.log",
+      "log_sha256": "8b7cb5e42506defea3f986af17b397222e6a6c4f7cf9a7957e4f04d7a6770273"
+    },
+    {
+      "name": "cover-exposure",
+      "command": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"
+      ],
+      "started_utc": "2026-12-17T16:46:06.677390+00:00",
+      "exit_code": 0,
+      "wall_seconds": 0.04187856600037776,
+      "log": "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-check-cover-exposure-r1.log",
+      "log_sha256": "97c1c8118d5b135ba80e73603b00adca05f2cb84e66683dc080d87d3a4e4b7d2"
+    },
+    {
+      "name": "cover-units",
+      "command": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"
+      ],
+      "started_utc": "2026-12-17T16:46:06.679273+00:00",
+      "exit_code": 0,
+      "wall_seconds": 0.10219552300986834,
+      "log": "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-check-cover-units-r1.log",
+      "log_sha256": "8b7cb5e42506defea3f986af17b397222e6a6c4f7cf9a7957e4f04d7a6770273"
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: large size difference between variants
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:550:1
+    |
+550 | / enum StageOutcome {
+551 | |     Rates(Ledger, f64),
+    | |     ------------------ the largest variant contains at least 296 bytes
+552 | |     ColdCrossing,
+    | |     ------------ the second-largest variant carries no data at all
+553 | | }
+    | |_^ the entire enum is at least 304 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+    = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+551 -     Rates(Ledger, f64),
+551 +     Rates(Box<Ledger>, f64),
+    |
+
+error: large size difference between variants
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:555:1
+    |
+555 | / enum RkOutcome {
+556 | |     Rates(Ledger),
+    | |     ------------- the largest variant contains at least 288 bytes
+557 | |     ColdCrossing,
+    | |     ------------ the second-largest variant carries no data at all
+558 | | }
+    | |_^ the entire enum is at least 296 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+556 -     Rates(Ledger),
+556 +     Rates(Box<Ledger>),
+    |
+
+error: these match arms have identical bodies
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:613:13
+    |
+613 | /             Segment::Cold { optics, .. } => {
+614 | |                 let ice = y.ice(self.initial_ice);
+615 | |                 (ice, ice / f, optics)
+616 | |             }
+    | |_____________^
+617 | /             Segment::Warming { optics } => {
+618 | |                 let ice = y.ice(self.initial_ice);
+619 | |                 (ice, ice / f, optics)
+620 | |             }
+    | |_____________^
+621 | /             Segment::Draining { optics, .. } => {
+622 | |                 let ice = y.ice(self.initial_ice);
+623 | |                 (ice, ice / f, optics)
+624 | |             }
+    | |_____________^
+    |
+    = help: if this is unintentional make the arms return different values
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#match_same_arms
+    = note: `-D clippy::match-same-arms` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::match_same_arms)]`
+help: otherwise merge the patterns into a single arm
+    |
+613 ~             Segment::Cold { optics, .. } | Segment::Warming { optics } | Segment::Draining { optics, .. } => {
+614 |                 let ice = y.ice(self.initial_ice);
+615 |                 (ice, ice / f, optics)
+616 |             }
+617 ~             }
+    |
+
+error: this function has too many lines (175/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:669:5
+    |
+669 |     fn stage(&self, y: &Ledger, segment: Segment, x: f64) -> Result<StageOutcome, Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:862:16
+    |
+862 |         start: Ledger,
+    |                ^^^^^^ help: consider passing by reference instead: `&Ledger`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+    = note: `-D clippy::large-types-passed-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_types_passed_by_value)]`
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:907:16
+    |
+907 |         start: Ledger,
+    |                ^^^^^^ help: consider passing by reference instead: `&Ledger`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:920:12
+    |
+920 |         y: Ledger,
+    |            ^^^^^^ help: consider passing by reference instead: `&Ledger`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: item in documentation is missing backticks
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:964:7
+    |
+964 | /// A GenericCold RK proposal may prove that its *trial* leaves the cold
+    |       ^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#doc_markdown
+    = note: `-D clippy::doc-markdown` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::doc_markdown)]`
+help: try
+    |
+964 - /// A GenericCold RK proposal may prove that its *trial* leaves the cold
+964 + /// A `GenericCold` RK proposal may prove that its *trial* leaves the cold
+    |
+
+error: this function has too many arguments (9/7)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:978:1
+    |
+978 | / fn generic_phase_report(
+979 | |     prefix: Ledger,
+980 | |     warm: Ledger,
+981 | |     tail: Ledger,
+...   |
+987 | |     counts: Counts,
+988 | | ) -> Result<NativeGroundPhaseReport, Error> {
+    | |___________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:987:13
+    |
+987 |     counts: Counts,
+    |             ^^^^^^
+    |
+help: or consider marking this type as `Copy`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:958:1
+    |
+958 | struct Counts {
+    | ^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+987 |     counts: &Counts,
+    |             +
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:979:13
+    |
+979 |     prefix: Ledger,
+    |             ^^^^^^ help: consider passing by reference instead: `&Ledger`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:980:11
+    |
+980 |     warm: Ledger,
+    |           ^^^^^^ help: consider passing by reference instead: `&Ledger`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:981:11
+    |
+981 |     tail: Ledger,
+    |           ^^^^^^ help: consider passing by reference instead: `&Ledger`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this function has too many lines (187/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1344:1
+     |
+1344 | / pub(super) fn generic_cold_clock(
+1345 | |     owner: &NativeGroundConsumer,
+1346 | |     interval: &NativeGroundRunRequest,
+1347 | |     deposit: &NativeGroundDrySnow,
+...    |
+1350 | |     solar_prepared: &ColdSolarPrepared,
+1351 | | ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), Error> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1534:12
+     |
+1534 |         || !(ice > 0.)
+     |            ^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#neg_cmp_op_on_partial_ord
+     = note: `-D clippy::neg-cmp-op-on-partial-ord` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::neg_cmp_op_on_partial_ord)]`
+
+error: this binary expression can be simplified
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1535:13
+     |
+1535 |         || !(heat < 0. || heat == 0.)
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `heat <= 0.`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#double_comparisons
+     = note: `-D clippy::double-comparisons` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::double_comparisons)]`
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1687:14
+     |
+1687 | fn report(y: Ledger, counts: &Counts, warming_s: f64, final_ice: f64) -> Result<Report, Error> {
+     |              ^^^^^^ help: consider passing by reference instead: `&Ledger`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: item in documentation is missing backticks
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:109:5
+    |
+109 | /// NightReport grammar: all vapor and liquid-facing operands remain gross.
+    |     ^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#doc_markdown
+help: try
+    |
+109 - /// NightReport grammar: all vapor and liquid-facing operands remain gross.
+109 + /// `NightReport` grammar: all vapor and liquid-facing operands remain gross.
+    |
+
+error: item in documentation is missing backticks
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:721:60
+    |
+721 |     /// it is deliberately not part of the public physical ClockIdentity.
+    |                                                            ^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#doc_markdown
+help: try
+    |
+721 -     /// it is deliberately not part of the public physical ClockIdentity.
+721 +     /// it is deliberately not part of the public physical `ClockIdentity`.
+    |
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 19 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: manual implementation of `midpoint` which can overflow
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2845:52
+     |
+2845 |         interval.forcing.specific_humidity_kg_kg = (q0 + qf) / 2.;
+     |                                                    ^^^^^^^^^^^^^^ help: use `f64::midpoint` instead: `f64::midpoint(q0, qf)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_midpoint
+     = note: `-D clippy::manual-midpoint` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_midpoint)]`
+
+error: field assignment outside of initializer for an instance created with Default::default()
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3273:9
+     |
+3273 |         gross.frost = 1.;
+     |         ^^^^^^^^^^^^^^^^^
+     |
+note: consider initializing the variable with `native_ground::resolved::solver::Ledger { frost: 1., sublimation: 1., vapor_in: 2., vapor_out: 2., phase_condensation: 1., phase_evaporation: 1., phase_condensation_energy: 10., phase_evaporation_energy: 10., litter_condensation_energy: 7., litter_evaporation_energy: 7., ..Default::default() }` and removing relevant reassignments
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3272:9
+     |
+3272 |         let mut gross = Ledger::default();
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#field_reassign_with_default
+     = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2834:9
+     |
+2834 |         assert_eq!(receipt.ledger.liquid_in, 0.25);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2835:9
+     |
+2835 |         assert_eq!(receipt.ledger.liquid_out, 0.1);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2836:9
+     |
+2836 |         assert_eq!(receipt.ledger.liquid_energy_in, 12.);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2837:9
+     |
+2837 |         assert_eq!(receipt.ledger.liquid_energy_out, 5.);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2893:9
+     |
+2893 |         assert_eq!(receipt.ledger.liquid_in, litter_condensation_kg_m2);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2894:9
+     |
+2894 |         assert_eq!(receipt.ledger.liquid_out, litter_evaporation_kg_m2);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 27 previous errors

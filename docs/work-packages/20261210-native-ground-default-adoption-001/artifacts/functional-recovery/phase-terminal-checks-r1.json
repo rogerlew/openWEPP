@@ -1,0 +1,93 @@
+{
+  "source_base": "c1d11f02bcb91983464e073e7bbb8307a224c24c",
+  "source_patch_sha256": "52a4add5924bd01f07776c6a709705fd4c8331c46b1b78d36b698314e0891ce0",
+  "status": "COMPLETE",
+  "checks": [
+    {
+      "name": "fmt",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo fmt --all -- --check"
+      ],
+      "start_utc": "2026-12-17T16:59:49.615428+00:00",
+      "exit_code": 0,
+      "wall_seconds": 2.7186980019905604,
+      "log_sha256": "75eb709b01cee3bb69c41ce0aabc385b747f90ae2dcf79376788aac272b6d10c"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo clippy --locked --workspace --all-targets -- -D warnings"
+      ],
+      "start_utc": "2026-12-17T16:59:52.338691+00:00",
+      "exit_code": 101,
+      "wall_seconds": 12.376323754986515,
+      "log_sha256": "1f7a09b587e4adcd99a69b1db31e5ecf5de198f1ffca643946062f0c1deae7c8"
+    },
+    {
+      "name": "doctests",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo test --workspace --doc --locked"
+      ],
+      "start_utc": "2026-12-17T17:00:04.717215+00:00",
+      "exit_code": 0,
+      "wall_seconds": 3.779381803004071,
+      "log_sha256": "4bbf24eb9c2cc33445ac5074ed277c7f246a7905eec1d922bf5397aa272f43ed"
+    },
+    {
+      "name": "auth11",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo nextest run --locked --test auth11_required_suite_obligation_guards_contract --status-level fail"
+      ],
+      "start_utc": "2026-12-17T17:00:08.498904+00:00",
+      "exit_code": 0,
+      "wall_seconds": 1.4343356899917126,
+      "log_sha256": "d05e54aa59f5e7f14ab04936089b5623d80290b19d3db1e157d525a0a92bb5d0"
+    },
+    {
+      "name": "release",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill"
+      ],
+      "start_utc": "2026-12-17T17:00:09.935624+00:00",
+      "exit_code": 0,
+      "wall_seconds": 65.01640077200136,
+      "log_sha256": "af8f03c0b48380a4f33a2a9c605e71f39f1ca68910761abb01654371803b923f"
+    },
+    {
+      "name": "dark-control",
+      "exit_code": 0,
+      "byte_preservation": true,
+      "execution": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-dark-regression-r1/execution.json"
+    },
+    {
+      "name": "daylight-control",
+      "exit_code": 0,
+      "byte_preservation": true,
+      "execution": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/phase-daylight-regression-r1/execution.json"
+    }
+  ],
+  "qualification": "HOLD",
+  "binary_path": "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-phase-frozen-r3/openwepp-cli-hill",
+  "binary_sha256": "57671b06d3767ae155a4fca09ac8e69c5fe93f5f0a0a6fc2265c035e6500a79e",
+  "ended_utc": "2026-12-17T17:01:30.521020+00:00"
+}

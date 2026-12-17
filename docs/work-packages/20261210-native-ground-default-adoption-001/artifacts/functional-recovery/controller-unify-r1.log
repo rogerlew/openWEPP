@@ -1,0 +1,23 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: method `rk_rates` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:904:8
+    |
+560 | impl Clock<'_> {
+    | -------------- method in this implementation
+...
+904 |     fn rk_rates(
+    |        ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.72s
+────────────
+ Nextest run ID dcd4d4d2-ce29-4afe-8124-726e8724bc6f with nextest profile: default
+    Starting 3 tests across 1 binary (852 tests skipped)
+────────────
+     Summary [   3.011s] 3 tests run: 3 passed, 852 skipped

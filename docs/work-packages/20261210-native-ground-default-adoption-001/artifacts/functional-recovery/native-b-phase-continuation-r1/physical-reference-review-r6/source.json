@@ -1,0 +1,11 @@
+{
+  "status": "HOLD_MIXED_DAY_AND_DEPENDENCIES_INCOMPLETE",
+  "captured_utc": "2026-12-17T16:57:28.304850+00:00",
+  "files_sha256": {
+    "native_b_phase_reference.py": "ad8f3823bc9d4e8436b5bdcc8ca820d3ae42b2a0803b8662a84d223189e34476",
+    "native_b_phase_reference_selfcheck.py": "59d5a58c29d980f63c85301d4252843166ae0f4c476923b2500ca65e72b8b036",
+    "native_b_phase_v3_audit.py": "3c36fb224bd9080b291377776221b509da0958cf650c5767a30a96078f20c8f9"
+  },
+  "log": "../../r5-ground-phase-r1.log",
+  "scope": "Nullable top and retained cold GroundClock local phase/energy closure corrections; no trajectory"
+}

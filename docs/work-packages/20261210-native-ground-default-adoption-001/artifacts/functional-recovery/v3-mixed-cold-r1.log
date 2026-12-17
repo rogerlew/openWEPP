@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: unused variable: `hour_start`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2411:17
+     |
+2411 |             let hour_start = (ordinal / 2) * 3600;
+     |                 ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_hour_start`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib test) generated 1 warning (run `cargo fix --lib -p openwepp-runner --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.13s
+────────────
+ Nextest run ID ee440c52-a22b-4d7f-81f6-055cf6a0ee50 with nextest profile: default
+    Starting 5 tests across 1 binary (294 tests skipped)
+────────────
+     Summary [   0.020s] 5 tests run: 5 passed, 294 skipped

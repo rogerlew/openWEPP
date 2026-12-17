@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference_selfcheck.py", line 233, in <module>
+    if __name__=="__main__": main()
+                             ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference_selfcheck.py", line 169, in main
+    assembly_post,assembly_rows=phase.advance_48_carry([assembly_control],assembly_pre,lambda _c,_s,_cap:phase.PhaseCandidate(assembly_result),10.)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference.py", line 597, in advance_48_carry
+    row["phase_v3"] = reference_phase_clock(control, pre, result, current, result.radiation)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference.py", line 412, in reference_phase_clock
+    _mapped_ground_closure(ground,result.drainage_mass,result.drainage_enthalpy,faces)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference.py", line 380, in _mapped_ground_closure
+    if abs((float(after["enthalpy_j_m2"])-float(before["enthalpy_j_m2"]))-(faces[i]-right))>1e-6: raise PhaseUnsupported("mapped ground soil closure")
+                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_phase_reference.PhaseUnsupported: mapped ground soil closure

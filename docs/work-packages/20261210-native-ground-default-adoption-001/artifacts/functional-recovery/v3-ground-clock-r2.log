@@ -1,0 +1,16 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: lifetime may not live long enough
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2082:45
+     |
+2082 |             |value: &mut serde_json::Value| &mut value["cold_snow"]["clocks"][0]["phase"]["ground"];
+     |                     -                     - ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ returning this value requires that `'1` must outlive `'2`
+     |                     |                     |
+     |                     |                     return type of closure is &'2 mut serde_json::Value
+     |                     let's call the lifetime of this reference `'1`
+
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --lib` exited with code 101

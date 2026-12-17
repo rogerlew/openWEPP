@@ -1,0 +1,26 @@
+{
+  "status": "HOLD_FROZEN_FOR_CHECKS_NOT_QUALIFIED",
+  "base": "c1d11f02bcb91983464e073e7bbb8307a224c24c",
+  "captured_utc": "2026-12-17T16:43:27.019320+00:00",
+  "patch_sha256": "52a4add5924bd01f07776c6a709705fd4c8331c46b1b78d36b698314e0891ce0",
+  "files_sha256": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "61ea2dfce292e001c90411f0315d95ba1cfd0c1b3dc0e1cac6f5e828ab143e0e",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "e0da4a3ac1b86c90cc893e5afa19dc6196807b486b2882743f72f34c7354da42",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "4ad7c1a5899ee0fa9fd669623e46b9a7f003865878a7d67cd3fa1bbc1db37c54",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "78eb876b051d4703430fedc27f8f48f4c5af4a85e425507e2928e8aa4660a343",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs": "449d9f9ce34361aadf481d546fda38bb8d2361d160ba3eb6b085338cf0bcbca8",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "b32299b7295e20e7df58f0e46c449658104634de60e9ec56f7c6e4ddfe7f477c",
+    "crates/openwepp-hillslope-orchestrator/src/snow_cover.rs": "933dbccebcc4c0e043b3d10e60f1b1ee5e9b30c6ab383080ad510fcdc5aef49d",
+    "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "ed11f8510e68789e132608f5b9fed500006c005eb6b1786ecdb3ca8ce039298f",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "8b0a5c33eab1458e8b78656a791fdf01fd76bdbe361ef0fd12ef4e8fbabe8e19",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "e65bce531e09efcd51a61a43e35b174a4facaba3518830ef1fd018cd2d6c76af",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "570e51bf28e594b05df201c9c26bf4caa198f55afbc1c765f31c7b0bc9730cf8"
+  },
+  "reconstruction": "PASS all11files exactbase pluspatch",
+  "limits": [
+    "V3 final guard retained",
+    "full inherited V3 body/conservation and scientific matrix incomplete",
+    "no authentic phase trajectory",
+    "nonzero day ordinal positive fixture missing"
+  ]
+}

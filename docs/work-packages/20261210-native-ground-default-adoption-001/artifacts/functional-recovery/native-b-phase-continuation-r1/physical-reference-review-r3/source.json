@@ -1,0 +1,20 @@
+{
+  "status": "HOLD_PARTIAL_FIX_VERIFICATION",
+  "files": {
+    "native_b_phase_reference.py": "86d6113f04df4ccb97233173f77b6d7282e35d2f05bea0172b00d6275f2a2577",
+    "native_b_phase_reference_selfcheck.py": "ed2f8281475842dfe5e09a644d3559f546aeb4f734dcc8b8bd7ee2c38e5ae089",
+    "native_b_phase_v3_audit.py": "e3607e73e8b2417868aea8e7fef08df398b09fd827aed186a47e61faf9b77397",
+    "ground-closure-r1.log": "225a8002e72b78f5dea13decd581da0feae1cb54e42b589d1e93aba8fc1e9a48",
+    "ground-transfer-r1.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e",
+    "ground-negatives-r1.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e",
+    "comparator-matrix-r1.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e",
+    "comparator-matrix-r3.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e"
+  },
+  "known_open": [
+    "R2finding3 inherited wire and full seed joins",
+    "R2finding4 shared groundseed scope question",
+    "R2finding6 executable dependency custody",
+    "no trajectory",
+    "producer comparator matrix only one energy family and fractionalidentity"
+  ]
+}

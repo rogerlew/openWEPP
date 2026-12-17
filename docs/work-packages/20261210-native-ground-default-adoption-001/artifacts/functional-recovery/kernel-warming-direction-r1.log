@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.81s
+────────────
+ Nextest run ID db124fd9-b1fc-474d-aba4-0c73fa65c219 with nextest profile: default
+    Starting 1 test across 1 binary (854 tests skipped)
+        FAIL [   1.186s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_warming_keeps_gross_frost_and_sublimation_without_historical_guard
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_warming_keeps_gross_frost_and_sublimation_without_historical_guard ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_warming_keeps_gross_frost_and_sublimation_without_historical_guard
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 854 filtered out; finished in 1.18s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_warming_keeps_gross_frost_and_sublimation_without_historical_guard' (3145934) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2910:18:
+    canonical warming run: Unsupported("generic cold support")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   1.188s] 1 test run: 0 passed, 1 failed, 854 skipped
+        FAIL [   1.186s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_warming_keeps_gross_frost_and_sublimation_without_historical_guard
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_warming_keeps_gross_frost_and_sublimation_without_historical_guard ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_warming_keeps_gross_frost_and_sublimation_without_historical_guard
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 854 filtered out; finished in 1.18s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_warming_keeps_gross_frost_and_sublimation_without_historical_guard' (3145934) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2910:18:
+    canonical warming run: Unsupported("generic cold support")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

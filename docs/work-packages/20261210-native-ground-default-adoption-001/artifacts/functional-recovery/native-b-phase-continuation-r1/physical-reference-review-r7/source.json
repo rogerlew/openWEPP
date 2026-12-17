@@ -1,0 +1,15 @@
+{
+  "status": "HOLD_PENDING_CUSTODY_FIX_VERIFICATION",
+  "captured_utc": "2026-12-17T17:03:28.881874+00:00",
+  "files_sha256": {
+    "native_b_phase_reference.py": "5c9714a018050b85705418d5031c2c3537ffb7724dc943982d7db588da78829a",
+    "native_b_phase_reference_selfcheck.py": "83d1038be455257c6a933a3bed190e52ba855f512ce49f57c1e2ec5d3b55e454",
+    "native_b_phase_v3_audit.py": "3c36fb224bd9080b291377776221b509da0958cf650c5767a30a96078f20c8f9"
+  },
+  "log": "../../r5-execution-custody-r1.log",
+  "first_failure_custody_gap": "Author reports initial17:02:31 run failed test-only unexpected keyword argument; final pass overwrote same log. First raw failure unavailable, not claimed recovered.",
+  "limits": [
+    "No authentic phase trajectory",
+    "Mixed hourly/hydraulic/global ground audit incomplete"
+  ]
+}

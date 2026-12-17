@@ -1,0 +1,41 @@
+{
+  "status": "PASS_COMPONENT_NOT_TRAJECTORY",
+  "command": [
+    "env",
+    "LD_LIBRARY_PATH=/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib:/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib",
+    ".venv/bin/python",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference_selfcheck.py"
+  ],
+  "started_utc": "2026-12-17T16:58:15.757Z",
+  "ended_utc": "2026-12-17T16:58:33.692Z",
+  "wall_seconds": 17.935,
+  "exit_code": 0,
+  "log_sha256": "4358189c8e3415980d5f81a1cc98d8f3e1b7d37325476ab50cc7d61de9c64b30",
+  "source_sha256_before_after": {
+    "native_b_phase_reference.py": "ad8f3823bc9d4e8436b5bdcc8ca820d3ae42b2a0803b8662a84d223189e34476",
+    "native_b_phase_reference_selfcheck.py": "59d5a58c29d980f63c85301d4252843166ae0f4c476923b2500ca65e72b8b036",
+    "native_b_phase_v3_audit.py": "3c36fb224bd9080b291377776221b509da0958cf650c5767a30a96078f20c8f9"
+  },
+  "helper_and_fixture_sha256_before_after": {
+    "native_b_phase_oracle.py": "75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0",
+    "native_b_daylight_oracle.py": "3ac73ecc83a5f2cde833454bb663d5273b11bd8daff7fd771851f0bc0de72f09",
+    "native_b_daylight_optics.py": "a84e3ecf5d5659f6099d5c99953d151d222f2c426a82652431082a6b83341005",
+    "reconstruct.py": "3dd459a364cb45d4643237aedf11b83d6b5b16c9178a75c1d3159357f489faa0",
+    "full-may-control-v2.json": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+    "native-b-daylight-control-v2-r2.json": "366715485fc3cc411b97d5bcaab53e68467ba1cd4f1b5bae3cd63008d932ee72",
+    "day-1.json": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca",
+    "cold_raw_basis_v1.bin": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+    "thermal.npz": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.2",
+    "scipy": "1.16.3",
+    "mpmath": "1.4.1",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.42"
+  },
+  "limits": [
+    "Component selfcheck only; no authentic phase trajectory or producer comparison.",
+    "The full Rust correctness run remains outside this command."
+  ]
+}
