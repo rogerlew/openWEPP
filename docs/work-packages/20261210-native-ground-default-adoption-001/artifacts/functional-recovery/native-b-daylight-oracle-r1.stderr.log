@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle.py", line 21, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'

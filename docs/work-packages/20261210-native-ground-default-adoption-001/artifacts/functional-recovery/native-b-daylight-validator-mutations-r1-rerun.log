@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 135, in <module>
+    if __name__ == "__main__": main()
+                               ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 107, in main
+    mask, derived_mu = independent_geometry(control)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 48, in independent_geometry
+    value=math.sin(math.radians(site["latitude_deg"]))*math.sin(decl)+math.cos(math.radians(site["latitude_deg"]))*math.cos(decl)*math.cos(math.radians((minute+equation+4*(site["longitude_deg"]-360))/4-180))
+                                ~~~~^^^^^^^^^^^^^^^^
+KeyError: 'latitude_deg'

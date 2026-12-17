@@ -1,11 +1,14 @@
 //! Custody transactions for resolved snow evolution and collapse.
 
 mod coefficients;
+mod fixed256;
 mod radiation;
 mod raw_optics;
+mod solar_slab;
 mod solver;
 
 pub use radiation::{ColdRadiationGeometry, prepare as prepare_cold_radiation_geometry};
+use raw_optics::ColdSolarPrepared;
 pub use raw_optics::{
     ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics, ColdThermalPrepared,
     prepare_cold_thermal_optics,
@@ -107,6 +110,7 @@ pub struct NativeGroundNightReport {
 #[derive(Debug, Clone)]
 pub struct GenericColdClock {
     prepared: ColdThermalPrepared,
+    solar: ColdSolarPrepared,
 }
 
 impl GenericColdClock {
@@ -122,6 +126,30 @@ impl GenericColdClock {
                 cover_fraction,
                 lw_down_w_m2,
             )?,
+            solar: ColdSolarPrepared::from_actual_shortwave(basis, cover_fraction, [0.; 4], None)?,
+        })
+    }
+
+    /// Bind actual clock shortwave and geometry to the thermal response.
+    fn with_shortwave(
+        basis: ColdRawBasis,
+        cover_fraction: f64,
+        lw_down_w_m2: f64,
+        groups: [f64; 4],
+        effective_mu: Option<f64>,
+    ) -> Result<Self, ColdRawOpticsError> {
+        Ok(Self {
+            prepared: ColdThermalPrepared::from_actual_longwave(
+                basis,
+                cover_fraction,
+                lw_down_w_m2,
+            )?,
+            solar: ColdSolarPrepared::from_actual_shortwave(
+                basis,
+                cover_fraction,
+                groups,
+                effective_mu,
+            )?,
         })
     }
 
@@ -133,7 +161,7 @@ impl GenericColdClock {
         snow: &NativeGroundDrySnow,
         fraction: f64,
     ) -> Result<(NativeGroundState, f64, f64, NativeGroundNightReport), NativeGroundError> {
-        solver::generic_cold_clock(owner, interval, snow, fraction, &self.prepared)
+        solver::generic_cold_clock(owner, interval, snow, fraction, &self.prepared, &self.solar)
     }
 
     /// Evaluate the prepared thermal response at a solver stage.
@@ -813,11 +841,6 @@ impl NativeGroundConsumer {
                 request.forcing.sw_diffuse_nir_w_m2,
             ],
         )?;
-        if self.occupied_snow_event.is_some() && geometry.hourly_shortwave_w_m2() != [0.; 4] {
-            return Err(NativeGroundError::Unsupported(
-                "occupied generic cold shortwave",
-            ));
-        }
         let mut candidate = self.clone();
         // The private owner is initially unbound in ordinary V2.  Seal the
         // checked request binding only on the speculative candidate so any
@@ -898,6 +921,21 @@ impl NativeGroundConsumer {
         clock_index: u8,
     ) -> Result<NativeGroundGenericColdClock, NativeGroundError> {
         let invalid = NativeGroundError::Invalid("generic cold clock custody");
+        let clock_shortwave = geometry
+            .clock_shortwave_w_m2()
+            .get(usize::from(clock_index))
+            .copied()
+            .ok_or_else(|| invalid.clone())?;
+        let mut interval = request.clone();
+        interval.interval.interval_id = identity.thermal_interval_id;
+        interval.start_time_s = identity.clock.exact_start_seconds as f64;
+        interval.duration_s = 1800.;
+        [
+            interval.forcing.sw_direct_vis_w_m2,
+            interval.forcing.sw_diffuse_vis_w_m2,
+            interval.forcing.sw_direct_nir_w_m2,
+            interval.forcing.sw_diffuse_nir_w_m2,
+        ] = clock_shortwave;
         if self.occupied_snow_event.is_none() {
             let cover = self
                 .generic_cold_cover
@@ -949,10 +987,6 @@ impl NativeGroundConsumer {
                 SnowfallTiming::RightEndpoint,
             )
             .map_err(|_| invalid.clone())?;
-            let mut interval = request.clone();
-            interval.interval.interval_id = identity.thermal_interval_id;
-            interval.start_time_s = identity.clock.exact_start_seconds as f64;
-            interval.duration_s = 1800.;
             let mut inserted = Vec::new();
             let bare = self.consume_staged(&interval, &mut inserted)?;
             let snow = match &identity.endpoint {
@@ -1087,14 +1121,12 @@ impl NativeGroundConsumer {
             SnowfallTiming::RightEndpoint,
         )
         .map_err(|_| invalid.clone())?;
-        let mut interval = request.clone();
-        interval.interval.interval_id = identity.thermal_interval_id;
-        interval.start_time_s = identity.clock.exact_start_seconds as f64;
-        interval.duration_s = 1800.;
-        let cold = GenericColdClock::new(
+        let cold = GenericColdClock::with_shortwave(
             ColdRawBasis::embedded().map_err(|_| invalid.clone())?,
             event.cover.fraction().get(),
             interval.forcing.lw_down_w_m2,
+            clock_shortwave,
+            geometry.effective_cosine(),
         )
         .map_err(|_| invalid.clone())?;
         let (state, mass_end, heat_end, report) =
@@ -1919,6 +1951,79 @@ mod generic_clock_tests {
     }
 
     #[test]
+    fn generic_bare_sunrise_assigns_shortwave_only_to_the_illuminated_half_clock() {
+        let (owner, mut request, rain, clocks) = bare_hour_fixture();
+        let before = owner.clone();
+        request.forcing.sw_direct_vis_w_m2 = 1.;
+        request.forcing.sw_diffuse_vis_w_m2 = 2.;
+        request.forcing.sw_direct_nir_w_m2 = 3.;
+        request.forcing.sw_diffuse_nir_w_m2 = 4.;
+        let (_, records) = owner
+            .propose_generic_cold_hour(
+                &request,
+                &rain,
+                NativeGroundDirectSourceIdentity {
+                    source_id: "source".into(),
+                    tile_id: "tile:0".into(),
+                    day_index: 0,
+                },
+                clocks,
+                NativeGroundRadiationInput {
+                    utc_hour: 12,
+                    ..radiation_input()
+                },
+            )
+            .expect("sunrise bare proposal");
+        assert_eq!(owner, before, "proposal remains atomic");
+        assert!(records.iter().all(|record| record.bare.is_some()));
+        assert!(
+            records
+                .iter()
+                .all(|record| record.request.interval.interval_id == 9_999)
+        );
+        assert!(records[0].ground_receipt.q_sw.abs() <= 1e-12);
+        assert!((records[1].ground_receipt.q_sw - 30_384.).abs() <= 1e-9);
+    }
+
+    #[test]
+    fn generic_bare_sunrise_second_clock_failure_rolls_back_proposal() {
+        let (owner, mut request, rain, mut clocks) = bare_hour_fixture();
+        let before = owner.clone();
+        request.forcing.sw_direct_vis_w_m2 = 1.;
+        request.forcing.sw_diffuse_vis_w_m2 = 2.;
+        request.forcing.sw_direct_nir_w_m2 = 3.;
+        request.forcing.sw_diffuse_nir_w_m2 = 4.;
+        clocks[1].endpoint =
+            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
+                event_id: 77,
+                source: SnowReceiptIdentity {
+                    clock: clocks[0].clock.clone(),
+                    receipt_id: "foreign-second-endpoint".into(),
+                },
+                receipt: fixture().2.receipt().clone(),
+            });
+        assert!(
+            owner
+                .propose_generic_cold_hour(
+                    &request,
+                    &rain,
+                    NativeGroundDirectSourceIdentity {
+                        source_id: "source".into(),
+                        tile_id: "tile:0".into(),
+                        day_index: 0,
+                    },
+                    clocks,
+                    NativeGroundRadiationInput {
+                        utc_hour: 12,
+                        ..radiation_input()
+                    },
+                )
+                .is_err()
+        );
+        assert_eq!(owner, before, "second-clock failure cannot mutate owner");
+    }
+
+    #[test]
     fn generic_null_and_zero_endpoints_have_identical_physics_but_distinct_custody() {
         let (null_owner, request, rain, null_clocks) = occupied_hour_fixture();
         let mut zero_clocks = null_clocks.clone();
@@ -2186,29 +2291,32 @@ mod generic_clock_tests {
     }
 
     #[test]
-    fn occupied_generic_cold_rejects_shortwave_before_solver() {
+    fn occupied_generic_cold_positive_shortwave_reaches_optical_handoff() {
         let (owner, mut request, rain, clocks) = occupied_hour_fixture();
-        request.forcing.sw_direct_vis_w_m2 = 1.;
+        request.forcing.sw_direct_vis_w_m2 = 7.250_038_311_685_556;
+        request.forcing.sw_diffuse_vis_w_m2 = 32.971_220_909_912_844;
+        request.forcing.sw_direct_nir_w_m2 = 23.514_125_529_704_29;
+        request.forcing.sw_diffuse_nir_w_m2 = 29.648_274_029_753_253;
         let source = NativeGroundDirectSourceIdentity {
             source_id: "source".into(),
             tile_id: "tile:0".into(),
             day_index: 0,
         };
-        assert!(matches!(
-            owner.propose_generic_cold_hour(
+        owner
+            .propose_generic_cold_hour(
                 &request,
                 &rain,
                 source,
                 clocks,
                 NativeGroundRadiationInput {
+                    // UTC hour is explicitly supplied here; the fixture's
+                    // clock identity alone is relative time. This May geometry
+                    // illuminates both clocks, each receiving Q once.
                     utc_hour: 0,
                     ..radiation_input()
-                }
-            ),
-            Err(NativeGroundError::Unsupported(
-                "occupied generic cold shortwave"
-            ))
-        ));
+                },
+            )
+            .expect("positive ordinary GenericCold reaches the optical handoff");
     }
 
     #[test]
@@ -2465,6 +2573,95 @@ mod generic_clock_tests {
         assert_eq!(report.snow_sw.as_j_m2().to_bits(), 0_f64.to_bits());
         assert_eq!(owner, before, "solve is a proposal, not a commit");
         assert_ne!(post, *owner.state());
+    }
+
+    #[test]
+    fn generic_cold_shortwave_preparation_enters_all_four_radiation_operands() {
+        let (owner, mut interval, snow, f) = fixture();
+        interval.forcing.sw_direct_vis_w_m2 = 1.;
+        interval.forcing.sw_diffuse_vis_w_m2 = 1.;
+        interval.forcing.sw_direct_nir_w_m2 = 1.;
+        interval.forcing.sw_diffuse_nir_w_m2 = 1.;
+        let clock = GenericColdClock::with_shortwave(
+            ColdRawBasis::embedded().expect("basis"),
+            f,
+            interval.forcing.lw_down_w_m2,
+            [1.; 4],
+            Some(0.5),
+        )
+        .expect("prepared response");
+        let (_, _, _, report) = clock
+            .solve(&owner, &interval, &snow, f)
+            .expect("positive shortwave seam");
+        assert!(report.snow_sw.as_j_m2() > 0.);
+        for operand in [
+            report.snow_sw.as_j_m2(),
+            report.snow_lw.as_j_m2(),
+            report.litter_sw.as_j_m2(),
+            report.litter_lw.as_j_m2(),
+        ] {
+            assert!(operand.is_finite());
+        }
+    }
+
+    #[test]
+    fn generic_cold_zero_shortwave_matches_dark_constructor() {
+        let (owner, interval, snow, f) = fixture();
+        let dark = GenericColdClock::new(
+            ColdRawBasis::embedded().expect("basis"),
+            f,
+            interval.forcing.lw_down_w_m2,
+        )
+        .expect("dark response");
+        let bound = GenericColdClock::with_shortwave(
+            ColdRawBasis::embedded().expect("basis"),
+            f,
+            interval.forcing.lw_down_w_m2,
+            [0.; 4],
+            None,
+        )
+        .expect("zero shortwave response");
+        assert_eq!(
+            dark.solve(&owner, &interval, &snow, f).expect("dark clock"),
+            bound
+                .solve(&owner, &interval, &snow, f)
+                .expect("bound zero clock")
+        );
+    }
+
+    #[test]
+    fn generic_cold_shortwave_binding_mismatches_reject() {
+        let (owner, interval, snow, f) = fixture();
+        let basis = ColdRawBasis::embedded().expect("basis");
+        let thermal =
+            ColdThermalPrepared::from_actual_longwave(basis, f, interval.forcing.lw_down_w_m2)
+                .expect("thermal");
+        let solar =
+            ColdSolarPrepared::from_actual_shortwave(basis, f, [0.; 4], None).expect("solar");
+        let mismatched_groups = NativeGroundRunRequest {
+            forcing: NativeGroundForcing {
+                sw_direct_vis_w_m2: 1.,
+                ..interval.forcing.clone()
+            },
+            ..interval.clone()
+        };
+        assert!(matches!(
+            solver::generic_cold_clock(&owner, &mismatched_groups, &snow, f, &thermal, &solar),
+            Err(NativeGroundError::Unsupported("generic cold support"))
+        ));
+        let other_cover = ColdSolarPrepared::from_actual_shortwave(basis, 0.03, [0.; 4], None)
+            .expect("other cover");
+        assert!(matches!(
+            solver::generic_cold_clock(&owner, &interval, &snow, f, &thermal, &other_cover),
+            Err(NativeGroundError::Unsupported("generic cold support"))
+        ));
+        let other_lw =
+            ColdThermalPrepared::from_actual_longwave(basis, f, interval.forcing.lw_down_w_m2 + 1.)
+                .expect("other longwave");
+        assert!(matches!(
+            solver::generic_cold_clock(&owner, &interval, &snow, f, &other_lw, &solar),
+            Err(NativeGroundError::Unsupported("generic cold support"))
+        ));
     }
 }
 

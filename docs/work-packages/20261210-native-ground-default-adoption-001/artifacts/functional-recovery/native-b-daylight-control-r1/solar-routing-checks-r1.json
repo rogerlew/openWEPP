@@ -1,0 +1,37 @@
+[
+  {
+    "name": "ng-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+    ],
+    "start_utc": "2026-12-17T11:03:32.793848+00:00",
+    "end_utc": "2026-12-17T11:03:32.818771+00:00",
+    "exit_code": 0
+  },
+  {
+    "name": "admission",
+    "command": [
+      "bash",
+      "tools/release/check_science_contract_admission.sh",
+      "--base-ref",
+      "dbdfb0df7b3d7b085d1cb61e8f8579fdfa2ad87b",
+      "--worktree"
+    ],
+    "start_utc": "2026-12-17T11:03:32.793997+00:00",
+    "end_utc": "2026-12-17T11:03:32.933846+00:00",
+    "exit_code": 0
+  },
+  {
+    "name": "antievasion",
+    "command": [
+      "bash",
+      "tools/release/check_authority_suite_antievasion.sh"
+    ],
+    "start_utc": "2026-12-17T11:03:32.794303+00:00",
+    "end_utc": "2026-12-17T11:03:32.828032+00:00",
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,9 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "native-b-prescribed-cold-control"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v2 = "native-b-daylight-control-v2-r1.json"
+
+[outputs]
+native_daily = "native-days"

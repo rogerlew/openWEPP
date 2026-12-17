@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 135, in <module>
+    if __name__ == "__main__": main()
+                               ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 117, in main
+    assert returned == (hourly, mask, 1.0 if derived_mu is None else derived_mu), kind
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: daylight

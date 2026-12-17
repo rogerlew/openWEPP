@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_carried_delta_mass_r1.py", line 206, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_carried_delta_mass_r1.py", line 175, in main
+    coarse, fine = run_arm(args.oracle, args.manifest, 10.0), run_arm(args.oracle, args.manifest, 3.0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_carried_delta_mass_r1.py", line 142, in run_arm
+    report = module.run_v2(case)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle.py", line 1802, in run_v2
+    clocks = check_v2_cold_sink(sink)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle.py", line 843, in check_v2_cold_sink
+    raise ValueError(f"clock[{number}] absent snow SW")
+ValueError: clock[0] absent snow SW

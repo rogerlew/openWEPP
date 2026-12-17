@@ -1,0 +1,1 @@
+{"actual_positive_cosines": 15, "boundary_cases": 80, "negative_rejections": ["negative_tau", "negative_mu", "invalid_omega", "nonpositive_multiple_reflection_denominator"], "response_cases": 540, "result": "PASS", "split_max_100": "0.0", "split_max_70": "0.0"}

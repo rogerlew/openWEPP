@@ -1,0 +1,2 @@
+FAIL docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 1 issue(s)
+- NATIVEGROUND-ORDINARY-DAYLIGHT-HANDOFF: invalid status unpromoted-binding

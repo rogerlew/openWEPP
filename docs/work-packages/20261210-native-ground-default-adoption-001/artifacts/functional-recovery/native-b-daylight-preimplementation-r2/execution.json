@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-cold-cap-r1/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-preimplementation-r2",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-preimplementation-r2/output",
+    "--policy",
+    "compat"
+  ],
+  "source_head": "dbdfb0df7b3d7b085d1cb61e8f8579fdfa2ad87b",
+  "production_source_commit": "b0abed64edebcf330d9d3504b7e35c8f56f7fc99",
+  "binary_sha256": "f267b888250103edad2777d493c7d1284332b84c6e0d45e9bbd4161787230cab",
+  "input_sha256": "366715485fc3cc411b97d5bcaab53e68467ba1cd4f1b5bae3cd63008d932ee72",
+  "runfile_sha256": "d04f02b792cb5383370e3a67358eebcb7390758b9c2889e745fe1b91311b679a",
+  "start_utc": "2026-12-17T10:30:36.637849+00:00",
+  "end_utc": "2026-12-17T10:30:38.707550+00:00",
+  "wall_seconds": 2.0697038549988065,
+  "exit_code": 1,
+  "stderr": "CLIHILL-E-021 supplied-native Direct runtime failure: direct runtime day execution failed at lane 1 day 1: native-ground initial-column admission failed: NG-E-003 occupied generic cold shortwave\n",
+  "published_files": [],
+  "expected_missing_handoff_reproduced": true
+}

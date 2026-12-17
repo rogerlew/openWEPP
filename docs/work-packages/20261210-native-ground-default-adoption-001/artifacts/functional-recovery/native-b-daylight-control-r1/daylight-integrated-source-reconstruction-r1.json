@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "base": "dbdfb0df7b3d7b085d1cb61e8f8579fdfa2ad87b",
+  "patch_sha256": "f7b5f2308de9139305ff78ca3f38117f06e73648e9cc139e33c0ffb1dbea64d4",
+  "files": {
+    "Cargo.lock": "fd4eaefe8115f677ef1894eafe42250e9806c2a061974180e3a2cc459e0d9f61",
+    "crates/openwepp-hillslope-orchestrator/Cargo.toml": "b8fb2941b41f318bc1a915081292d7fde2fbf587697ff76b5b137249679bb8b8",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "57da7877c0dbc9e1e126d3d5ee21b8aa554037678330b7bfb1b40c88f60ddf24",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs": "8da4955a9e4f1630dae916b71d112c18607bdd59fb4423e22bcb7c2ec16d5306",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "984ae3686cd1670bd66a76f07cb0f53d5dc6f0a3e79764563104d2da27eff34f",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "3204c08a775ff021e79e5a2e356735abf17a96100bb7f8c1cc4dea6eda3d1aad",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "e6bd2933282f829520e4331e83349407af7a77e99d338ced2e457bfdecca3e05",
+    "docs/specifications/science-contracts/index.md": "98f4a39a922a074718f4791c034cf024b1e5ad8f0239b0df596dbe95374c4bc5",
+    "tools/release/authority-policy/impact-map.json": "c0862f0d029ce8d7640c589958059609d918600776ada6a45c9125367f3a4e1d",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs": "06b7c08f898d5aa517a559d1b9b2fe52eda2d27afec91c3abc8b574cc37a61ba",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs": "7a91af3b3b8e9ce3d727c78a1d68643d0964c3cf27daa009916e140a021a5a70"
+  }
+}

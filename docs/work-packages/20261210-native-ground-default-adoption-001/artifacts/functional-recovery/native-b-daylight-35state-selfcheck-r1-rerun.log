@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 15, in reject
+    try: predicate()
+         ^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 48, in <lambda>
+    reject(lambda: solar.allocated_groups(q, (False,False)), "shortwave dark clock")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_optics.py", line 61, in allocated_groups
+    _require(not any(hourly), "shortwave without daylight")
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_optics.py", line 28, in _require
+    if not ok: raise OpticsError(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_daylight_optics.OpticsError: shortwave without daylight
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 65, in <module>
+    if __name__ == "__main__": main()
+                               ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 48, in main
+    reject(lambda: solar.allocated_groups(q, (False,False)), "shortwave dark clock")
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 16, in reject
+    except (ValueError, daylight.DaylightError): return
+                        ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'native_b_daylight_oracle' has no attribute 'DaylightError'. Did you mean: 'daylight_rhs'?

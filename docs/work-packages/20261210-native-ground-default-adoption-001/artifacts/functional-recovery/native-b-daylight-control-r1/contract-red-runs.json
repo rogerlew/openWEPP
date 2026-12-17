@@ -1,0 +1,22 @@
+{
+  "source_head": "dbdfb0df7b3d7b085d1cb61e8f8579fdfa2ad87b",
+  "command": "TMPDIR=/tmp/owng-_qmf9d08 tools/dev/develop -- tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -E 'test(occupied_generic_cold_positive_shortwave_reaches_optical_handoff)'",
+  "runs": [
+    {
+      "name": "r1-draft-fixture",
+      "exit_code": 100,
+      "selected_tests": 1,
+      "raw_log": "contract-red-r1.log",
+      "raw_log_sha256": "f99310a8717be8b83e6f120542fe176b62ea32be8bf1098c90567dbaba78daa9",
+      "result": "expected red; the draft fixture used a mismatched UTC hour and is retained only as custody."
+    },
+    {
+      "name": "r2-final-matching-fixture",
+      "exit_code": 100,
+      "selected_tests": 1,
+      "raw_log": "contract-red-r2-final.log",
+      "raw_log_sha256": "1f5bdbf8848e8de9e0671ac34c57c4b1fe2ba5d9283aca84611b3ad86dbfde1e",
+      "result": "expected red: positive ordinary GenericCold reaches the optical handoff: Unsupported(\"occupied generic cold shortwave\")."
+    }
+  ]
+}

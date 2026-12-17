@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 135, in <module>
+    if __name__ == "__main__": main()
+                               ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 116, in main
+    returned = daylight.assert_daylight_radiation(clock, control["clock"]["clock_ordinal"], control["request"], control["binding"], control["day"])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle.py", line 1719, in assert_daylight_radiation
+    raise ValueError("NOAA daylight mask")
+ValueError: NOAA daylight mask

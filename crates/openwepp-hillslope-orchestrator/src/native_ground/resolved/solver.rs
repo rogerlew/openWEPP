@@ -4,7 +4,7 @@ use super::super::{
     NativeGroundRunRequest, NativeGroundState, TF, TrialFailure, cfl_limit, energy, litter_inverse,
     mass, qsat, soil_inverse, stage_rates, temp, validate_pretrial,
 };
-use super::ColdThermalPrepared;
+use super::{ColdSolarPrepared, ColdThermalPrepared};
 use super::{
     NativeGroundRemapReport, NativeGroundResolvedReport as Report,
     coefficients::{
@@ -264,22 +264,40 @@ fn generic_cold_fixed_floor(boundary: &super::super::NativeGroundBoundary) -> bo
 // The c(Bl-Bs) exchange enters the two receivers with opposite signs.
 #[cfg(test)]
 fn radiation(optics: Optics, m: f64, snow: f64, litter: f64) -> Result<[f64; 4], Error> {
-    radiation_prepared(optics, m, snow, litter, None)
+    radiation_prepared(optics, m, snow, litter, None, None)
 }
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "Historical optics and the forcing-bound generic response share this exhaustive regime map."
+)]
 fn radiation_prepared(
     optics: Optics,
     m: f64,
     snow: f64,
     litter: f64,
     prepared: Option<&ColdThermalPrepared>,
+    solar_prepared: Option<&ColdSolarPrepared>,
 ) -> Result<[f64; 4], Error> {
     if matches!(optics, Optics::GenericCold) {
-        let response = prepared
+        let thermal = prepared
             .ok_or(Error::Invalid("generic cold optical response"))?
             .evaluate(m, snow, litter)
             .map_err(|_| Error::Unsupported("generic cold optical response"))?;
-        return Ok([0., response.snow_lw_w_m2, 0., response.litter_lw_w_m2]);
+        let (snow_shortwave, litter_shortwave_delta) = solar_prepared
+            .ok_or(Error::Invalid("generic cold solar response"))?
+            .evaluate(m)
+            .map_err(|_| Error::Unsupported("generic cold solar response"))?;
+        let operands = [
+            snow_shortwave,
+            thermal.snow_lw_w_m2,
+            litter_shortwave_delta,
+            thermal.litter_lw_w_m2,
+        ];
+        if operands.iter().any(|value| !value.is_finite()) || operands[0] < 0. {
+            return Err(Error::Unsupported("generic cold optical response"));
+        }
+        return Ok(operands);
     }
     let (x, boundary, planck, scale) = match optics {
         Optics::Arrival if (4.0..=11.).contains(&m) => {
@@ -475,6 +493,7 @@ struct Clock<'a> {
     initial_ice: f64,
     density_kg_m3: f64,
     prepared: Option<&'a ColdThermalPrepared>,
+    solar_prepared: Option<&'a ColdSolarPrepared>,
 }
 
 #[derive(Clone, Copy)]
@@ -616,7 +635,12 @@ impl Clock<'_> {
         let ts = TF + offset;
         let tl = state.litter.temperature.as_kelvin();
         let [solar, thermal, change, infrared] =
-            radiation_prepared(optics, m, ts, tl, self.prepared)?;
+            radiation_prepared(optics, m, ts, tl, self.prepared, self.solar_prepared)?;
+        if matches!(optics, Optics::GenericCold)
+            && (!solar.is_finite() || !change.is_finite() || r.qsw + change < 0.)
+        {
+            return Err(Error::Unsupported("generic cold solar response"));
+        }
         let ks = self.conductivity(offset)?;
         let kl = 0.1 + 0.03 * state.litter.liquid.as_kg_m2() / (1000. * p.litter_depth_m);
         let contact =
@@ -880,6 +904,7 @@ pub(super) fn advance(
         initial_ice: deposit.upper_mass().as_kg_m2(),
         density_kg_m3: deposit.layer().density_kg_m3,
         prepared: None,
+        solar_prepared: None,
     };
     let mut counts = Counts::default();
     let warm = clock.integrate(Segment::Warming, Ledger::default(), &mut counts)?;
@@ -937,6 +962,7 @@ fn advance_two_volume(
         initial_ice,
         density_kg_m3: density,
         prepared: None,
+        solar_prepared: None,
     };
     let mut counts = Counts::default();
     let prefix = clock.integrate(
@@ -1002,6 +1028,7 @@ pub(super) fn collapse(
         initial_ice,
         density_kg_m3: deposit.layer().density_kg_m3,
         prepared: None,
+        solar_prepared: None,
     };
     let mut counts = Counts::default();
     let y = clock.integrate(
@@ -1034,6 +1061,7 @@ pub(super) fn generic_cold_clock(
     deposit: &NativeGroundDrySnow,
     fraction: f64,
     prepared: &ColdThermalPrepared,
+    solar_prepared: &ColdSolarPrepared,
 ) -> Result<(NativeGroundState, f64, f64, super::NativeGroundNightReport), Error> {
     let forcing = &interval.forcing;
     let boundary = &interval.boundary;
@@ -1049,7 +1077,7 @@ pub(super) fn generic_cold_clock(
             forcing.sw_diffuse_vis_w_m2,
             forcing.sw_direct_nir_w_m2,
             forcing.sw_diffuse_nir_w_m2,
-        ] != [0.; 4]
+        ] != solar_prepared.groups()
         || forcing.rain_kg_m2_s != 0.
         || forcing.ground_snow_kg_m2 != 0.
         || forcing.terminal_packet
@@ -1059,6 +1087,9 @@ pub(super) fn generic_cold_clock(
         || deposit.lower_enthalpy().is_some()
         || !(fraction > 0. && fraction <= 0.04)
         || fraction != prepared.cover_fraction()
+        || fraction != solar_prepared.cover_fraction()
+        || ((solar_prepared.groups()[0] > 0. || solar_prepared.groups()[2] > 0.)
+            && solar_prepared.effective_mu().is_none())
         || forcing.lw_down_w_m2 != prepared.lw_down_w_m2()
         || !(4.0..=11.0).contains(&(initial_ice / fraction))
         || !(initial_heat < 0. && (265.0..TF).contains(&snow_temperature))
@@ -1073,6 +1104,7 @@ pub(super) fn generic_cold_clock(
         initial_ice,
         density_kg_m3: 100.,
         prepared: Some(prepared),
+        solar_prepared: Some(solar_prepared),
     };
     let mut counts = Counts::default();
     let initial_age = deposit.layer().settle_day_count;
@@ -1129,6 +1161,7 @@ pub(super) fn may_cold_clock(
         initial_ice: deposit.upper_mass().as_kg_m2(),
         density_kg_m3: deposit.layer().density_kg_m3,
         prepared: None,
+        solar_prepared: None,
     };
     let mut counts = Counts::default();
     let optics = if interval.start_time_s >= 43_200. {
@@ -1912,6 +1945,18 @@ mod tests {
         (owner, interval, snow, f)
     }
 
+    fn generic_cold_solar(
+        fraction: f64,
+    ) -> crate::native_ground::resolved::raw_optics::ColdSolarPrepared {
+        crate::native_ground::resolved::raw_optics::ColdSolarPrepared::from_actual_shortwave(
+            ColdRawBasis::embedded().expect("basis"),
+            fraction,
+            [0.; 4],
+            None,
+        )
+        .expect("solar")
+    }
+
     fn generic_cold_boundary() -> NativeGroundBoundary {
         NativeGroundBoundary {
             provider_id: "test-provider".to_string(),
@@ -2269,9 +2314,10 @@ mod tests {
             interval.forcing.lw_down_w_m2,
         )
         .expect("prepared");
+        let solar = generic_cold_solar(fraction);
         let guard = GenericColdStageCapOverride::new(225. / 512.);
         let (_, _, _, report) =
-            super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared)
+            super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar)
                 .expect("supported generic cold clock");
         let stats = guard.stats();
         assert_eq!(stats.accepted_pairs, report.accepted_pairs);
@@ -2334,7 +2380,8 @@ mod tests {
             213.7,
         )
         .expect("prepared");
-        assert!(super::generic_cold_clock(&owner, &interval, &snow, f, &prepared).is_ok());
+        let solar = generic_cold_solar(f);
+        assert!(super::generic_cold_clock(&owner, &interval, &snow, f, &prepared, &solar).is_ok());
         for (label, boundary) in [
             (
                 "pai",
@@ -2376,7 +2423,7 @@ mod tests {
             candidate.boundary = boundary;
             let before_owner = owner.clone();
             let before_snow = snow.clone();
-            let result = super::generic_cold_clock(&owner, &candidate, &snow, f, &prepared);
+            let result = super::generic_cold_clock(&owner, &candidate, &snow, f, &prepared, &solar);
             let expected = if label == "pai" {
                 Err(Error::Unsupported("missing external canopy provenance"))
             } else {
@@ -2445,6 +2492,7 @@ mod tests {
                     sky,
                 )
                 .expect("prepared");
+                let solar = generic_cold_solar(0.02);
                 let clock = Clock {
                     owner: &owner,
                     interval: &interval,
@@ -2453,6 +2501,7 @@ mod tests {
                     initial_ice: 0.16,
                     density_kg_m3: 100.0,
                     prepared: Some(&prepared),
+                    solar_prepared: Some(&solar),
                 };
                 let (rates, _) = clock
                     .stage(

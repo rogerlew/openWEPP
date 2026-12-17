@@ -1,0 +1,44 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: float literals must have an integer part
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:30:140
+   |
+30 | ..._response(&[RawLayer{extinction_m2_kg:1.,single_scatter_albedo:.5,asymmetry:.2,covered_mass_kg_m2:4.,cover_fraction:1.}],1.,.1,2....
+   |                                                                   ^^
+   |
+help: must have an integer part
+   |
+30 |  #[test] fn finite_scattering_band_has_a_canonical_response(){let r=boundary_response(&[RawLayer{extinction_m2_kg:1.,single_scatter_albedo:0.5,asymmetry:.2,covered_mass_kg_m2:4.,cover_fraction:1.}],1.,.1,2.,3.);assert!(r.is_ok());}
+   |                                                                                                                                            +
+
+error: float literals must have an integer part
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:30:153
+   |
+30 | ...awLayer{extinction_m2_kg:1.,single_scatter_albedo:.5,asymmetry:.2,covered_mass_kg_m2:4.,cover_fraction:1.}],1.,.1,2.,3.);assert!(...
+   |                                                                   ^^
+   |
+help: must have an integer part
+   |
+30 |  #[test] fn finite_scattering_band_has_a_canonical_response(){let r=boundary_response(&[RawLayer{extinction_m2_kg:1.,single_scatter_albedo:.5,asymmetry:0.2,covered_mass_kg_m2:4.,cover_fraction:1.}],1.,.1,2.,3.);assert!(r.is_ok());}
+   |                                                                                                                                                         +
+
+error: float literals must have an integer part
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:30:201
+   |
+30 | ...o:.5,asymmetry:.2,covered_mass_kg_m2:4.,cover_fraction:1.}],1.,.1,2.,3.);assert!(r.is_ok());}
+   |                                                                   ^^
+   |
+help: must have an integer part
+   |
+30 |  #[test] fn finite_scattering_band_has_a_canonical_response(){let r=boundary_response(&[RawLayer{extinction_m2_kg:1.,single_scatter_albedo:.5,asymmetry:.2,covered_mass_kg_m2:4.,cover_fraction:1.}],1.,0.1,2.,3.);assert!(r.is_ok());}
+   |                                                                                                                                                                                                         +
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 3 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101
+
+EXIT=101

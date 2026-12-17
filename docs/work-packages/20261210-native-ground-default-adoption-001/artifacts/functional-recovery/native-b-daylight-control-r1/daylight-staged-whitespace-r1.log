@@ -1,0 +1,88 @@
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:8: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:25: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:38: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:74: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:81: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:93: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:125: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:133: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:201: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:280: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:319: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:415: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:424: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:429: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:471: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:476: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:891: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:914: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:957: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:1043: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:1122: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:1167: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:1175: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:1193: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:1226: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:1234: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:1236: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch:1239: trailing whitespace.
++ 
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/fixed256-primary-r1.md:3: trailing whitespace.
++**Reviewer:** `/root/native_recovery_correctness` (independent primary correctness/numerics)  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/fixed256-primary-r1.md:4: trailing whitespace.
++**Evidence class:** Static source and pinned-upstream inspection; supplied focused execution evidence inspected. I did not run Cargo.  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/fixed256-qa-r1.md:3: trailing whitespace.
++**Reviewer:** secondary QA/evidence reviewer  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-primary-r1.md:3: trailing whitespace.
++**Reviewer:** `/root/native_recovery_correctness` (independent primary correctness/numerics)  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-primary-r1.md:4: trailing whitespace.
++**Evidence class:** Static source/canonical-method review plus a read-only exact binary64 geometry-order comparison and JSON passivity scan. I did not run the generator, Cargo, or a trajectory.  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-primary-r2.md:3: trailing whitespace.
++**Reviewer:** `/root/native_recovery_correctness` (same independent primary reviewer)  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-primary-r2.md:4: trailing whitespace.
++**Evidence class:** Static same-reviewer fix verification plus read-only artifact comparison; no generator, Cargo, Rust, or trajectory execution.  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-slab-primary-r1.md:3: trailing whitespace.
++**Reviewer:** `/root/native_recovery_correctness` (independent primary correctness/numerics)  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-slab-primary-r1.md:4: trailing whitespace.
++**Evidence class:** Static source/canonical-authority review; supplied focused execution evidence inspected. I did not run Cargo or a trajectory.  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-slab-primary-r2.md:3: trailing whitespace.
++**Reviewer:** `/root/native_recovery_correctness` (same independent primary reviewer)  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-slab-primary-r2.md:4: trailing whitespace.
++**Evidence class:** Static same-reviewer fix verification; supplied focused execution evidence inspected. I did not run Cargo or a trajectory.  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-stage-primary-r1.md:3: trailing whitespace.
++**Reviewer:** `/root/native_recovery_correctness` (independent primary correctness/science review)  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-stage-primary-r1.md:4: trailing whitespace.
++**Evidence class:** Static review; supplied executed evidence inspected. I ran no Cargo test, CLI trajectory, or numerical optical calculation.  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-stage-primary-r2.md:3: trailing whitespace.
++**Reviewer:** `/root/native_recovery_correctness` (same independent primary reviewer)  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-stage-primary-r2.md:4: trailing whitespace.
++**Evidence class:** Static same-reviewer fix verification; no Cargo or CLI execution.  
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-stage-qa-r1.md:3: trailing whitespace.
++**Reviewer:** secondary QA/evidence reviewer  

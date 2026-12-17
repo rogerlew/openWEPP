@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 65, in <module>
+    if __name__ == "__main__": main()
+                               ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 19, in main
+    cold, solar = daylight.accepted_cold(), daylight.optics()
+                  ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'native_b_daylight_oracle' has no attribute 'accepted_cold'

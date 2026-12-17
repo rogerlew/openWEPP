@@ -4,6 +4,8 @@
 //! SC-NATIVEGROUND-001 revision 36.  It deliberately has no date, ordinal, or
 //! historical-response-table selector.
 
+use super::fixed256::Fixed256;
+use super::solar_slab::{RawLayer, boundary_response};
 use sha2::{Digest, Sha256};
 use std::{fmt, sync::OnceLock};
 
@@ -112,6 +114,42 @@ impl ColdRawBasis {
         let index = (((wave * 2 + level) * MASS_COUNT + mass) * THERMAL_CHANNELS + channel) * 8;
         self.scalar(self.thermal_offset + index)
     }
+
+    /// Authenticated trailing solar triple, in stored direct/diffuse band order.
+    pub(super) fn solar_triple(
+        &self,
+        direct: bool,
+        band: usize,
+    ) -> Result<(f64, f64, f64), ColdRawOpticsError> {
+        if band >= 5 {
+            return Err(ColdRawOpticsError::BasisLayout);
+        }
+        let solar_offset = self.thermal_offset + WAVE_COUNT * 2 * MASS_COUNT * THERMAL_CHANNELS * 8;
+        let direction = usize::from(!direct);
+        let offset = solar_offset + (direction * 5 + band) * 3 * 8;
+        Ok((
+            self.scalar(offset),
+            self.scalar(offset + 8),
+            self.scalar(offset + 16),
+        ))
+    }
+
+    /// Authenticated trailing NIR quadrature weights in stored band order.
+    pub(super) fn nir_weights(&self, direct: bool) -> [f64; 4] {
+        let solar_offset = self.thermal_offset + WAVE_COUNT * 2 * MASS_COUNT * THERMAL_CHANNELS * 8;
+        let weight_offset = solar_offset + 2 * 5 * 3 * 8 + usize::from(!direct) * 4 * 8;
+        core::array::from_fn(|band| self.scalar(weight_offset + band * 8))
+    }
+
+    /// Normalize one authenticated NIR group in stored band order at the
+    /// canonical fixed-256 arithmetic boundary.
+    pub(super) fn normalized_nir_weights(
+        &self,
+        direct: bool,
+    ) -> Result<Vec<Fixed256>, ColdRawOpticsError> {
+        Fixed256::normalize_positive_group(&self.nir_weights(direct))
+            .map_err(|_| ColdRawOpticsError::Domain("NIR quadrature weights"))
+    }
 }
 
 /// Actual material and sky temperatures for one occupied cold clock.
@@ -213,6 +251,192 @@ fn sky_temperature_from_longwave(lw_down_w_m2: f64) -> Result<f64, ColdRawOptics
 pub struct ColdThermalOptics {
     pub snow_lw_w_m2: f64,
     pub litter_lw_w_m2: f64,
+}
+
+/// Fixed-geometry shortwave response sealed to one covered fraction, four
+/// clock groups, and the qualified effective direct cosine.
+#[derive(Debug, Clone)]
+pub(super) struct ColdSolarPrepared {
+    cover_fraction: f64,
+    groups: [f64; 4],
+    effective_mu: Option<f64>,
+    snow: Vec<f64>,
+    litter_delta: Vec<f64>,
+}
+
+impl ColdSolarPrepared {
+    #[allow(
+        clippy::too_many_lines,
+        clippy::float_cmp,
+        reason = "The fixed-256 preparation retains exact zero-group custody and one explicit spectral projection."
+    )]
+    pub(super) fn from_actual_shortwave(
+        basis: ColdRawBasis,
+        cover_fraction: f64,
+        groups: [f64; 4],
+        effective_mu: Option<f64>,
+    ) -> Result<Self, ColdRawOpticsError> {
+        if !(cover_fraction.is_finite() && cover_fraction > 0. && cover_fraction <= 0.04)
+            || groups.iter().any(|value| !value.is_finite() || *value < 0.)
+            || effective_mu.is_some_and(|value| !(value.is_finite() && 0. < value && value <= 1.))
+            || (groups[0] > 0. || groups[2] > 0.) && effective_mu.is_none()
+        {
+            return Err(ColdRawOpticsError::Domain("shortwave binding"));
+        }
+        if groups == [0.; 4] {
+            return Ok(Self {
+                cover_fraction,
+                groups,
+                effective_mu,
+                snow: vec![0.; 21],
+                litter_delta: vec![0.; 21],
+            });
+        }
+        let mut snow = vec![0.; MASS_COUNT];
+        let mut delta = vec![0.; MASS_COUNT];
+        let zero =
+            Fixed256::import(0.).map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+        let one =
+            Fixed256::import(1.).map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+        let group_fixed: [Fixed256; 4] = groups
+            .map(|group| {
+                Fixed256::import(group).map_err(|_| ColdRawOpticsError::Domain("solar projection"))
+            })
+            .into_iter()
+            .collect::<Result<Vec<_>, _>>()?
+            .try_into()
+            .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+        let mut snow_fixed = vec![zero.clone(); MASS_COUNT];
+        let mut delta_fixed = vec![zero.clone(); MASS_COUNT];
+        for node in 0..MASS_COUNT {
+            let mass = basis.mass_node(node);
+            for direct in [true, false] {
+                let group_index = usize::from(!direct);
+                let nir_group_index = if direct { 2 } else { 3 };
+                let group = if direct {
+                    &group_fixed[0]
+                } else {
+                    &group_fixed[1]
+                };
+                let nir_group = &group_fixed[nir_group_index];
+                let group_positive = groups[group_index] > 0.;
+                let nir_positive = groups[nir_group_index] > 0.;
+                if !group_positive && !nir_positive {
+                    continue;
+                }
+                let mu = if direct {
+                    effective_mu.ok_or(ColdRawOpticsError::Domain("shortwave cosine"))?
+                } else {
+                    1.
+                };
+                let weights = if nir_positive {
+                    Some(basis.normalized_nir_weights(direct)?)
+                } else {
+                    None
+                };
+                for band in 0..5 {
+                    let (k, w, g) = basis.solar_triple(direct, band)?;
+                    let albedo = if band == 0 { 0.10 } else { 0.18 };
+                    let scale = if band == 0 {
+                        if !group_positive {
+                            continue;
+                        }
+                        group.clone()
+                    } else {
+                        if !nir_positive {
+                            continue;
+                        }
+                        let weight = &weights
+                            .as_ref()
+                            .ok_or(ColdRawOpticsError::Domain("NIR quadrature weights"))?[band - 1];
+                        nir_group
+                            .mul(weight)
+                            .map_err(|_| ColdRawOpticsError::Domain("NIR projection"))?
+                    };
+                    let r = boundary_response(
+                        &[RawLayer {
+                            extinction_m2_kg: k,
+                            single_scatter_albedo: w,
+                            asymmetry: g,
+                            covered_mass_kg_m2: mass,
+                            cover_fraction,
+                        }],
+                        mu,
+                        albedo,
+                        if direct { 1. } else { 0. },
+                        if direct { 0. } else { 1. },
+                    )
+                    .map_err(|_| ColdRawOpticsError::Domain("solar slab"))?;
+                    let snow_part = r
+                        .snow_absorbed_integral
+                        .mul(&scale)
+                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+                    let floor_part = r
+                        .floor_absorbed
+                        .mul(&scale)
+                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+                    let bare = one
+                        .sub(
+                            &Fixed256::import(albedo)
+                                .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?,
+                        )
+                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+                    let bare_part = bare
+                        .mul(&scale)
+                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+                    snow_fixed[node] = snow_fixed[node]
+                        .add(&snow_part)
+                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+                    delta_fixed[node] = delta_fixed[node]
+                        .add(
+                            &floor_part
+                                .sub(&bare_part)
+                                .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?,
+                        )
+                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+                }
+            }
+        }
+        for node in 0..MASS_COUNT {
+            snow[node] = snow_fixed[node]
+                .to_f64()
+                .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+            delta[node] = delta_fixed[node]
+                .to_f64()
+                .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+        }
+        let x: Vec<f64> = (0..MASS_COUNT)
+            .map(|i| (basis.mass_node(i) - 7.5) / 3.5)
+            .collect();
+        Ok(Self {
+            cover_fraction,
+            groups,
+            effective_mu,
+            snow: fit_boundary(&x, &snow, cover_fraction)?,
+            litter_delta: fit_boundary(&x, &delta, cover_fraction)?,
+        })
+    }
+    pub(super) fn evaluate(&self, mass: f64) -> Result<(f64, f64), ColdRawOpticsError> {
+        if !mass.is_finite() || !(4.0..=11.0).contains(&mass) {
+            return Err(ColdRawOpticsError::Domain("covered mass"));
+        }
+        let x = (mass - 7.5) / 3.5;
+        let snow = clenshaw(&self.snow, x);
+        let litter_delta = clenshaw(&self.litter_delta, x);
+        if !snow.is_finite() || snow < 0.0 || !litter_delta.is_finite() {
+            return Err(ColdRawOpticsError::Domain("solar projection"));
+        }
+        Ok((snow, litter_delta))
+    }
+    pub(super) const fn groups(&self) -> [f64; 4] {
+        self.groups
+    }
+    pub(super) const fn cover_fraction(&self) -> f64 {
+        self.cover_fraction
+    }
+    pub(super) const fn effective_mu(&self) -> Option<f64> {
+        self.effective_mu
+    }
 }
 
 /// Canonical r23 thermal preparation: actual sky plus 33x17 material nodes.
@@ -652,9 +876,225 @@ fn planck_exitance_um(wavelength_um: f64, temperature_k: f64) -> Result<f64, Col
 #[cfg(test)]
 mod qualification_tests {
     use super::{
-        ColdRawOpticsError, fit_2d, fit_boundary, qualify_angular, qualify_boundary_omitted,
-        qualify_refinement,
+        ColdRawBasis, ColdRawOpticsError, ColdSolarPrepared, fit_2d, fit_boundary, qualify_angular,
+        qualify_boundary_omitted, qualify_refinement,
     };
+    use sha2::{Digest, Sha256};
+
+    fn f64_hex(value: &serde_json::Value) -> f64 {
+        f64::from_bits(
+            u64::from_str_radix(value["f64_hex"].as_str().expect("binary64 hex"), 16)
+                .expect("binary64 bits"),
+        )
+    }
+
+    #[test]
+    fn authenticated_solar_triples_match_every_direct_and_diffuse_r5_band() {
+        let reference: serde_json::Value = serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-r5.json"
+        )))
+        .expect("frozen r5 reference");
+        let vectors = reference["response_vectors"]
+            .as_array()
+            .expect("response vectors");
+        let basis = ColdRawBasis::embedded().expect("authenticated basis");
+        for (direct, level) in [(true, "direct"), (false, "diffuse")] {
+            for band in 1..=5 {
+                let vector = vectors
+                    .iter()
+                    .find(|vector| vector["level"] == level && vector["band"] == band)
+                    .expect("one vector per authenticated band");
+                let layer = &vector["input"]["layers"][0];
+                let actual = basis.solar_triple(direct, band - 1).expect("valid band");
+                let expected = [
+                    f64_hex(&layer["extinction_m2_kg"]),
+                    f64_hex(&layer["omega"]),
+                    f64_hex(&layer["g"]),
+                ];
+                assert_eq!(
+                    [actual.0.to_bits(), actual.1.to_bits(), actual.2.to_bits()],
+                    expected.map(f64::to_bits),
+                    "{level} band {band} raw triple"
+                );
+            }
+        }
+        assert!(basis.solar_triple(true, 5).is_err());
+    }
+
+    #[test]
+    fn all_zero_shortwave_is_exactly_zero_at_mass_endpoints_and_center() {
+        let basis = ColdRawBasis::embedded().expect("authenticated basis");
+        let prepared = ColdSolarPrepared::from_actual_shortwave(basis, 0.02, [0.; 4], None)
+            .expect("zero shortwave");
+        for mass in [4.0, 7.5, 11.0] {
+            let (snow, delta) = prepared.evaluate(mass).expect("zero evaluation");
+            assert_eq!(snow.to_bits(), 0);
+            assert_eq!(delta.to_bits(), 0);
+        }
+        assert!(prepared.snow.iter().all(|value| value.to_bits() == 0));
+        assert!(
+            prepared
+                .litter_delta
+                .iter()
+                .all(|value| value.to_bits() == 0)
+        );
+    }
+
+    #[test]
+    fn shortwave_binding_rejects_invalid_cover_groups_and_missing_direct_cosine() {
+        let basis = ColdRawBasis::embedded().expect("authenticated basis");
+        for (cover, groups, mu) in [
+            (0.0, [0.; 4], None),
+            (0.02, [-1.0, 0., 0., 0.], None),
+            (0.02, [1.0, 0., 0., 0.], None),
+            (0.02, [0.; 4], Some(0.0)),
+        ] {
+            assert!(ColdSolarPrepared::from_actual_shortwave(basis, cover, groups, mu).is_err());
+        }
+        assert!(
+            ColdSolarPrepared::from_actual_shortwave(basis, 0.02, [0., 0., 1., 0.], None).is_err()
+        );
+    }
+
+    #[test]
+    fn each_positive_shortwave_group_has_finite_forcing_response() {
+        let basis = ColdRawBasis::embedded().expect("authenticated basis");
+        for (groups, mu) in [
+            ([1.0, 0., 0., 0.], Some(0.7)),
+            ([0., 1.0, 0., 0.], None),
+            ([0., 0., 1.0, 0.], Some(0.7)),
+            ([0., 0., 0., 1.0], None),
+        ] {
+            let prepared = ColdSolarPrepared::from_actual_shortwave(basis, 0.02, groups, mu)
+                .expect("positive shortwave");
+            let (snow, delta) = prepared.evaluate(7.5).expect("positive evaluation");
+            assert!(snow.is_finite() && snow > 0.0);
+            assert!(delta.is_finite());
+        }
+    }
+
+    #[test]
+    fn prepared_receipts_match_independent_r5_group_projection_at_center() {
+        const R5: &str = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-r5.json"
+        ));
+        const SCALARS: &str = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/fixed256-exact-scalars-r1.json"
+        ));
+        assert_eq!(
+            format!("{:x}", Sha256::digest(R5.as_bytes())),
+            "7ecaf3e806403ec134442c654e82c7ddf0884e9599506dbe9bcaeceedace6268"
+        );
+        let reference: serde_json::Value = serde_json::from_str(R5).expect("frozen r5 JSON");
+        let scalars: serde_json::Value = serde_json::from_str(SCALARS).expect("frozen scalars");
+        let weights: [[f64; 4]; 2] = core::array::from_fn(|group| {
+            core::array::from_fn(|band| {
+                let value = &scalars["groups"][group]["normalized"][band];
+                value["exact_numerator"]
+                    .as_str()
+                    .expect("exact numerator")
+                    .parse::<f64>()
+                    .expect("numerator")
+                    / value["exact_denominator"]
+                        .as_str()
+                        .expect("exact denominator")
+                        .parse::<f64>()
+                        .expect("denominator")
+            })
+        });
+        let vectors = reference["boundary_vectors"]
+            .as_array()
+            .expect("boundary vectors");
+        let receipt = |incidence: &str, band: usize, albedo: f64, field: &str| {
+            let vector = vectors
+                .iter()
+                .find(|vector| {
+                    vector["cover_id"] == "admission_max"
+                        && vector["incidence"] == incidence
+                        && vector["level"] == incidence
+                        && vector["band"] == band
+                        && vector["floor_albedo"].as_f64() == Some(albedo)
+                })
+                .expect("center admission vector");
+            f64::from_bits(
+                u64::from_str_radix(
+                    vector["receipt"][field]["f64_hex"]
+                        .as_str()
+                        .expect("receipt hex"),
+                    16,
+                )
+                .expect("receipt bits"),
+            )
+        };
+        let expected = |groups: [f64; 4]| {
+            let mut snow = 0.;
+            let mut delta = 0.;
+            for (direct, incidence, offset) in [(true, "direct", 0), (false, "diffuse", 1)] {
+                let vis_group = groups[offset];
+                let nir_group = groups[offset + 2];
+                let albedo = 0.10;
+                snow += vis_group * receipt(incidence, 1, albedo, "snow_absorbed_integral");
+                delta += vis_group * (receipt(incidence, 1, albedo, "floor_net") - (1. - albedo));
+                #[allow(
+                    clippy::needless_range_loop,
+                    reason = "The retained group/vector ordering is part of the authenticated raw vector."
+                )]
+                for band in 0..4 {
+                    let albedo = 0.18;
+                    let scale = nir_group * weights[usize::from(!direct)][band];
+                    snow += scale * receipt(incidence, band + 2, albedo, "snow_absorbed_integral");
+                    delta +=
+                        scale * (receipt(incidence, band + 2, albedo, "floor_net") - (1. - albedo));
+                }
+            }
+            (snow, delta)
+        };
+        let basis = ColdRawBasis::embedded().expect("authenticated basis");
+        let groups = [1., 1., 1., 1.];
+        let prepared = ColdSolarPrepared::from_actual_shortwave(basis, 0.04, groups, Some(0.5))
+            .expect("prepared center response");
+        let actual = prepared.evaluate(7.5).expect("prepared center evaluation");
+        let expected = expected(groups);
+        for (actual, expected) in [actual.0, actual.1]
+            .into_iter()
+            .zip([expected.0, expected.1])
+        {
+            assert!(actual.is_finite() && expected.is_finite());
+            assert!(
+                (actual - expected).abs() <= 8. * f64::EPSILON * expected.abs().max(1.),
+                "prepared projection differs from independent r5 receipt sum: actual={actual:?} expected={expected:?}",
+            );
+        }
+        let perturbed =
+            ColdSolarPrepared::from_actual_shortwave(basis, 0.04, [1., 1., 1.5, 1.], Some(0.5))
+                .expect("perturbed center response")
+                .evaluate(7.5)
+                .expect("perturbed center evaluation");
+        assert!((perturbed.0 - actual.0).abs() > 1e-8);
+        assert!((perturbed.1 - actual.1).abs() > 1e-8);
+    }
+
+    #[test]
+    fn prepared_evaluate_and_binding_reject_nonfinite_or_out_of_domain_values() {
+        let basis = ColdRawBasis::embedded().expect("authenticated basis");
+        let prepared =
+            ColdSolarPrepared::from_actual_shortwave(basis, 0.04, [1., 1., 1., 1.], Some(0.5))
+                .expect("prepared response");
+        for mass in [f64::NAN, f64::NEG_INFINITY, 3.999, 11.001] {
+            assert!(prepared.evaluate(mass).is_err());
+        }
+        for (cover, groups, mu) in [
+            (f64::NAN, [1., 1., 1., 1.], Some(0.5)),
+            (0.040_000_000_000_000_01, [1., 1., 1., 1.], Some(0.5)),
+            (0.04, [f64::NAN, 1., 1., 1.], Some(0.5)),
+            (0.04, [1., 1., 1., 1.], Some(f64::NAN)),
+        ] {
+            assert!(ColdSolarPrepared::from_actual_shortwave(basis, cover, groups, mu).is_err());
+        }
+    }
 
     #[test]
     fn high_order_emission_coefficient_rejects_at_maximum_cover() {

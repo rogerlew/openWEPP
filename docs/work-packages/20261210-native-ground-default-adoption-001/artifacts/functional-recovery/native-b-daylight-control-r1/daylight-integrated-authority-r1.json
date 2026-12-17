@@ -1,0 +1,87 @@
+{
+  "source": "daylight-integrated-source-r1.json",
+  "executions": [
+    {
+      "name": "admission",
+      "command": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "dbdfb0df7b3d7b085d1cb61e8f8579fdfa2ad87b",
+        "--worktree"
+      ],
+      "start_utc": "2026-12-17T12:04:37.070997+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:04:37.279224+00:00"
+    },
+    {
+      "name": "antievasion",
+      "command": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "start_utc": "2026-12-17T12:04:37.071162+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:04:37.131996+00:00"
+    },
+    {
+      "name": "diff",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "start_utc": "2026-12-17T12:04:37.071916+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:04:37.127823+00:00"
+    },
+    {
+      "name": "ng-exposure",
+      "command": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ],
+      "start_utc": "2026-12-17T12:04:37.072575+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:04:37.121872+00:00"
+    },
+    {
+      "name": "ng-units",
+      "command": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ],
+      "start_utc": "2026-12-17T12:04:37.072927+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:04:37.156525+00:00"
+    },
+    {
+      "name": "np-exposure",
+      "command": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "start_utc": "2026-12-17T12:04:37.073229+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:04:37.123246+00:00"
+    },
+    {
+      "name": "np-units",
+      "command": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "start_utc": "2026-12-17T12:04:37.073715+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:04:37.187620+00:00"
+    }
+  ]
+}

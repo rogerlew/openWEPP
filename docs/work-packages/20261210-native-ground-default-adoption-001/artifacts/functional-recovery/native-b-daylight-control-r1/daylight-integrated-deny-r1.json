@@ -1,0 +1,14 @@
+{
+  "command": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/owng-_qmf9d08; cargo deny check"
+  ],
+  "source": "daylight-integrated-source-r1.json",
+  "start_utc": "2026-12-17T12:05:34.963411+00:00",
+  "exit_code": 1,
+  "wall_seconds": 2.3513194849947467,
+  "end_utc": "2026-12-17T12:05:37.314749+00:00"
+}

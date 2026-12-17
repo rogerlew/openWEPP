@@ -1,0 +1,377 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1082:14
+     |
+1082 |             (0.04000000000000001, [1., 1., 1., 1.], Some(0.5)),
+     |              ^^^^^^^^^^^^^^^^^^^ help: consider: `0.040_000_000_000_000_01`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: field `effective_mu` is never read
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:262:5
+    |
+259 | pub(super) struct ColdSolarPrepared {
+    |                   ----------------- field in this struct
+...
+262 |     effective_mu: Option<f64>,
+    |     ^^^^^^^^^^^^
+    |
+    = note: `ColdSolarPrepared` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `-D dead-code` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: method `effective_mu` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:432:25
+    |
+267 | impl ColdSolarPrepared {
+    | ---------------------- method in this implementation
+...
+432 |     pub(super) const fn effective_mu(&self) -> Option<f64> {
+    |                         ^^^^^^^^^^^^
+
+error: fields `top_net`, `snow_absorbed_face`, and `floor_downward` are never read
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:23:9
+   |
+22 | pub(super) struct SlabResponse {
+   |                   ------------ fields in this struct
+23 |     pub top_net: Fixed256,
+   |         ^^^^^^^
+24 |     pub snow_absorbed_face: Fixed256,
+   |         ^^^^^^^^^^^^^^^^^^
+...
+27 |     pub floor_downward: Fixed256,
+   |         ^^^^^^^^^^^^^^
+   |
+   = note: `SlabResponse` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+error: casting `usize` to `i32` may truncate the value on targets with 64-bit wide pointers
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:43:39
+   |
+43 |             (fraction, 255 - highest, highest as i32 - 1073)
+   |                                       ^^^^^^^^^^^^^^
+   |
+   = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+   = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+help: ... or use `try_from` and handle the error accordingly
+   |
+43 -             (fraction, 255 - highest, highest as i32 - 1073)
+43 +             (fraction, 255 - highest, i32::try_from(highest) - 1073)
+   |
+
+error: casting `usize` to `i32` may wrap around the value on targets with 32-bit wide pointers
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:43:39
+   |
+43 |             (fraction, 255 - highest, highest as i32 - 1073)
+   |                                       ^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+   = note: `-D clippy::cast-possible-wrap` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::cast_possible_wrap)]`
+
+error: casting `usize` to `i64` may wrap around the value on targets with 64-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:140:46
+    |
+140 |         let unbiased = i64::from(exponent) + highest as i64 - capacity as i64;
+    |                                              ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+
+error: casting `usize` to `i64` may wrap around the value on targets with 64-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:140:63
+    |
+140 |         let unbiased = i64::from(exponent) + highest as i64 - capacity as i64;
+    |                                                               ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+
+error: casting `usize` to `i64` may wrap around the value on targets with 64-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:143:59
+    |
+143 |             let mut significand = rounded_shift(mantissa, highest as i64 - 52)?;
+    |                                                           ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+
+error: casting `i64` to `u64` may lose the sign of the value
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:152:33
+    |
+152 |             let exponent_bits = (rounded_exponent + 1023) as u64;
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+    = note: `-D clippy::cast-sign-loss` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_sign_loss)]`
+
+error: casting `usize` to `i64` may wrap around the value on targets with 64-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:159:21
+    |
+159 |         let shift = capacity as i64 - i64::from(exponent) - 1074;
+    |                     ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+
+error: casting `i64` to `usize` may truncate the value on targets with 32-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:201:20
+    |
+201 |         let left = shift.checked_neg().ok_or(FixedError::Operation)? as usize;
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+help: ... or use `try_from` and handle the error accordingly
+    |
+201 -         let left = shift.checked_neg().ok_or(FixedError::Operation)? as usize;
+201 +         let left = usize::try_from(shift.checked_neg().ok_or(FixedError::Operation)?);
+    |
+
+error: casting `i64` to `usize` may lose the sign of the value
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:201:20
+    |
+201 |         let left = shift.checked_neg().ok_or(FixedError::Operation)? as usize;
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+
+error: casting `i64` to `usize` may truncate the value on targets with 32-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:215:17
+    |
+215 |     let shift = shift as usize;
+    |                 ^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+help: ... or use `try_from` and handle the error accordingly
+    |
+215 -     let shift = shift as usize;
+215 +     let shift = usize::try_from(shift);
+    |
+
+error: casting `i64` to `usize` may lose the sign of the value
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:215:17
+    |
+215 |     let shift = shift as usize;
+    |                 ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+
+error: this function has too many lines (139/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:268:5
+    |
+268 | /     pub(super) fn from_actual_shortwave(
+269 | |         basis: ColdRawBasis,
+270 | |         cover_fraction: f64,
+271 | |         groups: [f64; 4],
+272 | |         effective_mu: Option<f64>,
+273 | |     ) -> Result<Self, ColdRawOpticsError> {
+    | |_________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this boolean expression can be simplified
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:276:49
+    |
+276 |             || effective_mu.is_some_and(|value| !value.is_finite() || !(0. < value && value <= 1.))
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `!(value.is_finite() && 0. < value && value <= 1.)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+    = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:281:12
+    |
+281 |         if groups == [0.; 4] {
+    |            ^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+    = note: `-D clippy::float-cmp` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: boolean to int conversion using if
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:309:35
+    |
+309 |                 let group_index = if direct { 0 } else { 1 };
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with from: `usize::from(!direct)`
+    |
+    = note: `!direct as usize` or `(!direct).into()` can also be valid options
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#bool_to_int_with_if
+    = note: `-D clippy::bool-to-int-with-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::bool_to_int_with_if)]`
+
+error: the loop variable `i` is used to index `m`
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:78:14
+   |
+78 |     for i in 0..n {
+   |              ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+   |
+78 -     for i in 0..n {
+78 +     for (i, <item>) in m.iter_mut().enumerate().take(n) {
+   |
+
+error: casts from `i32` to `f64` can be expressed infallibly using `From`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:184:19
+    |
+184 |         let k = f(k as f64)?;
+    |                   ^^^^^^^^
+    |
+    = help: an `as` cast can become silently lossy if the types change in the future
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_lossless
+    = note: `-D clippy::cast-lossless` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_lossless)]`
+help: use `f64::from` instead
+    |
+184 -         let k = f(k as f64)?;
+184 +         let k = f(f64::from(k))?;
+    |
+
+error: assigning the result of `Clone::clone()` may be inefficient
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:263:5
+    |
+263 |     out[2] = incident[2].clone();
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use `clone_from()`: `out[2].clone_from(&incident[2])`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#assigning_clones
+    = note: `-D clippy::assigning-clones` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::assigning_clones)]`
+
+error: this boolean expression can be simplified
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:282:8
+    |
+282 |       if layers.len() != 1
+    |  ________^
+283 | |         || !mu.is_finite()
+284 | |         || !(0. < mu && mu <= 1.)
+285 | |         || !albedo.is_finite()
+286 | |         || !(0. ..=1.).contains(&albedo)
+287 | |         || !direct.is_finite()
+    | |______________________________^ help: try: `!(layers.len() == 1 && mu.is_finite() && 0. < mu && mu <= 1. && albedo.is_finite() && (0. ..=1.).contains(&albedo) && direct.is_finite())`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+
+error: this boolean expression can be simplified
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:282:8
+    |
+282 |       if layers.len() != 1
+    |  ________^
+283 | |         || !mu.is_finite()
+284 | |         || !(0. < mu && mu <= 1.)
+285 | |         || !albedo.is_finite()
+286 | |         || !(0. ..=1.).contains(&albedo)
+    | |________________________________________^ help: try: `!(layers.len() == 1 && mu.is_finite() && 0. < mu && mu <= 1. && albedo.is_finite() && (0. ..=1.).contains(&albedo))`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+
+error: this boolean expression can be simplified
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:282:8
+    |
+282 |       if layers.len() != 1
+    |  ________^
+283 | |         || !mu.is_finite()
+284 | |         || !(0. < mu && mu <= 1.)
+285 | |         || !albedo.is_finite()
+    | |______________________________^ help: try: `!(layers.len() == 1 && mu.is_finite() && 0. < mu && mu <= 1. && albedo.is_finite())`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+
+error: this function has too many lines (111/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:270:1
+    |
+270 | / fn radiation_prepared(
+271 | |     optics: Optics,
+272 | |     m: f64,
+273 | |     snow: f64,
+...   |
+276 | |     solar_prepared: Option<&ColdSolarPrepared>,
+277 | | ) -> Result<[f64; 4], Error> {
+    | |____________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 25 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: casting `i64` to `i32` may truncate the value
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:520:21
+    |
+520 |                     expected["exponent"].as_i64().expect("exponent") as i32
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+help: ... or use `try_from` and handle the error accordingly
+    |
+520 -                     expected["exponent"].as_i64().expect("exponent") as i32
+520 +                     i32::try_from(expected["exponent"].as_i64().expect("exponent"))
+    |
+
+error: the loop variable `band` is used to index `weights`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1036:29
+     |
+1036 |                 for band in 0..4 {
+     |                             ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+     = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+     |
+1036 -                 for band in 0..4 {
+1036 +                 for (band, <item>) in weights.iter().enumerate() {
+     |
+
+error: the loop variable `i` is used to index `m`
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:78:14
+   |
+78 |     for i in 0..n {
+   |              ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+   |
+78 -     for i in 0..n {
+78 +     for (i, <item>) in m.iter_mut().enumerate().take(n) {
+   |
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1979:9
+     |
+1979 | /         assert_eq!(
+1980 | |             [
+1981 | |                 records[0].request.forcing.sw_direct_vis_w_m2,
+1982 | |                 records[0].request.forcing.sw_diffuse_vis_w_m2,
+...    |
+1986 | |             [0.; 4]
+1987 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1988:9
+     |
+1988 | /         assert_eq!(
+1989 | |             [
+1990 | |                 records[1].request.forcing.sw_direct_vis_w_m2,
+1991 | |                 records[1].request.forcing.sw_diffuse_vis_w_m2,
+...    |
+1995 | |             [2., 4., 6., 8.]
+1996 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 29 previous errors

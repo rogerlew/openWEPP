@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle.py",
+    "--frozen-manifest",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-comparison-manifest-r1.json",
+    "--run"
+  ],
+  "sources": {
+    "native_b_daylight_oracle.py": "11029f0831695e8d1bbaaddd548f93ae0166907694b997bfbaece55a76a53260",
+    "native_b_daylight_optics.py": "a84e3ecf5d5659f6099d5c99953d151d222f2c426a82652431082a6b83341005",
+    "native_b_daylight_carried_delta_mass_r1.py": "c5fa625f7ab719f90996f0ba451f5cc2a6488bf65af2513a1be43c03296bcfb8"
+  },
+  "manifest_sha256": "706a32464ed0ad73e9a017ca4d43ba133d379e1ee8aa0fd3850955c9f36680e1",
+  "start_utc": "2026-12-17T12:24:34.864168+00:00",
+  "correction": "Use venv interpreter path without resolving its symlink; r1 failed import before trajectory",
+  "exit_code": 1,
+  "wall_seconds": 0.4690663310029777,
+  "end_utc": "2026-12-17T12:24:35.333244+00:00"
+}

@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "failed_predicates": 0,
+  "occupied_clocks": 38,
+  "max_abs_snow_mass_delta_kg_m2": 5.204170427930421e-18,
+  "max_abs_snow_enthalpy_delta_j_m2": 1.7053025658242404e-12,
+  "max_abs_gross_mass_delta_kg_m2": 6.437450399132683e-19,
+  "max_abs_gross_energy_delta_j_m2": 8.789356797933578e-09
+}

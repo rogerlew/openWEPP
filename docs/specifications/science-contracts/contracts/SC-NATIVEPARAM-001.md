@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 18
+contract_version: 19
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -616,6 +616,37 @@ support/day; V2 n=9/11 preflight; support/site/day identity mismatch; 48-clock
 bijection failure; wrong-version sink; and source-mutation/rollback rejection.
 Full actual-May and all transition cases remain HOLD.
 
+### Revision 19. Frozen ordinary-daylight control (adopted static authority)
+
+This revision changes no DTO grammar, source qualification, solver, default, or
+publication permission. It freezes one separate, explicitly assumed control
+for the next ordinary GenericCold handoff. The retained original dark input
+SHA-256 `a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22`
+is immutable and remains the dark control.
+
+For the copied May 1 2024 V2 input, retain the initialization, hours 1--5,
+non-solar forcing, hydraulics, and all sealed endpoint receipts exactly. For
+hours 6--24, derive the qualified number `n` of illuminated 1800-s clocks from
+the existing 16-samples-per-second NOAA midpoint quadrature and the admitted
+site/date rules.
+Let `Q=(7.250038311685556,32.971220909912844,23.51412552970429,
+29.648274029753253) W m^-2` in (direct VIS, diffuse VIS, direct NIR, diffuse
+NIR) order, copied from `artifacts/snow-input/point.txt` row 14. Store hourly
+group forcing `(n/2)Q`: `n=0` for hours 6--12, `n=1` for hour 13, and `n=2`
+for hours 14--24. The existing allocation therefore supplies Q to each
+illuminated clock and zero to each dark clock, preserving every group’s hourly
+energy without a sunrise doubling. This is `ASSUMED_FOR_EXECUTION`, not
+actual-May or observed forcing; its total per illuminated clock is
+`93.38365878105594 W m^-2`.
+
+The preimplementation release-binary control must fail at the first occupied
+illuminated clock as `Unsupported("occupied generic cold shortwave")`; it must
+publish neither a native day nor a manifest and must leave no partial output.
+Any later phase crossing remains a typed atomic failure, never a reason to
+reduce Q or reuse a qualification claim. Contract-derived tests must prove the
+fixed counts/allocation and require the positive-SW handoff before replacing
+this expected failure.
+
 ## Adopted RME modeled hydraulic and initial-column branch
 
 For this singleton only, the immutable producer also derives its hydraulic tuple
@@ -1107,7 +1138,7 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
 | `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May through 16 UTC. |
 | `ordinary-supplied-native-v1` | Revision 15 supplied-model boundary | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-013, INV-NATIVEPARAM-014` | `flagged-binding-addition` | Static authority adopted after dual independent review; runtime/default qualification remains open. RME remains unchanged. |
-| `ordinary-cold-control-v1` | Revisions 16–18 prescribed cold-control input and custody | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; no observation, numerical/implementation qualification, full B or default claim. |
+| `ordinary-cold-control-v1` | Revisions 16–19 prescribed cold-control input and custody | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; revision 19 freezes a separate assumed daylight input and expected old-binary rejection, with no observation, numerical/implementation qualification, full B or default claim. |
 
 ## Change log
 
@@ -1133,3 +1164,4 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | 2026-12-17 | 17 | Completed pre-qualification V2 cover parameter/provenance, run-local numeric slot binding, global clock ordinal and relative-time custody; no physics/default promotion. |
 
 | 2026-12-17 | 18 | Complete the PC4-required sealed dry-receipt solver witness and zero-result grammar; no physical input, solver or default change. Static authority dual-reviewed; implementation remains HOLD. |
+| 2026-12-17 | 19 | Froze the separate assumed ordinary-daylight GenericCold control and its fail-closed preimplementation expectation; no solver, source qualification, or default change. |

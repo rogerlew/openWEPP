@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 38
+contract_version: 39
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -2033,6 +2033,49 @@ maps the shared production/default ceiling, soil-CFL precedence and correspondin
 contract-derived tests; `INV-NATIVEGROUND-039` retains the fail-closed physical
 boundaries and prohibits a production diagnostic/fallback bypass.
 
+### Revision 39. Ordinary positive-shortwave handoff (adopted static authority)
+
+[INFERENCE][Static] Positive shortwave is admissible only for the ordinary
+GenericCold domain already bounded by revisions 36--38 and
+SC-NATIVEPARAM-001 revision 19. Before either bare ground rates or occupied
+optical preparation, install the immutable per-clock allocation into a cloned
+1800-s request; no dark half-clock may inherit hourly shortwave. The existing
+bare-ground absorbed SW is added exactly once.
+
+Prepared radiation carries exactly
+`[snow_sw_w_m2, snow_lw_w_m2, litter_sw_change_from_bare_w_m2,
+total_litter_lw_w_m2]`, in that order. Every operand is finite, tile-horizontal
+`W m^-2`, receiver-oriented, and integrated over the full physical 1800-s
+clock to its `J m^-2` ledger term. `snow_sw_w_m2` is nonnegative passive
+absorbed snow shortwave. `snow_lw_w_m2` is signed net snow longwave.
+`litter_sw_change_from_bare_w_m2` is signed occupied-minus-bare litter
+shortwave; the actual bare SW plus this change must be nonnegative.
+`total_litter_lw_w_m2` is signed total occupied-litter longwave. The litter
+receiver uses its already-installed bare SW plus
+`litter_sw_change_from_bare_w_m2`, never a second bare term, and uses
+`total_litter_lw_w_m2` once. Snow uses `snow_sw_w_m2` and `snow_lw_w_m2` once.
+No clipping, normalization, fallback, or substitution may turn an invalid
+operand/domain result into an admitted value. The independent reconstruction
+retains all four terms separately and proves the receiver, contact, face,
+prefix, and daily closure with their uncancelled absolute operands.
+
+Positive-SW preparation is the canonical 256-bit round-to-nearest-even,
+norm-scaled Taylor slab transfer through degree 64 prescribed by SC-NATIVEPARAM-001
+revision 16; it has no binary64 substitute, fallback, precision retry, or
+date/fixture selector. Existing phase/domain/cap/closure guards and atomic
+rollback remain unchanged. A phase crossing is a typed failure; it cannot
+publish a partial day, activate the legacy default, or establish full-B/default
+qualification. `INV-NATIVEGROUND-038` now requires this explicit four-operand
+custody for any positive-SW ordinary clock; `INV-NATIVEGROUND-039` retains all
+fail-closed physical boundaries.
+
+Required red-before-implementation tests require the ordinary positive-SW
+fixture to pass admission and reach the missing optical handoff rather than the
+old generic rejection; allocation tests retain dark/sunrise/full-day masks and
+per-band energy. Qualification later requires independent slab/geometry and
+four-operand reconstructions plus the frozen CLI control; this revision alone
+is not numerical qualification.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -2059,6 +2102,7 @@ boundaries and prohibits a production diagnostic/fallback bypass.
 | `NATIVE-GROUND-PMET-V13` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#owner-authorized-native-pmet-wetting--frozen-cap-development` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-012, INV-NATIVEGROUND-013, INV-NATIVEGROUND-014, INV-NATIVEGROUND-015, OBL-NATIVEGROUND-P-001` | `dual-review-complete` | Static authority adopted after dual review and disposition. Runtime/default admission separately requires contract-derived tests, A0/A1/A3 applicability, implementation evidence and qualification. |
 | `NATIVEGROUND-EXTERNAL-H-V15` | `SC-PRECIPCALORIC-001#INV-PRECIPCALORIC-001, #INV-PRECIPCALORIC-003` | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-003` | `none` | Future supplied-H rain receipt only; dry snow remains producer-only; no receiver/runtime/default activation. |
 | `NATIVEGROUND-ORDINARY-SUPPLIED-V1` | Revision 35 supplied-native admission and native sink | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-036, INV-NATIVEGROUND-037` | `flagged-binding-addition` | Static authority adopted after dual independent review; native-only sink, no legacy callback, PASS or default activation. |
+| `NATIVEGROUND-ORDINARY-DAYLIGHT-HANDOFF` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Revision 39 requires positive-SW per-clock custody and four explicit radiation operands; optical preparation and qualification remain HOLD. |
 | `NATIVEGROUND-COLD-CONTROL-V2` | Revisions 36–37 prescribed cold-control and custody authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
 
 ## Gap register and promotability labels

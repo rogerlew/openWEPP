@@ -1,0 +1,283 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: constant `PRECISION_BITS` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:5:18
+  |
+5 | pub(super) const PRECISION_BITS: usize = 256;
+  |                  ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: enum `FixedError` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:8:17
+  |
+8 | pub(super) enum FixedError {
+  |                 ^^^^^^^^^^
+
+warning: struct `Fixed256` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:15:19
+   |
+15 | pub(super) struct Fixed256(BigFloat);
+   |                   ^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:18:19
+    |
+ 17 | impl Fixed256 {
+    | ------------- associated items in this implementation
+ 18 |     pub(super) fn import(value: f64) -> Result<Self, FixedError> {
+    |                   ^^^^^^
+...
+ 63 |     pub(super) fn add(&self, rhs: &Self) -> Result<Self, FixedError> {
+    |                   ^^^
+...
+ 66 |     pub(super) fn sub(&self, rhs: &Self) -> Result<Self, FixedError> {
+    |                   ^^^
+...
+ 69 |     pub(super) fn mul(&self, rhs: &Self) -> Result<Self, FixedError> {
+    |                   ^^^
+...
+ 72 |     pub(super) fn div(&self, rhs: &Self) -> Result<Self, FixedError> {
+    |                   ^^^
+...
+ 75 |     pub(super) fn sqrt(&self) -> Result<Self, FixedError> {
+    |                   ^^^^
+...
+ 84 |     pub(super) fn normalize_positive_group(values: &[f64]) -> Result<Vec<Self>, FixedError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+105 |     pub(super) fn cmp(&self, rhs: &Self) -> Result<core::cmp::Ordering, FixedError> {
+    |                   ^^^
+...
+112 |     pub(super) fn abs(&self) -> Self {
+    |                   ^^^
+...
+118 |     pub(super) fn neg(&self) -> Self {
+    |                   ^^^
+...
+127 |     pub(super) fn to_f64(&self) -> Result<f64, FixedError> {
+    |                   ^^^^^^
+...
+167 |     fn checked(value: BigFloat) -> Result<Self, FixedError> {
+    |        ^^^^^^^
+
+warning: function `highest_set_bit` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:176:4
+    |
+176 | fn highest_set_bit(words: &[Word]) -> Option<usize> {
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `bit_at` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:182:4
+    |
+182 | fn bit_at(words: &[Word], bit: usize) -> bool {
+    |    ^^^^^^
+
+warning: function `any_set` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:187:4
+    |
+187 | fn any_set(words: &[Word], end_exclusive: usize) -> bool {
+    |    ^^^^^^^
+
+warning: function `rounded_shift` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:199:4
+    |
+199 | fn rounded_shift(words: &[Word], shift: i64) -> Result<u64, FixedError> {
+    |    ^^^^^^^^^^^^^
+
+warning: methods `solar_triple`, `nir_weights`, and `normalized_nir_weights` are never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:119:19
+    |
+ 59 | impl ColdRawBasis {
+    | ----------------- methods in this implementation
+...
+119 |     pub(super) fn solar_triple(
+    |                   ^^^^^^^^^^^^
+...
+138 |     pub(super) fn nir_weights(&self, direct: bool) -> [f64; 4] {
+    |                   ^^^^^^^^^^^
+...
+146 |     pub(super) fn normalized_nir_weights(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `ColdSolarPrepared` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:259:19
+    |
+259 | pub(super) struct ColdSolarPrepared {
+    |                   ^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_actual_shortwave`, `evaluate`, `groups`, `cover_fraction`, and `effective_mu` are never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:268:19
+    |
+267 | impl ColdSolarPrepared {
+    | ---------------------- associated items in this implementation
+268 |     pub(super) fn from_actual_shortwave(
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+...
+374 |     pub(super) fn evaluate(&self, mass: f64) -> Result<(f64, f64), ColdRawOpticsError> {
+    |                   ^^^^^^^^
+...
+381 |     pub(super) const fn groups(&self) -> [f64; 4] {
+    |                         ^^^^^^
+...
+384 |     pub(super) const fn cover_fraction(&self) -> f64 {
+    |                         ^^^^^^^^^^^^^^
+...
+387 |     pub(super) const fn effective_mu(&self) -> Option<f64> {
+    |                         ^^^^^^^^^^^^
+
+warning: type alias `Matrix` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:6:6
+  |
+6 | type Matrix = Vec<Vec<Fixed256>>;
+  |      ^^^^^^
+
+warning: enum `SolarSlabError` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:9:17
+  |
+9 | pub(super) enum SolarSlabError {
+  |                 ^^^^^^^^^^^^^^
+
+warning: struct `RawLayer` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:14:19
+   |
+14 | pub(super) struct RawLayer {
+   |                   ^^^^^^^^
+
+warning: struct `SlabResponse` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:22:19
+   |
+22 | pub(super) struct SlabResponse {
+   |                   ^^^^^^^^^^^^
+
+warning: function `f` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:30:4
+   |
+30 | fn f(v: f64) -> Result<Fixed256, SolarSlabError> {
+   |    ^
+
+warning: function `e` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:33:4
+   |
+33 | fn e<T>(v: Result<T, FixedError>) -> Result<T, SolarSlabError> {
+   |    ^
+
+warning: function `add` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:36:4
+   |
+36 | fn add(a: &Fixed256, b: &Fixed256) -> Result<Fixed256, SolarSlabError> {
+   |    ^^^
+
+warning: function `sub` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:39:4
+   |
+39 | fn sub(a: &Fixed256, b: &Fixed256) -> Result<Fixed256, SolarSlabError> {
+   |    ^^^
+
+warning: function `mul` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:42:4
+   |
+42 | fn mul(a: &Fixed256, b: &Fixed256) -> Result<Fixed256, SolarSlabError> {
+   |    ^^^
+
+warning: function `div` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:45:4
+   |
+45 | fn div(a: &Fixed256, b: &Fixed256) -> Result<Fixed256, SolarSlabError> {
+   |    ^^^
+
+warning: function `gt` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:48:4
+   |
+48 | fn gt(a: &Fixed256, b: &Fixed256) -> Result<bool, SolarSlabError> {
+   |    ^^
+
+warning: function `nonnegative` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:51:4
+   |
+51 | fn nonnegative(value: &Fixed256) -> Result<bool, SolarSlabError> {
+   |    ^^^^^^^^^^^
+
+warning: function `within` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:54:4
+   |
+54 | fn within(value: &Fixed256, bound: &Fixed256) -> Result<bool, SolarSlabError> {
+   |    ^^^^^^
+
+warning: function `all_nonnegative` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:57:4
+   |
+57 | fn all_nonnegative(values: &[Fixed256]) -> Result<bool, SolarSlabError> {
+   |    ^^^^^^^^^^^^^^^
+
+warning: function `zero` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:65:4
+   |
+65 | fn zero() -> Result<Fixed256, SolarSlabError> {
+   |    ^^^^
+
+warning: function `one` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:68:4
+   |
+68 | fn one() -> Result<Fixed256, SolarSlabError> {
+   |    ^^^
+
+warning: function `matrix` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:71:4
+   |
+71 | fn matrix(r: usize, c: usize) -> Result<Matrix, SolarSlabError> {
+   |    ^^^^^^
+
+warning: function `identity` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:75:4
+   |
+75 | fn identity(n: usize) -> Result<Matrix, SolarSlabError> {
+   |    ^^^^^^^^
+
+warning: function `matmul` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:83:4
+   |
+83 | fn matmul(a: &Matrix, b: &Matrix) -> Result<Matrix, SolarSlabError> {
+   |    ^^^^^^
+
+warning: function `matvec` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:97:4
+   |
+97 | fn matvec(a: &Matrix, v: &[Fixed256]) -> Result<Vec<Fixed256>, SolarSlabError> {
+   |    ^^^^^^
+
+warning: function `infinity_norm` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:109:4
+    |
+109 | fn infinity_norm(a: &Matrix) -> Result<Fixed256, SolarSlabError> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `join` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:123:4
+    |
+123 | fn join(upper: &Matrix, lower: &Matrix) -> Result<(Matrix, Matrix, Matrix), SolarSlabError> {
+    |    ^^^^
+
+warning: function `exp_taylor64` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:170:4
+    |
+170 | fn exp_taylor64(mut g: Matrix) -> Result<(Matrix, usize), SolarSlabError> {
+    |    ^^^^^^^^^^^^
+
+warning: function `response` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:199:4
+    |
+199 | fn response(layer: &RawLayer, mu: &Fixed256) -> Result<Matrix, SolarSlabError> {
+    |    ^^^^^^^^
+
+warning: function `boundary_response` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:275:15
+    |
+275 | pub(super) fn boundary_response(
+    |               ^^^^^^^^^^^^^^^^^
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 36 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.05s

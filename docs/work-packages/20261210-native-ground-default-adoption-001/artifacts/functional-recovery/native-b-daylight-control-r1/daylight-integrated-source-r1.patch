@@ -1,0 +1,2521 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 05c3af1be..0d203cd6d 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -154,6 +154,16 @@ dependencies = [
+  "num",
+ ]
+ 
++[[package]]
++name = "astro-float-num"
++version = "0.3.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "bc7f6a0312e8f5845f84241b21bd2394d49940b6bc333c6a84f992e6dc9ebb85"
++dependencies = [
++ "itertools",
++ "lazy_static",
++]
++
+ [[package]]
+ name = "atoi"
+ version = "2.0.0"
+@@ -387,6 +397,12 @@ dependencies = [
+  "syn",
+ ]
+ 
++[[package]]
++name = "either"
++version = "1.19.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
++
+ [[package]]
+ name = "email_address"
+ version = "0.2.9"
+@@ -703,6 +719,15 @@ version = "3.0.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8bb03732005da905c88227371639bf1ad885cc712789c011c31c5fb3ab3ccf02"
+ 
++[[package]]
++name = "itertools"
++version = "0.10.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b0fd2260e829bddf4cb6ea802289de2f86d6a7a690192fbe91b3f46e0f2c8473"
++dependencies = [
++ "either",
++]
++
+ [[package]]
+ name = "itoa"
+ version = "1.0.18"
+@@ -1031,6 +1056,7 @@ version = "0.1.0"
+ name = "openwepp-hillslope-orchestrator"
+ version = "0.1.0"
+ dependencies = [
++ "astro-float-num",
+  "openwepp-climate-runtime-adapter",
+  "openwepp-input-contract",
+  "openwepp-kernel-contract",
+diff --git a/crates/openwepp-hillslope-orchestrator/Cargo.toml b/crates/openwepp-hillslope-orchestrator/Cargo.toml
+index e162f174c..a58cbfb08 100644
+--- a/crates/openwepp-hillslope-orchestrator/Cargo.toml
++++ b/crates/openwepp-hillslope-orchestrator/Cargo.toml
+@@ -28,3 +28,4 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
+ time = { version = "0.3", features = ["formatting"] }
+ unicode-normalization = "0.1"
+ sha2 = "0.10"
++astro-float-num = { version = "=0.3.7", default-features = false, features = ["std"] }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+index c74748fc3..d9f8be5f5 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+@@ -1,11 +1,14 @@
+ //! Custody transactions for resolved snow evolution and collapse.
+ 
+ mod coefficients;
++mod fixed256;
+ mod radiation;
+ mod raw_optics;
++mod solar_slab;
+ mod solver;
+ 
+ pub use radiation::{ColdRadiationGeometry, prepare as prepare_cold_radiation_geometry};
++use raw_optics::ColdSolarPrepared;
+ pub use raw_optics::{
+     ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics, ColdThermalPrepared,
+     prepare_cold_thermal_optics,
+@@ -107,6 +110,7 @@ pub struct NativeGroundNightReport {
+ #[derive(Debug, Clone)]
+ pub struct GenericColdClock {
+     prepared: ColdThermalPrepared,
++    solar: ColdSolarPrepared,
+ }
+ 
+ impl GenericColdClock {
+@@ -122,6 +126,30 @@ impl GenericColdClock {
+                 cover_fraction,
+                 lw_down_w_m2,
+             )?,
++            solar: ColdSolarPrepared::from_actual_shortwave(basis, cover_fraction, [0.; 4], None)?,
++        })
++    }
++
++    /// Bind actual clock shortwave and geometry to the thermal response.
++    fn with_shortwave(
++        basis: ColdRawBasis,
++        cover_fraction: f64,
++        lw_down_w_m2: f64,
++        groups: [f64; 4],
++        effective_mu: Option<f64>,
++    ) -> Result<Self, ColdRawOpticsError> {
++        Ok(Self {
++            prepared: ColdThermalPrepared::from_actual_longwave(
++                basis,
++                cover_fraction,
++                lw_down_w_m2,
++            )?,
++            solar: ColdSolarPrepared::from_actual_shortwave(
++                basis,
++                cover_fraction,
++                groups,
++                effective_mu,
++            )?,
+         })
+     }
+ 
+@@ -133,7 +161,7 @@ impl GenericColdClock {
+         snow: &NativeGroundDrySnow,
+         fraction: f64,
+     ) -> Result<(NativeGroundState, f64, f64, NativeGroundNightReport), NativeGroundError> {
+-        solver::generic_cold_clock(owner, interval, snow, fraction, &self.prepared)
++        solver::generic_cold_clock(owner, interval, snow, fraction, &self.prepared, &self.solar)
+     }
+ 
+     /// Evaluate the prepared thermal response at a solver stage.
+@@ -813,11 +841,6 @@ impl NativeGroundConsumer {
+                 request.forcing.sw_diffuse_nir_w_m2,
+             ],
+         )?;
+-        if self.occupied_snow_event.is_some() && geometry.hourly_shortwave_w_m2() != [0.; 4] {
+-            return Err(NativeGroundError::Unsupported(
+-                "occupied generic cold shortwave",
+-            ));
+-        }
+         let mut candidate = self.clone();
+         // The private owner is initially unbound in ordinary V2.  Seal the
+         // checked request binding only on the speculative candidate so any
+@@ -898,6 +921,21 @@ impl NativeGroundConsumer {
+         clock_index: u8,
+     ) -> Result<NativeGroundGenericColdClock, NativeGroundError> {
+         let invalid = NativeGroundError::Invalid("generic cold clock custody");
++        let clock_shortwave = geometry
++            .clock_shortwave_w_m2()
++            .get(usize::from(clock_index))
++            .copied()
++            .ok_or_else(|| invalid.clone())?;
++        let mut interval = request.clone();
++        interval.interval.interval_id = identity.thermal_interval_id;
++        interval.start_time_s = identity.clock.exact_start_seconds as f64;
++        interval.duration_s = 1800.;
++        [
++            interval.forcing.sw_direct_vis_w_m2,
++            interval.forcing.sw_diffuse_vis_w_m2,
++            interval.forcing.sw_direct_nir_w_m2,
++            interval.forcing.sw_diffuse_nir_w_m2,
++        ] = clock_shortwave;
+         if self.occupied_snow_event.is_none() {
+             let cover = self
+                 .generic_cold_cover
+@@ -949,10 +987,6 @@ impl NativeGroundConsumer {
+                 SnowfallTiming::RightEndpoint,
+             )
+             .map_err(|_| invalid.clone())?;
+-            let mut interval = request.clone();
+-            interval.interval.interval_id = identity.thermal_interval_id;
+-            interval.start_time_s = identity.clock.exact_start_seconds as f64;
+-            interval.duration_s = 1800.;
+             let mut inserted = Vec::new();
+             let bare = self.consume_staged(&interval, &mut inserted)?;
+             let snow = match &identity.endpoint {
+@@ -1087,14 +1121,12 @@ impl NativeGroundConsumer {
+             SnowfallTiming::RightEndpoint,
+         )
+         .map_err(|_| invalid.clone())?;
+-        let mut interval = request.clone();
+-        interval.interval.interval_id = identity.thermal_interval_id;
+-        interval.start_time_s = identity.clock.exact_start_seconds as f64;
+-        interval.duration_s = 1800.;
+-        let cold = GenericColdClock::new(
++        let cold = GenericColdClock::with_shortwave(
+             ColdRawBasis::embedded().map_err(|_| invalid.clone())?,
+             event.cover.fraction().get(),
+             interval.forcing.lw_down_w_m2,
++            clock_shortwave,
++            geometry.effective_cosine(),
+         )
+         .map_err(|_| invalid.clone())?;
+         let (state, mass_end, heat_end, report) =
+@@ -1918,6 +1950,79 @@ mod generic_clock_tests {
+         assert_eq!(zero_records[1].identity.clock.ordinal, 1);
+     }
+ 
++    #[test]
++    fn generic_bare_sunrise_assigns_shortwave_only_to_the_illuminated_half_clock() {
++        let (owner, mut request, rain, clocks) = bare_hour_fixture();
++        let before = owner.clone();
++        request.forcing.sw_direct_vis_w_m2 = 1.;
++        request.forcing.sw_diffuse_vis_w_m2 = 2.;
++        request.forcing.sw_direct_nir_w_m2 = 3.;
++        request.forcing.sw_diffuse_nir_w_m2 = 4.;
++        let (_, records) = owner
++            .propose_generic_cold_hour(
++                &request,
++                &rain,
++                NativeGroundDirectSourceIdentity {
++                    source_id: "source".into(),
++                    tile_id: "tile:0".into(),
++                    day_index: 0,
++                },
++                clocks,
++                NativeGroundRadiationInput {
++                    utc_hour: 12,
++                    ..radiation_input()
++                },
++            )
++            .expect("sunrise bare proposal");
++        assert_eq!(owner, before, "proposal remains atomic");
++        assert!(records.iter().all(|record| record.bare.is_some()));
++        assert!(
++            records
++                .iter()
++                .all(|record| record.request.interval.interval_id == 9_999)
++        );
++        assert!(records[0].ground_receipt.q_sw.abs() <= 1e-12);
++        assert!((records[1].ground_receipt.q_sw - 30_384.).abs() <= 1e-9);
++    }
++
++    #[test]
++    fn generic_bare_sunrise_second_clock_failure_rolls_back_proposal() {
++        let (owner, mut request, rain, mut clocks) = bare_hour_fixture();
++        let before = owner.clone();
++        request.forcing.sw_direct_vis_w_m2 = 1.;
++        request.forcing.sw_diffuse_vis_w_m2 = 2.;
++        request.forcing.sw_direct_nir_w_m2 = 3.;
++        request.forcing.sw_diffuse_nir_w_m2 = 4.;
++        clocks[1].endpoint =
++            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
++                event_id: 77,
++                source: SnowReceiptIdentity {
++                    clock: clocks[0].clock.clone(),
++                    receipt_id: "foreign-second-endpoint".into(),
++                },
++                receipt: fixture().2.receipt().clone(),
++            });
++        assert!(
++            owner
++                .propose_generic_cold_hour(
++                    &request,
++                    &rain,
++                    NativeGroundDirectSourceIdentity {
++                        source_id: "source".into(),
++                        tile_id: "tile:0".into(),
++                        day_index: 0,
++                    },
++                    clocks,
++                    NativeGroundRadiationInput {
++                        utc_hour: 12,
++                        ..radiation_input()
++                    },
++                )
++                .is_err()
++        );
++        assert_eq!(owner, before, "second-clock failure cannot mutate owner");
++    }
++
+     #[test]
+     fn generic_null_and_zero_endpoints_have_identical_physics_but_distinct_custody() {
+         let (null_owner, request, rain, null_clocks) = occupied_hour_fixture();
+@@ -2186,29 +2291,32 @@ mod generic_clock_tests {
+     }
+ 
+     #[test]
+-    fn occupied_generic_cold_rejects_shortwave_before_solver() {
++    fn occupied_generic_cold_positive_shortwave_reaches_optical_handoff() {
+         let (owner, mut request, rain, clocks) = occupied_hour_fixture();
+-        request.forcing.sw_direct_vis_w_m2 = 1.;
++        request.forcing.sw_direct_vis_w_m2 = 7.250_038_311_685_556;
++        request.forcing.sw_diffuse_vis_w_m2 = 32.971_220_909_912_844;
++        request.forcing.sw_direct_nir_w_m2 = 23.514_125_529_704_29;
++        request.forcing.sw_diffuse_nir_w_m2 = 29.648_274_029_753_253;
+         let source = NativeGroundDirectSourceIdentity {
+             source_id: "source".into(),
+             tile_id: "tile:0".into(),
+             day_index: 0,
+         };
+-        assert!(matches!(
+-            owner.propose_generic_cold_hour(
++        owner
++            .propose_generic_cold_hour(
+                 &request,
+                 &rain,
+                 source,
+                 clocks,
+                 NativeGroundRadiationInput {
++                    // UTC hour is explicitly supplied here; the fixture's
++                    // clock identity alone is relative time. This May geometry
++                    // illuminates both clocks, each receiving Q once.
+                     utc_hour: 0,
+                     ..radiation_input()
+-                }
+-            ),
+-            Err(NativeGroundError::Unsupported(
+-                "occupied generic cold shortwave"
+-            ))
+-        ));
++                },
++            )
++            .expect("positive ordinary GenericCold reaches the optical handoff");
+     }
+ 
+     #[test]
+@@ -2466,6 +2574,95 @@ mod generic_clock_tests {
+         assert_eq!(owner, before, "solve is a proposal, not a commit");
+         assert_ne!(post, *owner.state());
+     }
++
++    #[test]
++    fn generic_cold_shortwave_preparation_enters_all_four_radiation_operands() {
++        let (owner, mut interval, snow, f) = fixture();
++        interval.forcing.sw_direct_vis_w_m2 = 1.;
++        interval.forcing.sw_diffuse_vis_w_m2 = 1.;
++        interval.forcing.sw_direct_nir_w_m2 = 1.;
++        interval.forcing.sw_diffuse_nir_w_m2 = 1.;
++        let clock = GenericColdClock::with_shortwave(
++            ColdRawBasis::embedded().expect("basis"),
++            f,
++            interval.forcing.lw_down_w_m2,
++            [1.; 4],
++            Some(0.5),
++        )
++        .expect("prepared response");
++        let (_, _, _, report) = clock
++            .solve(&owner, &interval, &snow, f)
++            .expect("positive shortwave seam");
++        assert!(report.snow_sw.as_j_m2() > 0.);
++        for operand in [
++            report.snow_sw.as_j_m2(),
++            report.snow_lw.as_j_m2(),
++            report.litter_sw.as_j_m2(),
++            report.litter_lw.as_j_m2(),
++        ] {
++            assert!(operand.is_finite());
++        }
++    }
++
++    #[test]
++    fn generic_cold_zero_shortwave_matches_dark_constructor() {
++        let (owner, interval, snow, f) = fixture();
++        let dark = GenericColdClock::new(
++            ColdRawBasis::embedded().expect("basis"),
++            f,
++            interval.forcing.lw_down_w_m2,
++        )
++        .expect("dark response");
++        let bound = GenericColdClock::with_shortwave(
++            ColdRawBasis::embedded().expect("basis"),
++            f,
++            interval.forcing.lw_down_w_m2,
++            [0.; 4],
++            None,
++        )
++        .expect("zero shortwave response");
++        assert_eq!(
++            dark.solve(&owner, &interval, &snow, f).expect("dark clock"),
++            bound
++                .solve(&owner, &interval, &snow, f)
++                .expect("bound zero clock")
++        );
++    }
++
++    #[test]
++    fn generic_cold_shortwave_binding_mismatches_reject() {
++        let (owner, interval, snow, f) = fixture();
++        let basis = ColdRawBasis::embedded().expect("basis");
++        let thermal =
++            ColdThermalPrepared::from_actual_longwave(basis, f, interval.forcing.lw_down_w_m2)
++                .expect("thermal");
++        let solar =
++            ColdSolarPrepared::from_actual_shortwave(basis, f, [0.; 4], None).expect("solar");
++        let mismatched_groups = NativeGroundRunRequest {
++            forcing: NativeGroundForcing {
++                sw_direct_vis_w_m2: 1.,
++                ..interval.forcing.clone()
++            },
++            ..interval.clone()
++        };
++        assert!(matches!(
++            solver::generic_cold_clock(&owner, &mismatched_groups, &snow, f, &thermal, &solar),
++            Err(NativeGroundError::Unsupported("generic cold support"))
++        ));
++        let other_cover = ColdSolarPrepared::from_actual_shortwave(basis, 0.03, [0.; 4], None)
++            .expect("other cover");
++        assert!(matches!(
++            solver::generic_cold_clock(&owner, &interval, &snow, f, &thermal, &other_cover),
++            Err(NativeGroundError::Unsupported("generic cold support"))
++        ));
++        let other_lw =
++            ColdThermalPrepared::from_actual_longwave(basis, f, interval.forcing.lw_down_w_m2 + 1.)
++                .expect("other longwave");
++        assert!(matches!(
++            solver::generic_cold_clock(&owner, &interval, &snow, f, &other_lw, &solar),
++            Err(NativeGroundError::Unsupported("generic cold support"))
++        ));
++    }
+ }
+ 
+ impl NativeGroundConsumer {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+index aac4ff96c..7c2820189 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+@@ -4,6 +4,8 @@
+ //! SC-NATIVEGROUND-001 revision 36.  It deliberately has no date, ordinal, or
+ //! historical-response-table selector.
+ 
++use super::fixed256::Fixed256;
++use super::solar_slab::{RawLayer, boundary_response};
+ use sha2::{Digest, Sha256};
+ use std::{fmt, sync::OnceLock};
+ 
+@@ -112,6 +114,42 @@ impl ColdRawBasis {
+         let index = (((wave * 2 + level) * MASS_COUNT + mass) * THERMAL_CHANNELS + channel) * 8;
+         self.scalar(self.thermal_offset + index)
+     }
++
++    /// Authenticated trailing solar triple, in stored direct/diffuse band order.
++    pub(super) fn solar_triple(
++        &self,
++        direct: bool,
++        band: usize,
++    ) -> Result<(f64, f64, f64), ColdRawOpticsError> {
++        if band >= 5 {
++            return Err(ColdRawOpticsError::BasisLayout);
++        }
++        let solar_offset = self.thermal_offset + WAVE_COUNT * 2 * MASS_COUNT * THERMAL_CHANNELS * 8;
++        let direction = usize::from(!direct);
++        let offset = solar_offset + (direction * 5 + band) * 3 * 8;
++        Ok((
++            self.scalar(offset),
++            self.scalar(offset + 8),
++            self.scalar(offset + 16),
++        ))
++    }
++
++    /// Authenticated trailing NIR quadrature weights in stored band order.
++    pub(super) fn nir_weights(&self, direct: bool) -> [f64; 4] {
++        let solar_offset = self.thermal_offset + WAVE_COUNT * 2 * MASS_COUNT * THERMAL_CHANNELS * 8;
++        let weight_offset = solar_offset + 2 * 5 * 3 * 8 + usize::from(!direct) * 4 * 8;
++        core::array::from_fn(|band| self.scalar(weight_offset + band * 8))
++    }
++
++    /// Normalize one authenticated NIR group in stored band order at the
++    /// canonical fixed-256 arithmetic boundary.
++    pub(super) fn normalized_nir_weights(
++        &self,
++        direct: bool,
++    ) -> Result<Vec<Fixed256>, ColdRawOpticsError> {
++        Fixed256::normalize_positive_group(&self.nir_weights(direct))
++            .map_err(|_| ColdRawOpticsError::Domain("NIR quadrature weights"))
++    }
+ }
+ 
+ /// Actual material and sky temperatures for one occupied cold clock.
+@@ -215,6 +253,192 @@ pub struct ColdThermalOptics {
+     pub litter_lw_w_m2: f64,
+ }
+ 
++/// Fixed-geometry shortwave response sealed to one covered fraction, four
++/// clock groups, and the qualified effective direct cosine.
++#[derive(Debug, Clone)]
++pub(super) struct ColdSolarPrepared {
++    cover_fraction: f64,
++    groups: [f64; 4],
++    effective_mu: Option<f64>,
++    snow: Vec<f64>,
++    litter_delta: Vec<f64>,
++}
++
++impl ColdSolarPrepared {
++    #[allow(
++        clippy::too_many_lines,
++        clippy::float_cmp,
++        reason = "The fixed-256 preparation retains exact zero-group custody and one explicit spectral projection."
++    )]
++    pub(super) fn from_actual_shortwave(
++        basis: ColdRawBasis,
++        cover_fraction: f64,
++        groups: [f64; 4],
++        effective_mu: Option<f64>,
++    ) -> Result<Self, ColdRawOpticsError> {
++        if !(cover_fraction.is_finite() && cover_fraction > 0. && cover_fraction <= 0.04)
++            || groups.iter().any(|value| !value.is_finite() || *value < 0.)
++            || effective_mu.is_some_and(|value| !(value.is_finite() && 0. < value && value <= 1.))
++            || (groups[0] > 0. || groups[2] > 0.) && effective_mu.is_none()
++        {
++            return Err(ColdRawOpticsError::Domain("shortwave binding"));
++        }
++        if groups == [0.; 4] {
++            return Ok(Self {
++                cover_fraction,
++                groups,
++                effective_mu,
++                snow: vec![0.; 21],
++                litter_delta: vec![0.; 21],
++            });
++        }
++        let mut snow = vec![0.; MASS_COUNT];
++        let mut delta = vec![0.; MASS_COUNT];
++        let zero =
++            Fixed256::import(0.).map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++        let one =
++            Fixed256::import(1.).map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++        let group_fixed: [Fixed256; 4] = groups
++            .map(|group| {
++                Fixed256::import(group).map_err(|_| ColdRawOpticsError::Domain("solar projection"))
++            })
++            .into_iter()
++            .collect::<Result<Vec<_>, _>>()?
++            .try_into()
++            .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++        let mut snow_fixed = vec![zero.clone(); MASS_COUNT];
++        let mut delta_fixed = vec![zero.clone(); MASS_COUNT];
++        for node in 0..MASS_COUNT {
++            let mass = basis.mass_node(node);
++            for direct in [true, false] {
++                let group_index = usize::from(!direct);
++                let nir_group_index = if direct { 2 } else { 3 };
++                let group = if direct {
++                    &group_fixed[0]
++                } else {
++                    &group_fixed[1]
++                };
++                let nir_group = &group_fixed[nir_group_index];
++                let group_positive = groups[group_index] > 0.;
++                let nir_positive = groups[nir_group_index] > 0.;
++                if !group_positive && !nir_positive {
++                    continue;
++                }
++                let mu = if direct {
++                    effective_mu.ok_or(ColdRawOpticsError::Domain("shortwave cosine"))?
++                } else {
++                    1.
++                };
++                let weights = if nir_positive {
++                    Some(basis.normalized_nir_weights(direct)?)
++                } else {
++                    None
++                };
++                for band in 0..5 {
++                    let (k, w, g) = basis.solar_triple(direct, band)?;
++                    let albedo = if band == 0 { 0.10 } else { 0.18 };
++                    let scale = if band == 0 {
++                        if !group_positive {
++                            continue;
++                        }
++                        group.clone()
++                    } else {
++                        if !nir_positive {
++                            continue;
++                        }
++                        let weight = &weights
++                            .as_ref()
++                            .ok_or(ColdRawOpticsError::Domain("NIR quadrature weights"))?[band - 1];
++                        nir_group
++                            .mul(weight)
++                            .map_err(|_| ColdRawOpticsError::Domain("NIR projection"))?
++                    };
++                    let r = boundary_response(
++                        &[RawLayer {
++                            extinction_m2_kg: k,
++                            single_scatter_albedo: w,
++                            asymmetry: g,
++                            covered_mass_kg_m2: mass,
++                            cover_fraction,
++                        }],
++                        mu,
++                        albedo,
++                        if direct { 1. } else { 0. },
++                        if direct { 0. } else { 1. },
++                    )
++                    .map_err(|_| ColdRawOpticsError::Domain("solar slab"))?;
++                    let snow_part = r
++                        .snow_absorbed_integral
++                        .mul(&scale)
++                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++                    let floor_part = r
++                        .floor_absorbed
++                        .mul(&scale)
++                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++                    let bare = one
++                        .sub(
++                            &Fixed256::import(albedo)
++                                .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?,
++                        )
++                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++                    let bare_part = bare
++                        .mul(&scale)
++                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++                    snow_fixed[node] = snow_fixed[node]
++                        .add(&snow_part)
++                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++                    delta_fixed[node] = delta_fixed[node]
++                        .add(
++                            &floor_part
++                                .sub(&bare_part)
++                                .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?,
++                        )
++                        .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++                }
++            }
++        }
++        for node in 0..MASS_COUNT {
++            snow[node] = snow_fixed[node]
++                .to_f64()
++                .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++            delta[node] = delta_fixed[node]
++                .to_f64()
++                .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
++        }
++        let x: Vec<f64> = (0..MASS_COUNT)
++            .map(|i| (basis.mass_node(i) - 7.5) / 3.5)
++            .collect();
++        Ok(Self {
++            cover_fraction,
++            groups,
++            effective_mu,
++            snow: fit_boundary(&x, &snow, cover_fraction)?,
++            litter_delta: fit_boundary(&x, &delta, cover_fraction)?,
++        })
++    }
++    pub(super) fn evaluate(&self, mass: f64) -> Result<(f64, f64), ColdRawOpticsError> {
++        if !mass.is_finite() || !(4.0..=11.0).contains(&mass) {
++            return Err(ColdRawOpticsError::Domain("covered mass"));
++        }
++        let x = (mass - 7.5) / 3.5;
++        let snow = clenshaw(&self.snow, x);
++        let litter_delta = clenshaw(&self.litter_delta, x);
++        if !snow.is_finite() || snow < 0.0 || !litter_delta.is_finite() {
++            return Err(ColdRawOpticsError::Domain("solar projection"));
++        }
++        Ok((snow, litter_delta))
++    }
++    pub(super) const fn groups(&self) -> [f64; 4] {
++        self.groups
++    }
++    pub(super) const fn cover_fraction(&self) -> f64 {
++        self.cover_fraction
++    }
++    pub(super) const fn effective_mu(&self) -> Option<f64> {
++        self.effective_mu
++    }
++}
++
+ /// Canonical r23 thermal preparation: actual sky plus 33x17 material nodes.
+ /// Coefficients retain mass 0..12 and material-temperature 0..10.
+ #[derive(Debug, Clone)]
+@@ -652,9 +876,225 @@ fn planck_exitance_um(wavelength_um: f64, temperature_k: f64) -> Result<f64, Col
+ #[cfg(test)]
+ mod qualification_tests {
+     use super::{
+-        ColdRawOpticsError, fit_2d, fit_boundary, qualify_angular, qualify_boundary_omitted,
+-        qualify_refinement,
++        ColdRawBasis, ColdRawOpticsError, ColdSolarPrepared, fit_2d, fit_boundary, qualify_angular,
++        qualify_boundary_omitted, qualify_refinement,
+     };
++    use sha2::{Digest, Sha256};
++
++    fn f64_hex(value: &serde_json::Value) -> f64 {
++        f64::from_bits(
++            u64::from_str_radix(value["f64_hex"].as_str().expect("binary64 hex"), 16)
++                .expect("binary64 bits"),
++        )
++    }
++
++    #[test]
++    fn authenticated_solar_triples_match_every_direct_and_diffuse_r5_band() {
++        let reference: serde_json::Value = serde_json::from_str(include_str!(concat!(
++            env!("CARGO_MANIFEST_DIR"),
++            "/../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-r5.json"
++        )))
++        .expect("frozen r5 reference");
++        let vectors = reference["response_vectors"]
++            .as_array()
++            .expect("response vectors");
++        let basis = ColdRawBasis::embedded().expect("authenticated basis");
++        for (direct, level) in [(true, "direct"), (false, "diffuse")] {
++            for band in 1..=5 {
++                let vector = vectors
++                    .iter()
++                    .find(|vector| vector["level"] == level && vector["band"] == band)
++                    .expect("one vector per authenticated band");
++                let layer = &vector["input"]["layers"][0];
++                let actual = basis.solar_triple(direct, band - 1).expect("valid band");
++                let expected = [
++                    f64_hex(&layer["extinction_m2_kg"]),
++                    f64_hex(&layer["omega"]),
++                    f64_hex(&layer["g"]),
++                ];
++                assert_eq!(
++                    [actual.0.to_bits(), actual.1.to_bits(), actual.2.to_bits()],
++                    expected.map(f64::to_bits),
++                    "{level} band {band} raw triple"
++                );
++            }
++        }
++        assert!(basis.solar_triple(true, 5).is_err());
++    }
++
++    #[test]
++    fn all_zero_shortwave_is_exactly_zero_at_mass_endpoints_and_center() {
++        let basis = ColdRawBasis::embedded().expect("authenticated basis");
++        let prepared = ColdSolarPrepared::from_actual_shortwave(basis, 0.02, [0.; 4], None)
++            .expect("zero shortwave");
++        for mass in [4.0, 7.5, 11.0] {
++            let (snow, delta) = prepared.evaluate(mass).expect("zero evaluation");
++            assert_eq!(snow.to_bits(), 0);
++            assert_eq!(delta.to_bits(), 0);
++        }
++        assert!(prepared.snow.iter().all(|value| value.to_bits() == 0));
++        assert!(
++            prepared
++                .litter_delta
++                .iter()
++                .all(|value| value.to_bits() == 0)
++        );
++    }
++
++    #[test]
++    fn shortwave_binding_rejects_invalid_cover_groups_and_missing_direct_cosine() {
++        let basis = ColdRawBasis::embedded().expect("authenticated basis");
++        for (cover, groups, mu) in [
++            (0.0, [0.; 4], None),
++            (0.02, [-1.0, 0., 0., 0.], None),
++            (0.02, [1.0, 0., 0., 0.], None),
++            (0.02, [0.; 4], Some(0.0)),
++        ] {
++            assert!(ColdSolarPrepared::from_actual_shortwave(basis, cover, groups, mu).is_err());
++        }
++        assert!(
++            ColdSolarPrepared::from_actual_shortwave(basis, 0.02, [0., 0., 1., 0.], None).is_err()
++        );
++    }
++
++    #[test]
++    fn each_positive_shortwave_group_has_finite_forcing_response() {
++        let basis = ColdRawBasis::embedded().expect("authenticated basis");
++        for (groups, mu) in [
++            ([1.0, 0., 0., 0.], Some(0.7)),
++            ([0., 1.0, 0., 0.], None),
++            ([0., 0., 1.0, 0.], Some(0.7)),
++            ([0., 0., 0., 1.0], None),
++        ] {
++            let prepared = ColdSolarPrepared::from_actual_shortwave(basis, 0.02, groups, mu)
++                .expect("positive shortwave");
++            let (snow, delta) = prepared.evaluate(7.5).expect("positive evaluation");
++            assert!(snow.is_finite() && snow > 0.0);
++            assert!(delta.is_finite());
++        }
++    }
++
++    #[test]
++    fn prepared_receipts_match_independent_r5_group_projection_at_center() {
++        const R5: &str = include_str!(concat!(
++            env!("CARGO_MANIFEST_DIR"),
++            "/../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-r5.json"
++        ));
++        const SCALARS: &str = include_str!(concat!(
++            env!("CARGO_MANIFEST_DIR"),
++            "/../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/fixed256-exact-scalars-r1.json"
++        ));
++        assert_eq!(
++            format!("{:x}", Sha256::digest(R5.as_bytes())),
++            "7ecaf3e806403ec134442c654e82c7ddf0884e9599506dbe9bcaeceedace6268"
++        );
++        let reference: serde_json::Value = serde_json::from_str(R5).expect("frozen r5 JSON");
++        let scalars: serde_json::Value = serde_json::from_str(SCALARS).expect("frozen scalars");
++        let weights: [[f64; 4]; 2] = core::array::from_fn(|group| {
++            core::array::from_fn(|band| {
++                let value = &scalars["groups"][group]["normalized"][band];
++                value["exact_numerator"]
++                    .as_str()
++                    .expect("exact numerator")
++                    .parse::<f64>()
++                    .expect("numerator")
++                    / value["exact_denominator"]
++                        .as_str()
++                        .expect("exact denominator")
++                        .parse::<f64>()
++                        .expect("denominator")
++            })
++        });
++        let vectors = reference["boundary_vectors"]
++            .as_array()
++            .expect("boundary vectors");
++        let receipt = |incidence: &str, band: usize, albedo: f64, field: &str| {
++            let vector = vectors
++                .iter()
++                .find(|vector| {
++                    vector["cover_id"] == "admission_max"
++                        && vector["incidence"] == incidence
++                        && vector["level"] == incidence
++                        && vector["band"] == band
++                        && vector["floor_albedo"].as_f64() == Some(albedo)
++                })
++                .expect("center admission vector");
++            f64::from_bits(
++                u64::from_str_radix(
++                    vector["receipt"][field]["f64_hex"]
++                        .as_str()
++                        .expect("receipt hex"),
++                    16,
++                )
++                .expect("receipt bits"),
++            )
++        };
++        let expected = |groups: [f64; 4]| {
++            let mut snow = 0.;
++            let mut delta = 0.;
++            for (direct, incidence, offset) in [(true, "direct", 0), (false, "diffuse", 1)] {
++                let vis_group = groups[offset];
++                let nir_group = groups[offset + 2];
++                let albedo = 0.10;
++                snow += vis_group * receipt(incidence, 1, albedo, "snow_absorbed_integral");
++                delta += vis_group * (receipt(incidence, 1, albedo, "floor_net") - (1. - albedo));
++                #[allow(
++                    clippy::needless_range_loop,
++                    reason = "The retained group/vector ordering is part of the authenticated raw vector."
++                )]
++                for band in 0..4 {
++                    let albedo = 0.18;
++                    let scale = nir_group * weights[usize::from(!direct)][band];
++                    snow += scale * receipt(incidence, band + 2, albedo, "snow_absorbed_integral");
++                    delta +=
++                        scale * (receipt(incidence, band + 2, albedo, "floor_net") - (1. - albedo));
++                }
++            }
++            (snow, delta)
++        };
++        let basis = ColdRawBasis::embedded().expect("authenticated basis");
++        let groups = [1., 1., 1., 1.];
++        let prepared = ColdSolarPrepared::from_actual_shortwave(basis, 0.04, groups, Some(0.5))
++            .expect("prepared center response");
++        let actual = prepared.evaluate(7.5).expect("prepared center evaluation");
++        let expected = expected(groups);
++        for (actual, expected) in [actual.0, actual.1]
++            .into_iter()
++            .zip([expected.0, expected.1])
++        {
++            assert!(actual.is_finite() && expected.is_finite());
++            assert!(
++                (actual - expected).abs() <= 8. * f64::EPSILON * expected.abs().max(1.),
++                "prepared projection differs from independent r5 receipt sum: actual={actual:?} expected={expected:?}",
++            );
++        }
++        let perturbed =
++            ColdSolarPrepared::from_actual_shortwave(basis, 0.04, [1., 1., 1.5, 1.], Some(0.5))
++                .expect("perturbed center response")
++                .evaluate(7.5)
++                .expect("perturbed center evaluation");
++        assert!((perturbed.0 - actual.0).abs() > 1e-8);
++        assert!((perturbed.1 - actual.1).abs() > 1e-8);
++    }
++
++    #[test]
++    fn prepared_evaluate_and_binding_reject_nonfinite_or_out_of_domain_values() {
++        let basis = ColdRawBasis::embedded().expect("authenticated basis");
++        let prepared =
++            ColdSolarPrepared::from_actual_shortwave(basis, 0.04, [1., 1., 1., 1.], Some(0.5))
++                .expect("prepared response");
++        for mass in [f64::NAN, f64::NEG_INFINITY, 3.999, 11.001] {
++            assert!(prepared.evaluate(mass).is_err());
++        }
++        for (cover, groups, mu) in [
++            (f64::NAN, [1., 1., 1., 1.], Some(0.5)),
++            (0.040_000_000_000_000_01, [1., 1., 1., 1.], Some(0.5)),
++            (0.04, [f64::NAN, 1., 1., 1.], Some(0.5)),
++            (0.04, [1., 1., 1., 1.], Some(f64::NAN)),
++        ] {
++            assert!(ColdSolarPrepared::from_actual_shortwave(basis, cover, groups, mu).is_err());
++        }
++    }
+ 
+     #[test]
+     fn high_order_emission_coefficient_rejects_at_maximum_cover() {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+index 6a7800395..5fd93114c 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+@@ -4,7 +4,7 @@ use super::super::{
+     NativeGroundRunRequest, NativeGroundState, TF, TrialFailure, cfl_limit, energy, litter_inverse,
+     mass, qsat, soil_inverse, stage_rates, temp, validate_pretrial,
+ };
+-use super::ColdThermalPrepared;
++use super::{ColdSolarPrepared, ColdThermalPrepared};
+ use super::{
+     NativeGroundRemapReport, NativeGroundResolvedReport as Report,
+     coefficients::{
+@@ -264,22 +264,40 @@ fn generic_cold_fixed_floor(boundary: &super::super::NativeGroundBoundary) -> bo
+ // The c(Bl-Bs) exchange enters the two receivers with opposite signs.
+ #[cfg(test)]
+ fn radiation(optics: Optics, m: f64, snow: f64, litter: f64) -> Result<[f64; 4], Error> {
+-    radiation_prepared(optics, m, snow, litter, None)
++    radiation_prepared(optics, m, snow, litter, None, None)
+ }
+ 
++#[allow(
++    clippy::too_many_lines,
++    reason = "Historical optics and the forcing-bound generic response share this exhaustive regime map."
++)]
+ fn radiation_prepared(
+     optics: Optics,
+     m: f64,
+     snow: f64,
+     litter: f64,
+     prepared: Option<&ColdThermalPrepared>,
++    solar_prepared: Option<&ColdSolarPrepared>,
+ ) -> Result<[f64; 4], Error> {
+     if matches!(optics, Optics::GenericCold) {
+-        let response = prepared
++        let thermal = prepared
+             .ok_or(Error::Invalid("generic cold optical response"))?
+             .evaluate(m, snow, litter)
+             .map_err(|_| Error::Unsupported("generic cold optical response"))?;
+-        return Ok([0., response.snow_lw_w_m2, 0., response.litter_lw_w_m2]);
++        let (snow_shortwave, litter_shortwave_delta) = solar_prepared
++            .ok_or(Error::Invalid("generic cold solar response"))?
++            .evaluate(m)
++            .map_err(|_| Error::Unsupported("generic cold solar response"))?;
++        let operands = [
++            snow_shortwave,
++            thermal.snow_lw_w_m2,
++            litter_shortwave_delta,
++            thermal.litter_lw_w_m2,
++        ];
++        if operands.iter().any(|value| !value.is_finite()) || operands[0] < 0. {
++            return Err(Error::Unsupported("generic cold optical response"));
++        }
++        return Ok(operands);
+     }
+     let (x, boundary, planck, scale) = match optics {
+         Optics::Arrival if (4.0..=11.).contains(&m) => {
+@@ -475,6 +493,7 @@ struct Clock<'a> {
+     initial_ice: f64,
+     density_kg_m3: f64,
+     prepared: Option<&'a ColdThermalPrepared>,
++    solar_prepared: Option<&'a ColdSolarPrepared>,
+ }
+ 
+ #[derive(Clone, Copy)]
+@@ -616,7 +635,12 @@ impl Clock<'_> {
+         let ts = TF + offset;
+         let tl = state.litter.temperature.as_kelvin();
+         let [solar, thermal, change, infrared] =
+-            radiation_prepared(optics, m, ts, tl, self.prepared)?;
++            radiation_prepared(optics, m, ts, tl, self.prepared, self.solar_prepared)?;
++        if matches!(optics, Optics::GenericCold)
++            && (!solar.is_finite() || !change.is_finite() || r.qsw + change < 0.)
++        {
++            return Err(Error::Unsupported("generic cold solar response"));
++        }
+         let ks = self.conductivity(offset)?;
+         let kl = 0.1 + 0.03 * state.litter.liquid.as_kg_m2() / (1000. * p.litter_depth_m);
+         let contact =
+@@ -880,6 +904,7 @@ pub(super) fn advance(
+         initial_ice: deposit.upper_mass().as_kg_m2(),
+         density_kg_m3: deposit.layer().density_kg_m3,
+         prepared: None,
++        solar_prepared: None,
+     };
+     let mut counts = Counts::default();
+     let warm = clock.integrate(Segment::Warming, Ledger::default(), &mut counts)?;
+@@ -937,6 +962,7 @@ fn advance_two_volume(
+         initial_ice,
+         density_kg_m3: density,
+         prepared: None,
++        solar_prepared: None,
+     };
+     let mut counts = Counts::default();
+     let prefix = clock.integrate(
+@@ -1002,6 +1028,7 @@ pub(super) fn collapse(
+         initial_ice,
+         density_kg_m3: deposit.layer().density_kg_m3,
+         prepared: None,
++        solar_prepared: None,
+     };
+     let mut counts = Counts::default();
+     let y = clock.integrate(
+@@ -1034,6 +1061,7 @@ pub(super) fn generic_cold_clock(
+     deposit: &NativeGroundDrySnow,
+     fraction: f64,
+     prepared: &ColdThermalPrepared,
++    solar_prepared: &ColdSolarPrepared,
+ ) -> Result<(NativeGroundState, f64, f64, super::NativeGroundNightReport), Error> {
+     let forcing = &interval.forcing;
+     let boundary = &interval.boundary;
+@@ -1049,7 +1077,7 @@ pub(super) fn generic_cold_clock(
+             forcing.sw_diffuse_vis_w_m2,
+             forcing.sw_direct_nir_w_m2,
+             forcing.sw_diffuse_nir_w_m2,
+-        ] != [0.; 4]
++        ] != solar_prepared.groups()
+         || forcing.rain_kg_m2_s != 0.
+         || forcing.ground_snow_kg_m2 != 0.
+         || forcing.terminal_packet
+@@ -1059,6 +1087,9 @@ pub(super) fn generic_cold_clock(
+         || deposit.lower_enthalpy().is_some()
+         || !(fraction > 0. && fraction <= 0.04)
+         || fraction != prepared.cover_fraction()
++        || fraction != solar_prepared.cover_fraction()
++        || ((solar_prepared.groups()[0] > 0. || solar_prepared.groups()[2] > 0.)
++            && solar_prepared.effective_mu().is_none())
+         || forcing.lw_down_w_m2 != prepared.lw_down_w_m2()
+         || !(4.0..=11.0).contains(&(initial_ice / fraction))
+         || !(initial_heat < 0. && (265.0..TF).contains(&snow_temperature))
+@@ -1073,6 +1104,7 @@ pub(super) fn generic_cold_clock(
+         initial_ice,
+         density_kg_m3: 100.,
+         prepared: Some(prepared),
++        solar_prepared: Some(solar_prepared),
+     };
+     let mut counts = Counts::default();
+     let initial_age = deposit.layer().settle_day_count;
+@@ -1129,6 +1161,7 @@ pub(super) fn may_cold_clock(
+         initial_ice: deposit.upper_mass().as_kg_m2(),
+         density_kg_m3: deposit.layer().density_kg_m3,
+         prepared: None,
++        solar_prepared: None,
+     };
+     let mut counts = Counts::default();
+     let optics = if interval.start_time_s >= 43_200. {
+@@ -1912,6 +1945,18 @@ mod tests {
+         (owner, interval, snow, f)
+     }
+ 
++    fn generic_cold_solar(
++        fraction: f64,
++    ) -> crate::native_ground::resolved::raw_optics::ColdSolarPrepared {
++        crate::native_ground::resolved::raw_optics::ColdSolarPrepared::from_actual_shortwave(
++            ColdRawBasis::embedded().expect("basis"),
++            fraction,
++            [0.; 4],
++            None,
++        )
++        .expect("solar")
++    }
++
+     fn generic_cold_boundary() -> NativeGroundBoundary {
+         NativeGroundBoundary {
+             provider_id: "test-provider".to_string(),
+@@ -2269,9 +2314,10 @@ mod tests {
+             interval.forcing.lw_down_w_m2,
+         )
+         .expect("prepared");
++        let solar = generic_cold_solar(fraction);
+         let guard = GenericColdStageCapOverride::new(225. / 512.);
+         let (_, _, _, report) =
+-            super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared)
++            super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar)
+                 .expect("supported generic cold clock");
+         let stats = guard.stats();
+         assert_eq!(stats.accepted_pairs, report.accepted_pairs);
+@@ -2334,7 +2380,8 @@ mod tests {
+             213.7,
+         )
+         .expect("prepared");
+-        assert!(super::generic_cold_clock(&owner, &interval, &snow, f, &prepared).is_ok());
++        let solar = generic_cold_solar(f);
++        assert!(super::generic_cold_clock(&owner, &interval, &snow, f, &prepared, &solar).is_ok());
+         for (label, boundary) in [
+             (
+                 "pai",
+@@ -2376,7 +2423,7 @@ mod tests {
+             candidate.boundary = boundary;
+             let before_owner = owner.clone();
+             let before_snow = snow.clone();
+-            let result = super::generic_cold_clock(&owner, &candidate, &snow, f, &prepared);
++            let result = super::generic_cold_clock(&owner, &candidate, &snow, f, &prepared, &solar);
+             let expected = if label == "pai" {
+                 Err(Error::Unsupported("missing external canopy provenance"))
+             } else {
+@@ -2445,6 +2492,7 @@ mod tests {
+                     sky,
+                 )
+                 .expect("prepared");
++                let solar = generic_cold_solar(0.02);
+                 let clock = Clock {
+                     owner: &owner,
+                     interval: &interval,
+@@ -2453,6 +2501,7 @@ mod tests {
+                     initial_ice: 0.16,
+                     density_kg_m3: 100.0,
+                     prepared: Some(&prepared),
++                    solar_prepared: Some(&solar),
+                 };
+                 let (rates, _) = clock
+                     .stage(
+diff --git a/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md b/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+index d81c395c1..ab449ac7b 100644
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + land-surface-energy/soil reviewer
+-contract_version: 38
++contract_version: 39
+ producer_scope: [default-off native-ground caller and forcing packet]
+ consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
+ evidence_level: static
+@@ -2033,6 +2033,49 @@ maps the shared production/default ceiling, soil-CFL precedence and correspondin
+ contract-derived tests; `INV-NATIVEGROUND-039` retains the fail-closed physical
+ boundaries and prohibits a production diagnostic/fallback bypass.
+ 
++### Revision 39. Ordinary positive-shortwave handoff (adopted static authority)
++
++[INFERENCE][Static] Positive shortwave is admissible only for the ordinary
++GenericCold domain already bounded by revisions 36--38 and
++SC-NATIVEPARAM-001 revision 19. Before either bare ground rates or occupied
++optical preparation, install the immutable per-clock allocation into a cloned
++1800-s request; no dark half-clock may inherit hourly shortwave. The existing
++bare-ground absorbed SW is added exactly once.
++
++Prepared radiation carries exactly
++`[snow_sw_w_m2, snow_lw_w_m2, litter_sw_change_from_bare_w_m2,
++total_litter_lw_w_m2]`, in that order. Every operand is finite, tile-horizontal
++`W m^-2`, receiver-oriented, and integrated over the full physical 1800-s
++clock to its `J m^-2` ledger term. `snow_sw_w_m2` is nonnegative passive
++absorbed snow shortwave. `snow_lw_w_m2` is signed net snow longwave.
++`litter_sw_change_from_bare_w_m2` is signed occupied-minus-bare litter
++shortwave; the actual bare SW plus this change must be nonnegative.
++`total_litter_lw_w_m2` is signed total occupied-litter longwave. The litter
++receiver uses its already-installed bare SW plus
++`litter_sw_change_from_bare_w_m2`, never a second bare term, and uses
++`total_litter_lw_w_m2` once. Snow uses `snow_sw_w_m2` and `snow_lw_w_m2` once.
++No clipping, normalization, fallback, or substitution may turn an invalid
++operand/domain result into an admitted value. The independent reconstruction
++retains all four terms separately and proves the receiver, contact, face,
++prefix, and daily closure with their uncancelled absolute operands.
++
++Positive-SW preparation is the canonical 256-bit round-to-nearest-even,
++norm-scaled Taylor slab transfer through degree 64 prescribed by SC-NATIVEPARAM-001
++revision 16; it has no binary64 substitute, fallback, precision retry, or
++date/fixture selector. Existing phase/domain/cap/closure guards and atomic
++rollback remain unchanged. A phase crossing is a typed failure; it cannot
++publish a partial day, activate the legacy default, or establish full-B/default
++qualification. `INV-NATIVEGROUND-038` now requires this explicit four-operand
++custody for any positive-SW ordinary clock; `INV-NATIVEGROUND-039` retains all
++fail-closed physical boundaries.
++
++Required red-before-implementation tests require the ordinary positive-SW
++fixture to pass admission and reach the missing optical handoff rather than the
++old generic rejection; allocation tests retain dark/sunrise/full-day masks and
++per-band energy. Qualification later requires independent slab/geometry and
++four-operand reconstructions plus the frozen CLI control; this revision alone
++is not numerical qualification.
++
+ ## Binding Exposure Index
+ 
+ | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+@@ -2059,6 +2102,7 @@ boundaries and prohibits a production diagnostic/fallback bypass.
+ | `NATIVE-GROUND-PMET-V13` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#owner-authorized-native-pmet-wetting--frozen-cap-development` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-012, INV-NATIVEGROUND-013, INV-NATIVEGROUND-014, INV-NATIVEGROUND-015, OBL-NATIVEGROUND-P-001` | `dual-review-complete` | Static authority adopted after dual review and disposition. Runtime/default admission separately requires contract-derived tests, A0/A1/A3 applicability, implementation evidence and qualification. |
+ | `NATIVEGROUND-EXTERNAL-H-V15` | `SC-PRECIPCALORIC-001#INV-PRECIPCALORIC-001, #INV-PRECIPCALORIC-003` | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-003` | `none` | Future supplied-H rain receipt only; dry snow remains producer-only; no receiver/runtime/default activation. |
+ | `NATIVEGROUND-ORDINARY-SUPPLIED-V1` | Revision 35 supplied-native admission and native sink | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-036, INV-NATIVEGROUND-037` | `flagged-binding-addition` | Static authority adopted after dual independent review; native-only sink, no legacy callback, PASS or default activation. |
++| `NATIVEGROUND-ORDINARY-DAYLIGHT-HANDOFF` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Revision 39 requires positive-SW per-clock custody and four explicit radiation operands; optical preparation and qualification remain HOLD. |
+ | `NATIVEGROUND-COLD-CONTROL-V2` | Revisions 36–37 prescribed cold-control and custody authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
+ 
+ ## Gap register and promotability labels
+diff --git a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+index ea36dd723..f05c51e44 100644
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + land-surface-energy/soil reviewer
+-contract_version: 18
++contract_version: 19
+ producer_scope:
+   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
+   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
+@@ -616,6 +616,37 @@ support/day; V2 n=9/11 preflight; support/site/day identity mismatch; 48-clock
+ bijection failure; wrong-version sink; and source-mutation/rollback rejection.
+ Full actual-May and all transition cases remain HOLD.
+ 
++### Revision 19. Frozen ordinary-daylight control (adopted static authority)
++
++This revision changes no DTO grammar, source qualification, solver, default, or
++publication permission. It freezes one separate, explicitly assumed control
++for the next ordinary GenericCold handoff. The retained original dark input
++SHA-256 `a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22`
++is immutable and remains the dark control.
++
++For the copied May 1 2024 V2 input, retain the initialization, hours 1--5,
++non-solar forcing, hydraulics, and all sealed endpoint receipts exactly. For
++hours 6--24, derive the qualified number `n` of illuminated 1800-s clocks from
++the existing 16-samples-per-second NOAA midpoint quadrature and the admitted
++site/date rules.
++Let `Q=(7.250038311685556,32.971220909912844,23.51412552970429,
++29.648274029753253) W m^-2` in (direct VIS, diffuse VIS, direct NIR, diffuse
++NIR) order, copied from `artifacts/snow-input/point.txt` row 14. Store hourly
++group forcing `(n/2)Q`: `n=0` for hours 6--12, `n=1` for hour 13, and `n=2`
++for hours 14--24. The existing allocation therefore supplies Q to each
++illuminated clock and zero to each dark clock, preserving every group’s hourly
++energy without a sunrise doubling. This is `ASSUMED_FOR_EXECUTION`, not
++actual-May or observed forcing; its total per illuminated clock is
++`93.38365878105594 W m^-2`.
++
++The preimplementation release-binary control must fail at the first occupied
++illuminated clock as `Unsupported("occupied generic cold shortwave")`; it must
++publish neither a native day nor a manifest and must leave no partial output.
++Any later phase crossing remains a typed atomic failure, never a reason to
++reduce Q or reuse a qualification claim. Contract-derived tests must prove the
++fixed counts/allocation and require the positive-SW handoff before replacing
++this expected failure.
++
+ ## Adopted RME modeled hydraulic and initial-column branch
+ 
+ For this singleton only, the immutable producer also derives its hydraulic tuple
+@@ -1107,7 +1138,7 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
+ | `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
+ | `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May through 16 UTC. |
+ | `ordinary-supplied-native-v1` | Revision 15 supplied-model boundary | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-013, INV-NATIVEPARAM-014` | `flagged-binding-addition` | Static authority adopted after dual independent review; runtime/default qualification remains open. RME remains unchanged. |
+-| `ordinary-cold-control-v1` | Revisions 16–18 prescribed cold-control input and custody | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; no observation, numerical/implementation qualification, full B or default claim. |
++| `ordinary-cold-control-v1` | Revisions 16–19 prescribed cold-control input and custody | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; revision 19 freezes a separate assumed daylight input and expected old-binary rejection, with no observation, numerical/implementation qualification, full B or default claim. |
+ 
+ ## Change log
+ 
+@@ -1133,3 +1164,4 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
+ | 2026-12-17 | 17 | Completed pre-qualification V2 cover parameter/provenance, run-local numeric slot binding, global clock ordinal and relative-time custody; no physics/default promotion. |
+ 
+ | 2026-12-17 | 18 | Complete the PC4-required sealed dry-receipt solver witness and zero-result grammar; no physical input, solver or default change. Static authority dual-reviewed; implementation remains HOLD. |
++| 2026-12-17 | 19 | Froze the separate assumed ordinary-daylight GenericCold control and its fail-closed preimplementation expectation; no solver, source qualification, or default change. |
+diff --git a/docs/specifications/science-contracts/index.md b/docs/specifications/science-contracts/index.md
+index 3e312c9d6..de3835c3a 100644
+--- a/docs/specifications/science-contracts/index.md
++++ b/docs/specifications/science-contracts/index.md
+@@ -53,8 +53,8 @@ Unit governance remains mandatory for science contracts, runtime boundary symbol
+ | `SC-IMPOUND-001` | Surface Impoundment Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-IMPOUND-001.md` | `static` | `2026-05-28` |  | Lifecycle-only row; amendment history lives in the canonical contract. |
+ | `SC-IRRIG-001` | Irrigation Event Coupling Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-IRRIG-001.md` | `static` | `2026-05-23` |  | Lifecycle-only row; amendment history lives in the canonical contract. |
+ | `SC-LANDSURFACEENERGY-001` | Land-Surface Energy-Balance Process Contract | `in_review` | `draft` | openWEPP maintainers + land-surface-energy/hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-LANDSURFACEENERGY-001.md` | `static` | `2026-12-08` |  | v3 bounded native litter/soil and cross-caloric terminal-receipt authority; implementation/default activation remains HOLD. |
+-| `SC-NATIVEGROUND-001` | Native Snow-Free Litter and Soil Receiving-Ground Contract | `approved` | `active` | openWEPP maintainers + land-surface-energy/soil reviewer | `docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md` | `static` | `2026-12-17` |  | v38 adopts ordinary GenericCold 225/256-s cap; full-B/default qualification remain open. |
+-| `SC-NATIVEPARAM-001` | Bounded External Native-Ground Parameter Producer Contract | `approved` | `active` | openWEPP maintainers + land-surface-energy/soil reviewer | `docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md` | `static` | `2026-12-17` |  | v18 completes sealed dry-receipt witness custody; no calibration/default claim. |
++| `SC-NATIVEGROUND-001` | Native Snow-Free Litter and Soil Receiving-Ground Contract | `approved` | `active` | openWEPP maintainers + land-surface-energy/soil reviewer | `docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md` | `static` | `2026-12-17` |  | v39 adopts ordinary positive-SW four-operand custody; optical/full-B/default qualification remain open. |
++| `SC-NATIVEPARAM-001` | Bounded External Native-Ground Parameter Producer Contract | `approved` | `active` | openWEPP maintainers + land-surface-energy/soil reviewer | `docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md` | `static` | `2026-12-17` |  | v19 freezes an assumed ordinary-daylight control; no source qualification, solver, calibration, or default claim. |
+ | `SC-OFEROUTE-001` | Hillslope OFE-by-OFE Overland-Flow Routing Process Contract | `approved` | `active` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-OFEROUTE-001.md` | `static` | `2026-07-11` |  | Ratified D4 prerequisite; amendment history lives in the canonical contract. |
+ | `SC-OFEROUTE-002` | Hybrid Implicit-Explicit Kinematic-Wave Stepping Contract | `withdrawn` | `deprecated` | openWEPP maintainers + hydrology reviewer | `abandoned/hybrid-implicit-stepping:docs/specifications/science-contracts/contracts/SC-OFEROUTE-002.md` | `static` | `2026-07-07` |  | Withdrawn by ADR-0037; contract deleted from main with final working state archived on branch `abandoned/hybrid-implicit-stepping` at `b1d5fd4410b700012d857ef4056000163e6aa6a0`. |
+ | `SC-OUTPUT-WAT5-001` | Five-Minute Hillslope Water Diagnostic Output Contract | `approved` | `active` | openWEPP maintainers + hydrology/output reviewer | `docs/specifications/science-contracts/contracts/SC-OUTPUT-WAT5-001.md` | `static` | `2026-08-10` |  | Optional version-1 sparse 300-second WB14/WB19 diagnostic; no peak, HBP, routing, or erosion-cutover authority. |
+diff --git a/tools/release/authority-policy/impact-map.json b/tools/release/authority-policy/impact-map.json
+index 6f1bf49d7..f1f96fe2b 100644
+--- a/tools/release/authority-policy/impact-map.json
++++ b/tools/release/authority-policy/impact-map.json
+@@ -2548,6 +2548,8 @@
+     },
+     {"entry_id":"native-cold-raw-basis","matcher":{"kind":"exact_path","value":"crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin"},"owner":"openwepp-native-parameter-owner","semantic_surface":"ordinary-cold-raw-support-and-thermal-projection","risk_floor":"CRITICAL","reason_codes":["SCIENCE_CONTRACT_IMPACT"],"affected_packages":["openwepp-hillslope-orchestrator"],"test_targets":["openwepp-hillslope-orchestrator"],"covering_test_targets":["openwepp-hillslope-orchestrator"],"contracts":["SC-NATIVEPARAM-001"],"authority_suites":[],"assurance_watches":[],"gate_definition_ids":["hard-invariant-native-ground-runtime-v1"],"documentation_paths":["docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"]},
+     {"entry_id":"native-cold-raw-optics","matcher":{"kind":"exact_path","value":"crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs"},"owner":"openwepp-native-ground-owner","semantic_surface":"ordinary-cold-raw-support-and-thermal-projection","risk_floor":"CRITICAL","reason_codes":["SCIENCE_CONTRACT_IMPACT"],"affected_packages":["openwepp-hillslope-orchestrator"],"test_targets":["openwepp-hillslope-orchestrator"],"covering_test_targets":["openwepp-hillslope-orchestrator"],"contracts":["SC-NATIVEGROUND-001"],"authority_suites":[],"assurance_watches":[],"gate_definition_ids":["hard-invariant-native-ground-runtime-v1"],"documentation_paths":["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]},
++    {"entry_id":"native-cold-solar-fixed256","matcher":{"kind":"exact_path","value":"crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs"},"owner":"openwepp-native-ground-owner","semantic_surface":"ordinary-cold-solar-preparation","risk_floor":"CRITICAL","reason_codes":["SCIENCE_CONTRACT_IMPACT"],"affected_packages":["openwepp-hillslope-orchestrator"],"test_targets":["openwepp-hillslope-orchestrator"],"covering_test_targets":["openwepp-hillslope-orchestrator"],"contracts":["SC-NATIVEGROUND-001"],"authority_suites":[],"assurance_watches":[],"gate_definition_ids":["hard-invariant-native-ground-runtime-v1"],"documentation_paths":["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]},
++    {"entry_id":"native-cold-solar-solar-slab","matcher":{"kind":"exact_path","value":"crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs"},"owner":"openwepp-native-ground-owner","semantic_surface":"ordinary-cold-solar-preparation","risk_floor":"CRITICAL","reason_codes":["SCIENCE_CONTRACT_IMPACT"],"affected_packages":["openwepp-hillslope-orchestrator"],"test_targets":["openwepp-hillslope-orchestrator"],"covering_test_targets":["openwepp-hillslope-orchestrator"],"contracts":["SC-NATIVEGROUND-001"],"authority_suites":[],"assurance_watches":[],"gate_definition_ids":["hard-invariant-native-ground-runtime-v1"],"documentation_paths":["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]},
+     {"entry_id":"native-cold-raw-optics-tests","matcher":{"kind":"exact_path","value":"crates/openwepp-hillslope-orchestrator/tests/native_cold_raw_optics_contract.rs"},"owner":"openwepp-native-ground-owner","semantic_surface":"ordinary-cold-raw-support-and-thermal-projection","risk_floor":"CRITICAL","reason_codes":["SCIENCE_CONTRACT_IMPACT"],"affected_packages":["openwepp-hillslope-orchestrator"],"test_targets":["openwepp-hillslope-orchestrator"],"covering_test_targets":["openwepp-hillslope-orchestrator"],"contracts":["SC-NATIVEGROUND-001"],"authority_suites":[],"assurance_watches":[],"gate_definition_ids":["hard-invariant-native-ground-runtime-v1"],"documentation_paths":["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]},
+     {
+       "entry_id": "native-generic-cold-clock-tests",
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs
+new file mode 100644
+index 000000000..b46cee5d0
+--- /dev/null
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs
+@@ -0,0 +1,553 @@
++//! Fixed-precision arithmetic boundary for the ordinary cold-solar slab.
++#![allow(
++    clippy::cast_possible_truncation,
++    clippy::cast_possible_wrap,
++    clippy::cast_sign_loss,
++    reason = "Every conversion is bounded by fixed binary64/256-bit representation limits."
++)]
++
++use astro_float_num::{BigFloat, RoundingMode, Sign, WORD_BIT_SIZE, Word};
++
++pub(super) const PRECISION_BITS: usize = 256;
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub(super) enum FixedError {
++    NonFinite,
++    Operation,
++    Overflow,
++}
++
++#[derive(Debug, Clone)]
++pub(super) struct Fixed256(BigFloat);
++
++impl Fixed256 {
++    pub(super) fn import(value: f64) -> Result<Self, FixedError> {
++        if !value.is_finite() {
++            return Err(FixedError::NonFinite);
++        }
++        let bits = value.to_bits();
++        let sign = if bits >> 63 == 0 {
++            Sign::Pos
++        } else {
++            Sign::Neg
++        };
++        let exponent_bits = ((bits >> 52) & 0x7ff) as i32;
++        let fraction = bits & ((1_u64 << 52) - 1);
++        if exponent_bits == 0 && fraction == 0 {
++            let mut zero = BigFloat::new(PRECISION_BITS);
++            zero.set_sign(sign);
++            return Ok(Self(zero));
++        }
++
++        // Form the exact binary64 value M * 2^(e - 256) through the public
++        // raw API. In particular, a binary64 subnormal is still a normal
++        // arbitrary-precision value: normalize its nonzero fraction and
++        // retain its physical exponent rather than using BigFloat::from_f64's
++        // raw subnormal import.
++        let (significand, shift, exponent) = if exponent_bits == 0 {
++            let highest = 63 - fraction.leading_zeros() as usize;
++            (fraction, 255 - highest, highest as i32 - 1073)
++        } else {
++            ((1_u64 << 52) | fraction, 203, exponent_bits - 1022)
++        };
++        let mut mantissa = [0 as Word; PRECISION_BITS / WORD_BIT_SIZE];
++        for bit in 0..53 {
++            if significand & (1_u64 << bit) != 0 {
++                let destination = shift + bit;
++                mantissa[destination / WORD_BIT_SIZE] |=
++                    (1 as Word) << (destination % WORD_BIT_SIZE);
++            }
++        }
++        let value = BigFloat::from_raw_parts(&mantissa, PRECISION_BITS, sign, exponent, false);
++        if value.is_nan() || value.is_inf() {
++            Err(FixedError::Operation)
++        } else {
++            Ok(Self(value))
++        }
++    }
++
++    pub(super) fn add(&self, rhs: &Self) -> Result<Self, FixedError> {
++        Self::checked(self.0.add(&rhs.0, PRECISION_BITS, RoundingMode::ToEven))
++    }
++    pub(super) fn sub(&self, rhs: &Self) -> Result<Self, FixedError> {
++        Self::checked(self.0.sub(&rhs.0, PRECISION_BITS, RoundingMode::ToEven))
++    }
++    pub(super) fn mul(&self, rhs: &Self) -> Result<Self, FixedError> {
++        Self::checked(self.0.mul(&rhs.0, PRECISION_BITS, RoundingMode::ToEven))
++    }
++    pub(super) fn div(&self, rhs: &Self) -> Result<Self, FixedError> {
++        Self::checked(self.0.div(&rhs.0, PRECISION_BITS, RoundingMode::ToEven))
++    }
++    pub(super) fn sqrt(&self) -> Result<Self, FixedError> {
++        Self::checked(self.0.sqrt(PRECISION_BITS, RoundingMode::ToEven))
++    }
++
++    /// Normalize a positive spectral group in its authenticated stored order.
++    ///
++    /// Each binary64 operand is imported exactly before the ordered 256-bit
++    /// sum and nearest-even divisions.  Callers must not pre-normalize the
++    /// values in binary64 or repair a residual band afterward.
++    pub(super) fn normalize_positive_group(values: &[f64]) -> Result<Vec<Self>, FixedError> {
++        if values.is_empty()
++            || values
++                .iter()
++                .any(|value| !value.is_finite() || *value <= 0.)
++        {
++            return Err(FixedError::Operation);
++        }
++        let mut imported = Vec::with_capacity(values.len());
++        let mut sum = Self::import(0.)?;
++        for value in values {
++            let imported_value = Self::import(*value)?;
++            sum = sum.add(&imported_value)?;
++            imported.push(imported_value);
++        }
++        if sum.cmp(&Self::import(0.)?)? != core::cmp::Ordering::Greater {
++            return Err(FixedError::Operation);
++        }
++        imported.iter().map(|value| value.div(&sum)).collect()
++    }
++
++    pub(super) fn cmp(&self, rhs: &Self) -> Result<core::cmp::Ordering, FixedError> {
++        self.0
++            .cmp(&rhs.0)
++            .map(|comparison| comparison.cmp(&0))
++            .ok_or(FixedError::Operation)
++    }
++
++    pub(super) fn abs(&self) -> Self {
++        let mut value = self.0.clone();
++        value.set_sign(Sign::Pos);
++        Self(value)
++    }
++
++    pub(super) fn neg(&self) -> Self {
++        Self(self.0.neg())
++    }
++
++    /// Converts the finite raw astro-float representation to binary64.
++    ///
++    /// astro-float stores `M * 2^(e - p)`, with little-endian limb integer M
++    /// and limb capacity p. This independently applies IEEE guard/sticky
++    /// nearest-even rounding; astro-float's test-only converter truncates.
++    pub(super) fn to_f64(&self) -> Result<f64, FixedError> {
++        let (mantissa, _, sign, exponent, _) =
++            self.0.as_raw_parts().ok_or(FixedError::NonFinite)?;
++        let sign_bit = if sign == Sign::Neg { 1_u64 << 63 } else { 0 };
++        if !any_set(mantissa, mantissa.len() * WORD_BIT_SIZE) {
++            return Ok(f64::from_bits(sign_bit));
++        }
++
++        let capacity = mantissa
++            .len()
++            .checked_mul(WORD_BIT_SIZE)
++            .ok_or(FixedError::Operation)?;
++        let highest = highest_set_bit(mantissa).ok_or(FixedError::Operation)?;
++        let unbiased = i64::from(exponent) + highest as i64 - capacity as i64;
++
++        if unbiased >= -1022 {
++            let mut significand = rounded_shift(mantissa, highest as i64 - 52)?;
++            let mut rounded_exponent = unbiased;
++            if significand == (1_u64 << 53) {
++                significand >>= 1;
++                rounded_exponent += 1;
++            }
++            if rounded_exponent > 1023 {
++                return Err(FixedError::Overflow);
++            }
++            let exponent_bits = (rounded_exponent + 1023) as u64;
++            return Ok(f64::from_bits(
++                sign_bit | (exponent_bits << 52) | (significand & ((1_u64 << 52) - 1)),
++            ));
++        }
++
++        // A subnormal fraction is an integer count of 2^-1074 units.
++        let shift = capacity as i64 - i64::from(exponent) - 1074;
++        let fraction = rounded_shift(mantissa, shift)?;
++        if fraction >= (1_u64 << 52) {
++            return Ok(f64::from_bits(sign_bit | (1_u64 << 52)));
++        }
++        Ok(f64::from_bits(sign_bit | fraction))
++    }
++
++    fn checked(value: BigFloat) -> Result<Self, FixedError> {
++        if value.is_nan() || value.is_inf() {
++            Err(FixedError::Operation)
++        } else {
++            Ok(Self(value))
++        }
++    }
++}
++
++fn highest_set_bit(words: &[Word]) -> Option<usize> {
++    words.iter().rposition(|word| *word != 0).map(|index| {
++        index * WORD_BIT_SIZE + (WORD_BIT_SIZE - 1 - words[index].leading_zeros() as usize)
++    })
++}
++
++fn bit_at(words: &[Word], bit: usize) -> bool {
++    let word = bit / WORD_BIT_SIZE;
++    word < words.len() && (words[word] & ((1 as Word) << (bit % WORD_BIT_SIZE))) != 0
++}
++
++fn any_set(words: &[Word], end_exclusive: usize) -> bool {
++    let whole_words = end_exclusive / WORD_BIT_SIZE;
++    if words.iter().take(whole_words).any(|word| *word != 0) {
++        return true;
++    }
++    let remainder = end_exclusive % WORD_BIT_SIZE;
++    remainder != 0
++        && whole_words < words.len()
++        && (words[whole_words] & (((1 as Word) << remainder) - 1)) != 0
++}
++
++/// Returns `round_to_nearest_even(M * 2^-shift)` without floating arithmetic.
++fn rounded_shift(words: &[Word], shift: i64) -> Result<u64, FixedError> {
++    if shift <= 0 {
++        let left = shift.checked_neg().ok_or(FixedError::Operation)? as usize;
++        let highest = highest_set_bit(words).ok_or(FixedError::Operation)?;
++        if highest.checked_add(left).ok_or(FixedError::Overflow)? >= 64 {
++            return Err(FixedError::Overflow);
++        }
++        let mut value = 0_u64;
++        for bit in 0..=highest {
++            if bit_at(words, bit) {
++                value |= 1_u64 << (bit + left);
++            }
++        }
++        return Ok(value);
++    }
++
++    let shift = shift as usize;
++    let highest = highest_set_bit(words).ok_or(FixedError::Operation)?;
++    let retained_highest = highest.saturating_sub(shift);
++    if retained_highest >= 64 {
++        return Err(FixedError::Overflow);
++    }
++    let mut value = 0_u64;
++    for bit in shift..=highest {
++        if bit_at(words, bit) {
++            value |= 1_u64 << (bit - shift);
++        }
++    }
++    if bit_at(words, shift - 1) && (any_set(words, shift - 1) || value & 1 != 0) {
++        value = value.checked_add(1).ok_or(FixedError::Overflow)?;
++    }
++    Ok(value)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use sha2::{Digest, Sha256};
++
++    const ONE_LIMB: u64 = 1_u64 << 63;
++
++    fn raw(limbs: [u64; 4], exponent: i32, sign: Sign) -> Fixed256 {
++        let mut words = [0 as Word; PRECISION_BITS / WORD_BIT_SIZE];
++        for (limb_index, limb) in limbs.iter().enumerate() {
++            for bit in 0..64 {
++                if limb & (1_u64 << bit) != 0 {
++                    let destination = limb_index * 64 + bit;
++                    words[destination / WORD_BIT_SIZE] |=
++                        (1 as Word) << (destination % WORD_BIT_SIZE);
++                }
++            }
++        }
++        Fixed256(BigFloat::from_raw_parts(
++            &words,
++            PRECISION_BITS,
++            sign,
++            exponent,
++            false,
++        ))
++    }
++
++    fn raw_limbs(words: &[Word]) -> [u64; 4] {
++        let mut limbs = [0_u64; 4];
++        for (limb_index, limb) in limbs.iter_mut().enumerate() {
++            for bit in 0..64 {
++                if bit_at(words, limb_index * 64 + bit) {
++                    *limb |= 1_u64 << bit;
++                }
++            }
++        }
++        limbs
++    }
++    fn bits(value: Result<f64, FixedError>) -> u64 {
++        value.expect("finite conversion").to_bits()
++    }
++
++    fn f64_hex(value: &str) -> f64 {
++        f64::from_bits(u64::from_str_radix(value, 16).expect("hex binary64"))
++    }
++
++    fn expected_limbs(value: &serde_json::Value) -> [u64; 4] {
++        let limbs = value["mantissa_le_u64_hex"]
++            .as_array()
++            .expect("four expected limbs");
++        core::array::from_fn(|index| {
++            u64::from_str_radix(limbs[index].as_str().expect("limb string"), 16).expect("limb hex")
++        })
++    }
++
++    #[test]
++    fn exact_imports_round_trip_including_signed_zero() {
++        for value in [
++            0.0,
++            -0.0,
++            1.0,
++            -1.5,
++            f64::MIN_POSITIVE,
++            f64::from_bits(1),
++            f64::MAX,
++        ] {
++            assert_eq!(
++                bits(Fixed256::import(value).and_then(|fixed| fixed.to_f64())),
++                value.to_bits()
++            );
++        }
++    }
++
++    #[test]
++    fn normal_nearest_even_ties_neighbors_and_carry() {
++        assert_eq!(
++            bits(raw([0, 0, 0, ONE_LIMB], 1, Sign::Pos).to_f64()),
++            0x3ff0_0000_0000_0000
++        );
++        // 1 + half ulp: lower significand is even.
++        assert_eq!(
++            bits(raw([0, 0, 0, ONE_LIMB | (1_u64 << 10)], 1, Sign::Pos).to_f64()),
++            0x3ff0_0000_0000_0000
++        );
++        assert_eq!(
++            bits(
++                raw(
++                    [0, 0, 0, ONE_LIMB + (1_u64 << 10) - (1_u64 << 9)],
++                    1,
++                    Sign::Pos
++                )
++                .to_f64()
++            ),
++            0x3ff0_0000_0000_0000
++        );
++        assert_eq!(
++            bits(
++                raw(
++                    [0, 0, 0, ONE_LIMB | (1_u64 << 10) | (1_u64 << 9)],
++                    1,
++                    Sign::Pos
++                )
++                .to_f64()
++            ),
++            0x3ff0_0000_0000_0001
++        );
++        assert_eq!(
++            bits(raw([1, 0, 0, ONE_LIMB | (1_u64 << 10)], 1, Sign::Pos).to_f64()),
++            0x3ff0_0000_0000_0001
++        );
++        // 1 + 1.5 ulp: lower significand is odd, so the tie rounds upward.
++        assert_eq!(
++            bits(raw([0, 0, 0, ONE_LIMB | (3_u64 << 10)], 1, Sign::Pos).to_f64()),
++            0x3ff0_0000_0000_0002
++        );
++        // 2 - half ulp rounds through the significand carry to 2.
++        assert_eq!(
++            bits(raw([0, 0, 0, u64::MAX << 10], 1, Sign::Pos).to_f64()),
++            0x4000_0000_0000_0000
++        );
++    }
++
++    #[test]
++    fn subnormal_boundary_and_overflow_are_exact() {
++        assert_eq!(
++            bits(
++                Fixed256::import(f64::from_bits(0x000f_ffff_ffff_ffff))
++                    .and_then(|fixed| fixed.to_f64())
++            ),
++            0x000f_ffff_ffff_ffff
++        );
++        assert_eq!(
++            bits(Fixed256::import(f64::MIN_POSITIVE).and_then(|fixed| fixed.to_f64())),
++            0x0010_0000_0000_0000
++        );
++        // Half minimum subnormal ties to even zero; neighboring values bracket it.
++        assert_eq!(bits(raw([u64::MAX; 4], -1075, Sign::Pos).to_f64()), 0);
++        assert_eq!(bits(raw([0, 0, 0, ONE_LIMB], -1074, Sign::Pos).to_f64()), 0);
++        assert_eq!(bits(raw([1, 0, 0, ONE_LIMB], -1074, Sign::Pos).to_f64()), 1);
++        // A normalized arbitrary-precision e=-1073 raw value is min-subnormal.
++        assert_eq!(bits(raw([0, 0, 0, ONE_LIMB], -1073, Sign::Pos).to_f64()), 1);
++        // The midpoint between one and two minimum subnormals rounds to even two.
++        assert_eq!(
++            bits(raw([0, 0, 0, ONE_LIMB | (1_u64 << 62)], -1073, Sign::Pos).to_f64()),
++            2
++        );
++        assert!(matches!(
++            raw([0, 0, 0, ONE_LIMB], 1025, Sign::Pos).to_f64(),
++            Err(FixedError::Overflow)
++        ));
++    }
++
++    #[test]
++    fn fixed_arithmetic_is_exact_at_the_boundary_and_rejects_domains() {
++        let two = Fixed256::import(2.0).expect("finite import");
++        let three = Fixed256::import(3.0).expect("finite import");
++        assert_eq!(
++            bits(two.add(&three).and_then(|value| value.to_f64())),
++            5.0_f64.to_bits()
++        );
++        assert_eq!(
++            bits(two.mul(&three).and_then(|value| value.to_f64())),
++            6.0_f64.to_bits()
++        );
++        assert_eq!(
++            bits(three.sub(&two).and_then(|value| value.to_f64())),
++            1.0_f64.to_bits()
++        );
++        assert_eq!(
++            bits(two.sqrt().and_then(|value| value.to_f64())),
++            2.0_f64.sqrt().to_bits()
++        );
++        let zero = Fixed256::import(0.0).expect("zero import");
++        let negative = Fixed256::import(-1.0).expect("negative import");
++        let min_normal = Fixed256::import(f64::MIN_POSITIVE).expect("minimum normal import");
++        let two_to_fifty_two =
++            Fixed256::import(4_503_599_627_370_496.0).expect("power-of-two import");
++        assert!(matches!(two.div(&zero), Err(FixedError::Operation)));
++        assert!(matches!(negative.sqrt(), Err(FixedError::Operation)));
++        assert_eq!(
++            bits(
++                min_normal
++                    .div(&two_to_fifty_two)
++                    .and_then(|value| value.to_f64())
++            ),
++            1
++        );
++        assert!(matches!(
++            Fixed256::import(f64::NAN),
++            Err(FixedError::NonFinite)
++        ));
++        assert!(matches!(
++            Fixed256::import(f64::INFINITY),
++            Err(FixedError::NonFinite)
++        ));
++    }
++
++    #[test]
++    fn sqrt_three_has_the_independent_256_bit_nearest_even_raw_value() {
++        let three = Fixed256::import(3.0).expect("finite import");
++        let root = three.sqrt().expect("positive square root");
++        let (mantissa, significant_bits, sign, exponent, inexact) =
++            root.0.as_raw_parts().expect("finite raw parts");
++        assert_eq!(significant_bits, PRECISION_BITS);
++        assert_eq!(sign, Sign::Pos);
++        assert_eq!(exponent, 1);
++        assert!(inexact);
++        assert_eq!(
++            raw_limbs(mantissa),
++            [
++                0x6390_5324_3722_d371,
++                0x92ec_1a66_29ed_23cc,
++                0x92ba_16b8_3c5c_1dc4,
++                0xddb3_d742_c265_539d,
++            ]
++        );
++    }
++
++    #[test]
++    fn comparison_and_sign_helpers_preserve_256_bit_values() {
++        let one = Fixed256::import(1.0).expect("finite import");
++        let one_plus_two_to_minus_two_hundred = raw([0, 1_u64 << 55, 0, ONE_LIMB], 1, Sign::Pos);
++        assert_eq!(
++            bits(one.to_f64()),
++            bits(one_plus_two_to_minus_two_hundred.to_f64())
++        );
++        assert_eq!(
++            one_plus_two_to_minus_two_hundred.cmp(&one),
++            Ok(core::cmp::Ordering::Greater)
++        );
++        let negative = one.neg();
++        assert_eq!(bits(negative.abs().to_f64()), 1.0_f64.to_bits());
++        assert_eq!(bits(negative.to_f64()), (-1.0_f64).to_bits());
++    }
++
++    #[test]
++    fn ordered_nir_group_normalization_matches_independent_integer_vectors() {
++        let scalar_vectors = include_str!(concat!(
++            env!("CARGO_MANIFEST_DIR"),
++            "/../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/fixed256-exact-scalars-r1.json"
++        ));
++        assert_eq!(
++            format!("{:x}", Sha256::digest(scalar_vectors.as_bytes())),
++            "fb72e57c26c2d7488e9b5c11be03d3c0209299041b1854a5b9c6dbbe5fc3966e",
++            "a changed scalar fixture is not an accepted expectation"
++        );
++        let vectors: serde_json::Value =
++            serde_json::from_str(scalar_vectors).expect("independent normalization vectors");
++        let basis = super::super::raw_optics::ColdRawBasis::embedded()
++            .expect("authenticated embedded raw basis");
++        for (group_index, group) in vectors["groups"]
++            .as_array()
++            .expect("groups")
++            .iter()
++            .enumerate()
++        {
++            let raw = group["raw_f64_bits"].as_array().expect("raw weights");
++            let weights: Vec<f64> = raw
++                .iter()
++                .map(|value| f64_hex(value.as_str().expect("raw weight hex")))
++                .collect();
++            let direct = group_index == 0;
++            let authenticated = basis.nir_weights(direct);
++            let expected_bits: [u64; 4] = weights
++                .iter()
++                .map(|value| value.to_bits())
++                .collect::<Vec<_>>()
++                .try_into()
++                .expect("four expected weights");
++            assert_eq!(
++                authenticated.map(f64::to_bits),
++                expected_bits,
++                "frozen vector must retain the authenticated stored order"
++            );
++            let normalized = basis
++                .normalized_nir_weights(direct)
++                .expect("positive authenticated NIR group");
++            for (actual, expected) in normalized.iter().zip(
++                group["normalized"]
++                    .as_array()
++                    .expect("independent normalized values"),
++            ) {
++                let (mantissa, _, sign, exponent, _) =
++                    actual.0.as_raw_parts().expect("finite normalized value");
++                assert_eq!(sign, Sign::Pos);
++                assert_eq!(
++                    exponent,
++                    expected["exponent"].as_i64().expect("exponent") as i32
++                );
++                assert_eq!(raw_limbs(mantissa), expected_limbs(expected));
++            }
++            let reversed: Vec<f64> = weights.iter().copied().rev().collect();
++            let mismatched = Fixed256::normalize_positive_group(&reversed)
++                .expect("reversed positive group remains arithmetic-valid");
++            assert_ne!(
++                raw_limbs(mismatched[0].0.as_raw_parts().expect("finite").0),
++                expected_limbs(&group["normalized"][0]),
++                "a changed stored band order must fail the exact-vector comparator"
++            );
++        }
++    }
++
++    #[test]
++    fn nir_group_normalization_rejects_nonpositive_and_nonfinite_weights() {
++        for invalid in [
++            vec![],
++            vec![1., 0.],
++            vec![1., -0.5],
++            vec![1., f64::NAN],
++            vec![1., f64::INFINITY],
++        ] {
++            assert!(Fixed256::normalize_positive_group(&invalid).is_err());
++        }
++    }
++}
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs
+new file mode 100644
+index 000000000..6cd7b3a1c
+--- /dev/null
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs
+@@ -0,0 +1,687 @@
++//! Fixed-256 delta-Eddington slab transfer and boundary composition.
++#![allow(
++    clippy::needless_range_loop,
++    clippy::nonminimal_bool,
++    reason = "Fixed-size transfer matrices retain indexed provenance and explicit fail-closed predicates."
++)]
++
++use super::fixed256::{Fixed256, FixedError};
++use core::cmp::Ordering;
++
++type Matrix = Vec<Vec<Fixed256>>;
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub(super) enum SolarSlabError {
++    Domain(&'static str),
++    Arithmetic,
++}
++#[derive(Debug, Clone, Copy)]
++pub(super) struct RawLayer {
++    pub extinction_m2_kg: f64,
++    pub single_scatter_albedo: f64,
++    pub asymmetry: f64,
++    pub covered_mass_kg_m2: f64,
++    pub cover_fraction: f64,
++}
++#[derive(Debug, Clone)]
++pub(super) struct SlabResponse {
++    #[cfg(test)]
++    pub top_net: Fixed256,
++    #[cfg(test)]
++    pub snow_absorbed_face: Fixed256,
++    pub snow_absorbed_integral: Fixed256,
++    pub floor_absorbed: Fixed256,
++    #[cfg(test)]
++    pub floor_downward: Fixed256,
++}
++
++fn f(v: f64) -> Result<Fixed256, SolarSlabError> {
++    Fixed256::import(v).map_err(|_| SolarSlabError::Domain("nonfinite input"))
++}
++fn e<T>(v: Result<T, FixedError>) -> Result<T, SolarSlabError> {
++    v.map_err(|_| SolarSlabError::Arithmetic)
++}
++fn add(a: &Fixed256, b: &Fixed256) -> Result<Fixed256, SolarSlabError> {
++    e(a.add(b))
++}
++fn sub(a: &Fixed256, b: &Fixed256) -> Result<Fixed256, SolarSlabError> {
++    e(a.sub(b))
++}
++fn mul(a: &Fixed256, b: &Fixed256) -> Result<Fixed256, SolarSlabError> {
++    e(a.mul(b))
++}
++fn div(a: &Fixed256, b: &Fixed256) -> Result<Fixed256, SolarSlabError> {
++    e(a.div(b))
++}
++fn gt(a: &Fixed256, b: &Fixed256) -> Result<bool, SolarSlabError> {
++    Ok(e(a.cmp(b))? == Ordering::Greater)
++}
++fn nonnegative(value: &Fixed256) -> Result<bool, SolarSlabError> {
++    Ok(e(value.cmp(&zero()?))? != Ordering::Less)
++}
++fn within(value: &Fixed256, bound: &Fixed256) -> Result<bool, SolarSlabError> {
++    Ok(e(value.abs().cmp(bound))? != Ordering::Greater)
++}
++fn all_nonnegative(values: &[Fixed256]) -> Result<bool, SolarSlabError> {
++    for value in values {
++        if !nonnegative(value)? {
++            return Ok(false);
++        }
++    }
++    Ok(true)
++}
++fn zero() -> Result<Fixed256, SolarSlabError> {
++    f(0.)
++}
++fn one() -> Result<Fixed256, SolarSlabError> {
++    f(1.)
++}
++fn matrix(r: usize, c: usize) -> Result<Matrix, SolarSlabError> {
++    let z = zero()?;
++    Ok(vec![vec![z; c]; r])
++}
++fn identity(n: usize) -> Result<Matrix, SolarSlabError> {
++    let mut m = matrix(n, n)?;
++    let one = one()?;
++    for i in 0..n {
++        m[i][i] = one.clone();
++    }
++    Ok(m)
++}
++fn matmul(a: &Matrix, b: &Matrix) -> Result<Matrix, SolarSlabError> {
++    if a[0].len() != b.len() {
++        return Err(SolarSlabError::Arithmetic);
++    }
++    let mut out = matrix(a.len(), b[0].len())?;
++    for i in 0..a.len() {
++        for j in 0..b[0].len() {
++            for k in 0..b.len() {
++                out[i][j] = add(&out[i][j], &mul(&a[i][k], &b[k][j])?)?;
++            }
++        }
++    }
++    Ok(out)
++}
++fn matvec(a: &Matrix, v: &[Fixed256]) -> Result<Vec<Fixed256>, SolarSlabError> {
++    if a[0].len() != v.len() {
++        return Err(SolarSlabError::Arithmetic);
++    }
++    let mut out = vec![zero()?; a.len()];
++    for i in 0..a.len() {
++        for k in 0..v.len() {
++            out[i] = add(&out[i], &mul(&a[i][k], &v[k])?)?;
++        }
++    }
++    Ok(out)
++}
++fn infinity_norm(a: &Matrix) -> Result<Fixed256, SolarSlabError> {
++    let mut n = zero()?;
++    for row in a {
++        let mut sum = zero()?;
++        for x in row {
++            sum = add(&sum, &x.abs())?;
++        }
++        if gt(&sum, &n)? {
++            n = sum;
++        }
++    }
++    Ok(n)
++}
++
++fn join(upper: &Matrix, lower: &Matrix) -> Result<(Matrix, Matrix, Matrix), SolarSlabError> {
++    let mut reflected = zero()?;
++    for k in 0..2 {
++        reflected = add(&reflected, &mul(&lower[2][k], &upper[k][2])?)?;
++    }
++    let d = sub(&one()?, &reflected)?;
++    if !gt(&d, &zero()?)? {
++        return Err(SolarSlabError::Domain(
++            "nonpositive multiple-reflection denominator",
++        ));
++    }
++    let mut top = identity(3)?;
++    for j in 0..2 {
++        let mut numerator = zero()?;
++        for k in 0..2 {
++            numerator = add(&numerator, &mul(&lower[2][k], &upper[k][j])?)?;
++        }
++        top[2][j] = div(&numerator, &d)?;
++    }
++    top[2][2] = div(&lower[2][2], &d)?;
++    let mut bottom = identity(3)?;
++    for i in 0..2 {
++        for j in 0..3 {
++            bottom[i][j] = zero()?;
++            for k in 0..3 {
++                bottom[i][j] = add(&bottom[i][j], &mul(&upper[i][k], &top[k][j])?)?;
++            }
++        }
++    }
++    let mut result = matrix(4, 3)?;
++    for i in 0..2 {
++        for j in 0..3 {
++            for k in 0..3 {
++                result[i][j] = add(&result[i][j], &mul(&lower[i][k], &bottom[k][j])?)?;
++            }
++        }
++    }
++    for j in 0..3 {
++        for k in 0..3 {
++            result[2][j] = add(&result[2][j], &mul(&upper[2][k], &top[k][j])?)?;
++            result[3][j] = add(&result[3][j], &mul(&upper[3][k], &top[k][j])?)?;
++            result[3][j] = add(&result[3][j], &mul(&lower[3][k], &bottom[k][j])?)?;
++        }
++    }
++    Ok((result, top, bottom))
++}
++
++fn exp_taylor64(mut g: Matrix) -> Result<(Matrix, usize), SolarSlabError> {
++    let mut count = 0;
++    while gt(&infinity_norm(&g)?, &one()?)? {
++        for row in &mut g {
++            for x in row {
++                *x = div(x, &f(2.)?)?;
++            }
++        }
++        count += 1;
++    }
++    let mut sum = identity(4)?;
++    let mut term = identity(4)?;
++    for k in 1..=64 {
++        term = matmul(&term, &g)?;
++        let k = f(f64::from(k))?;
++        for row in &mut term {
++            for x in row {
++                *x = div(x, &k)?;
++            }
++        }
++        for i in 0..4 {
++            for j in 0..4 {
++                sum[i][j] = add(&sum[i][j], &term[i][j])?;
++            }
++        }
++    }
++    Ok((sum, count))
++}
++
++fn response(layer: &RawLayer, mu: &Fixed256) -> Result<Matrix, SolarSlabError> {
++    if !layer.extinction_m2_kg.is_finite()
++        || layer.extinction_m2_kg < 0.
++        || !layer.single_scatter_albedo.is_finite()
++        || !(0. ..=1.).contains(&layer.single_scatter_albedo)
++        || !layer.asymmetry.is_finite()
++        || !(0. ..1.).contains(&layer.asymmetry)
++        || !layer.covered_mass_kg_m2.is_finite()
++        || layer.covered_mass_kg_m2 < 0.
++    {
++        return Err(SolarSlabError::Domain("unsupported layer"));
++    }
++    if !matches!(e(mu.cmp(&zero()?))?, Ordering::Greater)
++        || !matches!(e(mu.cmp(&one()?))?, Ordering::Less | Ordering::Equal)
++    {
++        return Err(SolarSlabError::Domain("unsupported cosine"));
++    }
++    let tau = mul(&f(layer.extinction_m2_kg)?, &f(layer.covered_mass_kg_m2)?)?;
++    let w = f(layer.single_scatter_albedo)?;
++    let g = f(layer.asymmetry)?;
++    let one = one()?;
++    let two = f(2.)?;
++    let root = e(f(3.)?.sqrt())?;
++    let a = sub(&one, &mul(&w, &mul(&g, &g)?)?)?;
++    if !gt(&a, &zero()?)? {
++        return Err(SolarSlabError::Domain("delta scaling"));
++    }
++    let x = mul(&a, &tau)?;
++    let omega = div(&mul(&w, &sub(&one, &mul(&g, &g)?)?)?, &a)?;
++    let beta = div(&g, &add(&one, &g)?)?;
++    let p = div(
++        &mul(&root, &sub(&two, &mul(&omega, &add(&one, &beta)?)?)?)?,
++        &two,
++    )?;
++    let q = div(&mul(&root, &mul(&omega, &sub(&one, &beta)?)?)?, &two)?;
++    let c = div(&sub(&one, &mul(&mul(&root, &beta)?, mu)?)?, &two)?;
++    let mut h = matrix(4, 4)?;
++    h[0][0] = mul(&p, &x)?.neg();
++    h[0][1] = mul(&div(&mul(&omega, &sub(&one, &c)?)?, mu)?, &x)?;
++    h[0][2] = mul(&q, &x)?;
++    h[1][1] = div(&x, mu)?.neg();
++    h[2][0] = mul(&q, &x)?.neg();
++    h[2][1] = mul(&div(&mul(&omega, &c)?, mu)?, &x)?.neg();
++    h[2][2] = mul(&p, &x)?;
++    let r = mul(&root, &sub(&one, &omega)?)?;
++    h[3][0] = mul(&r, &x)?;
++    h[3][1] = mul(&div(&sub(&one, &omega)?, mu)?, &x)?;
++    h[3][2] = mul(&r, &x)?;
++    let (transfer, count) = exp_taylor64(h)?;
++    if !gt(&transfer[2][2], &zero()?)? {
++        return Err(SolarSlabError::Domain("singular upward transfer"));
++    }
++    let mut incident = identity(3)?;
++    for j in 0..2 {
++        incident[2][j] = div(&transfer[2][j], &transfer[2][2])?.neg();
++    }
++    incident[2][2] = div(&one, &transfer[2][2])?;
++    let mut out = matrix(4, 3)?;
++    for i in 0..4 {
++        for j in 0..3 {
++            out[i][j] = transfer[i][j].clone();
++        }
++    }
++    out = matmul(&out, &incident)?;
++    out[2].clone_from(&incident[2]);
++    for _ in 0..count {
++        out = join(&out, &out)?.0;
++    }
++    Ok(out)
++}
++
++#[cfg(test)]
++pub(super) fn response_matrix_for_test(layer: RawLayer, mu: f64) -> Result<Matrix, SolarSlabError> {
++    response(&layer, &f(mu)?)
++}
++
++pub(super) fn boundary_response(
++    layers: &[RawLayer],
++    mu: f64,
++    albedo: f64,
++    direct: f64,
++    diffuse: f64,
++) -> Result<SlabResponse, SolarSlabError> {
++    if layers.len() != 1
++        || !mu.is_finite()
++        || !(0. < mu && mu <= 1.)
++        || !albedo.is_finite()
++        || !(0. ..=1.).contains(&albedo)
++        || !direct.is_finite()
++        || direct < 0.
++        || !diffuse.is_finite()
++        || diffuse < 0.
++    {
++        return Err(SolarSlabError::Domain("boundary"));
++    }
++    let mu = f(mu)?;
++    let alpha = f(albedo)?;
++    let cover = f(layers[0].cover_fraction)?;
++    if !gt(&cover, &zero()?)? || gt(&cover, &f(0.04)?)? {
++        return Err(SolarSlabError::Domain("cover"));
++    }
++    for layer in layers {
++        if !layer.cover_fraction.is_finite()
++            || e(f(layer.cover_fraction)?.cmp(&cover))? != Ordering::Equal
++            || !(4.0..=11.0).contains(&layer.covered_mass_kg_m2)
++        {
++            return Err(SolarSlabError::Domain("ordinary layer"));
++        }
++    }
++    let z = zero()?;
++    let o = one()?;
++    let floor = vec![
++        vec![o.clone(), z.clone(), z.clone()],
++        vec![z.clone(), o.clone(), z.clone()],
++        vec![alpha.clone(), alpha.clone(), z.clone()],
++        vec![z.clone(), z.clone(), z.clone()],
++    ];
++    let mut slab: Option<Matrix> = None;
++    for layer in layers.iter().rev() {
++        let response = response(layer, &mu)?;
++        slab = Some(match slab {
++            None => response,
++            Some(lower) => join(&response, &lower)?.0,
++        });
++    }
++    let slab = slab.ok_or(SolarSlabError::Domain("empty slab"))?;
++    let (stack, top, _) = join(&slab, &floor)?;
++    let incoming = vec![f(diffuse)?, f(direct)?, z.clone()];
++    let top_flux = matvec(&top, &incoming)?;
++    let out = matvec(&slab, &top_flux)?;
++    let stack_out = matvec(&stack, &incoming)?;
++    let closure_bound = f(1e-40)?;
++    if !all_nonnegative(&top_flux)? || !all_nonnegative(&out)? || !all_nonnegative(&stack_out)? {
++        return Err(SolarSlabError::Domain("negative radiation"));
++    }
++    let entering = sub(&add(&top_flux[0], &top_flux[1])?, &out[2])?;
++    let leaving = sub(&add(&out[0], &out[1])?, &top_flux[2])?;
++    let snow_absorbed_face_covered = mul(&cover, &sub(&entering, &leaving)?)?;
++    let snow_absorbed_integral = mul(&cover, &out[3])?;
++    if !nonnegative(&snow_absorbed_face_covered)?
++        || !nonnegative(&snow_absorbed_integral)?
++        || !within(
++            &sub(&snow_absorbed_face_covered, &snow_absorbed_integral)?,
++            &closure_bound,
++        )?
++    {
++        return Err(SolarSlabError::Domain("snow absorption closure"));
++    }
++    let total = add(&f(diffuse)?, &f(direct)?)?;
++    let floor = add(
++        &mul(&cover, &add(&stack_out[0], &stack_out[1])?)?,
++        &mul(&sub(&o, &cover)?, &total)?,
++    )?;
++    let floor_abs = mul(&sub(&o, &alpha)?, &floor)?;
++    let top_net = add(
++        &mul(&cover, &sub(&total, &stack_out[2])?)?,
++        &mul(&sub(&o, &cover)?, &mul(&sub(&o, &alpha)?, &total)?)?,
++    )?;
++    let snow_absorbed_face = sub(&top_net, &floor_abs)?;
++    if !nonnegative(&floor)?
++        || !nonnegative(&floor_abs)?
++        || !nonnegative(&top_net)?
++        || !nonnegative(&snow_absorbed_face)?
++        || !within(
++            &sub(&snow_absorbed_face, &snow_absorbed_integral)?,
++            &closure_bound,
++        )?
++    {
++        return Err(SolarSlabError::Domain("negative radiation"));
++    }
++    Ok(SlabResponse {
++        #[cfg(test)]
++        top_net,
++        #[cfg(test)]
++        snow_absorbed_face,
++        snow_absorbed_integral,
++        floor_absorbed: floor_abs,
++        #[cfg(test)]
++        floor_downward: floor,
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use sha2::{Digest, Sha256};
++
++    const REFERENCE: &str = include_str!(concat!(
++        env!("CARGO_MANIFEST_DIR"),
++        "/../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-r5.json"
++    ));
++
++    fn f64_hex(value: &serde_json::Value) -> f64 {
++        let hex = value["f64_hex"].as_str().expect("binary64 hex");
++        f64::from_bits(u64::from_str_radix(hex, 16).expect("binary64 bits"))
++    }
++
++    fn layer(vector: &serde_json::Value) -> RawLayer {
++        let input = &vector["input"]["layers"][0];
++        RawLayer {
++            extinction_m2_kg: f64_hex(&input["extinction_m2_kg"]),
++            single_scatter_albedo: f64_hex(&input["omega"]),
++            asymmetry: f64_hex(&input["g"]),
++            covered_mass_kg_m2: f64_hex(&input["covered_mass_kg_m2"]),
++            cover_fraction: f64_hex(&input["cover_fraction"]),
++        }
++    }
++
++    fn assert_reference_value(actual: f64, expected: &serde_json::Value, context: &str) {
++        let expected = f64_hex(expected);
++        let actual_bits = actual.to_bits();
++        let expected_bits = expected.to_bits();
++        if expected_bits == 0 || expected_bits == (1_u64 << 63) {
++            assert_eq!(actual_bits, expected_bits, "{context}: zero must be exact");
++            return;
++        }
++        assert!(actual.is_finite(), "{context}: non-finite actual");
++        assert!(expected.is_finite(), "{context}: non-finite reference");
++        assert_eq!(
++            actual.is_sign_negative(),
++            expected.is_sign_negative(),
++            "{context}: wrong sign"
++        );
++        let difference = actual_bits.abs_diff(expected_bits);
++        assert!(difference <= 2, "{context}: {difference} ULP exceeds 2");
++    }
++
++    fn response_value(value: &Fixed256) -> f64 {
++        value.to_f64().expect("finite fixed response")
++    }
++    #[test]
++    fn transparent_band_is_exactly_passive_and_reaches_the_floor() {
++        let r = boundary_response(
++            &[RawLayer {
++                extinction_m2_kg: 0.,
++                single_scatter_albedo: 0.,
++                asymmetry: 0.,
++                covered_mass_kg_m2: 4.,
++                cover_fraction: 0.04,
++            }],
++            1.,
++            0.,
++            2.,
++            3.,
++        )
++        .expect("transparent");
++        assert_eq!(r.snow_absorbed_face.to_f64().expect("finite").to_bits(), 0);
++        assert_eq!(
++            r.floor_downward.to_f64().expect("finite").to_bits(),
++            5_f64.to_bits()
++        );
++    }
++    #[test]
++    fn finite_scattering_band_has_a_canonical_response() {
++        let r = boundary_response(
++            &[RawLayer {
++                extinction_m2_kg: 1.,
++                single_scatter_albedo: 0.5,
++                asymmetry: 0.2,
++                covered_mass_kg_m2: 4.,
++                cover_fraction: 0.04,
++            }],
++            1.,
++            0.1,
++            2.,
++            3.,
++        );
++        assert!(r.is_ok());
++    }
++
++    #[test]
++    fn independent_r5_response_matrix_vectors_compare_within_two_ulps() {
++        assert_eq!(
++            format!("{:x}", Sha256::digest(REFERENCE.as_bytes())),
++            "7ecaf3e806403ec134442c654e82c7ddf0884e9599506dbe9bcaeceedace6268",
++            "a changed r5 fixture is not an accepted comparator"
++        );
++        let reference: serde_json::Value = serde_json::from_str(REFERENCE).expect("frozen r5 JSON");
++        let vectors = reference["response_vectors"]
++            .as_array()
++            .expect("response vectors");
++        assert_eq!(vectors.len(), 540);
++        for (case, vector) in vectors.iter().enumerate() {
++            let matrix = response_matrix_for_test(layer(vector), f64_hex(&vector["input"]["mu"]))
++                .unwrap_or_else(|error| panic!("response vector {case} rejected: {error:?}"));
++            for (row, expected_row) in vector["matrix_rows_down_diffuse_down_direct_up_integral"]
++                .as_array()
++                .expect("four response rows")
++                .iter()
++                .enumerate()
++            {
++                for (column, expected) in expected_row
++                    .as_array()
++                    .expect("three columns")
++                    .iter()
++                    .enumerate()
++                {
++                    let actual = response_value(&matrix[row][column]);
++                    assert!(
++                        actual >= 0.,
++                        "response {case} [{row},{column}] is nonpassive"
++                    );
++                    assert_reference_value(
++                        actual,
++                        expected,
++                        &format!("response {case} [{row},{column}]"),
++                    );
++                }
++            }
++        }
++    }
++
++    #[test]
++    fn independent_r5_boundary_receipts_compare_within_two_ulps() {
++        let reference: serde_json::Value = serde_json::from_str(REFERENCE).expect("frozen r5 JSON");
++        let vectors = reference["boundary_vectors"]
++            .as_array()
++            .expect("boundary vectors");
++        assert_eq!(vectors.len(), 80);
++        for (case, vector) in vectors.iter().enumerate() {
++            let input = &vector["input"];
++            let response = boundary_response(
++                &[layer(vector)],
++                f64_hex(&input["mu"]),
++                f64_hex(&input["floor_albedo"]),
++                f64_hex(&input["direct_top"]),
++                f64_hex(&input["diffuse_top"]),
++            )
++            .unwrap_or_else(|error| panic!("boundary vector {case} rejected: {error:?}"));
++            let receipt = &vector["receipt"];
++            for (name, actual, expected) in [
++                (
++                    "top_net",
++                    response_value(&response.top_net),
++                    &receipt["top_net"],
++                ),
++                (
++                    "snow_absorbed_face",
++                    response_value(&response.snow_absorbed_face),
++                    &receipt["net_absorbed"],
++                ),
++                (
++                    "snow_absorbed_integral",
++                    response_value(&response.snow_absorbed_integral),
++                    &receipt["snow_absorbed_integral"],
++                ),
++                (
++                    "floor_net",
++                    response_value(&response.floor_absorbed),
++                    &receipt["floor_net"],
++                ),
++                (
++                    "floor_down",
++                    response_value(&response.floor_downward),
++                    &receipt["floor_down"],
++                ),
++            ] {
++                assert!(actual >= 0., "boundary {case} {name} is nonpassive");
++                assert_reference_value(actual, expected, &format!("boundary {case} {name}"));
++            }
++        }
++    }
++
++    #[test]
++    fn unequal_split_layer_closes_at_the_retained_internal_bound() {
++        let full = RawLayer {
++            extinction_m2_kg: 2.,
++            single_scatter_albedo: 0.5,
++            asymmetry: 0.2,
++            covered_mass_kg_m2: 0.75,
++            cover_fraction: 0.04,
++        };
++        let first = RawLayer {
++            covered_mass_kg_m2: 0.25,
++            ..full
++        };
++        let final_two = RawLayer {
++            covered_mass_kg_m2: 0.5,
++            ..full
++        };
++        let full_response = response_matrix_for_test(full, 0.5).expect("full response");
++        let first_response = response_matrix_for_test(first, 0.5).expect("first third response");
++        let final_response =
++            response_matrix_for_test(final_two, 0.5).expect("final two thirds response");
++        let joined = join(&first_response, &final_response)
++            .expect("positive interface denominator")
++            .0;
++        let bound = f(1e-40).expect("finite bound");
++        for row in 0..4 {
++            for column in 0..3 {
++                assert!(
++                    within(
++                        &sub(&full_response[row][column], &joined[row][column])
++                            .expect("finite response difference"),
++                        &bound,
++                    )
++                    .expect("finite closure comparison"),
++                    "unequal split response [{row},{column}] exceeded the retained 1e-40 bound"
++                );
++            }
++        }
++    }
++
++    #[test]
++    fn reference_negative_domains_remain_rejected() {
++        let valid = RawLayer {
++            extinction_m2_kg: 1.,
++            single_scatter_albedo: 0.5,
++            asymmetry: 0.2,
++            covered_mass_kg_m2: 4.,
++            cover_fraction: 0.04,
++        };
++        assert!(
++            response_matrix_for_test(
++                RawLayer {
++                    extinction_m2_kg: -1.,
++                    ..valid
++                },
++                0.5,
++            )
++            .is_err()
++        );
++        assert!(response_matrix_for_test(valid, 0.).is_err());
++        assert!(
++            response_matrix_for_test(
++                RawLayer {
++                    single_scatter_albedo: 1.1,
++                    ..valid
++                },
++                0.5,
++            )
++            .is_err()
++        );
++        let mut upper = matrix(4, 3).expect("matrix");
++        let mut lower = matrix(4, 3).expect("matrix");
++        upper[0][2] = one().expect("one");
++        lower[2][0] = one().expect("one");
++        assert!(join(&upper, &lower).is_err());
++    }
++
++    #[test]
++    fn boundary_rejects_unsupported_ordinary_layer_domains() {
++        let admitted = RawLayer {
++            extinction_m2_kg: 1.,
++            single_scatter_albedo: 0.5,
++            asymmetry: 0.2,
++            covered_mass_kg_m2: 4.,
++            cover_fraction: 0.04,
++        };
++        let call = |layers: &[RawLayer]| boundary_response(layers, 0.5, 0.1, 1., 0.);
++        assert!(call(&[admitted, admitted]).is_err());
++        assert!(
++            call(&[RawLayer {
++                cover_fraction: 0.,
++                ..admitted
++            }])
++            .is_err()
++        );
++        assert!(
++            call(&[RawLayer {
++                cover_fraction: 0.040_000_000_000_000_01,
++                ..admitted
++            }])
++            .is_err()
++        );
++        assert!(
++            call(&[RawLayer {
++                covered_mass_kg_m2: 3.999_999_999_999_999_6,
++                ..admitted
++            }])
++            .is_err()
++        );
++        assert!(
++            call(&[RawLayer {
++                covered_mass_kg_m2: 11.000_000_000_000_002,
++                ..admitted
++            }])
++            .is_err()
++        );
++    }
++}

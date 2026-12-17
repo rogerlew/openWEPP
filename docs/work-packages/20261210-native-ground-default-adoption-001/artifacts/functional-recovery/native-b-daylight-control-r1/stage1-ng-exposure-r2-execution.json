@@ -1,0 +1,12 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "tools/check_sc_binding_exposure.py",
+    "--strict",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+  ],
+  "start_utc": "2026-12-17T10:24:59.645568+00:00",
+  "end_utc": "2026-12-17T10:24:59.669013+00:00",
+  "exit_code": 0,
+  "source_sha256": "03e3032617e5c0328ca69ca77d5804c3038e64fd02654add2a2f6ade801042db"
+}

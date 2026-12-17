@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_carried_delta_mass_r1.py", line 236, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_carried_delta_mass_r1.py", line 196, in main
+    assert comparison_record(bare, dict(bare), 1e-9)["sw_refinement"] == "NOT_APPLICABLE"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_carried_delta_mass_r1.py", line 39, in comparison_record
+    "fraction_10s_minus_3s": coarse["cover"]["fraction"] - fine["cover"]["fraction"],
+                             ~~~~~~~~~~~~~~~^^^^^^^^^^^^
+KeyError: 'fraction'

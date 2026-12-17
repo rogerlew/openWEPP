@@ -1,0 +1,96 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: constant `PRECISION_BITS` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:5:18
+  |
+5 | pub(super) const PRECISION_BITS: usize = 256;
+  |                  ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: enum `FixedError` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:8:17
+  |
+8 | pub(super) enum FixedError {
+  |                 ^^^^^^^^^^
+
+warning: struct `Fixed256` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:15:19
+   |
+15 | pub(super) struct Fixed256(BigFloat);
+   |                   ^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:18:19
+    |
+ 17 | impl Fixed256 {
+    | ------------- associated items in this implementation
+ 18 |     pub(super) fn import(value: f64) -> Result<Self, FixedError> {
+    |                   ^^^^^^
+...
+ 63 |     pub(super) fn add(&self, rhs: &Self) -> Result<Self, FixedError> {
+    |                   ^^^
+...
+ 66 |     pub(super) fn sub(&self, rhs: &Self) -> Result<Self, FixedError> {
+    |                   ^^^
+...
+ 69 |     pub(super) fn mul(&self, rhs: &Self) -> Result<Self, FixedError> {
+    |                   ^^^
+...
+ 72 |     pub(super) fn div(&self, rhs: &Self) -> Result<Self, FixedError> {
+    |                   ^^^
+...
+ 75 |     pub(super) fn sqrt(&self) -> Result<Self, FixedError> {
+    |                   ^^^^
+...
+ 79 |     pub(super) fn cmp(&self, rhs: &Self) -> Result<core::cmp::Ordering, FixedError> {
+    |                   ^^^
+...
+ 86 |     pub(super) fn abs(&self) -> Self {
+    |                   ^^^
+...
+ 92 |     pub(super) fn neg(&self) -> Self {
+    |                   ^^^
+...
+101 |     pub(super) fn to_f64(&self) -> Result<f64, FixedError> {
+    |                   ^^^^^^
+...
+141 |     fn checked(value: BigFloat) -> Result<Self, FixedError> {
+    |        ^^^^^^^
+
+warning: function `highest_set_bit` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:150:4
+    |
+150 | fn highest_set_bit(words: &[Word]) -> Option<usize> {
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `bit_at` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:156:4
+    |
+156 | fn bit_at(words: &[Word], bit: usize) -> bool {
+    |    ^^^^^^
+
+warning: function `any_set` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:161:4
+    |
+161 | fn any_set(words: &[Word], end_exclusive: usize) -> bool {
+    |    ^^^^^^^
+
+warning: function `rounded_shift` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:173:4
+    |
+173 | fn rounded_shift(words: &[Word], shift: i64) -> Result<u64, FixedError> {
+    |    ^^^^^^^^^^^^^
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 8 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.70s
+────────────
+ Nextest run ID ec3d62c3-21e8-4414-ae58-bd8099d7c831 with nextest profile: default
+    Starting 6 tests across 7 binaries (849 tests skipped)
+────────────
+     Summary [   0.008s] 6 tests run: 6 passed, 849 skipped
+
+EXIT=0

@@ -1,0 +1,82 @@
+{
+  "source_base": "dbdfb0df7b3d7b085d1cb61e8f8579fdfa2ad87b",
+  "source_files": {
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "2d1662660579bc08e285912f023529bf421a9766cfcd8e738c1ebfc6556ece43",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "87544c3d8afea974fd53457a6c15c43d89a337691ba2c565f6df777dadb726a6",
+    "docs/specifications/science-contracts/index.md": "4b9a64a1de5ff4c00fc335ee57cd1e721581180ea6b27357dbd9e4dfc49fcf08",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "3961bf3ac9fe65797dbb2d457524e385f6a1b9d1d3fbb9905eff31f0753fb7ef"
+  },
+  "executions": [
+    {
+      "name": "admission",
+      "command": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "dbdfb0df7b3d7b085d1cb61e8f8579fdfa2ad87b",
+        "--worktree"
+      ],
+      "start_utc": "2026-12-17T10:24:17.318465+00:00",
+      "end_utc": "2026-12-17T10:24:17.470147+00:00",
+      "exit_code": 0
+    },
+    {
+      "name": "ng-exposure",
+      "command": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ],
+      "start_utc": "2026-12-17T10:24:17.318852+00:00",
+      "end_utc": "2026-12-17T10:24:17.348130+00:00",
+      "exit_code": 1
+    },
+    {
+      "name": "np-exposure",
+      "command": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "start_utc": "2026-12-17T10:24:17.319216+00:00",
+      "end_utc": "2026-12-17T10:24:17.345590+00:00",
+      "exit_code": 0
+    },
+    {
+      "name": "ng-units",
+      "command": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ],
+      "start_utc": "2026-12-17T10:24:17.319704+00:00",
+      "end_utc": "2026-12-17T10:24:17.380388+00:00",
+      "exit_code": 0
+    },
+    {
+      "name": "np-units",
+      "command": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "start_utc": "2026-12-17T10:24:17.320021+00:00",
+      "end_utc": "2026-12-17T10:24:17.385691+00:00",
+      "exit_code": 0
+    },
+    {
+      "name": "antievasion",
+      "command": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "start_utc": "2026-12-17T10:24:17.320338+00:00",
+      "end_utc": "2026-12-17T10:24:17.353330+00:00",
+      "exit_code": 0
+    }
+  ]
+}

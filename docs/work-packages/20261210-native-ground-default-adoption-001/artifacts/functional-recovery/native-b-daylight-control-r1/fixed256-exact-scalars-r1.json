@@ -1,0 +1,122 @@
+{
+  "method": "Exact Python integer isqrt for sqrt(3)*2^255 with squared half-integer comparison; exact rational binary64 imports and group normalization; quotient/remainder nearest ties-even at 256 bits. No floating reference arithmetic.",
+  "sqrt3": {
+    "exponent": 1,
+    "mantissa_le_u64_hex": [
+      "639053243722d371",
+      "92ec1a6629ed23cc",
+      "92ba16b83c5c1dc4",
+      "ddb3d742c265539d"
+    ]
+  },
+  "groups": [
+    {
+      "raw_f64_bits": [
+        "3fdf95db8f16b0d7",
+        "3fc72ad79ef9676b",
+        "3fbef6833f022760",
+        "3fca2e2fa3582337"
+      ],
+      "normalized": [
+        {
+          "exponent": -1,
+          "mantissa_le_u64_hex": [
+            "0000000000000000",
+            "0000000000000000",
+            "0000000000000000",
+            "fcaedc78b586b800"
+          ],
+          "exact_numerator": "8890494509035735",
+          "exact_denominator": "18014398509481984"
+        },
+        {
+          "exponent": -2,
+          "mantissa_le_u64_hex": [
+            "0000000000000000",
+            "0000000000000000",
+            "0000000000000000",
+            "b956bcf7cb3b5800"
+          ],
+          "exact_numerator": "6521030037825387",
+          "exact_denominator": "36028797018963968"
+        },
+        {
+          "exponent": -3,
+          "mantissa_le_u64_hex": [
+            "0000000000000000",
+            "0000000000000000",
+            "0000000000000000",
+            "f7b419f8113b0000"
+          ],
+          "exact_numerator": "272352901861691",
+          "exact_denominator": "2251799813685248"
+        },
+        {
+          "exponent": -2,
+          "mantissa_le_u64_hex": [
+            "0000000000000000",
+            "0000000000000000",
+            "0000000000000000",
+            "d1717d1ac119b800"
+          ],
+          "exact_numerator": "7369131533280055",
+          "exact_denominator": "36028797018963968"
+        }
+      ]
+    },
+    {
+      "raw_f64_bits": [
+        "3fe2beff4236e4ef",
+        "3fc9cd03a46bd936",
+        "3fbbf325e0d73b30",
+        "3fba7ad8c499eaf0"
+      ],
+      "normalized": [
+        {
+          "exponent": 0,
+          "mantissa_le_u64_hex": [
+            "92362295f7fa11b7",
+            "a11b72775a82017b",
+            "2017b92362295f7f",
+            "95f7fa11b72775a8"
+          ],
+          "exact_numerator": "57043817487822",
+          "exact_denominator": "97375127078281"
+        },
+        {
+          "exponent": -2,
+          "mantissa_le_u64_hex": [
+            "284d94ce681d235f",
+            "d235ec9acc65f8b7",
+            "5f8b7284d94ce681",
+            "ce681d235ec9acc6"
+          ],
+          "exact_numerator": "1509831589375",
+          "exact_denominator": "7490394390637"
+        },
+        {
+          "exponent": -3,
+          "mantissa_le_u64_hex": [
+            "5189a0df992f06ba",
+            "f06b9d97c819b43e",
+            "9b43e5189a0df992",
+            "df992f06b9d97c81"
+          ],
+          "exact_numerator": "1966792095682252",
+          "exact_denominator": "18014398509481985"
+        },
+        {
+          "exponent": -3,
+          "mantissa_le_u64_hex": [
+            "cc2a20d3d6c624cf",
+            "624cf577cb0a4e76",
+            "a4e76cc2a20d3d6c",
+            "d3d6c624cf577cb0"
+          ],
+          "exact_numerator": "1863355206105788",
+          "exact_denominator": "18014398509481985"
+        }
+      ]
+    }
+  ]
+}

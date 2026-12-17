@@ -1,0 +1,7 @@
+usage: native_b_daylight_carried_delta_mass_r1.py [-h] --oracle ORACLE
+                                                  --manifest MANIFEST
+
+options:
+  -h, --help           show this help message and exit
+  --oracle ORACLE
+  --manifest MANIFEST

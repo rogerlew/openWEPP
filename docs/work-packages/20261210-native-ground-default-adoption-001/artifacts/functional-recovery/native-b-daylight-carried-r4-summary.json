@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "producer_failures": 0,
+  "history_max_abs_kg_m2": 5.820766091346741e-11,
+  "snow_sw_max_abs_j_m2": 5.343281372915953e-12,
+  "litter_sw_max_abs_j_m2": 1.862645149230957e-08,
+  "occupied_comparisons": 38,
+  "bare_input_only_comparisons": 10
+}

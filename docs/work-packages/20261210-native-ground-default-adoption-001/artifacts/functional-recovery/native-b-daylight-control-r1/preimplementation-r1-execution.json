@@ -1,0 +1,23 @@
+{
+  "source_commit": "b0abed64edebcf330d9d3504b7e35c8f56f7fc99",
+  "binary": {
+    "path": "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-cold-cap-r1/openwepp-cli-hill",
+    "sha256": "f267b888250103edad2777d493c7d1284332b84c6e0d45e9bbd4161787230cab"
+  },
+  "runfile": {
+    "path": "case.preimplementation-r1.run",
+    "sha256": "8d3daa1a7a4e61246bcbb608c56e31022f77bd004bd2be7f5f94dd03841eae9f"
+  },
+  "input": {
+    "path": "native-b-daylight-control-v2-r1.json",
+    "sha256": "2a89598f9e6c3338741d69ec7fefaea4afe6b3828fcbfa1017900e809fd3da16",
+    "known_construction_defect": "r1 placed Q in hours 6--17 by a repeated-block patch match; its first CLI failure is retained and r2 is the corrected prospective input."
+  },
+  "command": "openwepp-cli-hill --run-dir artifacts/functional-recovery/native-b-daylight-control-r1 --run-file case.preimplementation-r1.run --output-dir artifacts/functional-recovery/native-b-daylight-control-r1/output --policy compat",
+  "exit_code": 1,
+  "first_failure": "CLIHILL-E-021 supplied-native Direct runtime failure: direct runtime day execution failed at lane 1 day 1: native-ground initial-column admission failed: NG-E-001 shortwave without daylight",
+  "stdout": "stdout.log",
+  "stderr": "stderr.log",
+  "publication": "No native day or manifest exists in output; atomic nonpublication observed.",
+  "disposition": "The planned single preimplementation run was consumed by invalid r1 forcing placement, not the expected occupied generic-cold shortwave guard. Do not interpret it as positive-SW admission evidence."
+}

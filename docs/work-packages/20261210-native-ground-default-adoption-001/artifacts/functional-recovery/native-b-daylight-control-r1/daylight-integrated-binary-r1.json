@@ -1,0 +1,6 @@
+{
+  "binary_path": "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-daylight-r1/openwepp-cli-hill",
+  "binary_sha256": "b595d9a57615c308971b055ee0ad48535b71e5498debaedae44d52e356a4d10c",
+  "source_patch_sha256": "f7b5f2308de9139305ff78ca3f38117f06e73648e9cc139e33c0ffb1dbea64d4",
+  "profile": "release"
+}

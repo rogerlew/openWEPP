@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-daylight-r1/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-cli-r1",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-cli-r1/output",
+    "--policy",
+    "compat"
+  ],
+  "source_patch_sha256": "f7b5f2308de9139305ff78ca3f38117f06e73648e9cc139e33c0ffb1dbea64d4",
+  "binary_sha256": "b595d9a57615c308971b055ee0ad48535b71e5498debaedae44d52e356a4d10c",
+  "build_profile": "release",
+  "start_utc": "2026-12-17T12:23:35.915493+00:00",
+  "qualification": "NOT_ASSESSED",
+  "exit_code": 0,
+  "wall_seconds": 8.726872054990963,
+  "end_utc": "2026-12-17T12:23:44.642373+00:00",
+  "output_path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-cli-r1/native-days/20240501/lane-000/day-1.json",
+  "output_sha256": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca"
+}

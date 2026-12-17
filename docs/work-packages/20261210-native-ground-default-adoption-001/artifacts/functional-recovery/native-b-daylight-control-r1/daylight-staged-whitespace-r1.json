@@ -1,0 +1,17 @@
+{
+  "raw_check_exit": 2,
+  "format_only_exclusions": {
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/daylight-integrated-source-r1.patch": "raw patch context marker",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/fixed256-primary-r1.md": "Markdown hard line break in original review",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/fixed256-qa-r1.md": "Markdown hard line break in original review",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-primary-r1.md": "Markdown hard line break in original review",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-reference-primary-r2.md": "Markdown hard line break in original review",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-slab-primary-r1.md": "Markdown hard line break in original review",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/solar-slab-primary-r2.md": "Markdown hard line break in original review",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-stage-primary-r1.md": "Markdown hard line break in original review",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-stage-primary-r2.md": "Markdown hard line break in original review",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-stage-qa-r1.md": "Markdown hard line break in original review"
+  },
+  "remaining_diff_check_exit": 0,
+  "preservation": "Original reviewer Markdown and reconstructable raw patch syntax retained; no production source exception"
+}

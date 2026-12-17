@@ -1,0 +1,42 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0425]: cannot find value `o` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:263:40
+    |
+ 31 | fn e<T>(v: Result<T, FixedError>) -> Result<T, SolarSlabError> {
+    | -------------------------------------------------------------- similarly named function `e` defined here
+...
+263 |         let floor_absorbed = mul(&sub(&o, &alpha)?, &total)?;
+    |                                        ^
+    |
+help: a function with a similar name exists
+    |
+263 -         let floor_absorbed = mul(&sub(&o, &alpha)?, &total)?;
+263 +         let floor_absorbed = mul(&sub(&e, &alpha)?, &total)?;
+    |
+
+error[E0425]: cannot find value `o` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:264:38
+    |
+ 31 | fn e<T>(v: Result<T, FixedError>) -> Result<T, SolarSlabError> {
+    | -------------------------------------------------------------- similarly named function `e` defined here
+...
+264 |         let net_absorbed = mul(&sub(&o, &cover)?, &floor_absorbed)?;
+    |                                      ^
+    |
+help: a function with a similar name exists
+    |
+264 -         let net_absorbed = mul(&sub(&o, &cover)?, &floor_absorbed)?;
+264 +         let net_absorbed = mul(&sub(&e, &cover)?, &floor_absorbed)?;
+    |
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 2 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101
+
+EXIT=101

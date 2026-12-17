@@ -1,0 +1,61 @@
+{
+  "source": "daylight-integrated-source-r1.json",
+  "executions": [
+    {
+      "name": "auth11",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract --status-level fail"
+      ],
+      "start_utc": "2026-12-17T12:21:12.350522+00:00",
+      "exit_code": 0,
+      "wall_seconds": 1.407816201011883,
+      "end_utc": "2026-12-17T12:21:13.758350+00:00"
+    },
+    {
+      "name": "doctests",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo test --workspace --doc --locked"
+      ],
+      "start_utc": "2026-12-17T12:21:13.758557+00:00",
+      "exit_code": 0,
+      "wall_seconds": 3.73463552899193,
+      "end_utc": "2026-12-17T12:21:17.493201+00:00"
+    },
+    {
+      "name": "deny-r2",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; cargo deny check"
+      ],
+      "start_utc": "2026-12-17T12:21:17.493431+00:00",
+      "exit_code": 1,
+      "wall_seconds": 1.581303614002536,
+      "end_utc": "2026-12-17T12:21:19.074743+00:00"
+    },
+    {
+      "name": "release-build",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill"
+      ],
+      "start_utc": "2026-12-17T12:21:19.074984+00:00",
+      "exit_code": 0,
+      "wall_seconds": 63.710910890004016,
+      "end_utc": "2026-12-17T12:22:22.785902+00:00"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 125, in <module>
+    if __name__ == "__main__": main()
+                               ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle_selfcheck.py", line 75, in main
+    snow, litter, bare_litter, occupied_minus_bare = table.evaluate((initial_mass+state[0])/.04)[0]
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_optics.py", line 115, in evaluate
+    _require(all(math.isfinite(v) and v >= 0 for pair in answer for v in pair), "nonpassive interpolation")
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_optics.py", line 28, in _require
+    if not ok: raise OpticsError(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_daylight_optics.OpticsError: nonpassive interpolation

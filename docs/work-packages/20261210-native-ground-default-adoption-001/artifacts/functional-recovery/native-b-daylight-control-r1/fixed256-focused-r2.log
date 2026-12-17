@@ -1,0 +1,215 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: constant `PRECISION_BITS` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:5:18
+  |
+5 | pub(super) const PRECISION_BITS: usize = 256;
+  |                  ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: enum `FixedError` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:8:17
+  |
+8 | pub(super) enum FixedError {
+  |                 ^^^^^^^^^^
+
+warning: struct `Fixed256` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:15:19
+   |
+15 | pub(super) struct Fixed256(BigFloat);
+   |                   ^^^^^^^^
+
+warning: multiple associated items are never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:18:19
+   |
+17 | impl Fixed256 {
+   | ------------- associated items in this implementation
+18 |     pub(super) fn import(value: f64) -> Result<Self, FixedError> {
+   |                   ^^^^^^
+...
+35 |     pub(super) fn add(&self, rhs: &Self) -> Result<Self, FixedError> {
+   |                   ^^^
+...
+38 |     pub(super) fn sub(&self, rhs: &Self) -> Result<Self, FixedError> {
+   |                   ^^^
+...
+41 |     pub(super) fn mul(&self, rhs: &Self) -> Result<Self, FixedError> {
+   |                   ^^^
+...
+44 |     pub(super) fn div(&self, rhs: &Self) -> Result<Self, FixedError> {
+   |                   ^^^
+...
+47 |     pub(super) fn sqrt(&self) -> Result<Self, FixedError> {
+   |                   ^^^^
+...
+56 |     pub(super) fn to_f64(&self) -> Result<f64, FixedError> {
+   |                   ^^^^^^
+...
+96 |     fn checked(value: BigFloat) -> Result<Self, FixedError> {
+   |        ^^^^^^^
+
+warning: function `highest_set_bit` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:105:4
+    |
+105 | fn highest_set_bit(words: &[Word]) -> Option<usize> {
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `bit_at` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:111:4
+    |
+111 | fn bit_at(words: &[Word], bit: usize) -> bool {
+    |    ^^^^^^
+
+warning: function `any_set` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:116:4
+    |
+116 | fn any_set(words: &[Word], end_exclusive: usize) -> bool {
+    |    ^^^^^^^
+
+warning: function `rounded_shift` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:128:4
+    |
+128 | fn rounded_shift(words: &[Word], shift: i64) -> Result<u64, FixedError> {
+    |    ^^^^^^^^^^^^^
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 8 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.55s
+────────────
+ Nextest run ID dae39944-e1b0-4ea2-b31e-741d2938e685 with nextest profile: default
+    Starting 4 tests across 7 binaries (849 tests skipped)
+        FAIL [   0.003s] (1/4) openwepp-hillslope-orchestrator native_ground::resolved::fixed256::tests::exact_imports_round_trip_including_signed_zero
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::fixed256::tests::exact_imports_round_trip_including_signed_zero ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::fixed256::tests::exact_imports_round_trip_including_signed_zero
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 825 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::fixed256::tests::exact_imports_round_trip_including_signed_zero' (2713123) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:192:13:
+    assertion `left == right` failed
+      left: 0
+     right: 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 3 tests still running
+        FAIL [   0.004s] (2/4) openwepp-hillslope-orchestrator native_ground::resolved::fixed256::tests::normal_nearest_even_ties_neighbors_and_carry
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::fixed256::tests::normal_nearest_even_ties_neighbors_and_carry ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::fixed256::tests::normal_nearest_even_ties_neighbors_and_carry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 825 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::fixed256::tests::normal_nearest_even_ties_neighbors_and_carry' (2713124) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:210:9:
+    assertion `left == right` failed
+      left: 4607182418800017409
+     right: 4607182418800017408
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (3/4) openwepp-hillslope-orchestrator native_ground::resolved::fixed256::tests::subnormal_boundary_and_overflow_are_exact
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::fixed256::tests::subnormal_boundary_and_overflow_are_exact ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::fixed256::tests::subnormal_boundary_and_overflow_are_exact
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 825 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::fixed256::tests::subnormal_boundary_and_overflow_are_exact' (2713125) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:251:9:
+    assertion `left == right` failed
+      left: 2251799813685248
+     right: 4503599627370495
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 4 tests run: 1 passed, 3 failed, 849 skipped
+        FAIL [   0.003s] (1/4) openwepp-hillslope-orchestrator native_ground::resolved::fixed256::tests::exact_imports_round_trip_including_signed_zero
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::fixed256::tests::exact_imports_round_trip_including_signed_zero ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::fixed256::tests::exact_imports_round_trip_including_signed_zero
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 825 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::fixed256::tests::exact_imports_round_trip_including_signed_zero' (2713123) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:192:13:
+    assertion `left == right` failed
+      left: 0
+     right: 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2/4) openwepp-hillslope-orchestrator native_ground::resolved::fixed256::tests::normal_nearest_even_ties_neighbors_and_carry
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::fixed256::tests::normal_nearest_even_ties_neighbors_and_carry ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::fixed256::tests::normal_nearest_even_ties_neighbors_and_carry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 825 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::fixed256::tests::normal_nearest_even_ties_neighbors_and_carry' (2713124) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:210:9:
+    assertion `left == right` failed
+      left: 4607182418800017409
+     right: 4607182418800017408
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (3/4) openwepp-hillslope-orchestrator native_ground::resolved::fixed256::tests::subnormal_boundary_and_overflow_are_exact
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::fixed256::tests::subnormal_boundary_and_overflow_are_exact ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::fixed256::tests::subnormal_boundary_and_overflow_are_exact
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 825 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::fixed256::tests::subnormal_boundary_and_overflow_are_exact' (2713125) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:251:9:
+    assertion `left == right` failed
+      left: 2251799813685248
+     right: 4503599627370495
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+
+EXIT=100

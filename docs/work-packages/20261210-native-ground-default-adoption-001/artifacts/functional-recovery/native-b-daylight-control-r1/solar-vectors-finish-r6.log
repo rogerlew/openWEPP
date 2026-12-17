@@ -1,0 +1,27 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+error: float literals must have an integer part
+   --> /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:292:494
+    |
+292 | ...edo:w,asymmetry:g,covered_mass_kg_m2:mass,cover_fraction}],mu,.18,if direct{q}else{0.},if direct{0.}else{q}).map_err(|_|ColdRawO...
+    |                                                                  ^^^
+    |
+help: must have an integer part
+    |
+292 |             for direct in [true,false] { let group=if direct {groups[2]}else{groups[3]}; let mu=if direct {effective_mu.unwrap_or(1.)} else {1.}; let weights=basis.normalized_nir_weights(direct)?; for band in 0..4 { let (k,w,g)=basis.solar_triple(direct,band+1)?; let q=group*weights[band].to_f64().map_err(|_| ColdRawOpticsError::Domain("NIR projection"))?; let r=boundary_response(&[RawLayer{extinction_m2_kg:k,single_scatter_albedo:w,asymmetry:g,covered_mass_kg_m2:mass,cover_fraction}],mu,0.18,if direct{q}else{0.},if direct{0.}else{q}).map_err(|_|ColdRawOpticsError::Domain("solar slab"))?; snow[node]+=r.snow_absorbed_integral.to_f64().map_err(|_|ColdRawOpticsError::Domain("solar projection"))?; delta[node]+=r.floor_absorbed.to_f64().map_err(|_|ColdRawOpticsError::Domain("solar projection"))?-.82*q; } }
+    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              +
+
+error: float literals must have an integer part
+   --> /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:292:802
+    |
+292 | ...).map_err(|_|ColdRawOpticsError::Domain("solar projection"))?-.82*q; } }
+    |                                                                  ^^^
+    |
+help: must have an integer part
+    |
+292 |             for direct in [true,false] { let group=if direct {groups[2]}else{groups[3]}; let mu=if direct {effective_mu.unwrap_or(1.)} else {1.}; let weights=basis.normalized_nir_weights(direct)?; for band in 0..4 { let (k,w,g)=basis.solar_triple(direct,band+1)?; let q=group*weights[band].to_f64().map_err(|_| ColdRawOpticsError::Domain("NIR projection"))?; let r=boundary_response(&[RawLayer{extinction_m2_kg:k,single_scatter_albedo:w,asymmetry:g,covered_mass_kg_m2:mass,cover_fraction}],mu,.18,if direct{q}else{0.},if direct{0.}else{q}).map_err(|_|ColdRawOpticsError::Domain("solar slab"))?; snow[node]+=r.snow_absorbed_integral.to_f64().map_err(|_|ColdRawOpticsError::Domain("solar projection"))?; delta[node]+=r.floor_absorbed.to_f64().map_err(|_|ColdRawOpticsError::Domain("solar projection"))?-0.82*q; } }
+    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  +
+
+Error writing files: failed to resolve mod `raw_optics`: cannot parse /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs

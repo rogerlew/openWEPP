@@ -1,0 +1,94 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0600]: cannot apply unary operator `!` to type `Result<bool, SolarSlabError>`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:109:8
+    |
+109 |     if !gt(&d, &zero()?) {
+    |        ^^^^^^^^^^^^^^^^^ cannot apply unary operator `!`
+    |
+note: `Result<bool, SolarSlabError>` does not implement `Not`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:557:0
+    |
+    = note: `Result<bool, SolarSlabError>` is defined in another crate
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:131:11
+    |
+131 |     while gt(&infinity_norm(&g)?, &one()?) {
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `bool`, found `Result<bool, SolarSlabError>`
+    |
+    = note: expected type `bool`
+               found enum `Result<bool, SolarSlabError>`
+help: use the `?` operator to extract the `Result<bool, SolarSlabError>` value, propagating a `Result::Err` value to the caller
+    |
+131 |     while gt(&infinity_norm(&g)?, &one()?)? {
+    |                                           +
+
+error[E0600]: cannot apply unary operator `!` to type `Result<bool, SolarSlabError>`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:177:8
+    |
+177 |     if !gt(&a, &zero()?) {
+    |        ^^^^^^^^^^^^^^^^^ cannot apply unary operator `!`
+    |
+note: `Result<bool, SolarSlabError>` does not implement `Not`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:557:0
+    |
+    = note: `Result<bool, SolarSlabError>` is defined in another crate
+
+error[E0600]: cannot apply unary operator `!` to type `Result<bool, SolarSlabError>`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:202:8
+    |
+202 |     if !gt(&transfer[2][2], &zero()?) {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ cannot apply unary operator `!`
+    |
+note: `Result<bool, SolarSlabError>` does not implement `Not`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:557:0
+    |
+    = note: `Result<bool, SolarSlabError>` is defined in another crate
+
+error[E0600]: cannot apply unary operator `!` to type `Result<bool, SolarSlabError>`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:246:8
+    |
+246 |     if !gt(&cover, &zero()?) || gt(&cover, &one()?) {
+    |        ^^^^^^^^^^^^^^^^^^^^^ cannot apply unary operator `!`
+    |
+note: `Result<bool, SolarSlabError>` does not implement `Not`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:557:0
+    |
+    = note: `Result<bool, SolarSlabError>` is defined in another crate
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:246:33
+    |
+246 |     if !gt(&cover, &zero()?) || gt(&cover, &one()?) {
+    |                                 ^^^^^^^^^^^^^^^^^^^ expected `bool`, found `Result<bool, SolarSlabError>`
+    |
+    = note: expected type `bool`
+               found enum `Result<bool, SolarSlabError>`
+help: use the `?` operator to extract the `Result<bool, SolarSlabError>` value, propagating a `Result::Err` value to the caller
+    |
+246 |     if !gt(&cover, &zero()?) || gt(&cover, &one()?)? {
+    |                                                    +
+
+error[E0600]: cannot apply unary operator `!` to type `Result<bool, SolarSlabError>`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:278:8
+    |
+278 |     if !gt(&net, &zero()?) && !e(net.cmp(&zero()?))?.eq(&Ordering::Equal) {
+    |        ^^^^^^^^^^^^^^^^^^^ cannot apply unary operator `!`
+    |
+note: `Result<bool, SolarSlabError>` does not implement `Not`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:557:0
+    |
+    = note: `Result<bool, SolarSlabError>` is defined in another crate
+
+Some errors have detailed explanations: E0308, E0600.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 7 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101
+
+EXIT=101

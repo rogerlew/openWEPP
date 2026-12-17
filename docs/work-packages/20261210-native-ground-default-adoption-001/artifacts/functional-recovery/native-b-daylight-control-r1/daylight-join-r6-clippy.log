@@ -1,0 +1,217 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0609]: no field `snow_absorbed_face` on type `native_ground::resolved::solar_slab::SlabResponse`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:436:22
+    |
+436 |         assert_eq!(r.snow_absorbed_face.to_f64().expect("finite").to_bits(), 0);
+    |                      ^^^^^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `snow_absorbed_integral`, `floor_absorbed`
+
+error[E0609]: no field `floor_downward` on type `native_ground::resolved::solar_slab::SlabResponse`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:438:15
+    |
+438 |             r.floor_downward.to_f64().expect("finite").to_bits(),
+    |               ^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `snow_absorbed_integral`, `floor_absorbed`
+
+error[E0609]: no field `top_net` on type `native_ground::resolved::solar_slab::SlabResponse`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:523:46
+    |
+523 |                     response_value(&response.top_net),
+    |                                              ^^^^^^^ unknown field
+    |
+    = note: available fields are: `snow_absorbed_integral`, `floor_absorbed`
+
+error[E0609]: no field `snow_absorbed_face` on type `native_ground::resolved::solar_slab::SlabResponse`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:528:46
+    |
+528 |                     response_value(&response.snow_absorbed_face),
+    |                                              ^^^^^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `snow_absorbed_integral`, `floor_absorbed`
+
+error[E0609]: no field `floor_downward` on type `native_ground::resolved::solar_slab::SlabResponse`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:543:46
+    |
+543 |                     response_value(&response.floor_downward),
+    |                                              ^^^^^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `snow_absorbed_integral`, `floor_absorbed`
+
+error: casting `usize` to `i32` may truncate the value on targets with 64-bit wide pointers
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:43:39
+   |
+43 |             (fraction, 255 - highest, highest as i32 - 1073)
+   |                                       ^^^^^^^^^^^^^^
+   |
+   = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+   = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+help: ... or use `try_from` and handle the error accordingly
+   |
+43 -             (fraction, 255 - highest, highest as i32 - 1073)
+43 +             (fraction, 255 - highest, i32::try_from(highest) - 1073)
+   |
+
+error: casting `usize` to `i32` may wrap around the value on targets with 32-bit wide pointers
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:43:39
+   |
+43 |             (fraction, 255 - highest, highest as i32 - 1073)
+   |                                       ^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+   = note: `-D clippy::cast-possible-wrap` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::cast_possible_wrap)]`
+
+error: casting `usize` to `i64` may wrap around the value on targets with 64-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:140:46
+    |
+140 |         let unbiased = i64::from(exponent) + highest as i64 - capacity as i64;
+    |                                              ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+
+error: casting `usize` to `i64` may wrap around the value on targets with 64-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:140:63
+    |
+140 |         let unbiased = i64::from(exponent) + highest as i64 - capacity as i64;
+    |                                                               ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+
+error: casting `usize` to `i64` may wrap around the value on targets with 64-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:143:59
+    |
+143 |             let mut significand = rounded_shift(mantissa, highest as i64 - 52)?;
+    |                                                           ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+
+error: casting `i64` to `u64` may lose the sign of the value
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:152:33
+    |
+152 |             let exponent_bits = (rounded_exponent + 1023) as u64;
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+    = note: `-D clippy::cast-sign-loss` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_sign_loss)]`
+
+error: casting `usize` to `i64` may wrap around the value on targets with 64-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:159:21
+    |
+159 |         let shift = capacity as i64 - i64::from(exponent) - 1074;
+    |                     ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_wrap
+
+error: casting `i64` to `usize` may truncate the value on targets with 32-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:201:20
+    |
+201 |         let left = shift.checked_neg().ok_or(FixedError::Operation)? as usize;
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+help: ... or use `try_from` and handle the error accordingly
+    |
+201 -         let left = shift.checked_neg().ok_or(FixedError::Operation)? as usize;
+201 +         let left = usize::try_from(shift.checked_neg().ok_or(FixedError::Operation)?);
+    |
+
+error: casting `i64` to `usize` may lose the sign of the value
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:201:20
+    |
+201 |         let left = shift.checked_neg().ok_or(FixedError::Operation)? as usize;
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+
+error: casting `i64` to `usize` may truncate the value on targets with 32-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:215:17
+    |
+215 |     let shift = shift as usize;
+    |                 ^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+help: ... or use `try_from` and handle the error accordingly
+    |
+215 -     let shift = shift as usize;
+215 +     let shift = usize::try_from(shift);
+    |
+
+error: casting `i64` to `usize` may lose the sign of the value
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs:215:17
+    |
+215 |     let shift = shift as usize;
+    |                 ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+
+error: the loop variable `i` is used to index `m`
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:75:14
+   |
+75 |     for i in 0..n {
+   |              ^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+   |
+75 -     for i in 0..n {
+75 +     for (i, <item>) in m.iter_mut().enumerate().take(n) {
+   |
+
+error: this boolean expression can be simplified
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:279:8
+    |
+279 |       if layers.len() != 1
+    |  ________^
+280 | |         || !mu.is_finite()
+281 | |         || !(0. < mu && mu <= 1.)
+282 | |         || !albedo.is_finite()
+283 | |         || !(0. ..=1.).contains(&albedo)
+284 | |         || !direct.is_finite()
+    | |______________________________^ help: try: `!(layers.len() == 1 && mu.is_finite() && 0. < mu && mu <= 1. && albedo.is_finite() && (0. ..=1.).contains(&albedo) && direct.is_finite())`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+    = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: this boolean expression can be simplified
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:279:8
+    |
+279 |       if layers.len() != 1
+    |  ________^
+280 | |         || !mu.is_finite()
+281 | |         || !(0. < mu && mu <= 1.)
+282 | |         || !albedo.is_finite()
+283 | |         || !(0. ..=1.).contains(&albedo)
+    | |________________________________________^ help: try: `!(layers.len() == 1 && mu.is_finite() && 0. < mu && mu <= 1. && albedo.is_finite() && (0. ..=1.).contains(&albedo))`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+
+error: this boolean expression can be simplified
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:279:8
+    |
+279 |       if layers.len() != 1
+    |  ________^
+280 | |         || !mu.is_finite()
+281 | |         || !(0. < mu && mu <= 1.)
+282 | |         || !albedo.is_finite()
+    | |______________________________^ help: try: `!(layers.len() == 1 && mu.is_finite() && 0. < mu && mu <= 1. && albedo.is_finite())`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 15 previous errors

@@ -1,0 +1,49 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: field `effective_mu` is never read
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:262:5
+    |
+259 | pub(super) struct ColdSolarPrepared {
+    |                   ----------------- field in this struct
+...
+262 |     effective_mu: Option<f64>,
+    |     ^^^^^^^^^^^^
+    |
+    = note: `ColdSolarPrepared` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `effective_mu` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:432:25
+    |
+267 | impl ColdSolarPrepared {
+    | ---------------------- method in this implementation
+...
+432 |     pub(super) const fn effective_mu(&self) -> Option<f64> {
+    |                         ^^^^^^^^^^^^
+
+warning: fields `top_net`, `snow_absorbed_face`, and `floor_downward` are never read
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:23:9
+   |
+22 | pub(super) struct SlabResponse {
+   |                   ------------ fields in this struct
+23 |     pub top_net: Fixed256,
+   |         ^^^^^^^
+24 |     pub snow_absorbed_face: Fixed256,
+   |         ^^^^^^^^^^^^^^^^^^
+...
+27 |     pub floor_downward: Fixed256,
+   |         ^^^^^^^^^^^^^^
+   |
+   = note: `SlabResponse` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 3 warnings
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.20s
+────────────
+ Nextest run ID 81d81afb-d461-482d-b365-370f70f5b20f with nextest profile: default
+    Starting 16 tests across 7 binaries (859 tests skipped)
+────────────
+     Summary [  13.263s] 16 tests run: 16 passed, 859 skipped

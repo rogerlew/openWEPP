@@ -1,0 +1,189 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: field `effective_mu` is never read
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:262:5
+    |
+259 | pub(super) struct ColdSolarPrepared {
+    |                   ----------------- field in this struct
+...
+262 |     effective_mu: Option<f64>,
+    |     ^^^^^^^^^^^^
+    |
+    = note: `ColdSolarPrepared` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `effective_mu` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:432:25
+    |
+267 | impl ColdSolarPrepared {
+    | ---------------------- method in this implementation
+...
+432 |     pub(super) const fn effective_mu(&self) -> Option<f64> {
+    |                         ^^^^^^^^^^^^
+
+warning: fields `top_net`, `snow_absorbed_face`, and `floor_downward` are never read
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:23:9
+   |
+22 | pub(super) struct SlabResponse {
+   |                   ------------ fields in this struct
+23 |     pub top_net: Fixed256,
+   |         ^^^^^^^
+24 |     pub snow_absorbed_face: Fixed256,
+   |         ^^^^^^^^^^^^^^^^^^
+...
+27 |     pub floor_downward: Fixed256,
+   |         ^^^^^^^^^^^^^^
+   |
+   = note: `SlabResponse` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 3 warnings
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.62s
+────────────
+ Nextest run ID e6a8f191-3702-47a6-a54b-7053a7d39bc8 with nextest profile: default
+    Starting 0 tests across 7 binaries (873 tests skipped)
+────────────
+     Summary [   0.002s] 0 tests run: 0 passed, 873 skipped
+error: no tests to run
+(hint: use `--no-tests` to customize)
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: field `effective_mu` is never read
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:262:5
+    |
+259 | pub(super) struct ColdSolarPrepared {
+    |                   ----------------- field in this struct
+...
+262 |     effective_mu: Option<f64>,
+    |     ^^^^^^^^^^^^
+    |
+    = note: `ColdSolarPrepared` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `effective_mu` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:432:25
+    |
+267 | impl ColdSolarPrepared {
+    | ---------------------- method in this implementation
+...
+432 |     pub(super) const fn effective_mu(&self) -> Option<f64> {
+    |                         ^^^^^^^^^^^^
+
+warning: fields `top_net`, `snow_absorbed_face`, and `floor_downward` are never read
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:23:9
+   |
+22 | pub(super) struct SlabResponse {
+   |                   ------------ fields in this struct
+23 |     pub top_net: Fixed256,
+   |         ^^^^^^^
+24 |     pub snow_absorbed_face: Fixed256,
+   |         ^^^^^^^^^^^^^^^^^^
+...
+27 |     pub floor_downward: Fixed256,
+   |         ^^^^^^^^^^^^^^
+   |
+   = note: `SlabResponse` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 3 warnings
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID c27b5958-b19a-4786-b18e-f66dc6afff0e with nextest profile: default
+    Starting 14 tests across 7 binaries (859 tests skipped)
+        FAIL [   0.023s] ( 3/14) openwepp-hillslope-orchestrator native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 845 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff' (2793707) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2244:14:
+    positive ordinary GenericCold reaches the optical handoff: Unsupported("occupied generic cold shortwave")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 7 tests still running
+────────────
+     Summary [   4.723s] 10/14 tests run: 9 passed, 1 failed, 859 skipped
+        FAIL [   0.023s] ( 3/14) openwepp-hillslope-orchestrator native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 845 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff' (2793707) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2244:14:
+    positive ordinary GenericCold reaches the optical handoff: Unsupported("occupied generic cold shortwave")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 4/14 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: field `effective_mu` is never read
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:262:5
+    |
+259 | pub(super) struct ColdSolarPrepared {
+    |                   ----------------- field in this struct
+...
+262 |     effective_mu: Option<f64>,
+    |     ^^^^^^^^^^^^
+    |
+    = note: `ColdSolarPrepared` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `effective_mu` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:432:25
+    |
+267 | impl ColdSolarPrepared {
+    | ---------------------- method in this implementation
+...
+432 |     pub(super) const fn effective_mu(&self) -> Option<f64> {
+    |                         ^^^^^^^^^^^^
+
+warning: fields `top_net`, `snow_absorbed_face`, and `floor_downward` are never read
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:23:9
+   |
+22 | pub(super) struct SlabResponse {
+   |                   ------------ fields in this struct
+23 |     pub top_net: Fixed256,
+   |         ^^^^^^^
+24 |     pub snow_absorbed_face: Fixed256,
+   |         ^^^^^^^^^^^^^^^^^^
+...
+27 |     pub floor_downward: Fixed256,
+   |         ^^^^^^^^^^^^^^
+   |
+   = note: `SlabResponse` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 3 warnings
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.50s
+────────────
+ Nextest run ID 3db7a76e-9906-4eb3-9bcc-adc7632b2d54 with nextest profile: default
+    Starting 14 tests across 7 binaries (859 tests skipped)
+────────────
+     Summary [  11.838s] 14 tests run: 14 passed, 859 skipped

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_carried_delta_mass_r1.py",
+    "--oracle",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_daylight_oracle.py",
+    "--manifest",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-comparison-manifest-r1.json"
+  ],
+  "sources": {
+    "native_b_daylight_oracle.py": "3ac73ecc83a5f2cde833454bb663d5273b11bd8daff7fd771851f0bc0de72f09",
+    "native_b_daylight_optics.py": "a84e3ecf5d5659f6099d5c99953d151d222f2c426a82652431082a6b83341005",
+    "native_b_daylight_carried_delta_mass_r1.py": "7ab0a33576af4b3b99dac1581c6a683ab4ac9d69e34039f34e8b59cad78adf7c"
+  },
+  "manifest_sha256": "706a32464ed0ad73e9a017ca4d43ba133d379e1ee8aa0fd3850955c9f36680e1",
+  "start_utc": "2026-12-17T12:27:25.325832+00:00",
+  "correction": "Independently reviewed absent-snow predicate: bare ground retains nonzero SW; producer output unchanged",
+  "exit_code": 1,
+  "wall_seconds": 158.27431267200154,
+  "end_utc": "2026-12-17T12:30:03.600157+00:00"
+}

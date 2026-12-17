@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.51s
+────────────
+ Nextest run ID 17fb385c-1392-4a75-ad43-4aff836b3943 with nextest profile: default
+    Starting 1 test across 7 binaries (848 tests skipped)
+        FAIL [   0.016s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 821 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff' (2696311) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2214:14:
+    positive ordinary GenericCold reaches the optical handoff: Unsupported("occupied generic cold shortwave")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.019s] 1 test run: 0 passed, 1 failed, 848 skipped
+        FAIL [   0.016s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 821 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_ground::resolved::generic_clock_tests::occupied_generic_cold_positive_shortwave_reaches_optical_handoff' (2696311) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2214:14:
+    positive ordinary GenericCold reaches the optical handoff: Unsupported("occupied generic cold shortwave")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

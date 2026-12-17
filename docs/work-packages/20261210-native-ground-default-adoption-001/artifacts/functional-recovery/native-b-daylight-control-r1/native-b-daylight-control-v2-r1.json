@@ -1,0 +1,3470 @@
+{
+  "schema": "openwepp.supplied-native-ground",
+  "version": 2,
+  "run_binding": {
+    "run_id": 20240501,
+    "source_id": "native-b-prescribed-20240501",
+    "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+    "tile_id": "RME-DouglasFir-NRP1-native-ground",
+    "area_id": "OFE-ground",
+    "area_m2": 1.0,
+    "calendar": "proleptic_gregorian_utc",
+    "epoch_utc": "2024-05-01T00:00:00Z"
+  },
+  "lane": {
+    "lane_id": 0
+  },
+  "initial": {
+    "binding": {
+      "run_id": 20240501,
+      "source_id": "native-b-prescribed-20240501",
+      "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+      "tile_id": "RME-DouglasFir-NRP1-native-ground",
+      "area_id": "OFE-ground",
+      "area_m2": 1.0,
+      "calendar": "proleptic_gregorian_utc",
+      "epoch_utc": "2024-05-01T00:00:00Z"
+    },
+    "native_parameters": {
+      "litter_depth_m": 0.03,
+      "litter_dry_density_kg_m3": 45.0,
+      "litter_specific_heat_j_kg_k": 1926.0,
+      "soil_b": [
+        6.382454524404216,
+        5.914105440221073,
+        5.228766372116805,
+        6.205569197036454,
+        6.5451571984986545,
+        6.721066772939946,
+        7.607966976442549,
+        28.566125331553557,
+        59.81338158991019,
+        33.35631003714316
+      ],
+      "soil_depth_m": [
+        0.05,
+        0.05,
+        0.1,
+        0.1,
+        0.2,
+        0.2,
+        0.2,
+        0.15,
+        0.17,
+        0.2
+      ],
+      "soil_dry_k_w_m_k": [
+        0.14056988631544667,
+        0.12830690081882862,
+        0.13701051269507078,
+        0.15274009840379635,
+        0.1542088964462373,
+        0.20432287372238614,
+        0.22607317463422502,
+        0.4242953208500671,
+        0.42097854596479306,
+        0.4951711241847324
+      ],
+      "soil_porosity": [
+        0.5166287373435655,
+        0.5556070333963388,
+        0.5353090633168106,
+        0.5042671778337926,
+        0.5066284106728882,
+        0.4305433035298354,
+        0.41090685471031163,
+        0.25170348154036876,
+        0.2538217655351204,
+        0.2183501625366622
+      ],
+      "soil_solid_heat_capacity_j_m3_k": [
+        2266195.714514493,
+        2262593.6235035514,
+        2277154.841586037,
+        2263365.7116529127,
+        2265695.193592079,
+        2248982.8475622027,
+        2237372.4528082386,
+        2369001.4177542785,
+        2378750.8202163577,
+        2368255.8194680414
+      ],
+      "soil_solid_k_w_m_k": [
+        5.630034954358619,
+        5.713764208137845,
+        5.380821912350599,
+        5.696966447546045,
+        5.644506585400029,
+        6.028638830393669,
+        6.295936952211387,
+        3.2855591819404144,
+        3.0625552079378706,
+        3.3028123645204754
+      ],
+      "soil_suction_m": [
+        0.09502434764269103,
+        0.12872342859858416,
+        0.2154456315475915,
+        0.1420665385912583,
+        0.16501885001464317,
+        0.17351555396746215,
+        0.14660382345692172,
+        0.011182377562615088,
+        2.3476719806157926e-05,
+        0.006524248234792116
+      ]
+    },
+    "mass_temperature_seed": {
+      "litter_liquid_fraction_at_freezing": null,
+      "litter_temperature_k": 282.0,
+      "litter_total_water_kg_m2": 0.0,
+      "soil_temperature_k": [
+        280.23,
+        280.23,
+        279.06,
+        279.06,
+        278.425,
+        277.79,
+        277.79,
+        277.6066666666667,
+        277.24,
+        277.24
+      ],
+      "soil_total_water_kg_m2": [
+        14.771471244819153,
+        15.99855055291679,
+        31.645661352127934,
+        30.280453775735015,
+        63.92206372980854,
+        55.393488127895985,
+        54.437615640797276,
+        30.91843826417368,
+        35.380993491330344,
+        36.213044096422365
+      ]
+    },
+    "provenance": {
+      "producer_id": "native-b-prescribed-control",
+      "source_uri": "native-b-model-input-export.json",
+      "method": "FC33-mass-exact-GFS-temperature-overlap-dry-Napoly-282K-v1",
+      "assumptions": [
+        "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+      ]
+    }
+  },
+  "hydraulics": {
+    "percolation": {
+      "water_balance_cadence": "hourly",
+      "soil_water_initial_m": 0.12824978970869458,
+      "reconcile_legacy_soil_water_from_layers": false,
+      "same_pass_infiltration_m": 0,
+      "same_pass_infiltration_lineage": false,
+      "tillage_depth_m": 0,
+      "lane_substeps": 24,
+      "restrictive_layer_enabled": false,
+      "restrictive_layer_conductivity_m_s": 0,
+      "restrictive_layer_thickness_m": 0
+    },
+    "subsurface": {
+      "avg_slope_1": 0.23454788249494937,
+      "slope_length_m": 1,
+      "lateral_anisotropy_ratio_1": 1,
+      "soil_depth_m": 1.4199999999999997,
+      "solwpv_mode": 2006,
+      "mofe_hourly_carry_arrays_enabled": false,
+      "lane_substeps": 24,
+      "drainage_capacity_m": 0,
+      "drain_enabled": false,
+      "drain_depth_m": 0.5,
+      "drain_spacing_m": 1,
+      "drain_diameter_m": 0.1
+    },
+    "layers": [
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 8.616542538007411e-06,
+        "depth_m": 0.05,
+        "field_capacity_m": 0.006648492597523755,
+        "field_capacity_theta_1": 0.2954294248963831,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 8.616542538007411e-06,
+        "porosity_1": 0.5166287373435655,
+        "residual_theta_1": 0.162459572945908,
+        "theta_m": 0.006648492597523755,
+        "upper_limit_m": 0.01770845821988288
+      },
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 9.517365190780352e-06,
+        "depth_m": 0.05,
+        "field_capacity_m": 0.007607711354770112,
+        "field_capacity_theta_1": 0.3199710110583358,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 9.517365190780352e-06,
+        "porosity_1": 0.5556070333963388,
+        "residual_theta_1": 0.16781678396293356,
+        "theta_m": 0.0076077113547701105,
+        "upper_limit_m": 0.019389512471670263
+      },
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 8.398019184594033e-06,
+        "depth_m": 0.1,
+        "field_capacity_m": 0.01639449664686111,
+        "field_capacity_theta_1": 0.31645661352127935,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 8.398019184594033e-06,
+        "porosity_1": 0.5353090633168106,
+        "residual_theta_1": 0.15251164705266826,
+        "theta_m": 0.016394496646861108,
+        "upper_limit_m": 0.03827974162641423
+      },
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 6.6119972364276925e-06,
+        "depth_m": 0.1,
+        "field_capacity_m": 0.013910361280220216,
+        "field_capacity_theta_1": 0.30280453775735017,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 6.6119972364276925e-06,
+        "porosity_1": 0.5042671778337926,
+        "residual_theta_1": 0.16370092495514801,
+        "theta_m": 0.013910361280220215,
+        "upper_limit_m": 0.03405662528786446
+      },
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 4.946566772181137e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.028244244254677982,
+        "field_capacity_theta_1": 0.3196103186490427,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 4.946566772181137e-06,
+        "porosity_1": 0.5066284106728882,
+        "residual_theta_1": 0.1783890973756528,
+        "theta_m": 0.028244244254677982,
+        "upper_limit_m": 0.06564786265944708
+      },
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 3.125951246861363e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.02400036144539854,
+        "field_capacity_theta_1": 0.2769674406394799,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 3.125951246861363e-06,
+        "porosity_1": 0.4305433035298354,
+        "residual_theta_1": 0.15696563341248723,
+        "theta_m": 0.024000361445398535,
+        "upper_limit_m": 0.05471553402346963
+      },
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 2.4838721245893157e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.02147473102056068,
+        "field_capacity_theta_1": 0.2721880782039864,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 2.4838721245893157e-06,
+        "porosity_1": 0.41090685471031163,
+        "residual_theta_1": 0.164814423101183,
+        "theta_m": 0.021474731020560675,
+        "upper_limit_m": 0.04921848632182573
+      },
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 2.08223713915006e-07,
+        "depth_m": 0.15,
+        "field_capacity_m": 0.0038669245153295476,
+        "field_capacity_theta_1": 0.20612292176115787,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 2.08223713915006e-07,
+        "porosity_1": 0.25170348154036876,
+        "residual_theta_1": 0.18034342499229422,
+        "theta_m": 0.003866924515329547,
+        "upper_limit_m": 0.010704008482211182
+      },
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 2.0342951687178937e-07,
+        "depth_m": 0.17,
+        "field_capacity_m": 0.002187150099089884,
+        "field_capacity_theta_1": 0.2081234911254726,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 2.0342951687178937e-07,
+        "porosity_1": 0.2538217655351204,
+        "residual_theta_1": 0.1952579023072968,
+        "theta_m": 0.002187150099089881,
+        "upper_limit_m": 0.009955856748730015
+      },
+      {
+        "coca_1": 1.0,
+        "conductivity_m_s": 1.4642494861422677e-07,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.003915316494262772,
+        "field_capacity_theta_1": 0.18106522048211182,
+        "frozen_depth_m": 0.0,
+        "frozen_water_m": 0.0,
+        "lateral_conductivity_m_s": 1.4642494861422677e-07,
+        "porosity_1": 0.2183501625366622,
+        "residual_theta_1": 0.16148863801079796,
+        "theta_m": 0.003915316494262772,
+        "upper_limit_m": 0.011372304905172853
+      }
+    ],
+    "provenance": {
+      "producer_id": "native-b-prescribed-control",
+      "source_uri": "native-b-model-input-export.json",
+      "method": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+      "assumptions": [
+        "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+      ]
+    }
+  },
+  "plant_free": {
+    "initial": {
+      "binding": {
+        "run_id": 20240501,
+        "source_id": "native-b-prescribed-20240501",
+        "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+        "tile_id": "RME-DouglasFir-NRP1-native-ground",
+        "area_id": "OFE-ground",
+        "area_m2": 1.0,
+        "calendar": "proleptic_gregorian_utc",
+        "epoch_utc": "2024-05-01T00:00:00Z"
+      },
+      "utc_date": "2024-05-01",
+      "day_ordinal": 0,
+      "support_start_epoch_s": 0,
+      "support_end_epoch_s": 86400,
+      "state": {
+        "pai_1": 0,
+        "lai_1": 0,
+        "root_depth_m": 0,
+        "root_biomass_kg_m2": 0,
+        "live_biomass_kg_m2": 0,
+        "standing_biomass_kg_m2": 0,
+        "flat_biomass_kg_m2": 0,
+        "pending_leaf_kg_m2": 0,
+        "pending_needle_kg_m2": 0,
+        "pending_fine_woody_kg_m2": 0,
+        "growth_state_projection_1": 0
+      },
+      "operations": {
+        "allocation_kg_m2": 0,
+        "gross_senescence_kg_m2": 0,
+        "decomposition_kg_m2": 0,
+        "harvest_kg_m2": 0,
+        "cut_kg_m2": 0,
+        "graze_kg_m2": 0,
+        "burn_kg_m2": 0,
+        "removal_kg_m2": 0,
+        "management_transition": false
+      },
+      "tissues": {
+        "incoming_leaf_kg_m2": 0,
+        "outgoing_leaf_kg_m2": 0,
+        "incoming_needle_kg_m2": 0,
+        "outgoing_needle_kg_m2": 0,
+        "incoming_fine_woody_kg_m2": 0,
+        "outgoing_fine_woody_kg_m2": 0,
+        "status": "complete_zero"
+      },
+      "demand_witness": {
+        "root_depth_m": 0,
+        "lai_1": 0,
+        "ep_m": 0,
+        "transpiration_m": 0,
+        "withdrawal_m": 0,
+        "atmospheric_kind": "pt",
+        "provenance": {
+          "producer_id": "native-b-prescribed-control",
+          "source_uri": "package.md",
+          "method": "prescribed zero root demand and PT carrier",
+          "assumptions": [
+            "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+          ]
+        }
+      },
+      "carried_ws_1": 1,
+      "litter": {
+        "material_source_id": "litter",
+        "geometry_source_id": "geometry",
+        "dry_capacity_source_id": "capacity",
+        "unchanged": true,
+        "provenance": {
+          "producer_id": "native-b-prescribed-control",
+          "source_uri": "native-b-model-input-export.json",
+          "method": "unchanged modeled dry Napoly litter",
+          "assumptions": [
+            "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+          ]
+        }
+      },
+      "provenance": {
+        "producer_id": "native-b-prescribed-control",
+        "source_uri": "package.md#frozen-first-b-cold-day-input-prescription",
+        "method": "explicit zero plant/operation/tissue control",
+        "assumptions": [
+          "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+        ]
+      }
+    }
+  },
+  "days": [
+    {
+      "identity": {
+        "source_id": "native-b-prescribed-20240501",
+        "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+        "tile_id": "RME-DouglasFir-NRP1-native-ground",
+        "area_id": "OFE-ground",
+        "day_ordinal": 0,
+        "utc_date": "2024-05-01",
+        "start_epoch_s": 0,
+        "end_epoch_s": 86400,
+        "day_interval_id": 1
+      },
+      "forcing_source": {
+        "producer_id": "native-b-prescribed-control",
+        "source_uri": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt",
+        "method": "retained May hours1\u20135; prescribed hour6 repeat for hours6\u201324",
+        "assumptions": [
+          "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+        ]
+      },
+      "requests": [
+        {
+          "interval_id": 1,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 0,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 277.1,
+            "specific_humidity_kg_kg": 0.00208983532409668,
+            "sw_direct_vis_w_m2": 33.65317060482896,
+            "sw_diffuse_vis_w_m2": 123.35346290519462,
+            "sw_direct_nir_w_m2": 48.574855021975345,
+            "sw_diffuse_nir_w_m2": 123.79245813660506,
+            "lw_down_w_m2": 247.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81840.62187500001,
+            "wind_m_s": 9.971238639206266,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 2,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 3600,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 276.3,
+            "specific_humidity_kg_kg": 0.002139818750610352,
+            "sw_direct_vis_w_m2": 9.98916806039505,
+            "sw_diffuse_vis_w_m2": 59.71192805057931,
+            "sw_direct_nir_w_m2": 19.808266819616257,
+            "sw_diffuse_nir_w_m2": 61.08614563402346,
+            "lw_down_w_m2": 232.3,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81845.01250000001,
+            "wind_m_s": 8.509312545676062,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 3,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 7200,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 274.7,
+            "specific_humidity_kg_kg": 0.002079919771728516,
+            "sw_direct_vis_w_m2": 0.3236670438703209,
+            "sw_diffuse_vis_w_m2": 9.782596855197568,
+            "sw_direct_nir_w_m2": 2.3040056535145697,
+            "sw_diffuse_nir_w_m2": 10.563415417794177,
+            "lw_down_w_m2": 221.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81881.05625000001,
+            "wind_m_s": 7.853725230742415,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 4,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 10800,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 273.5,
+            "specific_humidity_kg_kg": 0.0025763040625000006,
+            "sw_direct_vis_w_m2": 0.0,
+            "sw_diffuse_vis_w_m2": 0.0,
+            "sw_direct_nir_w_m2": 0.0,
+            "sw_diffuse_nir_w_m2": 0.0,
+            "lw_down_w_m2": 223.1,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81945.225,
+            "wind_m_s": 4.906179776567508,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 5,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 14400,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 273.7,
+            "specific_humidity_kg_kg": 0.0027493922210693363,
+            "sw_direct_vis_w_m2": 0.0,
+            "sw_diffuse_vis_w_m2": 0.0,
+            "sw_direct_nir_w_m2": 0.0,
+            "sw_diffuse_nir_w_m2": 0.0,
+            "lw_down_w_m2": 272.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81949.63437500001,
+            "wind_m_s": 4.366600508404679,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 6,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 18000,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 3.625019155842778,
+            "sw_diffuse_vis_w_m2": 16.485610454956422,
+            "sw_direct_nir_w_m2": 11.757062764852146,
+            "sw_diffuse_nir_w_m2": 14.824137014876626,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 7,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 21600,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 8,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 25200,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 9,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 28800,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 10,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 32400,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 11,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 36000,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 12,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 39600,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 13,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 43200,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 14,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 46800,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 15,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 50400,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 16,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 54000,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 17,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 57600,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 7.250038311685556,
+            "sw_diffuse_vis_w_m2": 32.971220909912844,
+            "sw_direct_nir_w_m2": 23.51412552970429,
+            "sw_diffuse_nir_w_m2": 29.648274029753253,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 18,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 61200,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 0.0,
+            "sw_diffuse_vis_w_m2": 0.0,
+            "sw_direct_nir_w_m2": 0.0,
+            "sw_diffuse_nir_w_m2": 0.0,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 19,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 64800,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 0.0,
+            "sw_diffuse_vis_w_m2": 0.0,
+            "sw_direct_nir_w_m2": 0.0,
+            "sw_diffuse_nir_w_m2": 0.0,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 20,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 68400,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 0.0,
+            "sw_diffuse_vis_w_m2": 0.0,
+            "sw_direct_nir_w_m2": 0.0,
+            "sw_diffuse_nir_w_m2": 0.0,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 21,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 72000,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 0.0,
+            "sw_diffuse_vis_w_m2": 0.0,
+            "sw_direct_nir_w_m2": 0.0,
+            "sw_diffuse_nir_w_m2": 0.0,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 22,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 75600,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 0.0,
+            "sw_diffuse_vis_w_m2": 0.0,
+            "sw_direct_nir_w_m2": 0.0,
+            "sw_diffuse_nir_w_m2": 0.0,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 23,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 79200,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 0.0,
+            "sw_diffuse_vis_w_m2": 0.0,
+            "sw_direct_nir_w_m2": 0.0,
+            "sw_diffuse_nir_w_m2": 0.0,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        },
+        {
+          "interval_id": 24,
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "area_id": "OFE-ground",
+          "start_epoch_s": 82800,
+          "duration_s": 3600,
+          "trace": false,
+          "forcing": {
+            "boundary_temperature_k": 271.8,
+            "specific_humidity_kg_kg": 0.0027769600010000006,
+            "sw_direct_vis_w_m2": 0.0,
+            "sw_diffuse_vis_w_m2": 0.0,
+            "sw_direct_nir_w_m2": 0.0,
+            "sw_diffuse_nir_w_m2": 0.0,
+            "lw_down_w_m2": 213.7,
+            "rain_kg_m2_s": 0.0,
+            "ground_snow_kg_m2": 0.0,
+            "terminal_packet": false
+          },
+          "boundary": {
+            "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+            "area_id": "OFE-ground",
+            "pai_1": 0,
+            "canopy_provider_id": null,
+            "pressure_pa": 81973.203125,
+            "wind_m_s": 4.418257575108088,
+            "reference_height_m": 10.0,
+            "displacement_m": 0.0,
+            "momentum_roughness_m": 0.01,
+            "ground_roughness_m": 0.01,
+            "vis_albedo_1": 0.1,
+            "nir_albedo_1": 0.18,
+            "emissivity_1": 0.96,
+            "neutral": true
+          },
+          "provenance": {
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a",
+            "method": "declared_assumption",
+            "assumptions": [
+              "synthetic declared assumption"
+            ]
+          }
+        }
+      ],
+      "rain_receipts": [
+        {
+          "receipt_id": "native-b-zero-rain-0",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 0,
+          "interval_id": 1,
+          "start_epoch_s": 0,
+          "end_epoch_s": 3600,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-1",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-1",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 1,
+          "interval_id": 2,
+          "start_epoch_s": 3600,
+          "end_epoch_s": 7200,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-2",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-2",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 2,
+          "interval_id": 3,
+          "start_epoch_s": 7200,
+          "end_epoch_s": 10800,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-3",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-3",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 3,
+          "interval_id": 4,
+          "start_epoch_s": 10800,
+          "end_epoch_s": 14400,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-4",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-4",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 4,
+          "interval_id": 5,
+          "start_epoch_s": 14400,
+          "end_epoch_s": 18000,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-5",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-5",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 5,
+          "interval_id": 6,
+          "start_epoch_s": 18000,
+          "end_epoch_s": 21600,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-6",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-6",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 6,
+          "interval_id": 7,
+          "start_epoch_s": 21600,
+          "end_epoch_s": 25200,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-7",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-7",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 7,
+          "interval_id": 8,
+          "start_epoch_s": 25200,
+          "end_epoch_s": 28800,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-8",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-8",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 8,
+          "interval_id": 9,
+          "start_epoch_s": 28800,
+          "end_epoch_s": 32400,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-9",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-9",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 9,
+          "interval_id": 10,
+          "start_epoch_s": 32400,
+          "end_epoch_s": 36000,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-10",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-10",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 10,
+          "interval_id": 11,
+          "start_epoch_s": 36000,
+          "end_epoch_s": 39600,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-11",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-11",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 11,
+          "interval_id": 12,
+          "start_epoch_s": 39600,
+          "end_epoch_s": 43200,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-12",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-12",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 12,
+          "interval_id": 13,
+          "start_epoch_s": 43200,
+          "end_epoch_s": 46800,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-13",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-13",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 13,
+          "interval_id": 14,
+          "start_epoch_s": 46800,
+          "end_epoch_s": 50400,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-14",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-14",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 14,
+          "interval_id": 15,
+          "start_epoch_s": 50400,
+          "end_epoch_s": 54000,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-15",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-15",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 15,
+          "interval_id": 16,
+          "start_epoch_s": 54000,
+          "end_epoch_s": 57600,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-16",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-16",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 16,
+          "interval_id": 17,
+          "start_epoch_s": 57600,
+          "end_epoch_s": 61200,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-17",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-17",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 17,
+          "interval_id": 18,
+          "start_epoch_s": 61200,
+          "end_epoch_s": 64800,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-18",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-18",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 18,
+          "interval_id": 19,
+          "start_epoch_s": 64800,
+          "end_epoch_s": 68400,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-19",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-19",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 19,
+          "interval_id": 20,
+          "start_epoch_s": 68400,
+          "end_epoch_s": 72000,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-20",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-20",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 20,
+          "interval_id": 21,
+          "start_epoch_s": 72000,
+          "end_epoch_s": 75600,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-21",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-21",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 21,
+          "interval_id": 22,
+          "start_epoch_s": 75600,
+          "end_epoch_s": 79200,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-22",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-22",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 22,
+          "interval_id": 23,
+          "start_epoch_s": 79200,
+          "end_epoch_s": 82800,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-23",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        {
+          "receipt_id": "native-b-zero-rain-23",
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "utc_date": "2024-05-01",
+          "day_ordinal": 0,
+          "hour_ordinal": 23,
+          "interval_id": 24,
+          "start_epoch_s": 82800,
+          "end_epoch_s": 86400,
+          "phase": "liquid_v1",
+          "caloric_profile": "liquid_v1",
+          "rain_rate_kg_m2_s": 0,
+          "mass_kg_m2": 0,
+          "enthalpy_j_m2": 0,
+          "temperature_k": 280,
+          "receiver_lineage": "lineage-24",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "explicit zero liquid receipt",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        }
+      ],
+      "wb14": {
+        "identity": {
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "day_ordinal": 0,
+          "utc_date": "2024-05-01",
+          "start_epoch_s": 0,
+          "end_epoch_s": 86400,
+          "day_interval_id": 1
+        },
+        "tile_id": "RME-DouglasFir-NRP1-native-ground",
+        "receiver_lineage": "wb14",
+        "effective_conductivity_m_s": 8.616542538007411e-06,
+        "matric_potential_m": 0.006648492597523755,
+        "storage_capacity_m": 0.022841766739259278,
+        "depression_storage_capacity_m": 0,
+        "provenance": {
+          "producer_id": "native-b-prescribed-control",
+          "source_uri": "rme_plant_free::packet_from_sources",
+          "method": "exact unadjusted RME WB14 input mapping",
+          "assumptions": [
+            "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+          ]
+        }
+      },
+      "root_demand": {
+        "identity": {
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "day_ordinal": 0,
+          "utc_date": "2024-05-01",
+          "start_epoch_s": 0,
+          "end_epoch_s": 86400,
+          "day_interval_id": 1
+        },
+        "source_lineage": "root",
+        "root_depth_m": 0,
+        "lai_1": 0,
+        "management_pltol": null,
+        "demand": {
+          "kind": "pt",
+          "eu_m": 0
+        },
+        "ep_m": 0,
+        "transpiration_m": 0,
+        "withdrawal_m": 0,
+        "provenance": {
+          "producer_id": "native-b-prescribed-control",
+          "source_uri": "package.md",
+          "method": "prescribed zero root demand and PT carrier",
+          "assumptions": [
+            "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+          ]
+        }
+      },
+      "plant_free_day": {
+        "binding": {
+          "run_id": 20240501,
+          "source_id": "native-b-prescribed-20240501",
+          "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+          "tile_id": "RME-DouglasFir-NRP1-native-ground",
+          "area_id": "OFE-ground",
+          "area_m2": 1.0,
+          "calendar": "proleptic_gregorian_utc",
+          "epoch_utc": "2024-05-01T00:00:00Z"
+        },
+        "utc_date": "2024-05-01",
+        "day_ordinal": 0,
+        "support_start_epoch_s": 0,
+        "support_end_epoch_s": 86400,
+        "state": {
+          "pai_1": 0,
+          "lai_1": 0,
+          "root_depth_m": 0,
+          "root_biomass_kg_m2": 0,
+          "live_biomass_kg_m2": 0,
+          "standing_biomass_kg_m2": 0,
+          "flat_biomass_kg_m2": 0,
+          "pending_leaf_kg_m2": 0,
+          "pending_needle_kg_m2": 0,
+          "pending_fine_woody_kg_m2": 0,
+          "growth_state_projection_1": 0
+        },
+        "operations": {
+          "allocation_kg_m2": 0,
+          "gross_senescence_kg_m2": 0,
+          "decomposition_kg_m2": 0,
+          "harvest_kg_m2": 0,
+          "cut_kg_m2": 0,
+          "graze_kg_m2": 0,
+          "burn_kg_m2": 0,
+          "removal_kg_m2": 0,
+          "management_transition": false
+        },
+        "tissues": {
+          "incoming_leaf_kg_m2": 0,
+          "outgoing_leaf_kg_m2": 0,
+          "incoming_needle_kg_m2": 0,
+          "outgoing_needle_kg_m2": 0,
+          "incoming_fine_woody_kg_m2": 0,
+          "outgoing_fine_woody_kg_m2": 0,
+          "status": "complete_zero"
+        },
+        "demand_witness": {
+          "root_depth_m": 0,
+          "lai_1": 0,
+          "ep_m": 0,
+          "transpiration_m": 0,
+          "withdrawal_m": 0,
+          "atmospheric_kind": "pt",
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "package.md",
+            "method": "prescribed zero root demand and PT carrier",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        "carried_ws_1": 1,
+        "litter": {
+          "material_source_id": "litter",
+          "geometry_source_id": "geometry",
+          "dry_capacity_source_id": "capacity",
+          "unchanged": true,
+          "provenance": {
+            "producer_id": "native-b-prescribed-control",
+            "source_uri": "native-b-model-input-export.json",
+            "method": "unchanged modeled dry Napoly litter",
+            "assumptions": [
+              "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+            ]
+          }
+        },
+        "provenance": {
+          "producer_id": "native-b-prescribed-control",
+          "source_uri": "package.md#frozen-first-b-cold-day-input-prescription",
+          "method": "explicit zero plant/operation/tissue control",
+          "assumptions": [
+            "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+          ]
+        }
+      },
+      "cold_snow": {
+        "control": "ASSUMED_FOR_EXECUTION",
+        "support_id": "native-b-cold-support",
+        "clocks": [
+          {
+            "clock_ordinal": 0,
+            "start_epoch_s": 0,
+            "end_epoch_s": 1800,
+            "thermal_interval_id": 1000,
+            "cover_proposal_id": 1001,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 1,
+            "start_epoch_s": 1800,
+            "end_epoch_s": 3600,
+            "thermal_interval_id": 1002,
+            "cover_proposal_id": 1003,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 2,
+            "start_epoch_s": 3600,
+            "end_epoch_s": 5400,
+            "thermal_interval_id": 1004,
+            "cover_proposal_id": 1005,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 3,
+            "start_epoch_s": 5400,
+            "end_epoch_s": 7200,
+            "thermal_interval_id": 1006,
+            "cover_proposal_id": 1007,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 4,
+            "start_epoch_s": 7200,
+            "end_epoch_s": 9000,
+            "thermal_interval_id": 1008,
+            "cover_proposal_id": 1009,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 5,
+            "start_epoch_s": 9000,
+            "end_epoch_s": 10800,
+            "thermal_interval_id": 1010,
+            "cover_proposal_id": 1011,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 6,
+            "start_epoch_s": 10800,
+            "end_epoch_s": 12600,
+            "thermal_interval_id": 1012,
+            "cover_proposal_id": 1013,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 7,
+            "start_epoch_s": 12600,
+            "end_epoch_s": 14400,
+            "thermal_interval_id": 1014,
+            "cover_proposal_id": 1015,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 8,
+            "start_epoch_s": 14400,
+            "end_epoch_s": 16200,
+            "thermal_interval_id": 1016,
+            "cover_proposal_id": 1017,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 9,
+            "start_epoch_s": 16200,
+            "end_epoch_s": 18000,
+            "thermal_interval_id": 1018,
+            "cover_proposal_id": 1019,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-9",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 9,
+              "start_epoch_s": 16200,
+              "end_epoch_s": 18000,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0036,
+              "enthalpy_j_m2": -17.540609330314524,
+              "temperature_k": 270.83642379836516,
+              "receiver_lineage": "native-b-snow-material-9",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-9",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:9:end:18000:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 361.63320359603375,
+                "air_temperature_k": 273.7,
+                "absolute_residual_kg_m3": 3.279117428978129e-13,
+                "evaluations": 35,
+                "half_width_k": 1.3475016658048844e-09,
+                "midpoint_evaluations": 33
+              }
+            }
+          },
+          {
+            "clock_ordinal": 10,
+            "start_epoch_s": 18000,
+            "end_epoch_s": 19800,
+            "thermal_interval_id": 1020,
+            "cover_proposal_id": 1021,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 11,
+            "start_epoch_s": 19800,
+            "end_epoch_s": 21600,
+            "thermal_interval_id": 1022,
+            "cover_proposal_id": 1023,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-11",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 11,
+              "start_epoch_s": 19800,
+              "end_epoch_s": 21600,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-11",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-11",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:11:end:21600:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 12,
+            "start_epoch_s": 21600,
+            "end_epoch_s": 23400,
+            "thermal_interval_id": 1024,
+            "cover_proposal_id": 1025,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 13,
+            "start_epoch_s": 23400,
+            "end_epoch_s": 25200,
+            "thermal_interval_id": 1026,
+            "cover_proposal_id": 1027,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-13",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 13,
+              "start_epoch_s": 23400,
+              "end_epoch_s": 25200,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-13",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-13",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:13:end:25200:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 14,
+            "start_epoch_s": 25200,
+            "end_epoch_s": 27000,
+            "thermal_interval_id": 1028,
+            "cover_proposal_id": 1029,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 15,
+            "start_epoch_s": 27000,
+            "end_epoch_s": 28800,
+            "thermal_interval_id": 1030,
+            "cover_proposal_id": 1031,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-15",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 15,
+              "start_epoch_s": 27000,
+              "end_epoch_s": 28800,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-15",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-15",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:15:end:28800:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 16,
+            "start_epoch_s": 28800,
+            "end_epoch_s": 30600,
+            "thermal_interval_id": 1032,
+            "cover_proposal_id": 1033,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 17,
+            "start_epoch_s": 30600,
+            "end_epoch_s": 32400,
+            "thermal_interval_id": 1034,
+            "cover_proposal_id": 1035,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-17",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 17,
+              "start_epoch_s": 30600,
+              "end_epoch_s": 32400,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-17",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-17",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:17:end:32400:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 18,
+            "start_epoch_s": 32400,
+            "end_epoch_s": 34200,
+            "thermal_interval_id": 1036,
+            "cover_proposal_id": 1037,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 19,
+            "start_epoch_s": 34200,
+            "end_epoch_s": 36000,
+            "thermal_interval_id": 1038,
+            "cover_proposal_id": 1039,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-19",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 19,
+              "start_epoch_s": 34200,
+              "end_epoch_s": 36000,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-19",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-19",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:19:end:36000:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 20,
+            "start_epoch_s": 36000,
+            "end_epoch_s": 37800,
+            "thermal_interval_id": 1040,
+            "cover_proposal_id": 1041,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 21,
+            "start_epoch_s": 37800,
+            "end_epoch_s": 39600,
+            "thermal_interval_id": 1042,
+            "cover_proposal_id": 1043,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-21",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 21,
+              "start_epoch_s": 37800,
+              "end_epoch_s": 39600,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-21",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-21",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:21:end:39600:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 22,
+            "start_epoch_s": 39600,
+            "end_epoch_s": 41400,
+            "thermal_interval_id": 1044,
+            "cover_proposal_id": 1045,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 23,
+            "start_epoch_s": 41400,
+            "end_epoch_s": 43200,
+            "thermal_interval_id": 1046,
+            "cover_proposal_id": 1047,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-23",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 23,
+              "start_epoch_s": 41400,
+              "end_epoch_s": 43200,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-23",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-23",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:23:end:43200:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 24,
+            "start_epoch_s": 43200,
+            "end_epoch_s": 45000,
+            "thermal_interval_id": 1048,
+            "cover_proposal_id": 1049,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 25,
+            "start_epoch_s": 45000,
+            "end_epoch_s": 46800,
+            "thermal_interval_id": 1050,
+            "cover_proposal_id": 1051,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-25",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 25,
+              "start_epoch_s": 45000,
+              "end_epoch_s": 46800,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-25",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-25",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:25:end:46800:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 26,
+            "start_epoch_s": 46800,
+            "end_epoch_s": 48600,
+            "thermal_interval_id": 1052,
+            "cover_proposal_id": 1053,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 27,
+            "start_epoch_s": 48600,
+            "end_epoch_s": 50400,
+            "thermal_interval_id": 1054,
+            "cover_proposal_id": 1055,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-27",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 27,
+              "start_epoch_s": 48600,
+              "end_epoch_s": 50400,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-27",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-27",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:27:end:50400:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 28,
+            "start_epoch_s": 50400,
+            "end_epoch_s": 52200,
+            "thermal_interval_id": 1056,
+            "cover_proposal_id": 1057,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 29,
+            "start_epoch_s": 52200,
+            "end_epoch_s": 54000,
+            "thermal_interval_id": 1058,
+            "cover_proposal_id": 1059,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-29",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 29,
+              "start_epoch_s": 52200,
+              "end_epoch_s": 54000,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-29",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-29",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:29:end:54000:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 30,
+            "start_epoch_s": 54000,
+            "end_epoch_s": 55800,
+            "thermal_interval_id": 1060,
+            "cover_proposal_id": 1061,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 31,
+            "start_epoch_s": 55800,
+            "end_epoch_s": 57600,
+            "thermal_interval_id": 1062,
+            "cover_proposal_id": 1063,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-31",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 31,
+              "start_epoch_s": 55800,
+              "end_epoch_s": 57600,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-31",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-31",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:31:end:57600:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 32,
+            "start_epoch_s": 57600,
+            "end_epoch_s": 59400,
+            "thermal_interval_id": 1064,
+            "cover_proposal_id": 1065,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 33,
+            "start_epoch_s": 59400,
+            "end_epoch_s": 61200,
+            "thermal_interval_id": 1066,
+            "cover_proposal_id": 1067,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-33",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 33,
+              "start_epoch_s": 59400,
+              "end_epoch_s": 61200,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-33",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-33",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:33:end:61200:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 34,
+            "start_epoch_s": 61200,
+            "end_epoch_s": 63000,
+            "thermal_interval_id": 1068,
+            "cover_proposal_id": 1069,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 35,
+            "start_epoch_s": 63000,
+            "end_epoch_s": 64800,
+            "thermal_interval_id": 1070,
+            "cover_proposal_id": 1071,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-35",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 35,
+              "start_epoch_s": 63000,
+              "end_epoch_s": 64800,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-35",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-35",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:35:end:64800:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 36,
+            "start_epoch_s": 64800,
+            "end_epoch_s": 66600,
+            "thermal_interval_id": 1072,
+            "cover_proposal_id": 1073,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 37,
+            "start_epoch_s": 66600,
+            "end_epoch_s": 68400,
+            "thermal_interval_id": 1074,
+            "cover_proposal_id": 1075,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-37",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 37,
+              "start_epoch_s": 66600,
+              "end_epoch_s": 68400,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-37",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-37",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:37:end:68400:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 38,
+            "start_epoch_s": 68400,
+            "end_epoch_s": 70200,
+            "thermal_interval_id": 1076,
+            "cover_proposal_id": 1077,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 39,
+            "start_epoch_s": 70200,
+            "end_epoch_s": 72000,
+            "thermal_interval_id": 1078,
+            "cover_proposal_id": 1079,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-39",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 39,
+              "start_epoch_s": 70200,
+              "end_epoch_s": 72000,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-39",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-39",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:39:end:72000:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 40,
+            "start_epoch_s": 72000,
+            "end_epoch_s": 73800,
+            "thermal_interval_id": 1080,
+            "cover_proposal_id": 1081,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 41,
+            "start_epoch_s": 73800,
+            "end_epoch_s": 75600,
+            "thermal_interval_id": 1082,
+            "cover_proposal_id": 1083,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-41",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 41,
+              "start_epoch_s": 73800,
+              "end_epoch_s": 75600,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-41",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-41",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:41:end:75600:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 42,
+            "start_epoch_s": 75600,
+            "end_epoch_s": 77400,
+            "thermal_interval_id": 1084,
+            "cover_proposal_id": 1085,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 43,
+            "start_epoch_s": 77400,
+            "end_epoch_s": 79200,
+            "thermal_interval_id": 1086,
+            "cover_proposal_id": 1087,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-43",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 43,
+              "start_epoch_s": 77400,
+              "end_epoch_s": 79200,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-43",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-43",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:43:end:79200:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 44,
+            "start_epoch_s": 79200,
+            "end_epoch_s": 81000,
+            "thermal_interval_id": 1088,
+            "cover_proposal_id": 1089,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 45,
+            "start_epoch_s": 81000,
+            "end_epoch_s": 82800,
+            "thermal_interval_id": 1090,
+            "cover_proposal_id": 1091,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-45",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 45,
+              "start_epoch_s": 81000,
+              "end_epoch_s": 82800,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-45",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-45",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:45:end:82800:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          },
+          {
+            "clock_ordinal": 46,
+            "start_epoch_s": 82800,
+            "end_epoch_s": 84600,
+            "thermal_interval_id": 1092,
+            "cover_proposal_id": 1093,
+            "right_endpoint_dry_snow": null
+          },
+          {
+            "clock_ordinal": 47,
+            "start_epoch_s": 84600,
+            "end_epoch_s": 86400,
+            "thermal_interval_id": 1094,
+            "cover_proposal_id": 1095,
+            "right_endpoint_dry_snow": {
+              "receipt_id": "native-b-dry-endpoint-47",
+              "run_id": 20240501,
+              "source_id": "native-b-prescribed-20240501",
+              "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+              "tile_id": "RME-DouglasFir-NRP1-native-ground",
+              "area_id": "OFE-ground",
+              "utc_date": "2024-05-01",
+              "day_ordinal": 0,
+              "clock_ordinal": 47,
+              "start_epoch_s": 84600,
+              "end_epoch_s": 86400,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "mass_kg_m2": 0.0007199999999999999,
+              "enthalpy_j_m2": -5.0267116295411896,
+              "temperature_k": 269.83492690887067,
+              "receiver_lineage": "native-b-snow-material-47",
+              "provenance": {
+                "humidity_convention": "DirectVaporPressure",
+                "conversion_method": "External e=PS*q/(0.622+0.378*q); sealed P/H/T copied, no caloric regeneration",
+                "conversion_reference": "NOAA flux handbook PSD-311v3 specific humidity; retained May endpoint receipt",
+                "source_identity": "native-b-dry-endpoint-47",
+                "support": "run:20240501:tile-slot:0:provider-slot:0:clock:47:end:86400:kg_m2_tile;ASSUMED_FOR_EXECUTION",
+                "units": "Pa"
+              },
+              "solver_witness": {
+                "actual_vapor_pressure_pa": 365.35818822142414,
+                "air_temperature_k": 271.8,
+                "absolute_residual_kg_m3": 5.6398462289219964e-14,
+                "evaluations": 34,
+                "half_width_k": 2.695017542464484e-09,
+                "midpoint_evaluations": 32
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "cold_support": {
+    "support_id": "native-b-cold-support",
+    "material": {
+      "density_kg_m3": 100.0,
+      "grain_radius_um": 100.0
+    },
+    "site": {
+      "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+      "area_id": "OFE-ground",
+      "latitude_deg": 43.068584402488334,
+      "longitude_deg": 243.24110665529216,
+      "elevation_m": 1770.1371484375,
+      "timezone": "UTC"
+    },
+    "cover": {
+      "sigma_topo_m": 25.0,
+      "provenance": {
+        "producer_id": "native-b-prescribed-control",
+        "source_uri": "03_executor::install_may_arrival",
+        "method": "preserved prescribed May SnowCover parameter",
+        "assumptions": [
+          "ASSUMED_FOR_EXECUTION; not observed or calibrated"
+        ]
+      }
+    },
+    "raw_basis": {
+      "basis_id": "OPENWEPP_COLD_RAW_BASIS_V1",
+      "sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+      "length_bytes": 9227603
+    }
+  }
+}

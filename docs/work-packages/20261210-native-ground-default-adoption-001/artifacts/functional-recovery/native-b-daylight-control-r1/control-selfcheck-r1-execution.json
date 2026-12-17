@@ -1,0 +1,10 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-daylight-control-r1/control_selfcheck.py"
+  ],
+  "start_utc": "2026-12-17T10:26:53.888907+00:00",
+  "end_utc": "2026-12-17T10:26:55.221317+00:00",
+  "exit_code": 0,
+  "source_sha256": "f8121ecbe0ba27f1e903b41232ef86a7569e115f032fc0f8bea544901e9d669d"
+}
