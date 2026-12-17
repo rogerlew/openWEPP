@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_history_carried_refinement_r1.py", line 181, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_history_carried_refinement_r1.py", line 144, in main
+    coarse = run_arm(args.oracle, args.manifest, 10.0)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_history_carried_refinement_r1.py", line 70, in run_arm
+    assert clocks[first]["pre_cover"][key] == value
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

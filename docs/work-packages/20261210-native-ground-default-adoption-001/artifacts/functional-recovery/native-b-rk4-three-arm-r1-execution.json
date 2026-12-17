@@ -1,0 +1,28 @@
+{
+  "command": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/owng-_qmf9d08; timeout --signal=TERM --kill-after=2s 600 tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator --lib --run-ignored only -E 'test(original_clock_ten_to_fifteen_three_arm_rk4_temporal_support_diagnostic)' --no-capture"
+  ],
+  "source_commit": "512d504e1c660c9c3356a554b189f95d89f0b073",
+  "source_patch_sha256": "715b60161075514edbbf10962cbd8a1a0de9ef789f3e9d4f5d38f4527fd54d5c",
+  "timeout_seconds": 600,
+  "qualification": "NOT_ASSESSED",
+  "start_utc": "2026-12-17T09:08:44.769259+00:00",
+  "end_utc": "2026-12-17T09:09:14.714041+00:00",
+  "wall_seconds": 29.944714550001663,
+  "exit_code": 0,
+  "raw_sha256": "c0f0d6227ca6d5aec33042d98af2db6e72e1af4b6bcff1aa901a6764a296ec89",
+  "postprocessing": {
+    "command": [
+      ".venv/bin/python",
+      "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_rk4_temporal_postprocess.py",
+      "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-rk4-three-arm-r1.log"
+    ],
+    "exit_code": 0,
+    "report_sha256": "ebfeff7286e1eedb7548a1e6115856165f1e3a7e8c17fb01a6b1f8e392eb45d3",
+    "qualification": "NOT_ASSESSED"
+  }
+}

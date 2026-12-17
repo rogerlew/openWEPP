@@ -1,0 +1,1228 @@
+{
+  "custody_sha256": {
+    "original_input": "a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22",
+    "original_output": "59bafa4cd4431738fdfd2e6c9f0bbc833b141f2367a28076426c1c845ce061dd",
+    "postprocessor": "e98487568608bc9c1de5736659021ce250e5b9303cc29241a072c791b7ef1ba5",
+    "raw": "c0f0d6227ca6d5aec33042d98af2db6e72e1af4b6bcff1aa901a6764a296ec89",
+    "reference": "2286fc14611711bb770f25d96e0d6c841e83836604b700b40fe8870f5bccd375",
+    "solver": "f1fe08b4c115eb495bdc90af8f1c5b5ef7686fde731d110c6f26efdec7290496"
+  },
+  "qualification": "NOT_ASSESSED",
+  "rows": [
+    {
+      "arm": "baseline_60s",
+      "clock": 10,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 9.351243737687476e-19,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 4.1023184849109384e-10,
+          "history_delta": 0.0,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": -4.729372449219227e-11,
+          "mass_delta": 3.729655473350135e-17,
+          "reference_pre_mass": 0.0036,
+          "soil_enthalpy_delta": [
+            4.6566128730773926e-09,
+            -3.725290298461914e-09,
+            1.862645149230957e-09,
+            1.30385160446167e-08,
+            2.9802322387695312e-08,
+            0.0,
+            -3.725290298461914e-09,
+            -7.450580596923828e-09,
+            0.0,
+            7.450580596923828e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 1.0570971181733668e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 4.1013237250808743e-10,
+          "history_delta": 0.0,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": 6.184563972055912e-11,
+          "mass_delta": 4.0766001685454967e-17,
+          "reference_pre_mass": 0.0036,
+          "soil_enthalpy_delta": [
+            1.0244548320770264e-08,
+            -1.4901161193847656e-08,
+            1.1175870895385742e-08,
+            1.6763806343078613e-08,
+            1.4901161193847656e-08,
+            -3.3527612686157227e-08,
+            4.470348358154297e-08,
+            -1.30385160446167e-08,
+            -1.4901161193847656e-08,
+            -1.4901161193847656e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.003595578420476804,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "baseline_60s",
+      "clock": 11,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 1.4907779871675686e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 3.6924063806509366e-10,
+          "history_delta": 5.238689482212067e-09,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 5.630762904476663e-11,
+            "applicable": true,
+            "constant_d_prediction": 5.1823818531673e-09,
+            "producer_denominator_reconstructed": 7.196797879860384e-09,
+            "reference_denominator_reconstructed": 7.196797879860384e-09
+          },
+          "litter_enthalpy_delta": -1.546140993013978e-10,
+          "mass_delta": 3.2959746043559335e-17,
+          "reference_pre_mass": 0.0035955784204767666,
+          "soil_enthalpy_delta": [
+            1.6763806343078613e-08,
+            -2.514570951461792e-08,
+            1.862645149230957e-09,
+            7.450580596923828e-09,
+            1.1175870895385742e-08,
+            7.450580596923828e-09,
+            2.60770320892334e-08,
+            -1.30385160446167e-08,
+            -3.725290298461914e-09,
+            3.725290298461914e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 1.734723475976807e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 3.6930458691131207e-10,
+          "history_delta": 5.704350769519806e-09,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 3.988688349973387e-11,
+            "applicable": true,
+            "constant_d_prediction": 5.664463886020072e-09,
+            "producer_denominator_reconstructed": 7.196797879860384e-09,
+            "reference_denominator_reconstructed": 7.196797879860384e-09
+          },
+          "litter_enthalpy_delta": -5.638867150992155e-11,
+          "mass_delta": 3.209238430557093e-17,
+          "reference_pre_mass": 0.003595578420476763,
+          "soil_enthalpy_delta": [
+            1.862645149230957e-08,
+            -3.5390257835388184e-08,
+            1.30385160446167e-08,
+            9.313225746154785e-09,
+            7.078051567077637e-08,
+            1.4901161193847656e-08,
+            0.0,
+            -1.30385160446167e-08,
+            -1.1175870895385742e-08,
+            -1.6763806343078613e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.004313382900999823,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "baseline_60s",
+      "clock": 12,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 6.532318089225164e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.1664056387417077e-09,
+          "history_delta": 5.238689482212067e-09,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": 2.2100721253082156e-10,
+          "mass_delta": 1.1362438767648086e-16,
+          "reference_pre_mass": 0.00431338290099979,
+          "soil_enthalpy_delta": [
+            9.313225746154785e-09,
+            -1.862645149230957e-08,
+            -5.587935447692871e-09,
+            1.6763806343078613e-08,
+            2.2351741790771484e-08,
+            1.1175870895385742e-08,
+            4.0978193283081055e-08,
+            -7.450580596923828e-09,
+            -5.587935447692871e-09,
+            -3.725290298461914e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 6.7220534694101275e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.166434060451138e-09,
+          "history_delta": 5.704350769519806e-09,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": -9.549694368615746e-11,
+          "mass_delta": 1.0581813203458523e-16,
+          "reference_pre_mass": 0.0043133829009997906,
+          "soil_enthalpy_delta": [
+            8.381903171539307e-09,
+            -2.7939677238464355e-08,
+            3.725290298461914e-09,
+            1.4901161193847656e-08,
+            4.0978193283081055e-08,
+            -7.450580596923828e-09,
+            0.0,
+            -2.2351741790771484e-08,
+            -7.450580596923828e-09,
+            -1.6763806343078613e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.004310548728544932,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "baseline_60s",
+      "clock": 13,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 1.6263032587282567e-19,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 9.021761115945992e-11,
+          "history_delta": 1.1641532182693481e-08,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 4.154616019847163e-11,
+            "applicable": true,
+            "constant_d_prediction": 1.159998602249501e-08,
+            "producer_denominator_reconstructed": 9.795217636998643e-09,
+            "reference_denominator_reconstructed": 9.795217636998643e-09
+          },
+          "litter_enthalpy_delta": -4.4565240386873484e-11,
+          "mass_delta": 4.336808689942018e-18,
+          "reference_pre_mass": 0.004310548728544818,
+          "soil_enthalpy_delta": [
+            7.450580596923828e-09,
+            -1.210719347000122e-08,
+            3.725290298461914e-09,
+            9.313225746154785e-09,
+            3.725290298461914e-08,
+            3.725290298461914e-09,
+            1.862645149230957e-08,
+            -9.313225746154785e-09,
+            -5.587935447692871e-09,
+            0.0
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 7.589415207398531e-19,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 9.050893368112156e-11,
+          "history_delta": 1.0826624929904938e-08,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 2.3584512008821834e-11,
+            "applicable": true,
+            "constant_d_prediction": 1.0803040417896116e-08,
+            "producer_denominator_reconstructed": 9.795217636998643e-09,
+            "reference_denominator_reconstructed": 9.795217636998643e-09
+          },
+          "litter_enthalpy_delta": -1.3005774235352874e-10,
+          "mass_delta": -2.6020852139652106e-18,
+          "reference_pre_mass": 0.004310548728544826,
+          "soil_enthalpy_delta": [
+            1.1175870895385742e-08,
+            -1.5832483768463135e-08,
+            0.0,
+            5.587935447692871e-09,
+            2.60770320892334e-08,
+            0.0,
+            -4.0978193283081055e-08,
+            -1.862645149230957e-08,
+            -2.60770320892334e-08,
+            -2.2351741790771484e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.005028000610559173,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "baseline_60s",
+      "clock": 14,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 7.903833837419327e-17,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 9.0008285269505e-09,
+          "history_delta": 1.1641532182693481e-08,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": -2.1827872842550278e-11,
+          "mass_delta": 9.124645483638005e-16,
+          "reference_pre_mass": 0.005028000610559169,
+          "soil_enthalpy_delta": [
+            1.4901161193847656e-08,
+            -9.313225746154785e-09,
+            7.450580596923828e-09,
+            5.587935447692871e-09,
+            4.0978193283081055e-08,
+            0.0,
+            2.2351741790771484e-08,
+            -7.450580596923828e-09,
+            -1.1175870895385742e-08,
+            -1.4901161193847656e-08
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 7.968885967768458e-17,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 9.000785894386354e-09,
+          "history_delta": 1.0826624929904938e-08,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": 1.382431946694851e-10,
+          "mass_delta": 9.168013570537425e-16,
+          "reference_pre_mass": 0.005028000610559176,
+          "soil_enthalpy_delta": [
+            1.0244548320770264e-08,
+            -1.0244548320770264e-08,
+            1.862645149230957e-09,
+            1.862645149230957e-08,
+            7.450580596923828e-09,
+            -2.2351741790771484e-08,
+            -4.470348358154297e-08,
+            0.0,
+            -2.2351741790771484e-08,
+            -3.166496753692627e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.005024751676981171,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "baseline_60s",
+      "clock": 15,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 1.0299920638612292e-17,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.088061196696799e-09,
+          "history_delta": 7.136259227991104e-08,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 3.9019068995671555e-11,
+            "applicable": true,
+            "constant_d_prediction": 7.132357321091537e-08,
+            "producer_denominator_reconstructed": 1.2793309522862728e-08,
+            "reference_denominator_reconstructed": 1.2793309522862728e-08
+          },
+          "litter_enthalpy_delta": 2.2646418074145913e-10,
+          "mass_delta": 1.0061396160665481e-16,
+          "reference_pre_mass": 0.005024751676980258,
+          "soil_enthalpy_delta": [
+            2.3283064365386963e-08,
+            -9.313225746154785e-10,
+            9.313225746154785e-09,
+            2.0489096641540527e-08,
+            3.725290298461914e-08,
+            4.470348358154297e-08,
+            4.470348358154297e-08,
+            9.313225746154785e-09,
+            -1.30385160446167e-08,
+            -9.313225746154785e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 1.1709383462843448e-17,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.088061196696799e-09,
+          "history_delta": 7.165363058447838e-08,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": -8.932993409017036e-12,
+            "applicable": true,
+            "constant_d_prediction": 7.16625635778874e-08,
+            "producer_denominator_reconstructed": 1.2793309522862728e-08,
+            "reference_denominator_reconstructed": 1.2793309522862728e-08
+          },
+          "litter_enthalpy_delta": -4.547473508864641e-12,
+          "mass_delta": 9.8879238130678e-17,
+          "reference_pre_mass": 0.005024751676980254,
+          "soil_enthalpy_delta": [
+            1.0244548320770264e-08,
+            -1.4901161193847656e-08,
+            -9.313225746154785e-09,
+            3.725290298461914e-09,
+            -1.862645149230957e-08,
+            2.60770320892334e-08,
+            -8.940696716308594e-08,
+            -3.725290298461914e-09,
+            -3.725290298461914e-09,
+            -5.4016709327697754e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.005741786511758417,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "baseline_60s",
+      "cumulative_mass": {
+        "producer_final_minus_initial_kg_m2": 0.0021417865117584175,
+        "reference_final_mass_delta_kg_m2": {
+          "coarse": 1.0061396160665481e-16,
+          "fine": 9.8879238130678e-17
+        },
+        "reference_final_minus_initial_kg_m2": {
+          "coarse": 0.002141786511758317,
+          "fine": 0.0021417865117583186
+        },
+        "reference_producer_change_delta_kg_m2": {
+          "coarse": 1.0061396160665481e-16,
+          "fine": 9.8879238130678e-17
+        },
+        "residual_kg_m2": 4.336808689942018e-19,
+        "sum_clock_changes_kg_m2": 0.002141786511758418
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_2048",
+      "clock": 10,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 1.0706496453294356e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 2.4158453015843406e-13,
+          "history_delta": 0.0,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": -4.729372449219227e-11,
+          "mass_delta": -8.673617379884035e-19,
+          "reference_pre_mass": 0.0036,
+          "soil_enthalpy_delta": [
+            2.7939677238464355e-09,
+            -1.862645149230957e-09,
+            0.0,
+            1.30385160446167e-08,
+            2.9802322387695312e-08,
+            0.0,
+            -3.725290298461914e-09,
+            -7.450580596923828e-09,
+            0.0,
+            7.450580596923828e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 1.1926223897340549e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.4210854715202004e-13,
+          "history_delta": 0.0,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": 6.184563972055912e-11,
+          "mass_delta": 2.6020852139652106e-18,
+          "reference_pre_mass": 0.0036,
+          "soil_enthalpy_delta": [
+            8.381903171539307e-09,
+            -1.30385160446167e-08,
+            9.313225746154785e-09,
+            1.6763806343078613e-08,
+            1.4901161193847656e-08,
+            -3.3527612686157227e-08,
+            4.470348358154297e-08,
+            -1.30385160446167e-08,
+            -1.4901161193847656e-08,
+            -1.4901161193847656e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.0035955784204767657,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_2048",
+      "clock": 11,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 1.9244588561617704e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.4921397450962104e-13,
+          "history_delta": -1.1641532182693481e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 4.105186386258216e-12,
+            "applicable": true,
+            "constant_d_prediction": -1.2052050821319303e-10,
+            "producer_denominator_reconstructed": 7.196797879860384e-09,
+            "reference_denominator_reconstructed": 7.196797879860384e-09
+          },
+          "litter_enthalpy_delta": -8.913048077374697e-11,
+          "mass_delta": 0.0,
+          "reference_pre_mass": 0.0035955784204767666,
+          "soil_enthalpy_delta": [
+            -1.862645149230957e-09,
+            -1.862645149230957e-09,
+            -5.587935447692871e-09,
+            7.450580596923828e-09,
+            1.1175870895385742e-08,
+            7.450580596923828e-09,
+            2.60770320892334e-08,
+            -1.30385160446167e-08,
+            -3.725290298461914e-09,
+            3.725290298461914e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 2.168404344971009e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 2.1316282072803006e-13,
+          "history_delta": 3.4924596548080444e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": -1.2315559158774622e-11,
+            "applicable": true,
+            "constant_d_prediction": 3.6156152463957907e-10,
+            "producer_denominator_reconstructed": 7.196797879860384e-09,
+            "reference_denominator_reconstructed": 7.196797879860384e-09
+          },
+          "litter_enthalpy_delta": 9.094947017729282e-12,
+          "mass_delta": -8.673617379884035e-19,
+          "reference_pre_mass": 0.003595578420476763,
+          "soil_enthalpy_delta": [
+            0.0,
+            -1.210719347000122e-08,
+            5.587935447692871e-09,
+            9.313225746154785e-09,
+            7.078051567077637e-08,
+            1.4901161193847656e-08,
+            0.0,
+            -1.30385160446167e-08,
+            -1.1175870895385742e-08,
+            -1.6763806343078613e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.00431338290099979,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_2048",
+      "clock": 12,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 3.0086610286472748e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.1368683772161603e-13,
+          "history_delta": -1.1641532182693481e-10,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": 1.9190338207408786e-10,
+          "mass_delta": 2.6020852139652106e-18,
+          "reference_pre_mass": 0.00431338290099979,
+          "soil_enthalpy_delta": [
+            -4.6566128730773926e-09,
+            -3.725290298461914e-09,
+            -1.1175870895385742e-08,
+            1.4901161193847656e-08,
+            2.2351741790771484e-08,
+            1.1175870895385742e-08,
+            4.0978193283081055e-08,
+            -7.450580596923828e-09,
+            -5.587935447692871e-09,
+            -3.725290298461914e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 3.198396408832238e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.4210854715202004e-13,
+          "history_delta": 3.4924596548080444e-10,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": -1.2460077414289117e-10,
+          "mass_delta": -5.204170427930421e-18,
+          "reference_pre_mass": 0.0043133829009997906,
+          "soil_enthalpy_delta": [
+            -5.587935447692871e-09,
+            -1.30385160446167e-08,
+            -1.862645149230957e-09,
+            1.30385160446167e-08,
+            4.0978193283081055e-08,
+            -7.450580596923828e-09,
+            0.0,
+            -2.2351741790771484e-08,
+            -7.450580596923828e-09,
+            -1.6763806343078613e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.004310548728544821,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_2048",
+      "clock": 13,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 3.7947076036992655e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": -1.7053025658242404e-13,
+          "history_delta": 2.9103830456733704e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 2.5389769701039102e-11,
+            "applicable": true,
+            "constant_d_prediction": 2.6564853486629793e-10,
+            "producer_denominator_reconstructed": 9.795217636998643e-09,
+            "reference_denominator_reconstructed": 9.795217636998643e-09
+          },
+          "litter_enthalpy_delta": -1.546140993013978e-11,
+          "mass_delta": 4.336808689942018e-18,
+          "reference_pre_mass": 0.004310548728544818,
+          "soil_enthalpy_delta": [
+            -1.862645149230957e-09,
+            -4.6566128730773926e-09,
+            0.0,
+            7.450580596923828e-09,
+            3.725290298461914e-08,
+            3.725290298461914e-09,
+            1.862645149230957e-08,
+            -9.313225746154785e-09,
+            -5.587935447692871e-09,
+            0.0
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 4.391018798566293e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.2079226507921703e-13,
+          "history_delta": -5.238689482212067e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 7.428121511389203e-12,
+            "applicable": true,
+            "constant_d_prediction": -5.312970697325959e-10,
+            "producer_denominator_reconstructed": 9.795217636998643e-09,
+            "reference_denominator_reconstructed": 9.795217636998643e-09
+          },
+          "litter_enthalpy_delta": -1.0095391189679503e-10,
+          "mass_delta": -2.6020852139652106e-18,
+          "reference_pre_mass": 0.004310548728544826,
+          "soil_enthalpy_delta": [
+            1.862645149230957e-09,
+            -8.381903171539307e-09,
+            -3.725290298461914e-09,
+            3.725290298461914e-09,
+            2.60770320892334e-08,
+            0.0,
+            -4.0978193283081055e-08,
+            -1.862645149230957e-08,
+            -2.60770320892334e-08,
+            -2.2351741790771484e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.005028000610559173,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_2048",
+      "clock": 14,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 5.149960319306146e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 2.1316282072803006e-14,
+          "history_delta": 2.9103830456733704e-10,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": -1.8917489796876907e-10,
+          "mass_delta": 8.673617379884035e-19,
+          "reference_pre_mass": 0.005028000610559169,
+          "soil_enthalpy_delta": [
+            1.862645149230957e-09,
+            0.0,
+            7.450580596923828e-09,
+            1.862645149230957e-09,
+            4.0978193283081055e-08,
+            0.0,
+            2.2351741790771484e-08,
+            -7.450580596923828e-09,
+            -1.1175870895385742e-08,
+            -1.4901161193847656e-08
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 5.800481622797449e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": -2.1316282072803006e-14,
+          "history_delta": -5.238689482212067e-10,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": -2.9103830456733704e-11,
+          "mass_delta": 5.204170427930421e-18,
+          "reference_pre_mass": 0.005028000610559176,
+          "soil_enthalpy_delta": [
+            -2.7939677238464355e-09,
+            -9.313225746154785e-10,
+            1.862645149230957e-09,
+            1.4901161193847656e-08,
+            7.450580596923828e-09,
+            -2.2351741790771484e-08,
+            -4.470348358154297e-08,
+            0.0,
+            -2.2351741790771484e-08,
+            -3.166496753692627e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.005024751676980259,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_2048",
+      "clock": 15,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": 5.854691731421724e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 2.4158453015843406e-13,
+          "history_delta": 1.1641532182693481e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 4.861724843252858e-11,
+            "applicable": true,
+            "constant_d_prediction": 6.779807339440624e-11,
+            "producer_denominator_reconstructed": 1.2793309522862728e-08,
+            "reference_denominator_reconstructed": 1.2793309522862728e-08
+          },
+          "litter_enthalpy_delta": 1.9736035028472543e-10,
+          "mass_delta": 3.469446951953614e-18,
+          "reference_pre_mass": 0.005024751676980258,
+          "soil_enthalpy_delta": [
+            7.450580596923828e-09,
+            7.450580596923828e-09,
+            1.4901161193847656e-08,
+            1.6763806343078613e-08,
+            3.725290298461914e-08,
+            4.470348358154297e-08,
+            4.470348358154297e-08,
+            9.313225746154785e-09,
+            -1.30385160446167e-08,
+            -9.313225746154785e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": 7.26415455565288e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 2.4158453015843406e-13,
+          "history_delta": 4.0745362639427185e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 6.65186027834378e-13,
+            "applicable": true,
+            "constant_d_prediction": 4.0678844036643747e-10,
+            "producer_denominator_reconstructed": 1.2793309522862728e-08,
+            "reference_denominator_reconstructed": 1.2793309522862728e-08
+          },
+          "litter_enthalpy_delta": -3.3651303965598345e-11,
+          "mass_delta": 1.734723475976807e-18,
+          "reference_pre_mass": 0.005024751676980254,
+          "soil_enthalpy_delta": [
+            -5.587935447692871e-09,
+            -6.51925802230835e-09,
+            -3.725290298461914e-09,
+            0.0,
+            -1.862645149230957e-08,
+            2.60770320892334e-08,
+            -8.940696716308594e-08,
+            -3.725290298461914e-09,
+            -3.725290298461914e-09,
+            -5.4016709327697754e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.00574178651175832,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_2048",
+      "cumulative_mass": {
+        "producer_final_minus_initial_kg_m2": 0.0021417865117583203,
+        "reference_final_mass_delta_kg_m2": {
+          "coarse": 3.469446951953614e-18,
+          "fine": 1.734723475976807e-18
+        },
+        "reference_final_minus_initial_kg_m2": {
+          "coarse": 0.002141786511758317,
+          "fine": 0.0021417865117583186
+        },
+        "reference_producer_change_delta_kg_m2": {
+          "coarse": 3.469446951953614e-18,
+          "fine": 1.734723475976807e-18
+        },
+        "residual_kg_m2": -4.336808689942018e-19,
+        "sum_clock_changes_kg_m2": 0.00214178651175832
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_4096",
+      "clock": 10,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": -1.5585406229479126e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 2.4158453015843406e-13,
+          "history_delta": 0.0,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": 3.637978807091713e-12,
+          "mass_delta": -8.673617379884035e-19,
+          "reference_pre_mass": 0.0036,
+          "soil_enthalpy_delta": [
+            2.7939677238464355e-09,
+            -1.862645149230957e-09,
+            0.0,
+            1.30385160446167e-08,
+            2.9802322387695312e-08,
+            0.0,
+            -3.725290298461914e-09,
+            -7.450580596923828e-09,
+            0.0,
+            7.450580596923828e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": -1.4365678785432934e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 1.4210854715202004e-13,
+          "history_delta": 0.0,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": 1.127773430198431e-10,
+          "mass_delta": 2.6020852139652106e-18,
+          "reference_pre_mass": 0.0036,
+          "soil_enthalpy_delta": [
+            8.381903171539307e-09,
+            -1.30385160446167e-08,
+            9.313225746154785e-09,
+            1.6763806343078613e-08,
+            1.4901161193847656e-08,
+            -3.3527612686157227e-08,
+            4.470348358154297e-08,
+            -1.30385160446167e-08,
+            -1.4901161193847656e-08,
+            -1.4901161193847656e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.0035955784204767657,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_4096",
+      "clock": 11,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": -3.2526065174565133e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 2.3447910280083306e-13,
+          "history_delta": -1.1641532182693481e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 4.105186386258216e-12,
+            "applicable": true,
+            "constant_d_prediction": -1.2052050821319303e-10,
+            "producer_denominator_reconstructed": 7.196797879860384e-09,
+            "reference_denominator_reconstructed": 7.196797879860384e-09
+          },
+          "litter_enthalpy_delta": -1.255102688446641e-10,
+          "mass_delta": 0.0,
+          "reference_pre_mass": 0.0035955784204767666,
+          "soil_enthalpy_delta": [
+            -1.862645149230957e-09,
+            -1.862645149230957e-09,
+            -5.587935447692871e-09,
+            7.450580596923828e-09,
+            1.1175870895385742e-08,
+            7.450580596923828e-09,
+            2.60770320892334e-08,
+            -1.30385160446167e-08,
+            -3.725290298461914e-09,
+            3.725290298461914e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": -3.0086610286472748e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 2.984279490192421e-13,
+          "history_delta": 3.4924596548080444e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": -1.2315559158774622e-11,
+            "applicable": true,
+            "constant_d_prediction": 3.6156152463957907e-10,
+            "producer_denominator_reconstructed": 7.196797879860384e-09,
+            "reference_denominator_reconstructed": 7.196797879860384e-09
+          },
+          "litter_enthalpy_delta": -2.7284841053187847e-11,
+          "mass_delta": -8.673617379884035e-19,
+          "reference_pre_mass": 0.003595578420476763,
+          "soil_enthalpy_delta": [
+            0.0,
+            -1.210719347000122e-08,
+            5.587935447692871e-09,
+            9.313225746154785e-09,
+            7.078051567077637e-08,
+            1.4901161193847656e-08,
+            0.0,
+            -1.30385160446167e-08,
+            -1.1175870895385742e-08,
+            -1.6763806343078613e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.00431338290099979,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_4096",
+      "clock": 12,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": -5.2583805365546965e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 7.105427357601002e-14,
+          "history_delta": -1.1641532182693481e-10,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": 1.3369572116062045e-10,
+          "mass_delta": 2.6020852139652106e-18,
+          "reference_pre_mass": 0.00431338290099979,
+          "soil_enthalpy_delta": [
+            -4.6566128730773926e-09,
+            -3.725290298461914e-09,
+            -1.1175870895385742e-08,
+            1.4901161193847656e-08,
+            2.2351741790771484e-08,
+            1.1175870895385742e-08,
+            4.0978193283081055e-08,
+            -7.450580596923828e-09,
+            -5.587935447692871e-09,
+            -3.725290298461914e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": -5.068645156369733e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 9.947598300641403e-14,
+          "history_delta": 3.4924596548080444e-10,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": -1.8280843505635858e-10,
+          "mass_delta": -5.204170427930421e-18,
+          "reference_pre_mass": 0.0043133829009997906,
+          "soil_enthalpy_delta": [
+            -5.587935447692871e-09,
+            -1.30385160446167e-08,
+            -1.862645149230957e-09,
+            1.30385160446167e-08,
+            4.0978193283081055e-08,
+            -7.450580596923828e-09,
+            0.0,
+            -2.2351741790771484e-08,
+            -7.450580596923828e-09,
+            -1.6763806343078613e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.004310548728544821,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_4096",
+      "clock": 13,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": -7.48099499014998e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": -5.684341886080802e-14,
+          "history_delta": 2.9103830456733704e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 2.5389769701039102e-11,
+            "applicable": true,
+            "constant_d_prediction": 2.6564853486629793e-10,
+            "producer_denominator_reconstructed": 9.795217636998643e-09,
+            "reference_denominator_reconstructed": 9.795217636998643e-09
+          },
+          "litter_enthalpy_delta": -6.639311322942376e-11,
+          "mass_delta": 4.336808689942018e-18,
+          "reference_pre_mass": 0.004310548728544818,
+          "soil_enthalpy_delta": [
+            -1.862645149230957e-09,
+            -4.6566128730773926e-09,
+            0.0,
+            7.450580596923828e-09,
+            3.725290298461914e-08,
+            3.725290298461914e-09,
+            1.862645149230957e-08,
+            -9.313225746154785e-09,
+            -5.587935447692871e-09,
+            0.0
+          ]
+        },
+        "fine": {
+          "age_moment_delta": -6.884683795282953e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 2.3447910280083306e-13,
+          "history_delta": -5.238689482212067e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 7.428121511389203e-12,
+            "applicable": true,
+            "constant_d_prediction": -5.312970697325959e-10,
+            "producer_denominator_reconstructed": 9.795217636998643e-09,
+            "reference_denominator_reconstructed": 9.795217636998643e-09
+          },
+          "litter_enthalpy_delta": -1.5188561519607902e-10,
+          "mass_delta": -2.6020852139652106e-18,
+          "reference_pre_mass": 0.004310548728544826,
+          "soil_enthalpy_delta": [
+            1.862645149230957e-09,
+            -8.381903171539307e-09,
+            -3.725290298461914e-09,
+            3.725290298461914e-09,
+            2.60770320892334e-08,
+            0.0,
+            -4.0978193283081055e-08,
+            -1.862645149230957e-08,
+            -2.60770320892334e-08,
+            -2.2351741790771484e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.005028000610559173,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_4096",
+      "clock": 14,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": -9.703609443745265e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 0.0,
+          "history_delta": 2.9103830456733704e-10,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": -1.3096723705530167e-10,
+          "mass_delta": 8.673617379884035e-19,
+          "reference_pre_mass": 0.005028000610559169,
+          "soil_enthalpy_delta": [
+            1.862645149230957e-09,
+            0.0,
+            7.450580596923828e-09,
+            1.862645149230957e-09,
+            4.0978193283081055e-08,
+            0.0,
+            2.2351741790771484e-08,
+            -7.450580596923828e-09,
+            -1.1175870895385742e-08,
+            -1.4901161193847656e-08
+          ]
+        },
+        "fine": {
+          "age_moment_delta": -9.053088140253962e-18,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": -4.263256414560601e-14,
+          "history_delta": -5.238689482212067e-10,
+          "inverse_cover": {
+            "applicable": false,
+            "reason": "null_endpoint_no_inverse_update"
+          },
+          "litter_enthalpy_delta": 2.9103830456733704e-11,
+          "mass_delta": 5.204170427930421e-18,
+          "reference_pre_mass": 0.005028000610559176,
+          "soil_enthalpy_delta": [
+            -2.7939677238464355e-09,
+            -9.313225746154785e-10,
+            1.862645149230957e-09,
+            1.4901161193847656e-08,
+            7.450580596923828e-09,
+            -2.2351741790771484e-08,
+            -4.470348358154297e-08,
+            0.0,
+            -2.2351741790771484e-08,
+            -3.166496753692627e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.005024751676980259,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_4096",
+      "clock": 15,
+      "comparisons": {
+        "coarse": {
+          "age_moment_delta": -1.2576745200831851e-17,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 4.547473508864641e-13,
+          "history_delta": 1.1641532182693481e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 4.861724843252858e-11,
+            "applicable": true,
+            "constant_d_prediction": 6.779807339440624e-11,
+            "producer_denominator_reconstructed": 1.2793309522862728e-08,
+            "reference_denominator_reconstructed": 1.2793309522862728e-08
+          },
+          "litter_enthalpy_delta": 2.8467184165492654e-10,
+          "mass_delta": 3.469446951953614e-18,
+          "reference_pre_mass": 0.005024751676980258,
+          "soil_enthalpy_delta": [
+            7.450580596923828e-09,
+            7.450580596923828e-09,
+            1.4901161193847656e-08,
+            1.6763806343078613e-08,
+            3.725290298461914e-08,
+            4.470348358154297e-08,
+            4.470348358154297e-08,
+            9.313225746154785e-09,
+            -1.30385160446167e-08,
+            -9.313225746154785e-09
+          ]
+        },
+        "fine": {
+          "age_moment_delta": -1.1167282376600696e-17,
+          "cover_fraction_delta": 0.0,
+          "enthalpy_delta": 4.547473508864641e-13,
+          "history_delta": 4.0745362639427185e-10,
+          "inverse_cover": {
+            "actual_minus_prediction_remainder": 6.65186027834378e-13,
+            "applicable": true,
+            "constant_d_prediction": 4.0678844036643747e-10,
+            "producer_denominator_reconstructed": 1.2793309522862728e-08,
+            "reference_denominator_reconstructed": 1.2793309522862728e-08
+          },
+          "litter_enthalpy_delta": 5.3660187404602766e-11,
+          "mass_delta": 1.734723475976807e-18,
+          "reference_pre_mass": 0.005024751676980254,
+          "soil_enthalpy_delta": [
+            -5.587935447692871e-09,
+            -6.51925802230835e-09,
+            -3.725290298461914e-09,
+            0.0,
+            -1.862645149230957e-08,
+            2.60770320892334e-08,
+            -8.940696716308594e-08,
+            -3.725290298461914e-09,
+            -3.725290298461914e-09,
+            -5.4016709327697754e-08
+          ]
+        }
+      },
+      "mass_reconstruction": {
+        "reconstructed_post_mass_kg_m2": 0.00574178651175832,
+        "residual_kg_m2": 0.0
+      },
+      "qualification": "NOT_ASSESSED"
+    },
+    {
+      "arm": "dyadic_1800_4096",
+      "cumulative_mass": {
+        "producer_final_minus_initial_kg_m2": 0.0021417865117583203,
+        "reference_final_mass_delta_kg_m2": {
+          "coarse": 3.469446951953614e-18,
+          "fine": 1.734723475976807e-18
+        },
+        "reference_final_minus_initial_kg_m2": {
+          "coarse": 0.002141786511758317,
+          "fine": 0.0021417865117583186
+        },
+        "reference_producer_change_delta_kg_m2": {
+          "coarse": 3.469446951953614e-18,
+          "fine": 1.734723475976807e-18
+        },
+        "residual_kg_m2": -4.336808689942018e-19,
+        "sum_clock_changes_kg_m2": 0.00214178651175832
+      },
+      "qualification": "NOT_ASSESSED"
+    }
+  ]
+}

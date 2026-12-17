@@ -1,0 +1,18 @@
+Ran: .venv/bin/python native_b_rk4_temporal_postprocess_test.py
+PASS: valid fixture plus 11 reporter-path corruptions rejected
+
+Ran: tools/dev/develop bash -eu -c 'tools/dev/heavy cargo clippy -p openwepp-hillslope-orchestrator --tests -- -D warnings'
+Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.53s
+
+Ran: tools/dev/develop bash -eu -c 'tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator original_clock_ten_seed_is_exact_and_hydraulically_zero_through_clock_fifteen --status-level fail'
+Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+Finished `test` profile [unoptimized + debuginfo] target(s) in 5.22s
+Nextest run ID 0180d57f-3f66-4803-a6f0-4f147b560553 with nextest profile: default
+Starting 1 test across 7 binaries (847 tests skipped)
+Summary [0.035s] 1 test run: 1 passed, 847 skipped
+
+Ran: tools/dev/develop rustfmt --edition 2024 crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+PASS; final solver SHA-256 f1fe08b4c115eb495bdc90af8f1c5b5ef7686fde731d110c6f26efdec7290496.
+
+Limit: r1 recorded only a summary of its initial strict-Clippy failure rather than raw stdout/stderr. This r2 file retains the actual final successful command output. No ignored temporal-support trajectory was run.

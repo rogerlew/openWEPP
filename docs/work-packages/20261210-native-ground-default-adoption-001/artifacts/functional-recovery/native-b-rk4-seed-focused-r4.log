@@ -1,0 +1,96 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0507]: cannot move out of `self.prior` which is behind a mutable reference
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:138:68
+    |
+137 |     fn drop(&mut self) {
+    |             --------- move occurs because `self.prior` has type `GenericColdTestState`, which does not implement the `Copy` trait
+138 |         GENERIC_COLD_TEST_STATE.with(|state| *state.borrow_mut() = self.prior);
+    |                                                                    ^^^^^^^^^^ `self.prior` is moved here
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+138 |         GENERIC_COLD_TEST_STATE.with(|state| *state.borrow_mut() = self.prior.clone());
+    |                                                                              ++++++++
+
+error[E0499]: cannot borrow `state` as mutable more than once at a time
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:174:13
+    |
+168 |         let clock = state
+    |                     ----- first mutable borrow occurs here
+...
+174 |             state.stats.accepted_pairs += 1;
+    |             ^^^^^ second mutable borrow occurs here
+175 |             clock.accepted_pairs += 1;
+    |             ------------------------- first borrow later used here
+
+error[E0499]: cannot borrow `state` as mutable more than once at a time
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:176:13
+    |
+168 |           let clock = state
+    |                       ----- first mutable borrow occurs here
+...
+176 |               state.stats.accepted_support_min_s = Some(
+    |               ^^^^^ second mutable borrow occurs here
+...
+189 | /                 clock
+190 | |                     .accepted_support_min_s
+    | |___________________________________________- first borrow later used here
+
+error[E0502]: cannot borrow `state` as immutable because it is also borrowed as mutable
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:177:17
+    |
+168 |           let clock = state
+    |                       ----- mutable borrow occurs here
+...
+177 |                   state
+    |                   ^^^^^ immutable borrow occurs here
+...
+189 | /                 clock
+190 | |                     .accepted_support_min_s
+    | |___________________________________________- mutable borrow later used here
+
+error[E0499]: cannot borrow `state` as mutable more than once at a time
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:182:13
+    |
+168 |           let clock = state
+    |                       ----- first mutable borrow occurs here
+...
+182 |               state.stats.accepted_support_max_s = Some(
+    |               ^^^^^ second mutable borrow occurs here
+...
+189 | /                 clock
+190 | |                     .accepted_support_min_s
+    | |___________________________________________- first borrow later used here
+
+error[E0502]: cannot borrow `state` as immutable because it is also borrowed as mutable
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:183:17
+    |
+168 |           let clock = state
+    |                       ----- mutable borrow occurs here
+...
+183 |                   state
+    |                   ^^^^^ immutable borrow occurs here
+...
+189 | /                 clock
+190 | |                     .accepted_support_min_s
+    | |___________________________________________- mutable borrow later used here
+
+error[E0499]: cannot borrow `state` as mutable more than once at a time
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:199:13
+    |
+168 |         let clock = state
+    |                     ----- first mutable borrow occurs here
+...
+199 |             state.stats.rejected_pairs += 1;
+    |             ^^^^^ second mutable borrow occurs here
+200 |             clock.rejected_pairs += 1;
+    |             ------------------------- first borrow later used here
+
+Some errors have detailed explanations: E0499, E0502, E0507.
+For more information about an error, try `rustc --explain E0499`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 7 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

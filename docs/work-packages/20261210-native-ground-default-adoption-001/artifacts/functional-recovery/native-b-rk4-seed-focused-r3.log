@@ -1,0 +1,101 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1380:45
+     |
+1380 |         let support: ColdSnowRawSupportV1 = decode(input["cold_support"].clone());
+     |                      --------------------   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `ColdSnowRawSupportV1`, found `Binding`
+     |                      |
+     |                      expected due to this
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1382:35
+     |
+1382 |         let cold: ColdSnowDayV1 = decode(day["cold_snow"].clone());
+     |                   -------------   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `ColdSnowDayV1`, found `Binding`
+     |                   |
+     |                   expected due to this
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1383:59
+     |
+1383 |         let identity: SuppliedNativeEnvelopeDayIdentity = decode(day["identity"].clone());
+     |                       ---------------------------------   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `SuppliedNativeEnvelopeDayIdentity`, found `Binding`
+     |                       |
+     |                       expected due to this
+
+error[E0277]: a value of type `Vec<SuppliedNativeEnvelopeRequest>` cannot be built from an iterator over elements of type `supplied_native_contract::Binding`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1391:14
+     |
+1391 |             .collect();
+     |              ^^^^^^^ value of type `Vec<SuppliedNativeEnvelopeRequest>` cannot be built from `std::iter::Iterator<Item=supplied_native_contract::Binding>`
+     |
+help: the trait `FromIterator<supplied_native_contract::Binding>` is not implemented for `Vec<SuppliedNativeEnvelopeRequest>`
+      but trait `FromIterator<SuppliedNativeEnvelopeRequest>` is implemented for it
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/vec/mod.rs:3862:0
+     = help: for that trait implementation, expected `SuppliedNativeEnvelopeRequest`, found `supplied_native_contract::Binding`
+note: the method call chain might not have had the expected associated types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1390:14
+     |
+1385 |         let requests: Vec<SuppliedNativeEnvelopeRequest> = day["requests"]
+     |                                                            --------------- this expression has type `Value`
+...
+1388 |             .iter()
+     |              ------ `Iterator::Item` is `&Value` here
+1389 |             .cloned()
+     |              -------- `Iterator::Item` changed to `Value` here
+1390 |             .map(decode)
+     |              ^^^^^^^^^^^ `Iterator::Item` changed to `Binding` here
+note: required by a bound in `collect`
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/iterator.rs:2051:4
+
+error[E0277]: a value of type `Vec<SuppliedNativeEnvelopeRainReceipt>` cannot be built from an iterator over elements of type `supplied_native_contract::Binding`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1398:14
+     |
+1398 |             .collect();
+     |              ^^^^^^^ value of type `Vec<SuppliedNativeEnvelopeRainReceipt>` cannot be built from `std::iter::Iterator<Item=supplied_native_contract::Binding>`
+     |
+help: the trait `FromIterator<supplied_native_contract::Binding>` is not implemented for `Vec<SuppliedNativeEnvelopeRainReceipt>`
+      but trait `FromIterator<SuppliedNativeEnvelopeRainReceipt>` is implemented for it
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/vec/mod.rs:3862:0
+     = help: for that trait implementation, expected `SuppliedNativeEnvelopeRainReceipt`, found `supplied_native_contract::Binding`
+note: the method call chain might not have had the expected associated types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1397:14
+     |
+1392 |         let rain: Vec<SuppliedNativeEnvelopeRainReceipt> = day["rain_receipts"]
+     |                                                            -------------------- this expression has type `Value`
+...
+1395 |             .iter()
+     |              ------ `Iterator::Item` is `&Value` here
+1396 |             .cloned()
+     |              -------- `Iterator::Item` changed to `Value` here
+1397 |             .map(decode)
+     |              ^^^^^^^^^^^ `Iterator::Item` changed to `Binding` here
+note: required by a bound in `collect`
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/iterator.rs:2051:4
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1400:67
+     |
+1400 |             SuppliedNativeDayEnvelope::try_new(binding, identity, forcing_source, requests, rain)
+     |             ----------------------------------                    ^^^^^^^^^^^^^^ expected `Provenance`, found `Binding`
+     |             |
+     |             arguments to this function are incorrect
+     |
+note: associated function defined here
+    --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:601:12
+     |
+ 601 |     pub fn try_new(
+     |            ^^^^^^^
+...
+ 604 |         forcing_source: Provenance,
+     |         --------------------------
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 6 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

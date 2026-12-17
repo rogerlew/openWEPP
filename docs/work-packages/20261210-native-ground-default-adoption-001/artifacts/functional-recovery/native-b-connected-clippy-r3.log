@@ -1,0 +1,326 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1430:9
+     |
+1430 |         assert_eq!(scales.h, 6.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1431:9
+     |
+1431 |         assert_eq!(auth.snow_contact_j_m2, 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1436:9
+     |
+1436 | /         assert_eq!(
+1437 | |             v2_hourly_contact_scale(-1.0, -2.0, 1.0).expect("ordered contact join"),
+1438 | |             3.0
+1439 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-hillslope-output` (lib test) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2048:536
+     |
+2048 | ...adf705a2f19119168a27374cf82d7","length_bytes":9227603}});
+     |                                                  ^^^^^^^ help: consider: `9_227_603`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2102:29
+     |
+2102 |             enthalpy_j_m2: -17.540609330314524,
+     |                             ^^^^^^^^^^^^^^^^^^ help: consider: `17.540_609_330_314_524`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2103:33
+     |
+2103 |             temperature_k: Some(270.83642379836516),
+     |                                 ^^^^^^^^^^^^^^^^^^ help: consider: `270.836_423_798_365_16`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2115:43
+     |
+2115 |                 actual_vapor_pressure_pa: 361.63320359603375,
+     |                                           ^^^^^^^^^^^^^^^^^^ help: consider: `361.633_203_596_033_75`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2118:31
+     |
+2118 |                 half_width_k: 1.3475016658048844e-09,
+     |                               ^^^^^^^^^^^^^^^^^^^^^^ help: consider: `1.347_501_665_804_884_4e-09`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2119:42
+     |
+2119 |                 absolute_residual_kg_m3: 3.279117428978129e-13,
+     |                                          ^^^^^^^^^^^^^^^^^^^^^ help: consider: `3.279_117_428_978_129e-13`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2284:33
+     |
+2284 |                 "length_bytes": 9227603}
+     |                                 ^^^^^^^ help: consider: `9_227_603`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2484:72
+     |
+2484 |             actual_vapor_pressure: ActualVaporPressurePascals::try_new(361.63320359603375)
+     |                                                                        ^^^^^^^^^^^^^^^^^^ help: consider: `361.633_203_596_033_75`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2528:51
+     |
+2528 |                         actual_vapor_pressure_pa: 361.63320359603375,
+     |                                                   ^^^^^^^^^^^^^^^^^^ help: consider: `361.633_203_596_033_75`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2617:72
+     |
+2617 |             actual_vapor_pressure: ActualVaporPressurePascals::try_new(361.63320359603375).expect("vapor"),
+     |                                                                        ^^^^^^^^^^^^^^^^^^ help: consider: `361.633_203_596_033_75`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2621:66
+     |
+2621 |             "air_temperature_k":273.7,"actual_vapor_pressure_pa":361.63320359603375,
+     |                                                                  ^^^^^^^^^^^^^^^^^^ help: consider: `361.633_203_596_033_75`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:575:9
+    |
+575 | /         const V2_TOP: &[&str] = &[
+576 | |             "schema", "version", "sink_id", "binding", "identity", "requests",
+577 | |             "rain_receipts", "initial_state", "final_state", "authoritative", "diagnostics",
+578 | |             "residuals", "plant_free", "cold_snow",
+579 | |         ];
+    | |__________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+    = note: `-D clippy::items-after-statements` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:587:9
+    |
+587 | /         const V2_COLD: &[&str] = &[
+588 | |             "control", "raw_basis_sha256", "initial_snow", "final_snow", "initial_cover",
+589 | |             "final_cover", "clocks", "snow_residuals", "combined_residuals",
+590 | |         ];
+    | |__________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: could not compile `openwepp-runner` (lib) due to 2 previous errors
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1974:44
+     |
+1974 |             .map(|(index, _)| day_envelope(&input, index).expect("valid common envelope"))
+     |                                            ^^^^^^ help: change this to: `input`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_borrow
+     = note: `-D clippy::needless-borrow` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_borrow)]`
+
+error: this function has too many lines (159/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2058:5
+     |
+2058 |     fn shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (356/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2221:5
+     |
+2221 |     fn executes_valid_ten_layer_warm_null_v2_day_zero() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (185/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2591:5
+     |
+2591 |     fn executes_v2_ten_layer_occupied_hydraulic_bridge_with_edges() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2683:39
+     |
+2683 |               nonzero_thermal_energy |= c0.pre_ground().litter.enthalpy.as_j_m2()
+     |  _______________________________________^
+2684 | |                 != c0.post_ground().litter.enthalpy.as_j_m2()
+     | |_____________________________________________________________^ help: consider comparing them within some margin of error: `(c0.pre_ground().litter.enthalpy.as_j_m2() - c0.post_ground().litter.enthalpy.as_j_m2()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2685:20
+     |
+2685 |                   || c1.pre_ground().litter.enthalpy.as_j_m2()
+     |  ____________________^
+2686 | |                     != c1.post_ground().litter.enthalpy.as_j_m2()
+     | |_________________________________________________________________^ help: consider comparing them within some margin of error: `(c1.pre_ground().litter.enthalpy.as_j_m2() - c1.post_ground().litter.enthalpy.as_j_m2()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2688:21
+     |
+2688 |                     pre.enthalpy.as_j_m2() != post.enthalpy.as_j_m2()
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(pre.enthalpy.as_j_m2() - post.enthalpy.as_j_m2()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2691:21
+     |
+2691 |                     pre.enthalpy.as_j_m2() != post.enthalpy.as_j_m2()
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(pre.enthalpy.as_j_m2() - post.enthalpy.as_j_m2()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2701:17
+     |
+2701 |                 pre.liquid.as_kg_m2() != post.liquid.as_kg_m2()
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(pre.liquid.as_kg_m2() - post.liquid.as_kg_m2()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-runner` (lib test) due to 22 previous errors
+error: manual implementation of `midpoint` which can overflow
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs:353:17
+    |
+353 | /                 (geometry.clock_shortwave_w_m2()[0][band]
+354 | |                     + geometry.clock_shortwave_w_m2()[1][band])
+355 | |                     / 2.0,
+    | |_________________________^ help: use `f64::midpoint` instead: `f64::midpoint(geometry.clock_shortwave_w_m2()[0][band], geometry.clock_shortwave_w_m2()[1][band])`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_midpoint
+    = note: `-D clippy::manual-midpoint` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_midpoint)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs:352:13
+    |
+352 | /             assert_eq!(
+353 | |                 (geometry.clock_shortwave_w_m2()[0][band]
+354 | |                     + geometry.clock_shortwave_w_m2()[1][band])
+355 | |                     / 2.0,
+356 | |                 geometry.hourly_shortwave_w_m2()[band]
+357 | |             );
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+    = note: `-D clippy::float-cmp` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: this function has too many lines (192/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1319:5
+     |
+1319 |     fn generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1415:20
+     |
+1415 |                 if litter_temperature != snow_temperature {
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(litter_temperature - snow_temperature).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this function has too many lines (123/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1980:5
+     |
+1980 |     fn generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2129:9
+     |
+2129 |         assert_eq!(radiation.lw_down_w_m2(), request.forcing.lw_down_w_m2);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2130:9
+     |
+2130 | /         assert_eq!(
+2131 | |             radiation.pre_carried_fraction(),
+2132 | |             records[0].pre_cover.fraction().get()
+2133 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2134:9
+     |
+2134 |         assert_eq!(radiation.geometry().hourly_shortwave_w_m2(), [0.; 4]);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this function has too many lines (117/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2293:5
+     |
+2293 |     fn generic_bare_endpoint_arrival_enters_the_next_occupied_clock() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 9 previous errors

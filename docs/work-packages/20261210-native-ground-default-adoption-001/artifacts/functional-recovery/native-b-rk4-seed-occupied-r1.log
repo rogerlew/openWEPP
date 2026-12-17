@@ -1,0 +1,41 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0425]: cannot find function `generic_dry_snow_arrival_store` in module `super::super`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1467:34
+     |
+1467 |         let snow = super::super::generic_dry_snow_arrival_store(
+     |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in `super::super`
+     |
+help: consider importing this function
+     |
+1273 +     use crate::native_ground::generic_dry_snow_arrival_store;
+     |
+help: if you import `generic_dry_snow_arrival_store`, refer to it directly
+     |
+1467 -         let snow = super::super::generic_dry_snow_arrival_store(
+1467 +         let snow = generic_dry_snow_arrival_store(
+     |
+
+error[E0422]: cannot find struct, variant or union type `NativeGroundOccupiedSnowEvent` in module `super::super`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1476:65
+     |
+1476 |         owner.occupied_snow_event = Some(Box::new(super::super::NativeGroundOccupiedSnowEvent {
+     |                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in `super::super`
+     |
+help: consider importing this struct
+     |
+1273 +     use crate::native_ground::NativeGroundOccupiedSnowEvent;
+     |
+help: if you import `NativeGroundOccupiedSnowEvent`, refer to it directly
+     |
+1476 -         owner.occupied_snow_event = Some(Box::new(super::super::NativeGroundOccupiedSnowEvent {
+1476 +         owner.occupied_snow_event = Some(Box::new(NativeGroundOccupiedSnowEvent {
+     |
+
+Some errors have detailed explanations: E0422, E0425.
+For more information about an error, try `rustc --explain E0422`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 2 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

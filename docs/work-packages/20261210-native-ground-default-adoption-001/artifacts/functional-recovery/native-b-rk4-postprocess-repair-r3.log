@@ -1,0 +1,7 @@
+Ran: .venv/bin/python -m py_compile native_b_rk4_temporal_postprocess.py native_b_rk4_temporal_postprocess_test.py
+PASS
+
+Ran: .venv/bin/python native_b_rk4_temporal_postprocess_test.py
+PASS: valid fixture plus 13 reporter-path/custody corruptions rejected and cap branches covered
+
+Python-only r3 correction. Rust source, Cargo evidence, and the ignored trajectory were not rerun or dispatched because they are unchanged by this correction.

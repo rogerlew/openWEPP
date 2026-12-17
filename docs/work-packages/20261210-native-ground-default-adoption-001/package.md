@@ -2,27 +2,33 @@
 
 ## Functional model ExecPlan
 
-**Current recovery state (2026-12-16, after outage):** Ordinary supplied-native
-bare two-day execution, typed daily balances, atomic publication and retry are
-implemented and independently reviewed. A remains unqualified because the current
-dependency gate fails; B–F remain unaccepted and legacy remains default. The full
-production regression ran2869PASS/one stale test assertionFAIL/39skipped; that
-assertion is corrected and its7-test suite passes, with no production change.
-Workspace strict lint, runner40, auth11 3, authority admission and doctests pass.
-The final rebuilt CLI passes21 acceptance checks and its two-day independent audit.
-B cold-control authority passed same-review r8; subsequent NG37/NP17 custody
-completion and raw thermal component now pass both independent reviews and A0.
-Raw preparation has3 qualification and10 public tests PASS; generic owner
-endpoint/rollback tests6 and timing1 PASS. V2 common admission compiles but
-ordinary execution and V2 publication remain under integration. NP18/PC5 witness
-custody authority, PC5 adapter component and premeasurement oracle now pass both
-independent reviews; connected V2 execution/publication remain unqualified.
-The frozen original occupied cold-control now completes ordinary V2 CLI execution
-and publishes a full day; independent comparison fails the frozen cover-history
-limit while its other reported predicates pass. No qualified default switch.
-Outage/restart credit17.6467h is excluded. Latest posted active total14.2191h plus
-ongoing work remains within the unchanged24-hour hillslope allowance. Full delivery
-within that allowance is unestablished; see the shared ledger and B forecast.
+**Current recovery state (2026-12-17, after outage):** Ordinary supplied-native
+bare two-day execution and the original prescribed V2 cold day now run through the
+CLI and publish daily results. The cold day remains numerically unqualified:
+independent comparison fails37 snow-cover history predicates (worst7.212e-8kg/m²
+versus frozen1e-9), while its other reported predicates pass. Independently carried
+10s/3s reference histories agree within the same limit. A bounded test-only
+same-algorithm RK4 refinement diagnostic is being prepared; no physical equation,
+input or tolerance change is authorized by the failure.
+
+V1 CLI21 checks, both byte goldens and independent balances PASS. The preceding frozen integration source passes strict workspace
+Clippy, formatting, doctests and auth11 guards; the new test-only diagnostic is
+under focused validation. Frozen full regression
+is2930PASS/one stale exact-error assertionFAIL/39skipped; that assertion is corrected
+and its focused test passes, but no green full rerun is claimed. Two independent
+reviewers accept the bounded integration and quality fixes. A remains unqualified
+because of the dependency/security gate; full B transitions/disappearance and C–F
+remain open. Legacy remains default.
+
+Recovery/evidence commit512d504e1c660c9c3356a554b189f95d89f0b073 is pushed and remote
+verified; its source patch reconstructs17 original-run files exactly. Pending live
+production changes remain uncommitted. Original cold CLI debug wall56.397s is a
+workflow observation with concurrent compilation, not deployment qualification;
+functional-recovery runtime remains nonblocking under explicit scope. Outage credit
+17.6467h is excluded. Latest posted active total15.2847h plus ongoing work is charged
+against the unchanged24h hillslope allowance. Full delivery within it remains
+unestablished; F has no automatic allocation. See the shared ledger and current
+scientific diagnostic below.
 
 **Ready for execution, 2026-12-15.** Execute this record from the first
 unmet outcome through qualified default adoption. The lead agent acts as
@@ -397,6 +403,8 @@ next acceptance test with each decision.
 | 2026-12-17T06:58:16Z | 13.3950 | 13.3950 | Outage credit unchanged; concurrent wall counted once | Root; fresh sole implementer cold_audit_finish; same reviewers | V2 publisher/snapshot and NullZero source/evidence reviewed; actual synthetic occupied run exposes bare-audit dispatch and missing dailycontact. Partial fix held, complete custody/balance correction active. 10.6050h remain; no functional milestone. |
 | 2026-12-17T07:25:47Z | 13.8535 | 13.8535 | Outage credit unchanged; all concurrent work charged once | Root hourly reassessment; audit_tests_finish sole writer; same reviewers | Coherent cancelling contact and V2lateaudit rollback tests PASS; final bridge rerun/CLI build underway. Ordinary original control prepared but UNRUN. 10.1465h remain, no functional reset. |
 | 2026-12-17T07:47:43Z | 14.2191 | 14.2191 | Outage credit unchanged; all overlap counted once | Root; sole writer audit_tests_finish; read-only science adviser | Ordinary V2 CLI PASS; independent comparison37history predicatesFAIL. Full2930PASS/1staleexpectationFAIL/39skip; test correction and quality active. 9.7809h remain; no numerical qualification/default adoption. |
+| 2026-12-17T08:24:29Z | 14.8317 | 14.8317 | Outage credit unchanged; concurrent work charged once | Root hourly reassessment; sole diagnostic implementer; same reviewers | Original CLI execution PASS but37historyFAIL; carried reference10/3historyPASS. Quality baseline dual-reviewPASS; test-only RK4hook/seed/mapping checksPASS, complete3armharness pending. 9.1683h remain; no qualified milestone reset. |
+| 2026-12-17T08:51:40Z | 15.2847 | 15.2847 | Outage credit unchanged; concurrent work charged once | Root corrective reassessment; sole reassigned reporter/seed implementer; same primary r2 HOLD | Two incomplete reporter correction cycles; fresh bounded writer repairs actual validation and remaining request custody. No result-bearing batch. 8.7153h remain; no qualified milestone reset. |
 
 ### Prospective hydraulic aggregate correction, 03:44Z
 
@@ -1267,6 +1275,317 @@ Recovery checkpoint intent: commit/push the completed ordinary workflow evidence
 reviewed checker correction and exact reconstructable17-file pre-cleanup source
 patch. Pending live production source is excluded; this publication is recoverable
 evidence, not native-default activation or numerical qualification.
+
+Recovery commit512d504e1c660c9c3356a554b189f95d89f0b073 is pushed and remote main
+verified at the same SHA. It contains105 evidence/checker/documentation paths,
+including exact original input/output and the reconstructable source patch; live
+Rust remains pending. No default or numerical acceptance is claimed.
+
+Prospective next scientific discriminator: adviser-authored
+`native_b_history_carried_refinement_r1.py`, SHA
+3d45e6c7edf068c94d40fc1a9a68a8693602763ab3f21f88fa6549332218ff9d, runs separate
+10s/3s conditional occupied-reference trajectories using distinct module/state/
+cover objects, verifies the sole original seed against input-only arrival, and
+compares independently carried histories at the unchanged1e-9 limit. It marks the
+suppressed local duplicate-pair refinement check NOT_EVALUATED; this is diagnostic
+only, not replacement qualification. No producer terminal resets, tolerance,
+equation, input or original oracle edits. Both reviewers inspect before dispatch;
+root uses pinned runtime libraries and preserves the wrapper/result identities.
+The zero-snow prefix preserves immutable sigma metadata rather than calling the
+oracle's exhaustion helper on never-occupied zero clocks; adviser confirmed this
+pre-execution correction explicitly.
+
+Carried diagnostic first dispatch fails before integration on an overstrict exact
+seed-fraction assertion (`native-b-history-carried-refinement-r1.log`): independently
+formed0.0003599999844480008 versus published0.0003599999844480009, delta5.421e-20.
+Every other seed field agrees exactly. Both same reviewers approve changing only
+that diagnostic assertion to the existing frozen cover-fraction1e-12 tolerance;
+all other exact seed assertions and original oracle/producer predicates stay
+unchanged. Corrected wrapper SHA462caf41ecac23ffc2bf65e738cb00441638c180fda0648bbc6ce3417a6e9646
+is dispatched to `native-b-history-carried-refinement-r2.log`. Prior failed wrapper
+is reconstructed byte-for-byte and hash-verified in
+`native_b_history_carried_refinement_pre_seed_fix.py`; no failed source is lost.
+
+### Independently carried reference history converges at the frozen limit
+
+`native-b-history-carried-refinement-r2.log` completes with diagnostic PASS using
+pinned runtime libraries and wrapper462caf41. Maximum10s−3s history difference is
+9.313225746154785e-10 at clock29 (fraction difference0; mass difference
+1.3877787807814457e-17), within frozen1e-9 at all48 clocks. Both conditional arms
+still report37 producer-history failures. This supports a bounded production
+accuracy discriminator; it does not qualify the producer or establish exact
+mathematical truth. Adviser is specifying same-algorithm RK4 temporal refinement
+at the first affected clocks, with no equation/input/tolerance changes.
+
+Strict workspace/all-target Clippy now PASS (`native-b-connected-clippy-r6.log`),
+and corrected exact-error/atomicity fixture PASS (`native-b-v1-v2-lineage-fixture-r2.log`).
+The initial selected-file pass left owned runfile/publication formatting differences.
+Root rejected calling those unrelated/inherited because they belong to the frozen
+17-file connected-source manifest. The writer then formatted all16 owned Rust files;
+final workspace formatting PASS is retained in `native-b-connected-fmt-r2.log`.
+No formatting waiver or physics edit was used.
+
+### Final quality correction and checks
+
+Same primary closes the sole inaccurate lint rationale after a wording-only fix:
+early support projections precede cursor validation; accepted execution still fails
+closed through the later <=2^53 cursor guard. Executor source SHA
+1cf127a7147463b8038b7badba6a28f351384dc9dfbcc589cb84a0067efe4b7d. No guard,
+comparison, equation or tolerance changes. Bounded source quality review PASS;
+full-r1 remains2930PASS/1FAIL/39skip, original numerical comparison remains37historyFAIL.
+
+Exact checks: `tools/dev/develop bash -eu -c 'cargo fmt --all -- --check'` PASS
+(`native-b-connected-fmt-r2.log`); strict workspace/all-target Clippy uses
+`tools/dev/develop bash -eu -c 'export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings'`
+(r6 PASS; root r7 PASS on final wording/format source,11.03s).
+`tools/dev/develop bash -eu -c 'export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo test --workspace --doc --locked'`
+PASS (`native-b-connected-doctests-r1.log`). Required-suite guard command
+`tools/dev/develop bash -eu -c 'export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract --status-level fail'`
+PASS3/3 (`native-b-connected-auth11-r1.log`). These do not turn the failed full
+regression or scientific history comparison into qualification.
+
+### Prospective bounded RK4 temporal-support diagnostic
+
+Both same reviewers accept the final behavior-preserving quality delta; QA record
+`native-b-quality-qa-r1.md` retains full-regression and scientific HOLDs. Principal
+adopts the science adviser's next diagnostic under existing NativeGround cold
+solver authority and numerical anti-accretion rules. Intent is test-only support
+refinement, not a new physical regime, production option or solver fallback.
+
+Add a thread-local RAII `cfg(test)` ceiling hook only at the existing generic-cold
+stage cap (current `min(CFL,60s)`), plus test-only accepted/rejected count and support
+extrema capture. Other solver regimes and non-test builds retain their behavior.
+Do not change NativeGroundNumericalProfile, equations, tolerances, minimum step,
+64-rejection limit, adaptive doubling/halving, vapor-crossing behavior, precipitation
+custody, cover formula or original input. First focused checks prove cap selection,
+thread/guard restoration and unchanged non-generic regimes.
+
+One planned three-arm batch carries clocks10–15 independently from the exact frozen
+first-occupied clock10 prestate, using original material/parameters/cover/identities
+and subsequent input endpoint receipts through real generic owner transactions.
+Assert the seed matches the original snapshot/arrival and that these clocks have
+zero hydraulic edges; never install subsequent producer states. Arms are existing
+60s ceiling,1800/2048s and1800/4096s (dyadic refinements). Initial proposal remains
+1800/64s and normal cap rejection chooses legal support. Report actual accepted
+support extrema/counts; an unchanged mesh does not establish refinement.
+
+Retain per-clock snow M/H, cover fraction/history, age moment, frost/sublimation,
+directional vapor heat, litter/soil H and radiation/contact integrals, endpoint
+P/H and inverse-cover denominator. Independently reconstruct mass from initial
+mass/deposits/gross vapor and compare each arm against BOTH independently carried
+reference arms, including history differences and mass-amplification prediction.
+No scientific predicate changes. Interpretation distinguishes convergence,
+constitutive bias and roundoff; no production fix is presumed.
+
+`audit_tests_finish` will own the sole source implementation and focused hook
+checks; original independent reviewers inspect frozen hook/harness/protocol before
+result-bearing dispatch. Batch execution allowance is10minutes maximum, one batch,
+no automatic additional refinements. Preserve raw source/seed/input/reference
+identities and first failure. If reconstructing the internal owner seed requires
+substantial new machinery, return that concrete cost to root; do not substitute a
+manufactured fixture or silently run three full ordinary days. This consumes the
+same24h shared allowance, with no new allocation or milestone reset.
+
+### 08:25Z hourly reassessment — bounded accuracy discriminator remains next
+
+Actual ledger checkpoint2026-12-17T08:24:29Z: 14.8317h active,
+9.1683h remain of24; outage credit unchanged, no additional wait credit.
+The last ordinary operational job is the prescribed V2 cold CLI completed07:28Z;
+its37 history failures prevent numerical qualification. Last qualified functional
+scope remains bare two-day execution; no accepted-milestone reset is taken.
+
+The reference's independently carried10s/3s history refinement passes at all clocks.
+Test-only production hook3checks PASS, exact frozen seed and shared admission
+mapping PASS. Hook is GenericCold-only, stricter-only, thread-local/non-Send, restores
+nested/unwind state and measures per-clock coarse-proposal support/counts. The
+remaining harness joins real request/rain/endpoint mappings to normal pending/finish
+transactions and reports all three independently carried arms. No result-bearing
+production refinement has run. Root continues the same writer through completion,
+with no manufacturing of a fixture or widening of public initialization.
+
+Forecast: complete source/reviews and the one bounded diagnostic batch08:30–09:00Z,
+unmeasured and conditional on genuine owner-seed/transaction completion. The next
+production correction depends on its evidence; no solver elaboration is presumed.
+All frozen scientific predicates remain binding. Full B plus C–E, security and F
+still have no demonstrated fit within the remaining allowance; F has no automatic
+allocation. The next four-hour no-qualified-milestone assessment remains16activeh,
+about09:34:35Z. Hard24h assessment remains about17:34:35Z. No billing data available.
+
+Pre-result reporting clarification: the implementer identifies no existing public
+accessor for the inverse-cover intermediate. Do not widen production APIs for
+diagnostic output. Rust records actual per-clock states/fluxes/endpoint operands
+and step statistics; a separate Python artifact postprocessor uses the saved
+coarse/fine reference rows for comparisons and independently reconstructs the
+canonical inverse denominator from actual post-cover fraction and shape. Label it
+reconstructed, not instrumented. For positive endpoint P only, the mass-only
+prediction is (producer pre-M minus reference pre-M)/producer denominator, with
+that denominator held fixed; separately report actual history delta and remainder.
+This deliberately excludes frost/history/geometry differences. At P=0 there is
+no endpoint inverse update; at the canonical1e8 history cap the local prediction
+is not applicable. Report null plus the specific reason, never an invented value.
+Preserve source floors/caps, positive finite-denominator guards, independent mass
+reconstruction and all raw fields. This descriptive diagnostic is not a new
+acceptance criterion and changes no frozen tolerance, input, solver or oracle.
+Same reviewers verify the completed source and postprocessing semantics before
+the single planned batch. No result-bearing refinement trajectory has run.
+
+### RK4 pre-run review hold and corrections, 08:37Z
+
+Both original independent reviewers return HOLD before the batch:
+[primary r1](artifacts/functional-recovery/native-b-rk4-primary-r1.md) and
+[QA r1](artifacts/functional-recovery/native-b-rk4-qa-r1.md). The seed check
+missed the occupied snow store and prior arrival lineage. The report lacks arm
+identity, correct reference pre-mass indexing, both-reference comparisons,
+verified per-clock/cumulative mass reconstruction and strict input/custody guards.
+The TLS cap isolation and coarse-proposal support telemetry are accepted.
+
+Root accepts these findings. The same sole implementer must correct them and add
+focused seed/report corruption checks; both same reviewers verify before dispatch.
+The baseline arm must reproduce the frozen producer trajectory, independently of
+its expected scientific history failure. Held solver and reporter bytes are
+preserved as `native-b-rk4-review-r1-solver.rs` and
+`native-b-rk4-review-r1-postprocess.py`; their hashes match the reviewed source.
+No result-bearing diagnostic batch has run, and its one-batch/600-second limit,
+original inputs and frozen scientific predicates remain unchanged.
+
+### Security dependency route extraction, 08:39Z
+
+Same QA reviewer performed read-only extraction from retained deny evidence and
+current lock/manifests; this is not a fresh passing deny run. Pulldown-cmark is a
+direct assurance dependency with a recorded patched version; pin-project-lite is
+a transitive yanked lock entry. Parquet54.3.1 supplies thrift/zstd/chrono across
+root, runner and hillslope/watershed outputs. The retained Chrono advisory reports
+all versions affected, so a lock-only update cannot establish qualification.
+Serde_yaml supplies unsafe-libyaml across assurance, management-schema and
+landuse-migrate; the retained all-version advisory requires dependency replacement.
+Current serde_json1.0.157 already supersedes the previously reported1.0.150.
+
+No dependency source change or waiver is made during the numerical diagnostic.
+Any later migration must preserve output schemas and YAML semantics with relevant
+compatibility checks and independent review. These substantial remaining gates
+reinforce that default adoption has no demonstrated fit in the remaining budget.
+
+### Diagnostic correction reassessment and next functional handoff
+
+The second claimed complete reporter correction still tests `require(False)`
+instead of corrupted reports, emits a cumulative sum without verifying final
+storage, and omits required guards and source identities. Root treats this as an
+unsuccessful correction cycle. Rust is frozen for the same primary reviewer;
+a fresh bounded implementer `rk4_report_repair` owns only the Python reporter and
+its executable validation tests. No concurrent source writers or diagnostic run.
+The previous author's partial completion claims do not establish acceptance.
+
+Same primary r2 closes occupied snow construction but finds the seed's persistent
+request binding and previous completed identity unset, plus partial baseline
+comparison. The reassigned implementer repairs these. Its initial11-corruption
+Python PASS is rejected by root as insufficient: every negative rewrites the
+pinned reference JSON, so custody can fail before the intended guard. Require
+unchanged reference bytes for raw-only negatives and assertion of each specific
+expected failure. QA is checking the same scope; no batch is cleared. Focused
+seed and telemetry tests pass, while13 introduced test-source lint findings must
+be corrected. Initial repair log retained only command/result summaries, not raw
+output; subsequent checks must retain raw logs. These limits remain explicit.
+
+Read-only adviser `native_b_science_direction` identifies the next ordinary B
+handoff as daylight: both generic owner and solver reject occupied positive SW,
+while prepared raw optics currently supply thermal response only. Existing NOAA
+clock allocation and specified SNICAR/slab preparation can support a bounded
+canonical daylight increment after the accuracy discriminator. The current
+warming/draining, remapping, contact and exhaustion components remain June-bound;
+their fixture success does not prove general phase/refreeze/disappearance support.
+Thermal support still has a3–4 covered kg/m² gap; complete generic refreeze and
+ordinary meltwater/energy/publication custody are unestablished.
+
+Adviser estimates daylight implementation/qualification1–3h and first ordinary
+phase/melt composition2–4h, with refreeze/support/disappearance and review still
+outstanding. These are unmeasured planning estimates. Full B plus C–E/security
+has no credible demonstrated fit within remaining~8.8h. Preserve the24h stop and
+all acceptance; next functional increment should exercise actual ordinary May
+forcing and expose its first physical boundary without a date selector or guard
+removal. No new production phase work is authorized merely by this static advice.
+
+### RK4 final pre-run repair custody, 09:06Z
+
+Same primary r3 and QA r3 retain the first incomplete results and identify the
+last concrete reporter arithmetic and test-discrimination gaps. The final Python
+correction uses `math.fsum` consistently for total and predicate, reports actual
+reference final-minus-initial separately from producer-relative differences,
+and excludes the local inverse prediction if either canonical pre-cap quotient
+caps. Executable tests now distinguish13 corruption paths, including intact-chain
+cumulative imbalance and readable-but-changed reference bytes, and cover reference-
+only cap/uncapped branches. Raw result is `native-b-rk4-postprocess-repair-r3.log`;
+same reviewers are checking this final correction. No result-bearing batch yet.
+
+Frozen solver SHA256 `f1fe08b4c115eb495bdc90af8f1c5b5ef7686fde731d110c6f26efdec7290496`;
+reporter `ae314a9f4166c66adb30650f854de8590cb97eae2221ffabcc0f081d213343e2`;
+test `c0cf6f42f187a89b2eae7f3504fb4255c35b9bbcf8eb7ee7e55d97e9170bcb19`.
+Targeted strict Clippy and focused exact seed test PASS; formatting uses explicit
+Rust2024. Root `git diff --check` PASS. Full workspace qualification remains open.
+
+The complete current17-file source patch `native-b-rk4-source-r1.patch`, based on
+remote512d504e1c660c9c3356a554b189f95d89f0b073, has SHA256
+`715b60161075514edbbf10962cbd8a1a0de9ef789f3e9d4f5d38f4527fd54d5c`.
+Root reconstructed every file in a disposable Git index and compared all17 hashes
+byte-for-byte PASS. `native-b-rk4-source-r1.json` records those identities. This
+preserves current source locally; publication of this new checkpoint is pending.
+
+### RK4 bounded dispatch authorized after both reviews, 09:09Z
+
+Same primary [r5](artifacts/functional-recovery/native-b-rk4-primary-r5.md) PASS
+and same QA [r4 final reconciliation](artifacts/functional-recovery/native-b-rk4-qa-r4.md)
+PASS close the final arithmetic and test-evidence defects. The reporter's actual
+cumulative helper is tested with producer20→23 and reference10→12, giving changes
+3/2 and delta1; final-state delta11 cannot satisfy that control. Frozen reporter
+SHA256 is `e98487568608bc9c1de5736659021ce250e5b9303cc29241a072c791b7ef1ba5`,
+test `b06cd5bcf04a2c9c07ac8b428b19b17db8a02fe92b358f8ed2b4d194214cd74d`;
+Rust/source patch remain unchanged. QA independently reran the focused Python suite.
+
+Root now authorizes the previously planned single3-arm ignored test, clocks10–15,
+with external600-second execution limit. Capture complete raw stdout/stderr and
+execution metadata, then run the frozen postprocessor only on successful complete
+raw output. Retain any first failure; no automatic rerun or acceptance alteration.
+This is diagnostic-only, with all qualification states NOT_ASSESSED.
+
+### Completed RK4 discriminator and selected canonical correction
+
+Ran one planned batch2026-12-17T09:08:44.769Z–09:09:14.714Z,29.9447s, exit0;
+`native-b-rk4-three-arm-r1.log` and execution JSON retain raw evidence. Frozen
+postprocessing PASS; report SHA256
+`ebfeff7286e1eedb7548a1e6115856165f1e3a7e8c17fb01a6b1f8e392eb45d3`.
+Baseline accepted1957 coarse proposals (max56.25s); refined arms accepted13309
+(max0.87890625s) and25318 (max0.439453125s). Baseline reproduces the original
+producer. Worst history deltas versus coarse/fine carried references are
+7.136259e-8/7.165363e-8 for baseline and2.910383e-10/5.238689e-10 for BOTH refinements.
+QA independently accepts bounded executed evidence in `native-b-rk4-result-qa-r1.md`;
+all18 local mass residuals are zero and cumulative absolute residuals<=4.34e-19.
+The experiment is diagnostic-only, not a full-day or general-domain qualification.
+
+Principal adopts adviser `native_b_science_direction` recommendation: uniformly
+strengthen the ordinary one-volume cold regime's maximum coarse RK4 proposal to
+225/256s, retaining soil CFL precedence and accepted two-half-step solution. This
+is the larger successful tested ceiling; further halving supplied no useful
+history improvement in this bounded case. Preserve the same canonical algorithm,
+initial1800/64 proposal, tolerances, minimumsupport, rejectionlimit, binary64,
+cover/physics laws and typed failures. No date/input/failed-solve selector or
+fallback. Runtime remains nonblocking for functional recovery; no deployable
+performance claim follows from these debug timings.
+
+Intent: amend canonical SC-NATIVEGROUND-001 (currentlyversion37) before production
+edits, derive focused expected-red support tests, run pre-implementation authority
+checks, obtain both independent reviews, then apply the minimal ordinary-cap
+correction. Historical isolated diagnostic controls retain their recorded settings;
+ordinary execution cannot reach them as a fallback. The full17-file diagnostic
+source patch remains recoverable, and `native-b-rk4-frozen-solver-r1.rs` retains
+its exact solver bytes for later postprocessing with the existing explicit path
+argument after the live solver changes. No old result is relabeled for new source.
+
+Prospective validation allowance: ONE original full24-hour producer run from a
+new frozen source/binary with unchanged a16502… cold input, followed by the
+unchanged frozen independent oracle and BOTH carried references. Preserve first
+failure; no automatic subsequent refinements. Required immediate full correctness,
+strict quality, affected contract/authority gates and retained ordinary V1/rollback
+checks follow. Independent reviewers remain the original primary/QA; adviser is
+not an acceptance reviewer. Full B daylight/transitions and C–F remain open.
 
 ## NP18/PC5 witness custody checkpoint, 2026-12-17
 

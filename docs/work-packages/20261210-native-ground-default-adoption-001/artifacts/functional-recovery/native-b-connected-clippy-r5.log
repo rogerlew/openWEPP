@@ -1,0 +1,44 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2048:536
+     |
+2048 | ...adf705a2f19119168a27374cf82d7","length_bytes":9227603}});
+     |                                                  ^^^^^^^ help: consider: `9_227_603`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2290:33
+     |
+2290 |                 "length_bytes": 9227603}
+     |                                 ^^^^^^^ help: consider: `9_227_603`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2490:72
+     |
+2490 |             actual_vapor_pressure: ActualVaporPressurePascals::try_new(361.63320359603375)
+     |                                                                        ^^^^^^^^^^^^^^^^^^ help: consider: `361.633_203_596_033_75`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2534:51
+     |
+2534 |                         actual_vapor_pressure_pa: 361.63320359603375,
+     |                                                   ^^^^^^^^^^^^^^^^^^ help: consider: `361.633_203_596_033_75`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error: could not compile `openwepp-runner` (lib test) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...

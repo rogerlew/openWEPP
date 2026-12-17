@@ -1,0 +1,7 @@
+Ran: .venv/bin/python -m py_compile native_b_rk4_temporal_postprocess.py native_b_rk4_temporal_postprocess_test.py
+PASS
+
+Ran: .venv/bin/python native_b_rk4_temporal_postprocess_test.py
+PASS: valid fixture plus 13 reporter-path/custody corruptions rejected and cap branches covered
+
+The executable test also verifies the cumulative offset control: producer 20 -> 23, reference 10 -> 12, yielding producer change 3, reference change 2, and producer-reference change delta 1. Rust remained unchanged; no Cargo or ignored trajectory was run.

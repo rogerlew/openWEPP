@@ -1,0 +1,1286 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+index d315c0197..3d2f601aa 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+@@ -951,6 +951,11 @@ impl DirectNativeDailyInventory {
+     /// V2 is established only by the complete immutable two-clock record for
+     /// every hourly receipt.  In particular, neither a nonzero contact flux
+     /// nor an arbitrary auxiliary identifier can select its closure grammar.
++    #[allow(
++        clippy::too_many_lines,
++        clippy::cast_precision_loss,
++        reason = "The exact V2 48-clock custody proof keeps chronology, endpoint, and per-half closure checks in one fail-closed boundary; validated day clocks are compared to the existing f64 request identity."
++    )]
+     fn validate_generic_cold_records(&self) -> Result<bool, DirectRuntimeError> {
+         if self.generic_cold_audit_mode == NativeDailyAuditMode::V1 {
+             if !self.generic_cold_records.is_empty() || !self.generic_cold_interval_ids.is_empty() {
+@@ -983,12 +988,10 @@ impl DirectNativeDailyInventory {
+             });
+         }
+         if retained_ids.contains(&0)
+-            || retained_ids.iter().enumerate().any(|(index, id)| {
+-                retained_ids
++            || retained_ids
+                 .iter()
+-                    .skip(index + 1)
+-                    .any(|other| other == id)
+-            })
++                .enumerate()
++                .any(|(index, id)| retained_ids.iter().skip(index + 1).any(|other| other == id))
+             || self
+                 .receipts
+                 .iter()
+@@ -1018,16 +1021,15 @@ impl DirectNativeDailyInventory {
+                         .and_then(|hour| hour.checked_mul(2))
+                         .and_then(|hour_start| day_start.checked_add(hour_start))
+                 });
+-            let contact = first.ground_receipt().snow_contact_out
+-                + second.ground_receipt().snow_contact_out;
++            let contact =
++                first.ground_receipt().snow_contact_out + second.ground_receipt().snow_contact_out;
+             if first.request() != request
+                 || second.request() != request
+                 || first.pre_ground() != &receipt.thermal_prestate
+                 || first.post_ground() != second.pre_ground()
+                 || second.post_ground() != &receipt.completed.thermal.poststate
+                 || expected_ordinal.is_none_or(|ordinal| {
+-                    first_clock.ordinal != ordinal
+-                        || second_clock.ordinal != ordinal + 1
++                    first_clock.ordinal != ordinal || second_clock.ordinal != ordinal + 1
+                 })
+                 || (first_clock.exact_start_seconds as f64).to_bits()
+                     != request.start_time_s.to_bits()
+@@ -1045,8 +1047,7 @@ impl DirectNativeDailyInventory {
+                 || !first.ground_receipt().snow_contact_out.is_finite()
+                 || !second.ground_receipt().snow_contact_out.is_finite()
+                 || !contact.is_finite()
+-                || contact.to_bits()
+-                    != receipt.completed.thermal.receipt.snow_contact_out.to_bits()
++                || contact.to_bits() != receipt.completed.thermal.receipt.snow_contact_out.to_bits()
+             {
+                 return Err(DirectRuntimeError::DirectDomainViolation {
+                     field: "native_daily_inventory.v2_clock_custody",
+@@ -1172,10 +1173,10 @@ impl DirectNativeDailyInventory {
+                     field: "native_daily_inventory.thermal_receipt_shape",
+                 });
+             }
+-            if !is_v2 {
+-                crate::native_ground::closure(thermal_pre, thermal_post, parameters, r)
+-            } else {
++            if is_v2 {
+                 crate::native_ground::thermal_closure(thermal_pre, thermal_post, parameters, r)
++            } else {
++                crate::native_ground::closure(thermal_pre, thermal_post, parameters, r)
+             }
+             .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+             c.vapor_liquid_mass_in += r.ledger.liquid_in;
+@@ -1515,18 +1516,19 @@ impl DirectNativeDailyInventory {
+         let ice_residual =
+             (post_i - pre_i) - c.vapor_ice_mass_in + c.vapor_ice_mass_out + c.gross_melt
+                 - c.gross_freeze;
+-        let (snow_contact, snow_contact_scale) = if !is_v2 {
+-            (0.0, 0.0)
+-        } else {
++        let (snow_contact, snow_contact_scale) = if is_v2 {
+             let mut contact = 0.0;
+             let mut scale = 0.0;
+             for pair in self.generic_cold_records.chunks_exact(2) {
+                 let first = pair[0].ground_receipt().snow_contact_out;
+                 let second = pair[1].ground_receipt().snow_contact_out;
+                 let joined = first + second;
+-                contact += joined; scale += first.abs() + second.abs();
++                contact += joined;
++                scale += first.abs() + second.abs();
+             }
+             (contact, scale)
++        } else {
++            (0.0, 0.0)
+         };
+         let energy_residual_without_snow_contact =
+             (post_h - pre_h) - c.q_sw - c.q_lw + c.sensible - c.liquid_energy_in - c.rain_energy_in
+@@ -1552,7 +1554,8 @@ impl DirectNativeDailyInventory {
+         mass_scale += pre_m.abs() + post_m.abs();
+         liquid_scale += pre_w.abs() + post_w.abs() + c.gross_melt.abs() + c.gross_freeze.abs();
+         ice_scale += pre_i.abs() + post_i.abs() + c.gross_melt.abs() + c.gross_freeze.abs();
+-        energy_scale += Self::ownerwise_daily_energy_scale(&self.initial, &self.final_state) + snow_contact_scale;
++        energy_scale += Self::ownerwise_daily_energy_scale(&self.initial, &self.final_state)
++            + snow_contact_scale;
+         if ![
+             mass_residual,
+             liquid_residual,
+@@ -1723,6 +1726,10 @@ impl DirectNativeDailyInventory {
+         Ok(())
+     }
+ 
++    #[allow(
++        clippy::too_many_lines,
++        reason = "The one-hour gross-topology and paired caloric posting proof is deliberately co-located to preserve its exact rejection boundary."
++    )]
+     fn validate_hourly_transport_receipt(
+         receipt: &DirectNativeHourlyReceipt,
+         parameters: &crate::native_ground::NativeGroundParameters,
+@@ -3670,15 +3677,15 @@ impl DirectLaneFrame {
+                         field: "native_daily_inventory.receipt_identity",
+                     });
+                 }
+-                if !is_v2 {
+-                    crate::native_ground::closure(
++                if is_v2 {
++                    crate::native_ground::thermal_closure(
+                         &receipt.thermal_prestate,
+                         &receipt.completed.thermal.poststate,
+                         owner.consumer.soil_parameters(),
+                         &receipt.completed.thermal.receipt,
+                     )
+                 } else {
+-                    crate::native_ground::thermal_closure(
++                    crate::native_ground::closure(
+                         &receipt.thermal_prestate,
+                         &receipt.completed.thermal.poststate,
+                         owner.consumer.soil_parameters(),
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index faa33aca6..387a866c0 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -1746,6 +1746,12 @@ impl DirectFrameExecutor {
+         })
+     }
+ 
++    #[allow(
++        clippy::too_many_lines,
++        clippy::float_cmp,
++        clippy::cast_precision_loss,
++        reason = "The supplied-day transaction retains its exact identity, cursor, seal, candidate, and commit order in one atomic boundary; epoch casts follow the existing <= 2^53 cursor guard and equality is exact custody, not numerical tolerance."
++    )]
+     fn run_supplied_native_daily_packet_inner(
+         &self,
+         frame: &mut DirectRunFrame,
+@@ -4771,6 +4777,11 @@ mod cqr_executor_tests {
+         }
+     }
+ 
++    #[allow(
++        clippy::cast_possible_truncation,
++        clippy::cast_sign_loss,
++        reason = "This test fixture derives exact nonnegative integral clock seconds from the qualified hourly packet."
++    )]
+     fn v2_qualified_envelope(
+         packet: &DirectNativeGroundHourlyDayInput,
+     ) -> crate::supplied_native_contract::SuppliedNativeDayEnvelope {
+@@ -5161,23 +5172,51 @@ mod cqr_executor_tests {
+             .clone();
+         let mut inventory = (**day.native_daily_inventory.as_ref().expect("V2 inventory")).clone();
+         assert_eq!(inventory.generic_cold_records.len(), 48);
+-        assert_eq!(inventory.generic_cold_records[0].ground_receipt.snow_contact_out.to_bits(), 0.0_f64.to_bits());
+-        assert_eq!(inventory.generic_cold_records[1].ground_receipt.snow_contact_out.to_bits(), 0.0_f64.to_bits());
++        assert_eq!(
++            inventory.generic_cold_records[0]
++                .ground_receipt
++                .snow_contact_out
++                .to_bits(),
++            0.0_f64.to_bits()
++        );
++        assert_eq!(
++            inventory.generic_cold_records[1]
++                .ground_receipt
++                .snow_contact_out
++                .to_bits(),
++            0.0_f64.to_bits()
++        );
+ 
+         // Preserve both half-clock thermal closures: the first contact debits
+         // its litter endpoint, and that endpoint is the second clock's start.
+         // The opposite second contact returns the original hourly endpoint.
+-        inventory.generic_cold_records[0].ground_receipt.snow_contact_out = 1.0;
+-        inventory.generic_cold_records[1].ground_receipt.snow_contact_out = -1.0;
++        inventory.generic_cold_records[0]
++            .ground_receipt
++            .snow_contact_out = 1.0;
++        inventory.generic_cold_records[1]
++            .ground_receipt
++            .snow_contact_out = -1.0;
+         let shifted = AreaEnergy::try_new(
+-            inventory.generic_cold_records[0].post_ground.litter.enthalpy.as_j_m2() - 1.0,
++            inventory.generic_cold_records[0]
++                .post_ground
++                .litter
++                .enthalpy
++                .as_j_m2()
++                - 1.0,
+         )
+         .expect("shifted litter enthalpy");
+-        inventory.generic_cold_records[0].post_ground.litter.enthalpy = shifted;
++        inventory.generic_cold_records[0]
++            .post_ground
++            .litter
++            .enthalpy = shifted;
+         inventory.generic_cold_records[1].pre_ground.litter.enthalpy = shifted;
+         assert_eq!(
+-            (inventory.generic_cold_records[0].ground_receipt.snow_contact_out
+-                + inventory.generic_cold_records[1].ground_receipt.snow_contact_out)
++            (inventory.generic_cold_records[0]
++                .ground_receipt
++                .snow_contact_out
++                + inventory.generic_cold_records[1]
++                    .ground_receipt
++                    .snow_contact_out)
+                 .to_bits(),
+             inventory.receipts[0]
+                 .completed
+@@ -5266,11 +5305,14 @@ mod cqr_executor_tests {
+             .q_lw += 1.0;
+         assert!(matches!(
+             retry_frame.commit_day_frame(&bad),
+-            Err(DirectRuntimeError::NativeGroundAdmission(NativeGroundError::Conservation(
+-                "native ground uncancelled closure"
+-            )))
++            Err(DirectRuntimeError::NativeGroundAdmission(
++                NativeGroundError::Conservation("native ground uncancelled closure")
++            ))
+         ));
+-        assert_eq!(retry_frame, before_failure, "late V2 audit failure is atomic");
++        assert_eq!(
++            retry_frame, before_failure,
++            "late V2 audit failure is atomic"
++        );
+ 
+         let good = candidate(&retry_frame);
+         retry_frame.commit_day_frame(&good).expect("valid V2 retry");
+@@ -5279,7 +5321,10 @@ mod cqr_executor_tests {
+         control_frame
+             .commit_day_frame(&control)
+             .expect("uninterrupted V2 control");
+-        assert_eq!(retry_frame, control_frame, "retry equals uninterrupted V2 day");
++        assert_eq!(
++            retry_frame, control_frame,
++            "retry equals uninterrupted V2 day"
++        );
+     }
+ 
+     fn native_day_with_packet(day_index: usize, day_count: usize) -> DirectDayFrame {
+@@ -6437,19 +6482,40 @@ mod cqr_executor_tests {
+             })
+         ));
+         assert_eq!(frame, before);
+-        // Frame commit must require the exact auxiliary set retained from a
+-        // V2 clock inventory. These candidates model post-admission custody
+-        // tampering; every failure remains atomic before lane replacement.
+-        for (auxiliary_ids, owner_ids, label) in [
+-            (vec![1_000_000], vec![], "missing auxiliary"),
+-            (vec![1_000_001], vec![1_000_000], "foreign auxiliary"),
++        // V1 has no V2 auxiliary custody: any nonempty V2 ID set fails at
++        // the explicit mode boundary, while owner-history tampering reaches
++        // the successor-lineage guard. Every rejection remains atomic.
++        for (auxiliary_ids, owner_ids, field, label) in [
++            (
++                vec![1_000_000],
++                vec![],
++                "native_daily_inventory.v1_cold_custody",
++                "missing auxiliary",
++            ),
++            (
++                vec![1_000_001],
++                vec![1_000_000],
++                "native_daily_inventory.v1_cold_custody",
++                "foreign auxiliary",
++            ),
+             (
+                 vec![1_000_000, 1_000_000],
+                 vec![1_000_000],
++                "native_daily_inventory.v1_cold_custody",
+                 "duplicate auxiliary",
+             ),
+-            (vec![1], vec![], "request-alias auxiliary"),
+-            (vec![], vec![1_000_000], "owner-set auxiliary"),
++            (
++                vec![1],
++                vec![],
++                "native_daily_inventory.v1_cold_custody",
++                "request-alias auxiliary",
++            ),
++            (
++                vec![],
++                vec![1_000_000],
++                "native_daily_inventory.interval_lineage",
++                "owner-set auxiliary",
++            ),
+         ] {
+             let mut auxiliary_tamper = completed.clone();
+             auxiliary_tamper
+@@ -6464,8 +6530,8 @@ mod cqr_executor_tests {
+                 matches!(
+                     frame.commit_day_frame(&auxiliary_tamper),
+                     Err(DirectRuntimeError::DirectDomainViolation {
+-                        field: "native_daily_inventory.interval_lineage"
+-                    })
++                        field: actual
++                    }) if actual == field
+                 ),
+                 "{label}"
+             );
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+index dcc6af010..c74748fc3 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+@@ -711,6 +711,13 @@ impl NativeGroundConsumer {
+     /// Propose both cold clocks behind one hourly hydraulic transaction.
+     /// The live owner is never touched until Direct consumes the returned
+     /// pending carrier, so an error in clock two is a complete rollback.
++    #[allow(
++        clippy::too_many_lines,
++        clippy::needless_pass_by_value,
++        clippy::float_cmp,
++        clippy::cast_precision_loss,
++        reason = "The two-clock proposal retains exact supplied identity, ordering, and rollback custody in one fail-closed transaction."
++    )]
+     pub(crate) fn propose_generic_cold_hour(
+         &self,
+         request: &NativeGroundRunRequest,
+@@ -819,8 +826,8 @@ impl NativeGroundConsumer {
+         let first = candidate.generic_cold_clock(request, &clocks[0], &geometry, 0)?;
+         let second = candidate.generic_cold_clock(request, &clocks[1], &geometry, 1)?;
+         candidate.generic_cold_endpoint_ids.extend(endpoint_ids);
+-        let mut receipt = Self::generic_clock_receipt(&first)?;
+-        super::add(&mut receipt, &Self::generic_clock_receipt(&second)?);
++        let mut receipt = Self::generic_clock_receipt(&first);
++        super::add(&mut receipt, &Self::generic_clock_receipt(&second));
+         super::thermal_closure(&self.state, &candidate.state, &self.parameters, &receipt)?;
+         let identity = NativeGroundIdentity {
+             interval_id: request.interval.interval_id,
+@@ -849,10 +856,8 @@ impl NativeGroundConsumer {
+         ))
+     }
+ 
+-    fn generic_clock_receipt(
+-        clock: &NativeGroundGenericColdClock,
+-    ) -> Result<NativeGroundReceipt, NativeGroundError> {
+-        Ok(clock.ground_receipt.clone())
++    fn generic_clock_receipt(clock: &NativeGroundGenericColdClock) -> NativeGroundReceipt {
++        clock.ground_receipt.clone()
+     }
+ 
+     fn generic_occupied_receipt(
+@@ -880,6 +885,11 @@ impl NativeGroundConsumer {
+         Self::occupied_receipt(report, &zero)
+     }
+ 
++    #[allow(
++        clippy::too_many_lines,
++        clippy::cast_precision_loss,
++        reason = "One cold clock owns its exact endpoint, thermal, cover, and receipt sequence."
++    )]
+     fn generic_cold_clock(
+         &mut self,
+         request: &NativeGroundRunRequest,
+@@ -1967,6 +1977,10 @@ mod generic_clock_tests {
+     }
+ 
+     #[test]
++    #[allow(
++        clippy::too_many_lines,
++        reason = "The rollback/retry matrix keeps all immutable-owner controls together."
++    )]
+     fn generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control() {
+         let (owner, request, rain, clocks) = occupied_hour_fixture();
+         let source = NativeGroundDirectSourceIdentity {
+@@ -2094,6 +2108,10 @@ mod generic_clock_tests {
+     }
+ 
+     #[test]
++    #[allow(
++        clippy::float_cmp,
++        reason = "The occupied-clock custody test asserts exact retained source values."
++    )]
+     fn generic_two_clock_proposal_is_atomic_and_carries_cover() {
+         let (owner, request, rain, clocks) = occupied_hour_fixture();
+         let before = owner.clone();
+@@ -2280,6 +2298,10 @@ mod generic_clock_tests {
+     }
+ 
+     #[test]
++    #[allow(
++        clippy::too_many_lines,
++        reason = "The endpoint-arrival test retains its complete clock custody reconstruction."
++    )]
+     fn generic_bare_endpoint_arrival_enters_the_next_occupied_clock() {
+         let (mut owner, mut request, snow, _) = fixture();
+         request.start_time_s = 0.;
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs
+index 4a1009501..bb07c2105 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs
+@@ -41,6 +41,10 @@ impl ColdRadiationGeometry {
+ ///
+ /// `utc_hour` is the explicit, checked UTC hour for the supplied date. The
+ /// caller retains and independently binds its global epoch support.
++#[allow(
++    clippy::float_cmp,
++    reason = "Daylight and clock-energy custody require exact binary64 branch identity, not a tolerance."
++)]
+ pub fn prepare(
+     latitude_deg: f64,
+     longitude_deg: f64,
+@@ -122,6 +126,10 @@ pub fn prepare(
+     })
+ }
+ 
++#[allow(
++    clippy::float_cmp,
++    reason = "The two-clock energy projection is an exact custody equality."
++)]
+ fn validate_clock_energy(
+     hourly_shortwave_w_m2: [f64; 4],
+     clock_shortwave_w_m2: [[f64; 4]; 2],
+@@ -186,6 +194,10 @@ fn validate_inputs(
+     Ok(())
+ }
+ 
++#[allow(
++    clippy::cast_precision_loss,
++    reason = "Internal quadrature sample counts are fixed bounded refinements and retain the existing binary64 time nodes."
++)]
+ fn quadrature(
+     latitude_deg: f64,
+     longitude_deg: f64,
+@@ -328,6 +340,11 @@ mod tests {
+         assert_eq!(geometry.clock_shortwave_w_m2(), [[0.0; 4]; 2]);
+     }
+     #[test]
++    #[allow(
++        clippy::float_cmp,
++        clippy::manual_midpoint,
++        reason = "The exact two-clock allocation test preserves the production arithmetic order."
++    )]
+     fn one_illuminated_clock_gets_twice_each_hourly_mean() {
+         let hourly = [1.0, 2.0, 3.0, 4.0];
+         let geometry =
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+index c8fc6fbff..25529bbff 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+@@ -71,6 +71,10 @@ fn require_thawed_soil(t: f64, ice: f64) -> Result<(), Error> {
+     }
+ }
+ 
++#[allow(
++    clippy::float_cmp,
++    reason = "The generic-cold fixed-floor selector is an exact admitted contract identity."
++)]
+ fn generic_cold_fixed_floor(boundary: &super::super::NativeGroundBoundary) -> bool {
+     boundary.pai == 0.
+         && boundary.canopy_provider_id.is_none()
+@@ -1312,6 +1316,11 @@ mod tests {
+     }
+ 
+     #[test]
++    #[allow(
++        clippy::too_many_lines,
++        clippy::float_cmp,
++        reason = "The signed-contact matrix deliberately compares exact prescribed thermal literals."
++    )]
+     fn generic_cold_stage_matrix_retains_signed_contact_and_reciprocal_lw() {
+         for (snow_temperature, litter_temperature) in
+             [(270.0, 269.0), (270.0, 270.0), (270.0, 271.0)]
+diff --git a/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs b/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs
+index aab8070f6..605078b3b 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs
+@@ -217,6 +217,10 @@ impl PartialEq for DirectGenericColdRunSeal {
+ }
+ 
+ impl DirectGenericColdRunInput {
++    #[allow(
++        clippy::too_many_lines,
++        reason = "The cold-run admission is one ordered fail-closed wire-custody transaction."
++    )]
+     pub fn try_new(
+         support: &ColdSnowRawSupportV1,
+         cold_days: &[ColdSnowDayV1],
+@@ -327,7 +331,7 @@ impl DirectGenericColdRunInput {
+                             event_id,
+                             &mut receipt_ids,
+                         )
+-                        .map_err(|_| invalid())?;
++                        .map_err(|()| invalid())?;
+                         let source = SnowReceiptIdentity {
+                             clock: identity.clone(),
+                             receipt_id: receipt.receipt_id.clone(),
+diff --git a/crates/openwepp-hillslope-output/src/native_daily_sink.rs b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+index c7f8cca33..d96319cb1 100644
+--- a/crates/openwepp-hillslope-output/src/native_daily_sink.rs
++++ b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+@@ -255,6 +255,11 @@ pub fn render_native_daily_sink(
+     )
+ }
+ 
++#[allow(
++    clippy::too_many_lines,
++    clippy::many_single_char_names,
++    reason = "The sink renders one ordered receipt-derived custody record with its authoritative accumulators."
++)]
+ fn render_native_daily_sink_inner(
+     r: &DirectSuppliedNativeDailyResult,
+     expected_origin: openwepp_hillslope_orchestrator::DirectSuppliedNativeDailyOrigin,
+@@ -462,6 +467,10 @@ fn render_native_daily_sink_inner(
+ 
+ /// NG37 V2 cold-custody publication.  This never calls the V1 renderer:
+ /// origin separation is part of the public serialization boundary.
++#[allow(
++    clippy::too_many_lines,
++    reason = "V2 rendering binds all 48 retained clocks before public serialization."
++)]
+ pub fn render_native_daily_sink_v2(
+     joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
+ ) -> Result<Vec<u8>, NativeDailySinkError> {
+@@ -641,6 +650,10 @@ fn v2_hourly_contact_scale(
+     Ok(scale)
+ }
+ 
++#[allow(
++    clippy::too_many_lines,
++    reason = "The snow residual reconstruction preserves the ordered 48-clock operand custody."
++)]
+ fn v2_snow_residuals(
+     records: &[serde_json::Value],
+ ) -> Result<serde_json::Value, NativeDailySinkError> {
+@@ -1158,6 +1171,10 @@ fn edge(
+ // The residual equations retain their conventional compact symbols and exact
+ // accumulation order from the publication audit.
+ #[allow(clippy::many_single_char_names)]
++#[allow(
++    clippy::too_many_lines,
++    reason = "The sink closure retains the complete coupled residual and scale proof."
++)]
+ fn closure(
+     i: &State,
+     f: &State,
+@@ -1381,6 +1398,10 @@ mod tests {
+     }
+ 
+     #[test]
++    #[allow(
++        clippy::float_cmp,
++        reason = "Exact contact-scale custody literals are intentional."
++    )]
+     fn v2_ground_scale_retains_opposite_clock_contacts_without_a_third_term() {
+         let receipt = openwepp_hillslope_orchestrator::NativeGroundReceipt {
+             snow_contact_out: 0.0,
+@@ -1415,6 +1436,10 @@ mod tests {
+     }
+ 
+     #[test]
++    #[allow(
++        clippy::float_cmp,
++        reason = "Exact contact-scale custody literals are intentional."
++    )]
+     fn v2_hourly_contact_join_is_exact_and_retains_unsigned_scale() {
+         assert_eq!(
+             v2_hourly_contact_scale(-1.0, -2.0, 1.0).expect("ordered contact join"),
+@@ -1535,8 +1560,8 @@ mod tests {
+         // Each residual is below the absolute per-clock limit, but their
+         // prefix is not; a daily relative tolerance must not hide it.
+         let clocks = vec![
+-            cold_clock(0.0, 1.00000000075, 1.0, 0.0),
+-            cold_clock(1.00000000075, 1.0000000015, 0.0, 0.0),
++            cold_clock(0.0, 1.000_000_000_75, 1.0, 0.0),
++            cold_clock(1.000_000_000_75, 1.000_000_001_5, 0.0, 0.0),
+         ];
+         assert!(matches!(
+             v2_snow_residuals(&clocks),
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native.rs b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+index c2cf15cd2..efe5a4497 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+@@ -1971,7 +1971,7 @@ pub(crate) mod tests {
+             .days
+             .iter()
+             .enumerate()
+-            .map(|(index, _)| day_envelope(&input, index).expect("valid common envelope"))
++            .map(|(index, _)| day_envelope(input, index).expect("valid common envelope"))
+             .collect::<Vec<_>>();
+         let support = ColdSnowRawSupportV1 {
+             support_id: "cold-support".into(),
+@@ -2033,19 +2033,43 @@ pub(crate) mod tests {
+         .expect("fixture JSON");
+         let repeat = |array: &mut serde_json::Value| {
+             let source = array.as_array().expect("array").clone();
+-            *array = (0..10).map(|i| source[i % source.len()].clone()).collect::<Vec<_>>().into();
++            *array = (0..10)
++                .map(|i| source[i % source.len()].clone())
++                .collect::<Vec<_>>()
++                .into();
+         };
+-        for field in ["soil_depth_m", "soil_porosity", "soil_solid_heat_capacity_j_m3_k", "soil_suction_m", "soil_b", "soil_solid_k_w_m_k", "soil_dry_k_w_m_k"] {
++        for field in [
++            "soil_depth_m",
++            "soil_porosity",
++            "soil_solid_heat_capacity_j_m3_k",
++            "soil_suction_m",
++            "soil_b",
++            "soil_solid_k_w_m_k",
++            "soil_dry_k_w_m_k",
++        ] {
+             repeat(&mut value["initial"]["native_parameters"][field]);
+         }
+         for field in ["soil_total_water_kg_m2", "soil_temperature_k"] {
+             repeat(&mut value["initial"]["mass_temperature_seed"][field]);
+         }
+         repeat(&mut value["hydraulics"]["layers"]);
+-        value["hydraulics"]["percolation"]["soil_water_initial_m"] = value["hydraulics"]["layers"].as_array().expect("layers").iter().map(|x| x["theta_m"].as_f64().expect("theta")).sum::<f64>().into();
+-        value["hydraulics"]["subsurface"]["soil_depth_m"] = value["initial"]["native_parameters"]["soil_depth_m"].as_array().expect("depth").iter().map(|x| x.as_f64().expect("depth")).sum::<f64>().into();
++        value["hydraulics"]["percolation"]["soil_water_initial_m"] = value["hydraulics"]["layers"]
++            .as_array()
++            .expect("layers")
++            .iter()
++            .map(|x| x["theta_m"].as_f64().expect("theta"))
++            .sum::<f64>()
++            .into();
++        value["hydraulics"]["subsurface"]["soil_depth_m"] =
++            value["initial"]["native_parameters"]["soil_depth_m"]
++                .as_array()
++                .expect("depth")
++                .iter()
++                .map(|x| x.as_f64().expect("depth"))
++                .sum::<f64>()
++                .into();
+         value["version"] = 2.into();
+-        value["cold_support"] = serde_json::json!({"support_id":"cold-support","material":{"density_kg_m3":100.0,"grain_radius_um":100.0},"site":{"area_id":"area","provider_id":"provider","latitude_deg":43.0,"longitude_deg":243.0,"elevation_m":1.0,"timezone":"UTC"},"cover":{"sigma_topo_m":25.0,"provenance":{"producer_id":"test","source_uri":"test","method":"test","assumptions":["test"]}},"raw_basis":{"basis_id":"OPENWEPP_COLD_RAW_BASIS_V1","sha256":"183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7","length_bytes":9227603}});
++        value["cold_support"] = serde_json::json!({"support_id":"cold-support","material":{"density_kg_m3":100.0,"grain_radius_um":100.0},"site":{"area_id":"area","provider_id":"provider","latitude_deg":43.0,"longitude_deg":243.0,"elevation_m":1.0,"timezone":"UTC"},"cover":{"sigma_topo_m":25.0,"provenance":{"producer_id":"test","source_uri":"test","method":"test","assumptions":["test"]}},"raw_basis":{"basis_id":"OPENWEPP_COLD_RAW_BASIS_V1","sha256":"183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7","length_bytes":9_227_603}});
+         value["days"] = value["days"].as_array().expect("days").iter().enumerate().map(|(day, item)| {
+             let mut item = item.clone();
+             item["cold_snow"] = serde_json::json!({"control":"ASSUMED_FOR_EXECUTION","support_id":"cold-support","clocks":(0..48_u64).map(|slot| { let ordinal = day as u64 * 48 + slot; serde_json::json!({"clock_ordinal":ordinal,"start_epoch_s":day as u64 * 86400 + slot * 1800,"end_epoch_s":day as u64 * 86400 + (slot + 1) * 1800,"thermal_interval_id":1_000_000 + ordinal * 2,"cover_proposal_id":1_000_001 + ordinal * 2,"right_endpoint_dry_snow":null}) }).collect::<Vec<_>>()});
+@@ -2055,6 +2079,11 @@ pub(crate) mod tests {
+     }
+ 
+     #[test]
++    #[allow(
++        clippy::too_many_lines,
++        clippy::unreadable_literal,
++        reason = "The two-day V2 fixture retains literal wire values and complete global-ID negatives."
++    )]
+     fn shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases() {
+         let input = decode(include_bytes!(
+             "../../../../tests/fixtures/native_supplied/two_days.json"
+@@ -2218,10 +2247,14 @@ pub(crate) mod tests {
+     }
+ 
+     #[test]
++    #[allow(
++        clippy::too_many_lines,
++        reason = "This full V2 publication/rollback fixture retains its complete custody assertions."
++    )]
+     fn executes_valid_ten_layer_warm_null_v2_day_zero() {
+         use openwepp_meteorology::precipitation_caloric::{
+-            produce, ActualVaporPressurePascals, PrecipitationCaloricInput,
+-            PrecipitationCaloricResult, PrescribedPrecipitationPhase, VaporPressureProvenance,
++            ActualVaporPressurePascals, PrecipitationCaloricInput, PrecipitationCaloricResult,
++            PrescribedPrecipitationPhase, VaporPressureProvenance, produce,
+         };
+         use openwepp_unit_boundary::{AreaMass, TemperatureKelvin};
+         let mut value: serde_json::Value = serde_json::from_slice(include_bytes!(
+@@ -2281,7 +2314,7 @@ pub(crate) mod tests {
+                 "method": "test", "assumptions": ["test"]}},
+             "raw_basis": {"basis_id": "OPENWEPP_COLD_RAW_BASIS_V1",
+                 "sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+-                "length_bytes": 9227603}
++                "length_bytes": 9_227_603}
+         });
+         value["days"] = value["days"]
+             .as_array()
+@@ -2481,7 +2514,7 @@ pub(crate) mod tests {
+             phase: PrescribedPrecipitationPhase::DrySnow,
+             mass: AreaMass::try_new(100.0).expect("snow mass"),
+             air_temperature: TemperatureKelvin::try_new(273.7).expect("air temperature"),
+-            actual_vapor_pressure: ActualVaporPressurePascals::try_new(361.63320359603375)
++            actual_vapor_pressure: ActualVaporPressurePascals::try_new(361.633_203_596_033_75)
+                 .expect("vapor pressure"),
+             vapor_pressure_provenance: caloric_provenance,
+         })
+@@ -2525,7 +2558,7 @@ pub(crate) mod tests {
+                     },
+                     solver_witness: Some(DrySnowSolverWitness {
+                         air_temperature_k: 273.7,
+-                        actual_vapor_pressure_pa: 361.63320359603375,
++                        actual_vapor_pressure_pa: 361.633_203_596_033_75,
+                         evaluations: caloric.convergence().evaluations as u64,
+                         midpoint_evaluations: caloric.convergence().midpoint_evaluations as u64,
+                         half_width_k: caloric.convergence().half_width_k,
+@@ -2577,9 +2610,8 @@ pub(crate) mod tests {
+             )
+             .expect("uninterrupted warm/null control");
+         assert_eq!(retry_frame, control_frame);
+-        let retry_sink = openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(
+-            &retry,
+-        )
++        let retry_sink =
++            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(&retry)
+                 .expect("retry sink");
+         let control_sink =
+             openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(&control)
+@@ -2588,15 +2620,24 @@ pub(crate) mod tests {
+     }
+ 
+     #[test]
++    #[allow(
++        clippy::too_many_lines,
++        clippy::float_cmp,
++        clippy::unreadable_literal,
++        reason = "The occupied bridge independently reconstructs exact binary64 clock, phase, and edge custody."
++    )]
+     fn executes_v2_ten_layer_occupied_hydraulic_bridge_with_edges() {
+         use openwepp_meteorology::precipitation_caloric::{
+-            produce, ActualVaporPressurePascals, PrecipitationCaloricInput,
+-            PrecipitationCaloricResult, PrescribedPrecipitationPhase, VaporPressureProvenance,
++            ActualVaporPressurePascals, PrecipitationCaloricInput, PrecipitationCaloricResult,
++            PrescribedPrecipitationPhase, VaporPressureProvenance, produce,
+         };
+         use openwepp_unit_boundary::{AreaMass, TemperatureKelvin};
+         let mut value = warm_null_v2_value();
+         value["days"].as_array_mut().expect("days").truncate(1);
+-        for request in value["days"][0]["requests"].as_array_mut().expect("requests") {
++        for request in value["days"][0]["requests"]
++            .as_array_mut()
++            .expect("requests")
++        {
+             request["forcing"]["boundary_temperature_k"] = 270.into();
+             request["forcing"]["specific_humidity_kg_kg"] = 0.0028.into();
+             request["forcing"]["lw_down_w_m2"] = 260.into();
+@@ -2604,19 +2645,34 @@ pub(crate) mod tests {
+         }
+         value["initial"]["mass_temperature_seed"]["soil_total_water_kg_m2"][0] = 60.into();
+         value["hydraulics"]["layers"][0]["theta_m"] = 0.06.into();
+-        value["hydraulics"]["percolation"]["soil_water_initial_m"] = value["hydraulics"]["layers"].as_array().expect("layers").iter().map(|x| x["theta_m"].as_f64().expect("theta")).sum::<f64>().into();
++        value["hydraulics"]["percolation"]["soil_water_initial_m"] = value["hydraulics"]["layers"]
++            .as_array()
++            .expect("layers")
++            .iter()
++            .map(|x| x["theta_m"].as_f64().expect("theta"))
++            .sum::<f64>()
++            .into();
+         let receipt_id = "occupied-pc5-clock-0";
+         let provenance = VaporPressureProvenance::try_new(
+             openwepp_meteorology::precipitation_caloric::HumidityConvention::DirectVaporPressure,
+-            "direct", "test", receipt_id, "test-clock", "Pa",
+-        ).expect("provenance");
++            "direct",
++            "test",
++            receipt_id,
++            "test-clock",
++            "Pa",
++        )
++        .expect("provenance");
+         let PrecipitationCaloricResult::Receipt(receipt) = produce(PrecipitationCaloricInput {
+             phase: PrescribedPrecipitationPhase::DrySnow,
+             mass: AreaMass::try_new(0.1).expect("mass"),
+             air_temperature: TemperatureKelvin::try_new(273.7).expect("air"),
+-            actual_vapor_pressure: ActualVaporPressurePascals::try_new(361.63320359603375).expect("vapor"),
++            actual_vapor_pressure: ActualVaporPressurePascals::try_new(361.63320359603375)
++                .expect("vapor"),
+             vapor_pressure_provenance: provenance,
+-        }).expect("PC5 producer") else { panic!("positive receipt") };
++        })
++        .expect("PC5 producer") else {
++            panic!("positive receipt")
++        };
+         let witness = serde_json::json!({
+             "air_temperature_k":273.7,"actual_vapor_pressure_pa":361.63320359603375,
+             "evaluations":receipt.convergence().evaluations,"midpoint_evaluations":receipt.convergence().midpoint_evaluations,
+@@ -2628,19 +2684,42 @@ pub(crate) mod tests {
+         let bytes = serde_json::to_vec(&value).expect("V2 bytes");
+         let projection = decode_v2(&bytes).expect("V2 decode").into_v1_projection();
+         let mut envelopes = vec![day_envelope(&projection.common, 0).expect("envelope")];
+-        let cold = DirectGenericColdRunInput::try_new(&projection.cold_support, &projection.cold_days, &envelopes).expect("cold qualification");
++        let cold = DirectGenericColdRunInput::try_new(
++            &projection.cold_support,
++            &projection.cold_days,
++            &envelopes,
++        )
++        .expect("cold qualification");
+         let mut frame = initial_frame(&projection.common).expect("frame");
+         let packet = day_packet(&projection.common, 0).expect("packet");
+         let proof = qualified_plant_free(&projection.common.days[0].plant_free_day).expect("plant");
+-        let result = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect)
+-            .run_supplied_native_v2_daily_packet(&mut frame, &packet, &proof, &envelopes.pop().expect("envelope"), &cold.days()[0])
++        let result = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
++            openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
++        )
++        .run_supplied_native_v2_daily_packet(
++            &mut frame,
++            &packet,
++            &proof,
++            &envelopes.pop().expect("envelope"),
++            &cold.days()[0],
++        )
+         .expect("occupied V2 bridge");
+         let receipts = result.result().receipt_snapshots().collect::<Vec<_>>();
+         assert_eq!(receipts.len(), 24);
+-        assert_eq!(receipts[0].transport_poststate(), receipts[1].thermal_prestate());
+-        assert_eq!(receipts[1].transport_poststate(), receipts[2].thermal_prestate());
++        assert_eq!(
++            receipts[0].transport_poststate(),
++            receipts[1].thermal_prestate()
++        );
++        assert_eq!(
++            receipts[1].transport_poststate(),
++            receipts[2].thermal_prestate()
++        );
+         assert!(receipts[1].thermal_poststate() != receipts[1].thermal_prestate());
+-        assert!(receipts.iter().any(|receipt| receipt.transport_edges().next().is_some()));
++        assert!(
++            receipts
++                .iter()
++                .any(|receipt| receipt.transport_edges().next().is_some())
++        );
+         assert!(result.clocks()[1].post_snow().is_some());
+ 
+         // Independently reconstruct the sealed two-clock thermal transaction
+@@ -2666,7 +2745,10 @@ pub(crate) mod tests {
+                 receipt.thermal_receipt().snow_contact_out.to_bits()
+             );
+             if hour + 1 < 24 {
+-                assert_eq!(receipt.transport_poststate(), clocks[2 * hour + 2].pre_ground());
++                assert_eq!(
++                    receipt.transport_poststate(),
++                    clocks[2 * hour + 2].pre_ground()
++                );
+             }
+             for (state, phases) in [
+                 (c0.pre_ground(), c0.pre_ground_phases()),
+@@ -2676,7 +2758,10 @@ pub(crate) mod tests {
+             ] {
+                 for (layer, phase) in state.soil.iter().zip(phases) {
+                     assert!(layer.temperature.as_kelvin() > 273.15);
+-                    assert_eq!(phase.liquid.as_kg_m2().to_bits(), layer.total_water.as_kg_m2().to_bits());
++                    assert_eq!(
++                        phase.liquid.as_kg_m2().to_bits(),
++                        layer.total_water.as_kg_m2().to_bits()
++                    );
+                     assert_eq!(phase.ice.as_kg_m2().to_bits(), 0.0_f64.to_bits());
+                 }
+             }
+@@ -2684,22 +2769,39 @@ pub(crate) mod tests {
+                 != c0.post_ground().litter.enthalpy.as_j_m2()
+                 || c1.pre_ground().litter.enthalpy.as_j_m2()
+                     != c1.post_ground().litter.enthalpy.as_j_m2()
+-                || c0.pre_ground().soil.iter().zip(&c0.post_ground().soil).any(|(pre, post)| {
+-                    pre.enthalpy.as_j_m2() != post.enthalpy.as_j_m2()
+-                })
+-                || c1.pre_ground().soil.iter().zip(&c1.post_ground().soil).any(|(pre, post)| {
+-                    pre.enthalpy.as_j_m2() != post.enthalpy.as_j_m2()
+-                });
+-            let transport_phase = receipt.transport_post_soil_phases().expect("transport phase");
++                || c0
++                    .pre_ground()
++                    .soil
++                    .iter()
++                    .zip(&c0.post_ground().soil)
++                    .any(|(pre, post)| pre.enthalpy.as_j_m2() != post.enthalpy.as_j_m2())
++                || c1
++                    .pre_ground()
++                    .soil
++                    .iter()
++                    .zip(&c1.post_ground().soil)
++                    .any(|(pre, post)| pre.enthalpy.as_j_m2() != post.enthalpy.as_j_m2());
++            let transport_phase = receipt
++                .transport_post_soil_phases()
++                .expect("transport phase");
+             let thermal_phase = receipt.thermal_post_soil_phases().expect("thermal phase");
+-            for (layer, phase) in receipt.transport_poststate().soil.iter().zip(&transport_phase) {
++            for (layer, phase) in receipt
++                .transport_poststate()
++                .soil
++                .iter()
++                .zip(&transport_phase)
++            {
+                 assert!(layer.temperature.as_kelvin() > 273.15);
+-                assert_eq!(phase.liquid.as_kg_m2().to_bits(), layer.total_water.as_kg_m2().to_bits());
++                assert_eq!(
++                    phase.liquid.as_kg_m2().to_bits(),
++                    layer.total_water.as_kg_m2().to_bits()
++                );
+                 assert_eq!(phase.ice.as_kg_m2().to_bits(), 0.0_f64.to_bits());
+             }
+-            hydraulic_liquid_movement |= thermal_phase.iter().zip(&transport_phase).any(|(pre, post)| {
+-                pre.liquid.as_kg_m2() != post.liquid.as_kg_m2()
+-            });
++            hydraulic_liquid_movement |= thermal_phase
++                .iter()
++                .zip(&transport_phase)
++                .any(|(pre, post)| pre.liquid.as_kg_m2() != post.liquid.as_kg_m2());
+ 
+             let mut mass: Vec<_> = receipt
+                 .thermal_poststate()
+@@ -2720,8 +2822,8 @@ pub(crate) mod tests {
+                 let edge_mass = edge.mass().as_kg_m2();
+                 let edge_energy = edge.enthalpy().as_j_m2();
+                 nonzero_hydraulic_transfer |= edge_mass > 0.0;
+-                nonzero_covered_transfer |= edge_mass > 0.0
+-                    && (c0.pre_snow().is_some() || c1.pre_snow().is_some());
++                nonzero_covered_transfer |=
++                    edge_mass > 0.0 && (c0.pre_snow().is_some() || c1.pre_snow().is_some());
+                 match (gross, edge.transfer()) {
+                     (
+                         openwepp_hillslope_orchestrator::DirectNativeGrossEdgeSnapshot::ExternalIngress { receiver_layer, amount_m },
+@@ -2769,7 +2871,10 @@ pub(crate) mod tests {
+                 assert!((energy[index] - layer.enthalpy.as_j_m2()).abs() <= 1e-6);
+             }
+         }
+-        assert!(nonzero_covered_transfer, "occupied case has a covered ground transfer");
++        assert!(
++            nonzero_covered_transfer,
++            "occupied case has a covered ground transfer"
++        );
+         assert!(
+             nonzero_hydraulic_transfer,
+             "occupied case has nonzero hydraulic mass or enthalpy transfer"
+@@ -2778,7 +2883,10 @@ pub(crate) mod tests {
+             hydraulic_liquid_movement,
+             "occupied case has hydraulic liquid movement between thermal and transport states"
+         );
+-        assert!(nonzero_thermal_energy, "occupied case has nonzero thermal energy");
++        assert!(
++            nonzero_thermal_energy,
++            "occupied case has nonzero thermal energy"
++        );
+     }
+ 
+     #[test]
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+index c64824064..fa2dd2791 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -126,7 +126,10 @@ struct SinkHeader {
+     has_cold_snow: bool,
+ }
+ 
+-#[allow(dead_code, reason = "Fields enforce the closed V2 cold-snow grammar during deserialization.")]
++#[allow(
++    dead_code,
++    reason = "Fields enforce the closed V2 cold-snow grammar during deserialization."
++)]
+ #[derive(Debug, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ struct ColdSnowHeader {
+@@ -549,6 +552,10 @@ fn validate_request(request: &NativeDayPublication<'_>) -> Result<(), NativeDayP
+     }
+     Ok(())
+ }
++#[allow(
++    clippy::items_after_statements,
++    reason = "V2 key-order constants are intentionally local to the version-gated grammar branch."
++)]
+ fn validate_sink_header(
+     request: &NativeDayPublication<'_>,
+ ) -> Result<(), NativeDayPublicationError> {
+@@ -571,25 +578,51 @@ fn validate_sink_header(
+             .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
+         let top = value
+             .as_object()
+-            .ok_or(NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
++            .ok_or(NativeDayPublicationError::InvalidRequest(
++                "sink JSON grammar",
++            ))?;
+         const V2_TOP: &[&str] = &[
+-            "schema", "version", "sink_id", "binding", "identity", "requests",
+-            "rain_receipts", "initial_state", "final_state", "authoritative", "diagnostics",
+-            "residuals", "plant_free", "cold_snow",
++            "schema",
++            "version",
++            "sink_id",
++            "binding",
++            "identity",
++            "requests",
++            "rain_receipts",
++            "initial_state",
++            "final_state",
++            "authoritative",
++            "diagnostics",
++            "residuals",
++            "plant_free",
++            "cold_snow",
+         ];
+         if top.len() != V2_TOP.len() || V2_TOP.iter().any(|key| !top.contains_key(*key)) {
+-            return Err(NativeDayPublicationError::InvalidRequest("sink JSON grammar"));
++            return Err(NativeDayPublicationError::InvalidRequest(
++                "sink JSON grammar",
++            ));
+         }
+         let cold = top
+             .get("cold_snow")
+             .and_then(serde_json::Value::as_object)
+-            .ok_or(NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
++            .ok_or(NativeDayPublicationError::InvalidRequest(
++                "sink JSON grammar",
++            ))?;
+         const V2_COLD: &[&str] = &[
+-            "control", "raw_basis_sha256", "initial_snow", "final_snow", "initial_cover",
+-            "final_cover", "clocks", "snow_residuals", "combined_residuals",
++            "control",
++            "raw_basis_sha256",
++            "initial_snow",
++            "final_snow",
++            "initial_cover",
++            "final_cover",
++            "clocks",
++            "snow_residuals",
++            "combined_residuals",
+         ];
+         if cold.len() != V2_COLD.len() || V2_COLD.iter().any(|key| !cold.contains_key(*key)) {
+-            return Err(NativeDayPublicationError::InvalidRequest("sink JSON grammar"));
++            return Err(NativeDayPublicationError::InvalidRequest(
++                "sink JSON grammar",
++            ));
+         }
+     }
+     Ok(())
+@@ -1045,7 +1078,10 @@ mod tests {
+         for (label, bytes) in cases {
+             let root = root();
+             let result = publish_native_day(&request(&root, &bytes));
+-            assert!(matches!(result, Err(NativeDayPublicationError::InvalidRequest(_))), "{label}: {result:?}");
++            assert!(
++                matches!(result, Err(NativeDayPublicationError::InvalidRequest(_))),
++                "{label}: {result:?}"
++            );
+             assert!(!root.join("42").exists(), "{label} touched output");
+             fs::remove_dir_all(root).expect("remove");
+         }
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+index c77a88df9..f54f2a5e0 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -97,7 +97,13 @@ pub(super) fn select_and_execute(
+         &runfile_path,
+         if v2 { NATIVE_V2_KEY } else { NATIVE_KEY },
+     )
+-    .map_err(|error| if v2 { relabel_parse(error, "supplied_native_v2") } else { error })?;
++    .map_err(|error| {
++        if v2 {
++            relabel_parse(error, "supplied_native_v2")
++        } else {
++            error
++        }
++    })?;
+     let supplied_bytes =
+         fs::read(&config.supplied_path).map_err(|source| HillslopeCliError::Io {
+             path: config.supplied_path.clone(),
+@@ -297,7 +303,12 @@ pub(super) fn select_and_execute(
+         // Candidate execution is intentionally outside the raw-byte snapshot:
+         // reject a raced input before it can become a published day.
+         #[cfg(test)]
+-            test_mutate_after_candidate(index, input.days.len(), &runfile_path, &config.supplied_path);
++        test_mutate_after_candidate(
++            index,
++            input.days.len(),
++            &runfile_path,
++            &config.supplied_path,
++        );
+         recheck_snapshot(
+             &runfile_path,
+             &run_digest,
+@@ -416,12 +427,10 @@ fn test_mutate_after_candidate(index: usize, day_count: usize, runfile: &Path, s
+     if index + 1 != day_count {
+         return;
+     }
+-    SNAPSHOT_MUTATION.with(|value| {
+-        match value.get() {
++    SNAPSHOT_MUTATION.with(|value| match value.get() {
+         TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE => mutate_raw_snapshot(supplied),
+         TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE => mutate_raw_snapshot(runfile),
+         _ => {}
+-        }
+     });
+ }
+ #[cfg(test)]
+@@ -437,12 +446,10 @@ fn test_mutate_after_day_commit(index: usize, runfile: &Path, supplied: &Path) {
+ }
+ #[cfg(test)]
+ fn test_mutate_before_final_manifest(runfile: &Path, supplied: &Path) {
+-    SNAPSHOT_MUTATION.with(|value| {
+-        match value.get() {
++    SNAPSHOT_MUTATION.with(|value| match value.get() {
+         TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST => mutate_raw_snapshot(runfile),
+         TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST => mutate_raw_snapshot(supplied),
+         _ => {}
+-        }
+     });
+ }
+ 
+@@ -646,7 +653,13 @@ fn write_final_manifest(
+         binary_sidecar_path: sidecar.display().to_string(),
+         binary_sidecar_sha256: sidecar_sha,
+         source_commit: git_source_commit_or_unknown(),
+-        invoked_utc: utc_now_rfc3339().map_err(|_| native(if wire == "supplied_native_v2" { "supplied_native_v2.sink_commit" } else { "supplied_native_v1.sink_commit" }))?,
++        invoked_utc: utc_now_rfc3339().map_err(|_| {
++            native(if wire == "supplied_native_v2" {
++                "supplied_native_v2.sink_commit"
++            } else {
++                "supplied_native_v1.sink_commit"
++            })
++        })?,
+         argv: argv.to_vec(),
+         run_dir: request.run_dir.display().to_string(),
+         run_file: request.run_file.display().to_string(),
+@@ -685,7 +698,14 @@ fn sink_commit(error: impl std::fmt::Display) -> HillslopeCliError {
+ 
+ fn sink_commit_wire(error: impl std::fmt::Display, wire: &'static str) -> HillslopeCliError {
+     HillslopeCliError::SuppliedNativeGroundAdmission {
+-        source: supplied_native::sink_commit_error(if wire == "supplied_native_v2" { "supplied_native_v2.sink_commit" } else { "supplied_native_v1.sink_commit" }, error),
++        source: supplied_native::sink_commit_error(
++            if wire == "supplied_native_v2" {
++                "supplied_native_v2.sink_commit"
++            } else {
++                "supplied_native_v1.sink_commit"
++            },
++            error,
++        ),
+     }
+ }
+ 
+@@ -700,7 +720,8 @@ fn validate_existing_final_manifest(
+     })?;
+     if !metadata.file_type().is_file() {
+         return Err(final_manifest_sink_commit(
+-            "existing final manifest is nonregular", wire,
++            "existing final manifest is nonregular",
++            wire,
+         ));
+     }
+     let bytes = fs::read(path).map_err(|source| HillslopeCliError::Io {
+@@ -711,7 +732,8 @@ fn validate_existing_final_manifest(
+         .map_err(|_| final_manifest_sink_commit("existing final manifest is corrupt", wire))?;
+     if !valid_rfc3339_utc(&actual.invoked_utc) {
+         return Err(final_manifest_sink_commit(
+-            "existing final manifest invoked_utc is invalid", wire,
++            "existing final manifest invoked_utc is invalid",
++            wire,
+         ));
+     }
+     if actual.schema != expected.schema
+@@ -728,7 +750,8 @@ fn validate_existing_final_manifest(
+         || actual.output_checksums != expected.output_checksums
+     {
+         return Err(final_manifest_sink_commit(
+-            "existing final manifest conflicts with native run", wire,
++            "existing final manifest conflicts with native run",
++            wire,
+         ));
+     }
+     Ok(())
+@@ -1117,10 +1140,26 @@ mod tests {
+     #[test]
+     fn v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly() {
+         for (label, mutation, mutated) in [
+-            ("v2-after-candidate-supplied", TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE, "supplied.json"),
+-            ("v2-after-candidate-runfile", TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE, "native.run.toml"),
+-            ("v2-before-final-supplied", TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST, "supplied.json"),
+-            ("v2-before-final-runfile", TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST, "native.run.toml"),
++            (
++                "v2-after-candidate-supplied",
++                TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE,
++                "supplied.json",
++            ),
++            (
++                "v2-after-candidate-runfile",
++                TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE,
++                "native.run.toml",
++            ),
++            (
++                "v2-before-final-supplied",
++                TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST,
++                "supplied.json",
++            ),
++            (
++                "v2-before-final-runfile",
++                TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST,
++                "native.run.toml",
++            ),
+         ] {
+             let dir = test_dir(label);
+             write_native_v2_runfile(
+@@ -1137,11 +1176,16 @@ mod tests {
+             assert!(matches!(
+                 error,
+                 HillslopeCliError::SuppliedNativeGroundAdmission {
+-                    source: SuppliedNativeGroundAdmissionError::Binding { field: "supplied_native_v2.binding_snapshot" }
++                    source: SuppliedNativeGroundAdmissionError::Binding {
++                        field: "supplied_native_v2.binding_snapshot"
++                    }
+                 }
+             ));
+             let prior = day_pair_bytes(&dir);
+-            assert!(!prior.is_empty(), "mutation preserves prior published outputs");
++            assert!(
++                !prior.is_empty(),
++                "mutation preserves prior published outputs"
++            );
+             assert!(!manifest.exists());
+             fs::write(&raw_path, original).expect("restore exact V2 raw input");
+             execute_native(&dir, manifest.clone()).expect("V2 restored retry");
+@@ -1157,27 +1201,59 @@ mod tests {
+     #[test]
+     fn v2_parse_sink_and_final_manifest_failures_retain_v2_surface() {
+         let parse_dir = test_dir("v2-parse-surface");
+-        write_native_v2_runfile(&parse_dir, &super::super::supplied_native::tests::warm_null_v2_value());
++        write_native_v2_runfile(
++            &parse_dir,
++            &super::super::supplied_native::tests::warm_null_v2_value(),
++        );
+         fs::write(parse_dir.join("native.run.toml"), "schema = \"openwepp-hillslope-runfile-v1\"\nrun_name = \"native\"\nunit_system = \"metric\"\n\n[inputs]\nsupplied_native_ground_v2 = \"supplied.json\"\n\n[outputs]\nnative_daily = 42\n").expect("invalid V2 runfile");
+         let parse_error = execute_native(&parse_dir, parse_dir.join("output/final.json"))
+             .expect_err("V2 parse failure");
+-        assert!(matches!(parse_error, HillslopeCliError::ParseFailure { surface: "supplied_native_v2", .. }));
++        assert!(matches!(
++            parse_error,
++            HillslopeCliError::ParseFailure {
++                surface: "supplied_native_v2",
++                ..
++            }
++        ));
+ 
+         let day_dir = test_dir("v2-sink-surface");
+-        write_native_v2_runfile(&day_dir, &super::super::supplied_native::tests::warm_null_v2_value());
++        write_native_v2_runfile(
++            &day_dir,
++            &super::super::supplied_native::tests::warm_null_v2_value(),
++        );
+         set_test_day_manifest_publication_failure(true);
+         let sink_error = execute_native(&day_dir, day_dir.join("output/final.json"))
+             .expect_err("V2 day publication failure");
+         set_test_day_manifest_publication_failure(false);
+-        assert!(matches!(sink_error, HillslopeCliError::SuppliedNativeGroundAdmission { source: SuppliedNativeGroundAdmissionError::SinkCommit { field: "supplied_native_v2.sink_commit", .. } }));
++        assert!(matches!(
++            sink_error,
++            HillslopeCliError::SuppliedNativeGroundAdmission {
++                source: SuppliedNativeGroundAdmissionError::SinkCommit {
++                    field: "supplied_native_v2.sink_commit",
++                    ..
++                }
++            }
++        ));
+ 
+         let manifest_dir = test_dir("v2-final-manifest-surface");
+-        write_native_v2_runfile(&manifest_dir, &super::super::supplied_native::tests::warm_null_v2_value());
++        write_native_v2_runfile(
++            &manifest_dir,
++            &super::super::supplied_native::tests::warm_null_v2_value(),
++        );
+         let manifest = manifest_dir.join("output/final.json");
+         execute_native(&manifest_dir, manifest.clone()).expect("V2 initial run");
+         fs::write(&manifest, b"not-json").expect("corrupt V2 manifest");
+-        let manifest_error = execute_native(&manifest_dir, manifest).expect_err("V2 manifest failure");
+-        assert!(matches!(manifest_error, HillslopeCliError::SuppliedNativeGroundAdmission { source: SuppliedNativeGroundAdmissionError::SinkCommit { field: "supplied_native_v2.sink_commit", .. } }));
++        let manifest_error =
++            execute_native(&manifest_dir, manifest).expect_err("V2 manifest failure");
++        assert!(matches!(
++            manifest_error,
++            HillslopeCliError::SuppliedNativeGroundAdmission {
++                source: SuppliedNativeGroundAdmissionError::SinkCommit {
++                    field: "supplied_native_v2.sink_commit",
++                    ..
++                }
++            }
++        ));
+     }
+ 
+     #[test]

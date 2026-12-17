@@ -1,0 +1,24 @@
+{
+  "source_commit": "512d504e1c660c9c3356a554b189f95d89f0b073",
+  "source_diff_sha256": "715b60161075514edbbf10962cbd8a1a0de9ef789f3e9d4f5d38f4527fd54d5c",
+  "files": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "672cfd4a1952c5cfed9e5187f6ea504b9cf7eefd2bcc19e029795b93eea9c3cc",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "1cf127a7147463b8038b7badba6a28f351384dc9dfbcc589cb84a0067efe4b7d",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "3915212e59597d0cf135ef9639492e392fec7764f8b2c75f6d48b38bc2d94cf3",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "dcf0a9261c9b3b661d440d23c949470757a3dcfc17df91a3b1e7d5fe9ae33089",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "9629906a20879087aa4fe3297d875d4bc366f8f87433a41e73c8e17ffe5ff030",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs": "9981dbe5db4320e4be8474a5a90accb98e4c8a6a3907c6e8922bb33220505a85",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "f1fe08b4c115eb495bdc90af8f1c5b5ef7686fde731d110c6f26efdec7290496",
+    "crates/openwepp-hillslope-orchestrator/src/snow_cover.rs": "4efff47b35374e7dd1db07109de9c7f1a86708a4a11b0052f6a401202ef3c792",
+    "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "53883ff4949f95b75a360bbeed416e53d869e62ea864a78c30575d655cecd000",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "f8ed2a3ca28de9c2b1d64557525397453b0af3c38d2de1cf91e251fd8ce60c21",
+    "crates/openwepp-meteorology/src/precipitation_caloric.rs": "f8ae04991654778d87dd9eda4806dca80cf4e4617febcda1132f01435050817f",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "ca7f6578e2a2130d76bd160fb9f66689661ce9c6455d8993b7d4c9197105aaaf",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "1f7307e1a7350cf47a389bbf683f8b0aa09b34c39c5833417b8f4344ba08c586",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "a7dea28e5d8ad782c6a3402ce4251e2dd0c692286b36c49120312e8935611dbc",
+    "tools/release/authority-policy/impact-map.json": "98caf3db8c426b72b7385c1b62ac43acbc0e615bab407619ebd785e953edf256",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs": "2380bd858057f44630842243a22ac70fafd57b19ce1e9a3da1f4323bf143290c",
+    "crates/openwepp-hillslope-orchestrator/tests/native_generic_cold_clock_contract.rs": "34cad05ec39d5ede82e975cdd66a44b514d541d5d2cd4ab1233db129b1cd6800"
+  },
+  "reconstruction": "PASS: all17 files reconstructed byte-for-byte in disposable index"
+}
