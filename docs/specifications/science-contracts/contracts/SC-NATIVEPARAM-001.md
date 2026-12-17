@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 17
+contract_version: 18
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -378,11 +378,80 @@ beam/cosine division, epsilon, or sub-clock irradiance assertion. `DrySnowReceip
 is `{receipt_id,run_id,source_id,provider_id,tile_id,area_id,utc_date,day_ordinal,
 clock_ordinal,start_epoch_s,end_epoch_s,phase:"dry_snow_v1",
 producer_profile:"EXTERNAL_HP_CALORIC_V1",caloric_model_id:"EXTERNAL_DRY_SNOW_V1",
-mass_kg_m2>=0,enthalpy_j_m2:signed,temperature_k,receiver_lineage,provenance}`.
+mass_kg_m2>=0,enthalpy_j_m2:signed,temperature_k:number|null,receiver_lineage,
+provenance,solver_witness:SolverWitness|null}`.
 If a legacy wire calls the first field `caloric_profile`, it is an exact alias
 of `producer_profile`, never of `caloric_model_id`. Swapped values, reconstructed
 H, receipt reuse, and rate-to-point inference reject. `Forcing.rain_kg_m2_s`
 and `ground_snow_kg_m2` remain zero.
+
+### Revision 18: complete external dry-receipt solver witness
+
+[DIRECT][Static] The closed `DrySnowReceipt` also carries the producer witness
+already required by SC-PRECIPCALORIC-001 revision 4, receiver-admission paragraph.
+This corrects the omitted wire operand; it adds no solver or caloric law.
+`SolverWitness={air_temperature_k:number,actual_vapor_pressure_pa:number,
+evaluations:u64,midpoint_evaluations:u64,half_width_k:number,
+absolute_residual_kg_m3:number}` is closed. It preserves the actual producer
+inputs Ta/e_a and `ConvergenceMetadata` without inference. Counts are
+dimensionless; temperatures/half-width are K, vapor pressure is Pa, and absolute
+residual is kg m^-3. Positive mass requires non-null finite T in [250,273.15] K
+and a non-null witness; Ta is in [250,320] K and e_a is finite/nonnegative.
+
+Admission verifies the supplied witness against PC4's exact binary64 residual
+and canonical dry bracket [250,273.15] K. It does not call `produce`/`solve`,
+search for a replacement root, regenerate H, or alter any supplied operand:
+
+1. Evaluate both bracket endpoints in canonical order. If either residual is
+   exactly zero, require the first such endpoint as supplied T, two evaluations,
+   zero midpoints, zero reported absolute residual, and the exact initial
+   half-width `(273.15-250)/2` K.
+2. Otherwise require the canonical strict endpoint signs, 1..40 claimed
+   midpoints and evaluations equal two plus that count. Replay the claimed
+   dyadic path using supplied T to select the containing half: before the
+   claimed terminal step, T above midpoint requires the PC4 residual <=0 and
+   selects the lower-bound update; T below midpoint requires residual >0 and
+   selects the upper-bound update. Equality before the terminal step is invalid.
+   Reject stagnation and an earlier successful PC4 termination. At the claimed
+   final step require supplied T to equal the canonical midpoint, the supplied
+   half-width to equal exact pre-update `(hi-lo)/4`, and reported absolute
+   residual to equal the evaluated absolute residual. Require half-width <=5e-9 K
+   and absolute residual <=1e-12 kg m^-3. This bounded witness verification
+   rejects impossible count/width/temperature combinations, including a claimed
+   one-midpoint tiny half-width; it cannot turn a failed witness into a solve.
+
+For positive mass, validate the supplied H bits against PC4's exact producer
+operation order: `sensible=2106.0*(T-273.15); comparison_H=P*sensible`.
+A mismatch is `ExternalDryReceiptAdmission`. Discard the comparison value;
+retain the original supplied H bits in the sealed receiver copy and every
+material transfer. This validation-only check is explicitly permitted by PC5;
+it is not regeneration, replacement, or native-2100 conversion of source H.
+The verifier lives with the canonical meteorology residual/caloric operations,
+not duplicated in runner code.
+
+Zero mass requires exactly zero H, null temperature and null witness. A present
+zero-mass `DrySnowReceipt` remains a custody-only envelope: its unique receipt ID,
+full binding/support/provenance and exact zero fields are retained in the sink's
+`endpoint_receipt`; it is not converted to null. It contributes P=H=0, creates
+no snow store or positive-material event, and cannot change material age. Null
+`right_endpoint_dry_snow` remains the distinct absence of a receipt; it uses the
+clock-bound no-snowfall identity. Both forms preserve canonical cover completion.
+Missing, unknown, inconsistent or nonfinite operands reject as `ColdReceipt` /
+`ExternalDryReceiptAdmission` before mutation. Complete caloric provenance and
+right-endpoint lineage remain independently mandatory. Numerical witness
+consistency does not authenticate a physical observation or qualify an external
+source; source custody and readiness evidence remain separate obligations. The
+sink reproduces the same complete receipt grammar.
+
+This custody completion remains under INV-NATIVEPARAM-015/016. Required vectors
+are positive supplied endpoint/midpoint witnesses with bit-preserved P/H/T, altered-H rejection with otherwise valid witness,
+zero mass without invented temperature, missing witness, unknown witness key,
+bool/overflow counts, count mismatch, impossible one-midpoint width, earlier
+termination, invalid producer inputs/branch/half-width/residual, zero-envelope
+versus null custody, and crossed receipt/provenance rejection. Actual producer-witness recovery is input
+preparation only; runtime must consume the seal without calling `produce`.
+First-control physical P/H/T, forcing, timing and all numerical acceptance
+remain unchanged. Numerical/full-B/default qualification remains HOLD.
 
 ### Revision 17: ordinary V2 cover input and clock identity completion
 
@@ -1038,7 +1107,7 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
 | `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May through 16 UTC. |
 | `ordinary-supplied-native-v1` | Revision 15 supplied-model boundary | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-013, INV-NATIVEPARAM-014` | `flagged-binding-addition` | Static authority adopted after dual independent review; runtime/default qualification remains open. RME remains unchanged. |
-| `ordinary-cold-control-v1` | Revisions 16–17 prescribed cold-control input and custody | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; no observation, numerical/implementation qualification, full B or default claim. |
+| `ordinary-cold-control-v1` | Revisions 16–18 prescribed cold-control input and custody | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; no observation, numerical/implementation qualification, full B or default claim. |
 
 ## Change log
 
@@ -1062,3 +1131,5 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | 2026-12-16 | 16 | Adopted static authority after dual review for the bounded ordinary cold-snow DTO, raw support, V2 admission/output wire and prescribed control; numerical/implementation qualification, full B and default remain HOLD. |
 
 | 2026-12-17 | 17 | Completed pre-qualification V2 cover parameter/provenance, run-local numeric slot binding, global clock ordinal and relative-time custody; no physics/default promotion. |
+
+| 2026-12-17 | 18 | Complete the PC4-required sealed dry-receipt solver witness and zero-result grammar; no physical input, solver or default change. Static authority dual-reviewed; implementation remains HOLD. |

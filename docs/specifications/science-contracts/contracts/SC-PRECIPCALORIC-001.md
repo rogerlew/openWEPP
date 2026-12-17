@@ -4,7 +4,7 @@ title: External Prescribed-Phase Precipitation Caloric Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 4
+contract_version: 5
 producer_scope:
   - external prescribed rain and dry-snow equilibrium-temperature/enthalpy preparation
 consumer_scope:
@@ -135,6 +135,31 @@ producer bisection witness before sealing its receiver copy. Missing or
 inconsistent operands are typed `ExternalDryReceiptAdmission` failures; caller
 labels/digests never qualify. Zero mass preserves producer semantics: H is zero
 and no temperature, endpoint event, or positive inventory is invented.
+
+### Revision 5: supplied dry-receipt consistency verification
+
+[DIRECT][Static] SC-NATIVEPARAM-001 revision 18 carries actual producer Ta/e_a
+and the bounded bisection witness. The receiver validates that supplied witness
+with the canonical residual and step arithmetic; it does not call `produce` or
+`solve`, search for another candidate, or replace supplied T/H. For positive P,
+validate the provided H bits using the producer's existing operation order:
+`sensible=2106.0*(T-273.15); comparison_H=P*sensible`. Reject unequal bits as
+`ExternalDryReceiptAdmission`, then discard comparison_H and preserve the
+supplied H unchanged. This is an explicit validation-only exception to the
+no-recomputation wording: no computed comparison value becomes a receipt,
+material credit, or atmospheric debit. Native material still uses its distinct
+2100 J kg^-1 K^-1 inverse after the supplied H is credited once. Keep this check
+and witness verification in the meteorology owner with shared canonical scalar
+operations; no duplicate runner physics or second production root solver.
+
+A present zero-result wire envelope retains its complete receipt custody in
+input/output while P=H=0, T and solver_witness are null, and no positive-material
+event/store/age contribution is made. Null receipt is separately the absence of
+an envelope. Invalid/missing/crossed inputs, metadata, caloric H or zero/null
+semantics reject atomically. Required tests include valid endpoint/midpoint
+seals, impossible witness, altered H with valid P/T/witness, exact supplied-H
+bit preservation, and zero-envelope/null/replay/output crossover. This does not
+qualify an observation, change producer physics, or activate a default.
 
 ## Producer and consumer obligations
 
@@ -280,3 +305,5 @@ arithmetic, and exhaustion after exactly 42 calls.
 | 2026-12-11 | 2 | Clarified constructor versus producer validation ordering, sealed-result immutability, guard/failure schema, aliases, and unit surfaces; no equation, threshold, or activation change. |
 | 2026-12-13 | 3 | Admit only the sealed dry arrival under INV-NATIVEGROUND-022. Producer equations, phase and solver remain unchanged. |
 | 2026-12-16 | 4 | Added the qualified ordinary cold-clock receiver; producer equations and no-inference posture remain unchanged. |
+
+| 2026-12-17 | 5 | Clarify validation-only sealed dry witness/H consistency and custody-only zero envelopes; producer and native caloric laws unchanged. Static authority dual-reviewed; implementation remains HOLD. |
