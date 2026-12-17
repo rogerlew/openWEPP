@@ -1,0 +1,24 @@
+{
+  "status": "PASS_ARTIFACT_INPUT_CUSTODY_ONLY_NOT_EXECUTED",
+  "weather_rows": 24,
+  "clock_custody": 48,
+  "positive_dry_points": 12,
+  "first_half_null": 24,
+  "source_hashes": {
+    "may_point.txt": "17f7711f39fb9fe9c41d1a2c0d654a19b96c97bfa070bb26d78aecd9070f051c",
+    "native-b-model-input-export.json": "7ebbbb54f70d98271dc3a33bdb6be4b519c43e2187eca140f555c4651e235512",
+    "validated_original_v2_hydraulic_projection": "a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22",
+    "full-may-control-v2.json": "8895f1114dca70c0547ca98039ea86764e5aa6e0be4a4d86c721e8d4b0b982b6",
+    "canonical_external_witnesses": "b031454dacdb8b9b09020f80d681297df41907c3a988cc04f6c86676a87765fd",
+    "frozen_native_b_build_control.py": "f6ec2363b82a1ead3c9cc08281218886f6a950e3c1da5e403a297430939e0fed"
+  },
+  "assertions": {
+    "all24_weather_rows_exact": true,
+    "no_hour6_repeat": true,
+    "no_sw_plateau": true,
+    "no_hour16_reinitialization": true,
+    "initial_material_cover_plantfree_hydraulics_unchanged": true,
+    "positive_receipts_from_canonical_external_producer": true,
+    "wind_identity_clock_receipt_provenance_witness_custody": true
+  }
+}

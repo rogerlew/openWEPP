@@ -17,16 +17,18 @@ FullB remains incomplete: phase transitions, melt/refreeze/drainage and
 disappearance are open. A/security and C–F remain open; legacy remains default.
 Cargo-deny retains10 existing failures (licenses/bans/sourcesPASS), with no waiver.
 Runtime remains explicitly nonblocking for functional recovery; the CLI wall
-observation is not deployment/performance qualification. Next: complete canonical
-admission/independent review of the distinct24-row full-May input, run its first
-ordinary handoff, then implement supported phase continuation through normal
-contract-first review. All12 positive dry receipts have canonical producer
+observation is not deployment/performance qualification. The reviewed NP20 full-May input now passes canonical
+admission. Its unchanged-input runtime attempt stops at NG-E-003 generic cold
+optical response and publishes nothing. Next: review and run one isolated
+error-only probe to identify the rejected operand before selecting a physical
+extension through normal contract-first review. All12 positive dry receipts have canonical producer
 witnesses; timing and phase remain explicitly assumed.
 
 Frozen production base dbdfb0df7b3d7b085d1cb61e8f8579fdfa2ad87b plus patch
 f7b5f2308de9139305ff78ca3f38117f06e73648e9cc139e33c0ffb1dbea64d4;
 release binary b595d9a57615c308971b055ee0ad48535b71e5498debaedae44d52e356a4d10c.
-Reviewed source/evidence is staged for scoped commit and authorized push.
+Completed source/evidence committed and pushed as
+5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587; remote main equality verified.
 Previous accepted cold commitsb0abed64/dbdfb0df remain pushed.
 
 Effort active19.1112h, remaining4.8888h at12:41:15Z; outage
@@ -2522,6 +2524,86 @@ SW fails; prior mismatch/missingfield guards remain. Final wrapper
 `native-b-daylight-carried-scope-r2.log`/py_compilePASS. Failed intermediate source
 is retained asstatus-r4-rejected; original reviewers verify before pair rerun.
 No successful fulloracle or producer rerun is authorized for this wrapper-only fix.
+
+Daylight increment commit5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587 is pushed;
+remote main equality verified. Only scoped completed daylight source/evidence was
+included; new full-May input artifacts remain separate/unaccepted. Raw patch
+context spaces and original review Markdown hardbreaks are preserved verbatim;
+all other staged whitespace checks PASS with exact format-only exclusions listed
+in `daylight-staged-whitespace-r1.json`, no production exception.
+
+Next authorized bounded increment: NP20 ordinary supplied full-May input admission,
+not phase physics or default activation. Current historical INV012 ends at16UTC
+with no later deposit; explicit new ordinary V2 prescription must distinguish
+complete24-row weather and dryendpoint preparation from actual runtime support,
+retaining historical diagnostic bounds and all generic typed physical failures.
+Fresh input preparer owns minimal NP/index draft and checks; root assigns two
+independent reviewers before adoption and the one first-handoff CLI. No NG phase
+implementation or broad solver alteration starts in this input-authority slice.
+
+Full-May input primary review HOLD before any trajectory: actual24-row weather
+values coexist with stale immutable forcing_source text claiming an hour6 repeat.
+Root accepts this provenance defect; author preserves a5fae6dc… draft and fixes
+metadata plus exact source-custody selfchecks. Wind hypot mapping, clock/receipt
+identity/provenance and producer-witness equality must be checked explicitly.
+No weather, state, receipt numerical value or scientific predicate changes are
+authorized by the metadata correction. Canonical NP20 draft will bind corrected
+identities; original reviewer verifies fixes before admission. The earlier input
+selfcheck PASS was incomplete evidence, not accepted input qualification.
+
+NP20 correction cut now preserves exact inputdd9eec64… and witnessesb031454d…
+while completing the accepted provenance, day/clock/liquid and independently
+projected model-export assertions. Contractb34b7256… labels weather/state/producer
+facts DIRECT and endpoint timing/phase INFERENCE. A0/BEI/units/diffPASS; same
+original reviewers verify before metadata-only adoption. The second correction
+changed assertions/authority labels, not weather, state, receipts or tolerances.
+
+Prospective first full-May handoff allowance: after dual-review NP20 adoption
+and current authority checks, run exactly one ordinary CLI from bare midnight on
+frozen inputdd9eec64076eab72d961bf0286fd0984635974d167b7e223d9ac1a785f178e7f,
+using unchanged reviewed releasebinaryb595d9a5… (production commit5b8a2c20).
+Retain command, source/authority/input identities, first failure and publication
+inventory. The anticipated phase failure/time is only a hypothesis; honor the
+actual first typed operation. No forcing/receipt/initial-state retuning to reach
+an expected hour. Do not add runtime selectors or publish a partial native day.
+This negative handoff run does not reset the functional milestone clock.
+
+NP20 terminal metadata adoption verified PASS by both original reviewers,
+contractb3946b5d…/index073de05a…/binding2e70c15c…. First full-May CLI on frozen
+dd9 input FAILED at12:56:59Z before physics (0.00258s): CLIHILL-E-020,
+`supplied_native_v2.cold_run`; neither native nor ordinary output was published.
+Retained `native-b-full-may-preimplementation-r1/execution.json` and stderr.
+This is not the hypothesized phase failure and cannot qualify a physics handoff.
+
+Root static localization: existing `supplied_native_contract.rs:453` requires
+`receipt.provenance.source_identity == receipt.receipt_id`; new generator instead
+used weather-row text. Review/selfcheck failed to compare this field to the actual
+receiver rule. Correct the input metadata to the existing receipt identity and
+retain weather lineage in conversion/support provenance; preserve faileddd9cut,
+prove every physical numeric operand unchanged, clarify NP20 field custody and
+update its input binding under same-review verification. Never relax the runtime
+guard. One corrected admission attempt is prospectively authorized after both
+reviewers accept this metadata correction; no numerical trajectory has run yet.
+No functional milestone or effort allowance reset.
+
+Both original reviewers accept the E020 provenance-only correction: input
+9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75,
+NP20 authority72b554a9… and witnessesb031454d… unchanged numerically. Corrected
+CLI r2 at13:02:21–13:02:26Z passes input admission and fails after5.191s in native
+execution: NG-E-003 `generic cold optical response`. No native or ordinary output
+is published. This proves the first runtime boundary only, not phase onset/time.
+The blanket thermal error mapping can represent several rejected operands.
+
+Prospective diagnostic allowance: one quarantined error-only reproduction on the
+same9a input after review of a minimal instrumentation patch. Named implementer
+`full_may_frontier_diagnostic` may temporarily log the rejected raw thermal error,
+mass/cover/snowT/litterT/LW and clock/stage support; original predicates, arithmetic,
+returned error and output transaction remain unchanged. Preserve exact baseline
+source and reconstructable diagnostic patch/binary, then restore source bytes.
+No diagnostic selector, shipping telemetry, forcing change or solver extension.
+One independent reviewer checks this bounded isolated probe before execution;
+physics implementation still requires normal contract-first dual review. Do not
+start new optics research or phase math from the generic error message alone.
 
 ### Prepared next phase boundary, not yet implemented/adopted for ordinary execution
 
@@ -10933,3 +11015,8 @@ Evidence custody check: the retained R5 patch recreates reviewed oracle SHA
 `ec44289b56e971577f8b7f03c896107f278bc7c8b4a0715f5913a9033dd0fa34`
 from45ff3df98 in a disposable Git index. Its context-marker spaces are preserved
 as patch syntax; staged diff whitespace check passes excluding that raw patch.
+
+NP20 input-authority commit whitespace check: PASS excluding only the retained
+`native-b-full-may-control-r1/np20-reviewed-draft.patch` raw patch, whose seven
+flagged lines are required single-space blank-context markers. No production
+Rust or temporary diagnostic source is staged in this input/evidence commit.

@@ -1,0 +1,4 @@
+base=5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587
+A0_ADMITTED contracts=48 science_surfaces=0 base=5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587 head=WORKTREE authority_sha256=7d8ad88d4dad16e806a6850f4236071ec93a3fc28a5ae5f3b1102a7adeb0a047
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md: 19 binding exposure row(s) fully consolidated
+PASS: SC unit compliance lint found no findings

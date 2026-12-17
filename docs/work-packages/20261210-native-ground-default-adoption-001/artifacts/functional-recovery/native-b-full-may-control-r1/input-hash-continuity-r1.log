@@ -1,0 +1,4 @@
+expected full-may-control-v2.json a5fae6dcafb2dd49c629a908a65ec2b256204b6675b5cdb4aec4871f68f88dba
+expected full-may-receipt-witnesses.json b031454dacdb8b9b09020f80d681297df41907c3a988cc04f6c86676a87765fd
+a5fae6dcafb2dd49c629a908a65ec2b256204b6675b5cdb4aec4871f68f88dba  docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-control-r1/full-may-control-v2.json
+b031454dacdb8b9b09020f80d681297df41907c3a988cc04f6c86676a87765fd  docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-control-r1/full-may-receipt-witnesses.json

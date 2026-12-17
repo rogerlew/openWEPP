@@ -1,0 +1,9 @@
+{
+  "status": "PASS_PROVENANCE_ONLY_E020_CORRECTION_NO_TRAJECTORY",
+  "rejected_input_sha256": "dd9eec64076eab72d961bf0286fd0984635974d167b7e223d9ac1a785f178e7f",
+  "corrected_input_sha256": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+  "witness_sha256": "b031454dacdb8b9b09020f80d681297df41907c3a988cc04f6c86676a87765fd",
+  "positive_receipts": 12,
+  "numeric_fields_bitwise_unchanged": true,
+  "changed_field": "receipt.provenance.source_identity and weather-lineage text only"
+}

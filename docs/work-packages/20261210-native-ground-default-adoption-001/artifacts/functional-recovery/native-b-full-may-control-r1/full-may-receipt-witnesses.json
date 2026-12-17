@@ -1,0 +1,197 @@
+{
+  "receipts": [
+    {
+      "enthalpy_j_m2": -17.540609330314524,
+      "mass_kg_m2": 0.0036,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 361.63320359603375,
+        "air_temperature_k": 273.7
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-9",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 3.279117428978129e-13,
+        "evaluations": 35,
+        "half_width_k": 1.3475016658048844e-9,
+        "midpoint_evaluations": 33
+      },
+      "temperature_k": 270.83642379836516
+    },
+    {
+      "enthalpy_j_m2": -5.0267116295411896,
+      "mass_kg_m2": 0.0007199999999999999,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 365.35818822142414,
+        "air_temperature_k": 271.8
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-11",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 5.6398462289219964e-14,
+        "evaluations": 34,
+        "half_width_k": 2.695017542464484e-9,
+        "midpoint_evaluations": 32
+      },
+      "temperature_k": 269.83492690887067
+    },
+    {
+      "enthalpy_j_m2": -14.557088809674324,
+      "mass_kg_m2": 0.0014399999999999999,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 376.0211756345162,
+        "air_temperature_k": 269.0
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-25",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 4.277641608985139e-13,
+        "evaluations": 34,
+        "half_width_k": 2.695017542464484e-9,
+        "midpoint_evaluations": 32
+      },
+      "temperature_k": 268.3498625588021
+    },
+    {
+      "enthalpy_j_m2": -13.65576296022361,
+      "mass_kg_m2": 0.0014399999999999999,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 356.3195719832177,
+        "air_temperature_k": 269.90000000000003
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-27",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 9.534842533576171e-13,
+        "evaluations": 34,
+        "half_width_k": 2.695017542464484e-9,
+        "midpoint_evaluations": 32
+      },
+      "temperature_k": 268.64707088206194
+    },
+    {
+      "enthalpy_j_m2": -11.964171531492223,
+      "mass_kg_m2": 0.0014399999999999999,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 334.61507325388243,
+        "air_temperature_k": 271.3
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-29",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 5.532570929167591e-13,
+        "evaluations": 35,
+        "half_width_k": 1.3475016658048844e-9,
+        "midpoint_evaluations": 33
+      },
+      "temperature_k": 269.2048658820393
+    },
+    {
+      "enthalpy_j_m2": -48.2462825558352,
+      "mass_kg_m2": 0.0072,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 327.36336847604446,
+        "air_temperature_k": 272.8
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-31",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 7.491255879510383e-13,
+        "evaluations": 35,
+        "half_width_k": 1.3475016658048844e-9,
+        "midpoint_evaluations": 33
+      },
+      "temperature_k": 269.96819915612565
+    },
+    {
+      "enthalpy_j_m2": -164.63395693885315,
+      "mass_kg_m2": 0.03168,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 312.5539239927783,
+        "air_temperature_k": 274.40000000000003
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-33",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 3.593839635607221e-13,
+        "evaluations": 34,
+        "half_width_k": 2.695017542464484e-9,
+        "midpoint_evaluations": 32
+      },
+      "temperature_k": 270.68239366392356
+    },
+    {
+      "enthalpy_j_m2": -139.651009103701,
+      "mass_kg_m2": 0.03456,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 303.8955463682904,
+        "air_temperature_k": 275.6
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-35",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 8.170070522894868e-14,
+        "evaluations": 36,
+        "half_width_k": 6.737508329024422e-10,
+        "midpoint_evaluations": 34
+      },
+      "temperature_k": 271.231278342966
+    },
+    {
+      "enthalpy_j_m2": -190.77100164076649,
+      "mass_kg_m2": 0.06047999999999999,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 299.02597922533795,
+        "air_temperature_k": 276.5
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-37",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 7.741537445815627e-13,
+        "evaluations": 36,
+        "half_width_k": 6.737508329024422e-10,
+        "midpoint_evaluations": 34
+      },
+      "temperature_k": 271.6522400595743
+    },
+    {
+      "enthalpy_j_m2": -181.21004347874313,
+      "mass_kg_m2": 0.07488,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 287.84143832657617,
+        "air_temperature_k": 277.40000000000003
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-39",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 8.348790409007378e-14,
+        "evaluations": 36,
+        "half_width_k": 6.737508329024422e-10,
+        "midpoint_evaluations": 34
+      },
+      "temperature_k": 272.00089937201994
+    },
+    {
+      "enthalpy_j_m2": -5.6294710305021765,
+      "mass_kg_m2": 0.0024000000000000002,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 256.550784891366,
+        "air_temperature_k": 278.1
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-41",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 6.108754994904597e-13,
+        "evaluations": 34,
+        "half_width_k": 2.695017542464484e-9,
+        "midpoint_evaluations": 32
+      },
+      "temperature_k": 272.03622368025833
+    },
+    {
+      "enthalpy_j_m2": -1.465084826560739,
+      "mass_kg_m2": 0.00048,
+      "producer_input": {
+        "actual_vapor_pressure_pa": 219.27155498358158,
+        "air_temperature_k": 278.2
+      },
+      "receipt_id": "native-b-full-may-dry-endpoint-47",
+      "solver_witness": {
+        "absolute_residual_kg_m3": 6.523050329054758e-13,
+        "evaluations": 35,
+        "half_width_k": 1.3475016658048844e-9,
+        "midpoint_evaluations": 33
+      },
+      "temperature_k": 271.70068373440887
+    }
+  ],
+  "status": "CANONICAL_EXTERNAL_DRY_SNOW_RECEIPT_PREPARATION_NOT_TRAJECTORY"
+}

@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-daylight-r1/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-preimplementation-r2",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-preimplementation-r2/output",
+    "--policy",
+    "compat"
+  ],
+  "runtime_commit": "5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587",
+  "binary_sha256": "b595d9a57615c308971b055ee0ad48535b71e5498debaedae44d52e356a4d10c",
+  "input_sha256": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+  "input_authority_sha256": "72b554a91278af3e6d030a4f6dc7f17bd72f63d4f970683b31599f4785baf027",
+  "start_utc": "2026-12-17T13:02:21.689398+00:00",
+  "qualification": "NOT_ASSESSED",
+  "correction": "Reviewed receipt provenance identity only; all numerical input values unchanged",
+  "exit_code": 1,
+  "wall_seconds": 5.1908812950132415,
+  "end_utc": "2026-12-17T13:02:26.880294+00:00",
+  "published_native_files": [],
+  "output_files": []
+}

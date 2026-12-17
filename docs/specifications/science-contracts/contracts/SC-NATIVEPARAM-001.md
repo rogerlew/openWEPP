@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 19
+contract_version: 20
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -794,6 +794,80 @@ metadata.  Its Binding Exposure Index is the exported producer function,
 immutable result, declared input types, contract-derived integration test, and
 the `native-parameter-producer-*` impact-map entries.
 
+### Revision 20. Ordinary full-May supplied-V2 input prescription (adopted static input authority)
+
+[DIRECT][Static] This adopted input-admission increment applies only to the
+separate artifact
+`docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-control-r1/full-may-control-v2.json`,
+SHA-256 `9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75`.
+It is an `ASSUMED_FOR_EXECUTION` ordinary supplied V2 input prescription, not
+observed forcing, source qualification, calibration, a runtime selector, or a
+physical-trajectory result. It must remain distinct from the RME diagnostic
+prefix authority in INV-NATIVEPARAM-012: that prefix retains its May-through-16
+UTC scope and its "No later deposit" sentence unchanged.
+
+The sole authenticated weather source is all 24 ordered rows of
+`crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt`,
+SHA-256 `17f7711f39fb9fe9c41d1a2c0d654a19b96c97bfa070bb26d78aecd9070f051c`.
+For source hour `h` in `0..24`, copy that row's Ta (K), q (kg kg^-1), p (Pa),
+LW and four SW groups (W m^-2) to V2 request `h`; map row components u/v
+(m s^-1) only as `wind_m_s=hypot(u,v)` in that request's scalar wire. This is
+a direct authenticated-weather copy with no row repetition, plateau
+replacement, or later reinitialization. The vapor-pressure cross-reference is
+the existing canonical conversion `e_a=p*q/(0.622+0.378*q)` (Pa), used only by
+the external caloric producer.
+
+[INFERENCE][Static] The row's nonnegative precipitation rate `r` (kg m^-2
+s^-1) does not populate liquid forcing: `rain_kg_m2_s=0` and
+`ground_snow_kg_m2=0`. If `r=0`, both matching half-clock dry-receipt fields
+are null. If `r>0`, first-half is null and the single second-half right
+endpoint carries a dry receipt with exact `mass_kg_m2=r*3600 s`. This timing
+and dry phase are `ASSUMED_FOR_EXECUTION`, distinct from the directly
+authenticated weather; no other receipt or rate-to-point conversion is
+permitted. The 24-hour input consequently has 48 consecutive 1800-s clocks,
+24 first-half nulls, and exactly the positive-rate second-half receipts.
+
+[DIRECT][Static] The copied modeled initial state, material, cover, hydraulics and plant-free
+state are exactly the validated original V2 hydraulic projection
+`native-b-cold-control-v2-hydraulic-r3.json`, SHA-256
+`a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22`; the
+model-export source remains SHA-256
+`7ebbbb54f70d98271dc3a33bdb6be4b519c43e2187eca140f555c4651e235512`.
+
+[DIRECT][Static] For every positive dry point, the canonical external precipitation caloric
+producer alone supplies the sealed T (K), signed H (J m^-2), and convergence
+witness (Ta K, vapor pressure Pa, counts dimensionless, half-width K, residual
+kg m^-3). The retained witness output is
+`full-may-receipt-witnesses.json`, SHA-256
+`b031454dacdb8b9b09020f80d681297df41907c3a988cc04f6c86676a87765fd`.
+No Python or Direct/runtime path regenerates, substitutes, or adjusts those
+operands. Missing/unsupported external dry roots are input-preparation failure,
+not permission to tune weather, phase, timing, or forcing.
+For this existing V2 receipt-admission field, `provenance.source_identity` is
+exactly the receipt's unique `receipt_id`; it is not a weather-row locator.
+The weather row remains identifiable in `conversion_method` (hour-specific
+P/q conversion), `conversion_reference` (the immutable May-point source), and
+the clock/end support string. This is field-semantics alignment with the
+existing fail-closed receipt guard, not a runtime-guard change.
+
+This input authority changes neither SC-NATIVEGROUND phase equations nor the generic
+physical guards, C3 exclusions, legacy default, DTO grammar, production
+admission, publication, or solver selection. A first unsupported physical
+state remains a typed expected failure. The artifact's 12 produced receipts and
+source custody only establish preparation inputs; they do not establish a
+trajectory, melt/refreeze/drainage/disappearance, receiver admission, or any
+ordinary-run qualification. Independent correctness and QA review and current
+contract gates admit this input prescription only; existing physical-domain
+guards and runtime/result qualification remain independently mandatory.
+
+`INV-NATIVEPARAM-019` (adopted): before owner installation, the full-May
+artifact must bind every one of the 24 authenticated rows and all 48 clocks
+with the exact chronology above; preserve the original V2 non-weather state;
+use only canonical external positive-point P/H/T/witness operands and their
+SI/provenance fields; and fail closed on a source hash, row, unit, chronology,
+null/positive, identity, or witness mismatch. Dual review is complete for this
+input prescription; it does not expand the admitted runtime physical domain.
+
 ## Symbol Alias Map
 
 | Canonical symbol | Boundary/API name | Scope | Units check | Owner contract |
@@ -822,6 +896,7 @@ the `native-parameter-producer-*` impact-map entries.
 | INV-NATIVEPARAM-010 | Only the prescribed June management bytes and eight registered extrema messages together with INV-009 may construct the closed plant-free job and its one native daily result. | typed source, scenario, operand, result or Direct rejection, no alternate source |
 | INV-NATIVEPARAM-013 | Ordinary supplied-native admission accepts only the complete versioned DTO defined in Revision 15: one lane zero, canonical initial inversion, complete static hydraulic join, one or more exact consecutive UTC day packets, and non-lossy request/receipt identity custody. It rejects schema/binding/grid/area/state/clock/receipt/plant mismatch before owner installation or mutation; a digest never qualifies a caller. | typed boundary errors named in Revision 15 and contract-derived admission tests; implementation/default activation HOLD |
 | INV-NATIVEPARAM-014 | Ordinary supplied-native admission treats the supplied model as `ASSUMED_FOR_EXECUTION`; it derives no missing physics and claims no source qualification, empirical calibration, validation, transferability, or RME binding. Changed forcing must be demonstrated at the native receiver, not selected by date, hash, ordinal, fixture, or diagnostic control. | governance plus changed-forcing/negative-admission tests; implementation/default activation HOLD |
+| INV-NATIVEPARAM-019 (adopted) | The separate ordinary full-May V2 preparation binds all 24 authenticated weather rows, 48-clock null/positive chronology, unmodified modeled state and canonical producer P/H/T/witnesses; it is not trajectory or runtime authority. | artifact self-check plus independent correctness/QA review complete; input authority only |
 
 ## INV-NATIVEPARAM-012. May first solid receipt
 
@@ -1139,6 +1214,7 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May through 16 UTC. |
 | `ordinary-supplied-native-v1` | Revision 15 supplied-model boundary | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-013, INV-NATIVEPARAM-014` | `flagged-binding-addition` | Static authority adopted after dual independent review; runtime/default qualification remains open. RME remains unchanged. |
 | `ordinary-cold-control-v1` | Revisions 16–19 prescribed cold-control input and custody | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; revision 19 freezes a separate assumed daylight input and expected old-binary rejection, with no observation, numerical/implementation qualification, full B or default claim. |
+| `ordinary-full-may-control-v1` | Revision 20 artifact-only full-May V2 preparation | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-019` | `dual-review-complete` | Adopted input prescription only; no adopter, runtime-domain, trajectory, physical qualification, default, or C3 expansion authority. |
 
 ## Change log
 
@@ -1165,3 +1241,4 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 
 | 2026-12-17 | 18 | Complete the PC4-required sealed dry-receipt solver witness and zero-result grammar; no physical input, solver or default change. Static authority dual-reviewed; implementation remains HOLD. |
 | 2026-12-17 | 19 | Froze the separate assumed ordinary-daylight GenericCold control and its fail-closed preimplementation expectation; no solver, source qualification, or default change. |
+| 2026-12-17 | 20 | Adopted dual-reviewed full-24-row May supplied-V2 input prescription and canonical external dry-receipt custody; runtime physical/result/default qualification remains separate. |

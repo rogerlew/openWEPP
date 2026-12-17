@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-daylight-r1/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-preimplementation-r1",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-preimplementation-r1/output",
+    "--policy",
+    "compat"
+  ],
+  "runtime_commit": "5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587",
+  "binary_sha256": "b595d9a57615c308971b055ee0ad48535b71e5498debaedae44d52e356a4d10c",
+  "input_sha256": "dd9eec64076eab72d961bf0286fd0984635974d167b7e223d9ac1a785f178e7f",
+  "input_authority_sha256": "b3946b5dc6a11c0097c16a8ccc832c87d01c04f93ef9f6573c11695f1273d702",
+  "start_utc": "2026-12-17T12:56:59.486801+00:00",
+  "qualification": "NOT_ASSESSED",
+  "purpose": "First ordinary full-May unsupported handoff; do not retune to a predicted hour",
+  "exit_code": 1,
+  "wall_seconds": 0.002577466002549045,
+  "end_utc": "2026-12-17T12:56:59.489389+00:00",
+  "published_native_files": [],
+  "output_files": []
+}

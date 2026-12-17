@@ -1,0 +1,42 @@
+{
+  "status": "ADOPTED_STATIC_INPUT_AUTHORITY_DUAL_REVIEW_COMPLETE",
+  "canonical_target": "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md#revision-20-ordinary-full-may-supplied-v2-input-prescription-adopted-static-input-authority",
+  "invariant": "INV-NATIVEPARAM-019",
+  "input": {
+    "path": "full-may-control-v2.json",
+    "sha256": "dd9eec64076eab72d961bf0286fd0984635974d167b7e223d9ac1a785f178e7f"
+  },
+  "witnesses": {
+    "path": "full-may-receipt-witnesses.json",
+    "sha256": "b031454dacdb8b9b09020f80d681297df41907c3a988cc04f6c86676a87765fd",
+    "positive_receipt_count": 12
+  },
+  "sources": {
+    "weather": {
+      "path": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt",
+      "sha256": "17f7711f39fb9fe9c41d1a2c0d654a19b96c97bfa070bb26d78aecd9070f051c",
+      "rows": 24
+    },
+    "model_export": {
+      "path": "native-b-model-input-export.json",
+      "sha256": "7ebbbb54f70d98271dc3a33bdb6be4b519c43e2187eca140f555c4651e235512"
+    },
+    "validated_v2_hydraulic_projection": {
+      "path": "native-b-cold-control-v2-hydraulic-r3.json",
+      "sha256": "a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22"
+    }
+  },
+  "chronology": {
+    "clocks": 48,
+    "first_half_null": 24,
+    "positive_dry_right_endpoints": 12,
+    "zero_rate_endpoints_null": true
+  },
+  "limits": [
+    "input prescription only",
+    "no trajectory claim",
+    "no runtime physical-domain expansion or adopter qualification",
+    "no phase-equation change",
+    "legacy default and C3 exclusions unchanged"
+  ]
+}

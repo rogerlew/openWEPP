@@ -1,0 +1,58 @@
+{
+  "source_base": "5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587",
+  "source_files": {
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "b3946b5dc6a11c0097c16a8ccc832c87d01c04f93ef9f6573c11695f1273d702",
+    "docs/specifications/science-contracts/index.md": "073de05aef849be75a3a7cd1d477ce01f3cb26c9c0648e01c511d3cb05af7ce0",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-control-r1/np20-authority-binding-r1.json": "2e70c15c97ee67f1e8f72807506f365369c2eac94114c06b18b28d5b62ec6932"
+  },
+  "executions": [
+    {
+      "name": "admission",
+      "command": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587",
+        "--worktree"
+      ],
+      "start_utc": "2026-12-17T12:55:35.755062+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:55:35.898649+00:00"
+    },
+    {
+      "name": "exposure",
+      "command": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "start_utc": "2026-12-17T12:55:35.755230+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:55:35.782153+00:00"
+    },
+    {
+      "name": "units",
+      "command": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "start_utc": "2026-12-17T12:55:35.755457+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:55:35.812672+00:00"
+    },
+    {
+      "name": "diff",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "start_utc": "2026-12-17T12:55:35.755709+00:00",
+      "exit_code": 0,
+      "end_utc": "2026-12-17T12:55:35.783974+00:00"
+    }
+  ]
+}
