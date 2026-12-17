@@ -17,8 +17,8 @@ endpoint/rollback tests6 and timing1 PASS. V2 common admission compiles but
 ordinary execution and V2 publication remain under integration. NP18/PC5 witness
 custody authority, PC5 adapter component and premeasurement oracle now pass both
 independent reviews; connected V2 execution/publication remain unqualified.
-No B numerical trajectory has run. No qualified default switch.
-Outage/restart credit17.6467h is excluded. Latest posted active total12.4685h plus
+No original occupied cold-control trajectory has run. No qualified default switch.
+Outage/restart credit17.6467h is excluded. Latest posted active total13.3950h plus
 ongoing work remains within the unchanged24-hour hillslope allowance. Full delivery
 within that allowance is unestablished; see the shared ledger and B forecast.
 
@@ -387,6 +387,12 @@ next acceptance test with each decision.
 | 2026-12-17T05:35:17Z | 12.0118 | 12.0118 | Outage credit unchanged; no functional reset | Root mandatory four-hour reassessment; sole solver writer; same primary R3 complete | Twelve-hour boundary reached. Last ordinary job remains bare two-day; R3 cross-batch seal HIGH and phase/zero evidence open. Solver full vectors now execute, independent residual assertions still being completed. 11.9882h remain. |
 
 | 2026-12-17T06:02:41Z | 12.4685 | 12.4685 | Outage credit unchanged; all overlapping work charged once | Root; bounded fixture worker completed; cold_boundary_finish sole production writer; same QA read-only | Solver same-primary R3 PASS; synthetic ten-layer V2 fixture compiles but fails inventory interval lineage. Run-seal regression and sink corrections remain open. 11.5315h remain; no functional milestone. |
+
+| 2026-12-17T06:18:40Z | 12.7350 | 12.7350 | Outage credit unchanged; overlapping work counted once | Root; sole implementation author; same primary/QA | Synthetic two-day V2 and lineage tamper PASS; primaryR5 closes seal HIGH/lineage. Sink10testsPASS, public render/failed-first-call evidence next. Strict lint28errors pending. 11.2650h remain; no functional milestone. |
+
+| 2026-12-17T06:26:20Z | 12.8627 | 12.8627 | Outage credit unchanged; all ongoing effort charged once | Root hourly reassessment; warm_v2_fixture sole writer; same primary/QA | Public V2render QA PASS; firstday physical failure/retry testPASS under primary verification; ordinaryV2 missing snapshotrechecks found. Correct runfile custody, finish owner evidence/lint, then full critical/ordinary workflows. 11.1373h remain; no functional reset. |
+
+| 2026-12-17T06:58:16Z | 13.3950 | 13.3950 | Outage credit unchanged; concurrent wall counted once | Root; fresh sole implementer cold_audit_finish; same reviewers | V2 publisher/snapshot and NullZero source/evidence reviewed; actual synthetic occupied run exposes bare-audit dispatch and missing dailycontact. Partial fix held, complete custody/balance correction active. 10.6050h remain; no functional milestone. |
 
 ### Prospective hydraulic aggregate correction, 03:44Z
 
@@ -820,6 +826,217 @@ Recoverable in-progress production source is additionally retained in
 (15 Rust files, internal per-file SHA256 inventory, base02d8901ab). This is a
 recovery snapshot while test work continues, not an execution freeze or acceptance
 commit. The archive includes the new radiation module and generic integration test.
+
+
+### 06:18Z review closure and publication correction
+
+Recovery checkpoint a09d995f71bdaee50b731298334370f5280626ce is pushed and remote
+verified. Live production source remains pending; the commit retains its recovery
+archive and existing reviews/failures, without activating production changes.
+
+Same-primary R5 (`native-b-generic-owner-primary-r5.md`) closes the cross-batch
+HIGH and auxiliary-lineage findings: actual V2 24+96 success, atomic tamper matrix,
+V1 empty inventory, foreign B-day1 rejection and A-day1 continuation suffice.
+A separate MEDIUM remains for a valid first-day physical failure after provisional
+seal installation, unchanged/unsealed live frame and valid retry versus an
+uninterrupted control. Phase/bridge and Zero/Null evidence remain open.
+`native-b-lineage-seal-preservation-r8.log` runs13 May/generic tests PASS and
+check PASS; strict lint fails30 findings, later output check reaches28. These are
+errors in the pending integration, not an inherited-lint waiver. No clean strict
+lint or full correctness claim is made. r9 focused tests2PASS/check PASS.
+
+Sink R1 source corrections are complete at SHA256
+6089fe49da9b13119256e58697e31e0faad37afad3868d4496b2474ab6f9852b:
+bit-exact finite hourly contact joins, separately preserved absolute contact scale,
+post-add finite combined residual/scale guards, and V1's contact-free arithmetic.
+`native-b-v2-sink-qa-r2.log`10testsPASS; r3checkPASS/lintFAIL. Same QA is verifying
+these fixes. The sole author now owns runner tests for actual public V2 rendering
+and first-day failure/retry. Solver/owner/output source is frozen for this task.
+No original occupied cold trajectory or functional milestone has run.
+
+
+### 06:26Z hourly reassessment — ordinary entry remains the delivery boundary
+
+Same QA R3 (`native-b-v2-sink-qa-r3.md`) accepts the actual opaque-result public
+renderer/schema, contact joins, V1 origin rejection and cross-batch custody.
+`native-b-v2-public-render-r1.log`PASS retains14 V2 top keys,24 hourly records,
+48 clocks and9 cold-support keys. Frozen-build V1 CLI byte comparison is still
+required. The author returned before implementing the first-day rollback test;
+root reassigned that bounded test to `warm_v2_fixture`, without new allowance.
+
+`native-b-first-day-rollback-r4.log`PASS uses a canonical producer P100 receipt,
+accepted bad-run qualification, exact exposed DirectDayExecutionFailure with
+NG-E-001 generic-cold-clock custody, unchanged frame and good-A retry equal to
+uninterrupted same-A frame/output bytes. The initially anticipated solver-support
+error did not occur. Same primary is tracing the actual physical failure point;
+do not claim a solver-domain negative or closed rollback finding before review.
+r1/r2 failures remain retained. Original occupied input remains unchanged/unrun.
+
+Ordinary-entry QA R1 (`native-b-v2-runfile-qa-r1.md`) found a required custody
+correction: new V2 dispatch omits the V1 raw-byte snapshot rechecks before each
+candidate, after execution before publication, and before final manifest. The
+sole writer now mirrors those existing checks and adds V2 mutation/retry evidence.
+No source-identity claim may rely on stale initial digests after named-file mutation.
+
+Decision: retain the single-writer functional path. Finish that runfile correction,
+remaining Null/Zero and phase/hydraulic evidence, then one bounded lint pass and
+connected freeze for immediate critical regression and actual ordinary V1/V2
+workflows. No new framework, solver, tolerance or acceptance relaxation. Current
+first-ordinary-cold-run forecast is07:00–08:00Z, unmeasured, replacing06:00–07:00Z;
+new ordinary custody failure and unmet evidence make the older forecast unreliable.
+Last working ordinary job is still bdb97a2ff bare two-day. Remaining hours are in
+the ledger; fullB plus11h C–E/security/F still has no demonstrated fit. No extraF
+allocation or functional milestone reset. Next no-functional boundary16h near
+09:34:35Z and mandatory24h assessment near17:34:35Z remain unchanged.
+
+
+Same-primary static trace identifies the rollback failure precisely: P100 is
+admitted and the first bare clock completes cover/material installation on the
+candidate. The next occupied clock reaches raw-optics preparation with
+f=tanh(10), exceeding that component's approved0.04 cover bound. The constructor
+error is mapped to NG-E-001 generic cold clock custody before solver admission.
+This is a physical failure after provisional seal installation and actual candidate
+mutation, not a failed input preflight. Primary confirms that the exact wrapped
+error, unchanged live frame and different-good-token retry/control equality are
+sufficient for the R5 MEDIUM; terminal source/log verification is pending.
+No physical limit or error mapping was changed to obtain this test result.
+
+
+### Ordinary V2 publisher connection: first actual runfile failure retained
+
+Same-primary R6 (`native-b-generic-owner-primary-r6.md`) closes first-day seal
+rollback/retry after exact physical-failure tracing. Remaining owner phase/bridge
+and Null/Zero evidence remains open.
+
+The initial runfile snapshot repair ran only two existing V1 tests
+(`native-b-v2-runfile-qa-r1.log`); root did not accept that as V2 evidence and
+required the actual four-case V2 mutation/retry matrix and byte preservation.
+Its first real run (`native-b-v2-runfile-qa-r2.log`) reaches canonical V2
+publication but fails because `supplied_native_publication.rs` accepts only V1
+sink headers and rejects `cold_snow`. This is the current first ordinary-entry
+failure, preserved without changing expected outcomes or the occupied control.
+
+Intent extends the same B increment into that existing publisher: explicit
+version-discriminated V2 grammar under NG37/NP18, required cold custody, strict
+missing/duplicate/unknown/crossover rejection, unchanged V1 transaction and
+identity/digest semantics. No physics, default selection or permissive fallback.
+`warm_v2_fixture` is sole writer for publisher/runfile and minimal cfg(test) fixture
+reuse. Selected checks include actual V2 publication, four raw-file mutation cases,
+exact prior-byte preservation/retry, publisher grammar/custody negatives and
+existing V1 regressions, followed by the same two reviewers and connected gates.
+The expanded source boundary is necessary to make the existing V2 renderer usable
+through an ordinary job; it is not a new package or renewed budget.
+
+
+### Connected publisher review and remaining owner evidence
+
+Actual four-case V2 snapshot mutation/restoration/retry passes
+`native-b-v2-runfile-qa-r6.log`; each earlier published file is compared bytewise
+after retry. Publisher existing/current tests13PASS in
+`native-b-v2-publisher-regression-r3.log`, new V2 negative matrix1PASS in
+`native-b-v2-publisher-negatives-r1.log`. Initial r3–r5 compile failures remain.
+
+Same-primary publication R1 accepts snapshot/transaction and identity/version joins
+but holds MEDIUM mislabeled V2 diagnostics: shared parse/sink/final-manifest helpers
+still name supplied_native_v1. Next correction parameterizes those shared error
+surfaces while preserving V1. Substantial parallel V1/V2 orchestration remains
+explicitly bounded for this increment to preserve the accepted V1 flow; shared
+snapshot/publisher/manifest helpers and tests for both versions guard its semantics.
+No broader refactor is required without another concrete defect.
+
+The initial full-grammar concern is adjudicated LOW wording/evidence: this private
+publisher validates headers and top/cold key sets, not every physical body value.
+Full-body source custody is established by the opaque executor result, typed V2
+renderer, immediate private publisher call and exact-byte/digest comparisons.
+Same primary found no authority requiring redundant full-body validation here.
+Claims are narrowed accordingly; one missing-inner-cold-key negative remains to
+execute. No scientific validation or public consumer requirement is waived.
+Same QA now verifies actual V2 snapshot fixes and publisher consumer coverage.
+
+Null/Zero first focused suite9PASS (`native-b-r3-null-zero-r2.log`) covers occupied
+physical equivalence and late malformed-clock rollback/retry. Root found missing
+bare coverage and a replay negative rejected by old chronology before endpoint
+custody. Same writer is adding bare equivalence and a valid next-hour/fresh-interval
+positive control versus reused endpoint IDs. These observations are not yet
+accepted owner evidence. Production solver/owner physics remains frozen.
+
+
+### Remaining bridge vector — prospective test-only prescription
+
+Same-primary R7 (`native-b-generic-owner-primary-r7.md`) closes bare/occupied
+Null/Zero physical equivalence, retained custody, late-clock rollback/retry and
+valid-next-hour replay/fresh-ID discriminators (`native-b-r3-null-zero-r5.log`,
+10PASS). Phase/hydraulic bridging is the sole remaining owner R3 evidence item.
+
+The V2 diagnostic correction now includes selected parse surface and actual
+publication/final-manifest SinkCommit fields, preserving original causes/classes.
+`native-b-v2-diagnostics-r1.log` actualV2 testsPASS; r2 V1 mutationPASS. Missing one
+inner cold_snow.clocks key is now in the publisher negative matrix. Same-primary
+verification is assigned; final V1 byte comparison and broad gates remain open.
+
+Next test-only prescription is separate from the unchanged occupied control:
+one synthetic day using the ten-layer warm/null fixture, top soil60kg/m² with
+canonical hydraulic theta/ordered aggregate joins, other soil layers50kg/m²;
+NIR0.18/VIS0.10/emissivity0.96, air270K/LW260Wm⁻²/q0.0028, SW/rain0. A canonical
+PC5 producer supplies P0.1kg/m² at clock0, Ta273.7K/e361.63320359603375Pa, with
+unaltered canonical H/T/witness and exact wire identity; later endpoints Null.
+The prescribed initial cover tanh(0.01) and covered mass near10kg/m² are within
+accepted raw support. This constructed contract vector is not empirical evidence
+or a replacement original control. Preserve its first physical failure if any.
+
+Acceptance: actual public V2 day; nonzero thermal enthalpy evolution; own-state
+phase reconstruction; exact clock-to-clock and thermal-to-transport-to-next-clock
+state continuity; an actual nonzero covered hydraulic edge and liquid-phase
+change; independent per-layer signed-edge mass/H reconstruction at unchanged
+1e-9kg/m² and1e-6J/m². No new process math, guard, solver or tolerance changes.
+`warm_v2_fixture` owns runner cfg(test) only; all production source is frozen.
+
+
+### Actual occupied V2 transaction exposes bare-audit dispatch defect
+
+The prospective synthetic occupied/transport vector reaches canonical execution
+but fails daily inventory (`native-b-v2-occupied-hydraulic-r2.log`,50.523s):
+NG-E-001 snow contact on bare receipt. Preserve this first physical failure and
+the prescribed inputs. The existing `native_ground::closure` deliberately rejects
+nonzero contact for V1; its canonical `thermal_closure` already reconstructs signed
+contact. Direct daily audit/commit still call the bare validator for V2. This is
+an integration defect, not permission to remove the V1 guard or weaken closure.
+
+Intent: explicitly dispatch an already-qualified immutable V2 clock inventory to
+the existing contact-aware canonical audit, retaining exact hourly clock-contact
+joins, paired postings, all mass/phase/enthalpy reconstruction and V1 nonzero-contact
+rejection. `cold_boundary_finish` owns the sole required production boundary fix;
+`warm_v2_fixture` is frozen. Same primary inspects custody/authority and negative
+adequacy read-only. No solver, tolerance, original-control input or physical domain
+changes. Selected execution is the same synthetic vector after the source fix,
+V1 guard/forged-contact negatives, then required independent bridge assertions.
+The test currently has only shallow continuity/edge-presence assertions; root
+explicitly withholds phase/transport evidence acceptance until full independent
+signed-edge and stored-state checks execute. No ordinary occupied CLI has run.
+
+
+The first partial audit correction preserves the V1 guard but branches from
+nonempty auxiliary IDs; same primary rejects that as insufficient contact custody.
+`native-b-v2-occupied-hydraulic-r3.log` moves past the bare guard then fails the
+independent daily energy residual, which omits outgoing snow-contact energy.
+The author began retaining detailed records and adding that term but returned
+an unvalidated partial patch. It remains preserved, not accepted.
+
+Root reassignment: `cold_audit_finish` is now sole detailed implementation/Cargo
+owner. Finish retained48-record/24-pair custody at both audits, exact hourly state/
+contact joins, V2-only outgoing contact once and uncancelled absolute-pair scales,
+V1 guard/arithmetic preservation, tamper/partial/cancellation/rollback negatives,
+and the unchanged synthetic occupied positive run. No solver or input adjustment.
+Previous writers are frozen; no budget reset or source recovery deletion occurs.
+
+Publication-primary R2 (`native-b-v2-publication-primary-r2.md`) closes the
+production diagnostic finding while retaining original error classes and causes.
+The final connected publisher run must execute the added missing-inner-key test.
+The independent oracle thermal input is
+`../20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz`,
+verified SHA256 a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712.
+
+Recovery snapshot `native-b-connected-recovery-20261217T065816Z.tar.gz` retains16 current Rust files with per-file hashes and basea09d995f7; it includes the explicitly unvalidated daily audit patch. This is source preservation, not a qualification claim.
 
 ## NP18/PC5 witness custody checkpoint, 2026-12-17
 

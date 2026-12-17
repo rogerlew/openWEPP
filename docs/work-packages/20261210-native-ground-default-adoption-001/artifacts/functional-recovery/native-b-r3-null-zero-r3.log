@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0382]: assign to part of moved value: `replay`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1920:9
+     |
+1912 | ...   let mut replay = [
+     |           ---------- move occurs because `replay` has type `[resolved::NativeGroundGenericColdClockIdentity; 2]`, which does not implement the `Copy` trait
+...
+1917 | ...       retry.consumer.propose_generic_cold_hour(&next_request, &rain, NativeGroundDirectSourceIdentity { source_id: "source".into(), tile_id: "tile:0".into(), day_index: 0 }, replay, N...
+     |                                                                                                                                                                                   ------ value moved here
+...
+1920 | ...   replay[0].endpoint = zero_endpoint(&next_clock0, 301);
+     |       ^^^^^^^^^^^^^^^^^^ value partially assigned here after move
+     |
+note: consider changing this parameter type in method `propose_generic_cold_hour` to borrow instead if owning the value isn't necessary
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:719:17
+     |
+ 714 |     pub(crate) fn propose_generic_cold_hour(
+     |                   ------------------------- in this method
+...
+ 719 |         clocks: [NativeGroundGenericColdClockIdentity; 2],
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this parameter takes ownership of the value
+help: consider cloning the value if the performance cost is acceptable
+     |
+1917 |             retry.consumer.propose_generic_cold_hour(&next_request, &rain, NativeGroundDirectSourceIdentity { source_id: "source".into(), tile_id: "tile:0".into(), day_index: 0 }, replay.clone(), NativeGroundRadiationInput { utc_hour: 5, ..radiation_input() }),
+     |                                                                                                                                                                                           ++++++++
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

@@ -1,0 +1,84 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: multiple fields are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:132:5
+    |
+131 | struct ColdSnowHeader {
+    |        -------------- fields in this struct
+132 |     control: serde_json::Value,
+    |     ^^^^^^^
+133 |     raw_basis_sha256: serde_json::Value,
+    |     ^^^^^^^^^^^^^^^^
+134 |     initial_snow: serde_json::Value,
+    |     ^^^^^^^^^^^^
+135 |     final_snow: serde_json::Value,
+    |     ^^^^^^^^^^
+136 |     initial_cover: serde_json::Value,
+    |     ^^^^^^^^^^^^^
+137 |     final_cover: serde_json::Value,
+    |     ^^^^^^^^^^^
+138 |     clocks: serde_json::Value,
+    |     ^^^^^^
+139 |     snow_residuals: serde_json::Value,
+    |     ^^^^^^^^^^^^^^
+140 |     combined_residuals: serde_json::Value,
+    |     ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `ColdSnowHeader` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib) generated 1 warning
+warning: `openwepp-runner` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.02s
+────────────
+ Nextest run ID 98b98423-0cda-4270-8362-8ac4667104c1 with nextest profile: default
+    Starting 1 test across 14 binaries (375 tests skipped)
+        FAIL [  20.382s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 289 filtered out; finished in 20.38s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly' (2257456) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1120:13:
+    assertion `left == right` failed
+      left: 4
+     right: 2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  20.385s] 1 test run: 0 passed, 1 failed, 375 skipped
+        FAIL [  20.382s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 289 filtered out; finished in 20.38s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly' (2257456) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1120:13:
+    assertion `left == right` failed
+      left: 4
+     right: 2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

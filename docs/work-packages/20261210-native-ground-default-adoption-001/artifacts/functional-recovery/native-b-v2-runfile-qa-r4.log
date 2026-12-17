@@ -1,0 +1,84 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0425]: cannot find value `TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1096:44
+     |
+ 389 | pub(crate) const TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE: u8 = 3;
+     | -------------------------------------------------------------------- similarly named constant `TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE` defined here
+...
+1096 |             ("v2-after-candidate-runfile", TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE, "native.run.toml"),
+     |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: a constant with a similar name exists
+     |
+1096 -             ("v2-after-candidate-runfile", TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE, "native.run.toml"),
+1096 +             ("v2-after-candidate-runfile", TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE, "native.run.toml"),
+     |
+help: consider importing this constant
+     |
+ 775 +     use crate::hillslope::supplied_native_runfile::TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE;
+     |
+
+error[E0425]: cannot find value `TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1097:42
+     |
+ 391 | pub(crate) const TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST: u8 = 4;
+     | ------------------------------------------------------------------- similarly named constant `TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST` defined here
+...
+1097 |             ("v2-before-final-supplied", TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST, "supplied.json"),
+     |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: a constant with a similar name exists
+     |
+1097 -             ("v2-before-final-supplied", TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST, "supplied.json"),
+1097 +             ("v2-before-final-supplied", TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST, "supplied.json"),
+     |
+help: consider importing this constant
+     |
+ 775 +     use crate::hillslope::supplied_native_runfile::TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST;
+     |
+
+error[E0425]: cannot find value `TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1119:52
+     |
+ 389 | pub(crate) const TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE: u8 = 3;
+     | -------------------------------------------------------------------- similarly named constant `TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE` defined here
+...
+1119 |             assert_eq!(prior.len(), if mutation <= TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE { 2 } else { 4 });
+     |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: a constant with a similar name exists
+     |
+1119 -             assert_eq!(prior.len(), if mutation <= TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE { 2 } else { 4 });
+1119 +             assert_eq!(prior.len(), if mutation <= TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE { 2 } else { 4 });
+     |
+help: consider importing this constant
+     |
+ 775 +     use crate::hillslope::supplied_native_runfile::TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE;
+     |
+
+error[E0597]: `key` does not live long enough
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:166:63
+    |
+164 |                 while let Some(key) = map.next_key::<String>()? {
+    |                                --- binding `key` declared here
+165 |                     if !seen.insert(key.clone()) {
+166 |                         return Err(de::Error::duplicate_field(&key));
+    |                                    ---------------------------^^^^-
+    |                                    |                          |
+    |                                    |                          borrowed value does not live long enough
+    |                                    argument requires that `key` is borrowed for `'static`
+...
+207 |                 }
+    |                 - `key` dropped here while still borrowed
+
+For more information about this error, try `rustc --explain E0597`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0425, E0597.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `openwepp-runner` (lib test) due to 4 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

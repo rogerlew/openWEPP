@@ -1,0 +1,59 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.69s
+────────────
+ Nextest run ID 74e0a1f5-758f-4ccf-bf57-9f26c2cbd900 with nextest profile: default
+    Starting 1 test across 14 binaries (375 tests skipped)
+        FAIL [   0.255s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 289 filtered out; finished in 0.25s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly' (2245861) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1102:13:
+    assertion failed: matches!(error, HillslopeCliError::SuppliedNativeGroundAdmission
+        {
+            source: SuppliedNativeGroundAdmissionError::Binding
+            { field: "supplied_native_v2.binding_snapshot" }
+        })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.257s] 1 test run: 0 passed, 1 failed, 375 skipped
+        FAIL [   0.255s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 289 filtered out; finished in 0.25s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly' (2245861) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1102:13:
+    assertion failed: matches!(error, HillslopeCliError::SuppliedNativeGroundAdmission
+        {
+            source: SuppliedNativeGroundAdmissionError::Binding
+            { field: "supplied_native_v2.binding_snapshot" }
+        })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

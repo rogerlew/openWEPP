@@ -1,0 +1,61 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.99s
+────────────
+ Nextest run ID 5b305703-b633-44a4-9217-c63807e198df with nextest profile: default
+    Starting 10 tests across 7 binaries (830 tests skipped)
+        FAIL [   7.966s] (10/10) openwepp-hillslope-orchestrator native_ground::resolved::generic_clock_tests::generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::generic_clock_tests::generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::generic_clock_tests::generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 812 filtered out; finished in 7.96s
+
+  stderr ───
+
+    thread 'native_ground::resolved::generic_clock_tests::generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control' (2272535) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1916:9:
+    assertion failed: matches!(retry.consumer.propose_generic_cold_hour(&next_request, &rain,
+        NativeGroundDirectSourceIdentity
+        { source_id: "source".into(), tile_id: "tile:0".into(), day_index: 0 },
+        replay.clone(), NativeGroundRadiationInput
+        { utc_hour: 5, ..radiation_input() }),
+        Err(NativeGroundError::Invalid("generic cold clock custody")))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   8.023s] 10 tests run: 9 passed, 1 failed, 830 skipped
+        FAIL [   7.966s] (10/10) openwepp-hillslope-orchestrator native_ground::resolved::generic_clock_tests::generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::generic_clock_tests::generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::generic_clock_tests::generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 812 filtered out; finished in 7.96s
+
+  stderr ───
+
+    thread 'native_ground::resolved::generic_clock_tests::generic_zero_second_clock_fault_rolls_back_and_valid_retry_matches_control' (2272535) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1916:9:
+    assertion failed: matches!(retry.consumer.propose_generic_cold_hour(&next_request, &rain,
+        NativeGroundDirectSourceIdentity
+        { source_id: "source".into(), tile_id: "tile:0".into(), day_index: 0 },
+        replay.clone(), NativeGroundRadiationInput
+        { utc_hour: 5, ..radiation_input() }),
+        Err(NativeGroundError::Invalid("generic cold clock custody")))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

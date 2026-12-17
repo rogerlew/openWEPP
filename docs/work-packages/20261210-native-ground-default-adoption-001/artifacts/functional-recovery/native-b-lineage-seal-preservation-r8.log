@@ -1,0 +1,323 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.73s
+────────────
+ Nextest run ID 8216ba2b-c9ec-44bc-897e-e25f9b3c6c25 with nextest profile: default
+    Starting 13 tests across 7 binaries (824 tests skipped)
+────────────
+     Summary [   8.583s] 13 tests run: 13 passed, 824 skipped
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.25s
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (188/100)
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:220:5
+    |
+220 | /     pub fn try_new(
+221 | |         support: &ColdSnowRawSupportV1,
+222 | |         cold_days: &[ColdSnowDayV1],
+223 | |         envelopes: &[SuppliedNativeDayEnvelope],
+224 | |     ) -> Result<Self, DirectRuntimeError> {
+    | |_________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: matching over `()` is more explicit
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:330:35
+    |
+330 |                         .map_err(|_| invalid())?;
+    |                                   ^ help: use `()` instead of `_`: `()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#ignored_unit_patterns
+    = note: `-D clippy::ignored-unit-patterns` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::ignored_unit_patterns)]`
+
+error: this function has too many lines (113/100)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:808:5
+    |
+808 | /     pub(crate) fn from_receipts(
+809 | |         initial: crate::native_ground::NativeGroundState,
+810 | |         final_state: crate::native_ground::NativeGroundState,
+811 | |         receipts: Box<[DirectNativeHourlyReceipt]>,
+812 | |         parameters: &crate::native_ground::NativeGroundParameters,
+813 | |         generic_cold_records: &[crate::NativeGroundGenericColdClock],
+814 | |     ) -> Result<Self, DirectRuntimeError> {
+    | |_________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: using `contains()` instead of `iter().any()` is more efficient
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:861:20
+    |
+861 |                 || generic_cold_interval_ids.iter().any(|id| *id == 0)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `generic_cold_interval_ids.contains(&0)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_contains
+    = note: `-D clippy::manual-contains` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_contains)]`
+
+error: this function has too many lines (115/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1554:5
+     |
+1554 | /     fn validate_hourly_transport_receipt(
+1555 | |         receipt: &DirectNativeHourlyReceipt,
+1556 | |         parameters: &crate::native_ground::NativeGroundParameters,
+1557 | |     ) -> Result<(), DirectRuntimeError> {
+     | |_______________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (287/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1749:5
+     |
+1749 | /     fn run_supplied_native_daily_packet_inner(
+1750 | |         &self,
+1751 | |         frame: &mut DirectRunFrame,
+1752 | |         packet: &DirectPublicationDayInput,
+...    |
+1761 | |         DirectRuntimeError,
+1762 | |     > {
+     | |_____^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1810:20
+     |
+1810 |                 || declaration.support_start_epoch_s as f64 != supplied.identity.start.as_seconds()
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(declaration.support_start_epoch_s as f64 - supplied.identity.start.as_seconds()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1810:20
+     |
+1810 |                 || declaration.support_start_epoch_s as f64 != supplied.identity.start.as_seconds()
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+     = note: `-D clippy::cast-precision-loss` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::cast_precision_loss)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1811:20
+     |
+1811 |                 || declaration.support_end_epoch_s as f64 != supplied.identity.end.as_seconds()
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(declaration.support_end_epoch_s as f64 - supplied.identity.end.as_seconds()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1811:20
+     |
+1811 |                 || declaration.support_end_epoch_s as f64 != supplied.identity.end.as_seconds()
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1901:40
+     |
+1901 |                     let expected_end = expected_end_u64 as f64;
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1940:34
+     |
+1940 |             let expected_start = expected_start_u64 as f64;
+     |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1945:24
+     |
+1945 |                     != (expected_end_u64 as f64).to_bits()
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2003:20
+     |
+2003 |                 || inventory.final_ws != 1.0
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(inventory.final_ws - 1.0).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs:108:14
+    |
+108 |         0 if hourly_shortwave_w_m2 == [0.0; 4] => [[0.0; 4]; 2],
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs:136:16
+    |
+136 |             || clock_energy != hourly_two_clock_energy
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(clock_energy - hourly_two_clock_energy).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs:203:32
+    |
+203 |         let elapsed_seconds = (sample as f64 + 0.5) / samples_per_second as f64;
+    |                                ^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs:203:55
+    |
+203 |         let elapsed_seconds = (sample as f64 + 0.5) / samples_per_second as f64;
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: strict comparison of `f32` or `f64` arrays
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:77:12
+   |
+77 |           && [
+   |  ____________^
+78 | |             boundary.vis_albedo,
+79 | |             boundary.nir_albedo,
+80 | |             boundary.emissivity,
+81 | |         ] == [0.10, 0.18, 0.96]
+   | |_______________________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this function has too many lines (124/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:714:5
+    |
+714 | /     pub(crate) fn propose_generic_cold_hour(
+715 | |         &self,
+716 | |         request: &NativeGroundRunRequest,
+717 | |         rain: &NativeGroundHourlyRainReceipt,
+...   |
+720 | |         radiation_input: NativeGroundRadiationInput,
+721 | |     ) -> Result<(NativeGroundPendingHourly, [NativeGroundGenericColdClock; 2]), NativeGroundError>
+    | |__________________________________________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:719:17
+    |
+719 |         clocks: [NativeGroundGenericColdClockIdentity; 2],
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+719 |         clocks: &[NativeGroundGenericColdClockIdentity; 2],
+    |                 +
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:782:16
+    |
+782 |             || clocks[0].clock.exact_start_seconds as f64 != request.start_time_s
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(clocks[0].clock.exact_start_seconds as f64 - request.start_time_s).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:782:16
+    |
+782 |             || clocks[0].clock.exact_start_seconds as f64 != request.start_time_s
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:783:16
+    |
+783 |             || clocks[1].clock.exact_end_seconds as f64 != request.start_time_s + request.duration_s
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(clocks[1].clock.exact_end_seconds as f64 - (request.start_time_s + request.duration_s)).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:783:16
+    |
+783 |             || clocks[1].clock.exact_end_seconds as f64 != request.start_time_s + request.duration_s
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:809:50
+    |
+809 |         if self.occupied_snow_event.is_some() && geometry.hourly_shortwave_w_m2() != [0.; 4] {
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this function's return value is unnecessarily wrapped by `Result`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:852:5
+    |
+852 | /     fn generic_clock_receipt(
+853 | |         clock: &NativeGroundGenericColdClock,
+854 | |     ) -> Result<NativeGroundReceipt, NativeGroundError> {
+    | |_______________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_wraps
+    = note: `-D clippy::unnecessary-wraps` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_wraps)]`
+help: remove `Result` from the return type...
+    |
+854 -     ) -> Result<NativeGroundReceipt, NativeGroundError> {
+854 +     ) -> native_ground::NativeGroundReceipt {
+    |
+help: ...and then remove the surrounding `Ok()` from returning expressions
+    |
+855 -         Ok(clock.ground_receipt.clone())
+855 +         clock.ground_receipt.clone()
+    |
+
+error: this function has too many lines (274/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:883:5
+    |
+883 | /     fn generic_cold_clock(
+884 | |         &mut self,
+885 | |         request: &NativeGroundRunRequest,
+886 | |         identity: &NativeGroundGenericColdClockIdentity,
+887 | |         geometry: &ColdRadiationGeometry,
+888 | |         clock_index: u8,
+889 | |     ) -> Result<NativeGroundGenericColdClock, NativeGroundError> {
+    | |________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:944:37
+    |
+944 |             interval.start_time_s = identity.clock.exact_start_seconds as f64;
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1082:33
+     |
+1082 |         interval.start_time_s = identity.clock.exact_start_seconds as f64;
+     |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 30 previous errors
