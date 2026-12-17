@@ -17,11 +17,29 @@ worker agree. Watershed routing still requires a PASS file and rejects
 this case at the inventory check.
 The [two-hour snow tests](work-packages/20261212-native-inputs-snow-composition-001/package.md#two-volume-results)
 use a separately prescribed deposit. They demonstrate specific melt and
-remapping cases. A complete snowy job remains unproven.
+remapping cases. The prescribed cold daylight job now completes. A mixed
+cold and melting day remains unproven.
 
 ## Functional model recovery
 
-Execute the [functional model ExecPlan](work-packages/20261210-native-ground-default-adoption-001/package.md#functional-model-execplan) from the first unmet outcome.
+**Principal review, 2026-12-17.** The first recovery interval ended on
+[HOLD](work-packages/20261210-native-ground-default-adoption-001/package.md#terminal-disposition-and-continuation-boundary-173325z)
+at 23.9806 active hours. The original dates below are superseded. Legacy
+Direct remains the default. No release date is supported by current evidence.
+
+1. Execute the [mixed snow day ExecPlan](work-packages/20261217-native-phase-publication-001/package.md)
+   under its proposed eight-hour ceiling when commissioned. First run the
+   unchanged May input. Require conserved V3 output through the public reader.
+2. Use the first verified physical boundary to scope remaining refreeze,
+   exhaustion and bare return. Demonstrate a continuous snow lifecycle and
+   snowy midnight restart, rollback and retry. Reforecast after the May result.
+3. Complete vegetation, management, hydraulic exchange and connected
+   multi-OFE daily output. Verify the same job through the supervised worker.
+4. Resolve outstanding admission and security failures before adoption,
+   produce and route real watershed PASS, run release qualification and
+   switch only the proven domain. Preserve the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
+
+### Original recovery decision
 
 **Principal decision, 2026-12-15.** Deliver a usable native hillslope
 model first. This plan supersedes instructions to deliver another
@@ -45,8 +63,7 @@ activity and elapsed time. Actual billing is unavailable.
 
 ### Delivery targets
 
-These are engineering targets for December 2026. The December 20 target
-is aggressive. Report missed targets and revise the forecast from evidence.
+These December 2026 targets record the original forecast for comparison.
 Dates never waive acceptance or authorize extra spending.
 
 | Target | Demonstration |
