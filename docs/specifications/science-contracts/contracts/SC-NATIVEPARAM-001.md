@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 15
+contract_version: 16
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -317,6 +317,188 @@ other cross-object identity equalities in the prior paragraphs are mandatory.
 |---|---|---|
 | `INV-NATIVEPARAM-013` | ordinary intake parser, complete DTO validator, canonical seed inversion, and Direct hydraulic join | named `SuppliedNativeGroundAdmissionError` before owner installation; contract-derived ordinary-native gate |
 | `INV-NATIVEPARAM-014` | ordinary intake selection and receiver-focused changed-forcing tests | no date/hash/fixture selector; implementation/default HOLD pending evidence |
+
+### Revision 16: prescribed ordinary cold-snow day input
+
+[INFERENCE][Static] This is only the bounded cold-control input.  It is not
+full B, actual-May qualification, observation, calibration, runtime activation,
+or default authority.  Every object here is a closed object
+(`additionalProperties:false`; listed fields required; finite JSON numbers;
+nonempty NFC strings). `control` is the literal `ASSUMED_FOR_EXECUTION` only:
+a caller cannot assert `observed_qualified`.
+
+One immutable engine-owned `ColdSnowRawSupportV1` is installed once per run and
+referenced by exact `support_id`; raw factors never occur in clocks.  Its fixed
+material is exactly `{density_kg_m3:100,grain_radius_um:100}` (no range), and
+`site={area_id,provider_id,latitude_deg,longitude_deg,elevation_m,timezone:"UTC"}`.
+Its complete closed grammar is `ColdSnowRawSupportV1={support_id:string,
+material:{density_kg_m3:100,grain_radius_um:100},site:{area_id:string,
+provider_id:string,latitude_deg:number[-90,90],longitude_deg:number[0,360),
+elevation_m:number,timezone:"UTC"},raw_basis:RawBasis}`; all strings are
+nonempty printable ASCII, all numbers finite, and its `area_id`/`provider_id`
+must equal the enclosing run binding. `RawBasis={basis_id:
+"OPENWEPP_COLD_RAW_BASIS_V1",sha256:string,length_bytes:9227603}`. No caller
+coefficient, raw factor, material, basis, site, or support replacement exists.
+`raw_basis={basis_id:"OPENWEPP_COLD_RAW_BASIS_V1",sha256:
+"183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+length_bytes:9227603}` is one engine-owned binary asset, never caller supplied.
+Its no-padding preimage is ASCII basis id plus NUL; 33 little-endian binary64
+mass nodes; `[4336][2]` little-endian binary64 wavelength/weight pairs; then
+`[4336][2][33][4]` thermal factors; `[2][5][3]` solar properties; and `[2][4]`
+unnormalized NIR weights. Digest metadata is excluded. Its sources are
+`thermal.npz` sha256 `a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712`,
+SNICAR NetCDF `a17f1b42616ce0b5c0534ccc0f92c33f0020db574bcc2888d326c7da6b69c305`,
+and SnowSnicarMod `b88800d933c158ee4416d397ead0c067dbb20c5bfab28ca835c73848a9836a7a`.
+NPZ payloads are `<f8` C-order `mass.npy,nodes.npy,result.npy` sans NPY headers.
+Nodes are micrometre wavelength/weight quadrature samples, not band endpoints;
+thermal axes are angular N/2N and stored 33 mass nodes. Channels are dimensionless
+`a,b,c,a_integral`, with historical `independent_a` an alias only for
+`a_integral`, not a fifth channel. With face solutions `R,T`, independently
+integrated absorption `A_integral`, and `d=1-.04*R`, they are exactly
+`a=(1-T-R)*(1+.04*T/d)`, `b=.96*T/d`, `c=.96*(1-T-R)/d`, and
+`a_integral=A_integral*(1+.04*T/d)` as capture.py defines; none is a solar
+channel. Solar
+uses SNICAR radius index 70, five bands, direct/diffuse extinction m2 kg-1,
+single-scattering albedo and asymmetry; NIR weights are normalized separately
+from `.49352158521175,.18099494230665,.12094898498813,.20453448749347` and
+`.58581507618433,.20156903770812,.10917889346386,.10343699264369`.
+Floor albedos are `[.10,.10,.18,.18]`, emissivity `.96`. `solar.npy` and named
+May tables are regression evidence, never input/selector.
+
+`ColdSnowDayV1={control:"ASSUMED_FOR_EXECUTION",support_id,
+clocks:[Clock;48]}`. `Clock={clock_ordinal:u64,start_epoch_s:u64,end_epoch_s:u64,
+thermal_interval_id,cover_proposal_id,right_endpoint_dry_snow:null|DrySnowReceipt}`.
+Clocks are globally-unique, consecutive 1800-s partitions. NOAA geometry and
+quadrature from sunrise/optics.py and dry_boundary.direction use supplied UTC
+calendar/site (epoch/date agree). For each hour sample 16/s at
+`t0+(i+1/2)/16`, calculate positive-elevation `u`, and set mu_eff=sum(u2)/sum(u);
+4/s must agree within 1e-8. Clock SW means follow the exact n=0/1/2 illuminated
+clock redistribution rule and conserve each hourly group energy; no midpoint,
+beam/cosine division, epsilon, or sub-clock irradiance assertion. `DrySnowReceipt`
+is `{receipt_id,run_id,source_id,provider_id,tile_id,area_id,utc_date,day_ordinal,
+clock_ordinal,start_epoch_s,end_epoch_s,phase:"dry_snow_v1",
+producer_profile:"EXTERNAL_HP_CALORIC_V1",caloric_model_id:"EXTERNAL_DRY_SNOW_V1",
+mass_kg_m2>=0,enthalpy_j_m2:signed,temperature_k,receiver_lineage,provenance}`.
+If a legacy wire calls the first field `caloric_profile`, it is an exact alias
+of `producer_profile`, never of `caloric_model_id`. Swapped values, reconstructed
+H, receipt reuse, and rate-to-point inference reject. `Forcing.rain_kg_m2_s`
+and `ground_snow_kg_m2` remain zero.
+
+### Revision 16 V2 ordinary input wire
+
+`SuppliedNativeGroundRunV1` remains byte/schema-identical and is not widened.
+`SuppliedNativeGroundRunV2` has the same schema string
+`"openwepp.supplied-native-ground"`, `version:2`, recursively closed objects,
+and the same required V1 top-level fields `run_binding`, `lane`, `initial`,
+`hydraulics`, `plant_free`, and `days`, plus required
+`cold_support:ColdSnowRawSupportV1`. Its `days` are
+`DayV2={identity:DayIdentity,forcing_source:Provenance,requests:[Request;24],
+rain_receipts:[Receipt;24],wb14:WB14,root_demand:RootDemand,
+plant_free_day:PlantFreeDay,cold_snow:ColdSnowDayV1}`: precisely the V1 Day
+fields plus required cold_snow. `cold_support.support_id==day.cold_snow.support_id`;
+its site provider/area and every cold-day/run/day identity equal `run_binding`
+and `DayIdentity`. Each DayV2 has exactly one globally unique, chronological
+48-clock bijection onto its `[start_epoch_s,end_epoch_s)` interval; every clock
+has duration 1800 s, and its IDs, calendar and sealed receipt supports equal
+that DayV2. Before any V2 owner installation, complete all-days preflight
+requires `n==10` across V2 native parameters, seed, hydraulic vectors, every
+request/state projection, and each cold ledger; V1 retains its admitted
+`n>=1` grammar. V2 begins from its required bare warm ten-layer seed; evolved
+snow is carried only through the V2 day sequence thereafter.
+
+An ordinary TOML run with neither pointer preserves its pre-existing
+legacy/default selection unchanged. A supplied-native selection has exactly one
+of `supplied_native_ground_v1` or `supplied_native_ground_v2`: the matching
+wire version is selected; both pointers are a typed failure before owner
+construction or mutation. RunV1/DayV1 publishes only `NativeDailySinkV1`.
+Every committed DayV2, including a bare-only day, publishes exactly one
+`NativeDailySinkV2`, with equal run/day identity, cold-support raw-basis digest,
+ordered 48 clock IDs, and endpoint-receipt identities; no downgrade or
+cross-version sink is permitted. The source/day/final-owner/cursor/output
+transaction rolls back atomically on any failed publication. Version selects
+this admission/output wire only, not a solver, fallback, date, source, or
+response selector. Unknown version/schema crossover, either pointer inside the
+other version, both pointers, missing cold support/day, V2 `n!=10`, mismatched
+support/run/site/day identity, non-bijective clocks, wrong-version sink, source
+mutation, or failed transaction rollback reject before owner mutation or output
+publication.
+
+`provenance` is the existing complete caloric provenance object: humidity
+convention, conversion method/reference, source identity, support, and literal
+Pa units; omission is typed ColdReceipt failure. For n illuminated clocks: n=2
+retains original hourly group means in both clocks; n=1 gives the dark clock
+zero and illuminated clock twice each mean; n=0 requires all four hourly groups
+zero and evaluates no beam cosine. Every group’s two-clock energy equals its
+hourly energy and 4/s versus 16/s daylight classification must agree.
+
+Static admission validates raw shape/order/digest/material/site/units, support
+identity and all 48 clock/solar/receipt identities. The retained 1--3 depletion
+basis is a later full-B obligation, not qualified cold support. It cannot
+construct an evolved response or admit a candidate mass domain. For each
+clock only, candidate state supplies carried cover/material/T and actual forcing.
+Generic UTC/site geometry is the equations in snow-package
+`artifacts/sunrise/optics.py` SHA-256
+`ec567ae958b6e022d70c8a7fa31a68c8bac76815535153686888796f3a56d433` and
+horizontal-beam direction operator in `artifacts/custody/dry_boundary.py`
+`direction`, SHA-256 `b63510f7d7d6a78b1411b640f2f713bd961ba7673618f8313fa597a0d5b6c6d1`:
+use their NOAA geometry/quadrature with supplied UTC calendar/site operands,
+not their historical hard-coded site/calendar constants: for each supplied
+Gregorian UTC date use `D=365+is_leap(utc_year)`, `d=utc_day_of_year-1`, and
+UTC clock hour/minute `m`; substitute
+`g=2*pi/D*(d+(m/60-12)/24)` for the historical `2*pi/366*(121+(m/60-12)/24)`.
+Longitude is admitted only as finite east-positive degrees in `[0,360)` and the
+hour-angle substitution remains exactly `4*(longitude_deg-360)`; no modulo,
+west/east guessing, or silent normalization is permitted. For each hourly
+sample `t0+(i+1/2)/16`, positive elevation alone enters the effective-cosine
+sum; when no sample is positive, `effective_cosine:null`, no beam cosine is
+evaluated, and all four hourly SW groups must be zero. The delta-quadrature
+slab is `artifacts/solar/slab.py::{response,join,boundary_response}`, SHA-256
+`81f00f59b4b9e92bdb67f63c0553cf3867cced95c86547c5d1c5ca4bb653ea3a`; its
+`boundary_response` takes horizontal beam irradiance directly. Prospectively,
+its matrix exponential is one 256-bit binary round-to-nearest realization:
+scale matrix until infinity norm <=1, fixed Taylor sum through degree 64,
+transfer-to-boundary conversion and repeated slab doubling, retaining positive
+denominator, passivity, split-layer and integrated-versus-face checks. There is
+no fallback; independent numerical qualification is required before acceptance.
+Thermal factors/channels are from `artifacts/resolved/table.py` SHA-256
+`6bab558fc7963cf5c10b6caced1bdea83895e23ccab00d8d99d56fb645ca34b6` and
+`artifacts/resolved/capture.py` SHA-256
+`b7aae961beb3bdc9c5318aeef76aa818b6a43c082f4f209e6fd6fc7dcc1146a2`:
+thermal axis is angular N/2N, level 1 is used with level 0 qualification, and
+the capture operators are the exact raw-support `a,b,c,a_integral` equations.
+SC-NATIVEGROUND-001 revision 23 supplies the
+canonical Planck/slab equations; sky temperature is `(LW/sigma)^(1/4)` and is
+not emission-fit bounded. The 1800-s clock remains one canonical adaptive RK4
+source clock, not two physical 900-s clocks.
+
+The frozen first control preserves admitted May initial state/hours 1--5 and
+its first sealed endpoint; hours 6--24 hold `(Ta,q,u,v,p,LW,SW)=(271.8 K,
+0.0027769600010000006,4.41 m s^-1,-0.27 m s^-1,81973.203125 Pa,213.7 W m^-2,
+0)` and each has a fresh endpoint dry receipt with `m=0.0007199999999999999
+kg m^-2`, `T=269.83492690887067 K`, `H=-5.0267116295411896 J m^-2`, density
+100 kg m^-3 and grain radius 100 um. Every continued field, timing and phase is
+`ASSUMED_FOR_EXECUTION`; each receipt/source/support ID is unique. This control
+does not authorize or replace actual full-May/disappearance qualification.
+
+`INV-NATIVEPARAM-015`: complete raw-support/static DTO and candidate-state
+projection are separate; aliases/units above, 48-clock chronology, endpoint
+receipt custody and sink projection validate before owner installation.
+`INV-NATIVEPARAM-016`: `ColdSupport`, `ColdChronology`, `ColdReceipt`,
+`ColdMassGap`, `ColdProjection`, or `ColdUnknownField` rejects missing/replayed/
+foreign/late receipt, swapped profile/model, source mismatch, caller
+qualification, or rate-to-point conversion without mutation. `ColdMassGap`
+applies only to finite evolved occupied covered mass `S/f` before each
+positive-duration solve (and the endpoint candidate before a later occupied
+solve): it rejects `S/f<4` or `S/f>11`. It never applies to point deposition
+P; the frozen `P=0.0007199999999999999 kg m^-2` remains valid. Static admission
+cannot know future state and therefore cannot apply the candidate-domain test.
+Tests: valid 100/100 support; each malformed axis/digest/unknown key; swapped
+profile/model; bare-prefix/right-endpoint receipt; two disconnected mass nodes;
+gap rejection; forcing/angle change changes projection; V1/V2 schema and
+pointer crossover; neither-pointer legacy selection; both pointers; missing cold
+support/day; V2 n=9/11 preflight; support/site/day identity mismatch; 48-clock
+bijection failure; wrong-version sink; and source-mutation/rollback rejection.
+Full actual-May and all transition cases remain HOLD.
 
 ## Adopted RME modeled hydraulic and initial-column branch
 
@@ -809,6 +991,7 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
 | `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May through 16 UTC. |
 | `ordinary-supplied-native-v1` | Revision 15 supplied-model boundary | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-013, INV-NATIVEPARAM-014` | `flagged-binding-addition` | Static authority adopted after dual independent review; runtime/default qualification remains open. RME remains unchanged. |
+| `ordinary-cold-control-v1` | Revision 16 prescribed cold-control input | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; no observation, numerical/implementation qualification, full B or default claim. |
 
 ## Change log
 
@@ -829,3 +1012,4 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | 2026-12-15 | 13 | Bind the May first daylight hour. |
 | 2026-12-15 | 14 | Bind three daylight hours after sunrise. |
 | 2026-12-16 | 15 | Adopted static authority for default-off ordinary single-lane supplied-model schema with no caller qualification, source inference, legacy publication, or activation. |
+| 2026-12-16 | 16 | Adopted static authority after dual review for the bounded ordinary cold-snow DTO, raw support, V2 admission/output wire and prescribed control; numerical/implementation qualification, full B and default remain HOLD. |

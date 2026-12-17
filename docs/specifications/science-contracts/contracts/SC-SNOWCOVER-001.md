@@ -4,7 +4,7 @@ title: CTSM Source-Defined Fractional Snow-Cover and History Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + snow-process reviewer
-contract_version: 1
+contract_version: 2
 producer_scope:
   - nonlake nonurban CTSM fractional-cover/history update
 consumer_scope:
@@ -145,6 +145,33 @@ The source floor does not authorize a universal `N=20` default.
 
 ## Algorithm specification
 
+### Scoped endpoint-point support clarification (native cold control)
+
+For the revision-36 native cold-control only, the caller may supply the sealed
+right-endpoint P to `begin` so its identity/history candidate is immutable, but
+must use carried `f` for the positive-duration exchange. `f_pre_flux` is only
+the candidate post-endpoint material geometry; it may not retroactively weight
+the preceding exchange. Completion receives the identical P identity/amount and
+the caller applies material exactly once at endpoint. This clarifies custody,
+not the source map, cadence, or other callers.
+
+`SnowfallTiming = StartOfClock | RightEndpoint`. Existing callers remain
+`StartOfClock`; the ordinary cold adapter explicitly requests `RightEndpoint`
+and completion matches it. For RightEndpoint snapshot pre-clock material,
+cover/history and ground; begin once with pre-clock observation and sealed P
+(null uses a unique clock-bound zero-P identity); integrate using carried cover;
+form surviving material; credit P/H once at endpoint (zero receipt has zero H
+and creates no snow); validate post-deposit geometry with proposal fraction;
+complete once with identical timing/P, post-deposit material, zero drainage and
+actual resolved frost history; atomically commit all candidate state. Absent
+prestate is Absent/S=0 and positive endpoint deposit may become ResolvedIceLiquid.
+
+`INV-SNOWCOVER-006`: endpoint-point callers retain carried `f` for the elapsed
+clock and use `f_pre_flux` only as the post-endpoint candidate; mismatched P,
+fraction phase, or duplicate material credit is `SNOWCOVER-E-006`, atomic
+no-mutation. Required vectors prove bare endpoint arrival, occupied endpoint
+arrival, and that preceding gross exchange is unchanged by P.
+
 At each and only each committed `dt_cover=1800 s` physical clock, use immutable
 pre-clock `(S,f,A,D_prev)`. Numerical subdivision of other physics must not
 replay or repartition this source update and establishes no claim of
@@ -207,10 +234,12 @@ subdivision-independence.
 | inverse/range arithmetic failure | numerical guard | `SNOWCOVER-E-004`, no mutation |
 | duplicate/skipped/reordered/wrong-identity clock | transaction lineage | `SNOWCOVER-E-001`, no mutation |
 | caller material transaction fails | atomic caller rollback | discard cover candidate; retain prior cover/history cursor |
+| `SnowfallTiming` differs between begin/complete, RightEndpoint uses proposal fraction during elapsed exchange, endpoint P identity/amount differs, or P is credited other than once at endpoint | endpoint-timing guard | `SNOWCOVER-E-006`, no mutation |
 
 The typed error classes are `SNOWCOVER-E-001` (invalid input/domain or clock),
 `SNOWCOVER-E-002` (sealed receipt/transaction mismatch), `SNOWCOVER-E-003`
-(unsupported source regime), and `SNOWCOVER-E-004` (derived arithmetic failure).
+(unsupported source regime), `SNOWCOVER-E-004` (derived arithmetic failure), and
+`SNOWCOVER-E-006` (endpoint timing/fraction/receipt/material-credit mismatch).
 The cover component cannot detect a caller committing only half a transaction;
 that caller obligation remains a coupling HOLD and an integration-test requirement.
 
@@ -223,6 +252,7 @@ that caller obligation remains a coupling HOLD and an integration-test requireme
 | INV-SNOWCOVER-003 | Drainage affects cover next clock only; actual process-time resolved tile frost/condensation/covered-rain increment only `A`; unresolved process clocks carry none, and sublimation/evaporation do neither. | REF-SNOWCOVER-001, REF-SNOWCOVER-003 | [DIRECT][Static] | receipt-kind/clock guard | `SNOWCOVER-E-001` |
 | INV-SNOWCOVER-004 | `N` derives from provenance-qualified `sigma_topo`; source floors/caps are constitutive only, never mass floors/defaults. | REF-SNOWCOVER-002 | [DIRECT][Static] | initialization guard | `SNOWCOVER-E-001` |
 | INV-SNOWCOVER-005 | `(f,A,D_prev,clock_identity)` commits/rolls back atomically with joined material ownership and restart state. | transaction integrity | [INFERENCE][Static] | sealed transaction identity guard and caller transaction/restart tests | `SNOWCOVER-E-002` on identity mismatch; coupling HOLD for missing atomic owner |
+| INV-SNOWCOVER-006 | A `RightEndpoint` caller retains carried `f` through the elapsed clock, applies sealed P/H exactly once only at the endpoint, and completes with identical timing/receipt; `f_pre_flux` is post-endpoint geometry only. | scoped native cold-control clarification | [DIRECT][Static] | endpoint-timing guard, bare/occupied arrival, retry/restart and gross-exchange vectors | `SNOWCOVER-E-006`, atomic no-mutation |
 
 ## Producer and consumer obligations
 
@@ -232,10 +262,18 @@ that caller obligation remains a coupling HOLD and an integration-test requireme
   sealed end observation and returns one `f_end` candidate.
 - OBL-SNOWCOVER-P-002: the pure component never represents a continuous source
   operator as an instantaneous material event and never exposes partial state.
+- OBL-SNOWCOVER-P-003: producer records `SnowfallTiming` in its sealed proposal;
+  for `RightEndpoint` it rejects timing/receipt mismatch and returns no partial
+  state or material credit.
 - OBL-SNOWCOVER-C-001: consumers use `f` as geometry only; they cannot infer
   mass, energy, density, layers, or a material receipt from it.
 - OBL-SNOWCOVER-C-002: restart restores exact committed `(f,A,D_prev,N,clock_identity)`
   with tile/provider identity before the next source clock.
+- OBL-SNOWCOVER-C-003: existing consumers select `StartOfClock`; the ordinary
+  cold adapter selects and completes `RightEndpoint`, uses carried `f` for
+  elapsed exchange, applies P/H once at endpoint, and proves the same branch on
+  retry/restart. Tests bind bare and occupied endpoint arrival, unchanged
+  preceding gross exchange, timing mismatch, duplicate credit and restart.
 
 ## Symbol alias map
 
@@ -331,6 +369,7 @@ vectors and comparator agreement are not empirical snow-cover validation.
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
 | `SNOWCOVER-CTSM-V1` | REF-SNOWCOVER-001 through REF-SNOWCOVER-006 | `active` | `maps-to-existing-INV` | `INV-SNOWCOVER-001, INV-SNOWCOVER-002, INV-SNOWCOVER-003, INV-SNOWCOVER-004, INV-SNOWCOVER-005` | `none` | Bounded source authority independently reviewed; coupling holds remain. |
+| `SNOWCOVER-ENDPOINT-POINT-V2` | Scoped native cold-control clarification | `active` | `unpromoted-binding` | `INV-SNOWCOVER-006` | `dual-review-complete` | P custody clarification only; source law/cadence and other callers unchanged. |
 
 ## Gap register and promotability labels
 
@@ -346,3 +385,4 @@ vectors and comparator agreement are not empirical snow-cover validation.
 | Date | Version | Change |
 |---|---:|---|
 | 2026-12-10 | 1 | Review-ready pinned-CTSM cover/history draft only; no Rust, material-owner, thermal/radiation, or default activation. |
+| 2026-12-16 | 2 | Scoped endpoint-point P chronology clarification for native cold control; no source-map or activation change. |

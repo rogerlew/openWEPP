@@ -32,3 +32,9 @@ docs/work-packages/20261209-native-ground-radau-support-001/artifacts/*.log -whi
 
 # Preserve functional recovery execution logs verbatim, including failed attempts.
 docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/**/*.log -whitespace
+
+# Preserve hash-bound historical optical references and original ice data bytes.
+docs/work-packages/20261210-native-ground-default-adoption-001/inputs/data-review/warren-brandt-2008-ice-optics.dat -text -whitespace
+docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/custody/dry_bands.py -whitespace
+docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/custody/dry_boundary.py -whitespace
+docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/resolved_transport.py -whitespace

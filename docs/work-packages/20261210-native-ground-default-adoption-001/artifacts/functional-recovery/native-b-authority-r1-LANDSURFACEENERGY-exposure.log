@@ -1,0 +1,11 @@
+FAIL docs/specifications/science-contracts/contracts/SC-LANDSURFACEENERGY-001.md: 10 issue(s)
+- LSE-NATIVE-ENTHALPY-V3: invalid status draft
+- LSE-NATIVE-ENTHALPY-V3: invalid binding classification flagged-binding-addition
+- malformed index row: | `m, W, I, D_total, D_l, D_i, F_inf, F_runoff` | finite `kg m^-2`, tile basis; masses nonnegative | LSE -> snow/hydrology | typed `AreaMass
+- malformed index row: | `H, H_l, Q_unallocated` | finite signed `J m^-2`, tile basis | donor -> receiver | typed `AreaEnergy`; receipt `H` is never recalculated f
+- malformed index row: | `T_l,T_donor` | finite `K`, 250..320 where applicable | LSE -> receiver | typed temperature; `T_donor` provenance only |
+- malformed index row: | `caloric_model_id,lineage,phase` | enumerated identity | donor -> receiver | no scalar conversion; unknown identity hard-fails |
+- malformed index row: | `B,Cdry,k_l,G_l_to_soil` | `kg m^-2`, `J m^-2 K^-1`, `W m^-1 K^-1`, `W m^-2` | residue/soil -> LSE | `G_old=-G_l_to_soil`; no publication 
+- malformed index row: | `INV-LANDSURFACEENERGY-044` | packet validator | `LSEB-E-022`, atomic rollback |
+- malformed index row: | `INV-LANDSURFACEENERGY-045` | paired energy reconstruction | `LSEB-E-024`, promotion HOLD |
+- malformed index row: | `INV-LANDSURFACEENERGY-046` | terminal receiver ledger | `LSEB-E-025`, promotion HOLD |

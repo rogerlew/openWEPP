@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{"result": "PASS", "bytes": 9227603, "sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7"}

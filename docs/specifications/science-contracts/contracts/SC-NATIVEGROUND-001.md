@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 35
+contract_version: 36
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -1810,6 +1810,173 @@ legacy callback was called.
 | INV-NATIVEGROUND-036 | Single-lane plant-free supplied initial seed and packet sequence retain immutable binding/grid/area/parameter identity, complete hydraulic/static equality, UTC calendar/day/clock/interval succession, non-lossy identity-bound 24-hour receipts, native owner/cursor continuity, and atomic rollback. | SC-NATIVEPARAM-001#INV-NATIVEPARAM-013,014; INV-NATIVEGROUND-005,012--016 | named supplied admission/identity/closure error; no owner, cursor, output, or callback mutation |
 | INV-NATIVEGROUND-037 | `NativeDailySinkV1` is a receipt-derived typed atomic sink with the enumerated authoritative operands, diagnostic gross custody, uncancelled scales/residuals, and independent reconstruction; it cannot call or synthesize legacy WAT/PASS/ET/erosion callbacks. | INV-NATIVEGROUND-016,017; REF-NG-005 | typed sink/closure failure; no partial sink; WAT/PASS HOLD |
 
+### Revision 36. Ordinary prescribed cold-snow control (adopted static authority)
+
+[DIRECT][Static] This revision is a bounded prescribed cold-control increment,
+not full B or a historical-May selector. The sole physical snow inventory is
+`material` (mass/enthalpy/state); `dry_snow` is immutable producer receipt
+evidence and is never a second store or balance operand. Owners are material,
+cover/history, snow/litter reciprocal exchange, and the native transaction.
+Bare/shared-litter exchange continues for the uncovered fraction; partial cover
+does not suppress it. Calendar and source digest establish custody only.
+
+For every exact 1800-s clock: (1) take carried material/cover and the sealed
+future endpoint point `P` (zero when receipt null); (2) call `begin_cover_clock`
+once with that same P; (3) run one canonical 1800-s adaptive RK4 source clock
+with initial proposal 1800/64, maximum 60 s and soil CFL, minimum 1e-9 s and
+64 consecutive-rejection limit, using the carried old
+`event.cover.fraction()`, not `proposal.f_pre_flux`, and record gross operands;
+(4) form end material including the one material credit P at the right endpoint;
+(5) call `complete_cover_clock` once with the identical sealed P identity/amount
+and end observation; (6) atomically commit material, cover, history, cursor,
+receipts, hydraulic proposal and output. `proposal.f_pre_flux` is the source
+cover/history candidate for post-arrival material geometry (and is used after a
+bare clock by `install_snow_deposition_at_completed_clock`), not a retroactive
+positive-duration forcing fraction. Thus arrival affects only the following
+positive interval; no hourly rate is a point receipt.
+
+The canonical cold segment is the existing RK4 step-doubling `Clock::stage` /
+`segment_rates` solve, with its current tolerances and closure limits. It uses
+bilateral signed physical reciprocal snow--litter contact and net LW exchange;
+no historical nonnegative-exchange trajectory guard applies. It retains separate snow/litter SW, LW,
+sensible, vapor and contact receipts; gross frost and sublimation are not netted.
+For a covered clock the response must be prepared from its actual forcing,
+material, cover and mass support before integration; a date, source hash,
+singleton May row, or prepared-power blob cannot select a response.
+
+The first increment is permitted to return the existing typed unsupported
+physical-stage failure at a phase crossing.  It must not clamp/cross/erase the
+event.  This does not amend the later B requirements for canonical phase remap,
+melt, refreeze, drainage, disappearance/bare return, or nonzero covered
+hydraulics; those remain HOLD and are not exercised as success paths here.
+
+Occupied success requires one resolved dry volume, density 100 kg m^-3, grain
+radius 100 um, `0<f<=.04`, `4<=S/f<=11`, `Hs<0`, `Ts=Tf+Hs/(2100*S)` and
+`265<=Ts<Tf`; dry litter has liquid=ice=0 and `265<=Tl<=320` with no Tl/Ts
+ordering restriction. Soil is thawed with zero ice; rain, snow liquid, drainage,
+refreeze and covered hydraulic transfers are zero. Tile thickness is S/100 and
+covered thickness S/(100f), with no zero-store division. This first increment
+is exactly ten layers: `Ledger.faces:[f64;10]` and `try_into` reject every other
+count; generic-layer cold support requires later implementation authority. The first cold increment is exactly `[4,11] kg m^-2` on the covered basis:
+`thermal.npz` directly supports that resolved thermal regime. The retained
+depletion basis may later establish 1--3, but it is not cold-qualified here;
+all values below 4 (including 3--4) reject before preparation, with no
+interpolation/extrapolation or fallback. Nonfinite, missing,
+foreign, replayed, reordered, late, non-1800-s, or mismatched clock/receipt/
+response custody rejects atomically.  Cold/dry domain, positive material,
+finite state, phase, hydraulic and existing closure guards remain unchanged.
+
+`INV-NATIVEGROUND-038`: the physical occupied cold-snow owner, exact clock
+chronology, sealed endpoint receipts, forcing-bound response, reciprocal
+exchange and all daily state/output commit atomically; failure mutates neither
+owner, cursor, sink nor prior day. `INV-NATIVEGROUND-039`: the support gap,
+phase crossing and later-B physics fail closed and cannot be converted into an
+ordinary success.
+
+`NativeDailySinkV2` is new. `NativeDailySinkV1` remains exactly its adopted
+13-key grammar, including literal `HourlyDiagnostic.snow_contact_out_j_m2:0`,
+its bytes, V1 consumers, V1 residual arithmetic and V1 scales. V1 rejects a
+nonzero contact and never carries a V2 body. V2 is those same explicitly named
+V1 top-level fields with `version:2` plus required `cold_snow`; header-first
+dispatch selects V1 or V2 before parsing the body. V2 reuses the exact V1
+`ColumnState`, `HourlyLedger`, `Residuals`, hydraulic snapshots and 24 hourly
+edge/partition records; it does not alter their grammar or mint Hydraulic/WB
+objects. All V2 objects deny unknown fields.
+
+All mass fields are tile-horizontal `kg m^-2`, energy is `J m^-2`, and every
+published clock flux is integrated over the full physical clock. V2 adds
+`HourlyDiagnosticV2={hour_ordinal:u8,interval_id:u64,receipt_id:string,
+pre_state:ColumnState,post_state:ColumnState,ledger:HourlyLedger,
+top_litter_debit_j_m2:number,top_soil_credit_j_m2:number,
+internal_owner_debits_j_m2:[number;n-1],internal_receiver_credits_j_m2:[number;n-1],
+soil_melt_kg_m2:[number;n],soil_freeze_kg_m2:[number;n],
+transport_soil_melt_kg_m2:[number;n],transport_soil_freeze_kg_m2:[number;n],
+snow_contact_out_j_m2:number,edges:[Edge]}`; this V2-only contact is finite
+signed. The ordered aggregate of its chronologically corresponding detailed
+clock contacts is the only V2 hourly contact:
+`HourlyDiagnosticV2[h].snow_contact_out_j_m2 =
+cold_snow.clocks[2*h].ground.snow_contact_out_j_m2 +
+cold_snow.clocks[2*h+1].ground.snow_contact_out_j_m2`;
+V2 `Diagnostics.hourly` is `[HourlyDiagnosticV2;24]` (all other V1 diagnostic
+members/types are reused exactly). For hour h, with this aggregate `C_h`,
+`R_H,V2=R_H,V1+C_h` and
+`S_H,V2=S_H,V1+|c_[2h]|+|c_[2h+1]|`: the ordered aggregate enters the residual
+once as the signed outward ground debit, while the scale retains both uncancelled
+clock operands; neither enters V1.
+
+`cold_snow={control:"ASSUMED_FOR_EXECUTION",raw_basis_sha256:string,
+initial_snow:SnowState|null,final_snow:SnowState|null,initial_cover:Cover,
+final_cover:Cover,clocks:[Clock;48],snow_residuals:Residuals,
+combined_residuals:Residuals}`. `SnowState={mass_kg_m2:number,enthalpy_j_m2:number,
+temperature_k:number,thickness_m:number,density_kg_m3:number,age_days:number}`;
+all fields are finite and a present state has positive mass and the stated cold
+domain. `Cover={fraction:number,history_kg_m2:number,prior_drainage_kg_m2:number,
+shape_exponent:number,sigma_topo_m:number,next_clock:ClockIdentity}` and
+`ClockIdentity={tile:u64,provider:u64,ordinal:u64,exact_start_seconds:u64,
+exact_end_seconds:u64}` map exactly to SnowCover state/site/clock identity.
+`Clock={identity:ClockIdentity,request_interval_id:u64,thermal_interval_id:u64,
+cover_proposal_id:u64,pre_snow:SnowState|null,post_snow:SnowState|null,
+pre_cover:Cover,post_cover:Cover,endpoint_receipt:DrySnowReceipt|null,
+ground:GroundClock,snow:SnowFlux,radiation:RadiationCustody|null}`.
+`DrySnowReceipt` is the exact SC-NATIVEPARAM-001 `DrySnowReceipt`, including
+its existing complete caloric provenance (humidity convention, conversion
+method/reference, source identity, support and literal Pa units), not an
+undefined provenance object.
+
+`GroundClock={pre_state:ColumnState,post_state:ColumnState,ledger:HourlyLedger,
+top_litter_debit_j_m2:number,top_soil_credit_j_m2:number,
+internal_owner_debits_j_m2:[number;n-1],internal_receiver_credits_j_m2:[number;n-1],
+soil_melt_kg_m2:[number;n],soil_freeze_kg_m2:[number;n],snow_contact_out_j_m2:number}`.
+`SnowFlux={frost_kg_m2:number,sublimation_kg_m2:number,vapor_in_j_m2:number,
+vapor_out_j_m2:number,sw_j_m2:number,lw_j_m2:number,sensible_in_j_m2:number,
+contact_in_j_m2:number}`: frost/sublimation/directional vapor are nonnegative
+in this domain; SW/LW/sensible/contact retain signed receiver convention;
+absent clocks contain zero. `RadiationCustody={raw_basis_sha256:string,
+latitude_deg:number,longitude_deg:number,utc_year:u32,utc_day_of_year:u16,
+hour_start_epoch_s:u64,daylight_clock_mask:[bool;2],effective_cosine:number|null,
+hourly_sw_w_m2:[number;4],clock_sw_w_m2:[number;4],lw_down_w_m2:number,
+carried_fraction:number}`. It is null iff pre-clock snow is absent and its
+inputs equal the containing request/site/calendar/clock/pre-cover; no opaque
+response ID/digest replaces them. Clock 2 thermal poststate precedes the one
+existing hourly hydraulic transaction; the 24 hourly edge/partition records
+remain once per hour, never split or duplicated across 48 clocks.
+
+For each clock, `snow.contact_in_j_m2==ground.snow_contact_out_j_m2`, both in
+the litter-to-snow orientation; the litter credit is its negative. Independent
+reconstruction uses `RsM=S1-S0-P-F+L` and
+`RsH=H1-H0-Hp-Vin+Vout-Qsw-Qlw-Qsens-C`. For occupied dry litter,
+`RlH=ΔHl-qSWl-qLWl+sensible_ground+C+top_litter_debit`; for soil layer i,
+`RiH=ΔHi+outgoing_owner_debit+incoming_receiver_credit`, with layer 0 incoming
+`top_soil_credit` and zero bottom outward conduction. Each debit/credit pair
+sums to zero; ground mass/phase closure retains the V1 ledger equations.
+Snow scales are `SsM=|S0|+|S1|+|P|+|F|+|L|` and
+`SsH=|H0|+|H1|+|Hp|+|Vin|+|Vout|+|Qsw|+|Qlw|+|Qsens|+|C|`; every other receiver
+scale contains endpoint magnitudes and every independently published operand
+before cancellation. Per-clock and prefix absolute limits are `1e-9 kg m^-2`
+and `1e-6 J m^-2`. Daily snow liquid residual/scale are zero; snow ice equals
+snow mass residual/scale. Daily combined residuals independently reconstruct
+ground plus snow; their scales add uncancelled scales and retain each detailed
+clock contact absolute value before cancellation (not merely `|C_h|` when the
+two directions oppose), retaining both sides of internal contact. Existing V1
+daily relative checks remain additional.
+
+Required tests include V1 byte/schema regression, V1 nonzero-contact rejection,
+V1/V2 crossover, bad count/ID/units, unmatched receiver, false arrival/
+disappearance, bare-to-endpoint arrival, 48-clock/24-hour join, and per-clock,
+prefix and daily receiver reconstruction, including two opposite-sign detailed
+clock contacts proving one residual aggregate and both absolute scale operands.
+These are `NativeDailySinkSchema`,
+`NativeDailySinkClock`, `NativeDailySinkClosure`.
+Full B still requires remap/melt/refreeze/drain/disappearance/nonzero covered
+hydraulics/rollback and actual-May source trajectory; phase crossing is typed
+failure, not a control success.
+
+Required qualification vectors independently reconstruct raw spectral/thermal
+terms for `Tl<Ts`, `Tl=Ts`, and `Tl>Ts`, each with supported colder/warmer sky,
+and prove equal/opposite reciprocal LW/contact, angular/refinement/face/omission
+checks and the printed closure limits. These are prospective qualification, not
+proof from the frozen May control.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -1836,6 +2003,7 @@ legacy callback was called.
 | `NATIVE-GROUND-PMET-V13` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#owner-authorized-native-pmet-wetting--frozen-cap-development` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-012, INV-NATIVEGROUND-013, INV-NATIVEGROUND-014, INV-NATIVEGROUND-015, OBL-NATIVEGROUND-P-001` | `dual-review-complete` | Static authority adopted after dual review and disposition. Runtime/default admission separately requires contract-derived tests, A0/A1/A3 applicability, implementation evidence and qualification. |
 | `NATIVEGROUND-EXTERNAL-H-V15` | `SC-PRECIPCALORIC-001#INV-PRECIPCALORIC-001, #INV-PRECIPCALORIC-003` | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-003` | `none` | Future supplied-H rain receipt only; dry snow remains producer-only; no receiver/runtime/default activation. |
 | `NATIVEGROUND-ORDINARY-SUPPLIED-V1` | Revision 35 supplied-native admission and native sink | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-036, INV-NATIVEGROUND-037` | `flagged-binding-addition` | Static authority adopted after dual independent review; native-only sink, no legacy callback, PASS or default activation. |
+| `NATIVEGROUND-COLD-CONTROL-V2` | Revision 36 prescribed cold-control authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
 
 ## Gap register and promotability labels
 

@@ -4,7 +4,7 @@ title: External Prescribed-Phase Precipitation Caloric Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 3
+contract_version: 4
 producer_scope:
   - external prescribed rain and dry-snow equilibrium-temperature/enthalpy preparation
 consumer_scope:
@@ -115,6 +115,26 @@ metadata. This pure producer mutates no state.
 | INV-PRECIPCALORIC-003 | Result profiles are `EXTERNAL_HP_CALORIC_V1`; rain is `NATIVEGROUND_LIQUID_V1` using the adopted native liquid reference; dry snow is the explicitly versioned `EXTERNAL_DRY_SNOW_V1` sensible reference. | immutable sealed result identity/provenance | hard typed failure / only INV-NATIVEGROUND-022 admits dry snow | REF-PRECIPCALORIC-NATIVE-CALORIC [DIRECT][Static] + fixed-phase adaptation [INFERENCE][Static] |
 | INV-PRECIPCALORIC-004 | Shared scalar psychrometric primitives preserve existing phase-wrapper units, operation order, and auto-phase behavior; this fixed-phase producer selects its branch before iteration and does not thereby amend the existing phase API. | existing wrapper regression tests plus producer vectors | hard test failure / promotion HOLD | [INFERENCE][Static] |
 | OBL-PRECIPCALORIC-P-001 | No runtime partition, C3 path, Direct invocation of the producer, wet-snow route or default activation. A dry-snow receiver may only accept a sealed receipt under INV-NATIVEGROUND-022. | promotion HOLD | promotion HOLD | [INFERENCE][Static] |
+
+### Revision 4: qualified ordinary endpoint receiver
+
+[INFERENCE][Static] The sole additional receiver is the revision-36 ordinary
+cold-snow clock in `SC-NATIVEGROUND-001`. It accepts a sealed
+`EXTERNAL_DRY_SNOW_V1` result exactly once at the declared right endpoint with
+matching binding, clock support, receiver lineage, phase/profile/model and
+signed H. The receiver preserves the producer's 2106 J kg^-1 K^-1 source
+reference and does not recreate H from T. It neither calls `produce` nor
+infers a receipt from a rate. Partition, wet snow, C3, default activation and
+all unqualified receivers remain HOLD.
+
+Receiver admission consumes, and never invokes, an externally prepared complete
+sealed result `{phase,producer_profile,caloric_model_id,mass_kg_m2,
+enthalpy_j_m2,temperature_k,provenance,solver_witness}`. It validates exact dry
+identities, finite units/binding/clock lineage, immutable provenance, and the
+producer bisection witness before sealing its receiver copy. Missing or
+inconsistent operands are typed `ExternalDryReceiptAdmission` failures; caller
+labels/digests never qualify. Zero mass preserves producer semantics: H is zero
+and no temperature, endpoint event, or positive inventory is invented.
 
 ## Producer and consumer obligations
 
@@ -259,3 +279,4 @@ arithmetic, and exhaustion after exactly 42 calls.
 | 2026-12-11 | 1 | Relocated the complete external prescribed-phase caloric authority from broad draft surfaces; no equation, threshold, or activation change. |
 | 2026-12-11 | 2 | Clarified constructor versus producer validation ordering, sealed-result immutability, guard/failure schema, aliases, and unit surfaces; no equation, threshold, or activation change. |
 | 2026-12-13 | 3 | Admit only the sealed dry arrival under INV-NATIVEGROUND-022. Producer equations, phase and solver remain unchanged. |
+| 2026-12-16 | 4 | Added the qualified ordinary cold-clock receiver; producer equations and no-inference posture remain unchanged. |

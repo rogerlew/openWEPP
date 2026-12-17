@@ -1,0 +1,3 @@
+FAIL docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md: 2 issue(s)
+- SNOWENERGY-NATIVE-V14: invalid status draft
+- SNOWENERGY-NATIVE-V14: invalid binding classification flagged-binding-addition
