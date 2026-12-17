@@ -1,0 +1,8 @@
+PASS synthetic zero/null output join and identical physical operands bare
+REJECTED omitted zero envelope False
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_zero_join_selfcheck.py", line 109, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_zero_join_selfcheck.py", line 105, in main
+    raise AssertionError('zero envelope skipped carry check')
+AssertionError: zero envelope skipped carry check

@@ -16,9 +16,9 @@ the raw wavelength/mass/temperature representation.  Its two integrations use
 maximum steps of 10 s and 3 s.  The latter is the reported result only after
 their prescribed refinement comparison passes.
 
-Authority read: `SC-NATIVEGROUND-001` rev.36 (especially the V2 clock/sink
-contract and the generic candidate domain), `SC-NATIVEPARAM-001` rev.16,
-`SC-PRECIPCALORIC-001` rev.4, and `SC-SNOWCOVER-001` rev.2.  The retained
+Authority read: `SC-NATIVEGROUND-001` rev.37 (especially the V2 clock/sink
+contract and the generic candidate domain), `SC-NATIVEPARAM-001` rev.18,
+`SC-PRECIPCALORIC-001` rev.5, and `SC-SNOWCOVER-001` rev.2.  The retained
 `native-b-science-response-r3.md` supplies implementation-design detail only;
 it is not authority.  The local-guide discovery command named an artifact
 `AGENTS.md`, but that file was absent when read; no additional local instruction
@@ -87,9 +87,15 @@ could be recovered.
    are retained. The 48-to-24 fold puts signed contact into its hourly residual
    once, adds both detailed absolute contacts to its scale, reconstructs layer
    debit/credit pairs, and retains hydraulic receipt/custody once per hour.
-8. The frozen manifest includes positive mass, energy, and extensive age-moment
-   comparison tolerances. State deltas are hard predicates against them;
-   `COMPARISON_COMPLETE` is never PASS. Strict parsing rejects duplicate JSON
+8. Before any producer result, the frozen manifest must name exactly these
+quantity-specific limits: mass/state/gross `1e-9 kg m^-2`, energy/state/gross
+`1e-6 J m^-2`, extensive age moment `1e-9 kg day m^-2`, cover fraction
+`1e-12`, history/prior drainage `1e-9 kg m^-2`; the 10 s/3 s refinement uses
+the same mass, energy, and age-moment limits. Sigma and the prescribed cover
+shape are exact immutable identities, not toleranced quantities. State deltas
+are hard predicates against them; the existing V1 relative daily predicate is
+additional to the absolute prefix limits. `COMPARISON_COMPLETE` is never PASS.
+   Strict parsing rejects duplicate JSON
    keys, nonfinite values and booleans used as numbers.
 9. Report only frozen outputs: raw spectral components, V2 field comparison,
    10 s/3 s discrepancy (all extensive-state/energy terms <=1e-6 and mass/

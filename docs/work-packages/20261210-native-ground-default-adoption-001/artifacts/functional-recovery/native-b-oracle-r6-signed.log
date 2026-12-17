@@ -1,0 +1,6 @@
+PASS positive mass canonical upper endpoint with +0 H and integer-zero residual
+REJECTED positive-mass endpoint noncanonical -0 H
+PASS preserved canonical -0 P in zero envelope
+REJECTED output changed -0 P to +0 P
+
+EXIT_CODE=0

@@ -1,0 +1,3 @@
+error (ignored): SQLite database '/home/roger/.cache/nix/eval-cache-v6/5d7454f1e8476c0f290ca521e47255e347bb7167201c52dfeca51f4d786cb885.sqlite' is busy
+error: task 'openWEPP-ecohydrology-reset-7d17adb821c3' already owns this Cargo target
+use a separate worktree or set a unique OPENWEPP_TASK_ID

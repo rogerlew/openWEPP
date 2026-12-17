@@ -1,0 +1,10 @@
+PASS synthetic 10-layer SinkV2 grammar only; NOT a physical trajectory
+REJECTED request unknown
+REJECTED request terminal type
+REJECTED rain support
+REJECTED plant support
+REJECTED plant unknown
+REJECTED cold initial endpoint
+REJECTED cold final endpoint
+
+EXIT_CODE=0

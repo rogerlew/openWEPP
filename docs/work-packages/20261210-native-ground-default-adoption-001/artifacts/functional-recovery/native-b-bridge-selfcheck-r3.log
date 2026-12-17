@@ -1,0 +1,12 @@
+PASS synthetic nonzero hydraulic bridge and thermal phase positive
+REJECTED duplicate transfer V2 once-only hydraulic edge/phase bridge
+REJECTED reversed transfer energy V2 once-only hydraulic edge/phase bridge
+REJECTED omitted transport melt V2 once-only hydraulic edge/phase bridge
+REJECTED omitted transport freeze V2 once-only hydraulic edge/phase bridge
+REJECTED omitted transfer V2 once-only hydraulic edge/phase bridge
+REJECTED displaced transfer V2 once-only hydraulic edge/phase bridge
+REJECTED cancelling energy gross V2 ordered thermal ledger aggregate sensible_j_m2
+REJECTED cancelling mass gross V2 ordered thermal ledger aggregate liquid_in_kg_m2
+REJECTED unposted detailed soil phase detailed soil 0 thermal mass/phase closure
+REJECTED unposted detailed litter mass detailed litter mass/phase closure
+PASS synthetic operand controls; no producer trajectory

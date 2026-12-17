@@ -145,8 +145,30 @@ def build():
         assert evidence["physical_operands_bit_identical"] is True
         receipt["solver_witness"] = {**evidence["producer_input"], **evidence["solver_witness"]}
     assert not witnesses
-    out = HERE / "native-b-cold-control-v2-witness.json"
+    # Retain the prior metadata-complete draft verbatim. Correct only the two
+    # canonical derived hydraulic aggregates before any physical measurement.
+    previous = HERE / "native-b-cold-control-v2-witness.json"
+    assert json.dumps(result,indent=2,allow_nan=False)+"\n" == previous.read_text()
+    changes = []
+    for obj, key, value, source in (
+        (hydraulic["percolation"], "soil_water_initial_m",
+         ordered(layer["theta_m"] for layer in hydraulic["layers"]),
+         "ordered sum of layer theta_m; supplied_native.rs initial_hydraulics"),
+        (hydraulic["subsurface"], "soil_depth_m",
+         ordered(init["native_parameters"]["soil_depth_m"]),
+         "ordered sum of native soil_depth_m; SC-NATIVEPARAM-001"),
+    ):
+        changes.append({"field":key,"previous":obj[key],"previous_hex":obj[key].hex(),
+                        "corrected":value,"corrected_hex":value.hex(),"source":source})
+        obj[key] = value
+    out = HERE / "native-b-cold-control-v2-hydraulic-r3.json"
     out.write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
+    (HERE / "native-b-hydraulic-aggregate-correction-r3.json").write_text(json.dumps({
+        "status":"PREMEASUREMENT_DRAFT_CORRECTION_NO_TRAJECTORY",
+        "previous_file":previous.name,"previous_sha256":hashlib.sha256(previous.read_bytes()).hexdigest(),
+        "corrected_file":out.name,"corrected_sha256":hashlib.sha256(out.read_bytes()).hexdigest(),
+        "changes":changes,"physical_seed_forcing_receipts_unchanged":True,
+    },indent=2,allow_nan=False)+"\n")
     print(json.dumps({"path":str(out),"sha256":hashlib.sha256(out.read_bytes()).hexdigest(),
                       "initial_source_exact":True,"layers":10,"hours":24,"clocks":48,
                       "endpoint_receipts":sum(c["right_endpoint_dry_snow"] is not None for c in clocks),

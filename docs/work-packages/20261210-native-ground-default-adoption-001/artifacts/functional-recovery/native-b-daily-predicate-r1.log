@@ -1,0 +1,8 @@
+PASS authorized scale-dependent daily predicate mass
+REJECTED above daily limit mass
+PASS authorized scale-dependent daily predicate liquid
+REJECTED above daily limit liquid
+PASS authorized scale-dependent daily predicate ice
+REJECTED above daily limit ice
+PASS authorized scale-dependent daily predicate energy
+REJECTED above daily limit energy

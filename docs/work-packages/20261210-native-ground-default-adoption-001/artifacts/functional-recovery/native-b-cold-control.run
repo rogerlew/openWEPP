@@ -3,7 +3,7 @@ run_name = "native-b-prescribed-cold-control"
 unit_system = "metric"
 
 [inputs]
-supplied_native_ground_v2 = "native-b-cold-control-v2-witness.json"
+supplied_native_ground_v2 = "native-b-cold-control-v2-hydraulic-r3.json"
 
 [outputs]
 native_daily = "native-days"

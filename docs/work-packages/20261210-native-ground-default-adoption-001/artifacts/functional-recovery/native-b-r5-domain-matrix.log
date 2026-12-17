@@ -1,0 +1,74 @@
+REJECTED immutable pre-correction aggregate draft native/hydraulic projection
+PASS complete witness-bearing input preflight
+REJECTED cold unknown days[0].cold_snow closed schema: ['clocks', 'control', 'support_id', 'unknown']
+REJECTED clock unknown clock[0,0] closed schema: ['clock_ordinal', 'cover_proposal_id', 'end_epoch_s', 'right_endpoint_dry_snow', 'start_epoch_s', 'thermal_interval_id', 'unknown']
+REJECTED endpoint unknown endpoint[0,9] closed schema: ['area_id', 'caloric_model_id', 'clock_ordinal', 'day_ordinal', 'end_epoch_s', 'enthalpy_j_m2', 'mass_kg_m2', 'phase', 'producer_profile', 'provenance', 'provider_id', 'receipt_id', 'receiver_lineage', 'run_id', 'solver_witness', 'source_id', 'start_epoch_s', 'temperature_k', 'tile_id', 'unknown', 'utc_date']
+REJECTED cover provenance unknown cold support cover provenance closed schema: ['assumptions', 'method', 'producer_id', 'source_uri', 'unknown']
+REJECTED trace number request forcing/boundary domain
+REJECTED terminal number request forcing/boundary domain
+REJECTED plant nonzero plant-free day zero/support
+REJECTED plant wrong support plant-free day zero/support
+REJECTED WB14 boolean conductivity finite non-bool number required: wb14.effective_conductivity_m_s
+REJECTED root nonzero plant-free root zero
+REJECTED caloric provenance units endpoint[0,9].provenance caloric provenance
+REJECTED endpoint negative mass endpoint[0,9] negative mass
+REJECTED witness boolean count endpoint[0,9] solver witness
+REJECTED endpoint crossed date endpoint[0,9] custody
+REJECTED endpoint reused identity V2 global endpoint receipt identity
+REJECTED parameter bool finite non-bool number required: native parameter litter_depth_m
+REJECTED litter depth negative native parameter domain
+REJECTED litter density zero native parameter domain
+REJECTED litter heat zero native parameter domain
+REJECTED soil depth negative native parameter domain
+REJECTED soil porosity one native parameter domain
+REJECTED soil capacity zero native parameter domain
+REJECTED soil suction zero native parameter domain
+REJECTED soil b zero native parameter domain
+REJECTED soil solid k zero native parameter domain
+REJECTED soil dry k zero native parameter domain
+REJECTED litter water negative native seed domain
+REJECTED soil water negative native seed domain
+REJECTED freezing fraction off saturation native seed domain
+REJECTED percolation cadence daily percolation domain
+REJECTED percolation initial water negative percolation domain
+REJECTED percolation reconcile numeric percolation domain
+REJECTED percolation lineage numeric percolation domain
+REJECTED percolation restrictive enabled numeric percolation domain
+REJECTED percolation infiltration negative percolation domain
+REJECTED percolation tillage negative percolation domain
+REJECTED percolation substeps percolation domain
+REJECTED percolation fractional substeps percolation domain
+REJECTED percolation restrictive conductivity negative percolation domain
+REJECTED percolation enabled restrictive zero thickness percolation domain
+REJECTED subsurface avg slope negative subsurface domain
+REJECTED subsurface slope length zero subsurface domain
+REJECTED subsurface anisotropy zero subsurface domain
+REJECTED subsurface solwpv negative subsurface domain
+REJECTED subsurface solwpv fractional subsurface domain
+REJECTED subsurface carry numeric subsurface domain
+REJECTED subsurface substeps subsurface domain
+REJECTED subsurface fractional substeps subsurface domain
+REJECTED subsurface drain enabled numeric subsurface domain
+REJECTED subsurface capacity negative subsurface domain
+REJECTED subsurface spacing zero subsurface domain
+REJECTED subsurface drain geometry zero subsurface domain
+REJECTED layer bool finite non-bool number required: hydraulics.layers[0].conductivity_m_s
+REJECTED layer depth threshold hydraulic layer domain
+REJECTED layer residual one hydraulic layer domain
+REJECTED layer field capacity negative hydraulic layer domain
+REJECTED layer upper limit threshold hydraulic layer domain
+REJECTED layer conductivity threshold hydraulic layer domain
+REJECTED layer field capacity theta threshold hydraulic layer domain
+REJECTED layer coca threshold hydraulic layer domain
+REJECTED layer lateral conductivity threshold hydraulic layer domain
+REJECTED layer theta negative hydraulic layer domain
+REJECTED layer frozen depth nonzero hydraulic layer domain
+REJECTED native versus hydraulic depth hydraulic layer domain
+REJECTED native versus hydraulic porosity hydraulic layer domain
+REJECTED hydraulic field capacity projection hydraulic layer domain
+REJECTED hydraulic upper-limit projection hydraulic layer domain
+REJECTED seed theta projection hydraulic layer domain
+REJECTED subsurface total-depth projection native/hydraulic projection
+REJECTED percolation total-water projection native/hydraulic projection
+REJECTED site timezone cold site domain
+REJECTED caloric enum endpoint[0,9].provenance caloric provenance

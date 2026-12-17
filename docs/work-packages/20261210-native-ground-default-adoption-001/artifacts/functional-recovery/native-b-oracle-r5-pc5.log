@@ -1,0 +1,18 @@
+PASS actual 20 positive sealed witnesses
+PASS exact endpoint witness
+REJECTED impossible-one-midpoint
+REJECTED count
+REJECTED width
+REJECTED residual
+REJECTED temperature
+REJECTED air-domain
+REJECTED vapor-domain
+REJECTED air-valid-domain
+REJECTED vapor-valid-domain
+REJECTED enthalpy
+REJECTED earlier-stop
+REJECTED coherent late witness after earlier joint success
+PASS present zero envelope
+PASS canonical negative-zero mass retained
+REJECTED noncanonical negative-zero enthalpy
+PASS null envelope distinction

@@ -1,0 +1,26 @@
+{
+  "status": "PREMEASUREMENT_DRAFT_CORRECTION_NO_TRAJECTORY",
+  "previous_file": "native-b-cold-control-v2-witness.json",
+  "previous_sha256": "c132c1d79405007bf792017ce42079529629fd22fd76acb995cd0a458b9a3f61",
+  "corrected_file": "native-b-cold-control-v2-hydraulic-r3.json",
+  "corrected_sha256": "a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22",
+  "changes": [
+    {
+      "field": "soil_water_initial_m",
+      "previous": 0.36896178027602705,
+      "previous_hex": "0x1.79d11def09b39p-2",
+      "corrected": 0.12824978970869458,
+      "corrected_hex": "0x1.06a7d364244abp-3",
+      "source": "ordered sum of layer theta_m; supplied_native.rs initial_hydraulics"
+    },
+    {
+      "field": "soil_depth_m",
+      "previous": 1.42,
+      "previous_hex": "0x1.6b851eb851eb8p+0",
+      "corrected": 1.4199999999999997,
+      "corrected_hex": "0x1.6b851eb851eb7p+0",
+      "source": "ordered sum of native soil_depth_m; SC-NATIVEPARAM-001"
+    }
+  ],
+  "physical_seed_forcing_receipts_unchanged": true
+}

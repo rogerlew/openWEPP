@@ -1,0 +1,4 @@
+PASS complete input/sink grammar and exact selected-day envelopes; synthetic only
+REJECTED independently schema-valid crossed request
+REJECTED independently schema-valid crossed rain
+REJECTED independently schema-valid crossed plant

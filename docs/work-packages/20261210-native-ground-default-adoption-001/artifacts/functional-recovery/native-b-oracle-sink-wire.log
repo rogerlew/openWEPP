@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+REJECT unknown-column
+REJECT missing-ledger
+REJECT bool-number
+REJECT bad-vector-cardinality
+REJECT unknown-cold
+REJECT missing-cover
+SINK-GRAMMAR SYNTHETIC POSITIVE+NESTED NEGATIVES PASS; bare V1 SW retained

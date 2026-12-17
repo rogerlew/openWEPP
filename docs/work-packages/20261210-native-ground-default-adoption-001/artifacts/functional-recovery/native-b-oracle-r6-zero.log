@@ -1,0 +1,7 @@
+PASS synthetic zero/null output join and identical physical operands bare
+REJECTED omitted zero envelope False
+REJECTED cover carry skipped after zero envelope
+PASS synthetic zero/null output join and identical physical operands occupied
+REJECTED omitted zero envelope True
+
+EXIT_CODE=0

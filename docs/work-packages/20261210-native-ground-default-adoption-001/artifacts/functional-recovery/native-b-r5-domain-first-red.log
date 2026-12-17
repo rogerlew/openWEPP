@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_input_wire_selfcheck.py", line 89, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_input_wire_selfcheck.py", line 9, in main
+    _, _, controls = audit.extract_v2_control(source)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py", line 821, in extract_v2_control
+    closed_v2_input_sections(input_wire, binding)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py", line 560, in closed_v2_input_sections
+    or float(percolation["soil_water_initial_m"]).hex() != float(sum(layer["theta_m"] for layer in hydraulics["layers"])).hex()): raise ValueError("native/hydraulic projection")
+                                                                                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: native/hydraulic projection

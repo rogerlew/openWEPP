@@ -1,0 +1,23 @@
+PASS complete witness-bearing input preflight
+FAIL accepted cold unknown
+FAIL accepted clock unknown
+FAIL accepted endpoint unknown
+FAIL accepted cover provenance unknown
+FAIL accepted trace number
+FAIL accepted terminal number
+FAIL accepted plant nonzero
+FAIL accepted plant wrong support
+REJECTED WB14 boolean conductivity finite non-bool number required: wb14.effective_conductivity_m_s
+FAIL accepted root nonzero
+FAIL accepted caloric provenance units
+FAIL accepted endpoint negative mass
+FAIL accepted witness boolean count
+FAIL accepted endpoint crossed date
+REJECTED endpoint reused identity V2 global endpoint receipt identity
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_input_wire_selfcheck.py", line 44, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_input_wire_selfcheck.py", line 40, in main
+    assert not missed, missed
+           ^^^^^^^^^^
+AssertionError: ['cold unknown', 'clock unknown', 'endpoint unknown', 'cover provenance unknown', 'trace number', 'terminal number', 'plant nonzero', 'plant wrong support', 'root nonzero', 'caloric provenance units', 'endpoint negative mass', 'witness boolean count', 'endpoint crossed date']

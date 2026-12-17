@@ -18,7 +18,7 @@ ordinary execution and V2 publication remain unfinished. NP18/PC5 witness custod
 authority now passes both independent reviews; the adapter and V2 execution
 remain under implementation and require independent acceptance.
 No B numerical trajectory has run. No qualified default switch.
-Outage/restart credit17.6467h is excluded. Latest posted active total9.3161h plus
+Outage/restart credit17.6467h is excluded. Latest posted active total10.1731h plus
 ongoing work remains within the unchanged24-hour hillslope allowance. Full delivery
 within that allowance is unestablished; see the shared ledger and B forecast.
 
@@ -370,6 +370,74 @@ next acceptance test with each decision.
 
 | 2026-12-17T02:53:32Z | 9.3161 | 9.3161 | Outage credit unchanged; no additional deductions | Root, sole production writer and bounded oracle geometry author overlap once | NP18/PC5 dual-review/A0 authority PASS; witness replay custody QA PASS. V2 executor branch and origin guard compile; runner/publication unfinished. New synthetic bridge controls reveal then close omitted gross-mass checking; geometry correction remains open. 14.6839h remain; no functional milestone/reset. |
 
+| 2026-12-17T03:09:10Z | 9.5767 | 9.5767 | Outage credit unchanged; all overlapping waits charged | Root, sole production writer and independent oracle reviewer overlap once | Nested V2 output/custody exists but publication remains blocked. Incomplete uncompiled radiation stub rejected; radiation_implementation owns exact helper+tests, v2_sink_complete frozen. Oracle input15negatives/sinkgrammar/geometry/selfcheck nowPASS, primaryR4 reviewing. 14.4233h remain; no functional milestone/reset. |
+
+| 2026-12-17T03:27:47Z | 9.8867 | 9.8867 | Outage credit unchanged; overlapping waits charged once | Root60-minute reassessment; radiation_implementation sole writer, same primary/QA reviews, root bounded PC5 and oracle controls | Geometry9PASS/QA PASS; PC5true late-stop and zero-H RED then3PASS, sameQAfix PASS. V2 stillpublication-blocked, nofunctional milestone. 14.1133h remain; continue narrower actualgeometrywiring/fullsink, no budget reset. |
+
+| 2026-12-17T03:44:58Z | 10.1731 | 10.1731 | Outage credit unchanged; overlapping effort once | Root, sole production writer and evidence-domain author | PC5 shared primitives44PASS/strictlint and primaryR2PASS; oracleR5 HOLD domains/bit joins, root bitfix RED/GREEN and canonical aggregate draft correction. No cold trajectory. 13.8269h remain. |
+
+### Prospective hydraulic aggregate correction, 03:44Z
+
+Before the first physical run, complete domain review found the old witness
+draft's two hydraulic aggregate fields violate NP18's mandatory bitwise joins.
+Preserve old `native-b-cold-control-v2.json` (aa85c2a…) and
+`native-b-cold-control-v2-witness.json` (c132c1d…) as invalid draft evidence.
+The builder reproduces those exact bytes, then emits
+[native-b-cold-control-v2-hydraulic-r3.json](artifacts/functional-recovery/native-b-cold-control-v2-hydraulic-r3.json)
+(SHA256 a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22).
+Only percolation initial water (ordered sum of layer theta_m) and subsurface
+depth (ordered sum of native depths) change. The
+[correction record](artifacts/functional-recovery/native-b-hydraulic-aggregate-correction-r3.json)
+retains both decimal and hex values. Seed W/T/H, layer projections, forcing,
+receipts, all physical prescriptions and scientific predicates are unchanged.
+This is a prospective admission repair, not trajectory fitting; no cold run exists.
+The draft runfile and input-only controls now name r3. Domain reviewer must reject
+old input and admit the corrected input before same-review R6 acceptance.
+
+Primary R5 oracle HOLD remains visible. Root repaired its signed-zero H/custody
+findings with retained actual RED/GREEN; complete parameter/hydraulic domains
+remain assigned to oracle_domain_complete. Production author continues full V2
+sink under NG36/37 (SC-NATIVEGROUND-001 lines1870–2025); an initial mistaken
+search in NATIVEPARAM did not establish an authority gap or authorize a stop.
+
+### Oracle R6 candidate and writer reassignment
+
+`oracle_domain_complete` completed native/seed/percolation/subsurface/layer
+value domains and exact projection guards. Its
+[native-b-r5-domain-matrix.log](artifacts/functional-recovery/native-b-r5-domain-matrix.log)
+rejects the immutable old draft, admits r3, and rejects70 contract-derived
+mutations. Explicit binary64 left folds match Rust aggregate order (Python's
+compensated builtin sum is not used). Current oracle SHA256 is
+16b910fbafc166a9253c9355044a31322ca41815bdaf1efc7d291d1a87110c9c.
+Root reran sink grammar, crossed envelopes, PC5 witness, zero/null joins,
+signed-zero custody, prescription and algebraic selftest; all PASS in
+`native-b-oracle-r6-*.log`. Accepted `audit_v2_ground` and
+`ground_posting_selfcheck` remain byte-identical to ae2697a7578d51f3d0fb5ed06d6ac9829b915860.
+These are admission/synthetic controls, not a numerical trajectory. Same
+primary reviewer is assigned R6; complementary oracle QA remains pending.
+
+After three no-edit partial returns, `radiation_implementation` is frozen.
+`v2_balance_delivery` is the sole production writer for the full NG36/37 sink,
+contact/scales, typed custody, and confirmed day-2/nullable-key issues. Root
+confirmed the day-2 zero-ordinal guard in `03_executor.rs` and receipt-key
+presence gap in `supplied_native.rs`; earlier claims those were fully handled
+in the runner did not establish owner/publication correctness. This assignment
+continues the same functional objective and budget; no acceptance is inferred.
+
+### Premeasurement oracle dual review complete
+
+Same primary [R6](artifacts/functional-recovery/native-b-oracle-correctness-r6.md)
+and independent complementary [QA](artifacts/functional-recovery/native-b-oracle-qa-r1.md)
+PASS the frozen oracle and r3 input in their stated premeasurement scope. Primary
+executed input-domain and signed-custody checks independently; QA statically
+inspected raw independence, retained evidence and frozen comparison posture.
+The same [PC5 QA](artifacts/functional-recovery/native-b-pc5-qa-r2.md) verifies the
+shared-primitives refactor against source f8ae04991654778d87dd9eda4806dca80cf4e4617febcda1132f01435050817f,
+complementing primary R2 and44 focused tests. No connected production acceptance
+or full-workspace PASS is implied. The full Rust increment remains open with
+critical regression at its connected freeze. No first cold trajectory may run
+until the production admission/output path and exact source/input freeze are ready.
+
 ## NP18/PC5 witness custody checkpoint, 2026-12-17
 
 **Static authority accepted; functional and numerical acceptance remain HOLD.**
@@ -387,6 +455,11 @@ separate exposure r2 checks and anti-evasion pass. The exposure r1 invocation
 incorrectly supplied two paths and failed; retained. The binding-map change
 belongs to the pending generic implementation, not this authority checkpoint.
 No clean full-workspace or adapter independent acceptance is claimed here.
+Root static follow-up found the production witness adapter rejects an earlier
+equal supplied midpoint but does not yet reject an earlier joint width/residual
+success with a different later supplied midpoint. NP18 requires earliest-stop
+custody. This remains an implementation blocker for a contract-derived late-stop
+negative and the same-owner correction before independent adapter acceptance.
 
 The witness exporter is deterministic producer replay, **not recovered original
 metadata or a trajectory**. Replay r2 preserves all20 frozen P/H/T values bitwise;
@@ -430,6 +503,81 @@ to sole writer `v2_sink_complete`. Compilation of the partial schema is not PASS
 for output acceptance. The unsupported-publication gate remains required until
 the full wire is implemented. Source checkpoint `54ba3d728` was pushed and remote
 main verified; remaining production/oracle corrections are uncommitted and HOLD.
+
+### Oracle same-primary R4 disposition
+
+[`native-b-oracle-correctness-r4.md`](artifacts/functional-recovery/native-b-oracle-correctness-r4.md)
+retains **HOLD** after independent focused execution. Two HIGH blockers remain:
+canonical NP18 witness replay/zero-envelope joins, and complete numeric/site/
+provenance domains plus exact selected input/output envelope equality. The
+reviewer independently accepted impossible witness counts, boolean parameters,
+PST timezone and invalid convention, establishing true negative failures.
+The initial bridge concern is explicitly withdrawn after canonical source showed
+its synthetic case double-posted hydraulic ingress as both soil edge and litter
+vapor. All ordered thermal gross joins remain mandatory and unchanged. Same
+review verified the geometry, forcing prescription, detailed bridge, and daily
+relative-predicate fixes. `oracle_geometry_finish` owns the two remaining
+corrections and new focused controls; no trajectory is authorized by this HOLD.
+
+### 03:27Z hourly reassessment — functional delivery remains open
+
+Last working ordinary job: `bdb97a2ff` bare two-day CLI/library result with21
+CLI checks and independent daily audit. **Static:** the current V2 route still
+returns `supplied_native_v2.publication_unsupported`; no frozen cold control
+has been executed. Next acceptance is the exact complete NG37 renderer and
+transaction tests, source freeze/reviews, then the one prescribed ordinary
+cold day with independent10s/3s reconstruction. Helpers/reviews/commits do not
+reset the functional milestone clock.
+
+Since02:26, the concrete missing geometry stage is implemented and9focused
+controls plus QA pass. Root reproduced and fixed two PC5 witness defects with
+retained RED/GREEN logs; same QA verifies the correction. The incomplete
+broad V2 author is frozen after repeated partial returns; the successful
+geometry author now owns actual caller wiring. Root completed the previously
+stalled zero-envelope join fixture and caught a continuation-check bypass in
+its first RED; correction and occupied/null checks are being collected. Same
+primary reviews the frozen pure geometry/PC5 components separately from
+unfinished caller integration. No production source is promoted by compile alone.
+
+Shared active effort is9.8867h, remaining14.1133h. The original full-B8–12h
+forecast starting near5.8h implies roughly4–8h still needed for B, then C–E11h:
+about15–19h of work against14.1133h left, before unresolved security and any
+F assessment. This forecast does not currently fit. Continue the bounded first
+cold-day delivery, avoid unrelated elaboration, and reassess the remaining
+forecast from demonstrated execution. First cold-day target remains by04:30Z,
+unmeasured, not a promise. Next hourly reassessment03:27Z+60active minutes;
+next four-hour no-functional-milestone assessment at12h cumulative (about05:34Z).
+The24h mandatory assessment and no automatic F allocation are unchanged.
+
+### Missing generic radiation preparation: bounded continuation
+
+At03:06Z the sole writer confirmed no generic UTC/site geometry stage exists;
+raw cold preparation contains LW only. This is missing implementation under
+adopted NP18, not a new physics choice or permission boundary. Principal directs
+`v2_sink_complete` to add typed preparation before each occupied generic clock,
+carrying actual admitted UTC/site/hour support, raw identity, 4/s and16/s NOAA
+whole-hour midpoint quadrature, matching half-hour daylight classification,
+effective cosine and exact n=0/1/2 SW allocation. The occupied cold solver still
+rejects nonzero SW; no solar-physics expansion is authorized in this increment.
+The initial writer returned an invalid/incomplete16/s-only skeleton without
+tests; principal rejects it and assigns `radiation_implementation` as sole
+production writer for the typed helper and contract-derived tests. Broader
+`v2_sink_complete` edits are frozen until that increment returns.
+Use NP18's generalized DOY-1, Gregorian divisor and east-positive longitude
+formulas; never an ordinal/date shortcut or renderer reconstruction. Record
+geometry in the immutable clock result for NG37 output. Contract-derived
+geometry negatives and independently extracted source vectors precede acceptance;
+both existing independent reviewers must inspect the new scientific surface.
+Root static integration review also found that the day carrier currently requires
+first clock ordinal0 even for later days, exposes mutable unchecked publication
+metadata, and routes present zero-P envelopes into positive material-arrival/mix
+operations. These are explicit in-scope blockers for the resumed V2 writer:
+validate/freeze metadata against the qualified day and sealed receipts, support
+48*d+k chronology, and preserve zero envelopes without creating/replacing a
+positive snow event. Add multi-day, foreign-custody and bare/occupied zero
+controls before acceptance. No partially populated V2 body may publish.
+No ordinary cold trajectory has run. Shared24h budget and the03:26:32 internal
+reassessment remain unchanged; next no-functional milestone assessment is12h.
 
 ## Recovery execution — active 2026-12-15
 
@@ -8617,3 +8765,8 @@ for full hillslope/watershed default adoption. This is component completion, not
 package closure or production/default activation. No commit or push performed.
 Package owns retained source, raw evidence and existing Nix pin until integration
 and recoverability obligations are complete; no cache/worktree cleanup occurred.
+
+Evidence custody check: the retained R5 patch recreates reviewed oracle SHA
+`ec44289b56e971577f8b7f03c896107f278bc7c8b4a0715f5913a9033dd0fa34`
+from45ff3df98 in a disposable Git index. Its context-marker spaces are preserved
+as patch syntax; staged diff whitespace check passes excluding that raw patch.

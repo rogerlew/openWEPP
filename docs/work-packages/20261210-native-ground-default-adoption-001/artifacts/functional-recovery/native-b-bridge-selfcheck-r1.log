@@ -1,0 +1,13 @@
+PASS synthetic nonzero hydraulic bridge and thermal phase positive
+REJECTED duplicate transfer V2 once-only hydraulic edge/phase bridge
+REJECTED omitted transfer V2 once-only hydraulic edge/phase bridge
+REJECTED displaced transfer V2 once-only hydraulic edge/phase bridge
+REJECTED cancelling energy gross V2 ordered thermal ledger aggregate q_lw_j_m2
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_bridge_selfcheck.py", line 105, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_bridge_selfcheck.py", line 90, in main
+    rejected("cancelling mass gross", cancelling_mass, "ordered thermal ledger")
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_bridge_selfcheck.py", line 64, in rejected
+    raise AssertionError("accepted corruption: " + name)
+AssertionError: accepted corruption: cancelling mass gross
