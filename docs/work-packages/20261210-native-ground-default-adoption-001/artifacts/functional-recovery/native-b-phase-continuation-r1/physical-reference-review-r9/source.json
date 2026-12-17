@@ -1,0 +1,14 @@
+{
+  "status": "HOLD_PENDING_IMPORT_CUSTODY_FIX_VERIFICATION",
+  "captured_utc": "2026-12-17T17:09:39.351050+00:00",
+  "files_sha256": {
+    "native_b_phase_reference.py": "081cfcafaeb2bef3e01c0a5bff18ca694fcbda7dc8b53f5299ca06f0f3d612ed",
+    "native_b_phase_reference_selfcheck.py": "0213165b57bdeb5503d5d6db9e8ed04ea6f54d8a9412c2fd24423bd30225dc7d",
+    "native_b_phase_v3_audit.py": "3c36fb224bd9080b291377776221b509da0958cf650c5767a30a96078f20c8f9"
+  },
+  "log": "../../r5-execution-custody-r3.log",
+  "limits": [
+    "No authentic phase trajectory",
+    "Mixed hourly/hydraulic/global ground audit incomplete"
+  ]
+}

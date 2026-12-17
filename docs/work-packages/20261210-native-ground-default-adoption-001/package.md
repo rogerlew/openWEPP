@@ -10,8 +10,8 @@ from the tested release cut52a4add5. Strict Clippy FAIL27; no waiver. Fresh rele
 binary57671b06 completes unchanged dark/daylight controls with byte-identical
 outputs (6.105s/9.402s). Fmt/doctests/auth11 and static authority checks PASS.
 V3 publication remains fail-closed. Independent reference local fixes are accepted,
-but mixed-day audit, complete dependency admission and physical trajectory remain
-HOLD. No fullB, default or deployment qualification; no new functional milestone.
+and dependency admission is now independently verified. Mixed-day audit and
+physical trajectory remain HOLD. No fullB, default or deployment qualification; no new functional milestone.
 
 **Last accepted functional milestone (2026-12-17T12:41:15Z):** Both original independent reviewers
 accept the ordinary prescribed cold full-day **positive-shortwave** milestone.
@@ -46,7 +46,7 @@ Completed source/evidence committed and pushed as
 NP20 input authority and full-May attempt records pushed as4f0f5b36c; remote
 main equality verified. Previous accepted cold commitsb0abed64/dbdfb0df remain pushed.
 
-Effort active23.4654h, remaining0.5346h at17:02:30Z; outage
+Effort active23.6300h, remaining0.3700h at17:12:22Z; outage
 credit17.6467h stays excluded, concurrent work charged once. Only the functional
 milestone clock resets at this acceptance; the24h allowance does not reset.
 Four-hour no-milestone assessment completed16:43:53Z (due16:41:15Z); next hourly reassessment~17:25Z.
@@ -453,6 +453,7 @@ next acceptance test with each decision.
 
 | 2026-12-17T16:43:53Z | 23.1550 | 0.3211 | Outage17.6467h unchanged; no new exclusion | Root mandatory four-hour assessment; Rustwriterpaused; originalprimary same-review and Python mixed-groundaudit active; concurrent wall once | No new functional milestone. Exactzero/historicalguard fixes and singlecontroller focusedgreen; frozen11-file patch52a4add5 reconstructs fromc1d11f02. Fullcritical nextest RUNNING session54051; sourcefixverification active.0.8450h remain. Phase/defaultqualification notforecast; stopnewRustfeatures, validatefrozenHOLDcut and preserveevidence. Python boundedfold/custody only through~17:00 thenfreeze. Hardstop17:34:35Z. |
 | 2026-12-17T17:02:30Z | 23.4654 | 0.3104 | Outage17.6467h unchanged; no new exclusions | Root final validation; original primary/QA; bounded Rust fixture and Python custody correction; overlap once | Frozen full2976PASS/1fixtureFAIL; Clippy27FAIL. Fresh dark/daylight controls byte-identical; source/binary52a4/57671b06. Only test restoration and bounded custody correction authorized; full rerun then preservation. 0.5346h remain; hardstop17:34:35Z, no phase/default acceptance. |
+| 2026-12-17T17:12:22Z | 23.6300 | 0.1646 | Outage17.6467h unchanged; all validation/review overlap counted once | Root source recovery/push; original primary/QA; bounded Python custody correction complete17:09 | R9 dependency/import/ABI custody fix dual-reviewPASS and independent componentrun14.885s. Mixed-day/trajectory remainHOLD. Rustfullrerun active on8e2ee17d; strictlint27FAIL retained. First recoverycheckpointae5a718dd pushed/remotemainverified. 0.3700h remain; no implementation extension or functional milestone. |
 
 ### 14:40Z reassessment — finish the physical carry and publication
 
@@ -846,6 +847,33 @@ fix at audit48c846a6 is returned to that same reviewer; independent acceptance
 is pending. Mixed hourly/request/rain, hydraulic-edge and global ground fold/
 scale reconstruction remain open. Remaining Python work is limited through
 17:00Z to executable dependency custody and its controls; no authentic phase run.
+
+### Final reference custody correction and retention, 17:12Z
+
+Original primary R9 and original QA r5 accept only the execution-custody fix.
+The [primary review](artifacts/functional-recovery/native-b-phase-continuation-r1/PH/physical-reference-primary-r9.md)
+and [QA fix verification](artifacts/functional-recovery/native-b-phase-continuation-r1/phase-reference-custody-qa-r5.md)
+bind frozen `physical-reference-review-r9`: reference081cfcaf, selfcheck0213165b,
+audit3c36fb22. Actual NumPy/SciPy/mpmath module origins, package and native-library
+bytes, Python binary/version/ABI, import paths and scientific helper/data bytes
+are now checked before numerical arms. Mutation controls reject mismatches.
+Primary's exact selfcheck exits0 in14.885s with before/after hashes unchanged;
+[raw command and result](artifacts/functional-recovery/phase-reference-final-selfcheck-r4.json).
+It explicitly reports trajectory NOT_RUN. Root adopts this bounded correction;
+complete mixed-day reconstruction, independent trajectory and fullB stay HOLD.
+
+Python source edits ended before17:10Z. Rust remains frozen at patch8e2ee17d;
+full rerun is still active. Prior recovery checkpointae5a718dd18bb7a26e5da2db09f1f132b7f54683
+is pushed and remote-main equality verified. No unaccepted Rust production file
+was committed; exact recoverable patches and bases are remotely available.
+
+Retention owner remains this unfinished package. Verified package Nix pin
+`native-default-adoption-20261210` retains toolchain8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49
+and resolves to `/nix/store/mygqirgyy17n07x64z65s9yjh12jsvk5-nix-shell`.
+Retain the accepted b595d9a5 and unaccepted phase57671b06 release binaries,
+source patches, independent Python snapshots, raw assets, failed/successful logs
+and package environment until remaining qualification/recovery no longer needs
+them. No cache, pin, unrelated dirty source or historical evidence was removed.
 
 ### Recoverable phase checkpoint, 17:04Z
 

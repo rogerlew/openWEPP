@@ -1,0 +1,25 @@
+{
+  "status": "PASS_COMPONENT_NOT_TRAJECTORY",
+  "command": [
+    "env",
+    "LD_LIBRARY_PATH=/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib:/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib",
+    ".venv/bin/python",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference_selfcheck.py"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "started_utc": "2026-12-17T17:10:01.945Z",
+  "ended_utc": "2026-12-17T17:10:16.830Z",
+  "wall_seconds": 14.885,
+  "exit_code": 0,
+  "combined_program_output_log": "phase-reference-final-selfcheck-r4.log",
+  "log_sha256": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e",
+  "source_sha256_before_after": {
+    "native_b_phase_reference.py": "081cfcafaeb2bef3e01c0a5bff18ca694fcbda7dc8b53f5299ca06f0f3d612ed",
+    "native_b_phase_reference_selfcheck.py": "0213165b57bdeb5503d5d6db9e8ed04ea6f54d8a9412c2fd24423bd30225dc7d",
+    "native_b_phase_v3_audit.py": "3c36fb224bd9080b291377776221b509da0958cf650c5767a30a96078f20c8f9"
+  },
+  "limits": [
+    "Component selfcheck only; trajectory is NOT_RUN.",
+    "Mixed hourly/hydraulic/global reconstruction and an authentic phase trajectory remain open."
+  ]
+}

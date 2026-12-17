@@ -1,0 +1,36 @@
+{
+  "status": "PASS_COMPONENT_NOT_TRAJECTORY_CUSTODY_HOLD",
+  "command": [
+    "env",
+    "LD_LIBRARY_PATH=/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib:/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib",
+    ".venv/bin/python",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference_selfcheck.py"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "started_utc": "2026-12-17T17:06:40.418Z",
+  "ended_utc": "2026-12-17T17:06:54.113Z",
+  "wall_seconds": 13.695,
+  "exit_code": 0,
+  "combined_program_output_log": "phase-reference-final-selfcheck-r3.log",
+  "log_sha256": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e",
+  "source_sha256_before_after": {
+    "native_b_phase_reference.py": "c6871e92e86535010130f16c09294766e0c14f0394aa3ca5832862e99cd4a3fa",
+    "native_b_phase_reference_selfcheck.py": "242933b4bf49f5e7bb6590f9349a51594bdf761a44808d401f6b0ac5c7cde86d",
+    "native_b_phase_v3_audit.py": "3c36fb224bd9080b291377776221b509da0958cf650c5767a30a96078f20c8f9"
+  },
+  "resolved_environment_observed_after_run": {
+    "python_executable": "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "python_resolved": "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/bin/python3.12",
+    "python_executable_sha256": "59234be299f9d095852500c6a82abb68a718a65768e9a5b109e996c3fc2878ce",
+    "python_version": "3.12.14",
+    "numpy_version": "2.5.2",
+    "scipy_version": "1.16.3",
+    "mpmath_version": "1.4.1",
+    "ld_library_path": "/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib:/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib"
+  },
+  "limits": [
+    "Component selfcheck only; trajectory is NOT_RUN.",
+    "The manifest binds numerical package version strings but not their resolved module origins, module bytes, or loaded extension ABI provenance; same-version shadowing remains possible.",
+    "Mixed hourly/hydraulic/global reconstruction and an authentic phase trajectory remain open."
+  ]
+}
