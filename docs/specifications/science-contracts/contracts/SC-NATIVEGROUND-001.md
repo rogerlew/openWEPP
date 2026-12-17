@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 36
+contract_version: 37
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 supersedes: []
 superseded_by: []
 ---
@@ -1977,6 +1977,32 @@ and prove equal/opposite reciprocal LW/contact, angular/refinement/face/omission
 checks and the printed closure limits. These are prospective qualification, not
 proof from the frozen May control.
 
+### Revision 37. Ordinary V2 identity and daily-scale clarification
+
+[INFERENCE][Static] The ordinary V2 consumer adopts SC-NATIVEPARAM-001 revision17
+cover input and run-local identity rules. Its numeric SnowCover slots are
+`tile=0,provider=0`, scoped by the full immutable run binding, never coercions
+of external string IDs. Clock ordinals are48*d+k and all clock supports are
+elapsed from the run UTC epoch. Initial absent material and zero f/A/D_prev use
+the explicitly supplied sigma_topo and derived N; later days carry the committed
+cover/history/cursor. An identical numeric clock from a foreign external binding
+must fail before state mutation. Required admission/publication/restart tests
+exercise nonnumeric external IDs, cross-run slots, second-day ordinal48,
+relative UTC conversion and the supplied cover provenance. Existing typed
+identity/domain failure and atomic rollback under INV-NATIVEGROUND-038 apply.
+
+For the existing daily snow fold, use the global day initial/final snow endpoint
+magnitudes once, plus every detailed clock's uncancelled P/F/L/Hp/Vin/Vout/
+SW/LW/sensible/contact operands. Do not sum all intermediate clock endpoint
+magnitudes into the daily scale. Per-clock and prefix folds retain their own
+initial/current endpoints and the existing absolute limits; daily relative
+checks are additional. Combined residuals and scales are exactly the independently reconstructed
+ground residuals/scales plus the independently reconstructed snow residuals/scales.
+Signed contact cancels between those two receiver residuals; the absolute contact
+operands on BOTH receiver sides remain in the summed scale. Only a third synthetic
+contact residual or scale term is prohibited. This makes explicit the revision36 V2/V1 fold;
+no tolerance, receiver or physical operand changes.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -2003,7 +2029,7 @@ proof from the frozen May control.
 | `NATIVE-GROUND-PMET-V13` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#owner-authorized-native-pmet-wetting--frozen-cap-development` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-012, INV-NATIVEGROUND-013, INV-NATIVEGROUND-014, INV-NATIVEGROUND-015, OBL-NATIVEGROUND-P-001` | `dual-review-complete` | Static authority adopted after dual review and disposition. Runtime/default admission separately requires contract-derived tests, A0/A1/A3 applicability, implementation evidence and qualification. |
 | `NATIVEGROUND-EXTERNAL-H-V15` | `SC-PRECIPCALORIC-001#INV-PRECIPCALORIC-001, #INV-PRECIPCALORIC-003` | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-003` | `none` | Future supplied-H rain receipt only; dry snow remains producer-only; no receiver/runtime/default activation. |
 | `NATIVEGROUND-ORDINARY-SUPPLIED-V1` | Revision 35 supplied-native admission and native sink | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-036, INV-NATIVEGROUND-037` | `flagged-binding-addition` | Static authority adopted after dual independent review; native-only sink, no legacy callback, PASS or default activation. |
-| `NATIVEGROUND-COLD-CONTROL-V2` | Revision 36 prescribed cold-control authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
+| `NATIVEGROUND-COLD-CONTROL-V2` | Revisions 36–37 prescribed cold-control and custody authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
 
 ## Gap register and promotability labels
 

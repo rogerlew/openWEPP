@@ -1,0 +1,7 @@
+COMMAND: tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -E test(qualification_tests)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 19d2dec7-ae13-4c40-a0d3-6bda53fa29fe with nextest profile: default
+    Starting 3 tests across 6 binaries (810 tests skipped)
+────────────
+     Summary [   0.017s] 3 tests run: 3 passed, 810 skipped

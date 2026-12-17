@@ -15,8 +15,9 @@ pub(crate) mod hourly_transport;
 mod melt;
 mod resolved;
 pub use resolved::{
+    ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics, ColdThermalPrepared,
     NativeGroundCollapseReport, NativeGroundMayClock, NativeGroundNightReport,
-    NativeGroundRemapReport, NativeGroundResolvedReport,
+    NativeGroundRemapReport, NativeGroundResolvedReport, prepare_cold_thermal_optics,
 };
 
 #[cfg(test)]

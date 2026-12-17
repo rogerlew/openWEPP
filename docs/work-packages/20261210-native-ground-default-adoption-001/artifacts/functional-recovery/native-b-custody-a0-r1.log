@@ -1,0 +1,4 @@
+COMMAND: bash tools/release/check_science_contract_admission.sh --base-ref d24b25943 --worktree
+EXIT: 1
+ERROR: crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin requires at least one current SC contract binding
+Captured from original tool output.

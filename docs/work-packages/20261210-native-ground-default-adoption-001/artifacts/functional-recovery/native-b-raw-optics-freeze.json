@@ -1,0 +1,22 @@
+{
+  "base_commit": "d24b259438427775e218f3e83b6b62ccd455dbe2",
+  "raw_basis": {
+    "path": "crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin",
+    "sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+    "bytes": 9227603
+  },
+  "source": {
+    "raw_optics_sha256": "36dba87f208447efa37e13c4c396fc9eb096867fd7884237270a1515fbc45160",
+    "contract_test_sha256": "34e0257b5711498ff09fcf7faa5ba2a3f08864a62b167399c2f54cfea52ae696"
+  },
+  "focused_evidence": [
+    {"kind": "negative high-order omitted coefficient", "nextest_run": "9bcbcfc3-0e66-4223-b12b-2cb3e9274e59", "result": "PASS"},
+    {"kind": "raw optics contract six controls and strict Ts endpoint", "nextest_run": "401f6c9d-ff38-4d30-86c6-d57c426312b9", "result": "6 PASS"}
+  ],
+  "retained_first_failures": [
+    "Initial contract RED: E0432 unresolved raw-optics imports before module creation; see native-b-raw-optics-initial-red.log.",
+    "Transient parser error: Rust rejected abbreviated .5 literals in coarse DCT; corrected before the subsequent passing run.",
+    "Transient negative test showed Ts=Tf was accepted by an inclusive domain range; corrected to strict Ts<Tf before the subsequent passing run."
+  ],
+  "pending": "Separate passive omitted-wavelength correction bound is recorded by native-b-raw-tail-bounds.json; it is qualification evidence only and does not claim full-B or trajectory acceptance."
+}

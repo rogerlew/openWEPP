@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+GROUND POSTING SELFTEST PASS: real contact, uncancelled scale, local/scale/edge negatives
+SELFTEST PASS: bilateral-LW endpoint/contact/soil-inverse controls

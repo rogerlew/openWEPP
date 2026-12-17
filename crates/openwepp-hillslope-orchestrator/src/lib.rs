@@ -18,6 +18,7 @@ mod tests;
 use openwepp_kernel_contract::{HillslopeProductionFluxSymbol, HillslopeProductionStateSymbol};
 
 pub use native_ground::{
+    ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics, ColdThermalPrepared,
     NativeGroundBoundary, NativeGroundCapacityContact, NativeGroundCapacityState,
     NativeGroundCollapseReport, NativeGroundConsumer, NativeGroundDrySnow, NativeGroundError,
     NativeGroundEventKey, NativeGroundForcing, NativeGroundHourlyRainReceipt, NativeGroundIdentity,
@@ -34,8 +35,9 @@ pub use native_ground::{
     NativeGroundSnowMeltRequest, NativeGroundSoilLayer, NativeGroundSoilPhase, NativeGroundState,
     NativeGroundStepTrace, SnowTerminalReceipt, advance_native_ground,
     advance_native_ground_with_profile, native_liquid_temperature_from_supplied_enthalpy,
-    project_native_ground_mass_temperature_seed, project_native_ground_seed,
-    project_native_ground_soil_phases, validate_boundary_forcing_domain,
+    prepare_cold_thermal_optics, project_native_ground_mass_temperature_seed,
+    project_native_ground_seed, project_native_ground_soil_phases,
+    validate_boundary_forcing_domain,
 };
 
 pub use native_parameters::{

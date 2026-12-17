@@ -1,0 +1,7 @@
+COMMAND: tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator --test native_cold_raw_optics_contract
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 3f5dded1-a0db-4afc-8a7c-d0db478eba5d with nextest profile: default
+    Starting 7 tests across 1 binary
+────────────
+     Summary [  26.275s] 7 tests run: 7 passed, 0 skipped

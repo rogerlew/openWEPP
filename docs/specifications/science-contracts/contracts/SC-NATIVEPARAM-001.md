@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 16
+contract_version: 17
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -14,7 +14,7 @@ consumer_scope:
   - explicit native-ground configuration assembly and authenticated RME native daily results
   - default-off ordinary single-lane supplied-native input admission; no legacy publication or activation
 evidence_level: static
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 supersedes: []
 superseded_by: []
 ---
@@ -383,6 +383,53 @@ If a legacy wire calls the first field `caloric_profile`, it is an exact alias
 of `producer_profile`, never of `caloric_model_id`. Swapped values, reconstructed
 H, receipt reuse, and rate-to-point inference reject. `Forcing.rain_kg_m2_s`
 and `ground_snow_kg_m2` remain zero.
+
+### Revision 17: ordinary V2 cover input and clock identity completion
+
+[INFERENCE][Static] Before first V2 numerical qualification, extend the closed
+`ColdSnowRawSupportV1` grammar by one required field
+`cover:{sigma_topo_m:number>=0,provenance:Provenance}`. `Provenance` is the
+existing closed supplied-input object. Sigma is finite, immutable for the run,
+and explicitly supplied; there is no default or inference from elevation.
+The first prescribed control supplies25m with `ASSUMED_FOR_EXECUTION` provenance,
+retaining the existing May initialization value; it is not a topographic
+observation. Other supplied nonnegative finite sigma values use the unchanged
+SC-SNOWCOVER-001 source law, with no calibration claim. Values other than25m
+receive schema/static-law authority only here; their numerical/trajectory
+qualification remains HOLD. The frozen first control remains exactly25m.
+At the required bare
+run start, material is absent, f=A=D_prev=0, N=200/max(10,sigma_topo_m), and the
+next clock is ordinal0 on [0,1800). These are explicit bare initial conditions,
+not reseeding at later days. The same support and cover/history carry forward.
+
+The bounded single-lane, single-provider run allocates SnowCover's numeric
+`tile=0,provider=0` as run-local slots. Both are bound at owner installation to
+that owner's entire immutable `Binding` (including run_id, source_id, external
+string tile_id/provider_id/area_id and area_m2). These slots are not external
+identifiers: never parse, hash or require numeric external strings. Every
+comparison/replay/restore first binds the containing run and external binding,
+then compares the numeric slots; identical slots from another binding are
+foreign. Multi-lane/provider allocation is outside this bounded wire.
+
+For day d and local half-hour k in0..47, `clock_ordinal=48*d+k` with checked
+u64 arithmetic, shared by its input, endpoint receipt, output and cover cursor.
+`start_epoch_s`, `end_epoch_s` and `ClockIdentity.exact_*_seconds` are all elapsed
+integer seconds from `Binding.epoch_utc`, not Unix timestamps. The exact clock
+support is [86400*d+1800*k,86400*d+1800*(k+1)); UTC geometry adds that support to
+the parsed UTC epoch and must agree with DayIdentity.utc_date. Thermal interval
+and cover proposal IDs are positive, globally unique across their combined
+namespace, and disjoint from all hourly request interval IDs in the supplied
+run; they cannot alias one another or an already consumed owner interval.
+Day interval IDs retain their separate existing day namespace.
+
+These are input/identity completion under INV-NATIVEPARAM-015/016 and
+INV-NATIVEGROUND-038, not new process equations. Before owner installation,
+reject missing/foreign cover provenance, invalid sigma, incorrect slot binding,
+clock arithmetic overflow/duplicates, relative-time/UTC disagreement or ID
+aliasing through the existing typed admission classes. Required tests include
+arbitrary nonnumeric external IDs, foreign run with identical numeric slots,
+day1 ordinal48 continuity, missing/invalid cover input and wrong epoch geometry.
+V1 grammar, identity semantics and output remain unchanged.
 
 ### Revision 16 V2 ordinary input wire
 
@@ -991,7 +1038,7 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
 | `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May through 16 UTC. |
 | `ordinary-supplied-native-v1` | Revision 15 supplied-model boundary | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-013, INV-NATIVEPARAM-014` | `flagged-binding-addition` | Static authority adopted after dual independent review; runtime/default qualification remains open. RME remains unchanged. |
-| `ordinary-cold-control-v1` | Revision 16 prescribed cold-control input | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; no observation, numerical/implementation qualification, full B or default claim. |
+| `ordinary-cold-control-v1` | Revisions 16–17 prescribed cold-control input and custody | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; no observation, numerical/implementation qualification, full B or default claim. |
 
 ## Change log
 
@@ -1013,3 +1060,5 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | 2026-12-15 | 14 | Bind three daylight hours after sunrise. |
 | 2026-12-16 | 15 | Adopted static authority for default-off ordinary single-lane supplied-model schema with no caller qualification, source inference, legacy publication, or activation. |
 | 2026-12-16 | 16 | Adopted static authority after dual review for the bounded ordinary cold-snow DTO, raw support, V2 admission/output wire and prescribed control; numerical/implementation qualification, full B and default remain HOLD. |
+
+| 2026-12-17 | 17 | Completed pre-qualification V2 cover parameter/provenance, run-local numeric slot binding, global clock ordinal and relative-time custody; no physics/default promotion. |

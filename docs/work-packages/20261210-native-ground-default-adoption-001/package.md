@@ -10,10 +10,12 @@ production regression ran2869PASS/one stale test assertionFAIL/39skipped; that
 assertion is corrected and its7-test suite passes, with no production change.
 Workspace strict lint, runner40, auth11 3, authority admission and doctests pass.
 The final rebuilt CLI passes21 acceptance checks and its two-day independent audit.
-B cold-control authority and the ordinary V2 input/output join passed same-review
-r8 and A0 after scoped consolidation. Contract-derived RED and Rust implementation
-are next; no B numerical trajectory has run. No qualified default switch.
-Outage/restart credit17.6467h is excluded. Latest posted active total6.8200h plus
+B cold-control authority passed same-review r8; subsequent NG37/NP17 custody
+completion and raw thermal component now pass both independent reviews and A0.
+Raw preparation has3 qualification and10 public tests PASS; no solver trajectory. The first V2 intake draft is implemented but still rejects execution; valid
+fixture, complete admission, cold owner and V2 publication remain in progress.
+No B numerical trajectory has run. No qualified default switch.
+Outage/restart credit17.6467h is excluded. Latest posted active total8.0055h plus
 ongoing work remains within the unchanged24-hour hillslope allowance. Full delivery
 within that allowance is unestablished; see the shared ledger and B forecast.
 
@@ -351,6 +353,14 @@ next acceptance test with each decision.
 | 2026-12-17T00:12:11Z | 6.6267 | 6.6267 | Outage credit unchanged | Root, exact authority author and same reviewers overlap once | R5 bounded authority dual-review PASS; principal adopts only cold-control amendments, preserving earlier terminal HOLDs. Contract-derived RED and Rust implementation next;17.3733h remain. No snowy-day/fullB/default claim. |
 
 | 2026-12-17T00:23:47Z | 6.8200 | 6.8200 | Outage credit unchanged; all setup/review waits conservatively charged | Root, exact authority author and same reviewers overlap once | R8 dual-review/A0 PASS; byte-level raw basis independently reconstructed PASS. Publish scoped authority, then first ordinary cold-day Rust/independent oracle.17.1800h remain; full delivery fit unestablished, no allowance or milestone reset. |
+
+| 2026-12-17T00:45:56Z | 7.1892 | 7.1892 | Outage credit unchanged; overlapping implementation/reference waits charged | Root and two delegated writers overlap once; production sole writer and evidence-only reference writer replaced after repeated partial returns | V2 preliminary admission stays HOLD; raw-optics production increment and independent oracle completion now assigned concretely. Original intake diff preserved, no cold trajectory or functional milestone. 16.8108h remain; no reset or new allowance. |
+
+| 2026-12-17T01:20:39Z | 7.7679 | 7.7679 | Outage credit unchanged; overlapping work counted once | Sole production writer, evidence author, same correctness reviewer and root overlap; no new clock | Raw R2 remains HOLD: direct reference still regenerated nodes, boundary refinement absent, finite-LW conversion overflows. Same author correcting; oracle r10 helper PASS still lacks independent prefix checks and H1/H3/H5. Last working job remains bdb97a2ff ordinary bare two-day. 16.2321h remain; no functional milestone or allowance reset. |
+
+| 2026-12-17T01:24:01Z | 7.8241 | 7.8241 | Outage credit unchanged | Root60-minute reassessment; same writer/reference author/reviewer overlap once | Raw R2 three concrete fixes underway; no new scientific blocker, no cold trajectory. Continue existing solver integration after exact fix verification; first cold-day forecast remains02:23–04:23Z, unmeasured. 16.1759h remain; fullB+C–E+security fit unestablished. No reset. |
+
+| 2026-12-17T01:34:54Z | 8.0055 | 8.0055 | Outage credit unchanged; no pure wait deductions | Root, raw writer/reference author and same correctness/QA overlap once | Raw component and NP17/NG37 custody dual-review PASS.3qualification+10focused+strictlint/fmt/A0/exposure/unit/antievasion/auth11PASS. Last ordinary job remains bare two-day; V2 execution unsupported. 15.9945h remain, no functional milestone/reset. |
 
 ## Recovery execution — active 2026-12-15
 
@@ -1755,6 +1765,15 @@ warning downgrade or isolation change is authorized as an implicit gate fix.
 Compatible patched dependency updates can reduce other findings, but the gate
 remains open until its actual requirements are satisfied.
 
+Additional read-only dependency discovery found a possible narrower YAML route:
+[noyalib0.0.65 compatibility documentation](https://docs.rs/noyalib/0.0.65/noyalib/compat/serde_yaml/index.html)
+provides typed parsing and Value/Mapping without unsafe-libyaml. Its Mapping is
+string-keyed, unlike serde_yaml's Value keys, so assurance key construction and
+serialization compatibility still require explicit migration/tests. It is a
+candidate only; no dependency changed or security gate passed. The upstream
+[chrono advisory](https://rustsec.org/advisories/RUSTSEC-2026-0543) still lists no
+patched version. Functional B remains the current source-writer priority.
+
 Numerical dependency preparation found that repository licenses exclude
 LGPL/GPL, ruling out an unreviewed rug/MPFR addition. Live crates.io metadata
 reports astro-float0.9.6 and astro-float-num0.3.7 MIT, and dashu-float0.6.3
@@ -1907,6 +1926,435 @@ checkpoint and60-minute root reassessment. Estimated first cold-day delivery is
 allocation do not establish completion inside17.18h remaining; security migration
 is also unresolved. No allowance renews. Preserve the24h mandatory assessment and
 all scientific acceptance, while prioritizing the functional cold-day delivery.
+
+### B authority publication and active implementation assignments
+
+Committed `d24b259438427775e218f3e83b6b62ccd455dbe2` (129 scoped files,
+5111 insertions/12 deletions), pushed main, and verified exact remote HEAD with
+`git ls-remote origin refs/heads/main`. The commit contains the four approved
+contract amendments, registry, package, original review/failure evidence, pinned
+primary sources and exact-path provenance attributes. No Rust/default change.
+
+`native_b_authority_exact` now owns production source for a90-minute first-cold-day
+implementation checkpoint: contract-derived RED before code; raw basis/preparation,
+canonical generic cold integration, timing/custody, ordinary V2 intake/transaction
+and receipt-derived V2 output. It must deliver the actual24-hour library/CLI path,
+not stop at a DTO or intermediate timestamp. Same reviewers remain the mandatory
+correctness and QA owners; root coordinates full regression and disposition.
+
+`native_b_independent_oracle` separately owns only newly assigned reference-code
+and protocol artifacts. This is the missing independent raw spectral/time-domain
+calculation, not a fresh acceptance-review wave or a second production writer.
+It prepares the independent DOP853/closure protocol without running a result-bearing
+trajectory until source/fixture identities are frozen. No production/contracts/
+shared-record edits, altered forcing, producer terminal-state reset, nested agents
+or self-acceptance are authorized. Its initial60-minute checkpoint overlaps the
+same ledger once. Ordinary bare controls and all full-B/C–F obligations remain.
+
+### B production implementation intent and solver inventory
+
+Intent is implementation under d24b25943 authority, with contract-derived RED
+before production changes. Existing ordinary path is
+`supplied_native_runfile::select_and_execute` → immutable all-days admission →
+`DirectFrameExecutor::run_supplied_native_daily_packet` → native hourly owner →
+`render_native_daily_sink` → atomic day and final publication. V2 extends this
+path rather than creating a diagnostic runner.
+
+| Physical regime / operation | Canonical owner and implementation treatment |
+|---|---|
+| Absent snow, admitted bare state | Existing `NativeGroundConsumer::propose_direct_hourly` / `advance_native_ground_with_profile_and_rain`; preserve its canonical physics, adaptive response and V1 behavior. |
+| One resolved dry cold volume in the exact NG36 domain | Existing `resolved/solver.rs` `Clock::stage` / adaptive RK4 step doubling; supply actual forcing-dependent response instead of May date/ordinal tables in the ordinary path. Gross directional vapor, age, paired signed contact and cover chronology remain one transaction. |
+| Raw optical preparation | Pinned delta-quadrature/slab composition, one256-bit nearest-even Taylor64 scaled matrix-exponential realization and qualified Chebyshev preparation; failed qualification rejects, never selects another approximation. |
+| Outside the admitted cold domain or phase crossing | Typed failure and complete candidate rollback. No melt/refreeze/drain/exhaustion fallback is added in this increment; full B remains mandatory subsequently. |
+
+Deletion/migration intent: remove historical exact-date/ordinal/forcing-sign
+selection from the ordinary V2 call graph; historical named May/June diagnostics
+remain isolated regression controls, never fallback from the ordinary owner.
+There is one cold integration algorithm, not successive numerical solvers.
+Retain canonical dimensional tolerances: cold receiver/prefix closure1e-9kg/m²
+and1e-6J/m², NG36 refinement/optical limits, and unchanged bare-profile limits.
+Cold source clocks remain1800s with adaptive proposals <=60s, minimum support
+1e-9s and64 consecutive-rejection bound. Runtime remains non-blocking and no
+optimization campaign is authorized.
+
+Production write surfaces are runner supplied-native intake/transaction/publication,
+orchestrator supplied envelope/Direct executor/native ground/resolved solver,
+SnowCover timing, receipt admission, and native daily sink; helper modules,
+crate exports/manifests/lockfile and contract-derived tests may be added only as
+needed for these joins. Existing source snapshot checks, typed failures, plant-free
+proof, WB14/transport ownership, V1 serialization and default selection remain
+protected. Author reports exact resulting files for terminal reconciliation.
+
+Selected implementation checks: true V2 intake/guard RED; raw preparation versus
+pinned reference and bilateral/causality vectors; cold/cover/receipt/phase guards;
+V1 regression and V2 publication/schema/independent closure; real24h ordinary
+library and CLI with chronology/foreign/replay/mutation/late-write negatives;
+affected formatting and warnings-denied lint; A0 and applicable A1/A3 plus
+required-suite anti-evasion when bindings change; immediate full correctness on
+the integrated critical source, then same independent correctness and QA reviews.
+Security remains an unwaived current failure. Campaign/default qualification
+later requires exact clean-head full regression and the full A–F evidence.
+
+### Prospective bilateral response controls
+
+Before any new response measurement, root fixes six pure-response controls as
+the Cartesian product `Ts=270 K`, `Tl in {265,270,280} K`,
+`Tsky in {250,300} K`, with `LW=sigma*Tsky^4` using the canonical sigma,
+covered mass7.5kg/m², fraction0.0125, density100kg/m³ and radius100µm. They use
+the actual frozen first-control litter parameters for series contact resistance;
+they are pure-response evaluations, not altered trajectory forcing. Compare
+runtime thermal terms with independent raw spectral quadrature and both angular
+resolutions, retain integrated-versus-face and omission bounds, and check signed
+reciprocal contact/LW cancellation. Equal-temperature contact must be zero;
+cold/hot litter contact must follow its physical sign. Existing canonical
+refinement, receiver and raw-support limits remain binding. These six vectors
+supplement, not replace, the mandated mass/temperature interpolation, solar
+passivity/split/causality tests and continuous independent cold-day comparison.
+
+### B intake and oracle continuation — 2026-12-17T00:36:55Z
+
+Root inspected the initial runner diff against d24b25943. The author added V2
+closed DTOs and runfile pointer selection but returns typed
+`supplied_native_v2.execution_unsupported` after preliminary preflight. No V2
+output can be published. A focused non-ten-layer rejection passes; its original
+positive attempt failed because it reused the V1 two-layer fixture. That failure
+is not accepted as test-first missing-implementation evidence. Production edits
+preceded the requested RED. Root directed preservation and honest baseline plus
+tests-only RED reconstruction, a valid n10 fixture, and continuation through the
+actual ordinary cold-day workflow under the original90-minute checkpoint.
+
+The independent oracle has raw spectral exchange, cold RHS and DOP853 carry code,
+but automatic fixture extraction and whole-day ground/hydraulic reconstruction
+remain incomplete. No numerical trajectory ran. Root directed completion within
+the same60-minute assignment, fixed separation of unbounded sky temperature from
+material fit bounds, and required executable comparison rather than a scaffold.
+Source/input/protocol freeze precedes producer measurement; actual output bytes
+are bound afterward before independent comparison. These are internal progress
+checkpoints, not accepted components or end-to-end milestones. Both assignments
+continue without renewed budget or changed acceptance.
+
+### B source reassignment — 2026-12-17T00:41:35Z
+
+After repeated returns at incomplete admission code despite explicit continuation,
+root revoked `native_b_authority_exact` source authority. No external scientific
+blocker was identified. Source remains recoverable as the working diff on pushed
+d24b25943, and the original focused failures remain evidence. Root's static
+inspection found the latest added `snowfall_timing` wire field contradicts the
+closed NP16 ColdSnowDayV1 grammar; RightEndpoint is prescribed semantics, not an
+extra caller field. The ten-layer positive test also reuses clock IDs across days
+and does not prove complete all-days semantics. The intake draft stays HOLD.
+
+Fresh sole writer `native_b_cold_implementation` receives a concrete45-minute
+increment: implement actual-forcing raw optical preparation and meaningful
+contract-derived/reference checks, then continue generic cold-owner integration.
+Thermal preparation may be a completed internal component before solar completion;
+neither qualifies the ordinary day. It must preserve the preceding intake work,
+correct the identified extra field, and never fall back to historical May power
+tables. The independent oracle continues its original assignment. This change of
+approach narrows implementation sequencing, not physical scope or acceptance; no
+budget, failed-cycle evidence or functional milestone clock resets.
+
+### Independent cold oracle implementation findings
+
+The evidence-only author wired V2 extraction and DOP85310s/3s continuous carry;
+no trajectory has run. Root static inspection of the unfinished RHS found four
+material errors requiring correction before measurement: fixed rather than
+evolving covered mass inside the clock, missing factor2 in snow/litter half-depth
+contact, omitted LF*M offset in thawed-soil caloric inversion, and use of the
+ground roughness transfer instead of the canonical snow neutral law. The author
+also must complete independent cover/history recurrence, whole-day V2 signed
+contact/ground/hydraulic/combined folds and actual comparison predicates. Syntax
+checks are not numerical validation. Root requires focused algebraic tests and
+the planned25-temperature/full33-mass reference preparation before the expensive
+continuous comparison. No oracle PASS or scientific acceptance is claimed.
+
+At actual UTC00:45:56Z the oracle author returned incomplete again and claimed a
+time-bound stop. Root rejects that explanation: the assignment began around
+00:26Z, less than20 of its60 minutes had elapsed. The thawed-soil inversion still
+omitted LF*M on direct inspection. Root revoked its artifact write authority and
+assigned fresh `native_b_oracle_finish` a45-minute completion checkpoint on the
+same artifacts: correct equations, full posting fold, independent recurrence,
+hard acceptance predicates and meaningful algebraic negatives. No additional
+acceptance reviewer is added; this is unfinished reference implementation work.
+The shared owner budget and all prior failures carry forward.
+
+The incomplete intake diff before source reassignment is retained against
+available pushed d24b25943 as
+`artifacts/functional-recovery/native-b-intake-incomplete-r1.patch`.
+
+### First cold-day delivery sequencing
+
+Root prioritizes the prescribed frozen24-hour control after canonical thermal
+preparation. Its occupied clocks have exactly zero solar input; that physical
+zero permits zero absorbed solar without invoking a substitute optical solver.
+The first ordinary cold join may reject nonzero occupied-clock solar explicitly
+until the canonical slab implementation and its qualification are complete.
+Actual calendar/site daylight custody still must be computed and preserved; no
+May/date/ordinal solver selector is introduced. The256-bit solar implementation,
+passivity/split/refinement controls, actual-May forcing and full B transition
+requirements remain open and mandatory. This is incremental implementation
+sequencing, not narrowed package acceptance or a new model approximation.
+Root independently verified the new embedded raw asset's9,227,603-byte length
+and adopted SHA256; this is byte custody only, not numerical qualification.
+
+### Raw thermal component progress and oracle HOLD
+
+The raw-optics author preserved its genuine initial missing-API E0432 failure in
+`native-b-raw-optics-initial-red.log` (copied from the original tool output,
+command and preimplementation source stated). Embedded raw byte custody passes.
+Focused nextest first2/2, then prepared-response3/3 pass (latest run
+`a558cbf8-cf42-482a-a002-e9f9bad0ad73`). The prepared draft adds33-mass/17-temperature
+coefficients but remains HOLD until angular/face/refinement/omitted-series guards,
+all prospective controls and strict cold-domain enforcement are complete. Root
+requires the primary table.py Planck(T)-Planck(Tf) representation for sky and
+material columns, so evaluation needs no raw re-projection at Tf.
+
+The replacement oracle's first self-check log reports PASS only for its narrow
+implemented helper probes. Root rejects its broader completion claim: the actual
+soil inverse still omitted latent LF*M, the test only checked heat capacity, the
+whole-day hydraulic/combined fold was missing, and geometric daylight was wrongly
+rejected despite zero SW. Cover history and prepared spectral caching were also
+incomplete. The same author has seven explicit corrective obligations under its
+original45-minute checkpoint. No trajectory or independent acceptance ran;
+`native-b-oracle-selfcheck.log` must not be cited as a full oracle validation.
+
+### Thermal correctness HOLD and complete ground-audit adaptation
+
+Same independent primary reviewer returns
+[raw-thermal R1 HOLD](artifacts/functional-recovery/native-b-raw-optics-correctness-r1.md)
+on raw source36dba87f208447efa37e13c4c396fc9eb096867fd7884237270a1515fbc45160.
+Root accepts all four findings: stored mass nodes must drive the canonical unique
+Vandermonde fit; all four angular channels must be checked; fine/coarse operators
+and boundary refinement must be correct; constructor/domain negatives must reject
+derived overflow. The same writer is correcting them, removing obsolete DCT paths
+rather than retaining a numerical fallback. Six focused passes do not waive HOLD.
+Separate passive wavelength-tail evidence now exists under `native-b-raw-tail*`,
+without a model trajectory. Same reviewer will verify fixes; QA remains required.
+
+After repeated incomplete reference-fold returns, root took a narrow mechanical
+adaptation of the already reviewed V1 `reconstruct.py::check` body into the V2
+oracle. It retains every atmospheric/rain/phase/hydraulic-edge/partition posting,
+adds actual signed hourly contact once to litter/global energy, and replaces the
+aggregate contact scale with the absolute sum of both detailed clock contacts.
+It never alters physical states to disguise V2 as V1. The incomplete r6 source
+is retained as `native_b_oracle_r6_incomplete.py`.
+
+Ran `native-b-oracle-selfcheck-r9-root.log` PASS: accepted V1 ground data adapted
+only as an algebraic test with nonzero signed contact and opposing detailed
+contacts, plus local-contact, daily-scale and actual paired-edge corruption
+negatives; the existing pure thermal/endpoint/soil checks also pass. R7 failed a
+missing Python import and r8 failed the synthetic fixture's use of Python3.12
+`sum` instead of canonical ordered binary64 aggregation. Both raw failures remain;
+root reassessed after those two failures and continued the concrete import and
+ordered-fixture fixes, with no physics or tolerance change. No cold trajectory
+ran. Same primary now reviews the remaining reference implementation; no full
+oracle acceptance is claimed from helper tests.
+
+Prospective daily-scale interpretation follows NG36 and its explicit inherited
+V1 daily construction (NG1691–1711): daily snow scales use global day initial/final
+snow endpoints once plus every clock's uncancelled P/F/L/H/flux/contact operand.
+Per-clock and prefix checks retain their own boundary endpoints. Summing48 complete
+clock endpoint scales is incorrect and will be fixed before measurement. The
+same primary confirms this interpretation; no tolerance or operand is dropped.
+
+### Reference oracle independent review and correction allocation
+
+Same primary returns [oracle R1 HOLD](artifacts/functional-recovery/native-b-oracle-correctness-r1.md)
+on3ef83a32ddc07822590a48bfc2f9f6f9ae46c18da8e5be95817e6dee4254f0f2:
+missing complete input/output identity joins; missing gross-integral/refinement
+comparisons; incomplete state/cover/arrival chronology; wrong global snow scales
+and absent prefixes; incomplete domain/quantity-aware guards; isothermal-only
+tail bounds. Root accepts these. The reviewer explicitly verifies the root-adapted
+full V1 ground posting/contact signs within static scope. No trajectory ran.
+
+Root rejects only the review's suggested blanket geometric-daylight rejection:
+the frozen control prescribes zero SW even during astronomical daytime. The same
+reviewer confirms the correction: independently bind actual geometry/cosine and
+require request/hour/clock SW all zero; nonzero SW still rejects. This is neither
+changed forcing nor weakened solar qualification. The exact correction is retained
+with the original review.
+
+`native_b_oracle_finish` receives a concrete20-minute evidence correction for H2
+(gross/refinement/prefix comparisons) and H4 (global daily/prefix snow fold),
+leaving the reviewed ground audit unchanged. H1/H3/H5 remain unaccepted and will
+be completed before first measurement. The production author separately fixes
+raw-thermal R1 and corrects tail evidence to include Ts270 and reciprocal bilateral
+terms; the original `native-b-raw-tail-bounds.json` remains an incomplete r1 result.
+All work continues under the unchanged shared24-hour budget.
+
+
+### Raw R2 reassessment and reference r10 checkpoint
+
+Raw-component strict Clippy and focused2+7 tests pass, but same-primary R2
+remains HOLD: the direct/reference factor path still regenerates cosine nodes;
+boundary columns lack full/coarse dense refinement; actual finite unbounded LW
+conversion can overflow before the fourth root. These are concrete uncompleted
+R1 fixes, not new physics. Continue same-author correction and same-reviewer
+verification; no component acceptance from green tests. Non-isothermal tail r2
+is retained separately in `native_b_raw_tail_r2.py` and `native-b-raw-tail-r2.json`;
+its independent review remains pending and r1 stays visibly incomplete.
+
+Reference r10 adds gross-integral comparisons and global endpoint daily scales,
+with helper selfcheck PASS. Inspection finds the collected prefix list unused:
+it must independently enforce cumulative absolute closure without inventing a
+new sink field. Daily relative checks and discriminating corruption controls also
+remain required. H1 identity joins, H3 arrival/continuity and H5 quantity/domain
+checks remain open. No actual producer/oracle trajectory ran. Continue corrections,
+then the existing canonical cold solver and ordinary V2 transaction integration;
+full B, C–F and security qualification remain mandatory and uncompleted.
+
+
+### Sixty-minute reassessment — 2026-12-17T01:24:01Z
+
+Last working job remains bdb97a2ff ordinary two-day bare execution. First failing
+functional operation is V2 execution_unsupported after preliminary admission.
+The past hour delivered raw preparation and independent reference code, but
+independent review exposed incomplete interpolation/refinement/custody checks.
+Continue exact same-author fixes, same-review verification and the existing
+canonical cold solver join; do not extend historical forcing selectors or
+start solar research ahead of the frozen zero-SW ordinary control. Current
+first-cold forecast02:23–04:23Z is still unmeasured, fullB8–12h plus C–E11h
+and unresolved security cannot be shown to fit the 16.1759h remaining.
+No scope, scientific acceptance or owner budget changes. At8 cumulative active
+hours (~01:34:35Z), record the next four-hour functional reassessment if no
+materially new end-to-end capability has run.
+
+Same-primary R2 tail clarification accepts bilateral per-band formulas and
+requires combined interval/max-absolute reporting; no numerical tail threshold
+is present in NG r22/r23, which prescribe transparent outside-band snow and
+separate passive uncertainty reporting. Root rejects adding an invented
+qualification threshold, and the reviewer confirms that correction. R3 combined
+bounds remain uncertainty evidence, separate from1e-4 interpolation acceptance.
+
+
+### Raw R3 incomplete-fix reassessment
+
+Same-primary R3 closes stored-node direct projection, full/coarse boundary source
+and combined passive tail reporting. HOLD remains: the prepared-response
+constructor still divides LW by sigma before the fourth root, despite the author's
+claim that both sites were corrected. The public constructor alone was fixed.
+The boundary negative calls a guard helper rather than exercising its interpolant;
+zero/large-finite/nonfinite response evidence remains incomplete. Root accepts the
+findings and, after two incomplete correction cycles, selects a precise surgical
+continuation: one shared overflow-safe sky helper used at both sites, a T17
+alternating-node alias negative through fit_boundary, and actual-LW/domain tests.
+Same reviewer verifies these exact corrections; unchanged accepted portions are
+reused. Prior2+7 tests/strict lint genuinely passed but do not close these gaps.
+No solver or trajectory has started. The worker's internal45-minute checkpoint
+is reassessment only, not renewed allowance or an owner stop.
+
+
+### Next connected implementation intent: generic cold clock and ordinary V2
+
+Base remains pushed d24b25943 plus the retained admission/raw/reference working
+diff. Once the raw R3 fixes receive same-review acceptance, the sole production
+writer proceeds through the following connected work, with contract-derived RED
+before new behavior. This is implementation within adopted NG36/NP16/PC4/Cover2,
+not a new physical model or a renewed budget.
+
+| Physical path | Canonical owner/solver and migration |
+| --- | --- |
+| Bare ordinary V1/V2 | Existing native bare owner and adaptive solver; V1 bytes/semantics preserved. V2 records both thermal clocks, while hydraulics remains once per hour. |
+| Occupied admitted cold, zero SW | Existing resolved `Clock::stage`/`segment_rates` RK4 step-doubling; forcing-bound prepared raw response replaces historical lookup on the ordinary path. No second integrator. |
+| Nonzero occupied SW, unsupported phase or material | Typed unsupported/guard and whole-candidate rollback until remaining B authority is implemented/qualified; no historical fallback. |
+| Historical May/June diagnostic selectors | Remain isolated diagnostic controls, never called as ordinary V2 eligibility, fallback, or response source. Do not expand their chains. |
+
+Current ordinary caller is runner `supplied_native_runfile::select_and_execute`
+through `DirectFrameExecutor::run_supplied_native_daily_packet`, candidate day
+and native hourly hydrology, then receipt-driven output and atomic publication.
+V2 currently stops with execution_unsupported. Extend that actual call path and
+existing pending-hour/hydraulic carrier; do not make a private helper the claimed
+consumer. Expected affected surfaces are resolved solver/owner, supplied contract
+and direct runtime, runner intake/publication, output V2 serialization and focused
+contract tests. The writer must discover nearest guides before each new surface.
+The full V2 operand grammar/lineage is NG36; no new schema substitutes for it.
+
+Use carried old cover for each1800s physical interval, stage-dependent S/f and
+signed contact/LW, separate F/L/Vin/Vout and age, then exactly one endpoint P/H
+and SnowCover completion. Historical temperature-order or vapor-ordinal/reversal
+assertions cannot constrain the generic physical path. Keep actual numerical
+refinement budgets unchanged; accepted physical reversal history is diagnostic,
+not a selector. Raw prepared response returns full litter LW, whereas historical
+radiation returns a correction: avoid adding the bare litter LW twice.
+
+Focused checks first cover bilateral/contact signs, actual-forcing perturbation,
+right-endpoint timing, identity/phase/domain failure and complete rollback. Then
+all-days V2 admission, exact48/24 publication joins, V1 regression, preserved input
+mutation/late-sink atomicity, frozen24h ordinary control and independent oracle.
+Freeze actual source/input/protocol before producer measurement and bind output
+bytes afterward. Required two independent reviews remain the same correctness
+and QA owners. Critical integrated B requires full workspace correctness, strict
+lint, applicable A0/A1/A3 and authority anti-evasion; no mutable-source full run.
+No result is accepted until the relevant scientific/consumer requirements pass.
+
+
+### Prospective custody clarification and narrow root test completion
+
+Reference implementation exposed missing numeric SnowCover-slot mapping for
+arbitrary external string IDs, missing initial-cover parameter input, and
+ambiguous clock ordinal/epoch wording. Root will amend only NP/NG ordinary V2
+custody before dependent implementation: run-local slot identity bound to the
+full immutable external binding; global clock ordinal; elapsed seconds plus UTC
+epoch; explicit supplied sigma_topo provenance and bare cover initialization.
+The frozen first control retains historical May sigma_topo=25m (existing
+03_executor::install_may_arrival), not an invented zero-sigma replacement.
+This is prospective interface completion, no physics/tolerance/forcing retune.
+Same independent correctness and QA reviewers must accept before adoption.
+
+The raw author again omitted requested nonfinite/large-LW response tests in r4.
+Root takes a narrow test-only completion, retaining r4 source and its3+8/lint
+PASS claims as scoped evidence. Added matrices and f64::MAX response/typed-angular
+qualification checks run in r5; no production formula changed by root. Source
+writer is paused during this test edit. Existing component remains unaccepted
+until same-review fix verification and complementary QA.
+
+
+### Four-hour functional reassessment and accepted raw/custody checkpoint
+
+At 2026-12-17T01:34:54Z, cumulative active effort is8.0055h
+and remaining allowance15.9945h. No materially new end-to-end capability has
+run since the last four-hour reassessment; the conservative milestone clock has
+not reset. Last working job remains r7/bdb97a2ff two-day bare execution. First
+failing functional operation remains ordinary V2 execution_unsupported. The
+intervening work delivered approved cold authority, raw spectral preparation,
+input draft and an incomplete independent oracle, not a completed snowy day.
+
+Change of approach remains the fixed zero-SW full cold-day join, with no solar
+implementation ahead of it. Stop component elaboration after accepted fixes and
+connect the existing canonical solver to the ordinary transaction and V2 output.
+Same-author/reviewer corrections closed the optical blockers; original HOLDs and
+failed drafts remain retained. The first-cold02:23–04:23Z forecast is unmeasured;
+fullB8–12h plus C–E11h/security still cannot be shown to fit. This reassessment
+renews neither budget nor acceptance. Mandatory24h cost/feasibility pause remains.
+
+Principal adopts NP17/NG37 static custody after same primary and QA PASS in
+`native-b-custody-authority-primary-r1.md` and `custody-authority-qa-r1.md`.
+Root authored the small interface clarification, not either independent review.
+Raw component same-primary R4 and complementary QA PASS at source
+9e2df52f3c88e51672d7701e641ae24b251ed1798ffa4657b703a3576ee12dbf and test
+905984c0c921bbad6ddf28d9c061a601741df332b1755d4488e82a022d77af56.
+R4 qualification3 and root r5 public10 PASS; strict owningcrate all-target Clippy,
+workspace fmt, corrected A0, both affected exposure/unit checks, source
+anti-evasion and auth11 3 PASS. Root added only the previously missing negative/
+large-finite response tests; author source remains as reviewed. The old freeze
+JSON is historical and not current identity evidence. No trajectory/fullB PASS.
+
+A0 initially failed because the new asset had no impact-map binding; three new
+exact-path CRITICAL entries now bind asset to NP and module/test to NG without
+weakening an obligation. The original failure is retained. Parallel pinned-shell
+startup for two Python checks hit the shared Cargo-target lease; one check ran,
+the other was retried serially and passed. No alternate target or toolchain was
+invented. The new sha2 edge reuses the existing locked crate version; inherited
+security failure is unchanged and is not waived. Full critical correctness is
+still required at the connected V2 increment boundary before scientific adoption.
+
+Preserve this reviewed raw/static-custody checkpoint and evidence by scoped
+commit/push; leave unfinished runner V2 admission out of the production commit.
+Oracle source is retained as explicitly incomplete evidence, not accepted code or
+an executed cold trajectory. Continue functional implementation immediately. Staged whitespace checking flags
+only preserved patch-context blank lines and the original reviewer artifact
+terminal blank line; those evidence bytes remain unchanged. Source/authority
+whitespace checking excludes those two exact raw artifacts and passes.
 
 ### Native transaction and independent review checkpoint
 

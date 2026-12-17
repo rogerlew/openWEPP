@@ -1,0 +1,413 @@
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native.rs b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+index cd4548a19..39999ec51 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+@@ -841,6 +841,112 @@ pub(crate) struct SuppliedNativeGroundRunV1 {
+     pub days: Vec<Day>,
+ }
+ 
++/// Closed prescribed-cold wire.  It deliberately reuses every V1 physical
++/// input object; the version chooses admission/output custody, not a solver.
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct SuppliedNativeGroundRunV2 {
++    pub schema: String,
++    pub version: u32,
++    pub run_binding: Binding,
++    pub lane: Lane,
++    pub initial: Initial,
++    pub hydraulics: Hydraulics,
++    pub plant_free: PlantFree,
++    pub cold_support: ColdSnowRawSupportV1,
++    pub days: Vec<DayV2>,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct ColdSnowRawSupportV1 {
++    pub support_id: String,
++    pub material: ColdSnowMaterial,
++    pub site: ColdSnowSite,
++    pub raw_basis: ColdSnowRawBasis,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct ColdSnowMaterial {
++    pub density_kg_m3: f64,
++    pub grain_radius_um: f64,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct ColdSnowSite {
++    pub area_id: String,
++    pub provider_id: String,
++    pub latitude_deg: f64,
++    pub longitude_deg: f64,
++    pub elevation_m: f64,
++    pub timezone: String,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct ColdSnowRawBasis {
++    pub basis_id: String,
++    pub sha256: String,
++    pub length_bytes: u64,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct ColdSnowDayV1 {
++    pub control: String,
++    pub snowfall_timing: String,
++    pub support_id: String,
++    pub clocks: Vec<ColdSnowClock>,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct ColdSnowClock {
++    pub clock_ordinal: u64,
++    pub start_epoch_s: u64,
++    pub end_epoch_s: u64,
++    pub thermal_interval_id: u64,
++    pub cover_proposal_id: u64,
++    pub right_endpoint_dry_snow: Option<DrySnowReceipt>,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct DrySnowReceipt {
++    pub receipt_id: String,
++    pub run_id: u64,
++    pub source_id: String,
++    pub provider_id: String,
++    pub tile_id: String,
++    pub area_id: String,
++    pub utc_date: String,
++    pub day_ordinal: u64,
++    pub clock_ordinal: u64,
++    pub start_epoch_s: u64,
++    pub end_epoch_s: u64,
++    pub phase: String,
++    pub producer_profile: String,
++    pub caloric_model_id: String,
++    pub mass_kg_m2: f64,
++    pub enthalpy_j_m2: f64,
++    pub temperature_k: f64,
++    pub receiver_lineage: String,
++    pub provenance: DrySnowProvenance,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct DrySnowProvenance {
++    pub humidity_convention: String,
++    pub conversion_method: String,
++    pub conversion_reference: String,
++    pub source_identity: String,
++    pub support: String,
++    pub units: String,
++}
++
+ #[derive(Debug, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct Binding {
+@@ -1086,6 +1192,19 @@ pub(crate) struct Day {
+     pub root_demand: RootDemand,
+     pub plant_free_day: PlantFreeDay,
+ }
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct DayV2 {
++    pub identity: DayIdentity,
++    pub forcing_source: Provenance,
++    pub requests: Vec<Request>,
++    pub rain_receipts: Vec<Receipt>,
++    pub wb14: Wb14,
++    pub root_demand: RootDemand,
++    pub plant_free_day: PlantFreeDay,
++    pub cold_snow: ColdSnowDayV1,
++}
+ #[derive(Debug, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct PlantFree {
+@@ -1171,6 +1290,131 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV1, serde_js
+     serde_json::from_slice(bytes)
+ }
+ 
++pub(crate) fn decode_v2(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV2, serde_json::Error> {
++    serde_json::from_slice(bytes)
++}
++
++/// Serde `Option` accepts an omitted field, while this wire requires an
++/// explicit `null` when no endpoint receipt exists.
++pub(crate) fn validate_v2_required_nullable_presence(bytes: &[u8]) -> Result<(), &'static str> {
++    let value: serde_json::Value =
++        serde_json::from_slice(bytes).map_err(|_| "supplied_native_v2.schema")?;
++    let days = value
++        .get("days")
++        .and_then(serde_json::Value::as_array)
++        .ok_or("supplied_native_v2.cold_day")?;
++    for day in days {
++        let clocks = day
++            .get("cold_snow")
++            .and_then(|cold| cold.get("clocks"))
++            .and_then(serde_json::Value::as_array)
++            .ok_or("supplied_native_v2.cold_day")?;
++        if clocks
++            .iter()
++            .any(|clock| clock.get("right_endpoint_dry_snow").is_none())
++        {
++            return Err("supplied_native_v2.required_nullable");
++        }
++    }
++    Ok(())
++}
++
++/// V2's cold wire is intentionally fail-closed before a native owner exists.
++/// Physical integration is installed separately; this admits no partial V2 run.
++pub(crate) fn validate_v2_preflight(input: &SuppliedNativeGroundRunV2) -> Result<(), &'static str> {
++    const RAW_SHA256: &str = "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7";
++    if input.schema != "openwepp.supplied-native-ground"
++        || input.version != 2
++        || input.lane.lane_id != 0
++        || input.days.is_empty()
++        || input.initial.native_parameters.soil_depth_m.len() != 10
++        || input
++            .initial
++            .mass_temperature_seed
++            .soil_total_water_kg_m2
++            .len()
++            != 10
++        || input.initial.mass_temperature_seed.soil_temperature_k.len() != 10
++        || input.hydraulics.layers.len() != 10
++        || input.cold_support.material.density_kg_m3.to_bits() != 100.0_f64.to_bits()
++        || input.cold_support.material.grain_radius_um.to_bits() != 100.0_f64.to_bits()
++        || input.cold_support.raw_basis.basis_id != "OPENWEPP_COLD_RAW_BASIS_V1"
++        || input.cold_support.raw_basis.sha256 != RAW_SHA256
++        || input.cold_support.raw_basis.length_bytes != 9_227_603
++        || input.cold_support.site.provider_id != input.run_binding.provider_id
++        || input.cold_support.site.area_id != input.run_binding.area_id
++        || input.cold_support.site.timezone != "UTC"
++        || input.plant_free.initial.binding.run_id != input.run_binding.run_id
++        || !input.cold_support.site.latitude_deg.is_finite()
++        || !input.cold_support.site.longitude_deg.is_finite()
++        || !input.cold_support.site.elevation_m.is_finite()
++        || !(-90.0..=90.0).contains(&input.cold_support.site.latitude_deg)
++        || !(0.0..360.0).contains(&input.cold_support.site.longitude_deg)
++    {
++        return Err("supplied_native_v2.preflight");
++    }
++    for day in &input.days {
++        if day.cold_snow.control != "ASSUMED_FOR_EXECUTION"
++            || day.cold_snow.snowfall_timing != "RightEndpoint"
++            || day.cold_snow.support_id != input.cold_support.support_id
++            || day.identity.provider_id != input.run_binding.provider_id
++            || day.identity.area_id != input.run_binding.area_id
++            || day.requests.len() != 24
++            || day.rain_receipts.len() != 24
++            || day.wb14.identity.day_ordinal != day.identity.day_ordinal
++            || day.root_demand.identity.day_ordinal != day.identity.day_ordinal
++            || day.plant_free_day.day_ordinal != day.identity.day_ordinal
++            || day.forcing_source.producer_id.is_empty()
++            || day.cold_snow.clocks.len() != 48
++        {
++            return Err("supplied_native_v2.cold_day");
++        }
++        for (index, clock) in day.cold_snow.clocks.iter().enumerate() {
++            let index = u64::try_from(index).map_err(|_| "supplied_native_v2.clock")?;
++            let start = day.identity.start_epoch_s.checked_add(index * 1800);
++            if clock.clock_ordinal != index
++                || start != Some(clock.start_epoch_s)
++                || Some(clock.end_epoch_s) != clock.start_epoch_s.checked_add(1800)
++                || clock.thermal_interval_id == 0
++                || clock.cover_proposal_id == 0
++                || clock
++                    .right_endpoint_dry_snow
++                    .as_ref()
++                    .is_some_and(|receipt| {
++                        receipt.clock_ordinal != index
++                            || receipt.start_epoch_s != clock.start_epoch_s
++                            || receipt.end_epoch_s != clock.end_epoch_s
++                            || receipt.run_id != input.run_binding.run_id
++                            || receipt.source_id != input.run_binding.source_id
++                            || receipt.provider_id != input.run_binding.provider_id
++                            || receipt.tile_id != input.run_binding.tile_id
++                            || receipt.area_id != input.run_binding.area_id
++                            || receipt.utc_date != day.identity.utc_date
++                            || receipt.day_ordinal != day.identity.day_ordinal
++                            || receipt.phase != "dry_snow_v1"
++                            || receipt.producer_profile != "EXTERNAL_HP_CALORIC_V1"
++                            || receipt.caloric_model_id != "EXTERNAL_DRY_SNOW_V1"
++                            || !receipt.mass_kg_m2.is_finite()
++                            || receipt.mass_kg_m2 < 0.0
++                            || !receipt.enthalpy_j_m2.is_finite()
++                            || !receipt.temperature_k.is_finite()
++                            || receipt.provenance.units != "Pa"
++                            || receipt.provenance.humidity_convention.is_empty()
++                            || receipt.provenance.conversion_method.is_empty()
++                            || receipt.provenance.conversion_reference.is_empty()
++                            || receipt.provenance.source_identity.is_empty()
++                            || receipt.provenance.support.is_empty()
++                            || receipt.receipt_id.is_empty()
++                            || receipt.receiver_lineage.is_empty()
++                    })
++            {
++                return Err("supplied_native_v2.clock");
++            }
++        }
++    }
++    Ok(())
++}
++
+ /// `Option` is needed to carry explicit JSON null, but serde otherwise also
+ /// accepts a missing key. These contract-nullable fields must be present.
+ pub(crate) fn validate_required_nullable_presence(bytes: &[u8]) -> Result<(), &'static str> {
+@@ -1808,13 +2052,68 @@ fn validate_complete_semantics(input: &SuppliedNativeGroundRunV1) -> Result<(),
+ #[cfg(test)]
+ mod tests {
+     use super::{
+-        admission, day_envelope, day_packet, decode, initial_column, initial_frame,
++        admission, day_envelope, day_packet, decode, decode_v2, initial_column, initial_frame,
+         qualified_plant_free, validate_canonical_receipts, validate_canonical_requests,
+-        validate_header, validate_warm_bare_semantics,
++        validate_header, validate_v2_preflight, validate_warm_bare_semantics,
+     };
+     use crate::errors::SuppliedNativeGroundAdmissionError;
+     use sha2::Digest;
+ 
++    #[test]
++    fn v2_cold_wire_accepts_complete_ten_layer_preflight_fixture() {
++        let mut value: serde_json::Value = serde_json::from_slice(include_bytes!(
++            "../../../../tests/fixtures/native_supplied/two_days.json"
++        ))
++        .expect("fixture");
++        value["version"] = serde_json::json!(2);
++        for key in [
++            "soil_depth_m",
++            "soil_porosity",
++            "soil_solid_heat_capacity_j_m3_k",
++            "soil_suction_m",
++            "soil_b",
++            "soil_solid_k_w_m_k",
++            "soil_dry_k_w_m_k",
++        ] {
++            let values = value["initial"]["native_parameters"][key]
++                .as_array_mut()
++                .expect("parameter vector");
++            let exemplar = values.first().expect("parameter exemplar").clone();
++            values.resize(10, exemplar);
++        }
++        for key in ["soil_total_water_kg_m2", "soil_temperature_k"] {
++            let values = value["initial"]["mass_temperature_seed"][key]
++                .as_array_mut()
++                .expect("seed vector");
++            let exemplar = values.first().expect("seed exemplar").clone();
++            values.resize(10, exemplar);
++        }
++        let layers = value["hydraulics"]["layers"]
++            .as_array_mut()
++            .expect("layers");
++        let layer = layers.first().expect("layer exemplar").clone();
++        layers.resize(10, layer);
++        value["cold_support"] = serde_json::json!({
++            "support_id":"cold-support", "material":{"density_kg_m3":100.0,"grain_radius_um":100.0},
++            "site":{"area_id":"area","provider_id":"provider","latitude_deg":43.0,"longitude_deg":243.0,"elevation_m":1.0,"timezone":"UTC"},
++            "raw_basis":{"basis_id":"OPENWEPP_COLD_RAW_BASIS_V1","sha256":"183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7","length_bytes":9227603}
++        });
++        for day in value["days"].as_array_mut().expect("days") {
++            let start = day["identity"]["start_epoch_s"].as_u64().expect("start");
++            let clocks = (0_u64..48)
++                .map(|i| serde_json::json!({"clock_ordinal":i,"start_epoch_s":start+i*1800,"end_epoch_s":start+(i+1)*1800,"thermal_interval_id":i+1,"cover_proposal_id":i+1,"right_endpoint_dry_snow":null}))
++                .collect::<Vec<_>>();
++            day["cold_snow"] = serde_json::json!({"control":"ASSUMED_FOR_EXECUTION","snowfall_timing":"RightEndpoint","support_id":"cold-support","clocks":clocks});
++        }
++        let mut input = decode_v2(&serde_json::to_vec(&value).expect("encode")).expect("v2 decode");
++        assert_eq!(validate_v2_preflight(&input), Ok(()));
++        input.initial.native_parameters.soil_depth_m.pop();
++        assert_eq!(
++            validate_v2_preflight(&input),
++            Err("supplied_native_v2.preflight")
++        );
++    }
++
+     #[test]
+     fn admission_classes_are_closed_and_field_stable() {
+         use SuppliedNativeGroundAdmissionError as E;
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+index 5be0df65a..31ce195cc 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -22,6 +22,7 @@ use super::supplied_native_publication::{
+ };
+ 
+ const NATIVE_KEY: &str = "supplied_native_ground_v1";
++const NATIVE_V2_KEY: &str = "supplied_native_ground_v2";
+ 
+ struct NativeRunfile {
+     run_name: String,
+@@ -71,20 +72,37 @@ pub(super) fn select_and_execute(
+     let Some(inputs) = doc.get("inputs").and_then(toml::Value::as_table) else {
+         return Ok(None);
+     };
+-    if !inputs.contains_key(NATIVE_KEY) {
++    let v1 = inputs.contains_key(NATIVE_KEY);
++    let v2 = inputs.contains_key(NATIVE_V2_KEY);
++    if !v1 && !v2 {
+         return Ok(None);
+     }
++    if v1 && v2 {
++        return Err(admission("supplied_native_v2.both_pointers"));
++    }
+     if request.legacy_sidecar_discovery {
+         return Err(parse(
+             "--legacy-sidecar-discovery is forbidden for supplied native runs",
+         ));
+     }
+-    let config = parse_native_runfile(&doc, &runfile_path)?;
++    let config = parse_native_runfile(
++        &doc,
++        &runfile_path,
++        if v2 { NATIVE_V2_KEY } else { NATIVE_KEY },
++    )?;
+     let supplied_bytes =
+         fs::read(&config.supplied_path).map_err(|source| HillslopeCliError::Io {
+             path: config.supplied_path.clone(),
+             source,
+         })?;
++    if v2 {
++        supplied_native::validate_v2_required_nullable_presence(&supplied_bytes)
++            .map_err(admission)?;
++        let input = supplied_native::decode_v2(&supplied_bytes)
++            .map_err(|_| admission("supplied_native_v2.schema"))?;
++        supplied_native::validate_v2_preflight(&input).map_err(admission)?;
++        return Err(admission("supplied_native_v2.execution_unsupported"));
++    }
+     supplied_native::validate_required_nullable_presence(&supplied_bytes).map_err(admission)?;
+     let input: SuppliedNativeGroundRunV1 =
+         supplied_native::decode(&supplied_bytes).map_err(|error| {
+@@ -274,6 +292,7 @@ fn test_mutate_before_final_manifest(runfile: &Path, _supplied: &Path) {
+ fn parse_native_runfile(
+     doc: &toml::Value,
+     runfile: &Path,
++    native_key: &'static str,
+ ) -> Result<NativeRunfile, HillslopeCliError> {
+     let top = doc
+         .as_table()
+@@ -294,10 +313,10 @@ fn parse_native_runfile(
+         ));
+     }
+     let inputs = table(top, "inputs")?;
+-    exact_keys(inputs, &[NATIVE_KEY], "inputs")?;
++    exact_keys(inputs, &[native_key], "inputs")?;
+     let outputs = table(top, "outputs")?;
+     exact_keys(outputs, &["native_daily"], "outputs")?;
+-    let supplied_pointer = string(inputs, NATIVE_KEY, "inputs")?.to_string();
++    let supplied_pointer = string(inputs, native_key, "inputs")?.to_string();
+     let supplied_path = resolve(runfile, &supplied_pointer)?;
+     let native_daily = resolve(runfile, string(outputs, "native_daily", "outputs")?)?;
+     Ok(NativeRunfile {

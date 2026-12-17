@@ -1,7 +1,13 @@
 //! Custody transactions for resolved snow evolution and collapse.
 
 mod coefficients;
+mod raw_optics;
 mod solver;
+
+pub use raw_optics::{
+    ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics, ColdThermalPrepared,
+    prepare_cold_thermal_optics,
+};
 
 use super::{
     AreaEnergy, AreaMass, DirectSnowLayerState, LF, NativeGroundBinding, NativeGroundConsumer,

@@ -1,0 +1,3 @@
+COMMAND: tools/dev/heavy cargo clippy -p openwepp-hillslope-orchestrator --all-targets -- -D warnings
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.93s

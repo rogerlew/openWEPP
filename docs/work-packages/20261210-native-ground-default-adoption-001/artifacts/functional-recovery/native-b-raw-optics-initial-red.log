@@ -1,0 +1,21 @@
+Copied-from-tool-output; captured before raw_optics.rs existed. This log is a missing-API contract RED, not a reconstructed run.
+Source identity at command start: d24b259438427775e218f3e83b6b62ccd455dbe2 plus pre-existing shared dirty DTO/preflight files.
+Command:
+tools/dev/develop bash -eu -c 'export TMPDIR=/tmp/owng-_qmf9d08; cargo test -p openwepp-hillslope-orchestrator --test native_cold_raw_optics_contract --no-run'
+
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0432]: unresolved imports `openwepp_hillslope_orchestrator::prepare_cold_thermal_optics`, `openwepp_hillslope_orchestrator::ColdRawBasis`, `openwepp_hillslope_orchestrator::ColdThermalForcing`
+ --> crates/openwepp-hillslope-orchestrator/tests/native_cold_raw_optics_contract.rs:4:5
+  |
+4 |     prepare_cold_thermal_optics, ColdRawBasis, ColdThermalForcing,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^ no `ColdThermalForcing` in the root
+  |     |                            |
+  |     |                            no `ColdRawBasis` in the root
+  |     no `prepare_cold_thermal_optics` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `openwepp-hillslope-orchestrator` (test "native_cold_raw_optics_contract") due to 1 previous error
