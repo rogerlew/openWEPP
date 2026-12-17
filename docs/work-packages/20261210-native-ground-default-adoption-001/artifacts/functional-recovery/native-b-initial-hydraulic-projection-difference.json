@@ -1,0 +1,14 @@
+[
+  {
+    "layer": 1,
+    "legacy_projection_m": 0.007607711354770114,
+    "NP15_projection_m": 0.0076077113547701105,
+    "difference_m": -3.469446951953614e-18
+  },
+  {
+    "layer": 5,
+    "legacy_projection_m": 0.024000361445398542,
+    "NP15_projection_m": 0.024000361445398535,
+    "difference_m": -6.938893903907228e-18
+  }
+]

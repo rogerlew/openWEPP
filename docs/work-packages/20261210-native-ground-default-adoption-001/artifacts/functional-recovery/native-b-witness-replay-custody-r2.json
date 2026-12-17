@@ -1,0 +1,56 @@
+{
+  "evidence_class": "Ran: deterministic producer replay; not original archived metadata and not a model trajectory",
+  "source_commit": "ae2697a7578d51f3d0fb5ed06d6ac9829b915860",
+  "producer_source_worktree_diff": "",
+  "files": {
+    "input": {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-cold-control-v2.json",
+      "sha256": "aa85c2a970f362bdcb915f48f54aebc753d6ec7e62e8fc687c8bbc8b3e616dff"
+    },
+    "exporter_source": {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_receipt_witness_export.rs",
+      "sha256": "01c8cd0320e3756ed14b470fc9c82b278c384b6305ac993ef3b78942df9705bd"
+    },
+    "producer_source": {
+      "path": "/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology/src/precipitation_caloric.rs",
+      "sha256": "cd2f91eb92fd8484ee62726a78840b2ab65bc2a34e2ea71cb79f833a0298a981"
+    },
+    "cargo_lock": {
+      "path": "/workdir/openWEPP-ecohydrology-reset/Cargo.lock",
+      "sha256": "f53cb1898ffe7e19e31cace6b2d92b6dbbd7374f9d1049625e11882e48f82d28"
+    },
+    "meteorology_rlib": {
+      "path": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/libopenwepp_meteorology-2584712a4070e926.rlib",
+      "sha256": "8337c63d3a0942b71550c6667b058269953f1365f14c02e83c62e708df593476"
+    },
+    "unit_boundary_rlib": {
+      "path": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/libopenwepp_unit_boundary-9c4e3b0dbe9b91af.rlib",
+      "sha256": "7496a724cef56def7a81d3acf58dbaf59abba13bf47c14360ffb6215e2491adc"
+    },
+    "serde_json_rlib": {
+      "path": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/libserde_json-a5b8e1d3e3e020c1.rlib",
+      "sha256": "973365ba4a6aeb0751d5b1ed5160a4b7ffafce153e0ad9df1cdc6e3ed7b6a323"
+    },
+    "exporter_binary": {
+      "path": "/tmp/owng-_qmf9d08/native-b-witness-export",
+      "sha256": "1de4640279f4b4a64a9954e2d34d96ce4847ce9a4f7f93c83bf62f13531469cd"
+    },
+    "output": {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-receipt-witness-replay-r2.json",
+      "sha256": "ba13c64de72a54d41829f6df7384bcf005eb5f8beba73c0b117c107c82946cc2"
+    },
+    "execution_log": {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-witness-replay-r2.log",
+      "sha256": "70072866e9da6d391254413b9b5d47f996beb5fadde42753a650aec779d4282d"
+    },
+    "nix_toolchain_lock": {
+      "path": "/workdir/openWEPP-ecohydrology-reset/tools/dev/nix-toolchain/flake.lock",
+      "sha256": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6"
+    }
+  },
+  "exit_code": 0,
+  "receipt_count": 20,
+  "all_prescribed_P_H_T_bit_identical": true,
+  "retention": "Package owns source/input/output/log custody; /tmp helper binary is disposable and reproducible from the retained source, command and pinned environment.",
+  "command": "tools/dev/develop bash -eu -c 'export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo build --locked -p openwepp-meteorology; tools/dev/heavy rustc --edition=2024 docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_receipt_witness_export.rs -L dependency=\"$CARGO_TARGET_DIR/debug/deps\" --extern openwepp_meteorology=\"$CARGO_TARGET_DIR/debug/deps/libopenwepp_meteorology-2584712a4070e926.rlib\" --extern openwepp_unit_boundary=\"$CARGO_TARGET_DIR/debug/deps/libopenwepp_unit_boundary-9c4e3b0dbe9b91af.rlib\" --extern serde_json=\"$CARGO_TARGET_DIR/debug/deps/libserde_json-a5b8e1d3e3e020c1.rlib\" -o /tmp/owng-_qmf9d08/native-b-witness-export; /tmp/owng-_qmf9d08/native-b-witness-export docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-cold-control-v2.json > docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-receipt-witness-replay-r2.json' > docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-witness-replay-r2.log 2>&1"
+}

@@ -1,0 +1,10 @@
+{
+  "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-cold-control-v2-witness.json",
+  "sha256": "c132c1d79405007bf792017ce42079529629fd22fd76acb995cd0a458b9a3f61",
+  "initial_source_exact": true,
+  "layers": 10,
+  "hours": 24,
+  "clocks": 48,
+  "endpoint_receipts": 20,
+  "status": "DRAFT_INPUT_ONLY_NOT_EXECUTED"
+}

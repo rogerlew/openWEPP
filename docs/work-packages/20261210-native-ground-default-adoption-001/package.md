@@ -397,7 +397,10 @@ The old input SHA `aa85c2a970f362bdcb915f48f54aebc753d6ec7e62e8fc687c8bbc8b3e616
 is retained. The witness-bearing draft input SHA
 `c132c1d79405007bf792017ce42079529629fd22fd76acb995cd0a458b9a3f61`
 adds metadata only after deep equality/20 P/H/T assertions. No control run yet.
-Input/export evidence will be committed with its complete source dependencies.
+Input/export evidence is retained with its complete source dependencies in the
+next scoped checkpoint; root rechecked input/exporter/lock/output/log hashes
+and the producer source bytes at the recorded commit. This is draft-input
+custody, not authorization of a physical result or completion of fixture review.
 
 The adapter was authored before its focused contract-derived tests; this is a
 recorded sequencing deviation, not a claimed preimplementation RED. Focused
@@ -412,8 +415,21 @@ Root's new synthetic bridge control r1 failed on cancelling gross mass that the
 oracle skipped. The bounded fold correction checks every thermal gross operand
 and detailed litter mass/phase/energy; r2 passes positive nonzero transfer and
 seven corruption controls. These are audit controls, not physical trajectories.
+The additional r3 bridge controls pass nonzero transport melt/freeze and
+reversed-energy/omitted-phase negatives. Daily combined acceptance now implements
+the canonical absolute+1e-8*scale predicate; this corrects the verifier before any
+measurement, preserving all absolute per-clock/prefix guards. Four synthetic
+daily positive/negative axis pairs pass (`native-b-daily-predicate-r1.log`).
 Independent review remains open. Exact NOAA hourly quadrature is being corrected
 against NP18; no result-bearing run will precede this validation repair.
+Root input-wire r1 retained13 accepted-corruption failures and2rejections; the
+complete nested admission correction is assigned to `oracle_geometry_finish`.
+The prior production writer returned an incomplete invented V2 sink schema; root
+rejected it before measurement and reassigned exact NG37 serialization/publication
+to sole writer `v2_sink_complete`. Compilation of the partial schema is not PASS
+for output acceptance. The unsupported-publication gate remains required until
+the full wire is implemented. Source checkpoint `54ba3d728` was pushed and remote
+main verified; remaining production/oracle corrections are uncommitted and HOLD.
 
 ## Recovery execution — active 2026-12-15
 
