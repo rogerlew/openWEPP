@@ -22,8 +22,9 @@ admission. Its unchanged-input runtime attempt stops at NG-E-003 generic cold
 optical response and publishes nothing. One independently reviewed
 error-only probe identifies snowT=273.150032742467090K at trial stage
 62044.8486328125s; other optical operands remain in bounds. Production source
-is restored exactly. Next: contract-first warming-to-melt/drain continuation,
-including already-isothermal next-clock entry. The trial time is not a qualified
+is restored exactly. NG40/SnowCover3 static authority is now adopted after original dual review;
+production implementation of warming-to-melt/drain continuation and already-
+isothermal next-clock entry is active. The trial time is not a qualified
 event-onset time. All12 positive dry receipts have canonical producer
 witnesses; timing and phase remain explicitly assumed.
 
@@ -35,10 +36,10 @@ Completed source/evidence committed and pushed as
 NP20 input authority and full-May attempt records pushed as4f0f5b36c; remote
 main equality verified. Previous accepted cold commitsb0abed64/dbdfb0df remain pushed.
 
-Effort active19.6071h, remaining4.3929h at13:11:00Z; outage
+Effort active20.0822h, remaining3.9178h at13:39:30Z; outage
 credit17.6467h stays excluded, concurrent work charged once. Only the functional
 milestone clock resets at this acceptance; the24h allowance does not reset.
-Next four-hour no-milestone assessment16:41:15Z; next hourly reassessment~13:41Z.
+Next four-hour no-milestone assessment16:41:15Z; next hourly reassessment~14:40Z.
 Hard24h assessment remains17:34:35Z. FullB+C–E/security within remaining allowance
 is not credibly forecast; F has no automatic allocation.
 
@@ -429,6 +430,8 @@ next acceptance test with each decision.
 | 2026-12-17T12:41:15Z | 19.1112 | 19.1112 | Outage credit unchanged; concurrent work charged once; no new pure wait exclusion | Root, original source/reference authors, independent primary/QA, fresh May input preparer | Prescribed ordinary daylight full-day milestone accepted by both original reviewers; oracle and carried pair PASS. Full2962/40skip and quality/authority PASS; security10FAIL retained. 4.8888h remain; milestone clock only resets. Commit/push completed increment, then full-May input authority/phase handoff. Full B/C–F/default HOLD. |
 
 | 2026-12-17T13:11:00Z | 19.6071 | 0.4960 | Outage credit17.6467h unchanged; no new exclusion | Root, one diagnostic implementer and original independent primary; concurrent wall once | Reviewed NP20 full-May input authority and two authentic attempt records pushed4f0f5b36c. Admission now passes; first native thermal optical rejection/no output retained. One independently reviewed error-only diagnostic underway; source restoration mandatory. 4.3929h remain; last functional milestone12:41:15Z unchanged. |
+
+| 2026-12-17T13:39:30Z | 20.0822 | 0.9711 | Outage17.6467h unchanged; no new exclusion | Root, serialized original reviewers/authority author, replacement independent Python author; concurrent wall once | Hourly reassessment: full-May input/probe records pushed4f0f5b36c/10a760b20. Actual trial crosses cold-temperature bound; no phase event qualified. Authority physics accepted, final missing signed wire operands under correction. Reference protocol accepted; initial adapter rejected/preserved, replacement underway. Continue bounded phase increment; 3.9178h remain; fullB/C–F/default forecast not credible. Hardstop17:34:35Z unchanged. |
 
 ### Prospective hydraulic aggregate correction, 03:44Z
 
@@ -2638,6 +2641,72 @@ Original correctness/QA must review before root adoption and production edits.
 Canonical enthalpy-coordinate event treatment must avoid invalid cold trial
 overshoot without widening/clipping cold temperature or creating a fallback.
 Full-May forcing/receipts/state and scientific predicates remain fixed.
+
+### Prospective independent phase-reference endpoint protocol — review pending
+
+Adviser `native_b_science_direction` identifies that ordinary SciPy terminal
+H=0 events can evaluate invalid superheated stages. Reference author must retain
+independent time-domain DOP853 (rtol3e-13, atol1e-14, separately carried10/3s
+maximum steps), fixed optics and mass-increment coordinates. This is a declared
+reference-only numerical change, requiring original independent review before
+result-bearing measurement; production keeps canonical enthalpy-coordinate RK4.
+
+For physical H<0 and positive Q, bound a proposed DOP853 step additionally by
+0.5*(-H/Q) and clock end; give explicit first_step to avoid automatic estimator
+overshoot. Capture immutable accepted state before each proposal. Only a named
+cold-boundary trial H>=0, intercepted before temperature/optics, may discard
+that entire attempt and halve its support. Other domain/physical errors remain
+failures. Bound retries and reject unrepresentable progress; rejected-stage
+time is never an event-time bracket.
+
+When -Ha/Qa<=1e-7s at an accepted physical cold state, solve the time-domain
+endpoint equations He=0, dt=-2Ha/(Qa+Qe), and
+ye[j]=ya[j]+dt/2*(Fa[j]+Fe[j]) for every non-H state/gross ledger component.
+Fe is the cold one-sided RHS at exact Tf with ice saturation/cold donor law.
+Every endpoint iterate obeys the exact algebraic He=0 boundary, with all other
+physical domains checked; no superheated state is clamped. Require positive
+finite Qa/Qe, 0<dt<=1e-7s and no clock-end overrun. Correct mass, ground, age
+and every gross receipt, not just time. Maximum64 iterations; successive dt
+change<=1e-10s and existing component predicates. Preserve full trapezoidal
+residual including H and independent receiver/column closure unchanged.
+
+Independently repeat from a closer physical state, advanced by half the first
+candidate tail through the same guarded DOP853 method. Require event agreement
+<=1e-7s and all existing state/gross predicates. Each10/3 arm carries its own
+corrected endpoint and exact remainder; overall independent onset acceptance
+remains1e-6s, mass/history1e-9kg/m² and energy1e-6J/m². Retain both tail states,
+estimates, iterations/residuals and rejected-trial classifications. Any failure
+is reference nonqualification, never larger tails or relaxed limits. Label the
+method DOP853 plus bounded physical-endpoint trapezoidal corrector. No reference
+trajectory or production phase implementation has yet run.
+
+Protocol clarification for same-review verification: implement accepted-step
+control with low-level `scipy.integrate.DOP853`, not solve_ivp terminal events.
+Before every attempted step save immutable t, the complete y vector and gross
+ledger/carry metadata. On the dedicated pre-optics cold-boundary exception,
+discard the whole solver object (including K/work buffers and pending dense
+output); reconstruct at the saved t/y with explicit first_step equal to half
+the previous attempted support, also bounded by remaining time and the stated
+physical cap. Maximum64 consecutive boundary retries, reset only after an
+accepted physical step; failure or nonrepresentable t+dt rejects. No broad
+exception catch or hidden reset of accepted history is permitted. Non-boundary
+errors propagate; only accepted solver.t/solver.y may update the carry.
+
+Endpoint convergence requires BOTH successive dt<=1e-10s and every state/gross
+component comparison under its existing tolerance, plus independently evaluated
+full coupled trapezoidal residuals for H and every component under those same
+predicates. Recompute endpoint RHS after convergence for residual calculation;
+He=0 does not replace the H residual. Maximum64 endpoint iterations remains.
+The closer-prefix repeat restarts from the ORIGINAL immutable ya/ta and its
+complete ledger, advances by the exact half of the first candidate dt through
+guarded DOP853, and must reach that target as a physical H<0 state. It never
+starts from/interpolates the corrected endpoint. If target progress/physical
+domain fails, the reference is unqualified. Solve a second endpoint from that
+closer state and compare event time/state/grosses to the first. Only the second,
+qualified endpoint becomes the once-only remainder initial state for that arm;
+the first endpoint is comparison evidence, never a posted receipt. Each10/3 arm
+owns its entire carry and applies its endpoint receipt/cover completion once
+after the physical remainder, with no reuse of producer event time or output.
 
 ### Prepared next phase boundary, not yet implemented/adopted for ordinary execution
 
@@ -11068,3 +11137,46 @@ Original independent primary closed the isolated diagnostic result review PASS:
 exact copied inputs, one run, terminal error/no output, corrected229.9W/m² raw
 operand and captured/restored baseline hashes verified. Scientific claims remain
 limited to the first rejected cold trial; no phase-onset acceptance.
+
+Phase authority two-review-cycle reassessment: R1 and R2 remain unadopted.
+R2 physics/event/integral/supersession corrections pass primary; five concrete
+V3 defects remain (strict cold SnowState reuse, exact-end null drainage,
+history IDs/kinds, atomic publisher, and directional-energy sums/scales).
+Decision: same author makes only those closed grammar/custody corrections,
+then original reviewers verify. No new numerical method, expanded physical
+scope, tolerance change or allowance renewal. Independent reference protocol
+is separately accepted prospectively; implementation/results still require
+review and are NOT RUN. Initial diagnostic JSON LW229.0 was not separately
+preserved before metadata correction; immutable raw stderr229.9 and original
+review/record disclose the transcription failure. No result depends on229.0.
+
+Prospective production phase increment validation intent (not yet authorized
+before authority adoption): extend the existing native-ground resolved solver,
+material/cover owner, actual hydraulic receipt/report joins and versioned daily
+sink/runner only as required by NG40/SnowCover3. This is critical kernel,
+conservation, state/restart and public-output impact. Contract-derived focused
+red tests precede production edits; after focused green run strict workspace
+Clippy/fmt, applicable A0/exposure/unit/anti-evasion/auth11 checks and immediate
+full-workspace correctness, retaining failures. Original primary/QA review
+source, fixes and independent references. Freeze integrated source/binary/input
+before one authentic unchanged9a full-May attempt and required unchanged dark/
+daylight regression pair (byte comparisons). Retain the first subsequent typed
+failure; no partially published day, fixture branch, new public selector, input
+retuning or claim of fullB from an intermediate phase clock. Independent
+reference evidence remains necessary even when an ordinary day later fails.
+
+NG40/SnowCover3 R5 static authority adopted by root after original independent
+correctness and QA PASS. Metadata-only adoption retains reviewed scientific
+text; adopted-authority-r1.json binds old reviewed and new adopted hashes.
+A0, strict exposure, units and diff checks PASS in adopted-authority-checks-r1.json.
+Earlier R1–R4 HOLDs and the withdrawn provisional R4 PASS remain visible in the
+review record. No phase implementation or trajectory is accepted by adoption.
+Sole Rust writer full_may_frontier_diagnostic now owns contract-derived red tests,
+canonical solver/owner/receiver joins and exact V3 publication under the declared
+critical validation plan. Replacement independent author phase_reference_impl
+owns new Python reference only; original accepted reference files remain frozen.
+Its corrected adapter is under primary review, with QA fix verification pending.
+
+Adopted authority staged whitespace check passes except the five retained raw
+`authority-draft-r1..r5.diff` files: every flagged line was verified to be a
+required single-space blank patch-context marker. Original patch bytes retained.

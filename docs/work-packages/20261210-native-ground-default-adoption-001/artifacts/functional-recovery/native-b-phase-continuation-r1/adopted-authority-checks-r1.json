@@ -1,0 +1,68 @@
+[
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "bash",
+      "tools/release/check_science_contract_admission.sh",
+      "--base-ref",
+      "10a760b20",
+      "--worktree"
+    ],
+    "exit_code": 0,
+    "stdout": "A0_ADMITTED contracts=48 science_surfaces=0 base=10a760b20bc84912b68d6fb4edccd9e4d06fb160 head=WORKTREE authority_sha256=9a40f8693061071e86cb0cb850ab6b03562567fc94a2fc2cbc56d69692430f40\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md",
+      "--strict"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 25 binding exposure row(s) fully consolidated\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS: SC unit compliance lint found no findings\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md",
+      "--strict"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md: 3 binding exposure row(s) fully consolidated\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"
+    ],
+    "exit_code": 0,
+    "stdout": "PASS: SC unit compliance lint found no findings\n",
+    "stderr": ""
+  }
+]

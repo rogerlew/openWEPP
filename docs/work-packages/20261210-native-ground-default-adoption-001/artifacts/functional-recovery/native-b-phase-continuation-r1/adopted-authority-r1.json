@@ -1,0 +1,9 @@
+{
+  "reviewed_draft_ng_sha256": "08433f8bbe6c159b748fa0011858774387e73e3337b807df968f399107deee3f",
+  "decision": "Root adopts static NG40/SnowCover3 after original primary and QA R5 PASS; metadata-only adoption, implementation/trajectory/default not qualified",
+  "files": {
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "3f76a7628a0e610505903ccbdb1616abb4e2344b05895429b32c9c3f723281c7",
+    "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md": "5de03e6012245e34e048b2010df5f3ce9c325725b0a377cfdb7e16d40edc2628",
+    "docs/specifications/science-contracts/index.md": "1550282c7f9b24a614fb47395ec70e93aad62096a2b91ed23de3691d27518837"
+  }
+}

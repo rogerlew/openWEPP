@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 39
+contract_version: 40
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -508,6 +508,7 @@ fallback is introduced.
 | `INV-NATIVEGROUND-013` | Adopted v13 root overlap/PMET/SWU preserves source branches, prior-actual uptake and one actual plant mass/H receiver. | `NG-E-013` / runtime admission HOLD |
 | `INV-NATIVEGROUND-014` | Adopted v13 pore cap is sequential lower-to-upper then top saturation after drainage/lateral; no WB14 rewrite or cap coexecution. | `NG-E-014` / runtime admission HOLD |
 | `INV-NATIVEGROUND-015` | Adopted v13 seals gross edges before caloric admission and atomically restores state/cursors/outputs on rejection. | `NG-E-015` / runtime admission HOLD |
+| `INV-NATIVEGROUND-040` | A resolved covered volume may cross from cold `Hs<0` to exactly isothermal `Hs=0` only through the monotone enthalpy-coordinate event and its bounded draining remainder/next-clock regime; phase rates and integrated receipts are distinct and V3 is the only phase-capable sink. No raw-cold optics overshoot or generic error catch is a phase transition. | typed phase-boundary/sink result; implementation qualification HOLD |
 | `OBL-NATIVEGROUND-P-001` | Adopted v13 implementation requires qualified custody, independent mass/root-H reconstruction and no-duplicate-writer proof. | runtime admission HOLD |
 
 ## Test vectors and gaps
@@ -2076,6 +2077,199 @@ per-band energy. Qualification later requires independent slab/geometry and
 four-operand reconstructions plus the frozen CLI control; this revision alone
 is not numerical qualification.
 
+## Revision 40. Ordinary resolved warming-to-drain continuation (adopted static authority)
+
+[INFERENCE][Static] This is a physical-regime continuation for the ordinary
+supplied V2 path, not a date/hour selector and not an interpretation of the
+frontier probe as a qualified trajectory. The retained first rejection at
+`62044.8486328125 s`, reconstructed cold temperature
+`273.150032742467090 K`, identifies only an attempted cold representation
+crossing in a rejected RK trial before raw-cold optics. A rejected trial proves
+neither a crossing nor an entry state. From immutable accepted state, attempted
+`Hs>0` routes only to the dedicated prospective phase-crossing outcome;
+immutable next-clock `Hs==0` enters isothermal continuation; immutable
+`Hs>0` rejects. It must not catch or translate arbitrary errors. Existing optical-support, forcing, receiver,
+identity, CFL, 225/256 s cap, and rollback guards remain in force.
+
+Let `I>0` be tile ice (kg m^-2), `Hs<0` its cold enthalpy (J m^-2),
+`Tf=273.15 K`, `Lf=333600 J kg^-1`, and
+`hv(T)=Lf+2501000+1846*(T-Tf) J kg^-1`. On the cold prefix,
+`Ts=Tf+Hs/(2100*I) K`. With the unmodified constitutive signed vapor rate `v`
+(kg m^-2 s^-1), split `F=max(v,0)` and `S=max(-v,0)`. The cold one-sided
+endpoint law is `dI/dt=F-S` and
+`dHs/dt=SW+LW+sensible+contact+F*hv(Tair)-S*hv(Ts)=Qcold` (W m^-2).
+Require finite, positive warming power throughout the localized prefix and
+integrate every carried ledger in the monotone enthalpy coordinate
+`d/dHs=(1/Qcold)*d/dt` to exact `Hs=0`, using the cold one-sided endpoint rate.
+The normalized coordinate is `x=(Hs-Hs0)/(0-Hs0)` from immutable accepted
+prefix `Hs0<0`, with existing `Segment::Warming` classical RK4 coarse/full and
+two-half fine proposals. Preserve its initial `dx=1/32`, accepted fine/coarse
+agreement, accepted growth, halving, finite-progress minimum, 64 consecutive
+rejections, CFL and 225/256 s cap; discarded proposals retain no state, ledger,
+receipt, clock or history identity. This is the canonical existing Warming
+method, not a fallback time-root solver.
+The independently reconstructed event time agrees within `1e-6 s`; `Ts>Tf`
+rejects, while `Ts==Tf` is permitted only as this exact endpoint or the
+isothermal response below.
+
+[INFERENCE][Static] For same-clock remaining time
+`dt_rem=end-event_time`, an exact-end event has `dt_rem=0` and commits no
+draining substep. Otherwise enter one liquid-facing isothermal regime with no
+retained liquid. Retain the liquid saturation law and split `C=max(v,0)`,
+`E=max(-v,0)`. With `Ts=Tf`, set
+`Q=SW+LW+sensible+contact+C*hv(Tair)-E*hv(Tf)`,
+`D=Q/Lf`, and `m=D-C+E`, all tile-horizontal rates (kg m^-2 s^-1 except Q).
+Require `Q>0`, `D>0`, `m>0`, surviving ice, valid optical support, and a warm,
+capable litter receiver. Advance `dI/dt=-m`; the identities
+`m+C-E-D=0` and `Q-Lf*D=0` are mandatory. Condensation/evaporation are gross
+directional operands, not clipping: outward vapor is liquid evaporation funded
+by simultaneous melt, and its enthalpy is charged once at `hv(Tf)`.
+
+[DIRECT][Static] `D` and `m` are rates, never transaction receipts. For the
+draining remainder define integrated masses `M_C=integral(C dt)`,
+`M_E=integral(E dt)`, `M_m=integral(m dt)`, and
+`M_D=integral(D dt)` (all kg m^-2); the warming prefix has zero values for the
+liquid-facing integrals. The sole litter drainage receipt is the paired
+`(M_D,H_D)` with `H_D=Lf*M_D` (J m^-2), credited/debited exactly once.
+`H_phase=Lf*M_m` is a diagnostic only, never another external debit. The
+warming prefix separately retains integrated frost/sublimation and their
+directional vapor energies. Let `M_F=integral(F dt)` and `M_S=integral(S dt)`
+be disjoint warming-prefix integrals; C/E/D/m are disjoint remainder
+integrals. The carried report preserves gross signed vapor,
+melt, drainage, phase heat, receiver/contact/soil-face operands, elapsed time
+and all cursor/identity lineage. Independent reconstruction uses integrals:
+`Iend-Istart=M_F-M_S-M_m`, `M_m+M_C-M_E-M_D=0`, and the paired receiver
+mass/energy closure including `H_D`, at receiver, layer, clock and carried
+prefix supports. Directional vapor energies are likewise disjoint prefix
+`integral(F*hv(Tair)dt)`, `integral(S*hv(Ts)dt)` and remainder
+`integral(C*hv(Tair)dt)`, `integral(E*hv(Tf)dt)` values; no net-vapor energy
+substitute is admissible. Required limits remain `1e-9 kg m^-2` and `1e-6 J m^-2`.
+
+Age and cover are not inferred from net vapor. During warming,
+`da/dt=1/86400-F*a/I`; well-mixed melting exports current ice age and then
+`da/dt=1/86400`. Immediate liquid condensation/drainage does not dilute ice
+age. Actual frost and liquid condensation credit cover history once at
+process-time; sublimation/evaporation do not, and actual drainage is supplied
+only as next-clock drainage. The next clock may enter the full isothermal
+draining regime only from a carried `Hs=0` immutable state; a later endpoint
+dry receipt may recool through its existing endpoint chronology.
+
+Cold recipient/refreeze, zero or reverse Q/D/m, exhausted/disappeared ice,
+uncapable/cold litter, optical exit, a second in-clock phase crossing, or late
+second-clock failure are typed unsupported/rollback boundaries. They are not
+normalized, clipped, deferred to future precipitation, or solved by a fallback.
+Required preimplementation vectors: independent time-domain onset within
+`1e-6 s`; coarse/fine carried prefix/remainder; inward-only, outward-only and
+zero-vapor remainders; exact-end event; already-isothermal next-clock entry;
+endpoint recooling; signed vapor/age/history reconstruction; wrong power,
+cold recipient, capacity, optical-exit and late-second-clock rollback. This
+static authority grants neither an ordinary full-May success claim nor full-B,
+disappearance, C3, default activation, or general qualification authority.
+
+For the phase-capable selected regime only, this revision supersedes the
+cold-only `Hs<0`, zero-drainage and no-liquid report assumptions in revisions
+36 and 39. It does not supersede `NightReport`, the exact V1/V2 cold/dark/
+daylight grammars, their bytes, their consumers, or their cold-only behavior:
+an all-cold execution continues to emit exactly its prior version. A phase
+execution must not fabricate melt/drainage through those grammars.
+
+`NativeDailySinkV3={schema:"openwepp.native-daily-sink",version:3,` followed
+by every required V2 top-level key with its identical type/order except that
+`cold_snow:ColdSnowV2` is replaced by required `cold_snow:PhaseColdSnowV3`;
+it also has required `phase_continuation:PhaseContinuationV3}`. V3 objects deny
+unknown fields and header-first dispatch selects version before body parsing.
+`PhaseColdSnowV3` retains every V2 `cold_snow` field/type except that
+`initial_snow` and `final_snow` use `PhaseSnowStateV3|null` rather than V2
+`SnowState|null`, and `clocks:[Clock;48]` becomes `clocks:[ClockV3;48]`, where
+`ClockV3={kind:"cold_v2",cold:Clock}|{kind:"phase_v3",phase:PhaseClockV3}`.
+ColdV2 is the exact existing V2 `Clock`; `PhaseClockV3` replaces rather than
+embeds V2 `SnowFlux`/`NightReport`, which are cold-only. Version selection is
+the actual accepted phase-capable physical outcome/capability, never a date,
+source hash, fixture, or selector. `PhaseContinuationV3={phase_clocks:
+[ClockIdentity;1..48],daily:PhaseDailyV3}`. Every phase identity joins exactly
+one `cold_snow.clocks` member by identical `ClockIdentity`, request,
+thermal-interval and cover-proposal IDs, in strict physical-clock order.
+
+`PhaseClockV3={identity:ClockIdentity,request_interval_id:u64,
+thermal_interval_id:u64,cover_proposal_id:u64,phase_onset_elapsed_s:number,
+prefix_elapsed_s:number,remainder_elapsed_s:number,pre_snow:PhaseSnowStateV3,
+onset_snow:PhaseSnowStateV3,post_snow:PhaseSnowStateV3,
+integrals:PhaseIntegralsV3,litter_drainage:null|DrainageReceiptV3,
+age_history:AgeHistoryV3,ground:GroundClock,
+radiation:RadiationCustody|null,endpoint_receipt:DrySnowReceipt|null,
+pre_cover:Cover,post_cover:Cover}`. Times are s,
+states use the exact V2 units, onset has `enthalpy_j_m2=0`, and
+`prefix_elapsed_s+remainder_elapsed_s=1800 s`; exact-end has zero remainder
+and zero liquid-facing integrals. `PhaseSnowStateV3={mass_kg_m2:number,
+enthalpy_j_m2:number,temperature_k:number,thickness_m:number,
+density_kg_m3:number,age_days:number}` is a closed V3-only state in V2
+units: present mass is positive; cold has `enthalpy_j_m2<0` and
+`temperature_k<Tf`; isothermal has exactly `enthalpy_j_m2=0` and
+`temperature_k=Tf`; every other state rejects. `PhaseIntegralsV3={frost_kg_m2:number,
+sublimation_kg_m2:number,condensation_kg_m2:number,evaporation_kg_m2:number,
+melt_kg_m2:number,drainage_kg_m2:number,frost_vapor_in_j_m2:number,
+sublimation_vapor_out_j_m2:number,condensation_vapor_in_j_m2:number,
+evaporation_vapor_out_j_m2:number,drainage_enthalpy_j_m2:number,
+phase_heat_j_m2:number,snow_sw_j_m2:number,snow_lw_j_m2:number,
+snow_sensible_j_m2:number,litter_to_snow_j_m2:number}`; all gross mass
+magnitudes and vapor/drain/phase-heat energy magnitudes are nonnegative in
+their stated units. The four `snow_*`/`litter_to_snow` fields are signed
+integrated J m^-2 operands: they bind respectively to `Q_SW`, `Q_LW`,
+`Q_sens`, and `C`, with `litter_to_snow_j_m2=ground.snow_contact_out`.
+`DrainageReceiptV3=
+{receiver_id:string,mass_kg_m2:number,enthalpy_j_m2:number}` is exactly
+`(M_D,H_D)`, not a rate; `litter_drainage=null` exactly when the remainder,
+`M_D`, and `H_D` are all zero, otherwise it is present exactly once with
+`mass_kg_m2=M_D` and `enthalpy_j_m2=Lf*M_D`. `AgeHistoryV3={pre_age_days:number,
+onset_age_days:number,post_age_days:number,history_receipts:
+[HistoryReceiptV3;0..2],prior_drainage_next_clock_kg_m2:number}` and
+`HistoryReceiptV3={kind:"frost"|"condensation",run_id:u64,tile:u64,
+provider:u64,clock_ordinal:u64,receipt_id:string,mass_kg_m2:number}`. The
+sealed complete set has at most one receipt of each kind; its deterministic
+ID is `phase-history:{run_id}:{tile}:{provider}:{clock_ordinal}:{kind}`.
+It is in canonical `frost`, then `condensation` order, omitting an absent
+kind. It is formed only from accepted fine pieces and is supplied to the one cover
+completion. Coarse, rejected, stage and event-localizer paths mint none;
+duplicate, crossed-kind, foreign, reordered, restart, exact-end and
+late-rollback replay reject. Days and tile-horizontal kg m^-2 are explicit;
+there is no evaporation history receipt.
+`PhaseDailyV3={phase_clock_ids:[ClockIdentity;1..48],frost_kg_m2:number,
+sublimation_kg_m2:number,condensation_kg_m2:number,evaporation_kg_m2:number,
+melt_kg_m2:number,drainage_kg_m2:number,drainage_enthalpy_j_m2:number,
+phase_heat_j_m2:number,mass_residual_kg_m2:number,mass_scale_kg_m2:number,
+frost_vapor_in_j_m2:number,sublimation_vapor_out_j_m2:number,
+condensation_vapor_in_j_m2:number,evaporation_vapor_out_j_m2:number,
+snow_sw_j_m2:number,snow_lw_j_m2:number,snow_sensible_j_m2:number,
+litter_to_snow_j_m2:number,
+snow_energy_residual_j_m2:number,snow_energy_scale_j_m2:number}`. Its gross
+fields, four directional vapor-energy fields, and four signed snow/contact
+energy operands are ordered sums of the exact ordered phase subset; it may not
+reconstruct them from net vapor. For each
+clock, `post_snow` is the material after the sealed right-endpoint receipt:
+`M_P,H_P` are that receipt's mass and enthalpy (both zero when null), and
+`pre_snow` through the positive-duration phase interval precede that endpoint.
+Again for each clock, and for their ordered daily sum, `mass_residual_kg_m2` is exactly
+`(I_end-I_start)-(M_P+M_F-M_S-M_m)` and `snow_energy_residual_j_m2` is exactly
+`(H_end-H_start)-[H_P+H_F-H_S+H_C-H_E+Q_SW+Q_LW+Q_sens+C-H_D]`, with the
+symbols the disjoint prefix/remainder integrated operands already defined by
+this revision. Its mass scale is the sum of the absolute uncancelled
+`I_end,I_start,M_P,M_F,M_S,M_m`; its snow-energy scale is the sum of the absolute
+uncancelled `H_end,H_start,H_P,H_F,H_S,H_C,H_E,Q_SW,Q_LW,Q_sens,C,H_D`.
+`phase_heat_j_m2` is the separately summed diagnostic `Lf*M_m`, never a
+substitute for or an extra term in the energy residual.
+
+V3 sink construction independently reconstructs each PhaseClock and daily
+prefix from pre/onset/post state, gross integrals, `H_D=Lf*M_D`, paired litter
+receipt, age/history and next-clock drainage; it rejects missing, netted,
+duplicate, foreign, reordered or rate-as-integral fields before publication.
+V3 is one candidate state/sink/publication transaction: it reconstructs and
+validates before commit, stages the existing native create-only publication
+without visibility, then atomically commits material, cover/history, ground,
+hydraulic candidate, cursor, sink and publication. Any validation, write,
+link/manifest or late failure restores the prior owner and publishes neither
+V3 bytes nor an orphan. It grants no default activation, WAT/PASS/general publication
+qualification, watershed routing, or legacy V1/V2 consumer expansion.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -2104,6 +2298,7 @@ is not numerical qualification.
 | `NATIVEGROUND-ORDINARY-SUPPLIED-V1` | Revision 35 supplied-native admission and native sink | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-036, INV-NATIVEGROUND-037` | `flagged-binding-addition` | Static authority adopted after dual independent review; native-only sink, no legacy callback, PASS or default activation. |
 | `NATIVEGROUND-ORDINARY-DAYLIGHT-HANDOFF` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Revision 39 requires positive-SW per-clock custody and four explicit radiation operands; optical preparation and qualification remain HOLD. |
 | `NATIVEGROUND-COLD-CONTROL-V2` | Revisions 36–37 prescribed cold-control and custody authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
+| `NATIVEGROUND-ORDINARY-PHASE-CONTINUATION` | Revision 40 warming-to-isothermal-drain/V3-sink authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-040` | `dual-review-complete` | Static authority adopted after dual review; production and numerical qualification remain required. |
 
 ## Gap register and promotability labels
 
@@ -2125,6 +2320,7 @@ reserved to later authority.
 | `2026-12-11` | `16` | `Codex` | Adopted the actual selected growth and no-transfer carry requirements. General integration remains open. |
 | `2026-12-11` | `15` | `Codex` | Added external supplied-H preparation allowance; receiver and default activation remain excluded. |
 | `2026-12-16` | `35` | `Codex` | Adopted static authority for default-off ordinary single-lane supplied-native admission and a receipt-derived native-only sink; no legacy callback, PASS, solver, or activation change. |
+| `2026-12-17` | `40` | `Codex` | Drafted bounded ordinary resolved warming-to-H0/isothermal-draining continuation with typed unsupported phase boundaries; independent review and implementation remain required. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate |
 |---|---|---|---|---|---|

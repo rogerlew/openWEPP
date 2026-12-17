@@ -1,0 +1,5 @@
+A0_ADMITTED contracts=48 science_surfaces=0 base=4f0f5b36cb046d3cc96ec3bf7041baabbda7ad88 head=WORKTREE authority_sha256=4ff187b6f0067b629adfb08e284833240973d0ee9e476de563f4f363a26b2ecc
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 25 binding exposure row(s) fully consolidated
+PASS docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md: 3 binding exposure row(s) fully consolidated
+PASS: SC unit compliance lint found no findings
+PASS: SC unit compliance lint found no findings

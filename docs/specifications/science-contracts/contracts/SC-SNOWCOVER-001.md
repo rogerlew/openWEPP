@@ -4,7 +4,7 @@ title: CTSM Source-Defined Fractional Snow-Cover and History Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + snow-process reviewer
-contract_version: 2
+contract_version: 3
 producer_scope:
   - nonlake nonurban CTSM fractional-cover/history update
 consumer_scope:
@@ -252,6 +252,7 @@ that caller obligation remains a coupling HOLD and an integration-test requireme
 | INV-SNOWCOVER-003 | Drainage affects cover next clock only; actual process-time resolved tile frost/condensation/covered-rain increment only `A`; unresolved process clocks carry none, and sublimation/evaporation do neither. | REF-SNOWCOVER-001, REF-SNOWCOVER-003 | [DIRECT][Static] | receipt-kind/clock guard | `SNOWCOVER-E-001` |
 | INV-SNOWCOVER-004 | `N` derives from provenance-qualified `sigma_topo`; source floors/caps are constitutive only, never mass floors/defaults. | REF-SNOWCOVER-002 | [DIRECT][Static] | initialization guard | `SNOWCOVER-E-001` |
 | INV-SNOWCOVER-005 | `(f,A,D_prev,clock_identity)` commits/rolls back atomically with joined material ownership and restart state. | transaction integrity | [INFERENCE][Static] | sealed transaction identity guard and caller transaction/restart tests | `SNOWCOVER-E-002` on identity mismatch; coupling HOLD for missing atomic owner |
+| INV-SNOWCOVER-007 | Resolved warming/draining continuation records only actual process-time frost and liquid condensation once; sublimation/evaporation add no history, and current drainage reaches cover only as next-clock `D_prev`. | REF-SNOWCOVER-001, REF-SNOWCOVER-003 | [DIRECT][Static] | paired phase-receipt/clock guard | typed failure / implementation qualification HOLD |
 | INV-SNOWCOVER-006 | A `RightEndpoint` caller retains carried `f` through the elapsed clock, applies sealed P/H exactly once only at the endpoint, and completes with identical timing/receipt; `f_pre_flux` is post-endpoint geometry only. | scoped native cold-control clarification | [DIRECT][Static] | endpoint-timing guard, bare/occupied arrival, retry/restart and gross-exchange vectors | `SNOWCOVER-E-006`, atomic no-mutation |
 
 ## Producer and consumer obligations
@@ -364,12 +365,39 @@ vectors and comparator agreement are not empirical snow-cover validation.
 6. Independent reconstruction distinguishes `S` material from `A` history and
    rejects a second snowfall credit or instantaneous-event claim.
 
+## Revision 3. Resolved warming/drain continuation custody (adopted static authority)
+
+[DIRECT][Static] This amendment does not alter CTSM fraction/history equations.
+It specifies the caller seam for SC-NATIVEGROUND-001 revision 40 only: a
+single physical 1800-s proposal retains its carried fraction during exchange,
+then completion admits actual process-time resolved frost and liquid
+condensation history receipts exactly once. Each kind is one stable-clock
+aggregate from accepted fine integration only: no RK stage, coarse, rejected,
+or event-localizer probe has a receipt ID or may mutate history. Sublimation and liquid evaporation
+do not decrement history or change fraction. Current-clock drainage is not
+history and is passed solely as `D_prev` to the next physical clock. A same
+clock enthalpy event does not replay begin/complete, duplicate a receipt, or
+create a separate cover clock; exact-end events have no draining receipt.
+Every phase receipt preserves `(tile,provider,clock_ordinal,receipt_id)` and
+the material transaction rolls back cover/history/cursor with a failed late
+remainder. This is adopted static custody authority only: it does not authorize snow
+thermal physics, receiver behavior, phase calculation, runtime execution, or
+activation.
+
+For an accepted revision-40 phase clock only, this supersedes the revision-2
+endpoint-point completion's zero-drainage/frost-only restriction: carried
+fraction remains elapsed-clock geometry, endpoint P/H remains one right-endpoint
+credit, actual frost and liquid condensation are separate accepted-fine history
+aggregates, and actual drainage becomes only the next clock's `D_prev`. It
+does not supersede any non-phase endpoint-point caller.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
 | `SNOWCOVER-CTSM-V1` | REF-SNOWCOVER-001 through REF-SNOWCOVER-006 | `active` | `maps-to-existing-INV` | `INV-SNOWCOVER-001, INV-SNOWCOVER-002, INV-SNOWCOVER-003, INV-SNOWCOVER-004, INV-SNOWCOVER-005` | `none` | Bounded source authority independently reviewed; coupling holds remain. |
 | `SNOWCOVER-ENDPOINT-POINT-V2` | Scoped native cold-control clarification | `active` | `unpromoted-binding` | `INV-SNOWCOVER-006` | `dual-review-complete` | P custody clarification only; source law/cadence and other callers unchanged. |
+| `SNOWCOVER-RESOLVED-PHASE-V3` | SC-NATIVEGROUND-001 revision 40 phase receipt/cursor seam | `active` | `unpromoted-binding` | `INV-SNOWCOVER-007` | `dual-review-complete` | Static continuation custody adopted after dual review; no numerical/default qualification. |
 
 ## Gap register and promotability labels
 
@@ -386,3 +414,4 @@ vectors and comparator agreement are not empirical snow-cover validation.
 |---|---:|---|
 | 2026-12-10 | 1 | Review-ready pinned-CTSM cover/history draft only; no Rust, material-owner, thermal/radiation, or default activation. |
 | 2026-12-16 | 2 | Scoped endpoint-point P chronology clarification for native cold control; no source-map or activation change. |
+| 2026-12-17 | 3 | Drafted resolved warming/drain phase-receipt and next-clock drainage custody; independent review required. |
