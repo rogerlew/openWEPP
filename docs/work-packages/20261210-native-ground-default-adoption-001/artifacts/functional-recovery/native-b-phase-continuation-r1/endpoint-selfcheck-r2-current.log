@@ -1,0 +1,7 @@
+command: LD_LIBRARY_PATH=/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib:/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib /workdir/openWEPP-ecohydrology-reset/.venv/bin/python native_b_phase_oracle_selfcheck.py
+started_utc: 2026-12-17T13:46:44Z
+75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0  native_b_phase_oracle.py
+1d76f898108b42478a2945ee298b4fa9713f64ba7c886bc3b4300e909e1a9754  native_b_phase_oracle_selfcheck.py
+{"adaptive_retry_proof": {"attempted_h_s": 0.025, "restart_first_step_s": 0.0125}, "boundary_rejections": 0, "endpoint_iterations": [2, 2], "executed_caps_s": [10.0, 3.0], "negative_controls": 9, "result": "PASS", "state_size": 35, "trajectory": "NOT_RUN"}
+elapsed_s: 0.30
+exit_status: 0

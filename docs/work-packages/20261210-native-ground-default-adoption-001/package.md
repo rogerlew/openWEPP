@@ -11180,3 +11180,18 @@ Its corrected adapter is under primary review, with QA fix verification pending.
 Adopted authority staged whitespace check passes except the five retained raw
 `authority-draft-r1..r5.diff` files: every flagged line was verified to be a
 required single-space blank patch-context marker. Original patch bytes retained.
+
+Endpoint adapter component accepted by original primary and QA at75f4dbfa…;
+focused selfcheck1d76f898… executes real10/3 arms,35 coordinates and9 negative
+controls. Current hash-bound log retained (exit0). Exact accepted source/log
+snapshot is `native-b-phase-continuation-r1/accepted-endpoint-adapter-r2`;
+rejected initial and primary-HOLD sources remain alongside it. Fixes preserve
+actual adaptive-step halving, mandatory independent nonempty closure, coupled
+energy/time residual distinction, all-component dual-tail comparison, and
+clock bounds. This is component acceptance, not a physical trajectory.
+New author phase_reference_impl owns physical RHS/V3 audit; those remain
+unqualified. Sole Rust writer reassigned to phase_production_impl after the
+previous writer repeatedly finalized at checkpoints. The prior cooling red
+case did not establish phase onset; warm revised red reaches the actual old
+`Unsupported("resolved snow phase")` guard. Both failure records remain.
+Adopted authority/protocol commitf5c6f8f6e is pushed with remote main verified.

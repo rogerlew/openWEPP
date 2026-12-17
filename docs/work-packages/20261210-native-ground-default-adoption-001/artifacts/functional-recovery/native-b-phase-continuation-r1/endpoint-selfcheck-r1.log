@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_oracle_selfcheck.py", line 23, in <module>
+    if __name__=="__main__": main()
+                             ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_oracle_selfcheck.py", line 14, in main
+    endpoint=phase.guarded_endpoint(rhs,0.,ya,1.,.1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_oracle.py", line 73, in guarded_endpoint
+    first = endpoint_corrector(rhs, t, y, rhs(t,y)[H_INDEX])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_oracle.py", line 34, in endpoint_corrector
+    fe = rhs(ta + dt, y)
+         ^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_oracle_selfcheck.py", line 9, in rhs
+    if y[1] >= 0: raise phase.ColdBoundary()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_phase_oracle.ColdBoundary
