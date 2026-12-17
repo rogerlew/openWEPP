@@ -1,0 +1,31 @@
+{
+  "source_head_before_probe": "4f0f5b36cb046d3cc96ec3bf7041baabbda7ad88",
+  "production_source_baseline": "5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587",
+  "patch_sha256": "cc88ee34ef6837dfec4b4e7b688e935c08da8804daba451756dc9cd0c32d8ff9",
+  "input_sha256": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+  "case_run_sha256": "a2ebbbd73023d27fd8251c2056cd70439d799a0a818b80775fc82961ed78eaa0",
+  "binary_path": "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-full-may-frontier-r1/openwepp-cli-hill",
+  "binary_sha256": "d1321e1f6e9ee004433b70c4d1a93e9073d09e4ec6f85930ceae2054f0df7af8",
+  "build_command": "tools/dev/develop bash -eu -c 'export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill'",
+  "build_exit_code": 0,
+  "run_command": "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-full-may-frontier-r1/openwepp-cli-hill --run-dir docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-frontier-r1/run --run-file case.run --output-dir docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-frontier-r1/run/output --policy compat",
+  "start_utc": "2026-12-17T13:12:04.532821602Z",
+  "end_utc": "2026-12-17T13:12:09.773112440Z",
+  "wall_seconds_from_monotonic_epoch_sample": 5.2349527,
+  "exit_code": 1,
+  "first_rejected_optical_domain": "snow temperature",
+  "covered_mass_kg_m2": 9.890672922312216,
+  "cover_fraction": 0.004746077411327043,
+  "snow_temperature_k": 273.1500327424671,
+  "litter_temperature_k": 280.7008397819597,
+  "lw_down_w_m2": 229.9,
+  "interval_start_time_s": 61200.0,
+  "stage_fraction": 0.4693603515625,
+  "stage_time_s": 62044.8486328125,
+  "output_files": [],
+  "restored_source_sha256": {
+    "solver.rs": "984ae3686cd1670bd66a76f07cb0f53d5dc6f0a3e79764563104d2da27eff34f",
+    "raw_optics.rs": "8da4955a9e4f1630dae916b71d112c18607bdd59fb4423e22bcb7c2ec16d5306"
+  },
+  "disposition": "DIAGNOSTIC_ONLY; one approved run consumed; exact source restoration and clean target diff verified"
+}

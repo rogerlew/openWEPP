@@ -1,0 +1,3 @@
+NG-DIAG-COLD-OPTICS rejection error=cold raw optical domain: snow temperature; covered_mass_kg_m2=9.89067292231221629e0; cover_fraction=4.74607741132704319e-3; snow_temperature_k=2.73150032742467090e2; litter_temperature_k=2.80700839781959701e2; lw_down_w_m2=2.29900000000000006e2
+NG-DIAG-COLD-OPTICS-CONTEXT error=NG-E-003 generic cold optical response; interval_start_time_s=6.12000000000000000e4; stage_fraction=4.69360351562500000e-1; stage_time_s=6.20448486328125000e4
+CLIHILL-E-021 supplied-native Direct runtime failure: direct runtime day execution failed at lane 1 day 1: native-ground initial-column admission failed: NG-E-003 generic cold optical response

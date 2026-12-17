@@ -1,0 +1,62 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+@@ -537,13 +537,19 @@ impl ColdThermalPrepared {
+         snow_temperature_k: f64,
+         litter_temperature_k: f64,
+     ) -> Result<ColdThermalOptics, ColdRawOpticsError> {
+-        let check = ColdThermalForcing::from_longwave(
+-            covered_mass_kg_m2,
+-            self.cover_fraction,
+-            snow_temperature_k,
+-            litter_temperature_k,
+-            self.lw_down_w_m2,
+-        )?;
++        let check = ColdThermalForcing::from_longwave(
++            covered_mass_kg_m2,
++            self.cover_fraction,
++            snow_temperature_k,
++            litter_temperature_k,
++            self.lw_down_w_m2,
++        )
++        .inspect_err(|error| {
++            eprintln!(
++                "NG-DIAG-COLD-OPTICS rejection error={error}; covered_mass_kg_m2={covered_mass_kg_m2:.17e}; cover_fraction={:.17e}; snow_temperature_k={snow_temperature_k:.17e}; litter_temperature_k={litter_temperature_k:.17e}; lw_down_w_m2={:.17e}",
++                self.cover_fraction, self.lw_down_w_m2,
++            );
++        })?;
+         let x = (covered_mass_kg_m2 - 7.5) / 3.5;
+         let zs = (snow_temperature_k - 292.5) / 27.5;
+         let zl = (litter_temperature_k - 292.5) / 27.5;
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+@@ -634,8 +634,26 @@ impl Clock<'_> {
+         };
+         let ts = TF + offset;
+         let tl = state.litter.temperature.as_kelvin();
+-        let [solar, thermal, change, infrared] =
+-            radiation_prepared(optics, m, ts, tl, self.prepared, self.solar_prepared)?;
++        let [solar, thermal, change, infrared] = match radiation_prepared(
++            optics,
++            m,
++            ts,
++            tl,
++            self.prepared,
++            self.solar_prepared,
++        ) {
++            Ok(operands) => operands,
++            Err(error) => {
++                if matches!(optics, Optics::GenericCold) {
++                    eprintln!(
++                        "NG-DIAG-COLD-OPTICS-CONTEXT error={error}; interval_start_time_s={:.17e}; stage_fraction={x:.17e}; stage_time_s={:.17e}",
++                        self.interval.start_time_s,
++                        self.interval.start_time_s + x * self.interval.duration_s,
++                    );
++                }
++                return Err(error);
++            }
++        };
+         if matches!(optics, Optics::GenericCold)
+             && (!solar.is_finite() || !change.is_finite() || r.qsw + change < 0.)
+         {

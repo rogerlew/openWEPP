@@ -1,0 +1,3 @@
+# Exact temporary-probe source baseline. Generated before any probe application.
+984ae3686cd1670bd66a76f07cb0f53d5dc6f0a3e79764563104d2da27eff34f  crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+8da4955a9e4f1630dae916b71d112c18607bdd59fb4423e22bcb7c2ec16d5306  crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs

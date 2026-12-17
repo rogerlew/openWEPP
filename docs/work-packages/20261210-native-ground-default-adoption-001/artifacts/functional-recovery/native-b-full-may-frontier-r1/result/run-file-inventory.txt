@@ -1,0 +1,4 @@
+case.run
+copied-inputs.sha256
+full-may-control-v2.json
+original-inputs.sha256

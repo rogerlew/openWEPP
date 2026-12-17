@@ -19,9 +19,12 @@ Cargo-deny retains10 existing failures (licenses/bans/sourcesPASS), with no waiv
 Runtime remains explicitly nonblocking for functional recovery; the CLI wall
 observation is not deployment/performance qualification. The reviewed NP20 full-May input now passes canonical
 admission. Its unchanged-input runtime attempt stops at NG-E-003 generic cold
-optical response and publishes nothing. Next: review and run one isolated
-error-only probe to identify the rejected operand before selecting a physical
-extension through normal contract-first review. All12 positive dry receipts have canonical producer
+optical response and publishes nothing. One independently reviewed
+error-only probe identifies snowT=273.150032742467090K at trial stage
+62044.8486328125s; other optical operands remain in bounds. Production source
+is restored exactly. Next: contract-first warming-to-melt/drain continuation,
+including already-isothermal next-clock entry. The trial time is not a qualified
+event-onset time. All12 positive dry receipts have canonical producer
 witnesses; timing and phase remain explicitly assumed.
 
 Frozen production base dbdfb0df7b3d7b085d1cb61e8f8579fdfa2ad87b plus patch
@@ -29,9 +32,10 @@ f7b5f2308de9139305ff78ca3f38117f06e73648e9cc139e33c0ffb1dbea64d4;
 release binary b595d9a57615c308971b055ee0ad48535b71e5498debaedae44d52e356a4d10c.
 Completed source/evidence committed and pushed as
 5b8a2c20af732f9cd0f3b49695cf6bce4fe7e587; remote main equality verified.
-Previous accepted cold commitsb0abed64/dbdfb0df remain pushed.
+NP20 input authority and full-May attempt records pushed as4f0f5b36c; remote
+main equality verified. Previous accepted cold commitsb0abed64/dbdfb0df remain pushed.
 
-Effort active19.1112h, remaining4.8888h at12:41:15Z; outage
+Effort active19.6071h, remaining4.3929h at13:11:00Z; outage
 credit17.6467h stays excluded, concurrent work charged once. Only the functional
 milestone clock resets at this acceptance; the24h allowance does not reset.
 Next four-hour no-milestone assessment16:41:15Z; next hourly reassessment~13:41Z.
@@ -423,6 +427,8 @@ next acceptance test with each decision.
 | 2026-12-17T11:19:44Z | 17.7527 | 17.7527 | Outage credit unchanged; concurrent work charged once; no additional pure wait exclusion | Root reassessment, fixed256/slab writers, independent reference author and original reviewers; max two active children | Isolated arithmetic dual-review PASS; solar540/80 r4Rust comparisons PASS provisionally, corrected reference r5 awaiting same-review verification and production guards. No new functional milestone; 6.2473h remain. Continue optical join and qualification; full B/C–F/security/default remain HOLD. |
 | 2026-12-17T12:17:42Z | 18.7188 | 18.7188 | Outage credit unchanged; concurrent regression/review counted once; no additional pure waits excluded | Root integration/source custody; sole Rust and reference writers; original correctness/QA reviewers | Frozen daylight Rust and corrected reference dual-review pre-execution PASS; strictworkspace Clippy/focused16/A0/unit/anti-evasion PASS. Full2962-test regression RUNNING; no new full-day milestone. 5.2812h remain. Continue serial final checks/release build and unchanged dark/daylight workflows. Full B/C–F/security/default HOLD; no automatic F allocation. |
 | 2026-12-17T12:41:15Z | 19.1112 | 19.1112 | Outage credit unchanged; concurrent work charged once; no new pure wait exclusion | Root, original source/reference authors, independent primary/QA, fresh May input preparer | Prescribed ordinary daylight full-day milestone accepted by both original reviewers; oracle and carried pair PASS. Full2962/40skip and quality/authority PASS; security10FAIL retained. 4.8888h remain; milestone clock only resets. Commit/push completed increment, then full-May input authority/phase handoff. Full B/C–F/default HOLD. |
+
+| 2026-12-17T13:11:00Z | 19.6071 | 0.4960 | Outage credit17.6467h unchanged; no new exclusion | Root, one diagnostic implementer and original independent primary; concurrent wall once | Reviewed NP20 full-May input authority and two authentic attempt records pushed4f0f5b36c. Admission now passes; first native thermal optical rejection/no output retained. One independently reviewed error-only diagnostic underway; source restoration mandatory. 4.3929h remain; last functional milestone12:41:15Z unchanged. |
 
 ### Prospective hydraulic aggregate correction, 03:44Z
 
@@ -2604,6 +2610,34 @@ No diagnostic selector, shipping telemetry, forcing change or solver extension.
 One independent reviewer checks this bounded isolated probe before execution;
 physics implementation still requires normal contract-first dual review. Do not
 start new optics research or phase math from the generic error message alone.
+
+### Full-May first thermal boundary — diagnostic complete, phase qualification open
+
+Ran one independently approved error-only probe on unchanged input9a773f…2a75.
+`native_recovery_correctness` PASS of patchcc88ee34… before build/run, including
+fresh output-directory preservation. Exact results in
+[execution.json](artifacts/functional-recovery/native-b-full-may-frontier-r1/result/execution.json).
+The first error is raw optical snow temperature: Ts273.150032742467090K,
+M/f9.89067292231221629kg/m², f.00474607741132704319,
+Tl280.700839781959701K, LW229.9W/m². Interval starts61200s; rejected trial
+stage fraction.4693603515625 yields62044.8486328125s. This establishes the
+cold-temperature boundary encountered during warming, not a localized phase
+event or accepted onset time. Other reported operands are in their existing bounds.
+Exit1 after5.235s with no output. One-run diagnostic allowance consumed.
+
+Diagnostic binaryd1321e1f…f7af8 retained separately; accepted daylight binaryb595…
+unchanged. Source capture/restore hashes verify exact baseline solver984ae… and
+raw_optics8da495…; targeted Git diff clean. Patch, protocol, review, build/run logs,
+input custody and restoration evidence retained under `native-b-full-may-frontier-r1`.
+No temporary logging ships. No new functional milestone or budget reset.
+
+Next bounded author `full_may_input_prepare` drafts canonical authority only for
+warming-to-H0 and draining remainder plus isothermal next-clock entry; adviser
+`native_b_science_direction` confirms prior direction against this actual boundary.
+Original correctness/QA must review before root adoption and production edits.
+Canonical enthalpy-coordinate event treatment must avoid invalid cold trial
+overshoot without widening/clipping cold temperature or creating a fallback.
+Full-May forcing/receipts/state and scientific predicates remain fixed.
 
 ### Prepared next phase boundary, not yet implemented/adopted for ordinary execution
 
@@ -11020,3 +11054,17 @@ NP20 input-authority commit whitespace check: PASS excluding only the retained
 `native-b-full-may-control-r1/np20-reviewed-draft.patch` raw patch, whose seven
 flagged lines are required single-space blank-context markers. No production
 Rust or temporary diagnostic source is staged in this input/evidence commit.
+
+Phase direction confirms an explicit prospective cold-crossing outcome before
+raw optical evaluation, then canonical monotone enthalpy-coordinate warming
+from the immutable accepted prefix. Exact Tf endpoint/isothermal response is
+admitted only for that explicit regime; cold admission remains strict and no
+Ts>Tf evaluation is allowed. Adviser estimates3–4h unmeasured for this bounded
+phase packet and qualification, not fullB or disappearance. Original probe
+summary/JSON transcribed LW as229.0; raw stderr is229.9. Raw evidence controls;
+metadata correction is required without rerunning the consumed probe.
+
+Original independent primary closed the isolated diagnostic result review PASS:
+exact copied inputs, one run, terminal error/no output, corrected229.9W/m² raw
+operand and captured/restored baseline hashes verified. Scientific claims remain
+limited to the first rejected cold trial; no phase-onset acceptance.
