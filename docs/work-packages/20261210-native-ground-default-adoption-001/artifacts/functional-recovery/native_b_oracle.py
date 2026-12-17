@@ -1229,7 +1229,8 @@ def v2_ground_fold(sink: dict, clocks: list[dict]) -> dict:
     return {"signed_contact_j_m2": float(math.fsum(contact_signed)), "contact_sumabs_j_m2": float(math.fsum(contact_abs)), "detailed_litter_residual_j_m2": float(math.fsum(detailed))}
 
 
-def fold_v2_day(clocks: list[dict], hourly: list[dict], snow: dict, ground: dict,
+def fold_v2_day(clocks: list[dict], hourly: list[dict], snow: dict,
+                published_snow: dict, ground: dict, published_ground: dict,
                 combined: dict) -> dict:
     """Independent NG36 whole-day 48 thermal/24 hydraulic arithmetic fold.
 
@@ -1237,7 +1238,9 @@ def fold_v2_day(clocks: list[dict], hourly: list[dict], snow: dict, ground: dict
     no V2 term is allowed to alter its 24 once-only receipt/edge partition.
     """
     required = {"mass_kg_m2", "liquid_kg_m2", "ice_kg_m2", "energy_j_m2", "mass_scale_kg_m2", "liquid_scale_kg_m2", "ice_scale_kg_m2", "energy_scale_j_m2"}
-    for name, value in (("snow", snow), ("ground", ground), ("combined", combined)):
+    for name, value in (("snow", snow), ("published snow", published_snow),
+                        ("ground", ground), ("published ground", published_ground),
+                        ("combined", combined)):
         require_keys(value, required, f"{name} residual")
         for key in required:
             finite_number(value[key], f"{name}.{key}")
@@ -1261,25 +1264,27 @@ def fold_v2_day(clocks: list[dict], hourly: list[dict], snow: dict, ground: dict
                 raise ValueError("hydraulic floor partition")
         contacts.extend(values)
     signed, absolute = math.fsum(contacts), math.fsum(abs(x) for x in contacts)
-    expected = {"mass_kg_m2": snow["mass_kg_m2"] + ground["mass_kg_m2"],
-                "liquid_kg_m2": snow["liquid_kg_m2"] + ground["liquid_kg_m2"],
-                "ice_kg_m2": snow["ice_kg_m2"] + ground["ice_kg_m2"],
-                "energy_j_m2": snow["energy_j_m2"] + ground["energy_j_m2"],
-                "mass_scale_kg_m2": snow["mass_scale_kg_m2"] + ground["mass_scale_kg_m2"],
-                "liquid_scale_kg_m2": snow["liquid_scale_kg_m2"] + ground["liquid_scale_kg_m2"],
-                "ice_scale_kg_m2": snow["ice_scale_kg_m2"] + ground["ice_scale_kg_m2"],
-                "energy_scale_j_m2": snow["energy_scale_j_m2"] + ground["energy_scale_j_m2"]}
-    for key, value in expected.items():
-        if abs(combined[key] - value) > 1e-12:
+    scientific_expected = {
+        key: math.fsum([num(snow[key], f"snow {key}"), num(ground[key], f"ground {key}")])
+        for key in required
+    }
+    published_expected = {
+        key: num(published_snow[key], f"published snow {key}")
+             + num(published_ground[key], f"published ground {key}")
+        for key in required
+    }
+    for key, value in published_expected.items():
+        if num(combined[key], f"combined {key}").hex() != value.hex():
             raise ValueError(f"combined {key}: published value omits/repeats V2 contact")
     for axis, unit, absolute_limit in (("mass", "kg_m2", 1e-9),
                                        ("liquid", "kg_m2", 1e-9),
                                        ("ice", "kg_m2", 1e-9),
                                        ("energy", "j_m2", 1e-6)):
-        scale = combined[f"{axis}_scale_{unit}"]
-        if scale < 0. or abs(combined[f"{axis}_{unit}"]) > absolute_limit + 1e-8 * scale:
+        scale = scientific_expected[f"{axis}_scale_{unit}"]
+        if scale < 0. or abs(scientific_expected[f"{axis}_{unit}"]) > absolute_limit + 1e-8 * scale:
             raise ValueError("whole-day combined relative closure")
-    return {"signed_contact_j_m2": signed, "contact_sumabs_j_m2": absolute, **expected}
+    return {"signed_contact_j_m2": signed, "contact_sumabs_j_m2": absolute,
+            **scientific_expected}
 
 
 def audit_v2_ground(sink, clocks, seen_receipts=None, piece_counts=None):
@@ -1492,6 +1497,14 @@ def audit_v2_ground(sink, clocks, seen_receipts=None, piece_counts=None):
                 for axis, unit in (("mass", "kg_m2"), ("liquid", "kg_m2"), ("ice", "kg_m2"), ("energy", "j_m2"))}
 
 
+def ordered_f64_sum(values) -> float:
+    """Reproduce a Rust iterator's chronological binary64 fold."""
+    total = 0.0
+    for value in values:
+        total += value
+    return total
+
+
 def fold_published_v2(sink: dict, clocks: list[dict]) -> dict:
     """Map exact NG36 V2 fields into the independent full-day fold."""
     cold, diagnostics = sink["cold_snow"], sink["diagnostics"]
@@ -1532,15 +1545,29 @@ def fold_published_v2(sink: dict, clocks: list[dict]) -> dict:
     initial_s, final_s = cold["initial_snow"], cold["final_snow"]
     s_initial, h_initial = (0., 0.) if initial_s is None else (num(initial_s["mass_kg_m2"], "initial S"), num(initial_s["enthalpy_j_m2"], "initial H"))
     s_final, h_final = (0., 0.) if final_s is None else (num(final_s["mass_kg_m2"], "final S"), num(final_s["enthalpy_j_m2"], "final H"))
+    # Keep these compensated maps for independent scientific closure below.
     rm, re = math.fsum([s_final, -s_initial, *operands_m]), math.fsum([h_final, -h_initial, *operands_e])
     rebuilt = {"mass_kg_m2": rm, "liquid_kg_m2": 0., "ice_kg_m2": rm, "energy_j_m2": re, "mass_scale_kg_m2": abs(s_initial)+abs(s_final)+math.fsum(abs(x) for x in operands_m), "liquid_scale_kg_m2": 0., "ice_scale_kg_m2": abs(s_initial)+abs(s_final)+math.fsum(abs(x) for x in operands_m), "energy_scale_j_m2": abs(h_initial)+abs(h_final)+math.fsum(abs(x) for x in operands_e)}
-    for key, value in rebuilt.items():
-        if abs(snow[key] - value) > 1e-12:
+    # Publication custody is a distinct binary64 grammar: Rust groups the
+    # endpoint terms before its ordered iterator fold.  These expected values
+    # still come solely from retained raw operands, never published residuals.
+    ordered_mass = (s_final - s_initial) + ordered_f64_sum(operands_m)
+    ordered_energy = (h_final - h_initial) + ordered_f64_sum(operands_e)
+    ordered_mass_scale = (abs(s_initial) + abs(s_final)) + ordered_f64_sum(abs(x) for x in operands_m)
+    ordered_energy_scale = (abs(h_initial) + abs(h_final)) + ordered_f64_sum(abs(x) for x in operands_e)
+    published_rebuilt = {"mass_kg_m2": ordered_mass, "liquid_kg_m2": 0., "ice_kg_m2": ordered_mass, "energy_j_m2": ordered_energy, "mass_scale_kg_m2": ordered_mass_scale, "liquid_scale_kg_m2": 0., "ice_scale_kg_m2": ordered_mass_scale, "energy_scale_j_m2": ordered_energy_scale}
+    for key, value in published_rebuilt.items():
+        if num(snow[key], f"published snow {key}").hex() != value.hex():
             raise ValueError(f"published snow {key} differs from operands")
     contacts = math.fsum(num(c["ground"]["snow_contact_out_j_m2"], "contact") for c in clocks)
     scale = math.fsum(abs(num(c["ground"]["snow_contact_out_j_m2"], "contact")) for c in clocks)
     ground = audit_v2_ground(sink, clocks)
-    return fold_v2_day(clocks, joined, rebuilt, ground, cold["combined_residuals"])
+    # `audit_v2_ground` has independently checked this retained V1 ground map
+    # under its existing scientific/roundoff obligations before it is used as
+    # the producer's publication-side direct addend.
+    published_ground = dict(sink["residuals"])
+    return fold_v2_day(clocks, joined, rebuilt, published_rebuilt, ground,
+                       published_ground, cold["combined_residuals"])
 
 
 def assert_dark_radiation(clock: dict, ordinal: int, binding: dict | None = None,
@@ -1840,7 +1867,8 @@ def selfcheck(thermal_path: Path) -> None:
     zero = {"mass_kg_m2": 0., "liquid_kg_m2": 0., "ice_kg_m2": 0., "energy_j_m2": 0., "mass_scale_kg_m2": 1., "liquid_scale_kg_m2": 1., "ice_scale_kg_m2": 1., "energy_scale_j_m2": 1.}
     combined = {"mass_kg_m2": 0., "liquid_kg_m2": 0., "ice_kg_m2": 0., "energy_j_m2": 0., "mass_scale_kg_m2": 2., "liquid_scale_kg_m2": 2., "ice_scale_kg_m2": 2., "energy_scale_j_m2": 6.}
     ground_with_contact = {**zero, "energy_scale_j_m2": 5.}
-    folded = fold_v2_day(clocks, hourly, zero, ground_with_contact, combined)
+    folded = fold_v2_day(clocks, hourly, zero, zero, ground_with_contact,
+                         ground_with_contact, combined)
     if folded["signed_contact_j_m2"] != 0. or folded["contact_sumabs_j_m2"] != 4.:
         raise AssertionError("opposite contact fold")
     cover0 = {"fraction": .1, "history_kg_m2": 3., "prior_drainage_kg_m2": 0., "shape_exponent": 20., "sigma_topo_m": 0.}
@@ -1856,10 +1884,41 @@ def selfcheck(thermal_path: Path) -> None:
         elif corrupt == "edge": bad_hourly[0]["partition"]["retention_kg_m2"] = 1.
         else: bad_combined["energy_scale_j_m2"] = 1.
         try:
-            fold_v2_day(bad_clocks, bad_hourly, zero, ground_with_contact, bad_combined)
+            fold_v2_day(bad_clocks, bad_hourly, zero, zero, ground_with_contact,
+                        ground_with_contact, bad_combined)
         except ValueError:
             continue
         raise AssertionError(f"corrupted {corrupt} fold accepted")
+    # The frozen ordinary CLI vector exposed a real two-ULP distinction
+    # between the publisher's ordered binary64 fold and compensated science.
+    ordered_scale = float.fromhex("0x1.47144ba7af599p+13")
+    compensated_scale = float.fromhex("0x1.47144ba7af597p+13")
+    if (ordered_scale - compensated_scale != 2.0 * math.ulp(compensated_scale)
+            or ordered_scale == compensated_scale):
+        raise AssertionError("published ordered/compensated scale discriminator")
+    if ordered_f64_sum([1.0e16, 1.0, -1.0e16]) == math.fsum([1.0e16, 1.0, -1.0e16]):
+        raise AssertionError("ordered fold discriminator")
+    frozen_sink = Path(__file__).with_name("native-b-original-cli-r1") / "native-days" / "20240501" / "lane-000" / "day-1.json"
+    frozen = load_json(frozen_sink)
+    fold_published_v2(frozen, frozen["cold_snow"]["clocks"])
+    compensated = copy.deepcopy(frozen)
+    compensated["cold_snow"]["snow_residuals"]["energy_scale_j_m2"] = compensated_scale
+    try:
+        fold_published_v2(compensated, compensated["cold_snow"]["clocks"])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("compensated publication scale accepted")
+    raw_operand = copy.deepcopy(frozen)
+    active_clock = next(index for index, clock in enumerate(raw_operand["cold_snow"]["clocks"])
+                        if clock["post_snow"] is not None)
+    raw_operand["cold_snow"]["clocks"][active_clock]["snow"]["lw_j_m2"] += 1.0
+    try:
+        fold_published_v2(raw_operand, raw_operand["cold_snow"]["clocks"])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("raw publication operand corruption accepted")
     # Required bilateral pure controls: all snow/litter ordering and sky sides.
     for ts in (270.,):
         for tl in (265., 270., 280.):

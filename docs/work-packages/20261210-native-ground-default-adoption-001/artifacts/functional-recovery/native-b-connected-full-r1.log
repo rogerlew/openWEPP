@@ -1,0 +1,53 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 02s
+────────────
+ Nextest run ID 0d74af38-a188-40b1-a5d6-5e19723ff7ff with nextest profile: full
+    Starting 2931 tests across 224 binaries (39 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.018s] (1345/2931) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_commit_rejects_foreign_owner_source_and_missing_cursor_atomically
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_commit_rejects_foreign_owner_source_and_missing_cursor_atomically ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_commit_rejects_foreign_owner_source_and_missing_cursor_atomically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 815 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_commit_rejects_foreign_owner_source_and_missing_cursor_atomically' (2470629) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6463:13:
+    missing auxiliary
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 879.865s] 2931 tests run: 2930 passed (3 slow), 1 failed, 39 skipped
+        FAIL [   0.018s] (1345/2931) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_commit_rejects_foreign_owner_source_and_missing_cursor_atomically
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_commit_rejects_foreign_owner_source_and_missing_cursor_atomically ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_commit_rejects_foreign_owner_source_and_missing_cursor_atomically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 815 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_commit_rejects_foreign_owner_source_and_missing_cursor_atomically' (2470629) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6463:13:
+    missing auxiliary
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

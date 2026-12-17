@@ -1,0 +1,47 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0603]: module `direct_runtime` is private
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2714:58
+     |
+2714 | ...tor::direct_runtime::DirectNativeGrossEdgeSnapshot::ExternalIngress { receiver_layer, amount_m },
+     |         ^^^^^^^^^^^^^^ private module                  --------------- variant `ExternalIngress` is not publicly re-exported
+     |
+note: the module `direct_runtime` is defined here
+    --> crates/openwepp-hillslope-orchestrator/src/lib.rs:7:1
+     |
+   7 | mod direct_runtime;
+     | ^^^^^^^^^^^^^^^^^^
+
+error[E0603]: module `direct_runtime` is private
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2726:58
+     |
+2726 | ...chestrator::direct_runtime::DirectNativeGrossEdgeSnapshot::Internal { donor_layer, receiver_layer, amount_m, .. },
+     |                ^^^^^^^^^^^^^^ private module                  -------- variant `Internal` is not publicly re-exported
+     |
+note: the module `direct_runtime` is defined here
+    --> crates/openwepp-hillslope-orchestrator/src/lib.rs:7:1
+     |
+   7 | mod direct_runtime;
+     | ^^^^^^^^^^^^^^^^^^
+
+error[E0603]: module `direct_runtime` is private
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2741:58
+     |
+2741 | ...ator::direct_runtime::DirectNativeGrossEdgeSnapshot::ExternalEgress { donor_layer, amount_m, .. },
+     |          ^^^^^^^^^^^^^^ private module                  -------------- variant `ExternalEgress` is not publicly re-exported
+     |
+note: the module `direct_runtime` is defined here
+    --> crates/openwepp-hillslope-orchestrator/src/lib.rs:7:1
+     |
+   7 | mod direct_runtime;
+     | ^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `openwepp-runner` (lib test) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

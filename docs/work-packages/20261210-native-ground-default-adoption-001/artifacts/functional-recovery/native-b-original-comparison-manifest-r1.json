@@ -1,0 +1,21 @@
+{
+  "source_commit": "723f0c87006613cb2d062cfce3c260c0779b860e",
+  "source_diff_sha256": "3e734e3fca13e4570ffa0c4b39eac34b4ba9cd242db7c934e3f2d681e886669a",
+  "input_path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-original-cli-r1/native-b-cold-control-v2-hydraulic-r3.json",
+  "input_sha256": "a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22",
+  "thermal_path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz",
+  "raw_basis_sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+  "comparison_tolerances": {
+    "mass_kg_m2": 1e-09,
+    "energy_j_m2": 1e-06,
+    "age_moment_kg_day_m2": 1e-09,
+    "cover_fraction": 1e-12,
+    "history_kg_m2": 1e-09,
+    "drainage_kg_m2": 1e-09,
+    "refinement_mass_kg_m2": 1e-09,
+    "refinement_energy_j_m2": 1e-06,
+    "refinement_age_moment_kg_day_m2": 1e-09
+  },
+  "output_path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-original-cli-r1/native-days/20240501/lane-000/day-1.json",
+  "output_sha256": "59bafa4cd4431738fdfd2e6c9f0bbc833b141f2367a28076426c1c845ce061dd"
+}

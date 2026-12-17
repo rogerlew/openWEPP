@@ -86,3 +86,50 @@ are closed, and the corrected prospective input is internally bit-consistent.
 Synthetic grammar/custody checks are not a physical trajectory. Numerical
 response, runtime cost, full B, and default adoption remain unqualified and are
 not accepted by this review.
+
+## Same-primary publication-fold correction
+
+**Static plus focused execution.** I reviewed the complete affected oracle diff
+from the accepted `16b910...10c9` baseline. The frozen corrected
+`native_b_oracle.py` SHA-256 is
+`0f59765781771830a6820c1669daed48076dbc1bbc7754bcb921ca65a6236891`.
+There are no Rust, producer, input, forcing, ODE, or tolerance changes in this
+checkpoint.
+
+No blocking finding remains. The correction maintains two distinct maps:
+
+- the scientific snow and ground maps retain compensated `math.fsum`
+  reconstruction, and the whole-day absolute-plus-relative closure is now
+  evaluated against their compensated sum; and
+- the publication map reconstructs the snow producer's exact binary64 grouping
+  from raw clock operands, then adds it once to the already independently
+  audited published ground scalar exactly as `v2_combined_residuals` does.
+  Snow and combined publication fields are compared by binary64 identity.
+
+The body and returned scientific values of `audit_v2_ground` are unchanged.
+Published ground fields are used only after that independent audit succeeds and
+only as the exact producer-side combined addend; they do not replace the
+scientific ground map. Thus the fix neither converts producer output into its
+own scientific oracle nor substitutes ordered arithmetic for compensated
+closure.
+
+The retained first failure is a legitimate checker RED: published snow
+`energy_scale_j_m2` was the producer's exact ordered value
+`0x1.47144ba7af599p+13`, while the former checker demanded the compensated value
+`0x1.47144ba7af597p+13`, a two-ULP difference. The corrected selfcheck loads the
+actual frozen output, executes the real fold, rejects substitution of the
+compensated scalar, and rejects mutation of an active snow longwave operand.
+The earlier absent-snow mutation failure is retained and superseded by this
+active-clock negative.
+
+**Ran independently:** the frozen oracle selfcheck against the pinned
+`thermal.npz` completed successfully and printed both ground-posting and
+bilateral-LW/endpoint/contact/soil-inverse PASS messages. The supplied
+`native-b-oracle-scale-selfcheck-r4.log` SHA-256 is
+`68a209513ff54bb3fe815ebd8264399cb0fb94b2aa774b61e9e662a95ce463b0` and
+reports the same PASS.
+
+**Bounded disposition: PASS for the artifact-only publication-fold correction.**
+This permits rechecking the identical frozen producer output without rerunning
+or changing the producer/input. It is not a numerical trajectory result and
+does not qualify physical response, runtime, full B, or default adoption.

@@ -1,0 +1,8 @@
+{
+  "script_sha256": "c83abe01d91d0935ae992b190dd6bb9a58f62b718dfa586b1e609f70d9b49a5c",
+  "oracle_sha256": "0f59765781771830a6820c1669daed48076dbc1bbc7754bcb921ca65a6236891",
+  "source_custody": "Exact public tool-call body from science adviser, preserved while diagnostic running; not a qualification run",
+  "reported_ld_library_path": "/usr/lib/x86_64-linux-gnu",
+  "command": ".venv/bin/python -B - < retained script",
+  "limits": "Local 10s/3s projection, not independently carried whole-day coarse/fine histories; runtime library path differs from pinned qualification invocation."
+}

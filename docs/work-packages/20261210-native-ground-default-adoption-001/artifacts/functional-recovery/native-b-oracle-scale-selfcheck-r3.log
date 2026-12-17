@@ -1,0 +1,9 @@
+GROUND POSTING SELFTEST PASS: real contact, uncancelled scale, local/scale/edge negatives
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py", line 2002, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py", line 1984, in main
+    selfcheck(args.thermal)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py", line 1919, in selfcheck
+    raise AssertionError("raw publication operand corruption accepted")
+AssertionError: raw publication operand corruption accepted

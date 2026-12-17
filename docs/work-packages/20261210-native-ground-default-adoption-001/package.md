@@ -17,8 +17,10 @@ endpoint/rollback tests6 and timing1 PASS. V2 common admission compiles but
 ordinary execution and V2 publication remain under integration. NP18/PC5 witness
 custody authority, PC5 adapter component and premeasurement oracle now pass both
 independent reviews; connected V2 execution/publication remain unqualified.
-No original occupied cold-control trajectory has run. No qualified default switch.
-Outage/restart credit17.6467h is excluded. Latest posted active total13.3950h plus
+The frozen original occupied cold-control now completes ordinary V2 CLI execution
+and publishes a full day; independent comparison fails the frozen cover-history
+limit while its other reported predicates pass. No qualified default switch.
+Outage/restart credit17.6467h is excluded. Latest posted active total14.2191h plus
 ongoing work remains within the unchanged24-hour hillslope allowance. Full delivery
 within that allowance is unestablished; see the shared ledger and B forecast.
 
@@ -393,6 +395,8 @@ next acceptance test with each decision.
 | 2026-12-17T06:26:20Z | 12.8627 | 12.8627 | Outage credit unchanged; all ongoing effort charged once | Root hourly reassessment; warm_v2_fixture sole writer; same primary/QA | Public V2render QA PASS; firstday physical failure/retry testPASS under primary verification; ordinaryV2 missing snapshotrechecks found. Correct runfile custody, finish owner evidence/lint, then full critical/ordinary workflows. 11.1373h remain; no functional reset. |
 
 | 2026-12-17T06:58:16Z | 13.3950 | 13.3950 | Outage credit unchanged; concurrent wall counted once | Root; fresh sole implementer cold_audit_finish; same reviewers | V2 publisher/snapshot and NullZero source/evidence reviewed; actual synthetic occupied run exposes bare-audit dispatch and missing dailycontact. Partial fix held, complete custody/balance correction active. 10.6050h remain; no functional milestone. |
+| 2026-12-17T07:25:47Z | 13.8535 | 13.8535 | Outage credit unchanged; all concurrent work charged once | Root hourly reassessment; audit_tests_finish sole writer; same reviewers | Coherent cancelling contact and V2lateaudit rollback tests PASS; final bridge rerun/CLI build underway. Ordinary original control prepared but UNRUN. 10.1465h remain, no functional reset. |
+| 2026-12-17T07:47:43Z | 14.2191 | 14.2191 | Outage credit unchanged; all overlap counted once | Root; sole writer audit_tests_finish; read-only science adviser | Ordinary V2 CLI PASS; independent comparison37history predicatesFAIL. Full2930PASS/1staleexpectationFAIL/39skip; test correction and quality active. 9.7809h remain; no numerical qualification/default adoption. |
 
 ### Prospective hydraulic aggregate correction, 03:44Z
 
@@ -1037,6 +1041,232 @@ The independent oracle thermal input is
 verified SHA256 a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712.
 
 Recovery snapshot `native-b-connected-recovery-20261217T065816Z.tar.gz` retains16 current Rust files with per-file hashes and basea09d995f7; it includes the explicitly unvalidated daily audit patch. This is source preservation, not a qualification claim.
+
+
+### 07:08Z occupied daily audit source freeze
+
+Recovery/evidence checkpoint723f0c87006613cb2d062cfce3c260c0779b860e is pushed and
+remote-verified; it does not activate the pending production source. The new
+finisher completes explicit constructor-derived V1/V2 inventory mode, retained
+48-clock custody, regenerated96-ID equality, global-day chronology, request/state
+chains, exact hourly contact joins, per-half canonical thermal closure, once-only
+outgoing daily contact and uncancelled pair scales, and owner-seal/mode agreement.
+The V1 bare guard and V1 arithmetic remain intact. An initial local-hour ordinal
+check was corrected before qualification to preserve day1+ continuation.
+
+Ran: `native-b-v2-audit-occupied-r4.log`PASS,53.878s, unchanged synthetic occupied
+day; `native-b-v2-audit-warm-r3.log`PASS including day1 continuation; V1 guard and
+V2 missing/displaced/contact negativesPASS. The invalid combined test filter in
+`native-b-v2-audit-r2.log` ran zero tests and is retained as failure, not evidence.
+These timings are unoptimized test workflows, not deployable runtime qualification.
+
+Production source is frozen for same-primary R8 review. The same finisher owns
+cfg(test)-only completion of opposite-sign contact cancellation, failed-audit frame
+atomicity and the full independent hourly phase/gross/caloric bridge assertions.
+The occupied run still uses its separate synthetic prescription, not the frozen
+original control, and is not an ordinary CLI milestone. Broad lint/full correctness,
+V1 byte golden, original CLI/oracle and full B–F/default requirements remain open.
+
+### 07:15Z audit QA correction and bridge predicate clarification
+
+Primary owner R8 accepts the audit source statically, with evidence HOLDs.
+Complementary audit QA R1 finds that the shared daily residual still adds positive
+zero for V1. This corrects the preceding provisional arithmetic-preservation
+claim: the sole writer now restores the exact old V1 expression and makes contact
+addition V2-only. A signed-zero discriminator and same-reviewer verification are
+required; no tolerance or physics change is authorized.
+
+The strengthened occupied bridge runs reach their final predicate but fail because
+that predicate demands thermal melt/freeze in the prescribed thawed-soil support.
+Retain failed `native-b-v2-audit-occupied-full-r2.log` and r3. Clarification: this
+fixture must demonstrate hydraulic movement of liquid mass from thermal poststate
+to transport poststate, alongside thawed phase identity, next-clock continuity,
+actual nonzero mass transfer while covered, actual thermal stored-H evolution and
+independent signed-edge M/H reconstruction. Do not change its fixed input to force
+a thermal phase transition. Full B melt/refreeze acceptance remains separately
+open. This corrects a misencoded fixture assertion, not a relaxation of B.
+The writer also completes cancellation and audit-failure rollback/retry evidence.
+No original control has run, and no functional milestone clock is reset.
+
+The first corrected full bridge run is PASS (`native-b-v2-audit-occupied-full-r4.log`,
+51.020s); the zero-aggregate negative is PASS (`native-b-v2-audit-negatives-r2.log`).
+Primary correctly distinguishes that negative from still-required positive
+opposing-contact residual/scale evidence. After another incomplete author return,
+root freezes `cold_audit_finish` and assigns fresh sole implementer
+`audit_tests_finish` the three remaining audit tests and final transport-phase
+assertions. No production/physics edit is assigned. Same reviewers remain owners.
+
+Ran current source authority admission from ae2697a7578d51f3d0fb5ed06d6ac9829b915860:
+`native-b-connected-a0-r5.log` PASS,48 contracts/16 surfaces; source anti-evasion
+`native-b-connected-antievasion-r5.log` PASS. These do not replace pending full
+correctness or quality checks. Frozen original input, oracle and resolved thermal
+hashes were rechecked unchanged. After audit focused tests, freeze source and build
+ordinary CLI for the first original control; strict lint/full correctness remain
+mandatory before increment acceptance. This sequencing prioritizes the first
+functional failure while preserving every closure requirement.
+
+### Signed-zero regression requirement resolved by observable dataflow
+
+Same QA inspects the actual daily-audit dataflow after root identifies that its
+energy residual is local: only `.abs()` threshold validation consumes it, and
+`*self.closure = c` retains the operands rather than that residual. No public
+result, sink field or branch carries its sign. QA therefore accepts the reviewed
+separate V1 expression plus the already-required frozen-build V1 byte golden as
+sufficient compatibility evidence. Root adopts that precise reassessment; do not
+add production instrumentation or a duplicate expression merely to expose an
+unobservable local. The byte golden remains NOT RUN, so compatibility evidence
+is still open. Positive cancelling-contact scale and late V2 audit rollback/retry
+remain required. This removes redundant test machinery, not scientific acceptance.
+
+### 07:26Z hourly reassessment — freeze and ordinary execution next
+
+Active total13.8535h at2026-12-17T07:25:47Z; remaining10.1465h of24.
+No additional outage credit or pure-wait deduction. Last ordinary demonstrated
+capability remains the bare two-day job; no functional reset. New audit tests
+`native-b-v2-audit-opposite-positive-r1.log` and `native-b-v2-audit-atomic-r3.log`
+each PASS one test. Retain preceding atomic failures and inspect exact cause.
+The same reviewers verify the bounded fixes; final transport-phase assertions and
+CLI build precede source freeze. First original ordinary cold run forecast remains
+07:00–08:00Z, unmeasured. Full B plus C–E, security and F still have no demonstrated
+fit inside remaining allowance; F has no automatic allocation. Proceed to first
+functional failure immediately after focused audit completion. Quality/full
+regression and original-reference comparison remain required, not waived.
+
+### 07:28Z first original ordinary V2 cold day — execution PASS
+
+The frozen original control completes ordinary `openwepp-cli-hill` execution with
+exit0,14-field V2 daily publication and final run manifest. Dispatch07:27:51.532Z,
+completion07:28:47.929Z,56.397s debug wall time; concurrent correctness build means
+this is workflow evidence, not a deployable runtime measurement. Job/evidence:
+`artifacts/functional-recovery/native-b-original-cli-r1/` (`execution.json`, raw
+stdout/stderr, input/runfile, native daily and final manifests). Original input
+SHA a16502c784db2123f97606e0d27908019e3c6f55720619516039442eb46a7f22 unchanged.
+Output day SHA59bafa4cd4431738fdfd2e6c9f0bbc833b141f2367a28076426c1c845ce061dd.
+
+Source base723f0c87006613cb2d062cfce3c260c0779b860e, patch
+`native-b-original-source-r1.patch` SHA
+3e734e3fca13e4570ffa0c4b39eac34b4ba9cd242db7c934e3f2d681e886669a;17 changed/new
+files reconstructed byte-for-byte in a disposable index before execution. This
+includes the new radiation module and orchestrator integration test. Source and
+binary hashes are in `native-b-original-source-r1.json`; binary SHA
+e7446f1f30a8eef7a58b0840e92cffc4b8e6cc2cc6e789f027cd22ee31ad1896.
+Pre-result manifest `native-b-original-frozen-manifest-r1.json` and identity
+preflight PASS precede execution. Immutable comparison manifest adds only actual
+output path/hash; `native-b-original-oracle-r1.log` is RUNNING with the frozen
+raw/time-domain protocol. Do not change input, tolerances or solver in response.
+Numerical qualification remains pending; no full-B/default claim or acceptance
+reset is inferred from exit0 alone.
+
+The same binary passes21 ordinary V1 checks and both output byte goldens against
+accepted r7 snapshots (`native-b-v1-byte-golden-r1.json`); unchanged independent
+`reconstruct.py` passes bothdays (`native-b-v1-independent-reconstruction-r1.log`).
+Both reviewers now accept the bounded daily-audit correction and its tests.
+Current final occupied bridge full-r4 is50.759s; its author overwrote the prior
+51.020s raw log despite no-overwrite instructions. Earlier bytes are unavailable;
+retain that evidence-custody defect explicitly and bind only the current final
+source/run for acceptance. Final audit2testsPASS in `native-b-v2-audit-tests-r2.log`.
+The atomicr1 fixture failed due to a missing V2 run seal; correctedr2 and exact-error
+r3 pass. These are test-fixture corrections, not solver/physical domain changes.
+
+Immediate full-workspace correctness is RUNNING against the frozen source in
+`native-b-connected-full-r1.log`. Strict lint/format and remaining increment checks
+are still required. All implementers are source-frozen; one read-only lint
+preparation task is active. Full B transitions/disappearance, C–E, security and F
+remain open, with unchanged total effort bounds.
+
+### First original comparison — execution FAIL at published scale reconstruction
+
+`native-b-original-oracle-r1.log` exits1 before completing its numerical report:
+`published snow energy_scale_j_m2 differs from operands`. Preserve the original
+producer output/source/input. Root independently extracts its clock operands:
+published10466.53694092743 matches ordered floating-point accumulation exactly;
+compensated `math.fsum` gives10466.536940927426, difference3.637978807091713e-12
+(two ULPs). Diagnostic retained in `native-b-original-oracle-scale-diagnostic-r1.json`.
+The oracle applies1e-12 generic equality to that published scale, while the frozen
+scientific energy/state/prefix limit remains1e-6. Same primary assesses a narrowly
+separate ordered publication reconstruction plus unchanged compensated scientific
+reconstruction; implementer proposes artifact-only fix. No predicate/tolerance,
+producer/source/input or numerical reference change is authorized by this finding.
+Comparison remains FAIL/incomplete until reviewed correction and re-execution on
+the same output. Ordinary CLI capability is demonstrated, but full cold numerical
+qualification remains open.
+
+Concurrent `tools/dev/develop cargo fmt --all -- --check` was BLOCKED by the active
+Cargo target lease (`native-b-connected-fmt-r1.log`), not a formatting verdict.
+Run it after full correctness releases its target; do not create another worktree
+or evade the lease. Full correctness remains running on frozen source.
+
+Primary adjudicates the scale failure as a valid checker arithmetic-path
+correction, not a scientific/output defect. Authorized artifact-only intent:
+independent raw-operand ordered binary64 reconstruction verifies published snow
+and direct combined scalar arithmetic exactly; separate compensated scientific
+reconstruction retains all prefix/daily/state/relative-closure/ODE predicates and
+frozen tolerances. Do not widen1e-12 or replace scientific expected values with
+publication values. Focused tests must exercise the actual raw-operand two-ULP
+case, cancellation/order, changed operands and substituted compensated fields.
+Root rejects an initial selfcheck that only compares hardcoded hexadecimal numbers
+and an incomplete scientific-vs-publication split; author corrects before review.
+No Rust/input/producer changes, and the same frozen output will be rechecked only
+after both reviewers accept the correction. Pure Python uses the already-pinned
+runtime library paths; initial missinglib and target-lease attempts remain logged.
+
+### 07:40Z original cold-day scientific comparison — FAIL, history only
+
+Both original reviewers accept the artifact-only arithmetic correction at oracle
+SHA0f59765781771830a6820c1669daed48076dbc1bbc7754bcb921ca65a6236891, with actual
+raw-operand negative checks PASS and no tolerance/ODE/source/input change.
+`native-b-original-oracle-r2.log` completes comparison in68.741s and exits1.
+All37 failed predicates are `cover.history_kg_m2` at clocks11–47. Worst clock15:
+producer449043.43758165126, reference449043.43758157914, absolute difference
+7.211929187178612e-08 against frozen1e-9kg/m². Other reported state, gross,
+energy and refinement predicates pass; this does not waive the history failure.
+Execution/source/checker binding is `native-b-original-oracle-r2-execution.json`.
+
+Root redirects existing science adviser `native_b_science_direction` from future
+phase planning to this actual blocker: diagnose first divergence and inverse-cover
+sensitivity using independent operands/math precision, identify smallest justified
+numerical correction, preserve fixed input/parameters/tolerances and canonical
+solver. No new scientific method or producer rerun is yet authorized. Full suite
+continues frozen. The ordinary CLI has a new operational capability, but numerical
+qualification and B remain open; do not use this failure to reset acceptance or
+spending. Continue toward a correctly qualified snowy ordinary day.
+
+### Frozen full regression disposition and bounded numerical diagnosis
+
+Full `native-b-connected-full-r1.log` completes2931tests in879.865s:
+2930PASS/1FAIL/39profile skips. The sole failure is an old V1 test expecting the
+later lineage error after injecting forbidden V2 auxiliary IDs. Same primary
+verifies explicit V1 custody must reject those four mutations earlier as
+`native_daily_inventory.v1_cold_custody`; the fifth owner-history-only mutation
+still requires `native_daily_inventory.interval_lineage`. All full-frame atomicity
+checks remain. Sole writer receives this test-only correction plus bounded
+behavior-preserving formatting/strict-lint cleanup. No physical correction is yet
+adopted; full regression is FAIL, not green after a focused correction.
+
+Science adviser quantifies first history discrepancy: clock11 inverse-cover
+amplification1.38950685665e8 turns prior mass difference4.03323e-17 into history
+5.60420e-9, consistent with observed5.70435e-9. At worst clock15 the predicted
+7.21372e-8 matches observed7.21193e-8. A local reference10s/3s diagnostic projects
+history differences below1e-9 at clocks11/13/15/17, but does not establish cumulative
+independently carried reference-history convergence. Exact public wrapper is
+preserved as `native_b_history_local_refinement_diagnostic_r1.py` (SHA
+c83abe01d91d0935ae992b190dd6bb9a58f62b718dfa586b1e609f70d9b49a5c), with environment/
+scope metadata and reported results. It used system runtime-library paths, so it
+remains diagnostic-only; qualification uses the pinned Nix runtime paths.
+
+Adviser also identifies cancellation in the canonical inverse cosine expression;
+80-digit arithmetic on identical operands differs by roughly0.0009701 history at
+clock11. An algebraically stable identity alone cannot remove the amplified
+trajectory difference, so no unilateral formula patch is authorized. Next is a
+prospectively reviewed diagnostic of independently carried reference10s/3s
+histories, unchanged equations/input/tolerances. Only after that discriminator
+consider bounded same-algorithm production time refinement. No acceptance limit,
+input or physical parameter changes. Preserve all original results and source.
+
+Recovery checkpoint intent: commit/push the completed ordinary workflow evidence,
+reviewed checker correction and exact reconstructable17-file pre-cleanup source
+patch. Pending live production source is excluded; this publication is recoverable
+evidence, not native-default activation or numerical qualification.
 
 ## NP18/PC5 witness custody checkpoint, 2026-12-17
 

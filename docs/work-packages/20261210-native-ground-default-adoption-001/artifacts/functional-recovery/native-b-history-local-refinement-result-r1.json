@@ -1,0 +1,28 @@
+{
+  "evidence": "Reported by science adviser from preserved read-only wrapper, exit0",
+  "same_original_failures": 37,
+  "local_projection_only": true,
+  "rows": [
+    {
+      "clock": 11,
+      "previous_local10minus3_mass": 3.0357660829594124e-18,
+      "history_local_delta": 4.656612873077393e-10
+    },
+    {
+      "clock": 13,
+      "previous_local10minus3_mass": -6.071532165918825e-18,
+      "history_local_delta": -5.820766091346741e-10
+    },
+    {
+      "clock": 15,
+      "previous_local10minus3_mass": -3.469446951953614e-18,
+      "history_local_delta": -2.9103830456733704e-10
+    },
+    {
+      "clock": 17,
+      "previous_local10minus3_mass": 4.336808689942018e-18,
+      "history_local_delta": 2.3283064365386963e-10
+    }
+  ],
+  "interpretation": "These local projections satisfy1e-9 but do not establish independently carried whole-day history convergence."
+}

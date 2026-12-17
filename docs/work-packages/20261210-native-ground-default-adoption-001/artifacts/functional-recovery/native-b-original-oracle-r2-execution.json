@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py",
+    "--frozen-manifest",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-original-comparison-manifest-r1.json",
+    "--run"
+  ],
+  "start_utc": "2026-12-17T07:39:36.276331+00:00",
+  "end_utc": "2026-12-17T07:40:45.016851+00:00",
+  "wall_s": 68.74052701500477,
+  "exit_code": 1,
+  "oracle_sha256": "0f59765781771830a6820c1669daed48076dbc1bbc7754bcb921ca65a6236891",
+  "comparison_manifest_sha256": "779d7634901189dcdd03f5b4db4ca2c8501cb7062cd5bb8d9c32c22ada42e252"
+}

@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.66s
+────────────
+ Nextest run ID 1a69d553-3f82-4ad2-a5d7-1f83153233e8 with nextest profile: default
+    Starting 1 test across 7 binaries (842 tests skipped)
+        FAIL [   0.270s] (1/1) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::v2_late_failed_daily_audit_is_atomic_and_retry_matches_control
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::v2_late_failed_daily_audit_is_atomic_and_retry_matches_control ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::v2_late_failed_daily_audit_is_atomic_and_retry_matches_control
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 815 filtered out; finished in 0.27s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::v2_late_failed_daily_audit_is_atomic_and_retry_matches_control' (2342718) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5271:45:
+    valid V2 retry: DirectDomainViolation { field: "native_daily_inventory.v2_origin" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.273s] 1 test run: 0 passed, 1 failed, 842 skipped
+        FAIL [   0.270s] (1/1) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::v2_late_failed_daily_audit_is_atomic_and_retry_matches_control
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::v2_late_failed_daily_audit_is_atomic_and_retry_matches_control ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::v2_late_failed_daily_audit_is_atomic_and_retry_matches_control
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 815 filtered out; finished in 0.27s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::v2_late_failed_daily_audit_is_atomic_and_retry_matches_control' (2342718) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5271:45:
+    valid V2 retry: DirectDomainViolation { field: "native_daily_inventory.v2_origin" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

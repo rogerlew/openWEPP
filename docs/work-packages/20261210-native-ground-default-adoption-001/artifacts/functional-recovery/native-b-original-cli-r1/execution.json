@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-original-cli-r1",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-original-cli-r1/output",
+    "--policy",
+    "compat"
+  ],
+  "start_utc": "2026-12-17T07:27:51.532488+00:00",
+  "end_utc": "2026-12-17T07:28:47.929168+00:00",
+  "wall_s": 56.39668470699689,
+  "exit_code": 0,
+  "source_diff_sha256": "3e734e3fca13e4570ffa0c4b39eac34b4ba9cd242db7c934e3f2d681e886669a",
+  "binary_sha256": "e7446f1f30a8eef7a58b0840e92cffc4b8e6cc2cc6e789f027cd22ee31ad1896"
+}
