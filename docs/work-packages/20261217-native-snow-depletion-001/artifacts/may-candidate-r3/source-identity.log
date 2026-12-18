@@ -1,0 +1,15 @@
+a38384255d825295a3778b6e24a69c7f882cd520
+a16fcdcbed245b6780284f8a87a3b6a2d0014dfaec06703192b4619c78fba18e  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r3/source.patch
+e01381886f8cc6be037c8874238cc4c71a4c5d6456e8e4de74634b2bf23c082f  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r3/openwepp-cli-hill
+183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7  crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin
+5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223  crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v2.bin
+80197440a658770f9eba59adedcfea6715803787bf967628b20d4deaaeb2c6eb  docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/thermal-low-v2.npz
+b99aae2322685178dbe526374d579e6786bccf77be3ef74fc56e1473853765a3  docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/thermal-low-v2-order8.npz
+7aa109b1835bd1c74da154170c36cc7f50158138f4ee72c68cac25111939b8d0  docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/solar-low-v3-actual-may.npz
+47a9bc4521d4982f39fa7b7c9ef0cacab5e10839e81e3d3f77960a865b5aae52  docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/solar-low-v3-actual-may.manifest.json
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)

@@ -1,0 +1,14 @@
+{
+  "completed_utc": "2026-12-18T03:43:57.568470+00:00",
+  "changed_pre_run_files": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+  ],
+  "expected_authority_amendment": "NG43 donor-SWE cache amendment during capture; pre-run NG42 exact source retained in spectral32-r3-source; spectral criterion unchanged.",
+  "outputs": {
+    "thermal-low-v2-order32.npz": "cad63fe639d8fbb7730e27c3a7cb0e5280a01114113fe1b0ca9b3236499d7baf",
+    "capture-order32-r3.log": "7f1d45301f8fdbf8b18d7c8b6775398f50027844a8672f224da7536f6f9f594d",
+    "capture-order32-r3-time.log": "be983e97bb8e105102a6546925dc4fdd8d3dbf9afd0f1e0f5e52f4dd91fbdad6",
+    "compare_spectral32.py": "dd199f71d7db07f070a6b81b36c9383e8239dd696f7718af7bd97cc6645e258e",
+    "comparison-order32-r1.json": "cba6d5ae98f4b875ef639616a4ab926a8b07205e0c7971f2a1410ceb9f0f31f4"
+  }
+}

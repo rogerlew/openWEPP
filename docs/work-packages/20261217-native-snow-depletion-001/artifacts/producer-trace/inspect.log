@@ -1,0 +1,20 @@
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/producer-trace/openwepp-cli-hill-low-r1-debug.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+Breakpoint 1 at 0x15e399c: file crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs, line 1045.
+warning: File "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+warning: Unable to find libthread_db matching inferior's thread library, thread debugging will not be available.
+
+Breakpoint 1, openwepp_hillslope_orchestrator::native_ground::NativeGroundConsumer::generic_cold_clock (self=0x7fffffea85f0, request=0x555558b4eec0, identity=0x7fffffec4d88, geometry=0x7fffffea83c0, clock_index=0) at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1045
+1045	        let invalid = NativeGroundError::Invalid("generic cold clock custody");
+$1 = 0
+$2 = openwepp_hillslope_orchestrator::native_ground::NativeGroundState {litter: openwepp_hillslope_orchestrator::native_ground::NativeGroundLitter {total_water: openwepp_unit_boundary::AreaMass (0), capacity_state: openwepp_hillslope_orchestrator::native_ground::NativeGroundCapacityState::Free, liquid: openwepp_unit_boundary::AreaMass (0), ice: openwepp_unit_boundary::AreaMass (0), enthalpy: openwepp_unit_boundary::AreaEnergy (23010.885000000057), temperature: openwepp_unit_boundary::TemperatureKelvin (282)}, soil: alloc::vec::Vec<openwepp_hillslope_orchestrator::native_ground::NativeGroundSoilLayer, alloc::alloc::Global> {buf: alloc::raw_vec::RawVec<openwepp_hillslope_orchestrator::native_ground::NativeGroundSoilLayer, alloc::alloc::Global> {inner: alloc::raw_vec::RawVecInner<alloc::alloc::Global> {ptr: core::ptr::unique::Unique<u8> {pointer: core::ptr::non_null::NonNull<u8> {pointer: 0x555558b3e360}, _marker: core::marker::PhantomData<u8>}, cap: core::num::niche_types::UsizeNoHighBit (10), alloc: alloc::alloc::Global}, _marker: core::marker::PhantomData<openwepp_hillslope_orchestrator::native_ground::NativeGroundSoilLayer>}, len: 10}}

@@ -1,0 +1,4 @@
+8a581bc59412d98fa0eed24c1afc144ddac231cde9eaa266889c0d46a5a900e4  crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+d9813ad8b597da895f98898fc7362169821970138d8ddf6123048e0d50295f4a  crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+51c203c4fef4fda5ec122cce4da00d05faa5dfc55b0aba62167e287147dd72f8  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/release/openwepp-cli-hill
+65c99cae0ecb5d562b5ca7ef942c0ce012433d787df62433ebcace33a3ec0006  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-diagnostic-r1/instrumented-diagnostic.patch

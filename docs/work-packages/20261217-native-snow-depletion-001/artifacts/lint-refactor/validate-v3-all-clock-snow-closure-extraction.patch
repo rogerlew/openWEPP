@@ -1,0 +1,124 @@
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -3892,29 +3892,35 @@
+ /// Rebuild the V3 all-clock snow and combined records.  `PhaseDailyV3` below
+ /// deliberately has a phase-subset basis; this check is the separate NG40
+ /// all-48-clock fold, including cold members and every prefix.
++fn v3_all_clock_number(
++    object: &serde_json::Map<String, serde_json::Value>,
++    key: &str,
++) -> Result<f64, NativeDayPublicationError> {
++    object.get(key).and_then(serde_json::Value::as_f64).filter(|number| number.is_finite()).ok_or(
++        NativeDayPublicationError::InvalidRequest("sink V3 all-clock closure"),
++    )
++}
++
++fn v3_all_clock_snow(
++    body: &serde_json::Map<String, serde_json::Value>, key: &str,
++) -> Result<(f64, f64), NativeDayPublicationError> {
++    match body.get(key) {
++        Some(serde_json::Value::Null) => Ok((0., 0.)),
++        Some(value) => {
++            let value = value.as_object().ok_or(NativeDayPublicationError::InvalidRequest("sink V3 all-clock closure"))?;
++            Ok((v3_all_clock_number(value, "mass_kg_m2")?, v3_all_clock_number(value, "enthalpy_j_m2")?))
++        }
++        None => Err(NativeDayPublicationError::InvalidRequest("sink V3 all-clock closure")),
++    }
++}
++
+ fn validate_v3_all_clock_snow_closure(
+     value: &serde_json::Value,
+     clocks: &[serde_json::Value],
+ ) -> Result<(), NativeDayPublicationError> {
+     let bad = || NativeDayPublicationError::InvalidRequest("sink V3 all-clock closure");
+-    let number = |object: &serde_json::Map<String, serde_json::Value>, key| {
+-        object
+-            .get(key)
+-            .and_then(serde_json::Value::as_f64)
+-            .filter(|number| number.is_finite())
+-            .ok_or_else(bad)
+-    };
+-    let snow = |body: &serde_json::Map<String, serde_json::Value>, key| match body.get(key) {
+-        Some(serde_json::Value::Null) => Ok((0., 0.)),
+-        Some(value) => {
+-            let value = value.as_object().ok_or_else(bad)?;
+-            Ok((
+-                number(value, "mass_kg_m2")?,
+-                number(value, "enthalpy_j_m2")?,
+-            ))
+-        }
+-        None => Err(bad()),
+-    };
++    let number = v3_all_clock_number;
++    let snow = v3_all_clock_snow;
+     let first = v3_clock_body(clocks.first().ok_or_else(bad)?)?;
+     let last = v3_clock_body(clocks.last().ok_or_else(bad)?)?;
+     let (initial_mass, initial_energy) = snow(first, "pre_snow")?;
+@@ -4001,52 +4007,21 @@
+     if mass.abs() > 1e-9 + 1e-8 * mass_scale || energy.abs() > 1e-6 + 1e-8 * energy_scale {
+         return Err(bad());
+     }
+-    let cold = value
+-        .get("cold_snow")
+-        .and_then(serde_json::Value::as_object)
+-        .ok_or_else(bad)?;
+-    let snow_residuals = cold
+-        .get("snow_residuals")
+-        .and_then(serde_json::Value::as_object)
+-        .ok_or_else(bad)?;
+-    let expected_snow = [
+-        ("mass_kg_m2", mass),
+-        ("liquid_kg_m2", 0.),
+-        ("ice_kg_m2", mass),
+-        ("energy_j_m2", energy),
+-        ("mass_scale_kg_m2", mass_scale),
+-        ("liquid_scale_kg_m2", 0.),
+-        ("ice_scale_kg_m2", mass_scale),
+-        ("energy_scale_j_m2", energy_scale),
+-    ];
+-    if snow_residuals.len() != expected_snow.len()
+-        || expected_snow.iter().any(|(key, expected)| {
+-            snow_residuals.get(*key).and_then(serde_json::Value::as_f64) != Some(*expected)
+-        })
+-    {
+-        return Err(bad());
+-    }
+-    let ground = value
+-        .get("residuals")
+-        .and_then(serde_json::Value::as_object)
+-        .ok_or_else(bad)?;
+-    let combined = cold
+-        .get("combined_residuals")
+-        .and_then(serde_json::Value::as_object)
+-        .ok_or_else(bad)?;
+-    for (residual, scale) in [
+-        ("mass_kg_m2", "mass_scale_kg_m2"),
+-        ("liquid_kg_m2", "liquid_scale_kg_m2"),
+-        ("ice_kg_m2", "ice_scale_kg_m2"),
+-        ("energy_j_m2", "energy_scale_j_m2"),
+-    ] {
+-        let expected_residual = number(ground, residual)? + number(snow_residuals, residual)?;
+-        let expected_scale = number(ground, scale)? + number(snow_residuals, scale)?;
+-        if combined.get(residual).and_then(serde_json::Value::as_f64) != Some(expected_residual)
+-            || combined.get(scale).and_then(serde_json::Value::as_f64) != Some(expected_scale)
+-        {
+-            return Err(bad());
+-        }
++    validate_v3_all_clock_publication(value, mass, energy, mass_scale, energy_scale)
++}
++
++fn validate_v3_all_clock_publication(value: &serde_json::Value, mass: f64, energy: f64, mass_scale: f64, energy_scale: f64) -> Result<(), NativeDayPublicationError> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V3 all-clock closure");
++    let cold = value.get("cold_snow").and_then(serde_json::Value::as_object).ok_or_else(bad)?;
++    let snow_residuals = cold.get("snow_residuals").and_then(serde_json::Value::as_object).ok_or_else(bad)?;
++    let expected_snow = [("mass_kg_m2", mass), ("liquid_kg_m2", 0.), ("ice_kg_m2", mass), ("energy_j_m2", energy), ("mass_scale_kg_m2", mass_scale), ("liquid_scale_kg_m2", 0.), ("ice_scale_kg_m2", mass_scale), ("energy_scale_j_m2", energy_scale)];
++    if snow_residuals.len() != expected_snow.len() || expected_snow.iter().any(|(key, expected)| snow_residuals.get(*key).and_then(serde_json::Value::as_f64) != Some(*expected)) { return Err(bad()); }
++    let ground = value.get("residuals").and_then(serde_json::Value::as_object).ok_or_else(bad)?;
++    let combined = cold.get("combined_residuals").and_then(serde_json::Value::as_object).ok_or_else(bad)?;
++    for (residual, scale) in [("mass_kg_m2", "mass_scale_kg_m2"), ("liquid_kg_m2", "liquid_scale_kg_m2"), ("ice_kg_m2", "ice_scale_kg_m2"), ("energy_j_m2", "energy_scale_j_m2")] {
++        let expected_residual = v3_all_clock_number(ground, residual)? + v3_all_clock_number(snow_residuals, residual)?;
++        let expected_scale = v3_all_clock_number(ground, scale)? + v3_all_clock_number(snow_residuals, scale)?;
++        if combined.get(residual).and_then(serde_json::Value::as_f64) != Some(expected_residual) || combined.get(scale).and_then(serde_json::Value::as_f64) != Some(expected_scale) { return Err(bad()); }
+     }
+     Ok(())
+ }

@@ -1,0 +1,16 @@
+{
+  "original_command": [
+    "env",
+    "OPENWEPP_TASK_ID=native-snow-depletion-security",
+    "tools/dev/develop",
+    "cargo",
+    "deny",
+    "--locked",
+    "check"
+  ],
+  "original_exit": 1,
+  "original_result_sha256": "051c8453623e33f80102928bd4314b3a8d14d99997bc8d43d311103ef2927e34",
+  "changed_dependency_inputs": [],
+  "disposition": "Inherited FAIL remains unwaived adoption/release HOLD; unchanged graph/policy supports reuse for this bounded increment, not a PASS.",
+  "validation_policy": "testing-and-gate-strategy.md section6.2.7"
+}

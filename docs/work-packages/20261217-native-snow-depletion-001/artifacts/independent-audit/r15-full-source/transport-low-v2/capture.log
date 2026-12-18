@@ -1,0 +1,33 @@
+started_utc=2026-12-18T01:21:09Z
+a38384255d825295a3778b6e24a69c7f882cd520
+e0f50cd25d115f930bb8fcc8c6b73183f258e36b7868cec1e708d65916ad82cf  docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/capture_low_support.py
+581ae5943fecf4c62f750f804b30412f37b55aeca85664f10ce733f1446a8758  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/resolved_transport.py
+e0c2a5a60b4ebadc0ad7e02124feb71173faa58d8d79e4843d57bfc02975316d  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/ordinates/optics.py
+e933db6fb0794efecc1e52139248daa32aa9c33ce3f09ac5de546d247d5dab75  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/ordinates/slab.py
+sha256sum: docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/ordinates/ice.txt: No such file or directory
+python=/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/bin/python3.12
+pythonpath=/workdir/.cache/openwepp/reference-python/native-snow-depletion-20261217-py312
+ld_library_path=/usr/lib/x86_64-linux-gnu
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+0 4336
+300 4336
+600 4336
+900 4336
+1200 4336
+1500 4336
+1800 4336
+2100 4336
+2400 4336
+2700 4336
+3000 4336
+3300 4336
+3600 4336
+3900 4336
+4200 4336
+passive (4336, 2, 33, 4)
+elapsed_wall_s=586.52 maxrss_kb=154380 cpu_user_s=4676.70 cpu_system_s=13.42
+finished_utc=2026-12-18T01:30:57Z
+80197440a658770f9eba59adedcfea6715803787bf967628b20d4deaaeb2c6eb  docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/thermal-low-v2.npz

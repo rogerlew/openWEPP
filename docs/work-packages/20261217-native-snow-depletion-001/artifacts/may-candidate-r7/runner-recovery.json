@@ -1,0 +1,5 @@
+{
+  "executed_script": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r7/run_may_candidate.executed.py",
+  "sha256": "37e6ed3ea7aa9d263fff9de8f26c7c3d14b3124a9dc5bde4fd44e8e59d0e1636",
+  "later_template_edit": "Removed redundant overwritten hash literal; effective checked input hash unchanged. r7 executed source is preserved verbatim."
+}

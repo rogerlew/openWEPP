@@ -1,0 +1,7 @@
+{
+  "negative_day1": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/late-negative-r8-corrected/native-days/2026121701/lane-000/day-1.json",
+  "positive_day1": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/functional-geometry-r8/late-failure/native-days/2026121701/lane-000/day-1.json",
+  "day1_bytes_equal": true,
+  "sha256": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215",
+  "meaning": "Unmodified first day remains identical to the admitted positive control; manifests bind distinct input hashes and are compared only within their own retry."
+}

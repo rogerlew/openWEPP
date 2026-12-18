@@ -18,7 +18,8 @@ this case at the inventory check.
 The [two-hour snow tests](work-packages/20261212-native-inputs-snow-composition-001/package.md#two-volume-results)
 use a separately prescribed deposit. They demonstrate specific melt and
 remapping cases. The prescribed cold daylight job now completes. Three prescribed
-mixed cold and melting controls now publish V3. The unchanged May job fails.
+mixed cold and melting controls now publish V3. The unchanged May candidate
+also completes and has bounded scientific/workflow qualification.
 
 ## Functional model recovery
 
@@ -26,21 +27,27 @@ mixed cold and melting controls now publish V3. The unchanged May job fails.
 [mixed-day package](work-packages/20261217-native-phase-publication-001/package.md#terminal-executed-result-and-bounded-disposition)
 ended on HOLD after three successful mixed controls and 3,002 passing
 tests. Cumulative recorded effort reached 30.5974 active hours. The ordinary
-May job rejected 2.902 kg/m² of snow per covered area against the current
-4 kg/m² lower bound. The independent trajectory is still missing.
-Legacy Direct remains default. Earlier dates are superseded.
+May job previously rejected 2.902 kg/m² of snow per covered area against the
+4 kg/m² lower bound. The
+[snow-depletion package](work-packages/20261217-native-snow-depletion-001/package.md#final-bounded-disposition)
+now qualifies the unchanged May job through Direct, ordinary CLI, V3 readback
+and exact retry: one day,48 clocks, positive final snow. The final CLI costs
+16.75 s wall/16.71 s user CPU. Independent trajectory, component, transport,
+source-custody and raw-operand conservation checks pass. Both reviewers accept
+the bounded result; full regression passes3,012 tests with41 profile skips, and
+strict workspace lint/doctests/metadata checks pass. This does not qualify
+adoption or release. Legacy Direct remains default.
 
-1. Execute the [snow depletion ExecPlan](work-packages/20261217-native-snow-depletion-001/package.md)
-   under its proposed eight-hour ceiling. Check snow and cover evolution
-   before extending thermal support. Deliver the unchanged May day through
-   the public reader with independent water and energy evidence.
-2. Close remaining physical boundaries including refreeze, exact-end,
-   disappearance and bare return. Require a continuous sequence across
-   snowy midnight with restart, rollback and retry. Reforecast from the
-   first verified remaining boundary.
+1. Preserve the qualified ordinary May result and its exact source/evidence.
+   Runtime remains non-blocking under the recorded cutover direction.
+2. Resolve remaining physical boundaries including refreeze, exact-end,
+   disappearance and bare return, following actual supported trajectories.
+   Require an ordinary continuous snowy-midnight sequence with restart,
+   rollback and retry; do not repeat the arbitrary exact-end search.
 3. Complete vegetation, management, hydraulic exchange and connected
-   multi-OFE output through the CLI and supervised worker. Resolve open
-   admission, strict lint and dependency-security failures before adoption.
+   multi-OFE output through CLI and supervised worker. Resolve remaining
+   admission and dependency-security holds before adoption; inherited strict
+   runner lint is now cleared. Full-cover/general forcing remain unqualified.
 4. Produce and route actual watershed PASS. Run release qualification
    and switch only the proven domain. Retain the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
 

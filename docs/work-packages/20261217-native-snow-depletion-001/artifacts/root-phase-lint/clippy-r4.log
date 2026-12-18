@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: 5 bindings with single-character names in scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3370:9
+     |
+3370 |     let n = |o: &serde_json::Map<String, serde_json::Value>, k: &str| {
+     |         ^
+...
+3590 |         let c = n(hour, "snow_contact_out_j_m2")?;
+     |             ^
+...
+3682 |                 let d = v3_raw_object(drain)?;
+     |                     ^
+3683 |                 let m = n(d, "mass_kg_m2")?;
+     |                     ^
+3684 |                 let e = n(d, "enthalpy_j_m2")?;
+     |                     ^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+     = note: `-D clippy::many-single-char-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::many_single_char_names)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5235:59
+     |
+5235 |         ground["post_state"]["litter"]["enthalpy_j_m2"] = 166800.0.into();
+     |                                                           ^^^^^^^^ help: consider: `166_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: this function has too many lines (664/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3365:1
+     |
+3365 | / fn validate_v3_raw_ground_daily(
+3366 | |     value: &serde_json::Value,
+3367 | |     clocks: &[serde_json::Value],
+3368 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-runner` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 3 previous errors

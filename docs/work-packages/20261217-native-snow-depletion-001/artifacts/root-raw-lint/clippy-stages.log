@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0425]: cannot find value `melt` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3836:30
+     |
+3836 |         ("gross_melt_kg_m2", melt),
+     |                              ^^^^ not found in this scope
+
+error[E0425]: cannot find value `freeze` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3837:32
+     |
+3837 |         ("gross_freeze_kg_m2", freeze),
+     |                                ^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-runner` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 2 previous errors

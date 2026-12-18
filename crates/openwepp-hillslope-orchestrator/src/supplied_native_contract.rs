@@ -349,6 +349,7 @@ impl DirectGenericColdRunInput {
                     }
                 };
                 clocks.push(NativeGroundGenericColdClockIdentity {
+                    run_id: binding.run_id,
                     thermal_interval_id: clock.thermal_interval_id,
                     cover_proposal_id: clock.cover_proposal_id,
                     clock: identity,
@@ -638,113 +639,193 @@ impl SuppliedNativeDayEnvelope {
         &self.rain_receipts
     }
 
-    // Ordered canonical admission predicates intentionally remain co-located.
-    #[allow(clippy::too_many_lines)]
-    pub(crate) fn validate_shape(&self) -> Result<(), SuppliedNativeDayEnvelopeError> {
-        if !identifier(&self.binding.source_id)
-            || !identifier(&self.binding.provider_id)
-            || !identifier(&self.binding.tile_id)
-            || !identifier(&self.binding.area_id)
-            || !self.binding.area_m2.is_finite()
-            || self.binding.area_m2 <= 0.0
-            || !provenance(&self.forcing_source)
-            || self.identity.source_id != self.binding.source_id
-            || self.identity.provider_id != self.binding.provider_id
-            || self.identity.tile_id != self.binding.tile_id
-            || self.identity.area_id != self.binding.area_id
-            || self.identity.day_interval_id
-                != self.identity.day_ordinal.checked_add(1).ok_or(
-                    SuppliedNativeDayEnvelopeError::Invalid {
-                        field: "supplied_native_v1.interval_overflow",
-                    },
-                )?
-            || self
-                .identity
-                .end_epoch_s
-                .checked_sub(self.identity.start_epoch_s)
-                != Some(86_400)
-            || !utc_date(
-                &self.identity.utc_date,
-                &self.binding.epoch_utc,
-                self.identity.day_ordinal,
-            )
+    fn published_forcing_domain(f: &SuppliedNativeEnvelopeForcing) -> bool {
+        [
+            f.boundary_temperature_k,
+            f.specific_humidity_kg_kg,
+            f.sw_direct_vis_w_m2,
+            f.sw_diffuse_vis_w_m2,
+            f.sw_direct_nir_w_m2,
+            f.sw_diffuse_nir_w_m2,
+            f.lw_down_w_m2,
+            f.rain_kg_m2_s,
+            f.ground_snow_kg_m2,
+        ]
+        .iter()
+        .all(|x| x.is_finite())
+            && (250.0..=320.0).contains(&f.boundary_temperature_k)
+            && (0.0..1.0).contains(&f.specific_humidity_kg_kg)
+            && [
+                f.sw_direct_vis_w_m2,
+                f.sw_diffuse_vis_w_m2,
+                f.sw_direct_nir_w_m2,
+                f.sw_diffuse_nir_w_m2,
+                f.lw_down_w_m2,
+            ]
+            .iter()
+            .all(|x| *x >= 0.)
+    }
+
+    fn published_boundary_domain(b: &SuppliedNativeEnvelopeBoundary, binding: &Binding) -> bool {
+        [
+            b.pai_1,
+            b.pressure_pa,
+            b.wind_m_s,
+            b.reference_height_m,
+            b.displacement_m,
+            b.momentum_roughness_m,
+            b.ground_roughness_m,
+            b.vis_albedo_1,
+            b.nir_albedo_1,
+            b.emissivity_1,
+        ]
+        .iter()
+        .all(|x| x.is_finite())
+            && b.pai_1 == 0.
+            && b.neutral
+            && b.canopy_provider_id.is_none()
+            && b.provider_id == binding.provider_id
+            && b.area_id == binding.area_id
+            && b.pressure_pa > 0.
+            && b.wind_m_s > 0.
+            && b.reference_height_m > 0.
+            && b.displacement_m >= 0.
+            && b.momentum_roughness_m > 0.
+            && b.ground_roughness_m > 0.
+            && b.reference_height_m - b.displacement_m > b.momentum_roughness_m
+            && (0.0..=1.0).contains(&b.vis_albedo_1)
+            && (0.0..=1.0).contains(&b.nir_albedo_1)
+            && (0.0..=1.0).contains(&b.emissivity_1)
+            && b.emissivity_1 > 0.
+    }
+
+    fn receipt_ids_unique(receipts: &[SuppliedNativeEnvelopeRainReceipt]) -> bool {
+        !receipts.iter().enumerate().any(|(i, left)| {
+            receipts
+                .iter()
+                .skip(i + 1)
+                .any(|right| right.receipt_id == left.receipt_id)
+        })
+    }
+
+    /// Canonical published-wire admission for callers which do not retain the
+    /// input-only `forcing_source` declaration.
+    pub fn validate_published_parts(
+        binding: &Binding,
+        identity: &SuppliedNativeEnvelopeDayIdentity,
+        requests: &[SuppliedNativeEnvelopeRequest],
+        rain_receipts: &[SuppliedNativeEnvelopeRainReceipt],
+    ) -> Result<(), SuppliedNativeDayEnvelopeError> {
+        let invalid = || SuppliedNativeDayEnvelopeError::Invalid {
+            field: "supplied_native_v1.envelope",
+        };
+        if requests.len() != 24
+            || rain_receipts.len() != 24
+            || !identifier(&binding.source_id)
+            || !identifier(&binding.provider_id)
+            || !identifier(&binding.tile_id)
+            || !identifier(&binding.area_id)
+            || !binding.area_m2.is_finite()
+            || binding.area_m2 <= 0.
+            || binding.calendar != "proleptic_gregorian_utc"
+            || identity.source_id != binding.source_id
+            || identity.provider_id != binding.provider_id
+            || identity.tile_id != binding.tile_id
+            || identity.area_id != binding.area_id
+            || identity.day_interval_id
+                != identity.day_ordinal.checked_add(1).ok_or_else(invalid)?
+            || identity.end_epoch_s.checked_sub(identity.start_epoch_s) != Some(86_400)
+            || !utc_date(&identity.utc_date, &binding.epoch_utc, identity.day_ordinal)
         {
-            return Err(SuppliedNativeDayEnvelopeError::Invalid {
-                field: "supplied_native_v1.envelope",
-            });
+            return Err(invalid());
         }
-        for (hour, (request, receipt)) in self.requests.iter().zip(&self.rain_receipts).enumerate()
-        {
-            let hour =
-                u64::try_from(hour).map_err(|_| SuppliedNativeDayEnvelopeError::Invalid {
-                    field: "supplied_native_v1.interval_overflow",
-                })?;
-            let expected_interval = self
-                .identity
+        for (hour, (request, receipt)) in requests.iter().zip(rain_receipts).enumerate() {
+            let hour = u64::try_from(hour).map_err(|_| invalid())?;
+            let interval = identity
                 .day_ordinal
                 .checked_mul(24)
                 .and_then(|v| v.checked_add(hour))
                 .and_then(|v| v.checked_add(1));
-            let expected_start = hour
+            let start = hour
                 .checked_mul(3600)
-                .and_then(|seconds| self.identity.start_epoch_s.checked_add(seconds));
-            if expected_interval != Some(request.interval_id)
-                || expected_start != Some(request.start_epoch_s)
+                .and_then(|v| identity.start_epoch_s.checked_add(v));
+            let f = &request.forcing;
+            let b = &request.boundary;
+            let canonical_rain = crate::native_ground::NativeGroundHourlyRainReceipt {
+                mass: AreaMass::try_new(receipt.mass_kg_m2).map_err(|_| invalid())?,
+                enthalpy: AreaEnergy::try_new(receipt.enthalpy_j_m2).map_err(|_| invalid())?,
+                temperature: TemperatureKelvin::try_new(receipt.temperature_k)
+                    .map_err(|_| invalid())?,
+                receiver_lineage: receipt.receiver_lineage.clone(),
+            }
+            .validate_for_duration(3600.0)
+            .is_ok();
+            let forcing_domain = Self::published_forcing_domain(f);
+            let boundary_domain = Self::published_boundary_domain(b, binding);
+            if interval != Some(request.interval_id)
+                || start != Some(request.start_epoch_s)
                 || request.duration_s != 3600
                 || request.trace
-                || request.provider_id != self.binding.provider_id
-                || request.area_id != self.binding.area_id
-                || request.forcing.rain_kg_m2_s != 0.0
-                || request.forcing.ground_snow_kg_m2 != 0.0
-                || request.forcing.terminal_packet
+                || request.provider_id != binding.provider_id
+                || request.area_id != binding.area_id
+                || f.rain_kg_m2_s != 0.
+                || f.ground_snow_kg_m2 != 0.
+                || f.terminal_packet
+                || !forcing_domain
+                || !boundary_domain
                 || !provenance(&request.provenance)
                 || receipt.interval_id != request.interval_id
                 || receipt.start_epoch_s != request.start_epoch_s
                 || receipt.end_epoch_s
-                    != request.start_epoch_s.checked_add(3600).ok_or(
-                        SuppliedNativeDayEnvelopeError::Invalid {
-                            field: "supplied_native_v1.interval_overflow",
-                        },
-                    )?
-                || receipt.run_id != self.binding.run_id
-                || receipt.source_id != self.binding.source_id
-                || receipt.provider_id != self.binding.provider_id
-                || receipt.tile_id != self.binding.tile_id
-                || receipt.area_id != self.binding.area_id
-                || receipt.utc_date != self.identity.utc_date
-                || receipt.day_ordinal != self.identity.day_ordinal
+                    != request
+                        .start_epoch_s
+                        .checked_add(3600)
+                        .ok_or_else(invalid)?
+                || receipt.run_id != binding.run_id
+                || receipt.source_id != binding.source_id
+                || receipt.provider_id != binding.provider_id
+                || receipt.tile_id != binding.tile_id
+                || receipt.area_id != binding.area_id
+                || receipt.utc_date != identity.utc_date
+                || receipt.day_ordinal != identity.day_ordinal
                 || receipt.hour_ordinal != hour
                 || receipt.phase != "liquid_v1"
                 || receipt.caloric_profile != "liquid_v1"
                 || !receipt.rain_rate_kg_m2_s.is_finite()
-                || receipt.rain_rate_kg_m2_s < 0.0
+                || receipt.rain_rate_kg_m2_s < 0.
                 || !receipt.mass_kg_m2.is_finite()
-                || receipt.mass_kg_m2 < 0.0
+                || receipt.mass_kg_m2 < 0.
                 || !receipt.enthalpy_j_m2.is_finite()
                 || !receipt.temperature_k.is_finite()
-                || receipt.mass_kg_m2.to_bits() != (receipt.rain_rate_kg_m2_s * 3600.0).to_bits()
+                || !canonical_rain
+                || receipt.mass_kg_m2.to_bits() != (receipt.rain_rate_kg_m2_s * 3600.).to_bits()
                 || !identifier(&receipt.receipt_id)
                 || !identifier(&receipt.receiver_lineage)
                 || !provenance(&receipt.provenance)
             {
-                return Err(SuppliedNativeDayEnvelopeError::Invalid {
-                    field: "supplied_native_v1.envelope",
-                });
+                return Err(invalid());
             }
         }
-        for (left_index, left) in self.rain_receipts.iter().enumerate() {
-            if self
-                .rain_receipts
-                .iter()
-                .skip(left_index + 1)
-                .any(|right| right.receipt_id == left.receipt_id)
-            {
-                return Err(SuppliedNativeDayEnvelopeError::Invalid {
-                    field: "supplied_native_v1.receipt_identity",
-                });
-            }
+        if !Self::receipt_ids_unique(rain_receipts) {
+            return Err(SuppliedNativeDayEnvelopeError::Invalid {
+                field: "supplied_native_v1.receipt_identity",
+            });
         }
         Ok(())
+    }
+
+    pub(crate) fn validate_shape(&self) -> Result<(), SuppliedNativeDayEnvelopeError> {
+        if !provenance(&self.forcing_source) {
+            return Err(SuppliedNativeDayEnvelopeError::Invalid {
+                field: "supplied_native_v1.envelope",
+            });
+        }
+        Self::validate_published_parts(
+            &self.binding,
+            &self.identity,
+            &self.requests,
+            &self.rain_receipts,
+        )
     }
 
     // Exact epochs are a discrete custody identity. The source admission path

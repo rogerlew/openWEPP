@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "scope": "Frozen prospective V2 order-16/order-32 spectral receiver criterion only",
+  "method": "Independent np.longdouble raw projection; explicit DCT-I Chebyshev-Lobatto transform without numpy.chebfit; direct barycentric dense evaluation",
+  "script": {
+    "path": "artifacts/review-correctness/verify_spectral32_longdouble.py",
+    "sha256": "fdc9f84604b5458fd85b5f30293146b4236441a1c6390fb7dcc1518e7da11eca"
+  },
+  "inputs_sha256": {
+    "thermal-low-v2.npz": "80197440a658770f9eba59adedcfea6715803787bf967628b20d4deaaeb2c6eb",
+    "thermal-low-v2-order32.npz": "cad63fe639d8fbb7730e27c3a7cb0e5280a01114113fe1b0ca9b3236499d7baf",
+    "spectral32-r3-pre-run.json": "0f5d6402a537179b858cd92ea1ddc60d5ae577332f9e007f3298f7bb0ef10826",
+    "comparison-order32-r1.json": "cba6d5ae98f4b875ef639616a4ab926a8b07205e0c7971f2a1410ceb9f0f31f4"
+  },
+  "declared_rectangle": {
+    "covered_mass_kg_m2": [1.0, 4.0],
+    "snow_temperature_k": [265.0, 273.15],
+    "litter_temperature_k": [265.0, 320.0],
+    "cover_fraction": 0.1,
+    "actual_may_longwave_min_w_m2": 199.0,
+    "actual_may_longwave_max_w_m2": 272.7,
+    "actual_may_longwave_count": 24
+  },
+  "limit_w_m2_per_receiver": 5.555555555555555e-10,
+  "independent_coefficient_sum_bound_w_m2": {
+    "snow": 2.8228170286776896e-10,
+    "litter": 1.0688180156232274e-10
+  },
+  "independent_dense_receiver_max_w_m2": {
+    "snow": 2.8128765375973197e-10,
+    "litter": 9.964832944703793e-11
+  },
+  "author_coefficient_sum_bound_w_m2": {
+    "snow": 2.8246172243168465e-10,
+    "litter": 1.0717736104955969e-10
+  },
+  "author_dense_receiver_max_w_m2": {
+    "snow": 2.8129942819532516e-10,
+    "litter": 9.970855678038538e-11
+  },
+  "predicate_pass": {
+    "snow": true,
+    "litter": true
+  },
+  "notes": [
+    "The coefficient enclosure is formed on the declared receiver rectangles; snow temperature is rescaled to [265,273.15] K rather than the broader litter interval.",
+    "The invariant 0.96*(LW_down-sigma*T_litter^4) term cancels exactly between spectral orders and is not counted as quadrature error.",
+    "This closes the previously missing spectral-order predicate only; it is not a conservation or full-trajectory qualification."
+  ]
+}

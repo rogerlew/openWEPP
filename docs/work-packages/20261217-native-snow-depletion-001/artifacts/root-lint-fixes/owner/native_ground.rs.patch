@@ -1,0 +1,50 @@
+--- docs/work-packages/20261217-native-snow-depletion-001/artifacts/root-lint-fixes/owner/native_ground.rs.before	2026-12-17 20:55:40.110546283 -0800
++++ crates/openwepp-hillslope-orchestrator/src/native_ground.rs	2026-12-17 20:55:40.112394176 -0800
+@@ -891,17 +891,18 @@
+ }
+ 
+ /// Test-only observation of authoritative dry-snow custody while a Direct
+-/// owner is occupied. This is not a runtime selector or serialized surface.
++/// owner is occupied. Every field stores binary64 bits, not a numeric value.
++/// This is not a runtime selector or serialized surface.
+ #[cfg(test)]
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub(crate) struct NativeGroundOccupiedDrySnowSnapshot {
+-    pub receipt_mass_bits: u64,
+-    pub receipt_enthalpy_bits: u64,
+-    pub upper_mass_bits: u64,
+-    pub upper_enthalpy_bits: u64,
+-    pub lower_mass_bits: Option<u64>,
+-    pub lower_enthalpy_bits: Option<u64>,
+-    pub layer_mass_swe_bits: u64,
++    pub receipt_mass: u64,
++    pub receipt_enthalpy: u64,
++    pub upper_mass: u64,
++    pub upper_enthalpy: u64,
++    pub lower_mass: Option<u64>,
++    pub lower_enthalpy: Option<u64>,
++    pub layer_mass_swe: u64,
+ }
+ 
+ /// A thermal hour whose hydraulic gross plan has not yet been admitted to the
+@@ -1234,13 +1235,13 @@
+         self.occupied_snow_event.as_deref().map(|event| {
+             let snow = &event.snow;
+             NativeGroundOccupiedDrySnowSnapshot {
+-                receipt_mass_bits: snow.receipt().mass().as_kg_m2().to_bits(),
+-                receipt_enthalpy_bits: snow.receipt().enthalpy().as_j_m2().to_bits(),
+-                upper_mass_bits: snow.upper_mass().as_kg_m2().to_bits(),
+-                upper_enthalpy_bits: snow.upper_enthalpy().as_j_m2().to_bits(),
+-                lower_mass_bits: snow.lower_mass().map(|value| value.as_kg_m2().to_bits()),
+-                lower_enthalpy_bits: snow.lower_enthalpy().map(|value| value.as_j_m2().to_bits()),
+-                layer_mass_swe_bits: snow.layer().mass_swe_m.to_bits(),
++                receipt_mass: snow.receipt().mass().as_kg_m2().to_bits(),
++                receipt_enthalpy: snow.receipt().enthalpy().as_j_m2().to_bits(),
++                upper_mass: snow.upper_mass().as_kg_m2().to_bits(),
++                upper_enthalpy: snow.upper_enthalpy().as_j_m2().to_bits(),
++                lower_mass: snow.lower_mass().map(|value| value.as_kg_m2().to_bits()),
++                lower_enthalpy: snow.lower_enthalpy().map(|value| value.as_j_m2().to_bits()),
++                layer_mass_swe: snow.layer().mass_swe_m.to_bits(),
+             }
+         })
+     }

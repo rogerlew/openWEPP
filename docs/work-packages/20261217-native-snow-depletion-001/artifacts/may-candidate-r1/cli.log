@@ -1,0 +1,7 @@
+started_utc=2026-12-18T02:03:56Z
+a2ebbbd73023d27fd8251c2056cd70439d799a0a818b80775fc82961ed78eaa0  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r1/run/case.run
+9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r1/run/full-may-control-v2.json
+4617a1a2393932dc451f2f9cdd272b975e6845890303c16c7dd4d58750a2a1b0  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/release/openwepp-cli-hill
+CLIHILL-E-021 supplied-native Direct runtime failure: direct runtime day execution failed at lane 1 day 1: native-ground initial-column admission failed: NG-E-003 generic endpoint snow support
+cli_exit=1
+finished_utc=2026-12-18T02:04:02Z

@@ -1,0 +1,7 @@
+{
+  "method": "Recovered exact text from root pre-overwrite tool read, verified against independent reviewer recorded SHA256 before restoring historical path.",
+  "restored_source": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/compare_r13_bare_ledgers.py",
+  "restored_sha256": "d4cb79efc57eb64bcf82b528f49926497da1078d06709f4f2dcb11ef3acc0dd7",
+  "prior_overwritten_successor_sha256": "e76846f3c9611f94c886064101ea3ff59cb0420d0e929dc61247755a1fb77251",
+  "scope": "Historical unqualified r13 bare comparator only. Qualified successor remains separately versioned/frozen."
+}

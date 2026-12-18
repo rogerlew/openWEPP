@@ -1,0 +1,131 @@
+{
+  "arms": {
+    "10": {
+      "breaches": [],
+      "maxima": {
+        "face1": {
+          "clock": 7,
+          "delta": -1.8189894035458565e-12
+        },
+        "face2": {
+          "clock": 0,
+          "delta": -7.275957614183426e-12
+        },
+        "face3": {
+          "clock": 3,
+          "delta": -2.7284841053187847e-12
+        },
+        "face4": {
+          "clock": 2,
+          "delta": 3.637978807091713e-12
+        },
+        "face5": {
+          "clock": 5,
+          "delta": -2.7284841053187847e-12
+        },
+        "face6": {
+          "clock": 6,
+          "delta": 9.094947017729282e-13
+        },
+        "face7": {
+          "clock": 0,
+          "delta": -9.094947017729282e-13
+        },
+        "face8": {
+          "clock": 3,
+          "delta": 1.8189894035458565e-12
+        },
+        "face9": {
+          "clock": 3,
+          "delta": 4.547473508864641e-13
+        },
+        "q_lw": {
+          "clock": 3,
+          "delta": 8.731149137020111e-11
+        },
+        "q_sw": {
+          "clock": 1,
+          "delta": 5.820766091346741e-11
+        },
+        "sensible": {
+          "clock": 0,
+          "delta": -1.1641532182693481e-10
+        },
+        "top": {
+          "clock": 4,
+          "delta": -7.275957614183426e-12
+        }
+      },
+      "zero_branches": {
+        "basis": "selected-phase margins/no-rain/no-flow guards",
+        "drain_out": true,
+        "rain_in": true,
+        "vapor_in_out": true
+      }
+    },
+    "3": {
+      "breaches": [],
+      "maxima": {
+        "face1": {
+          "clock": 7,
+          "delta": -1.8189894035458565e-12
+        },
+        "face2": {
+          "clock": 0,
+          "delta": -7.275957614183426e-12
+        },
+        "face3": {
+          "clock": 3,
+          "delta": -2.7284841053187847e-12
+        },
+        "face4": {
+          "clock": 2,
+          "delta": 3.637978807091713e-12
+        },
+        "face5": {
+          "clock": 5,
+          "delta": -2.7284841053187847e-12
+        },
+        "face6": {
+          "clock": 6,
+          "delta": 9.094947017729282e-13
+        },
+        "face7": {
+          "clock": 0,
+          "delta": -9.094947017729282e-13
+        },
+        "face8": {
+          "clock": 3,
+          "delta": 1.8189894035458565e-12
+        },
+        "face9": {
+          "clock": 3,
+          "delta": 4.547473508864641e-13
+        },
+        "q_lw": {
+          "clock": 3,
+          "delta": 8.731149137020111e-11
+        },
+        "q_sw": {
+          "clock": 1,
+          "delta": 5.820766091346741e-11
+        },
+        "sensible": {
+          "clock": 0,
+          "delta": -1.1641532182693481e-10
+        },
+        "top": {
+          "clock": 4,
+          "delta": -7.275957614183426e-12
+        }
+      },
+      "zero_branches": {
+        "basis": "selected-phase margins/no-rain/no-flow guards",
+        "drain_out": true,
+        "rain_in": true,
+        "vapor_in_out": true
+      }
+    }
+  },
+  "schema": "openwepp.r13-bare-half-ledger-comparison"
+}

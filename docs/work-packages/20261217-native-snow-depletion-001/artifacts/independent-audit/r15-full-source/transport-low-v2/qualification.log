@@ -1,0 +1,56 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{
+  "actual_may_direct_mu_max": 0.8801383447918496,
+  "actual_may_direct_mu_min": 0.028534871106035108,
+  "actual_may_solar_series_omitted_coeff_sum_max_abs": 3.351895358547237e-13,
+  "actual_may_solar_series_order32_minus_order16_max_abs": 4.0604387907539063e-11,
+  "angular_envelope_max_abs": 3.2784393830905925e-10,
+  "direct_face_envelope_max_abs": 4.3981099259830583e-13,
+  "high_mass_range_kg_m2": [
+    4.0,
+    11.0
+  ],
+  "high_shape": [
+    4336,
+    2,
+    33,
+    4
+  ],
+  "join_at_4_max_abs": 0.0,
+  "low8_shape": [
+    2168,
+    2,
+    33,
+    4
+  ],
+  "low_mass_range_kg_m2": [
+    1.0,
+    4.0
+  ],
+  "low_primitive_max": 0.999369002019102,
+  "low_primitive_min": 2.0759843600705887e-29,
+  "low_shape": [
+    4336,
+    2,
+    33,
+    4
+  ],
+  "method": "author-side primitive raw-array checks; independent review remains required",
+  "solar_boundary_closure_max_abs": 8.326672684688674e-17,
+  "solar_primitive_shape": [
+    33,
+    2,
+    5,
+    3
+  ],
+  "solar_series_omitted_coeff_sum_max_abs": 1.6932254764569152e-13,
+  "solar_series_order32_minus_order16_max_abs": 3.876505366706695e-11,
+  "spectral_order16_minus_order8_max_abs": {
+    "265.0": 5.398714808535487e-10,
+    "273.15": 0.0,
+    "320.0": 4.584636670301734e-09
+  }
+}

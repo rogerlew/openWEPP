@@ -1,0 +1,164 @@
+{
+  "claim": "Independent raw-operand daily fold; not an independent trajectory solve.",
+  "input_sha256": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+  "mutations": {
+    "altered_ground_scale": {
+      "reason": "canonical ground footer energy_scale_j_m2 actual=682557325.5127904 expected=341278662.7563952",
+      "rejected": true
+    },
+    "altered_snow_scale": {
+      "reason": "raw snow footer",
+      "rejected": true
+    },
+    "chronology": {
+      "reason": "phase clock identity/order custody",
+      "rejected": true
+    },
+    "double_contact": {
+      "reason": "retained cold_v2 body cold ground litter energy closure",
+      "rejected": true
+    },
+    "wrong_area": {
+      "reason": "phase clock identity/order custody",
+      "rejected": true
+    }
+  },
+  "output_sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+  "result": {
+    "clock_count": 48,
+    "daily": {
+      "clock_hour_bridge": {
+        "contact_sumabs_j_m2": 45367.12824423029,
+        "detailed_litter_residual_j_m2": 4.900906347415912e-10,
+        "signed_contact_j_m2": 45367.12824423029
+      },
+      "combined": {
+        "energy_j_m2": 5.496936239524075e-11,
+        "energy_scale_j_m2": 341697919.250247,
+        "ice_kg_m2": 5.030698080332741e-16,
+        "ice_scale_kg_m2": 0.4406784494886614,
+        "liquid_kg_m2": -1.6431300764452317e-14,
+        "liquid_scale_kg_m2": 738.2116786195191,
+        "mass_kg_m2": -1.5928230956419043e-14,
+        "mass_scale_kg_m2": 738.6523570690078
+      },
+      "ground": {
+        "energy_j_m2": 1.5497789718210697e-09,
+        "energy_scale_j_m2": 341278662.7563952,
+        "ice_kg_m2": 0.0,
+        "ice_scale_kg_m2": 0.0,
+        "liquid_kg_m2": -1.6431300764452317e-14,
+        "liquid_scale_kg_m2": 738.2116786195191,
+        "mass_kg_m2": -1.6431300764452317e-14,
+        "mass_scale_kg_m2": 738.2116786195191
+      },
+      "phase_drainage_enthalpy_j_m2": 48058.09365316862,
+      "phase_drainage_kg_m2": 0.14405903373251985,
+      "snow": {
+        "energy_j_m2": -1.494809609425829e-09,
+        "energy_scale_j_m2": 419256.49385176646,
+        "ice_kg_m2": 5.030698080332741e-16,
+        "ice_scale_kg_m2": 0.4406784494886614,
+        "liquid_kg_m2": 0.0,
+        "liquid_scale_kg_m2": 0.0,
+        "mass_kg_m2": 5.030698080332741e-16,
+        "mass_scale_kg_m2": 0.4406784494886614
+      }
+    },
+    "independent_clock_daily": {
+      "cold_clock_count": 34,
+      "drainage_kg_m2": 0.14405903373251985,
+      "litter_energy_delta_j_m2": 74786.01543549936,
+      "mass_residual_kg_m2": 5.324822859728508e-16,
+      "mass_scale_kg_m2": 2.765729974628983,
+      "operand_map": [
+        [
+          "control.request.interval_id",
+          "1",
+          "identity",
+          "hourly request custody",
+          "SC-NATIVEPARAM-001 r20"
+        ],
+        [
+          "control.clock.{start,end}_epoch_s",
+          "s",
+          "support",
+          "48-clock chronology",
+          "SC-NATIVEPARAM-001 r20"
+        ],
+        [
+          "control.clock.right_endpoint_dry_snow",
+          "kg m-2; J m-2",
+          "snow",
+          "right-end receipt",
+          "SC-NATIVEGROUND-001 r40"
+        ],
+        [
+          "wire.{pre,post}_snow",
+          "kg m-2; J m-2",
+          "snow",
+          "carried state",
+          "SC-SNOWCOVER-001 r3"
+        ],
+        [
+          "wire.ground.ledger",
+          "kg m-2; J m-2",
+          "litter/soil",
+          "gross receiver fluxes",
+          "SC-NATIVEGROUND-001 r40"
+        ],
+        [
+          "wire.ground.{pre,post}_state",
+          "kg m-2; J m-2",
+          "litter/soil",
+          "carried receiver state",
+          "SC-NATIVEGROUND-001 r40"
+        ],
+        [
+          "wire.ground.*contact*",
+          "J m-2",
+          "snow/litter/soil",
+          "paired internal transfer",
+          "SC-NATIVEGROUND-001 r40"
+        ],
+        [
+          "wire.litter_drainage",
+          "kg m-2; J m-2",
+          "snow->litter",
+          "paired phase receipt",
+          "SC-NATIVEGROUND-001 r40"
+        ],
+        [
+          "control.hydraulics + hourly edges",
+          "m; kg m-2; J m-2",
+          "soil",
+          "once-only hydraulic transition",
+          "SC-NATIVEPARAM-001 r20"
+        ]
+      ],
+      "paired_contact_j_m2": 45367.1282442303,
+      "phase_clock_count": 14,
+      "schema": "openwepp.native-phase-independent-reconstruction",
+      "snow_energy_residual_j_m2": -1.501295754380294e-09,
+      "snow_energy_scale_j_m2": 423399.19829712255,
+      "version": 1
+    },
+    "initial_anchor": {
+      "claim": "input-derived initial ground caloric/material anchor; not bare numerical trajectory",
+      "fixture_regime": "dry_thawed_litter_and_ten_thawed_soil_layers",
+      "litter_capacity_j_m2_k": 2600.1,
+      "soil_layer_count": 10
+    }
+  },
+  "source_sha256": {
+    "audit_may_daily.py": "4f672133fb06a17afedcb22c69f8095d6b9d7a41af8fbbd2deaebd39d022f7c0",
+    "dependencies/native_b_daylight_optics.py": "dc5bf5e69469b2c43c8e73c71e87202bf329d4daa6d15254dd79e167355c8e74",
+    "dependencies/native_b_daylight_oracle.py": "f84bb5cfc4dc27988e9657d22c668fed452eba5fc7e397c9cd94744667428f04",
+    "dependencies/native_b_phase_oracle.py": "75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0",
+    "dependencies/reconstruct.py": "3dd459a364cb45d4643237aedf11b83d6b5b16c9178a75c1d3159357f489faa0",
+    "dependencies/solar_reference.py": "f2f6dd7c952b63db0423cb6db9edcc92666748e8fac1266d5673bdfc462ee9e2",
+    "native_b_phase_reference.py": "471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14",
+    "native_b_phase_v3_audit.py": "76549f8b7d7742e6fe981e731167406986b2d93fe3c30cc9cc542fd6c0c13d96"
+  },
+  "status": "PASS"
+}

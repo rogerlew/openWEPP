@@ -1,0 +1,438 @@
+{
+  "arms": {
+    "10": {
+      "canonical_scaled_predicate": "not applicable: producer/independent phase comparison has no shared Euler trial estimator",
+      "coverage": {
+        "compared": "post-clock snow mass/H, cover/history/prior drainage, litter and ten soil H, phase onset/remainder timing, and phase gross per-clock integral components under identically named schema",
+        "not_compared": "bare clocks 0..9 producer gross ledger aliases and cold ground ledger components; no explicit independent record alias map in continuation rows"
+      },
+      "fixed_limit_breaches": [],
+      "maxima": {
+        "cover_fraction": {
+          "delta": 0.0,
+          "ordinal": 10
+        },
+        "history_kg_m2": {
+          "delta": 2.3283064365386963e-10,
+          "ordinal": 29
+        },
+        "litter_enthalpy_j_m2": {
+          "delta": 5.966285243630409e-10,
+          "ordinal": 46
+        },
+        "prior_drainage_kg_m2": {
+          "delta": 3.642919299551295e-16,
+          "ordinal": 36
+        },
+        "snow_enthalpy_j_m2": {
+          "delta": -8.739675649849232e-13,
+          "ordinal": 32
+        },
+        "snow_mass_kg_m2": {
+          "delta": -1.1796119636642288e-15,
+          "ordinal": 45
+        },
+        "soil_0_enthalpy_j_m2": {
+          "delta": -1.7695128917694092e-08,
+          "ordinal": 44
+        },
+        "soil_1_enthalpy_j_m2": {
+          "delta": -1.1175870895385742e-08,
+          "ordinal": 22
+        },
+        "soil_2_enthalpy_j_m2": {
+          "delta": -1.6763806343078613e-08,
+          "ordinal": 22
+        },
+        "soil_3_enthalpy_j_m2": {
+          "delta": 2.9802322387695312e-08,
+          "ordinal": 28
+        },
+        "soil_4_enthalpy_j_m2": {
+          "delta": 1.1920928955078125e-07,
+          "ordinal": 39
+        },
+        "soil_5_enthalpy_j_m2": {
+          "delta": 4.842877388000488e-08,
+          "ordinal": 44
+        },
+        "soil_6_enthalpy_j_m2": {
+          "delta": 1.2293457984924316e-07,
+          "ordinal": 32
+        },
+        "soil_7_enthalpy_j_m2": {
+          "delta": 3.91155481338501e-08,
+          "ordinal": 46
+        },
+        "soil_8_enthalpy_j_m2": {
+          "delta": -3.3527612686157227e-08,
+          "ordinal": 14
+        },
+        "soil_9_enthalpy_j_m2": {
+          "delta": 3.5390257835388184e-08,
+          "ordinal": 44
+        }
+      },
+      "occupied_rows": 38,
+      "phase_event_time_limit_s": 1e-06,
+      "phase_event_timing": [
+        {
+          "ordinal": 34,
+          "phase_onset_elapsed_delta_s": 7.958078640513122e-13,
+          "remainder_elapsed_delta_s": -7.958078640513122e-13
+        },
+        {
+          "ordinal": 35,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 36,
+          "phase_onset_elapsed_delta_s": -3.709033080667723e-12,
+          "remainder_elapsed_delta_s": 3.637978807091713e-12
+        },
+        {
+          "ordinal": 37,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 38,
+          "phase_onset_elapsed_delta_s": -7.37543359718984e-12,
+          "remainder_elapsed_delta_s": 7.275957614183426e-12
+        },
+        {
+          "ordinal": 39,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 40,
+          "phase_onset_elapsed_delta_s": 3.652189661806915e-12,
+          "remainder_elapsed_delta_s": -3.637978807091713e-12
+        },
+        {
+          "ordinal": 41,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 42,
+          "phase_onset_elapsed_delta_s": 4.462874514388204e-12,
+          "remainder_elapsed_delta_s": -4.547473508864641e-12
+        },
+        {
+          "ordinal": 43,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 44,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 45,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 46,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 47,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        }
+      ],
+      "phase_integral_component_maxima": {
+        "condensation_kg_m2": {
+          "delta": 0.0,
+          "ordinal": 34
+        },
+        "condensation_vapor_in_j_m2": {
+          "delta": 0.0,
+          "ordinal": 34
+        },
+        "drainage_enthalpy_j_m2": {
+          "delta": 1.2141754268668592e-10,
+          "ordinal": 36
+        },
+        "drainage_kg_m2": {
+          "delta": 3.642919299551295e-16,
+          "ordinal": 36
+        },
+        "evaporation_kg_m2": {
+          "delta": 2.671474153004283e-16,
+          "ordinal": 41
+        },
+        "evaporation_vapor_out_j_m2": {
+          "delta": 4.783942131325603e-10,
+          "ordinal": 39
+        },
+        "frost_kg_m2": {
+          "delta": 0.0,
+          "ordinal": 34
+        },
+        "frost_vapor_in_j_m2": {
+          "delta": 0.0,
+          "ordinal": 34
+        },
+        "litter_to_snow_j_m2": {
+          "delta": 2.3646862246096134e-11,
+          "ordinal": 38
+        },
+        "melt_kg_m2": {
+          "delta": 3.5735303605122226e-16,
+          "ordinal": 36
+        },
+        "phase_heat_j_m2": {
+          "delta": 1.191438059322536e-10,
+          "ordinal": 36
+        },
+        "snow_lw_j_m2": {
+          "delta": 1.1459633242338896e-10,
+          "ordinal": 36
+        },
+        "snow_sensible_j_m2": {
+          "delta": -3.4924596548080444e-10,
+          "ordinal": 41
+        },
+        "snow_sw_j_m2": {
+          "delta": -2.9103830456733704e-11,
+          "ordinal": 42
+        },
+        "sublimation_kg_m2": {
+          "delta": -6.423897871976614e-18,
+          "ordinal": 38
+        },
+        "sublimation_vapor_out_j_m2": {
+          "delta": -1.8189894035458565e-11,
+          "ordinal": 38
+        }
+      },
+      "phase_integral_fixed_limit_breaches": []
+    },
+    "3": {
+      "canonical_scaled_predicate": "not applicable: producer/independent phase comparison has no shared Euler trial estimator",
+      "coverage": {
+        "compared": "post-clock snow mass/H, cover/history/prior drainage, litter and ten soil H, phase onset/remainder timing, and phase gross per-clock integral components under identically named schema",
+        "not_compared": "bare clocks 0..9 producer gross ledger aliases and cold ground ledger components; no explicit independent record alias map in continuation rows"
+      },
+      "fixed_limit_breaches": [],
+      "maxima": {
+        "cover_fraction": {
+          "delta": 0.0,
+          "ordinal": 10
+        },
+        "history_kg_m2": {
+          "delta": 2.9103830456733704e-10,
+          "ordinal": 25
+        },
+        "litter_enthalpy_j_m2": {
+          "delta": 4.802132025361061e-10,
+          "ordinal": 42
+        },
+        "prior_drainage_kg_m2": {
+          "delta": 3.5561831257524545e-16,
+          "ordinal": 36
+        },
+        "snow_enthalpy_j_m2": {
+          "delta": 7.389644451905042e-13,
+          "ordinal": 33
+        },
+        "snow_mass_kg_m2": {
+          "delta": -1.0269562977782698e-15,
+          "ordinal": 45
+        },
+        "soil_0_enthalpy_j_m2": {
+          "delta": -3.3527612686157227e-08,
+          "ordinal": 17
+        },
+        "soil_1_enthalpy_j_m2": {
+          "delta": -2.3283064365386963e-08,
+          "ordinal": 18
+        },
+        "soil_2_enthalpy_j_m2": {
+          "delta": -4.842877388000488e-08,
+          "ordinal": 47
+        },
+        "soil_3_enthalpy_j_m2": {
+          "delta": -4.842877388000488e-08,
+          "ordinal": 37
+        },
+        "soil_4_enthalpy_j_m2": {
+          "delta": 6.332993507385254e-08,
+          "ordinal": 22
+        },
+        "soil_5_enthalpy_j_m2": {
+          "delta": -9.685754776000977e-08,
+          "ordinal": 37
+        },
+        "soil_6_enthalpy_j_m2": {
+          "delta": -7.82310962677002e-08,
+          "ordinal": 22
+        },
+        "soil_7_enthalpy_j_m2": {
+          "delta": -5.029141902923584e-08,
+          "ordinal": 16
+        },
+        "soil_8_enthalpy_j_m2": {
+          "delta": 7.264316082000732e-08,
+          "ordinal": 45
+        },
+        "soil_9_enthalpy_j_m2": {
+          "delta": 9.499490261077881e-08,
+          "ordinal": 34
+        }
+      },
+      "occupied_rows": 38,
+      "phase_event_time_limit_s": 1e-06,
+      "phase_event_timing": [
+        {
+          "ordinal": 34,
+          "phase_onset_elapsed_delta_s": -6.468781066359952e-11,
+          "remainder_elapsed_delta_s": 6.468781066359952e-11
+        },
+        {
+          "ordinal": 35,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 36,
+          "phase_onset_elapsed_delta_s": -3.709033080667723e-12,
+          "remainder_elapsed_delta_s": 3.637978807091713e-12
+        },
+        {
+          "ordinal": 37,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 38,
+          "phase_onset_elapsed_delta_s": 7.176481631177012e-12,
+          "remainder_elapsed_delta_s": -7.275957614183426e-12
+        },
+        {
+          "ordinal": 39,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 40,
+          "phase_onset_elapsed_delta_s": 3.652189661806915e-12,
+          "remainder_elapsed_delta_s": -3.637978807091713e-12
+        },
+        {
+          "ordinal": 41,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 42,
+          "phase_onset_elapsed_delta_s": 4.462874514388204e-12,
+          "remainder_elapsed_delta_s": -4.547473508864641e-12
+        },
+        {
+          "ordinal": 43,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 44,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 45,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 46,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        },
+        {
+          "ordinal": 47,
+          "phase_onset_elapsed_delta_s": 0.0,
+          "remainder_elapsed_delta_s": 0.0
+        }
+      ],
+      "phase_integral_component_maxima": {
+        "condensation_kg_m2": {
+          "delta": 0.0,
+          "ordinal": 34
+        },
+        "condensation_vapor_in_j_m2": {
+          "delta": 0.0,
+          "ordinal": 34
+        },
+        "drainage_enthalpy_j_m2": {
+          "delta": 1.1868905858136714e-10,
+          "ordinal": 36
+        },
+        "drainage_kg_m2": {
+          "delta": 3.5561831257524545e-16,
+          "ordinal": 36
+        },
+        "evaporation_kg_m2": {
+          "delta": 2.92300905702092e-16,
+          "ordinal": 41
+        },
+        "evaporation_vapor_out_j_m2": {
+          "delta": 5.347828846424818e-10,
+          "ordinal": 41
+        },
+        "frost_kg_m2": {
+          "delta": 0.0,
+          "ordinal": 34
+        },
+        "frost_vapor_in_j_m2": {
+          "delta": 0.0,
+          "ordinal": 34
+        },
+        "litter_to_snow_j_m2": {
+          "delta": -1.546140993013978e-11,
+          "ordinal": 40
+        },
+        "melt_kg_m2": {
+          "delta": 3.660266534311063e-16,
+          "ordinal": 36
+        },
+        "phase_heat_j_m2": {
+          "delta": 1.2187229003757238e-10,
+          "ordinal": 36
+        },
+        "snow_lw_j_m2": {
+          "delta": 1.1186784831807017e-10,
+          "ordinal": 36
+        },
+        "snow_sensible_j_m2": {
+          "delta": -3.4015101846307516e-10,
+          "ordinal": 41
+        },
+        "snow_sw_j_m2": {
+          "delta": -5.4569682106375694e-11,
+          "ordinal": 38
+        },
+        "sublimation_kg_m2": {
+          "delta": -1.8648277366750676e-17,
+          "ordinal": 34
+        },
+        "sublimation_vapor_out_j_m2": {
+          "delta": -5.206857167650014e-11,
+          "ordinal": 34
+        }
+      },
+      "phase_integral_fixed_limit_breaches": []
+    }
+  },
+  "independent_sha256": "8f514887d5b94481b9f52dd1ebbb95b4fc3222fd5fa6244ed17d74e30de085d1",
+  "producer_sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+  "schema": "openwepp.independent-full48-producer-comparison",
+  "status": "POST_RUN_DIAGNOSTIC_NOT_SEED"
+}

@@ -1,0 +1,36 @@
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+Breakpoint 1 at 0x1329bfa: file crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs, line 1443.
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+warning: File "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+warning: Unable to find libthread_db matching inferior's thread library, thread debugging will not be available.
+
+Breakpoint 1, openwepp_hillslope_orchestrator::native_ground::NativeGroundConsumer::generic_endpoint_mix (survivor=0x7fffffea3d78, endpoint=0x7fffffec4ee0, fraction=0.027676284119841688) at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1443
+1443	            survivor.upper_enthalpy().as_j_m2() + endpoint.receipt.enthalpy().as_j_m2();
+survivor = 0x7fffffea3d78
+endpoint = 0x7fffffec4ee0
+fraction = 0.027676284119841688
+final_mass = 0.0803292271191412
+prior_mass = 0.045769227119141206
+$1 = 2.9024570918301693
+#0  openwepp_hillslope_orchestrator::native_ground::NativeGroundConsumer::generic_endpoint_mix (survivor=0x7fffffea3d78, endpoint=0x7fffffec4ee0, fraction=0.027676284119841688) at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1443
+#1  0x0000555556878833 in openwepp_hillslope_orchestrator::native_ground::NativeGroundConsumer::generic_cold_clock (self=0x7fffffea8600, request=0x555557e037c0, identity=0x7fffffec4ee0, geometry=0x7fffffea83d0, clock_index=1) at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1283
+#2  0x0000555556881cea in openwepp_hillslope_orchestrator::native_ground::NativeGroundConsumer::propose_generic_cold_hour (self=0x555557e576d0, request=0x555557e037c0, rain=0x555557e043b0, source=..., clocks=..., radiation_input=...) at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:917
+#3  0x000055555695c55a in openwepp_hillslope_orchestrator::direct_runtime::DirectFrameExecutor::run_native_hour_prefix_hydrology_candidate (day_frame=0x7ffffff24a60, counters=0x7ffffff33fe8, may=..., generic_cold=...) at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:4131
+#4  0x0000555556abeeae in openwepp_hillslope_orchestrator::direct_runtime::{impl#501}::run_supplied_native_daily_packet_inner::{closure#0} () at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1986
+#5  0x0000555556956081 in openwepp_hillslope_orchestrator::direct_runtime::DirectFrameExecutor::run_supplied_native_daily_packet_inner (self=0x7ffffff85e7f, frame=0x7ffffff85f48, packet=0x555557e5b020, plant_free=0x555557e33810, envelope=0x555557e2eab0, cold=...) at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1783

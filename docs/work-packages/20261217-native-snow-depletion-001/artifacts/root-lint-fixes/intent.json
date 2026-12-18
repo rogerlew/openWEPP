@@ -1,0 +1,7 @@
+{
+  "intent": "Test-only helper extraction preserving all existing assertions and operation order; no production changes or lint suppression. Root exclusively owns supplied_native.rs and supplied_native_runfile.rs during this unit.",
+  "before": {
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "8b1ebb6c783aa3837f01afd2eaf9bc7565daecd670b99f910289b6e2551fabc4",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "ec9e9e42b776e791aa7ab93f6f25810bad7ef728595932aecdd09a323a901c0c"
+  }
+}

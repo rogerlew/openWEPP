@@ -793,16 +793,11 @@ fn dry_snow_arrival_store_with_support(
     let temperature_c = enthalpy_value / ice_capacity;
     let layer = DirectSnowLayerState::new(mass_swe_m, thickness, density_kg_m3, 0.0)
         .with_stage3_thermal_liquid_state(temperature_c, 0.0, cold_content, 0.0);
-    let readback =
-        openwepp_unit_boundary::conversions::snow_water_equivalent_meters_to_area_mass_kg_m2(
-            layer.mass_swe_m,
-        );
     if !valid(thickness)
         || thickness <= 0.0
         || !valid(covered_thickness)
         || covered_thickness <= 0.0
-        || !valid(readback)
-        || readback.to_bits() != mass_value.to_bits()
+        || !dry_snow_swe_cache_roundtrip_is_admissible(mass_value, layer.mass_swe_m)
         || !valid(cold_content)
         || !valid(temperature_c)
         || (cold_content == 0.0) != (temperature_c == 0.0)
@@ -855,6 +850,23 @@ fn dry_snow_arrival_store_with_support(
     })
 }
 
+/// Accept the bounded IEEE-754 round-trip of the derived SWE geometry cache.
+///
+/// `mass_kg_m2` remains the receipt-coordinate material owner.  The cache is
+/// only accepted when converting it back to the receipt unit differs by at
+/// most one adjacent positive binary64 value; no value is normalized here.
+fn dry_snow_swe_cache_roundtrip_is_admissible(mass_kg_m2: f64, swe_m: f64) -> bool {
+    let readback =
+        openwepp_unit_boundary::conversions::snow_water_equivalent_meters_to_area_mass_kg_m2(swe_m);
+    valid(mass_kg_m2)
+        && mass_kg_m2 > 1e-9
+        && valid(swe_m)
+        && swe_m > 0.0
+        && valid(readback)
+        && readback > 0.0
+        && readback.to_bits().abs_diff(mass_kg_m2.to_bits()) <= 1
+}
+
 #[derive(Debug, Clone, PartialEq)]
 /// Persistent transactional owner for the SC-NATIVEGROUND-001 column.
 ///
@@ -876,6 +888,21 @@ pub struct NativeGroundConsumer {
     /// absent, so a bare endpoint arrival has no unowned cover cursor.
     generic_cold_cover: Option<SnowCoverState>,
     occupied_snow_event: Option<Box<NativeGroundOccupiedSnowEvent>>,
+}
+
+/// Test-only observation of authoritative dry-snow custody while a Direct
+/// owner is occupied. Every field stores binary64 bits, not a numeric value.
+/// This is not a runtime selector or serialized surface.
+#[cfg(test)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct NativeGroundOccupiedDrySnowSnapshot {
+    pub receipt_mass: u64,
+    pub receipt_enthalpy: u64,
+    pub upper_mass: u64,
+    pub upper_enthalpy: u64,
+    pub lower_mass: Option<u64>,
+    pub lower_enthalpy: Option<u64>,
+    pub layer_mass_swe: u64,
 }
 
 /// A thermal hour whose hydraulic gross plan has not yet been admitted to the
@@ -1203,6 +1230,21 @@ fn strictly_contiguous(start_time_s: f64, prior_end_time_s: f64) -> bool {
 }
 
 impl NativeGroundConsumer {
+    #[cfg(test)]
+    pub(crate) fn occupied_dry_snow_snapshot(&self) -> Option<NativeGroundOccupiedDrySnowSnapshot> {
+        self.occupied_snow_event.as_deref().map(|event| {
+            let snow = &event.snow;
+            NativeGroundOccupiedDrySnowSnapshot {
+                receipt_mass: snow.receipt().mass().as_kg_m2().to_bits(),
+                receipt_enthalpy: snow.receipt().enthalpy().as_j_m2().to_bits(),
+                upper_mass: snow.upper_mass().as_kg_m2().to_bits(),
+                upper_enthalpy: snow.upper_enthalpy().as_j_m2().to_bits(),
+                lower_mass: snow.lower_mass().map(|value| value.as_kg_m2().to_bits()),
+                lower_enthalpy: snow.lower_enthalpy().map(|value| value.as_j_m2().to_bits()),
+                layer_mass_swe: snow.layer().mass_swe_m.to_bits(),
+            }
+        })
+    }
     pub(crate) fn has_same_numerical_profile(&self, other: &Self) -> bool {
         self.profile == other.profile
     }
@@ -2867,6 +2909,10 @@ pub struct NativeGroundLedger {
     pub drain_mass_out: f64,
     /// Caloric debit integrated at each accepted drain stage's pre-stage state.
     pub drain_energy_out: f64,
+    /// Sealed snow-to-litter internal transfer.  This is neither rain nor
+    /// atmospheric vapor and remains paired with the snow phase receipt.
+    pub inward_snow_drain_mass: f64,
+    pub inward_snow_drain_energy: f64,
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundReceipt {
@@ -3805,6 +3851,8 @@ fn elementary_with_rates_capacity(
         ice_energy_out: (ei * h * hv_i).max(0.0),
         drain_mass_out: h * drain_rate,
         drain_energy_out: h * drain_energy_rate,
+        inward_snow_drain_mass: 0.0,
+        inward_snow_drain_energy: 0.0,
     };
     let rec = NativeGroundReceipt {
         snow_contact_out: 0.,
@@ -3867,6 +3915,8 @@ fn add(a: &mut NativeGroundReceipt, b: &NativeGroundReceipt) {
     a.snow_contact_out += b.snow_contact_out;
     a.ledger.drain_mass_out += b.ledger.drain_mass_out;
     a.ledger.drain_energy_out += b.ledger.drain_energy_out;
+    a.ledger.inward_snow_drain_mass += b.ledger.inward_snow_drain_mass;
+    a.ledger.inward_snow_drain_energy += b.ledger.inward_snow_drain_energy;
     a.top_litter_debit += b.top_litter_debit;
     a.top_soil_credit += b.top_soil_credit;
     for (i, x) in b.internal_owner_debits.iter().enumerate() {
@@ -4826,6 +4876,7 @@ pub(crate) fn thermal_closure(
     let mw = post.litter.liquid.as_kg_m2()
         - pre.litter.liquid.as_kg_m2()
         - r.ledger.liquid_in
+        - r.ledger.inward_snow_drain_mass
         - r.ledger.rain_mass_in
         + r.ledger.liquid_out
         + r.ledger.drain_mass_out
@@ -4841,6 +4892,7 @@ pub(crate) fn thermal_closure(
             + r.snow_contact_out
             + r.top_litter_debit
             - r.ledger.liquid_energy_in
+            - r.ledger.inward_snow_drain_energy
             - r.ledger.rain_energy_in
             + r.ledger.liquid_energy_out
             - r.ledger.ice_energy_in
@@ -4852,6 +4904,7 @@ pub(crate) fn thermal_closure(
             post.litter.liquid.as_kg_m2(),
             pre.litter.liquid.as_kg_m2(),
             r.ledger.liquid_in,
+            r.ledger.inward_snow_drain_mass,
             r.ledger.rain_mass_in,
             r.ledger.liquid_out,
             r.ledger.drain_mass_out,
@@ -4879,6 +4932,7 @@ pub(crate) fn thermal_closure(
             r.snow_contact_out,
             r.top_litter_debit,
             r.ledger.liquid_energy_in,
+            r.ledger.inward_snow_drain_energy,
             r.ledger.rain_energy_in,
             r.ledger.liquid_energy_out,
             r.ledger.ice_energy_in,
@@ -4968,6 +5022,7 @@ pub(crate) fn thermal_closure(
         + r.internal_receiver_credits.iter().sum::<f64>();
     let system = (post_h - pre_h) - r.q_sw - r.q_lw + r.sensible + r.snow_contact_out
         - r.ledger.liquid_energy_in
+        - r.ledger.inward_snow_drain_energy
         - r.ledger.rain_energy_in
         + r.ledger.liquid_energy_out
         - r.ledger.ice_energy_in
@@ -4982,6 +5037,7 @@ pub(crate) fn thermal_closure(
         r.sensible,
         r.snow_contact_out,
         r.ledger.liquid_energy_in,
+        r.ledger.inward_snow_drain_energy,
         r.ledger.rain_energy_in,
         r.ledger.liquid_energy_out,
         r.ledger.ice_energy_in,
@@ -4999,6 +5055,7 @@ pub(crate) fn thermal_closure(
     let system_m = post.litter.total_water.as_kg_m2()
         - pre.litter.total_water.as_kg_m2()
         - r.ledger.liquid_in
+        - r.ledger.inward_snow_drain_mass
         - r.ledger.rain_mass_in
         + r.ledger.liquid_out
         - r.ledger.ice_in
@@ -5008,6 +5065,7 @@ pub(crate) fn thermal_closure(
         post.litter.total_water.as_kg_m2(),
         pre.litter.total_water.as_kg_m2(),
         r.ledger.liquid_in,
+        r.ledger.inward_snow_drain_mass,
         r.ledger.rain_mass_in,
         r.ledger.liquid_out,
         r.ledger.ice_in,
@@ -8359,15 +8417,6 @@ mod tests {
                         .receipt;
                 }
                 10 => input.bare.interval.interval_id = 0,
-                11 => {
-                    // SWE round-trip changes this finite mass by one ULP.
-                    input.receipt = deposition_fixture(
-                        PrescribedPrecipitationPhase::DrySnow,
-                        0.015_290_994_298_869_208,
-                    )
-                    .2
-                    .receipt;
-                }
                 _ => input.event_id = input.bare.interval.interval_id,
             }
             let mut packet = Some(input);
@@ -8384,10 +8433,6 @@ mod tests {
                 .unwrap_err();
             match case {
                 10 => assert_eq!(error, NativeGroundError::Invalid("interval lineage")),
-                11 => assert_eq!(
-                    error,
-                    NativeGroundError::Invalid("snow deposition geometry")
-                ),
                 _ => assert!(
                     matches!(error, NativeGroundError::Invalid(_)),
                     "case {case}"
@@ -8396,6 +8441,94 @@ mod tests {
             assert_eq!(packet, original);
             assert_eq!((owner, cover, snow), before, "case {case}");
         }
+    }
+
+    #[test]
+    fn snow_deposition_accepts_ordinal_47_one_ulp_swe_geometry_without_rewriting_receipt() {
+        let (mut owner, mut cover, mut input) = dry_snow_deposition_fixture();
+        input.receipt = deposition_fixture(PrescribedPrecipitationPhase::DrySnow, 0.000_48)
+            .2
+            .receipt;
+        let receipt_mass = input.receipt.mass();
+        let receipt_enthalpy = input.receipt.enthalpy();
+        let mut snow = None;
+        let mut packet = Some(input);
+
+        owner
+            .consume_snow_deposition(&mut cover, &mut snow, &mut packet)
+            .expect("one-ULP geometry cache remains admissible");
+        let snow = snow.expect("committed sealed receipt");
+        let cache_readback = snow.layer().mass_swe_m * 1000.0;
+        assert_eq!(
+            snow.receipt().mass().as_kg_m2().to_bits(),
+            receipt_mass.as_kg_m2().to_bits()
+        );
+        assert_eq!(
+            snow.receipt().enthalpy().as_j_m2().to_bits(),
+            receipt_enthalpy.as_j_m2().to_bits()
+        );
+        assert_eq!(
+            cache_readback
+                .to_bits()
+                .abs_diff(receipt_mass.as_kg_m2().to_bits()),
+            1
+        );
+        assert!(packet.is_none());
+    }
+
+    #[test]
+    fn dry_snow_swe_cache_bound_covers_both_rounding_directions_and_power_boundaries() {
+        let upward = 0.000_48_f64;
+        let downward = f64::from_bits(0x698f_af66_fd3c_38b7);
+        assert_eq!(((upward / 1000.0) * 1000.0).to_bits() - upward.to_bits(), 1);
+        assert_eq!(
+            i128::from(((downward / 1000.0) * 1000.0).to_bits()) - i128::from(downward.to_bits()),
+            -1
+        );
+        assert!(dry_snow_swe_cache_roundtrip_is_admissible(
+            upward,
+            upward / 1000.0
+        ));
+        assert!(dry_snow_swe_cache_roundtrip_is_admissible(
+            downward,
+            downward / 1000.0
+        ));
+        assert!(!dry_snow_swe_cache_roundtrip_is_admissible(1e-9, 1e-12));
+        for mass_value in [
+            f64::from_bits(1e-9_f64.to_bits() + 1),
+            f64::MAX,
+            f64::from_bits(f64::MAX.to_bits() - 1),
+        ] {
+            assert!(dry_snow_swe_cache_roundtrip_is_admissible(
+                mass_value,
+                mass_value / 1000.0
+            ));
+        }
+        for exponent in -29..=1023 {
+            let power = 2.0_f64.powi(exponent);
+            for mass_value in [
+                power,
+                f64::from_bits(power.to_bits() - 1),
+                f64::from_bits(power.to_bits() + 1),
+            ] {
+                assert!(mass_value > 1e-9);
+                assert!(dry_snow_swe_cache_roundtrip_is_admissible(
+                    mass_value,
+                    mass_value / 1000.0
+                ));
+            }
+        }
+    }
+
+    #[test]
+    fn dry_snow_swe_cache_rejects_a_more_than_one_ulp_corruption() {
+        let mass_value = 0.000_48_f64;
+        let derived_swe = mass_value / 1000.0;
+        let corrupt_swe = f64::from_bits(derived_swe.to_bits() + 2);
+        assert!(!dry_snow_swe_cache_roundtrip_is_admissible(
+            mass_value,
+            corrupt_swe
+        ));
     }
 
     #[test]

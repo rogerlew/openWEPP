@@ -38,3 +38,8 @@ docs/work-packages/20261210-native-ground-default-adoption-001/inputs/data-revie
 docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/custody/dry_bands.py -whitespace
 docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/custody/dry_boundary.py -whitespace
 docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/resolved_transport.py -whitespace
+
+# Preserve hash-bound snow qualification patches, tool logs, and pre-edit source verbatim.
+docs/work-packages/20261217-native-snow-depletion-001/artifacts/**/*.patch -whitespace
+docs/work-packages/20261217-native-snow-depletion-001/artifacts/**/*.log -whitespace
+docs/work-packages/20261217-native-snow-depletion-001/artifacts/root-lint-fixes/ground-validators.before.rs -whitespace

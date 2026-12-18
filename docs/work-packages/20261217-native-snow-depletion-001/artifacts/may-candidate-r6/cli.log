@@ -1,0 +1,4 @@
+CLIHILL-E-021 supplied-native Direct runtime failure: direct runtime day execution failed at lane 1 day 1: native-ground initial-column admission failed: NG-E-001 generic cold clock custody
+cli_exit=1
+finished_utc=2026-12-18T02:26:06Z
+post_diff_check

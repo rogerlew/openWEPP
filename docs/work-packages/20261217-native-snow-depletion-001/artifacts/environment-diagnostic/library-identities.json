@@ -1,0 +1,21 @@
+{
+  "captured_utc": "2026-12-18T04:06:21.589353+00:00",
+  "role": "currentdiagnosticlibraryidentities; olderprotocolsrecordLDpathbutnotthesefullhashes",
+  "files": {
+    "/usr/lib/x86_64-linux-gnu/libm.so.6": {
+      "sha256": "5b6e6e88a31ee02d3b4587bdfe7a116a4cb21b941b1b3af09d03ff59b2212cb0",
+      "mtime_unix": 1796236486.0,
+      "resolved": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6": {
+      "sha256": "baacbd1e183179c7ce0fd84b812a84d52d50d6ffbe706319c3343edc0a5c96e4",
+      "mtime_unix": 1.0,
+      "resolved": "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6"
+    },
+    "/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libstdc++.so.6": {
+      "sha256": "629b09a5e6801e296ea79edd54e7ba757753bc5c18e0e9cdeea1e029d8e7dd1b",
+      "mtime_unix": 1.0,
+      "resolved": "/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libstdc++.so.6.0.34"
+    }
+  }
+}

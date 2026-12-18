@@ -1,0 +1,118 @@
+[
+  {
+    "name": "diff",
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "a38384255d825295a3778b6e24a69c7f882cd520"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797564119.4917388,
+    "wall_seconds": 0.06738686561584473,
+    "exit": 0
+  },
+  {
+    "name": "admission",
+    "command": [
+      "bash",
+      "tools/release/check_science_contract_admission.sh",
+      "--base-ref",
+      "a38384255d825295a3778b6e24a69c7f882cd520",
+      "--worktree"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797564119.559702,
+    "wall_seconds": 0.2982618808746338,
+    "exit": 0
+  },
+  {
+    "name": "anti-evasion",
+    "command": [
+      "bash",
+      "tools/release/check_authority_suite_antievasion.sh"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797564119.8586435,
+    "wall_seconds": 0.04457831382751465,
+    "exit": 0
+  },
+  {
+    "name": "NATIVEGROUND-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797564119.9035132,
+    "wall_seconds": 0.03312253952026367,
+    "exit": 0
+  },
+  {
+    "name": "NATIVEGROUND-units",
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797564119.9369419,
+    "wall_seconds": 0.07868146896362305,
+    "exit": 0
+  },
+  {
+    "name": "NATIVEPARAM-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797564120.0159473,
+    "wall_seconds": 0.032372236251831055,
+    "exit": 0
+  },
+  {
+    "name": "NATIVEPARAM-units",
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797564120.0486221,
+    "wall_seconds": 0.07306218147277832,
+    "exit": 0
+  },
+  {
+    "name": "SNOWCOVER-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797564120.1221626,
+    "wall_seconds": 0.02973031997680664,
+    "exit": 0
+  },
+  {
+    "name": "SNOWCOVER-units",
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797564120.152355,
+    "wall_seconds": 0.07017350196838379,
+    "exit": 0
+  }
+]

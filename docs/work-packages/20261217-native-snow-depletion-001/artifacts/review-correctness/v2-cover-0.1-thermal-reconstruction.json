@@ -1,0 +1,111 @@
+{
+  "actual_may_lw_down_w_m2": [
+    199.0,
+    199.8,
+    200.0,
+    200.6,
+    201.2,
+    203.3,
+    203.4,
+    204.9,
+    209.5,
+    210.3,
+    213.7,
+    221.6,
+    221.7,
+    222.5,
+    223.1,
+    225.8,
+    229.9,
+    232.3,
+    233.5,
+    233.7,
+    245.4,
+    247.7,
+    247.8,
+    272.7
+  ],
+  "angular_envelope_max_abs_w_m2": 8.196098457726473e-10,
+  "asset_payload_matches_thermal_npz": true,
+  "boundary_full_vs_coarse_refinement_max_abs_w_m2": {
+    "a": 1.4879715237725577e-08,
+    "b": 1.4878825282949038e-08
+  },
+  "calculation_source_sha256": "51750cb6109a79f2099075748b97767341f10f95909ef86b62d18f0ac5bab333",
+  "cover_fraction": 0.1,
+  "dense_grid": {
+    "full_normalized_temperature": 129,
+    "litter_temperature": 129,
+    "mass": 257,
+    "snow_temperature": 129
+  },
+  "direct_reciprocal_c_posting_residual_w_m2": 0.0,
+  "environment": {
+    "numpy": "2.2.6",
+    "python": "3.12.14"
+  },
+  "face_envelope_max_abs_w_m2": 1.0957730441846865e-12,
+  "full_vs_coarse_refinement_max_abs_w_m2": {
+    "a": 3.627987510412822e-08,
+    "b": 3.627739175726674e-08,
+    "c": 3.6276695425385697e-08
+  },
+  "inputs_sha256": {
+    "may_control": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+    "raw_v2": "5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223",
+    "rust_preparation_source": "acf33add4322f4e12542dc3422eb16cc331d8265041e2264e8e43177c439ac46",
+    "thermal_order16": "80197440a658770f9eba59adedcfea6715803787bf967628b20d4deaaeb2c6eb",
+    "thermal_order8": "b99aae2322685178dbe526374d579e6786bccf77be3ef74fc56e1473853765a3"
+  },
+  "limits_w_m2": {
+    "angular_w_m2": 1e-06,
+    "face_w_m2": 1e-08,
+    "interpolation_w_m2": 0.0001,
+    "omitted_w_m2": 1e-12
+  },
+  "method": "independent NumPy Chebyshev coefficient reconstruction plus Chebyshev-Lobatto barycentric direct raw-array receiver evaluation; no production solver called",
+  "missing_explicit_limit": "NG42/NP22 retain a spectral criterion but state no standalone order16-vs-order8 numeric threshold; values are reported and also compared with the retained 1e-4 W m^-2 interpolation/refinement limit.",
+  "explicit_predicates_pass": true,
+  "overall_status": "NOT_QUALIFIED",
+  "predicate_pass": {
+    "angular": true,
+    "face": true,
+    "interpolation_and_dense_receiver": true,
+    "omission": true,
+    "passivity": true,
+    "reciprocity": true
+  },
+  "prepared_component_vs_direct_raw_max_abs_w_m2": {
+    "a_s": 1.616484723854228e-13,
+    "b_l": 8.668621376273222e-13,
+    "c_l": 8.668621376273222e-13,
+    "c_s": 1.5631940186722204e-13
+  },
+  "prepared_receiver_vs_direct_raw_max_abs_w_m2": {
+    "litter": 6.328271240363392e-13,
+    "snow": 1.0342837697407958e-12
+  },
+  "prepared_receiver_worst_lw_down_w_m2": {
+    "litter": 199.0,
+    "snow": 272.7
+  },
+  "prepared_reciprocal_c_posting_residual_w_m2": 0.0,
+  "raw_passivity_pass": true,
+  "raw_primitive_max": 0.999369002019102,
+  "raw_primitive_min": 2.0759843600705887e-29,
+  "spectral_order16_vs_order8_receiver_max_abs_w_m2": {
+    "litter": 1.1841943869939087e-08,
+    "snow": 1.1560135959598483e-08
+  },
+  "spectral_diagnostic_below_interpolation_limit": true,
+  "spectral_receiver_worst_lw_down_w_m2": {
+    "litter": 213.7,
+    "snow": 272.7
+  },
+  "spectral_status": "NOT_QUALIFIED_MISSING_ACCEPTANCE_LIMIT",
+  "support_kg_m2": [
+    1.0,
+    4.0
+  ],
+  "v2_omitted_coefficient_sum_abs_w_m2": 0.0
+}

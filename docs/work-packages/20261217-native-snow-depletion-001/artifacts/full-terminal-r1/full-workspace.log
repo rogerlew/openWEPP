@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 48.80s
+────────────
+ Nextest run ID a7766ccc-163e-4a5c-b251-7b5236804852 with nextest profile: full
+    Starting 3012 tests across 224 binaries (41 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [ 237.155s] (3012/3012) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 320 filtered out; finished in 237.15s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact' (736371) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1483:14:
+    V3 terminal clock 47
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [1069.740s] 3012 tests run: 3011 passed (4 slow), 1 failed, 41 skipped
+        FAIL [ 237.155s] (3012/3012) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 320 filtered out; finished in 237.15s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact' (736371) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1483:14:
+    V3 terminal clock 47
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

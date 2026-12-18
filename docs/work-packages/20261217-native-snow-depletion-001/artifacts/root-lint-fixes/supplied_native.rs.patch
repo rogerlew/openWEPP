@@ -1,0 +1,183 @@
+--- docs/work-packages/20261217-native-snow-depletion-001/artifacts/root-lint-fixes/supplied_native.rs.before	2026-12-17 20:44:47.623455434 -0800
++++ crates/openwepp-runner/src/hillslope/supplied_native.rs	2026-12-17 20:44:59.005250710 -0800
+@@ -2451,6 +2451,75 @@
+         assert_eq!(frame, before_day_two, "late P2 failure is atomic");
+     }
+ 
++    fn assert_control_publication(
++        input: &super::SuppliedNativeGroundRunV1,
++        sink: &[u8],
++        input_sha256: &str,
++        label: &str,
++        pointer: &str,
++    ) {
++        let root = std::env::temp_dir().join(format!(
++            "openwepp-ng40-{label}-publication-{}",
++            std::process::id()
++        ));
++        std::fs::create_dir(&root).expect("fresh publication root");
++        let identity = &input.days[1].identity;
++        let request = crate::hillslope::supplied_native_publication::NativeDayPublication {
++            native_daily: &root,
++            run_id: input.run_binding.run_id,
++            day_ordinal: identity.day_ordinal,
++            day_interval_id: identity.day_interval_id,
++            utc_date: &identity.utc_date,
++            supplied_json_sha256: input_sha256,
++            runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++            supplied_pointer: pointer,
++            sink_bytes: sink,
++        };
++        crate::hillslope::supplied_native_publication::publish_native_day(&request)
++            .expect("reader/publication admission");
++        std::fs::remove_dir_all(root).expect("remove publication root");
++    }
++
++    fn assert_phase_receipt_summation(body: &serde_json::Value) {
++        let phases = body["cold_snow"]["clocks"]
++            .as_array()
++            .expect("r7 clocks")
++            .iter()
++            .filter_map(|clock| clock.get("phase"))
++            .collect::<Vec<_>>();
++        assert_eq!(
++            phases.len(),
++            2,
++            "the frozen control must reach two phase clocks"
++        );
++        let drainage = phases
++            .iter()
++            .map(|phase| phase["integrals"]["drainage_kg_m2"].as_f64().expect("D"))
++            .collect::<Vec<_>>();
++        let enthalpy = phases
++            .iter()
++            .map(|phase| {
++                phase["integrals"]["drainage_enthalpy_j_m2"]
++                    .as_f64()
++                    .expect("HD")
++            })
++            .collect::<Vec<_>>();
++        assert!(
++            drainage
++                .iter()
++                .zip(&enthalpy)
++                .all(|(d, hd)| hd.to_bits() == (333_600. * d).to_bits()),
++            "each phase receipt remains canonical before aggregation"
++        );
++        let ordered_mass = drainage.iter().sum::<f64>();
++        let ordered_enthalpy = enthalpy.iter().sum::<f64>();
++        assert_ne!(
++            ordered_enthalpy.to_bits(),
++            (333_600. * ordered_mass).to_bits(),
++            "this fixture discriminates receipt-preserving summation from non-associative recomputation"
++        );
++    }
++
+     #[test]
+     fn ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication() {
+         const CONTROL: &[u8] = include_bytes!(
+@@ -2519,63 +2588,14 @@
+             openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v3(&second)
+                 .expect("r7 V3 renderer preserves ordered hourly receipts");
+         let body: serde_json::Value = serde_json::from_slice(&sink).expect("r7 V3 JSON");
+-        let phases = body["cold_snow"]["clocks"]
+-            .as_array()
+-            .expect("r7 clocks")
+-            .iter()
+-            .filter_map(|clock| clock.get("phase"))
+-            .collect::<Vec<_>>();
+-        assert_eq!(
+-            phases.len(),
+-            2,
+-            "the frozen control must reach two phase clocks"
+-        );
+-        let drainage = phases
+-            .iter()
+-            .map(|phase| phase["integrals"]["drainage_kg_m2"].as_f64().expect("D"))
+-            .collect::<Vec<_>>();
+-        let enthalpy = phases
+-            .iter()
+-            .map(|phase| {
+-                phase["integrals"]["drainage_enthalpy_j_m2"]
+-                    .as_f64()
+-                    .expect("HD")
+-            })
+-            .collect::<Vec<_>>();
+-        assert!(
+-            drainage
+-                .iter()
+-                .zip(&enthalpy)
+-                .all(|(d, hd)| hd.to_bits() == (333_600. * d).to_bits()),
+-            "each phase receipt remains canonical before aggregation"
+-        );
+-        let ordered_mass = drainage.iter().sum::<f64>();
+-        let ordered_enthalpy = enthalpy.iter().sum::<f64>();
+-        assert_ne!(
+-            ordered_enthalpy.to_bits(),
+-            (333_600. * ordered_mass).to_bits(),
+-            "this fixture discriminates receipt-preserving summation from non-associative recomputation"
++        assert_phase_receipt_summation(&body);
++        assert_control_publication(
++            &projection.common,
++            &sink,
++            CONTROL_SHA256,
++            "r7",
++            "late-optical.json",
+         );
+-        let root = std::env::temp_dir().join(format!(
+-            "openwepp-ng40-r7-publication-{}",
+-            std::process::id()
+-        ));
+-        std::fs::create_dir(&root).expect("fresh r7 publication root");
+-        let identity = &projection.common.days[1].identity;
+-        let publication = crate::hillslope::supplied_native_publication::NativeDayPublication {
+-            native_daily: &root,
+-            run_id: projection.common.run_binding.run_id,
+-            day_ordinal: identity.day_ordinal,
+-            day_interval_id: identity.day_interval_id,
+-            utc_date: &identity.utc_date,
+-            supplied_json_sha256: CONTROL_SHA256,
+-            runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+-            supplied_pointer: "late-optical.json",
+-            sink_bytes: &sink,
+-        };
+-        crate::hillslope::supplied_native_publication::publish_native_day(&publication)
+-            .expect("r7 reader/publication admission");
+-        std::fs::remove_dir_all(root).expect("remove r7 publication root");
+     }
+ 
+     #[test]
+@@ -2663,26 +2683,13 @@
+                 .expect("phase95 onset")
+                 > 0.
+         );
+-        let root = std::env::temp_dir().join(format!(
+-            "openwepp-ng40-recooling-publication-{}",
+-            std::process::id()
+-        ));
+-        std::fs::create_dir(&root).expect("fresh recooling root");
+-        let identity = &projection.common.days[1].identity;
+-        let request = crate::hillslope::supplied_native_publication::NativeDayPublication {
+-            native_daily: &root,
+-            run_id: projection.common.run_binding.run_id,
+-            day_ordinal: identity.day_ordinal,
+-            day_interval_id: identity.day_interval_id,
+-            utc_date: &identity.utc_date,
+-            supplied_json_sha256: SHA,
+-            runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+-            supplied_pointer: "recooling-timing.json",
+-            sink_bytes: &sink,
+-        };
+-        crate::hillslope::supplied_native_publication::publish_native_day(&request)
+-            .expect("recooling reader/publication admission");
+-        std::fs::remove_dir_all(root).expect("remove recooling root");
++        assert_control_publication(
++            &projection.common,
++            &sink,
++            SHA,
++            "recooling",
++            "recooling-timing.json",
++        );
+     }
+ 
+     #[test]

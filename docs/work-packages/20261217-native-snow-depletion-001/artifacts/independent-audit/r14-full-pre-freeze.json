@@ -1,0 +1,13 @@
+{
+  "sha256": {
+    "crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+    "crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v2.bin": "5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223",
+    "docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py": "471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14",
+    "docs/work-packages/20261217-native-phase-publication-001/artifacts/may-terminal-r11/run/full-may-control-v2.json": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+    "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/may-bare-prefix-canonical-euler-r13.json": "c1ad5876bf12f30ce9ac7edfac76eb59b46a1d507f5d08014d8bc7fdde98dd24",
+    "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/may_independent_reference.py": "e980d9cb702c290b2c9090a1e2e9435bec232259a85dc6749b2e2f05fdf0b3c9",
+    "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/may_low_reference.py": "5337ff4592711a873024084c93e88505f18e6c563a68d29b3eec1cda06fc99bd",
+    "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/run_canonical_euler_full48.py": "301a9b4d8a005b398965c20d0077d4962156a05d29c9025bbc48f54df97c3310"
+  },
+  "status": "FROZEN_BEFORE_RESULT"
+}

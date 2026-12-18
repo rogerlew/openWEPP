@@ -1,0 +1,7 @@
+{
+  "before_sha256": "ec9e9e42b776e791aa7ab93f6f25810bad7ef728595932aecdd09a323a901c0c",
+  "after_sha256": "903378221f585ee91fb6075b83f461c32dfb88e51ae93c48a9568f9ff4dba413",
+  "before_matches_failed_run_freeze": true,
+  "only_change": "Test terminal clock lookup: assert last V3 arm phase_v3 and ordinal47, read its endpoint receipt. All mass/heat/byte/retry expectations unchanged.",
+  "static_actual_r9_operand_check": "PASS; not execution of corrected Rust regression."
+}

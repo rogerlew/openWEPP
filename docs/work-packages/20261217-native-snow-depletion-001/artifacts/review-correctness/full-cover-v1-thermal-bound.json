@@ -1,0 +1,77 @@
+{
+  "actual_may_lw_down_w_m2": [
+    199.0,
+    199.8,
+    200.0,
+    200.6,
+    201.2,
+    203.3,
+    203.4,
+    204.9,
+    209.5,
+    210.3,
+    213.7,
+    221.6,
+    221.7,
+    222.5,
+    223.1,
+    225.8,
+    229.9,
+    232.3,
+    233.5,
+    233.7,
+    245.4,
+    247.7,
+    247.8,
+    272.7
+  ],
+  "boundary_omitted_coefficient_sum_max_abs_w_m2": {
+    "a": 2.0480996756527493e-13,
+    "b": 2.0657650418532204e-13
+  },
+  "calculation_source_sha256": "a38c0ba7ee76164d4c66c36f6e59ad4967d0338167794443ce0b7486fd9dfc12",
+  "composed_receiver_dense_max_abs_w_m2": {
+    "litter": 2.252195303672965e-12,
+    "snow": 7.234017701538903e-12
+  },
+  "composed_receiver_worst_lw_down_w_m2": {
+    "litter": 213.7,
+    "snow": 221.7
+  },
+  "cover_fraction": 1.0,
+  "dense_grid": {
+    "litter_temperature": 129,
+    "mass": 257,
+    "snow_temperature": 129
+  },
+  "emission_channel_dense_max_abs_w_m2": {
+    "a": 4.400121068817497e-12,
+    "b": 5.402596015071659e-12,
+    "c": 4.865484366538017e-12
+  },
+  "emission_omitted_coefficient_sum_abs_w_m2": {
+    "a": 7.700768133636696e-12,
+    "b": 8.122452528781957e-12,
+    "c": 7.781879829017555e-12
+  },
+  "environment": {
+    "numpy": "2.2.6",
+    "python": "3.12.14"
+  },
+  "f1_limit_pass": false,
+  "inputs_sha256": {
+    "may_control": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+    "raw_v1": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+    "thermal_npz": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712"
+  },
+  "method": "independent NumPy reconstruction of V1 full 33x17 versus retained 13x11 thermal series",
+  "omitted_coefficient_sum_max_abs_w_m2": 8.122452528781957e-12,
+  "retained_absolute_limit_w_m2": 1e-12,
+  "scaled_to_cover_0_04": {
+    "composed_receiver_dense_max_abs_w_m2": {
+      "litter": 9.00878121469186e-14,
+      "snow": 2.8936070806155613e-13
+    },
+    "omitted_coefficient_sum_max_abs_w_m2": 3.2489810115127827e-13
+  }
+}

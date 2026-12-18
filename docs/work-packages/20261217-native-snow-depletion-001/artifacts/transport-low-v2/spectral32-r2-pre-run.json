@@ -1,0 +1,76 @@
+{
+  "declared_before_execution_utc": "2026-12-18T03:17:56.119072+00:00",
+  "role": "REFERENCE_ONLY_NO_RUNTIME_ASSET_CHANGE",
+  "protocol": {
+    "coarse_order": 16,
+    "fine_order": 32,
+    "cover_fraction": 0.1,
+    "actual_may_longwave_w_m2": [
+      199.0,
+      199.8,
+      200.0,
+      200.6,
+      201.2,
+      203.3,
+      203.4,
+      204.9,
+      209.5,
+      210.3,
+      213.7,
+      221.6,
+      221.7,
+      222.5,
+      223.1,
+      225.8,
+      229.9,
+      232.3,
+      233.5,
+      233.7,
+      245.4,
+      247.7,
+      247.8,
+      272.7
+    ],
+    "mass_kg_m2_grid": [
+      1,
+      4,
+      257
+    ],
+    "snow_temperature_k_grid": [
+      265,
+      273.15,
+      129
+    ],
+    "litter_temperature_k_grid": [
+      265,
+      320,
+      129
+    ],
+    "receiver_limits_w_m2": {
+      "snow": 5.555555555555555e-10,
+      "litter": 5.555555555555555e-10
+    },
+    "comparison": "Reconstruct both raw quadrature projections; evaluate dense receiver differences and absolute coefficient-sum bounds for their difference. Both must meet the frozen per-receiver limit. Existing angular/face/interpolation/omission criteria remain additional.",
+    "old_8_vs_16": "diagnostic_only"
+  },
+  "environment": {
+    "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [GCC 15.2.0]",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "miepython": "3.0.2"
+  },
+  "files_sha256": {
+    "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/_virtualenv.py": "cfb3db86aaa53bb62b5ff764970bec2d71c9228590a0ebec57f6ec926cc0bf1a",
+    "/workdir/openWEPP-ecohydrology-reset/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "ea09ee31a7b27d8524a715f638bb294203846e0b43f015dccc5ce753d5a495b6",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/inputs/data-review/warren-brandt-2008-ice-optics.dat": "891d0e0690cc6c6ed2dfe81291fa20a3af177fa85ef93127c58c5f86d3c370af",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/angular/phase.py": "b9aed2cbad27c4948058375a9d1e86d6276044631f8b0b03ee0c1b65b051189f",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/ordinates/optics.py": "e0c2a5a60b4ebadc0ad7e02124feb71173faa58d8d79e4843d57bfc02975316d",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/ordinates/slab.py": "e933db6fb0794efecc1e52139248daa32aa9c33ce3f09ac5de546d247d5dab75",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/resolved_transport.py": "581ae5943fecf4c62f750f804b30412f37b55aeca85664f10ce733f1446a8758",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/solar/finite_optics.py": "206aa246539a82181ade6741e06b11334170c2f1e7c39a1d244c8b58e945bd40",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/may-terminal-r11/run/full-may-control-v2.json": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/capture_low_support_order32.py": "13467a29367ab5a587c544466812e744a84dea33c44816f5abd37768ae3e197f",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/thermal-low-v2.npz": "80197440a658770f9eba59adedcfea6715803787bf967628b20d4deaaeb2c6eb"
+  },
+  "diagnostic_predecessor": "Order32 call rejected by historical helper order whitelist before any raw evaluation; original script retained as capture_low_support_order32_rejected.py. Same declared criterion and panel formula; no changed scientific measurement predicate."
+}

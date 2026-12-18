@@ -1,0 +1,26 @@
+[
+  {
+    "argv": [
+      "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/bin/python3.12",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/compare_canonical_full48_r8.py",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/r16-execution/full48.json",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r8/run/native-days/20240501/lane-000/day-1.json",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/r16-execution/compare_canonical_full48_r8.json"
+    ],
+    "exit": 0,
+    "output_sha256": "887cd5d062a5682074db03a8b1cd9faf4282ee437756e7b40de944166b24c6a0",
+    "unchanged": true
+  },
+  {
+    "argv": [
+      "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/bin/python3.12",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/r15-comparator-source/compare_complete_coordinates_r15.py",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/r16-execution/full48.json",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r8/run/native-days/20240501/lane-000/day-1.json",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/r16-execution/compare_complete_coordinates_r15.json"
+    ],
+    "exit": 0,
+    "output_sha256": "8e05dab647548b4c0c98dfb9085680a559e67345d885f2203deb65cb63da6f3e",
+    "unchanged": true
+  }
+]

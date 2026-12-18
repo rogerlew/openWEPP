@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/capture_low_support_order32.py", line 68, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/capture_low_support_order32.py", line 31, in main
+    nodes = transport.rule(32)
+            ^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/resolved_transport.py", line 46, in rule
+    require(order in (8,16),'order')
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/resolved_transport.py", line 30, in require
+    raise TransportError(label)
+resolved_transport.TransportError: order

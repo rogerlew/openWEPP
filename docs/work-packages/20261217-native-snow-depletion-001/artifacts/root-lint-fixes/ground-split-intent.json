@@ -1,0 +1,5 @@
+{
+  "scope": "Proposal only; main source writer applies after review. Extract shape state/ledger helpers and physical soil helper; preserve all short-circuit order and arithmetic.",
+  "original_sha256": "3a6655eeb188e98bfd6bbe0216359450a2f08082635f4027d0656438a9e03d65",
+  "source_path": "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs"
+}

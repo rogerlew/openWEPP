@@ -1,0 +1,10 @@
+{
+  "source": "independent-audit/may-bare-prefix-canonical-euler-r13.json",
+  "source_sha256": "c1ad5876bf12f30ce9ac7edfac76eb59b46a1d507f5d08014d8bc7fdde98dd24",
+  "source_bytes": 71526519,
+  "gzip_path": "publication-compressed/may-bare-prefix-canonical-euler-r13.json.gz",
+  "gzip_sha256": "93dcee47f723ae8c533ec6f053ff60833b9281b9631e7f5fab82d521ed0348a9",
+  "gzip_bytes": 11839732,
+  "roundtrip_exact": true,
+  "wall_seconds": 0.9175000190734863
+}

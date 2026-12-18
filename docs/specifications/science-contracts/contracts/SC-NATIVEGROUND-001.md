@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 40
+contract_version: 43
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -2270,11 +2270,146 @@ link/manifest or late failure restores the prior owner and publishes neither
 V3 bytes nor an orphan. It grants no default activation, WAT/PASS/general publication
 qualification, watershed routing, or legacy V1/V2 consumer expansion.
 
+## Revision 41. Continuous ordinary cold material support (prospective authority)
+
+[DIRECT][Ran] The frozen supplied-May control reaches clock 36 with accepted
+pre-state `S=0.08032922713858286 kg m^-2`, `f=0.027676284124843353`, and
+therefore producer-localized covered mass `m=S/f=2.902457092008103 kg m^-2`.
+The prior `[4,11]` response guard exposes a material-response support gap at
+that producer endpoint. Independent review must still establish the complete
+denominator, endpoint chronology, and receiver lineage before any trajectory
+or localization claim beyond that observed rejection. The existing V1 raw basis remains immutable at SHA-256
+`183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7`.
+
+[INFERENCE][Static] Ordinary resolved dry cold support is `1<m<=11 kg m^-2`
+on the covered-mass basis, subject to every other revision 36--40 admission,
+forcing, phase, solver-cap, closure, and atomicity requirement. It is one
+canonical RK4 step-doubling solve and not a new low-mass solver. Before
+integration, prepare both immutable qualified material responses. At every
+stage select V2 for `1<m<4` and V1 for `4<=m<=11`; values at 4 always use V1.
+This material partition is not a phase/event boundary: a stage may pass it
+continuously inside the same canonical solve, with no restart, retry, or
+failure-driven basis change. The two bases share the exact physical node
+`m=4`; no interpolation, extrapolation, blended table, date/fixture selector,
+precision retry, fallback, or alteration of V1 may bridge their supports.
+`m<=1`, `m>11`, nonfinite material, basis/custody
+mismatch, and all other unsupported phase or optical states retain typed,
+atomic rejection.
+
+V2 is a separately authenticated full-spectrum raw capture on the Chebyshev
+nodes `[1,4]`, with its own header/digest and the same retained wavelength,
+angular, and material primitive layout as V1. It must retain primitive arrays
+for independent reconstruction. Its actual-forcing thermal and shortwave
+preparation applies the existing angular, face, spectral refinement,
+interpolation/omitted-series, reciprocal/passivity, and four-operand rules;
+the V1 authenticated solar material triples may be copied byte-for-byte as
+material primitives, but their low-mass boundary response is independently
+qualified. A thermal-only asset never admits positive shortwave.
+
+`INV-NATIVEGROUND-041`: both support responses bind their own authenticated
+primitive basis before integration, and each stage selects only its current
+mass support. Contract-derived tests retain V1 digest and all `4..=11`
+results, prove exact node-4 joining and two-sided within-clock crossing,
+exercise low thermal and actual positive-SW paths, reject each exterior and
+basis mismatch atomically, and demonstrate that neither support basis reaches
+the other by extrapolation. This prospective authority grants no whole-May
+trajectory, full-B, release, default, or independent-acceptance claim.
+
+## Revision 42. Bounded ordinary cover numerical support (prospective authority)
+
+SC-SNOWCOVER physical cover remains `[0,1]`. Ordinary two-basis optical
+preparation is numerically supported only for finite `0<f<=0.1`; exterior f
+is typed atomic rejection, never a cover clamp, source adjustment, selector,
+solver restart, or fallback. At fixed `m=S/f`, prepare both bases from the
+same forcing and retain exact `f*covered+(1-f)*bare` snow, floor and reflected
+top balance. Revision-41 current-stage V2/V1 mass selection and canonical RK4
+step-doubling are unchanged.
+
+Endpoint and actual-May f=.1 qualification retain every existing absolute
+angular, face, spectral, interpolation, omitted-series, reciprocal, passive
+and closure criterion. V2 additionally requires independent dense prepared
+thermal snow/litter reconstruction and reciprocal receiver postings. V1
+former-support outputs remain frozen; no representation-by-failure or bound
+weakening is authorized. Published `raw_basis_sha256` remains caller V1
+identity only; V2 digest/version is the separate authenticated internal engine
+asset of SC-NATIVEPARAM-001 Revision 22, without public selector or grammar
+change.
+
+[INFERENCE][Static] Before measuring a new order-32 V2 reference capture,
+freeze a separate spectral-accuracy allocation for the unchanged May forcing
+cohort: the maximum absolute order-16 versus order-32 receiver power difference
+must be <= `(1e-6 J m^-2)/(1800 s) = 5.555555555555556e-10 W m^-2`, separately
+for snow and litter, at f=0.1 over the actual May downward-longwave values,
+covered mass 1--4 kg m^-2 (one-sided at 1), snow temperature 265--273.15 K and
+litter temperature 265--320 K. Retain the exact grid and coefficient-bound
+protocol before execution. This allocates at most 1e-6 J m^-2 over one clock
+under the checked power bound; it is an additional numerical-accuracy criterion,
+not a claim that algebraic closure proves spectral accuracy. Existing angular,
+face, interpolation and omission thresholds remain unchanged. The earlier
+order-8/order-16 observations are diagnostic, not retroactive PASS/FAIL against
+this new criterion. The order-32 capture is independent evidence, never a new
+runtime asset or fallback. Cohort qualification does not establish a broader
+forcing-domain accuracy claim.
+
+`INV-NATIVEGROUND-042`: bounded f preparation authenticates both bases,
+preserves affine tile accounting and SC-SNOWCOVER state semantics, rejects
+exterior f atomically, and distinguishes V1 publication identity from V2
+engine binding.
+
+## Revision 43. Dry-arrival SWE geometry cache round-off (prospective authority)
+
+[DIRECT][Ran] The retained unchanged-May r7 diagnostic rejects the ordinal-47
+dry receipt before mutation with `m=4.80000000000000012e-4 kg m^-2`,
+`swe=m/1000=4.80000000000000063e-7 m`, and derived readback
+`1000*swe=4.80000000000000066e-4 kg m^-2`.  This is one adjacent binary64
+representable value, not a changed receipt.  The diagnostic source, binary and
+log are retained under the active package's `artifacts/may-diagnostic-r7/`.
+
+[INFERENCE][Static] For a sealed dry arrival, the caloric receipt's
+`m_receipt` (`kg m^-2`) and `H_receipt` (`J m^-2`) are the authoritative
+material/energy stores.  `NativeGroundDrySnow.upper_mass`,
+`upper_enthalpy`, and any partition stores retain those receipt-coordinate
+values; no SWE conversion may replace, snap, re-round, or alter them.
+`DirectSnowLayerState.mass_swe_m` is the derived water-equivalent geometry
+cache `m_receipt / rho_water`, in metres, with `rho_water=1000 kg m^-3`.
+It supplies thickness/thermal geometry only.  For this path the actual carry
+is the clone of `DirectLaneFrame.native_ground_owner`, whose
+`NativeGroundConsumer` retains its occupied-snow event through day-candidate
+seed, commit and rejected retry.  That clone retains the sealed receipt,
+upper/lower material and enthalpy stores, and the derived layer together; it
+does not reconstruct a receipt, ledger term, cover observation, or published
+V1/V2/V3 field from SWE. Existing V1/V2/V3 grammars and their readers remain
+unchanged.
+
+For an admitted finite positive dry receipt (`m_receipt > 1e-9 kg m^-2`),
+both the derived SWE and its `kg m^-2` readback must be finite and positive.
+IEEE-754 binary64 round-to-nearest-even of `fl(1000 * fl(m_receipt / 1000))`
+is admitted only when its positive-bit-pattern distance from `m_receipt` is
+at most one adjacent representable `kg m^-2` value.  This is a dimensional
+cache-readback predicate, not a ledger, cover, solver, material-conservation,
+or energy tolerance.  It deliberately excludes subnormal/zero/nonfinite
+inputs through the existing donor guard and excludes every cache value more
+than one ULP away.  The implementation must check this predicate before a
+candidate is committed; it must never canonicalize the receipt or use the
+readback as the material owner.
+
+`INV-NATIVEGROUND-043`: contract-derived tests cover the actual
+`0.00048 kg m^-2` receipt, both one-ULP rounding directions, power-of-two
+neighbours across the admitted normal range, and a deliberately more-than-one
+ULP corrupt SWE cache.  They prove receipt mass/enthalpy bit identity and
+partition conservation after cache construction, retain atomic rollback for a
+rejected cache, and prove that the native-owner day-candidate/commit/retry
+path retains receipt, partitions and cache together. No numerical/ledger
+tolerance, input value, cover rule, solver,
+or public grammar changes under this revision.  Qualification, trajectory,
+full-B, and default activation remain HOLD.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
 | `NATIVEGROUND-ARRIVAL` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-022` | `hard-invariant-native-ground-runtime-v1` | Timed dry deposition and occupied-clock exclusion. |
+| `NATIVEGROUND-ARRIVAL-SWE-CACHE` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-043` | `prospective-review-required` | Receipt-coordinate material/enthalpy remain authoritative; bounded SWE cache remains attached to the native-owner candidate/commit/retry lineage without grammar change. |
 | `NATIVEGROUND-MELT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-023` | `hard-invariant-native-ground-runtime-v1` | Draining isothermal unresolved ice. |
 | `NATIVEGROUND-RESOLVED` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-024, INV-NATIVEGROUND-025, INV-NATIVEGROUND-026` | `hard-invariant-native-ground-runtime-v1` | Dry one-volume continuation of the live June arrival. |
 | `NATIVEGROUND-CONTACT` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-021` | `hard-invariant-native-ground-runtime-v1` | Dry clock-start projection and exhaustive contact only. |
@@ -2321,6 +2456,7 @@ reserved to later authority.
 | `2026-12-11` | `15` | `Codex` | Added external supplied-H preparation allowance; receiver and default activation remain excluded. |
 | `2026-12-16` | `35` | `Codex` | Adopted static authority for default-off ordinary single-lane supplied-native admission and a receipt-derived native-only sink; no legacy callback, PASS, solver, or activation change. |
 | `2026-12-17` | `40` | `Codex` | Drafted bounded ordinary resolved warming-to-H0/isothermal-draining continuation with typed unsupported phase boundaries; independent review and implementation remain required. |
+| `2026-12-18` | `43` | `Codex` | Added bounded receipt-to-SWE geometry-cache round-off authority; receipt material/enthalpy, carry/restart and V1/V2/V3 grammar remain unchanged. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate |
 |---|---|---|---|---|---|

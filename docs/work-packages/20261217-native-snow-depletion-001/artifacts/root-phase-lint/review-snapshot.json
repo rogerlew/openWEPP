@@ -1,0 +1,11 @@
+{
+  "path": "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs",
+  "sha256": "6af1918c49ca2745b6160adcfdd2e0a85a848c400c084f4f390541671f9899cb",
+  "scope": "Phase/wire/ground/all-clock/fixture extraction complete; raw daily function remains unchanged pending staged patch.",
+  "validation": {
+    "runner_check_r1": 0,
+    "runner_check_r2": 0,
+    "publication_controls": "34/34 PASS ae0035e5-2a11-4ca7-ad25-b44e85f51f0d",
+    "strict_clippy": "HOLD raw daily size/locals only after one literal-only correction to r4"
+  }
+}

@@ -153,7 +153,7 @@ pub enum SnowfallTiming {
     StartOfClock,
     RightEndpoint,
 }
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SnowHistoryReceipt {
     pub kind: SnowHistoryKind,
     pub amount: SnowMassKgM2,

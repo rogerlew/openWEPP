@@ -1,0 +1,67 @@
+[
+  {
+    "name": "format",
+    "command": [
+      "tools/dev/develop",
+      "bash",
+      "-eu",
+      "-c",
+      "export TMPDIR=\"$1\"; shift; exec tools/dev/heavy \"$@\"",
+      "validation",
+      "/tmp/sdfqk1oxx6",
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797565730.4234178,
+    "wall_seconds": 2.0421836376190186,
+    "exit": 1
+  },
+  {
+    "name": "clippy",
+    "command": [
+      "tools/dev/develop",
+      "bash",
+      "-eu",
+      "-c",
+      "export TMPDIR=\"$1\"; shift; exec tools/dev/heavy \"$@\"",
+      "validation",
+      "/tmp/sdfqk1oxx6",
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797565732.4658585,
+    "wall_seconds": 1.8282103538513184,
+    "exit": 1
+  },
+  {
+    "name": "doctests",
+    "command": [
+      "tools/dev/develop",
+      "bash",
+      "-eu",
+      "-c",
+      "export TMPDIR=\"$1\"; shift; exec tools/dev/heavy \"$@\"",
+      "validation",
+      "/tmp/sdfqk1oxx6",
+      "cargo",
+      "test",
+      "--workspace",
+      "--doc",
+      "--locked"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797565734.294331,
+    "wall_seconds": 1.9425170421600342,
+    "exit": 1
+  }
+]

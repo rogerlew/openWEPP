@@ -1,0 +1,59 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 46.00s
+────────────
+ Nextest run ID 831770e6-b0c2-4710-93e4-9f97d47507d2 with nextest profile: full
+    Starting 3006 tests across 224 binaries (41 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.016s] (1696/3006) openwepp-hillslope-orchestrator native_ground::resolved::solar_slab::tests::boundary_rejects_unsupported_ordinary_layer_domains
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solar_slab::tests::boundary_rejects_unsupported_ordinary_layer_domains ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solar_slab::tests::boundary_rejects_unsupported_ordinary_layer_domains
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 863 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solar_slab::tests::boundary_rejects_unsupported_ordinary_layer_domains' (354198) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:672:9:
+    assertion failed: call(&[RawLayer {
+                            covered_mass_kg_m2: 3.999_999_999_999_999_6,
+                            ..admitted
+                        }]).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [1013.287s] 3006 tests run: 3005 passed (5 slow), 1 failed, 41 skipped
+        FAIL [   0.016s] (1696/3006) openwepp-hillslope-orchestrator native_ground::resolved::solar_slab::tests::boundary_rejects_unsupported_ordinary_layer_domains
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solar_slab::tests::boundary_rejects_unsupported_ordinary_layer_domains ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solar_slab::tests::boundary_rejects_unsupported_ordinary_layer_domains
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 863 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solar_slab::tests::boundary_rejects_unsupported_ordinary_layer_domains' (354198) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:672:9:
+    assertion failed: call(&[RawLayer {
+                            covered_mass_kg_m2: 3.999_999_999_999_999_6,
+                            ..admitted
+                        }]).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

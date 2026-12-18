@@ -1,0 +1,7 @@
+{
+  "intent": "Test-only Clippy corrections: bit snapshot field names, borrowed fixture argument, extracted frame setup. Preserve exact assertions, constructor seam, and execution.",
+  "before": {
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "ee616d13d4a335df18afac9f73250c477cdee7467fef1af8c8c9b493e0d9305c",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "2769286218258e63f92d35c4ef6fc1862f39bcdfad923d2ce794ac8d514e5c85"
+  }
+}

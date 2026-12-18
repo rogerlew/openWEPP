@@ -1,0 +1,211 @@
+{
+  "arms": {
+    "10": {
+      "breaches": [],
+      "coverage": "cold clocks with producer snow+ground records; phase rows excluded because phase uses integral schema compared separately",
+      "maxima": {
+        "age_moment_kg_day_m2": {
+          "delta": -3.252606517456513e-17,
+          "ordinal": 33
+        },
+        "contact_j_m2": {
+          "delta": -2.984279490192421e-13,
+          "ordinal": 33
+        },
+        "frost_kg_m2": {
+          "delta": 4.655504836346448e-19,
+          "ordinal": 18
+        },
+        "litter_lw_j_m2": {
+          "delta": 6.111804395914078e-10,
+          "ordinal": 15
+        },
+        "litter_sensible_j_m2": {
+          "delta": 1.6298145055770874e-09,
+          "ordinal": 33
+        },
+        "litter_sw_j_m2": {
+          "delta": 1.280568540096283e-09,
+          "ordinal": 32
+        },
+        "snow_lw_j_m2": {
+          "delta": -2.0179413695586845e-12,
+          "ordinal": 30
+        },
+        "snow_sensible_j_m2": {
+          "delta": 1.3500311979441904e-12,
+          "ordinal": 30
+        },
+        "snow_sw_j_m2": {
+          "delta": -9.663381206337363e-13,
+          "ordinal": 32
+        },
+        "soil_face_0_j_m2": {
+          "delta": 5.311449058353901e-10,
+          "ordinal": 20
+        },
+        "soil_face_1_j_m2": {
+          "delta": -3.420609573367983e-09,
+          "ordinal": 33
+        },
+        "soil_face_2_j_m2": {
+          "delta": -2.877641236409545e-09,
+          "ordinal": 30
+        },
+        "soil_face_3_j_m2": {
+          "delta": -4.46016201749444e-09,
+          "ordinal": 29
+        },
+        "soil_face_4_j_m2": {
+          "delta": -2.115484676323831e-09,
+          "ordinal": 32
+        },
+        "soil_face_5_j_m2": {
+          "delta": 1.3742464943788946e-09,
+          "ordinal": 33
+        },
+        "soil_face_6_j_m2": {
+          "delta": -3.1886884244158864e-09,
+          "ordinal": 28
+        },
+        "soil_face_7_j_m2": {
+          "delta": 4.705725586973131e-09,
+          "ordinal": 33
+        },
+        "soil_face_8_j_m2": {
+          "delta": 2.0709194359369576e-09,
+          "ordinal": 27
+        },
+        "soil_face_9_j_m2": {
+          "delta": -2.1443611331051216e-09,
+          "ordinal": 15
+        },
+        "sublimation_kg_m2": {
+          "delta": -6.776263578034403e-19,
+          "ordinal": 32
+        },
+        "vapor_in_j_m2": {
+          "delta": 1.3179457525325233e-12,
+          "ordinal": 18
+        },
+        "vapor_out_j_m2": {
+          "delta": 1.410871419693649e-12,
+          "ordinal": 18
+        }
+      },
+      "unmapped": "face0 and age moment lack like-for-like producer values in cold publication"
+    },
+    "3": {
+      "breaches": [],
+      "coverage": "cold clocks with producer snow+ground records; phase rows excluded because phase uses integral schema compared separately",
+      "maxima": {
+        "age_moment_kg_day_m2": {
+          "delta": -3.252606517456513e-17,
+          "ordinal": 32
+        },
+        "contact_j_m2": {
+          "delta": -2.4158453015843406e-13,
+          "ordinal": 33
+        },
+        "frost_kg_m2": {
+          "delta": 1.3213713977167085e-19,
+          "ordinal": 25
+        },
+        "litter_lw_j_m2": {
+          "delta": 5.529727786779404e-10,
+          "ordinal": 15
+        },
+        "litter_sensible_j_m2": {
+          "delta": -1.862645149230957e-09,
+          "ordinal": 32
+        },
+        "litter_sw_j_m2": {
+          "delta": 1.979060471057892e-09,
+          "ordinal": 32
+        },
+        "snow_lw_j_m2": {
+          "delta": -2.1032064978498966e-12,
+          "ordinal": 30
+        },
+        "snow_sensible_j_m2": {
+          "delta": 9.521272659185342e-13,
+          "ordinal": 30
+        },
+        "snow_sw_j_m2": {
+          "delta": -1.3073986337985843e-12,
+          "ordinal": 32
+        },
+        "soil_face_0_j_m2": {
+          "delta": 1.4551915228366852e-09,
+          "ordinal": 16
+        },
+        "soil_face_1_j_m2": {
+          "delta": -7.556081982329488e-09,
+          "ordinal": 12
+        },
+        "soil_face_2_j_m2": {
+          "delta": -4.423782229423523e-09,
+          "ordinal": 22
+        },
+        "soil_face_3_j_m2": {
+          "delta": -5.137053449288942e-09,
+          "ordinal": 15
+        },
+        "soil_face_4_j_m2": {
+          "delta": -4.129560693399981e-09,
+          "ordinal": 23
+        },
+        "soil_face_5_j_m2": {
+          "delta": 3.0368028092198074e-09,
+          "ordinal": 22
+        },
+        "soil_face_6_j_m2": {
+          "delta": 3.359673428349197e-09,
+          "ordinal": 23
+        },
+        "soil_face_7_j_m2": {
+          "delta": 2.750311978161335e-09,
+          "ordinal": 17
+        },
+        "soil_face_8_j_m2": {
+          "delta": -3.552941052475944e-09,
+          "ordinal": 29
+        },
+        "soil_face_9_j_m2": {
+          "delta": -2.5254394131479785e-09,
+          "ordinal": 22
+        },
+        "sublimation_kg_m2": {
+          "delta": -2.913793338554793e-19,
+          "ordinal": 30
+        },
+        "vapor_in_j_m2": {
+          "delta": 3.9968028886505635e-13,
+          "ordinal": 25
+        },
+        "vapor_out_j_m2": {
+          "delta": -1.1795009413617663e-12,
+          "ordinal": 30
+        }
+      },
+      "unmapped": "face0 and age moment lack like-for-like producer values in cold publication"
+    }
+  },
+  "mapping": {
+    "13": "snow.frost",
+    "14": "snow.sublimation",
+    "15": "snow.vapor_in",
+    "16": "snow.vapor_out",
+    "17": "snow.lw",
+    "18": "ground.q_lw",
+    "19": "snow.sensible",
+    "20": "ground.sensible",
+    "21": "snow.contact",
+    "22..31": "ground face0 then internal faces1..9",
+    "33": "age moment",
+    "34": "snow.sw",
+    "35": "ground.q_sw"
+  },
+  "schema": "openwepp.r13-gross-coordinate-comparison",
+  "status": "POST_RUN_NOT_SEED"
+}

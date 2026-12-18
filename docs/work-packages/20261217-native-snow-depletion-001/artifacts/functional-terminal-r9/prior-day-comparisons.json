@@ -1,0 +1,23 @@
+[
+  {
+    "case": "r3",
+    "prior": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/functional-geometry-r8/r3/native-days/2026121701/lane-000/day-2.json",
+    "terminal": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/functional-terminal-r9/r3/native-days/2026121701/lane-000/day-2.json",
+    "sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9",
+    "byte_identical": true
+  },
+  {
+    "case": "two-phase",
+    "prior": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/functional-geometry-r8/two-phase/native-days/2026121701/lane-000/day-2.json",
+    "terminal": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/functional-terminal-r9/two-phase/native-days/2026121701/lane-000/day-2.json",
+    "sha256": "60dc22fc48fa65e57fd6158351ad3a976afe958ad92324bc9216649022e32bd5",
+    "byte_identical": true
+  },
+  {
+    "case": "recooling",
+    "prior": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/functional-geometry-r8/recooling/native-days/2026121701/lane-000/day-2.json",
+    "terminal": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/functional-terminal-r9/recooling/native-days/2026121701/lane-000/day-2.json",
+    "sha256": "a5e3fa6ae6764ab5cb8287a7493906c44167c473869f5d60699508cbe271c06d",
+    "byte_identical": true
+  }
+]

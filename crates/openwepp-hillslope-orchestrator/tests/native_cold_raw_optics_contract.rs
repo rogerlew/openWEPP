@@ -122,7 +122,13 @@ fn public_thermal_domain_rejects_invalid_and_overflow_operands() {
         (3.999, 0.0125, 270.0, 265.0, 250.0),
         (11.001, 0.0125, 270.0, 265.0, 250.0),
         (7.5, 0.0, 270.0, 265.0, 250.0),
-        (7.5, 0.040_001, 270.0, 265.0, 250.0),
+        (
+            7.5,
+            f64::from_bits(0.1_f64.to_bits() + 1),
+            270.0,
+            265.0,
+            250.0,
+        ),
         (7.5, 0.0125, 264.999, 265.0, 250.0),
         (7.5, 0.0125, 270.0, 264.999, 250.0),
         (7.5, 0.0125, 270.0, 320.001, 250.0),
@@ -132,6 +138,7 @@ fn public_thermal_domain_rejects_invalid_and_overflow_operands() {
     ] {
         assert!(ColdThermalForcing::new(mass, cover, snow, litter, sky).is_err());
     }
+    assert!(ColdThermalForcing::new(7.5, 0.1, 270.0, 265.0, 250.0).is_ok());
     assert!(ColdThermalForcing::from_longwave(7.5, 0.0125, 270.0, 265.0, f64::INFINITY).is_err());
     assert!(ColdThermalForcing::from_longwave(7.5, 0.0125, 270.0, 265.0, f64::MAX).is_ok());
 }

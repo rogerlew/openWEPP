@@ -1,0 +1,16 @@
+{
+  "stopped_utc": "2026-12-18T03:21:19.245508+00:00",
+  "pids": [
+    376189,
+    376220,
+    376221,
+    376222,
+    376223,
+    376224,
+    376225,
+    376226,
+    376227
+  ],
+  "reason": "Eight workers each acquired31 threads; no first progress/raw output after3min. Restart with explicit one-thread numerical libraries; criterion and transport math unchanged.",
+  "status": "RESOURCE_CONFIGURATION_DIAGNOSTIC_NOT_SCIENTIFIC_RESULT"
+}

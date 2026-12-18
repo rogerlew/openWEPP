@@ -174,9 +174,13 @@ pub(super) fn select_and_execute(
                 &supplied_digest,
                 "supplied_native_v2.binding_snapshot",
             )?;
-            let sink =
+            let sink = if result.has_phase_continuation() {
+                openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v3(&result)
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?
+            } else {
                 openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(&result)
-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?
+            };
             let identity = &projection.common.days[index].identity;
             publish_native_day(&NativeDayPublication {
                 native_daily: &config.native_daily,
@@ -824,13 +828,16 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
+    use sha2::Digest;
+
     use crate::api::HillslopeRunRequest;
     use crate::errors::{HillslopeCliError, SuppliedNativeGroundAdmissionError};
     use crate::policy::SidecarPolicy;
     use crate::{HillslopeRuntimeSelectionPolicy, execute_hillslope_run_with_runtime_policy};
 
     use super::super::supplied_native_publication::{
-        set_test_day_manifest_publication_failure, set_test_final_manifest_failure,
+        DayPublicationFault, set_test_day_manifest_publication_failure,
+        set_test_day_publication_failure, set_test_final_manifest_failure,
     };
     use super::{
         TEST_MUTATE_RUNFILE_AFTER_DAY_ONE, TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE,
@@ -888,11 +895,44 @@ mod tests {
         .expect("supplied input");
     }
 
+    fn write_native_v2_runfile_bytes(dir: &Path, supplied: &[u8]) {
+        fs::write(
+            dir.join("native.run.toml"),
+            "schema = \"openwepp-hillslope-runfile-v1\"\nrun_name = \"native\"\nunit_system = \"metric\"\n\n[inputs]\nsupplied_native_ground_v2 = \"supplied.json\"\n\n[outputs]\nnative_daily = \"native-days\"\n",
+        )
+        .expect("runfile");
+        fs::write(dir.join("supplied.json"), supplied).expect("exact supplied input");
+    }
+
     fn fixture() -> serde_json::Value {
         serde_json::from_slice(include_bytes!(
             "../../../../tests/fixtures/native_supplied/two_days.json"
         ))
         .expect("fixture json")
+    }
+
+    fn r3_phase_fixture() -> serde_json::Value {
+        const CONTROL: &[u8] = include_bytes!(
+            "../../../../docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/ng40-late-arrival-v2-r3.json"
+        );
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(CONTROL)),
+            "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47",
+            "the transaction regression must retain the frozen R3 input"
+        );
+        serde_json::from_slice(CONTROL).expect("R3 fixture JSON")
+    }
+
+    fn frozen_may_v2_fixture() -> &'static [u8] {
+        const CONTROL: &[u8] = include_bytes!(
+            "../../../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-control-r1/full-may-control-v2.json"
+        );
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(CONTROL)),
+            "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+            "the full-May Direct/publication regression must retain the frozen V2 input"
+        );
+        CONTROL
     }
 
     fn native_request(dir: &Path, manifest_path: PathBuf) -> HillslopeRunRequest {
@@ -923,7 +963,11 @@ mod tests {
     }
 
     fn day_pair_bytes(dir: &Path) -> BTreeMap<String, Vec<u8>> {
-        let lane = dir.join("native-days/42/lane-000");
+        day_pair_bytes_for(dir, 42)
+    }
+
+    fn day_pair_bytes_for(dir: &Path, run_id: u64) -> BTreeMap<String, Vec<u8>> {
+        let lane = dir.join(format!("native-days/{run_id}/lane-000"));
         fs::read_dir(lane)
             .expect("native day directory")
             .map(|entry| {
@@ -940,7 +984,11 @@ mod tests {
     }
 
     fn assert_no_stage(dir: &Path) {
-        let lane = dir.join("native-days/42/lane-000");
+        assert_no_stage_for(dir, 42);
+    }
+
+    fn assert_no_stage_for(dir: &Path, run_id: u64) {
+        let lane = dir.join(format!("native-days/{run_id}/lane-000"));
         assert!(
             fs::read_dir(lane)
                 .expect("native day directory")
@@ -1331,6 +1379,195 @@ mod tests {
         assert_no_stage(&dir);
         execute_native(&dir, manifest).expect("day two retry");
         assert_eq!(day_pair_bytes(&dir), expected);
+    }
+
+    #[test]
+    fn r3_v3_day_publication_faults_rollback_day_one_and_retry_exactly() {
+        const RUN_ID: u64 = 2_026_121_701;
+        let uninterrupted = test_dir("r3-v3-uninterrupted");
+        write_native_v2_runfile(&uninterrupted, &r3_phase_fixture());
+        let baseline_manifest = uninterrupted.join("output/final.json");
+        execute_native(&uninterrupted, baseline_manifest).expect("uninterrupted R3 V3 run");
+        let expected = day_pair_bytes_for(&uninterrupted, RUN_ID);
+        assert_eq!(expected.len(), 4, "one result/manifest pair per R3 day");
+        let day_zero = expected
+            .iter()
+            .filter(|(name, _)| name.starts_with("day-1"))
+            .map(|(name, bytes)| (name.clone(), bytes.clone()))
+            .collect::<BTreeMap<_, _>>();
+        assert_eq!(day_zero.len(), 2, "R3 day zero pair");
+
+        for (label, fault) in [
+            ("result-stage", DayPublicationFault::ResultStageWrite),
+            ("result-link", DayPublicationFault::ResultLink),
+            ("manifest-stage", DayPublicationFault::ManifestStageWrite),
+            ("manifest-link", DayPublicationFault::ManifestLink),
+        ] {
+            let dir = test_dir(label);
+            write_native_v2_runfile(&dir, &r3_phase_fixture());
+            let manifest = dir.join("output/final.json");
+            set_test_day_publication_failure(Some(fault));
+            let error = execute_native(&dir, manifest.clone()).expect_err("injected V3 day fault");
+            set_test_day_publication_failure(None);
+            assert_eq!(error.code(), "CLIHILL-E-020");
+            assert!(matches!(
+                error,
+                HillslopeCliError::SuppliedNativeGroundAdmission {
+                    source: SuppliedNativeGroundAdmissionError::SinkCommit { .. }
+                }
+            ));
+            let actual = day_pair_bytes_for(&dir, RUN_ID);
+            assert_eq!(
+                actual, day_zero,
+                "{label} leaves only the exact day-zero pair"
+            );
+            assert!(
+                !manifest.exists(),
+                "{label} does not reach final publication"
+            );
+            assert_no_stage_for(&dir, RUN_ID);
+            execute_native(&dir, manifest).expect("R3 retry after injected day fault");
+            assert_eq!(
+                day_pair_bytes_for(&dir, RUN_ID),
+                expected,
+                "{label} retry bytes"
+            );
+        }
+    }
+
+    #[test]
+    fn frozen_may_v2_direct_renderer_reader_and_retry_are_exact() {
+        const RUN_ID: u64 = 20_240_501;
+        let dir = test_dir("frozen-may-v2-direct-reader-retry");
+        write_native_v2_runfile_bytes(&dir, frozen_may_v2_fixture());
+        let manifest = dir.join("output/final.json");
+
+        execute_native(&dir, manifest.clone()).expect("frozen May Direct run");
+        let first_days = day_pair_bytes_for(&dir, RUN_ID);
+        assert_eq!(
+            first_days.len(),
+            2,
+            "one rendered daily result and manifest"
+        );
+        let first_manifest = fs::read(&manifest).expect("rendered final manifest");
+        let parsed: serde_json::Value =
+            serde_json::from_slice(&first_manifest).expect("publication reader accepts manifest");
+        assert!(
+            parsed["input_checksums"]
+                .as_object()
+                .is_some_and(|checksums| {
+                    checksums.values().any(|value| {
+                        value.as_str()
+                            == Some(
+                                "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+                            )
+                    })
+                })
+        );
+        let daily: serde_json::Value = serde_json::from_slice(
+            first_days
+                .get("day-1.json")
+                .expect("rendered V3 daily document"),
+        )
+        .expect("publication reader accepts V3 daily document");
+        assert_eq!(daily["version"].as_u64(), Some(3));
+        assert_eq!(
+            daily["cold_snow"]["clocks"].as_array().map_or(0, Vec::len),
+            48
+        );
+        let endpoint_47 = daily["cold_snow"]["clocks"]
+            .as_array()
+            .expect("V3 clocks")
+            .last()
+            .expect("V3 terminal clock 47");
+        assert_eq!(endpoint_47["kind"].as_str(), Some("phase_v3"));
+        assert_eq!(
+            endpoint_47["phase"]["identity"]["ordinal"].as_u64(),
+            Some(47)
+        );
+        let receipt = &endpoint_47["phase"]["endpoint_receipt"];
+        assert_eq!(
+            receipt["mass_kg_m2"].as_f64().map(f64::to_bits),
+            Some(0.000_48_f64.to_bits()),
+            "Direct keeps the authoritative receipt mass; SWE is only an internal cache"
+        );
+        assert_eq!(
+            receipt["enthalpy_j_m2"].as_f64().map(f64::to_bits),
+            Some((-1.465_084_826_560_739_f64).to_bits()),
+            "Direct keeps the authoritative receipt enthalpy"
+        );
+
+        execute_native(&dir, manifest.clone()).expect("exact frozen May retry");
+        assert_eq!(day_pair_bytes_for(&dir, RUN_ID), first_days);
+        assert_eq!(
+            fs::read(manifest).expect("retried manifest"),
+            first_manifest
+        );
+    }
+
+    #[test]
+    fn r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry() {
+        const RUN_ID: u64 = 2_026_121_701;
+        let uninterrupted = test_dir("r3-v3-final-uninterrupted");
+        write_native_v2_runfile(&uninterrupted, &r3_phase_fixture());
+        let baseline_manifest = uninterrupted.join("output/final.json");
+        execute_native(&uninterrupted, baseline_manifest.clone()).expect("uninterrupted R3 V3 run");
+        let expected_days = day_pair_bytes_for(&uninterrupted, RUN_ID);
+        let expected_manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(baseline_manifest).expect("baseline final manifest"))
+                .expect("baseline final JSON");
+
+        for (label, stage, install) in [("stage", true, false), ("install", false, true)] {
+            let dir = test_dir(&format!("r3-v3-final-{label}"));
+            write_native_v2_runfile(&dir, &r3_phase_fixture());
+            let manifest = dir.join("output/final.json");
+            set_test_final_manifest_failure(stage, install);
+            let error = execute_native(&dir, manifest.clone()).expect_err("injected final fault");
+            set_test_final_manifest_failure(false, false);
+            assert!(error.to_string().contains("injected final-manifest"));
+            assert_eq!(day_pair_bytes_for(&dir, RUN_ID), expected_days);
+            assert!(!manifest.exists());
+            assert!(
+                fs::read_dir(manifest.parent().expect("manifest parent"))
+                    .expect("manifest directory")
+                    .all(|entry| !entry
+                        .expect("manifest entry")
+                        .file_name()
+                        .to_string_lossy()
+                        .contains(".native-final-")),
+                "{label} leaves no owned final stage"
+            );
+            execute_native(&dir, manifest.clone()).expect("single final retry");
+            let bytes = fs::read(&manifest).expect("retried final manifest");
+            let semantic: serde_json::Value = serde_json::from_slice(&bytes).expect("final JSON");
+            for field in ["schema", "engine", "source_commit", "binary_sha256"] {
+                assert_eq!(semantic[field], expected_manifest[field], "{label} {field}");
+            }
+            for field in ["input_checksums", "output_checksums"] {
+                let checksums = |manifest: &serde_json::Value| {
+                    let mut values = manifest[field]
+                        .as_object()
+                        .expect("checksum object")
+                        .values()
+                        .cloned()
+                        .collect::<Vec<_>>();
+                    values.sort_by(|left, right| left.as_str().cmp(&right.as_str()));
+                    values
+                };
+                assert_eq!(
+                    checksums(&semantic),
+                    checksums(&expected_manifest),
+                    "{label} {field}"
+                );
+            }
+            execute_native(&dir, manifest.clone()).expect("exact final retry");
+            assert_eq!(
+                fs::read(&manifest).expect("final bytes"),
+                bytes,
+                "{label} no rewrite"
+            );
+            assert_eq!(day_pair_bytes_for(&dir, RUN_ID), expected_days);
+        }
     }
 
     #[test]

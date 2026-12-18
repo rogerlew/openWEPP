@@ -1,0 +1,7 @@
+{
+  "generator_sha256": "366713f0467350ac2c697add7c67efc3b9601feeb36f1e0b5969f42886dc9fe3",
+  "fixture_sha256": "59c088eb17247548e853da8f6332127feb32032e1735c30e78836e621c4c01e9",
+  "predecessor_source_sha256": "e051813217f5fc952cb7c7f07b5a6794c7a203bdda7fb4ce66b89c5a95366e68",
+  "arithmetic_correction": "canonical specific enthalpy before mass multiplication; no acceptance tolerance change",
+  "interpretation": "Actual CLI day2 typed rejection and prior day exact failed-retry preservation. Focused Direct test supplies local late-clock/atomic-frame evidence."
+}

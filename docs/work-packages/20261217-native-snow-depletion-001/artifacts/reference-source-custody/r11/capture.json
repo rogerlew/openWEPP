@@ -1,0 +1,12 @@
+{
+  "bare_prefix_canonical_euler.py": {
+    "expected": "f9a9660b4f226174791b8505db441feff1b5425af4e36ca2cbdef0155eef3b62",
+    "current": "f9a9660b4f226174791b8505db441feff1b5425af4e36ca2cbdef0155eef3b62",
+    "matched": true
+  },
+  "bare_prefix_reference.py": {
+    "expected": "acb8acecdcab4eaa6446c272f770a06bd55df08473a5f11bb54ab1b9f5d06d2e",
+    "current": "acb8acecdcab4eaa6446c272f770a06bd55df08473a5f11bb54ab1b9f5d06d2e",
+    "matched": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "differing_paths": [
+    "/manifest/thermal",
+    "/manifest/control",
+    "/manifest/bare"
+  ],
+  "arms_identical": true,
+  "all_non_manifest_identical": true
+}

@@ -1,0 +1,22 @@
+started_utc=2026-12-18T01:32:25Z
+a38384255d825295a3778b6e24a69c7f882cd520
+7febc3ddd556bb21600d5f5dee97be814388c8b8a568808a512bebc0aa4b2957  docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/capture_low_support_order8.py
+581ae5943fecf4c62f750f804b30412f37b55aeca85664f10ce733f1446a8758  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/resolved_transport.py
+e0c2a5a60b4ebadc0ad7e02124feb71173faa58d8d79e4843d57bfc02975316d  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/ordinates/optics.py
+e933db6fb0794efecc1e52139248daa32aa9c33ce3f09ac5de546d247d5dab75  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/ordinates/slab.py
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+0 2168
+300 2168
+600 2168
+900 2168
+1200 2168
+1500 2168
+1800 2168
+2100 2168
+passive (2168, 2, 33, 4)
+elapsed_wall_s=304.14 maxrss_kb=153916 cpu_user_s=2423.59 cpu_system_s=7.29
+finished_utc=2026-12-18T01:37:30Z
+b99aae2322685178dbe526374d579e6786bccf77be3ef74fc56e1473853765a3  docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/thermal-low-v2-order8.npz

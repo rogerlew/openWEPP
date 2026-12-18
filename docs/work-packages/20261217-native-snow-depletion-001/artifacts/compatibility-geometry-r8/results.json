@@ -1,0 +1,74 @@
+[
+  {
+    "name": "v1",
+    "command": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r8/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/compatibility-geometry-r8/v1",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/compatibility-geometry-r8/v1/output",
+      "--policy",
+      "compat"
+    ],
+    "binary_sha256": "f47275442acc4f3181847fc3c92bf72b79ce5035bc462fc823db6576b59065e7",
+    "exit": 0,
+    "comparisons": [
+      {
+        "file": "native/42/lane-000/day-2.json",
+        "expected_sha256": "c97b57794cbf1a9968086b93943b208b28ad70dcd0e314a5336edc502bd69da0",
+        "actual_sha256": "c97b57794cbf1a9968086b93943b208b28ad70dcd0e314a5336edc502bd69da0",
+        "identical": true
+      }
+    ]
+  },
+  {
+    "name": "dark",
+    "command": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r8/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/compatibility-geometry-r8/dark",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/compatibility-geometry-r8/dark/output",
+      "--policy",
+      "compat"
+    ],
+    "binary_sha256": "f47275442acc4f3181847fc3c92bf72b79ce5035bc462fc823db6576b59065e7",
+    "exit": 0,
+    "comparisons": [
+      {
+        "file": "native-days/20240501/lane-000/day-1.json",
+        "expected_sha256": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422",
+        "actual_sha256": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422",
+        "identical": true
+      }
+    ]
+  },
+  {
+    "name": "daylight",
+    "command": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r8/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/compatibility-geometry-r8/daylight",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/compatibility-geometry-r8/daylight/output",
+      "--policy",
+      "compat"
+    ],
+    "binary_sha256": "f47275442acc4f3181847fc3c92bf72b79ce5035bc462fc823db6576b59065e7",
+    "exit": 0,
+    "comparisons": [
+      {
+        "file": "native-days/20240501/lane-000/day-1.json",
+        "expected_sha256": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca",
+        "actual_sha256": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca",
+        "identical": true
+      }
+    ]
+  }
+]

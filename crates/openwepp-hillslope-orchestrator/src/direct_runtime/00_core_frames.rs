@@ -1057,6 +1057,19 @@ impl DirectNativeDailyInventory {
             // hourly aggregate.  Validate each signed half-hour before the
             // joined hourly receipt, so opposite signed contacts cannot hide
             // a bad detailed transaction through aggregate cancellation.
+            for record in pair {
+                let ledger = &record.ground_receipt().ledger;
+                let paired = record.phase().map_or((0., 0.), |phase| {
+                    (phase.drainage_kg_m2, phase.drainage_enthalpy_j_m2)
+                });
+                if ledger.inward_snow_drain_mass.to_bits() != paired.0.to_bits()
+                    || ledger.inward_snow_drain_energy.to_bits() != paired.1.to_bits()
+                {
+                    return Err(DirectRuntimeError::DirectDomainViolation {
+                        field: "native_daily_inventory.phase_drain_pair",
+                    });
+                }
+            }
             crate::native_ground::thermal_closure(
                 first.pre_ground(),
                 first.post_ground(),
@@ -1495,11 +1508,30 @@ impl DirectNativeDailyInventory {
                 .iter()
                 .map(|x| x.ice.as_kg_m2())
                 .sum::<f64>();
+        // NG40 V2 retains the two independently witnessed half-clock drain
+        // transfers on the generic ground receipts. They are inflow to this
+        // ground-column inventory, not an external hydraulic transport edge.
+        // `validate_generic_cold_records` has already required each receipt
+        // to match its phase drainage pair bit-for-bit.
+        let (inward_snow_drain_mass, inward_snow_drain_energy, inward_snow_drain_mass_scale, inward_snow_drain_energy_scale) = if is_v2 {
+            self.generic_cold_records.iter().fold((0.0, 0.0, 0.0, 0.0), |totals, record| {
+                let ledger = &record.ground_receipt().ledger;
+                (
+                    totals.0 + ledger.inward_snow_drain_mass,
+                    totals.1 + ledger.inward_snow_drain_energy,
+                    totals.2 + ledger.inward_snow_drain_mass.abs(),
+                    totals.3 + ledger.inward_snow_drain_energy.abs(),
+                )
+            })
+        } else {
+            (0.0, 0.0, 0.0, 0.0)
+        };
         let mass_residual =
             (post_m - pre_m) - c.vapor_liquid_mass_in - c.rain_mass_in - c.vapor_ice_mass_in
                 + c.vapor_liquid_mass_out
                 + c.vapor_ice_mass_out
                 + c.floor_drain_mass_out
+                - inward_snow_drain_mass
                 - external_in_m
                 + external_out_m
                 + internal_debit_m
@@ -1507,6 +1539,7 @@ impl DirectNativeDailyInventory {
         let liquid_residual = (post_w - pre_w) - c.vapor_liquid_mass_in - c.rain_mass_in
             + c.vapor_liquid_mass_out
             + c.floor_drain_mass_out
+            - inward_snow_drain_mass
             - external_in_m
             + external_out_m
             + internal_debit_m
@@ -1540,6 +1573,7 @@ impl DirectNativeDailyInventory {
                 + c.top_soil_credit
                 + c.internal_owner_debits
                 + c.internal_receiver_credits
+                - inward_snow_drain_energy
                 - external_in_h
                 + external_out_h
                 + internal_debit_h
@@ -1551,11 +1585,16 @@ impl DirectNativeDailyInventory {
         } else {
             energy_residual_without_snow_contact
         };
-        mass_scale += pre_m.abs() + post_m.abs();
-        liquid_scale += pre_w.abs() + post_w.abs() + c.gross_melt.abs() + c.gross_freeze.abs();
+        mass_scale += pre_m.abs() + post_m.abs() + inward_snow_drain_mass_scale;
+        liquid_scale += pre_w.abs()
+            + post_w.abs()
+            + c.gross_melt.abs()
+            + c.gross_freeze.abs()
+            + inward_snow_drain_mass_scale;
         ice_scale += pre_i.abs() + post_i.abs() + c.gross_melt.abs() + c.gross_freeze.abs();
         energy_scale += Self::ownerwise_daily_energy_scale(&self.initial, &self.final_state)
-            + snow_contact_scale;
+            + snow_contact_scale
+            + inward_snow_drain_energy_scale;
         if ![
             mass_residual,
             liquid_residual,

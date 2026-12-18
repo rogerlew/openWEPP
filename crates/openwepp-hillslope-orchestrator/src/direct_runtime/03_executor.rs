@@ -179,6 +179,10 @@ impl DirectV2DailyResult {
     pub fn custody(&self) -> &DirectGenericColdPublicationCustody {
         &self.custody
     }
+    #[must_use]
+    pub fn has_phase_continuation(&self) -> bool {
+        self.clocks.iter().any(|clock| clock.phase().is_some())
+    }
 }
 
 impl DirectGenericColdDayInput {
@@ -4948,6 +4952,7 @@ mod cqr_executor_tests {
 
     fn v2_qualified_cold_run(
         envelope: &crate::supplied_native_contract::SuppliedNativeDayEnvelope,
+        terminal_receipt: Option<&crate::supplied_native_contract::DrySnowReceipt>,
     ) -> crate::supplied_native_contract::DirectGenericColdRunInput {
         use crate::supplied_native_contract::{
             ColdSnowClock, ColdSnowCover, ColdSnowDayV1, ColdSnowMaterial, ColdSnowRawBasis,
@@ -4985,7 +4990,7 @@ mod cqr_executor_tests {
                 end_epoch_s: (clock + 1) * 1800,
                 thermal_interval_id: 10_000 + clock,
                 cover_proposal_id: 20_000 + clock,
-                right_endpoint_dry_snow: None,
+                right_endpoint_dry_snow: (clock == 47).then(|| terminal_receipt.cloned()).flatten(),
             })
             .collect();
         crate::supplied_native_contract::DirectGenericColdRunInput::try_new(
@@ -4998,6 +5003,24 @@ mod cqr_executor_tests {
             std::slice::from_ref(envelope),
         )
         .expect("complete admitted cold batch")
+    }
+
+    fn v2_terminal_one_ulp_receipt() -> crate::supplied_native_contract::DrySnowReceipt {
+        let mut input: serde_json::Value = serde_json::from_slice(include_bytes!(
+            "../../../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-full-may-control-r1/full-may-control-v2.json"
+        ))
+        .expect("frozen May source");
+        let receipt = &mut input["days"][0]["cold_snow"]["clocks"][47]["right_endpoint_dry_snow"];
+        assert_eq!(receipt["mass_kg_m2"].as_f64(), Some(0.000_48));
+        receipt["receipt_id"] = "qualified-terminal-47".into();
+        receipt["run_id"] = 91.into();
+        receipt["source_id"] = "qualified-native-source".into();
+        receipt["provider_id"] = "qualified-provider".into();
+        receipt["tile_id"] = "qualified-tile".into();
+        receipt["area_id"] = "qualified-area".into();
+        receipt["utc_date"] = "2026-01-01".into();
+        receipt["provenance"]["source_identity"] = "qualified-terminal-47".into();
+        serde_json::from_value(receipt.clone()).expect("qualified terminal receipt")
     }
 
     #[test]
@@ -5024,7 +5047,7 @@ mod cqr_executor_tests {
             .test_set_supplied_binding(v2_binding());
         let packet = qualified_native_packet();
         let envelope = v2_qualified_envelope(&packet);
-        let cold_run = v2_qualified_cold_run(&envelope);
+        let cold_run = v2_qualified_cold_run(&envelope, None);
         let plant_free = v2_qualified_plant_free();
         let mut day_input = calendar_input();
         day_input.native_ground_day_input = Some(Box::new(packet));
@@ -5072,7 +5095,7 @@ mod cqr_executor_tests {
         let mut day = native_day_with_packet(0, 1);
         let packet = qualified_native_packet();
         let envelope = v2_qualified_envelope(&packet);
-        let cold = v2_qualified_cold_run(&envelope).days()[0].clone();
+        let cold = v2_qualified_cold_run(&envelope, None).days()[0].clone();
         day.native_ground_day_input = Some(Box::new(packet));
         DirectFrameExecutor::run_native_hour_prefix_hydrology_candidate(
             &mut day,
@@ -5154,7 +5177,7 @@ mod cqr_executor_tests {
         let mut day = native_day_with_packet(0, 1);
         let packet = qualified_native_packet();
         let envelope = v2_qualified_envelope(&packet);
-        let cold = v2_qualified_cold_run(&envelope).days()[0].clone();
+        let cold = v2_qualified_cold_run(&envelope, None).days()[0].clone();
         day.native_ground_day_input = Some(Box::new(packet));
         DirectFrameExecutor::run_native_hour_prefix_hydrology_candidate(
             &mut day,
@@ -5244,34 +5267,42 @@ mod cqr_executor_tests {
             .expect("V2 daily audit retains uncancelled contact scale");
     }
 
+    fn v2_owner_carry_frame() -> DirectRunFrame {
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: native_state(),
+        };
+        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )
+        .expect("native frame");
+        frame.lanes[0]
+            .native_ground_owner
+            .as_mut()
+            .expect("native owner")
+            .test_set_supplied_binding(v2_binding());
+        // The constructor requires one supplied packet per declared day.
+        // This focused carry seam has only the sealed day-one packet, so
+        // it expands the frame bound solely to exercise `seed_day_frame`
+        // without fabricating a day-two physical packet.
+        frame.identity.day_count = 2;
+        frame
+    }
+
     #[test]
     fn v2_late_failed_daily_audit_is_atomic_and_retry_matches_control() {
-        let make_frame = || {
-            let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
-            let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
-            let column = DirectNativeGroundInitialColumn {
-                source_id: "qualified-native-source".to_string(),
-                provider_id: "qualified-provider".to_string(),
-                tile_id: "qualified-tile".to_string(),
-                area_id: "qualified-area".to_string(),
-                parameters: native_parameters(),
-                state: native_state(),
-            };
-            let mut frame = DirectRunFrame::from_typed_inputs_with_native(
-                DirectRunConstructorInputs::new(identity, vec![lane]),
-                vec![Some(Box::new(column))],
-            )
-            .expect("native frame");
-            frame.lanes[0]
-                .native_ground_owner
-                .as_mut()
-                .expect("native owner")
-                .test_set_supplied_binding(v2_binding());
-            frame
-        };
+        let make_frame = v2_owner_carry_frame;
         let packet = qualified_native_packet();
         let envelope = v2_qualified_envelope(&packet);
-        let cold = v2_qualified_cold_run(&envelope).days()[0].clone();
+        let cold = v2_qualified_cold_run(&envelope, Some(&v2_terminal_one_ulp_receipt())).days()[0]
+            .clone();
         let candidate = |frame: &DirectRunFrame| {
             let template = native_day_with_packet(0, 1);
             let mut day = frame.seed_day_frame(0, 0).expect("seed V2 day");
@@ -5315,7 +5346,43 @@ mod cqr_executor_tests {
         );
 
         let good = candidate(&retry_frame);
+        let candidate_snapshot = good
+            .native_ground_owner
+            .as_ref()
+            .expect("candidate owner")
+            .consumer
+            .occupied_dry_snow_snapshot()
+            .expect("terminal receipt occupies candidate owner");
         retry_frame.commit_day_frame(&good).expect("valid V2 retry");
+        let committed = retry_frame.lanes[0]
+            .native_ground_owner
+            .as_ref()
+            .expect("committed owner")
+            .consumer
+            .occupied_dry_snow_snapshot()
+            .expect("terminal receipt occupies committed owner");
+        assert_eq!(
+            committed, candidate_snapshot,
+            "commit preserves every custody bit"
+        );
+        assert_eq!(committed.receipt_mass, 0.000_48_f64.to_bits());
+        assert_eq!(
+            (f64::from_bits(committed.layer_mass_swe) * 1000.0).to_bits(),
+            0.000_48_f64.to_bits() + 1,
+            "only the derived SWE cache is one representable value away"
+        );
+        let carried = retry_frame
+            .seed_day_frame(0, 1)
+            .expect("seed next-day owner")
+            .native_ground_owner
+            .expect("carried owner")
+            .consumer
+            .occupied_dry_snow_snapshot()
+            .expect("occupied receipt survives seed");
+        assert_eq!(
+            carried, committed,
+            "seed preserves receipt and partition bits"
+        );
         let mut control_frame = make_frame();
         let control = candidate(&control_frame);
         control_frame

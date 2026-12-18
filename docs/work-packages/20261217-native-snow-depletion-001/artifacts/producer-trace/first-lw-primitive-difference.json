@@ -1,0 +1,25 @@
+{
+  "role": "First primitive localization, not a trajectory seed or qualification",
+  "producer_trace_sha256": "cacb968154fdec1532805fbeb7e4877d602fdb6d5ecae639914f653cc6fa9a34",
+  "ordinal": 0,
+  "accepted_index_zero_based": 12,
+  "start_s": 11.134396218562765,
+  "half_duration_s": 0.42824600840626004,
+  "temperature_k": 280.4907779977194,
+  "temperature_hex": "0x1.187da3a079cd2p+8",
+  "producer_integral_j_m2": -42.46131221521209,
+  "methods": {
+    "general_power": {
+      "power_k4": 6189767668.852726,
+      "longwave_rate_w_m2": -99.15168240151044,
+      "integral_j_m2": -42.46131221521207,
+      "difference_from_producer": 2.1316282072803006e-14
+    },
+    "integer_square_square": {
+      "power_k4": 6189767668.852727,
+      "longwave_rate_w_m2": -99.1516824015105,
+      "integral_j_m2": -42.46131221521209,
+      "difference_from_producer": 0.0
+    }
+  }
+}

@@ -9,16 +9,21 @@ use super::solar_slab::{RawLayer, boundary_response};
 use sha2::{Digest, Sha256};
 use std::{fmt, sync::OnceLock};
 
-const BASIS_ID: &[u8] = b"OPENWEPP_COLD_RAW_BASIS_V1\0";
-const BASIS_SHA256: &str = "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7";
+const BASIS_V1_ID: &[u8] = b"OPENWEPP_COLD_RAW_BASIS_V1\0";
+const BASIS_V1_SHA256: &str = "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7";
+const BASIS_V2_ID: &[u8] = b"OPENWEPP_COLD_RAW_BASIS_V2\0";
+const BASIS_V2_SHA256: &str = "5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223";
 const BASIS_LEN: usize = 9_227_603;
 const MASS_COUNT: usize = 33;
+const MAX_NUMERICAL_COVER_FRACTION: f64 = 0.1;
 const WAVE_COUNT: usize = 4_336;
 const THERMAL_CHANNELS: usize = 4;
 const SIGMA: f64 = 5.670_374_419_184_429_4e-8;
 
-static EMBEDDED: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v1.bin");
-static VALIDATED: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
+static EMBEDDED_V1: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v1.bin");
+static EMBEDDED_V2: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v2.bin");
+static VALIDATED_V1: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
+static VALIDATED_V2: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ColdRawOpticsError {
@@ -54,25 +59,43 @@ pub struct ColdRawBasis {
     mass_offset: usize,
     nodes_offset: usize,
     thermal_offset: usize,
+    support_min_kg_m2: f64,
+    support_max_kg_m2: f64,
+    mass_midpoint_kg_m2: f64,
+    mass_half_width_kg_m2: f64,
 }
 
 impl ColdRawBasis {
     pub fn embedded() -> Result<Self, ColdRawOpticsError> {
-        VALIDATED.get_or_init(|| Self::validate(EMBEDDED)).clone()
+        VALIDATED_V1
+            .get_or_init(|| Self::validate(EMBEDDED_V1, BASIS_V1_ID, BASIS_V1_SHA256, 4.0, 11.0))
+            .clone()
     }
 
-    fn validate(bytes: &'static [u8]) -> Result<Self, ColdRawOpticsError> {
+    pub(crate) fn low_embedded() -> Result<Self, ColdRawOpticsError> {
+        VALIDATED_V2
+            .get_or_init(|| Self::validate(EMBEDDED_V2, BASIS_V2_ID, BASIS_V2_SHA256, 1.0, 4.0))
+            .clone()
+    }
+
+    fn validate(
+        bytes: &'static [u8],
+        basis_id: &[u8],
+        basis_sha256: &str,
+        support_min_kg_m2: f64,
+        support_max_kg_m2: f64,
+    ) -> Result<Self, ColdRawOpticsError> {
         if bytes.len() != BASIS_LEN {
             return Err(ColdRawOpticsError::BasisLength);
         }
-        if !bytes.starts_with(BASIS_ID) {
+        if !bytes.starts_with(basis_id) {
             return Err(ColdRawOpticsError::BasisHeader);
         }
         let digest = format!("{:x}", Sha256::digest(bytes));
-        if digest != BASIS_SHA256 {
+        if digest != basis_sha256 {
             return Err(ColdRawOpticsError::BasisDigest);
         }
-        let mass_offset = BASIS_ID.len();
+        let mass_offset = basis_id.len();
         let nodes_offset = mass_offset + MASS_COUNT * 8;
         let thermal_offset = nodes_offset + WAVE_COUNT * 2 * 8;
         let expected = thermal_offset
@@ -87,6 +110,10 @@ impl ColdRawBasis {
             mass_offset,
             nodes_offset,
             thermal_offset,
+            support_min_kg_m2,
+            support_max_kg_m2,
+            mass_midpoint_kg_m2: support_min_kg_m2.midpoint(support_max_kg_m2),
+            mass_half_width_kg_m2: (support_max_kg_m2 - support_min_kg_m2) / 2.0,
         };
         for offset in (mass_offset..bytes.len()).step_by(8) {
             if !basis.scalar(offset).is_finite() {
@@ -94,6 +121,18 @@ impl ColdRawBasis {
             }
         }
         Ok(basis)
+    }
+
+    pub(super) fn supports(&self, covered_mass_kg_m2: f64) -> bool {
+        covered_mass_kg_m2.is_finite()
+            && (self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
+    }
+
+    fn normalized_mass(&self, covered_mass_kg_m2: f64) -> Result<f64, ColdRawOpticsError> {
+        if !self.supports(covered_mass_kg_m2) {
+            return Err(ColdRawOpticsError::Domain("covered mass"));
+        }
+        Ok((covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2)
     }
 
     fn scalar(&self, offset: usize) -> f64 {
@@ -174,7 +213,10 @@ impl ColdThermalForcing {
         if !covered_mass_kg_m2.is_finite() || !(4.0..=11.0).contains(&covered_mass_kg_m2) {
             return Err(ColdRawOpticsError::Domain("covered mass"));
         }
-        if !(cover_fraction.is_finite() && cover_fraction > 0.0 && cover_fraction <= 0.04) {
+        if !(cover_fraction.is_finite()
+            && cover_fraction > 0.0
+            && cover_fraction <= MAX_NUMERICAL_COVER_FRACTION)
+        {
             return Err(ColdRawOpticsError::Domain("cover fraction"));
         }
         if !snow_temperature_k.is_finite() || !(265.0..273.15).contains(&snow_temperature_k) {
@@ -215,7 +257,10 @@ impl ColdThermalForcing {
         if !covered_mass_kg_m2.is_finite() || !(4.0..=11.0).contains(&covered_mass_kg_m2) {
             return Err(ColdRawOpticsError::Domain("covered mass"));
         }
-        if !(cover_fraction.is_finite() && cover_fraction > 0.0 && cover_fraction <= 0.04) {
+        if !(cover_fraction.is_finite()
+            && cover_fraction > 0.0
+            && cover_fraction <= MAX_NUMERICAL_COVER_FRACTION)
+        {
             return Err(ColdRawOpticsError::Domain("cover fraction"));
         }
         if !snow_temperature_k.is_finite() || !(265.0..273.15).contains(&snow_temperature_k) {
@@ -262,6 +307,11 @@ pub(super) struct ColdSolarPrepared {
     effective_mu: Option<f64>,
     snow: Vec<f64>,
     litter_delta: Vec<f64>,
+    support_min_kg_m2: f64,
+    support_max_kg_m2: f64,
+    mass_midpoint_kg_m2: f64,
+    mass_half_width_kg_m2: f64,
+    low_response: Option<Box<Self>>,
 }
 
 impl ColdSolarPrepared {
@@ -276,7 +326,9 @@ impl ColdSolarPrepared {
         groups: [f64; 4],
         effective_mu: Option<f64>,
     ) -> Result<Self, ColdRawOpticsError> {
-        if !(cover_fraction.is_finite() && cover_fraction > 0. && cover_fraction <= 0.04)
+        if !(cover_fraction.is_finite()
+            && cover_fraction > 0.
+            && cover_fraction <= MAX_NUMERICAL_COVER_FRACTION)
             || groups.iter().any(|value| !value.is_finite() || *value < 0.)
             || effective_mu.is_some_and(|value| !(value.is_finite() && 0. < value && value <= 1.))
             || (groups[0] > 0. || groups[2] > 0.) && effective_mu.is_none()
@@ -290,6 +342,11 @@ impl ColdSolarPrepared {
                 effective_mu,
                 snow: vec![0.; 21],
                 litter_delta: vec![0.; 21],
+                support_min_kg_m2: basis.support_min_kg_m2,
+                support_max_kg_m2: basis.support_max_kg_m2,
+                mass_midpoint_kg_m2: basis.mass_midpoint_kg_m2,
+                mass_half_width_kg_m2: basis.mass_half_width_kg_m2,
+                low_response: None,
             });
         }
         let mut snow = vec![0.; MASS_COUNT];
@@ -406,21 +463,61 @@ impl ColdSolarPrepared {
                 .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
         }
         let x: Vec<f64> = (0..MASS_COUNT)
-            .map(|i| (basis.mass_node(i) - 7.5) / 3.5)
-            .collect();
+            .map(|i| basis.normalized_mass(basis.mass_node(i)))
+            .collect::<Result<_, _>>()?;
         Ok(Self {
             cover_fraction,
             groups,
             effective_mu,
-            snow: fit_boundary(&x, &snow, cover_fraction)?,
-            litter_delta: fit_boundary(&x, &delta, cover_fraction)?,
+            snow: if basis.support_min_kg_m2 < 4.0 {
+                fit_boundary_full(&x, &snow, cover_fraction)?
+            } else {
+                fit_boundary(&x, &snow, cover_fraction)?
+            },
+            litter_delta: if basis.support_min_kg_m2 < 4.0 {
+                fit_boundary_full(&x, &delta, cover_fraction)?
+            } else {
+                fit_boundary(&x, &delta, cover_fraction)?
+            },
+            support_min_kg_m2: basis.support_min_kg_m2,
+            support_max_kg_m2: basis.support_max_kg_m2,
+            mass_midpoint_kg_m2: basis.mass_midpoint_kg_m2,
+            mass_half_width_kg_m2: basis.mass_half_width_kg_m2,
+            low_response: None,
         })
     }
+
+    pub(super) fn continuous_actual_shortwave(
+        cover_fraction: f64,
+        groups: [f64; 4],
+        effective_mu: Option<f64>,
+    ) -> Result<Self, ColdRawOpticsError> {
+        let mut high = Self::from_actual_shortwave(
+            ColdRawBasis::embedded()?,
+            cover_fraction,
+            groups,
+            effective_mu,
+        )?;
+        high.low_response = Some(Box::new(Self::from_actual_shortwave(
+            ColdRawBasis::low_embedded()?,
+            cover_fraction,
+            groups,
+            effective_mu,
+        )?));
+        Ok(high)
+    }
     pub(super) fn evaluate(&self, mass: f64) -> Result<(f64, f64), ColdRawOpticsError> {
-        if !mass.is_finite() || !(4.0..=11.0).contains(&mass) {
+        if mass.is_finite() && mass < 4.0 && self.low_response.is_some() {
+            return self
+                .low_response
+                .as_deref()
+                .ok_or(ColdRawOpticsError::Domain("covered mass"))?
+                .evaluate(mass);
+        }
+        if !mass.is_finite() || !(self.support_min_kg_m2..=self.support_max_kg_m2).contains(&mass) {
             return Err(ColdRawOpticsError::Domain("covered mass"));
         }
-        let x = (mass - 7.5) / 3.5;
+        let x = (mass - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2;
         let snow = clenshaw(&self.snow, x);
         let litter_delta = clenshaw(&self.litter_delta, x);
         if !snow.is_finite() || snow < 0.0 || !litter_delta.is_finite() {
@@ -437,6 +534,20 @@ impl ColdSolarPrepared {
     pub(super) const fn effective_mu(&self) -> Option<f64> {
         self.effective_mu
     }
+    pub(super) fn supports(&self, covered_mass_kg_m2: f64) -> bool {
+        if covered_mass_kg_m2.partial_cmp(&1.0) != Some(core::cmp::Ordering::Greater) {
+            return false;
+        }
+        if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
+        {
+            return self
+                .low_response
+                .as_deref()
+                .is_some_and(|low| low.supports(covered_mass_kg_m2));
+        }
+        covered_mass_kg_m2.is_finite()
+            && (self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
+    }
 }
 
 /// Canonical r23 thermal preparation: actual sky plus 33x17 material nodes.
@@ -450,6 +561,12 @@ pub struct ColdThermalPrepared {
     emission_a: Vec<f64>,
     emission_b: Vec<f64>,
     emission_c: Vec<f64>,
+    support_min_kg_m2: f64,
+    support_max_kg_m2: f64,
+    mass_midpoint_kg_m2: f64,
+    mass_half_width_kg_m2: f64,
+    full_mass_series: bool,
+    low_response: Option<Box<Self>>,
 }
 
 impl ColdThermalPrepared {
@@ -458,7 +575,10 @@ impl ColdThermalPrepared {
         cover_fraction: f64,
         lw_down_w_m2: f64,
     ) -> Result<Self, ColdRawOpticsError> {
-        if !(cover_fraction.is_finite() && cover_fraction > 0.0 && cover_fraction <= 0.04) {
+        if !(cover_fraction.is_finite()
+            && cover_fraction > 0.0
+            && cover_fraction <= MAX_NUMERICAL_COVER_FRACTION)
+        {
             return Err(ColdRawOpticsError::Domain("cover fraction"));
         }
         if !lw_down_w_m2.is_finite() || lw_down_w_m2 < 0.0 {
@@ -466,8 +586,8 @@ impl ColdThermalPrepared {
         }
         let sky_temperature_k = sky_temperature_from_longwave(lw_down_w_m2)?;
         let mass_x: Vec<f64> = (0..MASS_COUNT)
-            .map(|i| (basis.mass_node(i) - 7.5) / 3.5)
-            .collect();
+            .map(|i| basis.normalized_mass(basis.mass_node(i)))
+            .collect::<Result<_, _>>()?;
         // Raw level 0 is retained solely to qualify level-1 angular refinement.
         // The Planck 265--320 K envelope makes this a uniform tile-power bound.
         for m in 0..MASS_COUNT {
@@ -480,7 +600,8 @@ impl ColdThermalPrepared {
                 let sky = (planck_exitance_um(wavelength, sky_temperature_k)?
                     - planck_exitance_um(wavelength, 273.15)?)
                 .abs();
-                let envelope = 0.04 * basis.weight_um(wave) * material.max(sky);
+                let envelope =
+                    MAX_NUMERICAL_COVER_FRACTION * basis.weight_um(wave) * material.max(sky);
                 for channel in 0..THERMAL_CHANNELS {
                     angular += envelope
                         * (basis.factor(wave, 0, m, channel) - basis.factor(wave, 1, m, channel))
@@ -524,12 +645,52 @@ impl ColdThermalPrepared {
         Ok(Self {
             cover_fraction,
             lw_down_w_m2,
-            boundary_a: fit_boundary(&mass_x, &boundary_a, cover_fraction)?,
-            boundary_b: fit_boundary(&mass_x, &boundary_b, cover_fraction)?,
-            emission_a: fit_2d(&mass_x, &emission_a, cover_fraction)?,
-            emission_b: fit_2d(&mass_x, &emission_b, cover_fraction)?,
-            emission_c: fit_2d(&mass_x, &emission_c, cover_fraction)?,
+            boundary_a: if basis.support_min_kg_m2 < 4.0 {
+                fit_boundary_full(&mass_x, &boundary_a, cover_fraction)?
+            } else {
+                fit_boundary(&mass_x, &boundary_a, cover_fraction)?
+            },
+            boundary_b: if basis.support_min_kg_m2 < 4.0 {
+                fit_boundary_full(&mass_x, &boundary_b, cover_fraction)?
+            } else {
+                fit_boundary(&mass_x, &boundary_b, cover_fraction)?
+            },
+            emission_a: if basis.support_min_kg_m2 < 4.0 {
+                fit_2d_full(&mass_x, &emission_a, cover_fraction)?
+            } else {
+                fit_2d(&mass_x, &emission_a, cover_fraction)?
+            },
+            emission_b: if basis.support_min_kg_m2 < 4.0 {
+                fit_2d_full(&mass_x, &emission_b, cover_fraction)?
+            } else {
+                fit_2d(&mass_x, &emission_b, cover_fraction)?
+            },
+            emission_c: if basis.support_min_kg_m2 < 4.0 {
+                fit_2d_full(&mass_x, &emission_c, cover_fraction)?
+            } else {
+                fit_2d(&mass_x, &emission_c, cover_fraction)?
+            },
+            support_min_kg_m2: basis.support_min_kg_m2,
+            support_max_kg_m2: basis.support_max_kg_m2,
+            mass_midpoint_kg_m2: basis.mass_midpoint_kg_m2,
+            mass_half_width_kg_m2: basis.mass_half_width_kg_m2,
+            full_mass_series: basis.support_min_kg_m2 < 4.0,
+            low_response: None,
         })
+    }
+
+    pub fn continuous_actual_longwave(
+        cover_fraction: f64,
+        lw_down_w_m2: f64,
+    ) -> Result<Self, ColdRawOpticsError> {
+        let mut high =
+            Self::from_actual_longwave(ColdRawBasis::embedded()?, cover_fraction, lw_down_w_m2)?;
+        high.low_response = Some(Box::new(Self::from_actual_longwave(
+            ColdRawBasis::low_embedded()?,
+            cover_fraction,
+            lw_down_w_m2,
+        )?));
+        Ok(high)
     }
     pub fn evaluate(
         &self,
@@ -537,30 +698,93 @@ impl ColdThermalPrepared {
         snow_temperature_k: f64,
         litter_temperature_k: f64,
     ) -> Result<ColdThermalOptics, ColdRawOpticsError> {
-        let check = ColdThermalForcing::from_longwave(
-            covered_mass_kg_m2,
-            self.cover_fraction,
-            snow_temperature_k,
-            litter_temperature_k,
-            self.lw_down_w_m2,
-        )?;
-        let x = (covered_mass_kg_m2 - 7.5) / 3.5;
+        if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
+        {
+            return self
+                .low_response
+                .as_deref()
+                .ok_or(ColdRawOpticsError::Domain("covered mass"))?
+                .evaluate(covered_mass_kg_m2, snow_temperature_k, litter_temperature_k);
+        }
+        if !covered_mass_kg_m2.is_finite()
+            || !(self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
+            || !snow_temperature_k.is_finite()
+            || !(265.0..273.15).contains(&snow_temperature_k)
+            || !litter_temperature_k.is_finite()
+            || !(265.0..=320.0).contains(&litter_temperature_k)
+        {
+            return Err(ColdRawOpticsError::Domain("thermal evaluation"));
+        }
+        let x = (covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2;
         let zs = (snow_temperature_k - 292.5) / 27.5;
         let zl = (litter_temperature_k - 292.5) / 27.5;
-        let a_s = eval_2d(&self.emission_a, x, zs);
-        let b_l = eval_2d(&self.emission_b, x, zl);
-        let c_s = eval_2d(&self.emission_c, x, zs);
-        let c_l = eval_2d(&self.emission_c, x, zl);
+        let evaluate = |values: &[f64], z| {
+            if self.full_mass_series {
+                eval_full_2d(values, x, z)
+            } else {
+                eval_2d(values, x, z)
+            }
+        };
+        let a_s = evaluate(&self.emission_a, zs);
+        let b_l = evaluate(&self.emission_b, zl);
+        let c_s = evaluate(&self.emission_c, zs);
+        let c_l = evaluate(&self.emission_c, zl);
         let snow = clenshaw(&self.boundary_a, x) - a_s + c_l - c_s;
         let litter = 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4))
             + clenshaw(&self.boundary_b, x)
             - b_l
             - c_l
             + c_s;
-        let _ = check;
         Ok(ColdThermalOptics {
             snow_lw_w_m2: snow,
             litter_lw_w_m2: litter,
+        })
+    }
+
+    /// NG40-only Tf endpoint evaluation. Strict cold forcing validation stays
+    /// in `evaluate`; this path is reachable only from the typed phase regime.
+    pub fn evaluate_isothermal(
+        &self,
+        covered_mass_kg_m2: f64,
+        litter_temperature_k: f64,
+    ) -> Result<ColdThermalOptics, ColdRawOpticsError> {
+        if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
+        {
+            return self
+                .low_response
+                .as_deref()
+                .ok_or(ColdRawOpticsError::Domain("covered mass"))?
+                .evaluate_isothermal(covered_mass_kg_m2, litter_temperature_k);
+        }
+        if !covered_mass_kg_m2.is_finite()
+            || !(self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
+        {
+            return Err(ColdRawOpticsError::Domain("covered mass"));
+        }
+        if !litter_temperature_k.is_finite() || !(265.0..=320.0).contains(&litter_temperature_k) {
+            return Err(ColdRawOpticsError::Domain("litter temperature"));
+        }
+        let x = (covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2;
+        let zs = (273.15 - 292.5) / 27.5;
+        let zl = (litter_temperature_k - 292.5) / 27.5;
+        let evaluate = |values: &[f64], z| {
+            if self.full_mass_series {
+                eval_full_2d(values, x, z)
+            } else {
+                eval_2d(values, x, z)
+            }
+        };
+        let a_s = evaluate(&self.emission_a, zs);
+        let b_l = evaluate(&self.emission_b, zl);
+        let c_s = evaluate(&self.emission_c, zs);
+        let c_l = evaluate(&self.emission_c, zl);
+        Ok(ColdThermalOptics {
+            snow_lw_w_m2: clenshaw(&self.boundary_a, x) - a_s + c_l - c_s,
+            litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4))
+                + clenshaw(&self.boundary_b, x)
+                - b_l
+                - c_l
+                + c_s,
         })
     }
 
@@ -574,6 +798,21 @@ impl ColdThermalPrepared {
     #[must_use]
     pub const fn lw_down_w_m2(&self) -> f64 {
         self.lw_down_w_m2
+    }
+
+    pub(super) fn supports(&self, covered_mass_kg_m2: f64) -> bool {
+        if covered_mass_kg_m2.partial_cmp(&1.0) != Some(core::cmp::Ordering::Greater) {
+            return false;
+        }
+        if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
+        {
+            return self
+                .low_response
+                .as_deref()
+                .is_some_and(|low| low.supports(covered_mass_kg_m2));
+        }
+        covered_mass_kg_m2.is_finite()
+            && (self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
     }
 }
 
@@ -639,7 +878,9 @@ fn fit_boundary(
     fraction: f64,
 ) -> Result<Vec<f64>, ColdRawOpticsError> {
     let full = solve(nodes, values)?;
-    let omitted = full[21..].iter().map(|value| value.abs()).sum::<f64>() * 0.04 / fraction;
+    let omitted = full[21..].iter().map(|value| value.abs()).sum::<f64>()
+        * MAX_NUMERICAL_COVER_FRACTION
+        / fraction;
     qualify_boundary_omitted(omitted)?;
     let coarse_nodes: Vec<f64> = (0..17).map(|i| nodes[2 * i]).collect();
     let coarse_values: Vec<f64> = (0..17).map(|i| values[2 * i]).collect();
@@ -649,8 +890,29 @@ fn fit_boundary(
         let x = -1.0 + 2.0 * f64::from(index) / 256.0;
         refinement = refinement.max((clenshaw(&full, x) - clenshaw(&coarse, x)).abs());
     }
-    qualify_refinement(refinement * 0.04 / fraction)?;
+    qualify_refinement(refinement * MAX_NUMERICAL_COVER_FRACTION / fraction)?;
     Ok(full[..21].to_vec())
+}
+
+/// Low-support material keeps every resolved mass coefficient.  It performs
+/// the same 33/17-node refinement qualification as V1, but has no omitted
+/// series whose error could be relaxed or hidden.
+fn fit_boundary_full(
+    nodes: &[f64],
+    values: &[f64],
+    fraction: f64,
+) -> Result<Vec<f64>, ColdRawOpticsError> {
+    let full = solve(nodes, values)?;
+    let coarse_nodes: Vec<f64> = (0..17).map(|i| nodes[2 * i]).collect();
+    let coarse_values: Vec<f64> = (0..17).map(|i| values[2 * i]).collect();
+    let coarse = solve(&coarse_nodes, &coarse_values)?;
+    let mut refinement = 0.0_f64;
+    for index in 0..257 {
+        let x = -1.0 + 2.0 * f64::from(index) / 256.0;
+        refinement = refinement.max((clenshaw(&full, x) - clenshaw(&coarse, x)).abs());
+    }
+    qualify_refinement(refinement * MAX_NUMERICAL_COVER_FRACTION / fraction)?;
+    Ok(full)
 }
 #[allow(
     clippy::cast_precision_loss,
@@ -685,7 +947,7 @@ fn fit_2d(
         .filter(|(index, _)| index / 17 > 12 || index % 17 > 10)
         .map(|(_, value)| value.abs())
         .sum::<f64>()
-        * 0.04
+        * MAX_NUMERICAL_COVER_FRACTION
         / fraction;
     qualify_omitted(omitted)?;
     let coarse = coarse_2d(mass_nodes, values)?;
@@ -698,7 +960,7 @@ fn fit_2d(
                 refinement.max((eval_full_2d(&full, x, z) - eval_coarse_2d(&coarse, x, z)).abs());
         }
     }
-    qualify_refinement(refinement * 0.04 / fraction)?;
+    qualify_refinement(refinement * MAX_NUMERICAL_COVER_FRACTION / fraction)?;
     let mut out = vec![0.; 13 * 11];
     for k in 0..13 {
         for l in 0..11 {
@@ -706,6 +968,46 @@ fn fit_2d(
         }
     }
     Ok(out)
+}
+
+/// Full low-support tensor counterpart to `fit_2d`: no material or
+/// temperature coefficients are omitted after the same dense refinement
+/// comparison against the 17x9-node reconstruction.
+fn fit_2d_full(
+    mass_nodes: &[f64],
+    values: &[f64],
+    fraction: f64,
+) -> Result<Vec<f64>, ColdRawOpticsError> {
+    let temp_nodes: Vec<f64> = (0..17)
+        .map(|i| (f64::from(i) * std::f64::consts::PI / 16.).cos())
+        .collect();
+    let mut intermediate = vec![0.; 33 * 17];
+    for mass in 0..33 {
+        intermediate[mass * 17..mass * 17 + 17]
+            .copy_from_slice(&solve(&temp_nodes, &values[mass * 17..mass * 17 + 17])?);
+    }
+    let mut full = vec![0.; 33 * 17];
+    for temperature in 0..17 {
+        let column: Vec<f64> = (0..33)
+            .map(|mass| intermediate[mass * 17 + temperature])
+            .collect();
+        let fitted = solve(mass_nodes, &column)?;
+        for coefficient in 0..33 {
+            full[coefficient * 17 + temperature] = fitted[coefficient];
+        }
+    }
+    let coarse = coarse_2d(mass_nodes, values)?;
+    let mut refinement = 0.0_f64;
+    for ix in 0..257 {
+        let x = -1.0 + 2.0 * f64::from(ix) / 256.0;
+        for iz in 0..129 {
+            let z = -1.0 + 2.0 * f64::from(iz) / 128.0;
+            refinement =
+                refinement.max((eval_full_2d(&full, x, z) - eval_coarse_2d(&coarse, x, z)).abs());
+        }
+    }
+    qualify_refinement(refinement * MAX_NUMERICAL_COVER_FRACTION / fraction)?;
+    Ok(full)
 }
 
 fn qualify_angular(angular: f64, face: f64) -> Result<(), ColdRawOpticsError> {
@@ -796,7 +1098,7 @@ pub fn prepare_cold_thermal_optics(
     basis: &ColdRawBasis,
     forcing: ColdThermalForcing,
 ) -> Result<ColdThermalOptics, ColdRawOpticsError> {
-    let x = (forcing.covered_mass_kg_m2 - 7.5) / 3.5;
+    let x = basis.normalized_mass(forcing.covered_mass_kg_m2)?;
     let mut snow = 0.0;
     let mut litter_change = 0.0;
     for wave in 0..WAVE_COUNT {
@@ -838,8 +1140,8 @@ fn chebyshev_factor(
     x: f64,
 ) -> Result<f64, ColdRawOpticsError> {
     let nodes: Vec<f64> = (0..MASS_COUNT)
-        .map(|i| (basis.mass_node(i) - 7.5) / 3.5)
-        .collect();
+        .map(|i| basis.normalized_mass(basis.mass_node(i)))
+        .collect::<Result<_, _>>()?;
     let values: Vec<f64> = (0..MASS_COUNT)
         .map(|i| basis.factor(wave, 1, i, channel))
         .collect();
@@ -923,6 +1225,140 @@ mod qualification_tests {
     }
 
     #[test]
+    fn v2_authentication_rejects_length_header_digest_and_layout_damage() {
+        let bytes = super::EMBEDDED_V2;
+        assert!(matches!(
+            ColdRawBasis::validate(
+                &bytes[..bytes.len() - 1],
+                super::BASIS_V2_ID,
+                super::BASIS_V2_SHA256,
+                1.0,
+                4.0,
+            ),
+            Err(ColdRawOpticsError::BasisLength)
+        ));
+        let mut header = bytes.to_vec();
+        header[0] ^= 1;
+        let header = Box::leak(header.into_boxed_slice());
+        let header_digest = format!("{:x}", Sha256::digest(&*header));
+        assert!(matches!(
+            ColdRawBasis::validate(header, super::BASIS_V2_ID, &header_digest, 1.0, 4.0),
+            Err(ColdRawOpticsError::BasisHeader)
+        ));
+        assert!(matches!(
+            ColdRawBasis::validate(bytes, super::BASIS_V2_ID, "00", 1.0, 4.0),
+            Err(ColdRawOpticsError::BasisDigest)
+        ));
+        assert!(matches!(
+            ColdRawBasis::validate(bytes, b"", super::BASIS_V2_SHA256, 1.0, 4.0),
+            Err(ColdRawOpticsError::BasisLayout)
+        ));
+    }
+
+    #[test]
+    fn low_basis_is_internal_and_preserves_the_v1_join() {
+        let low = ColdRawBasis::low_embedded().expect("authenticated V2 basis");
+        let high = ColdRawBasis::embedded().expect("authenticated V1 basis");
+        assert_eq!(low.mass_node(0).to_bits(), high.mass_node(32).to_bits());
+        assert!(low.supports(2.902_457_092_008_103));
+        assert!(!high.supports(2.902_457_092_008_103));
+        assert!(high.supports(4.0));
+        assert!(low.supports(4.0));
+        assert!(!low.supports(1.0_f64.next_down()));
+        assert!(!high.supports(11.0_f64.next_up()));
+    }
+
+    #[test]
+    fn low_basis_prepares_actual_shortwave_without_v1_extrapolation() {
+        let low = ColdRawBasis::low_embedded().expect("authenticated V2 basis");
+        let prepared = ColdSolarPrepared::from_actual_shortwave(
+            low,
+            0.027_676_284_124_843_353,
+            [1.0, 0.25, 2.0, 0.5],
+            Some(0.765_666_941_626_305_6),
+        )
+        .expect("low actual shortwave preparation");
+        let (snow, litter_change) = prepared
+            .evaluate(2.902_457_092_008_103)
+            .expect("low shortwave evaluation");
+        assert!(snow.is_finite() && snow >= 0.0 && litter_change.is_finite());
+        assert!(prepared.evaluate(4.0_f64.next_up()).is_err());
+    }
+
+    #[test]
+    fn low_basis_prepares_actual_longwave_without_v1_extrapolation() {
+        let low = ColdRawBasis::low_embedded().expect("authenticated V2 basis");
+        let prepared =
+            super::ColdThermalPrepared::from_actual_longwave(low, 0.027_676_284_124_843_353, 230.0)
+                .expect("low actual longwave preparation");
+        let response = prepared
+            .evaluate(2.902_457_092_008_103, 270.0, 275.0)
+            .expect("low longwave evaluation");
+        assert!(response.snow_lw_w_m2.is_finite() && response.litter_lw_w_m2.is_finite());
+    }
+
+    #[test]
+    fn continuous_preparation_selects_both_sides_of_the_node_four_join() {
+        for fraction in [
+            0.027_676_284_124_843_353,
+            super::MAX_NUMERICAL_COVER_FRACTION,
+        ] {
+            let thermal = super::ColdThermalPrepared::continuous_actual_longwave(fraction, 229.9)
+                .expect("actual composite longwave preparation");
+            let solar = ColdSolarPrepared::continuous_actual_shortwave(
+                fraction,
+                [
+                    179.883_260_501_338_55,
+                    194.437_377_353_795_8,
+                    255.591_673_102_968_14,
+                    163.387_413_328_121_34,
+                ],
+                Some(0.765_666_941_626_305_6),
+            )
+            .expect("actual composite shortwave preparation");
+            for mass in [
+                1.000_001,
+                2.902_457_092_008_103,
+                3.0_f64.next_down(),
+                3.0_f64.next_up(),
+                4.0_f64.next_down(),
+                4.0,
+                4.0_f64.next_up(),
+                11.0,
+            ] {
+                assert!(thermal.supports(mass), "thermal support {mass}");
+                assert!(solar.supports(mass), "solar support {mass}");
+                assert!(thermal.evaluate(mass, 270.0, 275.0).is_ok());
+                assert!(solar.evaluate(mass).is_ok());
+            }
+            // One forcing-bound response remains prepared while RK stages cross the
+            // interpolation partition in either direction; neither child delegates
+            // to a second basis or retries a failed preparation.
+            for stages in [
+                [
+                    4.0_f64.next_up(),
+                    4.0_f64.next_down(),
+                    2.902_457_092_008_103,
+                ],
+                [
+                    2.902_457_092_008_103,
+                    4.0_f64.next_down(),
+                    4.0_f64.next_up(),
+                ],
+            ] {
+                for mass in stages {
+                    assert!(thermal.evaluate(mass, 270.0, 275.0).is_ok());
+                    assert!(solar.evaluate(mass).is_ok());
+                }
+            }
+            assert!(!thermal.supports(1.0));
+            assert!(!solar.supports(1.0));
+            assert!(!thermal.supports(11.0_f64.next_up()));
+            assert!(!solar.supports(11.0_f64.next_up()));
+        }
+    }
+
+    #[test]
     fn all_zero_shortwave_is_exactly_zero_at_mass_endpoints_and_center() {
         let basis = ColdRawBasis::embedded().expect("authenticated basis");
         let prepared = ColdSolarPrepared::from_actual_shortwave(basis, 0.02, [0.; 4], None)
@@ -939,6 +1375,17 @@ mod qualification_tests {
                 .iter()
                 .all(|value| value.to_bits() == 0)
         );
+    }
+
+    #[test]
+    fn cold_thermal_forcing_rejects_tf_and_the_next_representable_warm_value() {
+        let tf = 273.15_f64;
+        let just_warm = f64::from_bits(tf.to_bits() + 1);
+        assert!(super::ColdThermalForcing::from_longwave(8., 0.02, tf, 282., 330.).is_err());
+        assert!(matches!(
+            super::ColdThermalForcing::from_longwave(8., 0.02, just_warm, 282., 330.),
+            Err(ColdRawOpticsError::Domain("snow temperature"))
+        ));
     }
 
     #[test]
@@ -1088,7 +1535,7 @@ mod qualification_tests {
         }
         for (cover, groups, mu) in [
             (f64::NAN, [1., 1., 1., 1.], Some(0.5)),
-            (0.040_000_000_000_000_01, [1., 1., 1., 1.], Some(0.5)),
+            (0.100_000_000_000_000_02, [1., 1., 1., 1.], Some(0.5)),
             (0.04, [f64::NAN, 1., 1., 1.], Some(0.5)),
             (0.04, [1., 1., 1., 1.], Some(f64::NAN)),
         ] {

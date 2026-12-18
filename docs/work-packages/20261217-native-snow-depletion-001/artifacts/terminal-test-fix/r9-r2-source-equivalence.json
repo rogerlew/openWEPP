@@ -1,0 +1,16 @@
+{
+  "r9_source_manifest_sha256": "68cf7a6ccf31cb0e23107310d9aa60d05574bf10aaab9b108a87a9b596fb89ab",
+  "r2_source_manifest_sha256": "1bc174fbe47c4ad7631b30a55aae263fc0752bf4372bf5de899ed36df0c91ce0",
+  "common_file_count": 12744,
+  "changed_common_files": [
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs"
+  ],
+  "only_r9": [
+    "docs/work-packages/20261217-native-snow-depletion-001/artifacts/run_may_terminal.py"
+  ],
+  "only_r2": [
+    "docs/work-packages/20261217-native-snow-depletion-001/artifacts/validate_candidate.py"
+  ],
+  "reviewed_change": "Only cfg(test) frozen-May terminal arm assertion correction; before/after exact source and patch retained in terminal-test-fix. Production and authority bytes outside that test-only replacement are unchanged.",
+  "status": "SOURCE_EQUIVALENCE_FOR_WORKFLOW_REUSE; full-r2 result remains pending"
+}

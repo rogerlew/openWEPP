@@ -1,0 +1,12 @@
+{
+  "bare_sha256": "658ca30a6588a9b5f762591898ee16a0ae637e38faf56d198972fd2549745b20",
+  "first_exception": "ValueError",
+  "input_sha256": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+  "message": "endpoint corrector nonconvergence",
+  "raw_basis_sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+  "schema": "openwepp.independent-may-reference",
+  "source_sha256": "39ceed8fb8ff45681f800f0495f13cdc83a1c3e4f98e1d27cb44ff5fb85cd27f",
+  "status": "PHYSICAL_BOUNDARY",
+  "thermal_sha256": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712",
+  "version": 1
+}

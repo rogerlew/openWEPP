@@ -1,0 +1,16 @@
+{
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "maps": [
+    "7477c9800000-7477c98aa000 r--p 00000000 fc:01 11157774                   /nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libstdc++.so.6.0.34",
+    "7477c98aa000-7477c99de000 r-xp 000aa000 fc:01 11157774                   /nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libstdc++.so.6.0.34",
+    "7477c99de000-7477c9a6c000 r--p 001de000 fc:01 11157774                   /nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libstdc++.so.6.0.34",
+    "7477c9a6c000-7477c9a7d000 r--p 0026b000 fc:01 11157774                   /nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libstdc++.so.6.0.34",
+    "7477c9a7d000-7477c9a7e000 rw-p 0027c000 fc:01 11157774                   /nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libstdc++.so.6.0.34",
+    "7477ccb08000-7477ccb19000 r--p 00000000 fc:01 10374742                   /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6",
+    "7477ccb19000-7477ccb9e000 r-xp 00011000 fc:01 10374742                   /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6",
+    "7477ccb9e000-7477ccbfe000 r--p 00096000 fc:01 10374742                   /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6",
+    "7477ccbfe000-7477ccbff000 r--p 000f5000 fc:01 10374742                   /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6",
+    "7477ccbff000-7477ccc00000 rw-p 000f6000 fc:01 10374742                   /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6"
+  ]
+}

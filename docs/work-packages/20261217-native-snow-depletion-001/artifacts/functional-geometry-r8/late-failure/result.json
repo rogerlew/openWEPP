@@ -1,0 +1,74 @@
+{
+  "binary_sha256": "f47275442acc4f3181847fc3c92bf72b79ce5035bc462fc823db6576b59065e7",
+  "combined_residuals": {
+    "energy_j_m2": 6.470463631558232e-08,
+    "energy_scale_j_m2": 394822886.99920195,
+    "ice_kg_m2": 0.0,
+    "ice_scale_kg_m2": 0.32,
+    "liquid_kg_m2": -2.7585572714983186e-14,
+    "liquid_scale_kg_m2": 1000.0267109000229,
+    "mass_kg_m2": -2.7585572714983186e-14,
+    "mass_scale_kg_m2": 1000.3467109000229
+  },
+  "exit": 0,
+  "expected_exit": 1,
+  "input_sha256": "e051813217f5fc952cb7c7f07b5a6794c7a203bdda7fb4ce66b89c5a95366e68",
+  "name": "late-failure",
+  "outputs": {
+    "native-days/2026121701/lane-000/day-1.json": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215",
+    "native-days/2026121701/lane-000/day-1.manifest.json": "42c11916c0caaa889ec7d7072d91c9f558a449c3a6f825577693a9e224db731d",
+    "native-days/2026121701/lane-000/day-2.json": "8d91adbb1a5503f7b15a327a47d951320d1462ae8f03919cea5d5a84d4ef2748",
+    "native-days/2026121701/lane-000/day-2.manifest.json": "cdc46a8f781136f33fd6ff8bcc28cec305ddd7b93895aa4ea3b26df3902dca11"
+  },
+  "phase_clock_ordinals": [
+    93,
+    94,
+    95
+  ],
+  "phase_daily": {
+    "condensation_kg_m2": 0.0,
+    "condensation_vapor_in_j_m2": 0.0,
+    "drainage_enthalpy_j_m2": 4455.378123803774,
+    "drainage_kg_m2": 0.0133554500114022,
+    "evaporation_kg_m2": 4.416397330394749e-05,
+    "evaporation_vapor_out_j_m2": 125.18719872737094,
+    "frost_kg_m2": 0.0,
+    "frost_vapor_in_j_m2": 0.0,
+    "litter_to_snow_j_m2": 1640.8586929482258,
+    "mass_residual_kg_m2": -1.1709383462843448e-17,
+    "mass_scale_kg_m2": 0.9445246565828884,
+    "melt_kg_m2": 0.013399613984706162,
+    "phase_clock_ids": [
+      {
+        "exact_end_seconds": 169200,
+        "exact_start_seconds": 167400,
+        "ordinal": 93,
+        "provider": 0,
+        "tile": 0
+      },
+      {
+        "exact_end_seconds": 171000,
+        "exact_start_seconds": 169200,
+        "ordinal": 94,
+        "provider": 0,
+        "tile": 0
+      },
+      {
+        "exact_end_seconds": 172800,
+        "exact_start_seconds": 171000,
+        "ordinal": 95,
+        "provider": 0,
+        "tile": 0
+      }
+    ],
+    "phase_heat_j_m2": 4470.111225297976,
+    "snow_energy_residual_j_m2": 3.510081114654895e-12,
+    "snow_energy_scale_j_m2": 9293.855444655792,
+    "snow_lw_j_m2": 2915.917134036402,
+    "snow_sensible_j_m2": 90.1518953432662,
+    "snow_sw_j_m2": 0.0,
+    "sublimation_kg_m2": 5.939443411066671e-07,
+    "sublimation_vapor_out_j_m2": 1.6834938167502702
+  },
+  "wall_seconds": 2.177938938140869
+}

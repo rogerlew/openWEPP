@@ -1,0 +1,156 @@
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -4487,7 +4487,8 @@
+             day_ordinal: 7,
+             day_interval_id: 8,
+             utc_date: "2026-12-16",
+-            supplied_json_sha256: "a4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
++            supplied_json_sha256:
++                "a4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+             runfile_sha256: "b4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+             supplied_pointer: "supplied.json",
+             sink_bytes: bytes,
+@@ -4500,7 +4501,8 @@
+             day_ordinal: 1,
+             day_interval_id: 2,
+             utc_date: "2026-01-02",
+-            supplied_json_sha256: "a4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
++            supplied_json_sha256:
++                "a4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+             runfile_sha256: "b4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+             supplied_pointer: "supplied.json",
+             sink_bytes: bytes,
+@@ -4737,34 +4739,28 @@
+         valid[0].mass_kg_m2 = 1.0;
+         valid[0].temperature_k = 273.15;
+         valid[0].enthalpy_j_m2 = 333_600.0;
+-        assert!(
+-            SuppliedNativeDayEnvelope::validate_published_parts(
+-                &binding, &identity, &requests, &valid
+-            )
+-            .is_ok()
+-        );
++        assert!(SuppliedNativeDayEnvelope::validate_published_parts(
++            &binding, &identity, &requests, &valid
++        )
++        .is_ok());
+         let mut wrong_heat = valid.clone();
+         wrong_heat[0].enthalpy_j_m2 = 1.0;
+-        assert!(
+-            SuppliedNativeDayEnvelope::validate_published_parts(
+-                &binding,
+-                &identity,
+-                &requests,
+-                &wrong_heat
+-            )
+-            .is_err()
+-        );
++        assert!(SuppliedNativeDayEnvelope::validate_published_parts(
++            &binding,
++            &identity,
++            &requests,
++            &wrong_heat
++        )
++        .is_err());
+         let mut zero_mass_heat = rain;
+         zero_mass_heat[0].enthalpy_j_m2 = 1.0;
+-        assert!(
+-            SuppliedNativeDayEnvelope::validate_published_parts(
+-                &binding,
+-                &identity,
+-                &requests,
+-                &zero_mass_heat,
+-            )
+-            .is_err()
+-        );
++        assert!(SuppliedNativeDayEnvelope::validate_published_parts(
++            &binding,
++            &identity,
++            &requests,
++            &zero_mass_heat,
++        )
++        .is_err());
+     }
+     #[test]
+     fn real_native_daily_serializer_sink_publishes_with_exact_identity() {
+@@ -4818,7 +4814,8 @@
+             day_ordinal: input.days[0].identity.day_ordinal,
+             day_interval_id: input.days[0].identity.day_interval_id,
+             utc_date: &input.days[0].identity.utc_date,
+-            supplied_json_sha256: "a4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
++            supplied_json_sha256:
++                "a4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+             runfile_sha256: "b4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+             supplied_pointer: "supplied.json",
+             sink_bytes: &sink,
+@@ -5102,6 +5099,10 @@
+             0.5,
+             166800.0,
+         ));
++        v3_phase_fixture_with_clocks(clocks)
++    }
++
++    fn v3_phase_fixture_with_clocks(clocks: Vec<serde_json::Value>) -> serde_json::Value {
+         let daily_keys = [
+             "frost_kg_m2",
+             "sublimation_kg_m2",
+@@ -5251,8 +5252,8 @@
+         let mut exact_end_with_drain = exact_end;
+         exact_end_with_drain["cold_snow"]["clocks"][47]["phase"]["integrals"]["drainage_kg_m2"] =
+             0.1.into();
+-        exact_end_with_drain["cold_snow"]["clocks"][47]["phase"]["integrals"]["drainage_enthalpy_j_m2"] =
+-            33360.0.into();
++        exact_end_with_drain["cold_snow"]["clocks"][47]["phase"]["integrals"]
++            ["drainage_enthalpy_j_m2"] = 33360.0.into();
+         assert!(validate_v3_phase_body(&exact_end_with_drain).is_err());
+     }
+ 
+@@ -5511,12 +5512,10 @@
+ 
+     #[test]
+     fn duplicate_free_json_rejects_nested_duplicate_and_accepts_reordered_header() {
+-        assert!(
+-            duplicate_free_json(
+-                br#"{"schema":"x","cold_snow":{"integrals":{"melt_kg_m2":0,"melt_kg_m2":1}}}"#
+-            )
+-            .is_err()
+-        );
++        assert!(duplicate_free_json(
++            br#"{"schema":"x","cold_snow":{"integrals":{"melt_kg_m2":0,"melt_kg_m2":1}}}"#
++        )
++        .is_err());
+         assert!(
+             duplicate_free_json(br#"{"version":3,"schema":"openwepp.native-daily-sink"}"#).is_ok()
+         );
+@@ -5534,16 +5533,16 @@
+         };
+ 
+         let mut foreign_run = valid.clone();
+-        foreign_run["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][0]["run_id"] =
+-            99.into();
++        foreign_run["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][0]
++            ["run_id"] = 99.into();
+         reject("foreign run", foreign_run);
+         let mut foreign_provider = valid.clone();
+         foreign_provider["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"]
+             [0]["provider"] = 7.into();
+         reject("foreign provider", foreign_provider);
+         let mut foreign_clock = valid.clone();
+-        foreign_clock["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][0]["clock_ordinal"] =
+-            1.into();
++        foreign_clock["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][0]
++            ["clock_ordinal"] = 1.into();
+         reject("foreign clock", foreign_clock);
+         let mut reversed = valid.clone();
+         reversed["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"] = serde_json::json!([
+@@ -5562,8 +5561,8 @@
+             .remove(0);
+         reject("omitted receipt", omitted);
+         let mut wrong_mass = valid.clone();
+-        wrong_mass["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][0]["mass_kg_m2"] =
+-            0.9.into();
++        wrong_mass["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][0]
++            ["mass_kg_m2"] = 0.9.into();
+         reject("wrong receipt mass", wrong_mass);
+         for (field, value) in [("mass_kg_m2", 0.2), ("enthalpy_j_m2", 1.0)] {
+             let mut wrong_drainage = valid.clone();

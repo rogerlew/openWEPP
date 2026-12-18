@@ -1,0 +1,2 @@
+{"name": "full-workspace", "command": ["tools/dev/develop", "bash", "-eu", "-c", "export TMPDIR=\"$1\"; shift; exec tools/dev/heavy \"$@\"", "validation", "/tmp/sdrkulz01x", "cargo", "nextest", "run", "--locked", "--workspace", "--profile", "full", "--status-level", "fail"], "cwd": "/workdir/openWEPP-ecohydrology-reset", "started_unix": 1797572754.9371817, "wall_seconds": 1298.4751875400543, "exit": 0}
+{"changed": [], "head_unchanged": true, "index_unchanged": true}

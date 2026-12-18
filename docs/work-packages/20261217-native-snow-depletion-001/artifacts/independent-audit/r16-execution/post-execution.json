@@ -1,0 +1,17 @@
+{
+  "changed_sources": [],
+  "exit": 0,
+  "output_sha256": "8f514887d5b94481b9f52dd1ebbb95b4fc3222fd5fa6244ed17d74e30de085d1",
+  "pre_execution_sha256": "08efe41cd9e5fcb0def7c9b8b00b51c006cf929642dd1811f1c296bc172d769d",
+  "prior_freeze_sha256": "55507f2a94f9ab818b14ae1f9cacfaff413ed0dda0244dd870d83acc0df1ea3f",
+  "reference_status": "EXECUTED_48",
+  "rows_by_arm": {
+    "10": 38,
+    "3": 38
+  },
+  "status": "PASS",
+  "system_cpu_seconds": 0.5768669999999999,
+  "user_cpu_seconds": 254.216448,
+  "utc": "2026-12-18T05:02:44.596127+00:00",
+  "wall_seconds": 254.9331002709805
+}

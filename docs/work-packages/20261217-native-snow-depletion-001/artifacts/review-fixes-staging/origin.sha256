@@ -1,0 +1,5 @@
+f6f1e378824177dc637caeff1358ae2687a374c71d976c97ed313a2e6064c091  docs/work-packages/20261217-native-snow-depletion-001/artifacts/review-fixes-staging/source/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+7268df3fc9a714db3548b6cd8ad7dbe1f6d2e9ab01c48ad650434a4a066da7a0  docs/work-packages/20261217-native-snow-depletion-001/artifacts/review-fixes-staging/source/crates/openwepp-runner/src/hillslope/supplied_native.rs
+dcca5fda6ac044bc8c8a783b524d524013a56fd609104c5ab5a8a1290b8e47c0  docs/work-packages/20261217-native-snow-depletion-001/artifacts/review-fixes-staging/source/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+8fec761d995dc48039328ea63e25592525e3347a64962368439597ed9407dd00  docs/work-packages/20261217-native-snow-depletion-001/artifacts/review-fixes-staging/source/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+dca6fc1b643933a56f235745b90ffe22a3d0ebee2c2c905e1a30805064c76ca9  docs/work-packages/20261217-native-snow-depletion-001/artifacts/review-fixes-staging/source/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md

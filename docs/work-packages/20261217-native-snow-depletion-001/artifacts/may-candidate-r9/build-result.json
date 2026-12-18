@@ -1,0 +1,19 @@
+{
+  "command": [
+    "tools/dev/develop",
+    "tools/dev/heavy",
+    "cargo",
+    "build",
+    "--locked",
+    "--release",
+    "-p",
+    "openwepp-runner",
+    "--bin",
+    "openwepp-cli-hill"
+  ],
+  "started_unix": 1797571406.8906846,
+  "wall_seconds": 68.5547227859497,
+  "user_cpu_seconds": 195.68309399999998,
+  "system_cpu_seconds": 2.4242690000000002,
+  "exit": 0
+}

@@ -1,0 +1,21 @@
+--- may_low_reference.py
++++ may_low_reference.py
+@@ -19,7 +19,6 @@
+ SOLAR=HERE.parent/'transport-low-v2'/'solar-low-v3-actual-may.npz'
+ LOW_SHA='80197440a658770f9eba59adedcfea6715803787bf967628b20d4deaaeb2c6eb'
+ SOLAR_SHA='7aa109b1835bd1c74da154170c36cc7f50158138f4ee72c68cac25111939b8d0'
+-DIFFUSE=HERE.parent/'transport-low-v2'/'solar-low-v2.npy'
+ def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ 
+ class CompositeThermal:
+@@ -83,11 +82,7 @@
+     try:
+         out=base.run(control,thermal,bare)
+-        out['low_support_manifest']={'thermal_low_sha256':sha(LOW),'solar_low_sha256':sha(SOLAR),'diffuse_low_sha256':sha(DIFFUSE),'actual_solar_capture_sha256':sha(HERE.parent/'transport-low-v2'/'capture_low_solar_actual_may.py'),'diffuse_solar_capture_sha256':sha(HERE.parent/'transport-low-v2'/'capture_low_solar.py'),'selection':'1<m<4 low; 4<=m<=11 V1','status':'EXPERIMENTAL_AUDIT_NOT_ORDINARY_TRANSITION'}
+-        failed=[arm for arm in out.get('arms',{}).values() if arm.get('attempt_prestate')]
+-        if failed and all(float(arm['attempt_prestate']['cover_fraction'])>.04 and 'material/cover domain' in arm.get('message','') for arm in failed):
+-            out['status']='LOW_COVER_SUPPORT_BOUNDARY'
+-            out['cover_support_exit']=[{'ordinal':arm['first_boundary_ordinal'],'cover_fraction':arm['attempt_prestate']['cover_fraction'],'upper_qualified_fraction':.04} for arm in failed]
++        out['low_support_manifest']={'thermal_low_sha256':sha(LOW),'solar_low_sha256':sha(SOLAR),'selection':'1<m<4 low; 4<=m<=11 V1','status':'EXPERIMENTAL_AUDIT_NOT_ORDINARY_TRANSITION'}
+         print(json.dumps(out,indent=2,sort_keys=True))
+     finally:

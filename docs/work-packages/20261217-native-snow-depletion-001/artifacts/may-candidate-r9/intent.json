@@ -1,0 +1,12 @@
+{
+  "status": "UNQUALIFIED_TERMINAL_CANDIDATE",
+  "open_acceptance": [
+    "reviewer-owned final reference fix verification",
+    "terminal independent source reviews",
+    "terminal full correctness and strict quality validation"
+  ],
+  "input_sha256": {
+    "case.run": "a2ebbbd73023d27fd8251c2056cd70439d799a0a818b80775fc82961ed78eaa0",
+    "full-may-control-v2.json": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75"
+  }
+}

@@ -1,0 +1,22 @@
+--- crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -1477,11 +1477,15 @@
+         );
+         let endpoint_47 = daily["cold_snow"]["clocks"]
+             .as_array()
+-            .expect("V3 cold clocks")
+-            .iter()
+-            .find(|clock| clock["cold"]["identity"]["ordinal"].as_u64() == Some(47))
++            .expect("V3 clocks")
++            .last()
+             .expect("V3 terminal clock 47");
+-        let receipt = &endpoint_47["cold"]["endpoint_receipt"];
++        assert_eq!(endpoint_47["kind"].as_str(), Some("phase_v3"));
++        assert_eq!(
++            endpoint_47["phase"]["identity"]["ordinal"].as_u64(),
++            Some(47)
++        );
++        let receipt = &endpoint_47["phase"]["endpoint_receipt"];
+         assert_eq!(
+             receipt["mass_kg_m2"].as_f64().map(f64::to_bits),
+             Some(0.000_48_f64.to_bits()),

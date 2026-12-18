@@ -1,0 +1,519 @@
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -3085,10 +3085,307 @@
+     Some(litter + soil.iter().sum::<f64>() + transport.iter().sum::<f64>())
+ }
+ 
++/// Require the closed hourly V3 ground record before inspecting its receipts.
++///
++/// This is deliberately called before the paired-clock and partition joins so
++/// malformed records retain the validator's original rejection precedence.
++fn validate_v3_raw_ground_hour_shape(
++    hour: &serde_json::Map<String, serde_json::Value>,
++) -> Result<(), NativeDayPublicationError> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
++    let hour_fields: &[&str] = &[
++        "hour_ordinal",
++        "interval_id",
++        "receipt_id",
++        "pre_state",
++        "post_state",
++        "ledger",
++        "top_litter_debit_j_m2",
++        "top_soil_credit_j_m2",
++        "internal_owner_debits_j_m2",
++        "internal_receiver_credits_j_m2",
++        "soil_melt_kg_m2",
++        "soil_freeze_kg_m2",
++        "transport_soil_melt_kg_m2",
++        "transport_soil_freeze_kg_m2",
++        "snow_contact_out_j_m2",
++        "edges",
++    ];
++    if hour.len() != hour_fields.len()
++        || hour_fields.iter().any(|key| !hour.contains_key(*key))
++        || hour
++            .get("receipt_id")
++            .and_then(serde_json::Value::as_str)
++            .is_none_or(str::is_empty)
++    {
++        return Err(bad());
++    }
++    Ok(())
++}
++
++/// Resolve and join the two thermal receipts for one hourly V3 record.
++///
++/// Keep this join ahead of ledger decoding: it is the established order for
++/// malformed paired-clock rejection and for the final-state handoff.
++fn v3_raw_ground_hour_clocks<'a>(
++    value: &'a serde_json::Value,
++    clocks: &'a [serde_json::Value],
++    hour: &serde_json::Map<String, serde_json::Value>,
++    hour_index: usize,
++) -> Result<
++    (
++        &'a serde_json::Map<String, serde_json::Value>,
++        &'a serde_json::Map<String, serde_json::Value>,
++    ),
++    NativeDayPublicationError,
++> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
++    let first = v3_clock_body(&clocks[hour_index * 2])?;
++    let second = v3_clock_body(&clocks[hour_index * 2 + 1])?;
++    let first_ground = v3_raw_object(first.get("ground").ok_or_else(bad)?)?;
++    let second_ground = v3_raw_object(second.get("ground").ok_or_else(bad)?)?;
++    if hour.get("interval_id").and_then(serde_json::Value::as_u64)
++        != first
++            .get("request_interval_id")
++            .and_then(serde_json::Value::as_u64)
++        || first.get("request_interval_id") != second.get("request_interval_id")
++    {
++        return Err(bad());
++    }
++    let next = if hour_index == 23 {
++        value.get("final_state")
++    } else {
++        v3_clock_body(&clocks[hour_index * 2 + 2])?
++            .get("ground")
++            .and_then(|ground| ground.get("pre_state"))
++    };
++    if first_ground.get("pre_state") != hour.get("pre_state")
++        || first_ground.get("post_state") != second_ground.get("pre_state")
++        || second_ground
++            .get("post_state")
++            .and_then(|state| state.get("litter"))
++            != hour.get("post_state").and_then(|state| state.get("litter"))
++        || hour.get("post_state") != next
++    {
++        return Err(bad());
++    }
++    Ok((first_ground, second_ground))
++}
++
++/// Fold one hour's native WB14 receipts into the renderer's scale tree.
++fn validate_v3_raw_ground_hour_partition<F>(
++    partition: &serde_json::Map<String, serde_json::Value>,
++    ledger: &serde_json::Map<String, serde_json::Value>,
++    number: &F,
++    renderer_scale: &mut [f64; 4],
++    ingress_mass: &mut f64,
++    ingress_energy: &mut f64,
++) -> Result<(), NativeDayPublicationError>
++where
++    F: Fn(
++        &serde_json::Map<String, serde_json::Value>,
++        &str,
++    ) -> Result<f64, NativeDayPublicationError>,
++{
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
++    // Preserve the renderer's one-receipt `add` tree.
++    renderer_scale[0] += number(ledger, "liquid_in_kg_m2")?.abs()
++        + number(ledger, "liquid_out_kg_m2")?.abs()
++        + number(ledger, "ice_in_kg_m2")?.abs()
++        + number(ledger, "ice_out_kg_m2")?.abs()
++        + number(ledger, "rain_mass_in_kg_m2")?.abs()
++        + number(ledger, "drain_mass_out_kg_m2")?.abs();
++    renderer_scale[1] += number(ledger, "liquid_in_kg_m2")?.abs()
++        + number(ledger, "liquid_out_kg_m2")?.abs()
++        + number(ledger, "rain_mass_in_kg_m2")?.abs()
++        + number(ledger, "drain_mass_out_kg_m2")?.abs();
++    renderer_scale[2] +=
++        number(ledger, "ice_in_kg_m2")?.abs() + number(ledger, "ice_out_kg_m2")?.abs();
++    for (unit, drain, absolute, total) in [
++        ("kg_m2", "drain_mass_out_kg_m2", 1e-9, ingress_mass),
++        ("j_m2", "drain_energy_out_j_m2", 1e-6, ingress_energy),
++    ] {
++        let ingress = number(partition, &format!("ingress_{unit}"))?;
++        let infiltration = number(partition, &format!("infiltration_{unit}"))?;
++        let retention = number(partition, &format!("retention_{unit}"))?;
++        let runoff = number(partition, &format!("runoff_{unit}"))?;
++        if unit == "kg_m2"
++            && [ingress, infiltration, retention, runoff]
++                .iter()
++                .any(|value| *value < 0.)
++        {
++            return Err(bad());
++        }
++        if !v3_wb14_partition_is_closed(
++            ingress,
++            infiltration,
++            retention,
++            runoff,
++            number(ledger, drain)?,
++            absolute,
++        ) {
++            return Err(bad());
++        }
++        *total += ingress;
++    }
++    Ok(())
++}
++
++/// Join each hour's declared ground receipts to its two thermal-clock halves.
++fn validate_v3_raw_ground_hour_receipts<F>(
++    hour: &serde_json::Map<String, serde_json::Value>,
++    first_ground: &serde_json::Map<String, serde_json::Value>,
++    second_ground: &serde_json::Map<String, serde_json::Value>,
++    ledger: &serde_json::Map<String, serde_json::Value>,
++    ledger_map: &[(&str, &str, f64, u8)],
++    totals: &mut std::collections::BTreeMap<&str, f64>,
++    number: &F,
++) -> Result<(), NativeDayPublicationError>
++where
++    F: Fn(
++        &serde_json::Map<String, serde_json::Value>,
++        &str,
++    ) -> Result<f64, NativeDayPublicationError>,
++{
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
++    let left = v3_raw_object(first_ground.get("ledger").ok_or_else(bad)?)?;
++    let right = v3_raw_object(second_ground.get("ledger").ok_or_else(bad)?)?;
++    for &(source, target, _sign, _mask) in ledger_map {
++        let value = number(ledger, source)?;
++        if !same_f64(
++            value,
++            v3_two_clock_receipt_sum(number(left, source)?, number(right, source)?),
++        ) {
++            return Err(bad());
++        }
++        *totals.get_mut(target).ok_or_else(bad)? += value;
++    }
++    for key in [
++        "top_litter_debit_j_m2",
++        "top_soil_credit_j_m2",
++        "snow_contact_out_j_m2",
++    ] {
++        if !same_f64(
++            number(hour, key)?,
++            v3_two_clock_receipt_sum(number(first_ground, key)?, number(second_ground, key)?),
++        ) {
++            return Err(bad());
++        }
++    }
++    for key in [
++        "internal_owner_debits_j_m2",
++        "internal_receiver_credits_j_m2",
++        "soil_melt_kg_m2",
++        "soil_freeze_kg_m2",
++    ] {
++        let hourly = hour
++            .get(key)
++            .and_then(serde_json::Value::as_array)
++            .ok_or_else(bad)?;
++        let left = first_ground
++            .get(key)
++            .and_then(serde_json::Value::as_array)
++            .ok_or_else(bad)?;
++        let right = second_ground
++            .get(key)
++            .and_then(serde_json::Value::as_array)
++            .ok_or_else(bad)?;
++        if hourly.len() != left.len() || hourly.len() != right.len() {
++            return Err(bad());
++        }
++        for ((hourly, left), right) in hourly.iter().zip(left).zip(right) {
++            if hourly.as_f64().filter(|value| value.is_finite())
++                != left
++                    .as_f64()
++                    .filter(|value| value.is_finite())
++                    .zip(right.as_f64().filter(|value| value.is_finite()))
++                    .map(|(left, right)| v3_two_clock_receipt_sum(left, right))
++            {
++                return Err(bad());
++            }
++        }
++    }
++    Ok(())
++}
++
++fn validate_v3_raw_ground_hour_vapor<F>(
++    ledger: &serde_json::Map<String, serde_json::Value>,
++    number: &F,
++    vapor_in: &mut f64,
++    vapor_out: &mut f64,
++) -> Result<(), NativeDayPublicationError>
++where
++    F: Fn(
++        &serde_json::Map<String, serde_json::Value>,
++        &str,
++    ) -> Result<f64, NativeDayPublicationError>,
++{
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
++    for direction in ["in", "out"] {
++        if (number(ledger, &format!("vapor_energy_{direction}_j_m2"))?
++            - number(ledger, &format!("liquid_energy_{direction}_j_m2"))?
++            - number(ledger, &format!("ice_energy_{direction}_j_m2"))?)
++        .abs()
++            > 1e-6
++        {
++            return Err(bad());
++        }
++    }
++    *vapor_in += number(ledger, "vapor_energy_in_j_m2")?;
++    *vapor_out += number(ledger, "vapor_energy_out_j_m2")?;
++    Ok(())
++}
++
++fn v3_raw_ground_hour_litter_drainage<F>(
++    clocks: &[serde_json::Value],
++    hour_index: usize,
++    number: &F,
++    inward: &mut [(f64, f64); 24],
++) -> Result<(), NativeDayPublicationError>
++where
++    F: Fn(
++        &serde_json::Map<String, serde_json::Value>,
++        &str,
++    ) -> Result<f64, NativeDayPublicationError>,
++{
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
++    for phase in [
++        clocks[hour_index * 2].get("phase"),
++        clocks[hour_index * 2 + 1].get("phase"),
++    ]
++    .into_iter()
++    .flatten()
++    {
++        if let Some(drain) = phase
++            .get("litter_drainage")
++            .filter(|value| !value.is_null())
++        {
++            let drainage = v3_raw_object(drain)?;
++            let mass = number(drainage, "mass_kg_m2")?;
++            let energy = number(drainage, "enthalpy_j_m2")?;
++            inward[hour_index].0 += mass;
++            inward[hour_index].1 += energy;
++        }
++    }
++    Ok(())
++}
++
+ fn validate_v3_raw_ground_daily(
+     value: &serde_json::Value,
+     clocks: &[serde_json::Value],
+ ) -> Result<(), NativeDayPublicationError> {
++    process_v3_raw_ground_daily(value, clocks)
++}
++
++/// Reconstruct V3 raw ground receipts before the terminal daily comparison.
++///
++/// The staged helpers above retain the original rejection order; this body is
++/// intentionally kept separate from the public daily validation entry point
++/// while its remaining hourly stages are decomposed.
++fn process_v3_raw_ground_daily(
++    value: &serde_json::Value,
++    clocks: &[serde_json::Value],
++) -> Result<(), NativeDayPublicationError> {
+     let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
+     let n = |o: &serde_json::Map<String, serde_json::Value>, k: &str| {
+         o.get(k)
+@@ -3150,33 +3447,7 @@
+     for h in 0..24 {
+         let hour = v3_raw_object(&hours[h])?;
+         let partition = v3_raw_object(&partitions[h])?;
+-        let hour_fields: &[&str] = &[
+-            "hour_ordinal",
+-            "interval_id",
+-            "receipt_id",
+-            "pre_state",
+-            "post_state",
+-            "ledger",
+-            "top_litter_debit_j_m2",
+-            "top_soil_credit_j_m2",
+-            "internal_owner_debits_j_m2",
+-            "internal_receiver_credits_j_m2",
+-            "soil_melt_kg_m2",
+-            "soil_freeze_kg_m2",
+-            "transport_soil_melt_kg_m2",
+-            "transport_soil_freeze_kg_m2",
+-            "snow_contact_out_j_m2",
+-            "edges",
+-        ];
+-        if hour.len() != hour_fields.len()
+-            || hour_fields.iter().any(|key| !hour.contains_key(*key))
+-            || hour
+-                .get("receipt_id")
+-                .and_then(serde_json::Value::as_str)
+-                .is_none_or(str::is_empty)
+-        {
+-            return Err(bad());
+-        }
++        validate_v3_raw_ground_hour_shape(hour)?;
+         if partition
+             .get("hour_ordinal")
+             .and_then(serde_json::Value::as_u64)
+@@ -3184,130 +3455,17 @@
+         {
+             return Err(bad());
+         }
+-        let first = v3_clock_body(&clocks[h * 2])?;
+-        let second = v3_clock_body(&clocks[h * 2 + 1])?;
+-        let fg = v3_raw_object(first.get("ground").ok_or_else(bad)?)?;
+-        let sg = v3_raw_object(second.get("ground").ok_or_else(bad)?)?;
+-        if hour.get("interval_id").and_then(serde_json::Value::as_u64)
+-            != first
+-                .get("request_interval_id")
+-                .and_then(serde_json::Value::as_u64)
+-            || first.get("request_interval_id") != second.get("request_interval_id")
+-        {
+-            return Err(bad());
+-        }
+-        let next = if h == 23 {
+-            value.get("final_state")
+-        } else {
+-            v3_clock_body(&clocks[h * 2 + 2])?
+-                .get("ground")
+-                .and_then(|g| g.get("pre_state"))
+-        };
+-        if fg.get("pre_state") != hour.get("pre_state")
+-            || fg.get("post_state") != sg.get("pre_state")
+-            || sg.get("post_state").and_then(|s| s.get("litter"))
+-                != hour.get("post_state").and_then(|s| s.get("litter"))
+-            || hour.get("post_state") != next
+-        {
+-            return Err(bad());
+-        }
++        let (fg, sg) = v3_raw_ground_hour_clocks(value, clocks, hour, h)?;
+         let ledger = v3_raw_object(hour.get("ledger").ok_or_else(bad)?)?;
+-        // Preserve the renderer's one-receipt `add` tree.
+-        renderer_scale[0] += n(ledger, "liquid_in_kg_m2")?.abs()
+-            + n(ledger, "liquid_out_kg_m2")?.abs()
+-            + n(ledger, "ice_in_kg_m2")?.abs()
+-            + n(ledger, "ice_out_kg_m2")?.abs()
+-            + n(ledger, "rain_mass_in_kg_m2")?.abs()
+-            + n(ledger, "drain_mass_out_kg_m2")?.abs();
+-        renderer_scale[1] += n(ledger, "liquid_in_kg_m2")?.abs()
+-            + n(ledger, "liquid_out_kg_m2")?.abs()
+-            + n(ledger, "rain_mass_in_kg_m2")?.abs()
+-            + n(ledger, "drain_mass_out_kg_m2")?.abs();
+-        renderer_scale[2] += n(ledger, "ice_in_kg_m2")?.abs() + n(ledger, "ice_out_kg_m2")?.abs();
+-        for (unit, drain, absolute, sum) in [
+-            ("kg_m2", "drain_mass_out_kg_m2", 1e-9, &mut ingress_m),
+-            ("j_m2", "drain_energy_out_j_m2", 1e-6, &mut ingress_h),
+-        ] {
+-            let ingress = n(partition, &format!("ingress_{unit}"))?;
+-            let infiltration = n(partition, &format!("infiltration_{unit}"))?;
+-            let retention = n(partition, &format!("retention_{unit}"))?;
+-            let runoff = n(partition, &format!("runoff_{unit}"))?;
+-            if unit == "kg_m2"
+-                && [ingress, infiltration, retention, runoff]
+-                    .iter()
+-                    .any(|x| *x < 0.)
+-            {
+-                return Err(bad());
+-            }
+-            if !v3_wb14_partition_is_closed(
+-                ingress,
+-                infiltration,
+-                retention,
+-                runoff,
+-                n(ledger, drain)?,
+-                absolute,
+-            ) {
+-                return Err(bad());
+-            }
+-            *sum += ingress;
+-        }
+-        let left = v3_raw_object(fg.get("ledger").ok_or_else(bad)?)?;
+-        let right = v3_raw_object(sg.get("ledger").ok_or_else(bad)?)?;
+-        for &(source, target, _sign, _mask) in ledger_map {
+-            let x = n(ledger, source)?;
+-            if !same_f64(
+-                x,
+-                v3_two_clock_receipt_sum(n(left, source)?, n(right, source)?),
+-            ) {
+-                return Err(bad());
+-            }
+-            *totals.get_mut(target).ok_or_else(bad)? += x;
+-        }
+-        for key in [
+-            "top_litter_debit_j_m2",
+-            "top_soil_credit_j_m2",
+-            "snow_contact_out_j_m2",
+-        ] {
+-            if !same_f64(
+-                n(hour, key)?,
+-                v3_two_clock_receipt_sum(n(fg, key)?, n(sg, key)?),
+-            ) {
+-                return Err(bad());
+-            }
+-        }
+-        for key in [
+-            "internal_owner_debits_j_m2",
+-            "internal_receiver_credits_j_m2",
+-            "soil_melt_kg_m2",
+-            "soil_freeze_kg_m2",
+-        ] {
+-            let hourly = hour
+-                .get(key)
+-                .and_then(serde_json::Value::as_array)
+-                .ok_or_else(bad)?;
+-            let left = fg
+-                .get(key)
+-                .and_then(serde_json::Value::as_array)
+-                .ok_or_else(bad)?;
+-            let right = sg
+-                .get(key)
+-                .and_then(serde_json::Value::as_array)
+-                .ok_or_else(bad)?;
+-            if hourly.len() != left.len() || hourly.len() != right.len() {
+-                return Err(bad());
+-            }
+-            for ((hourly, left), right) in hourly.iter().zip(left).zip(right) {
+-                if hourly.as_f64().filter(|x| x.is_finite())
+-                    != left
+-                        .as_f64()
+-                        .filter(|x| x.is_finite())
+-                        .zip(right.as_f64().filter(|x| x.is_finite()))
+-                        .map(|(a, b)| v3_two_clock_receipt_sum(a, b))
+-                {
+-                    return Err(bad());
+-                }
+-            }
+-        }
++        validate_v3_raw_ground_hour_partition(
++            partition,
++            ledger,
++            &n,
++            &mut renderer_scale,
++            &mut ingress_m,
++            &mut ingress_h,
++        )?;
++        validate_v3_raw_ground_hour_receipts(hour, fg, sg, ledger, ledger_map, &mut totals, &n)?;
+         let c0 = n(fg, "snow_contact_out_j_m2")?;
+         let c1 = n(sg, "snow_contact_out_j_m2")?;
+         let c = n(hour, "snow_contact_out_j_m2")?;
+@@ -3385,30 +3543,8 @@
+             )
+             .ok_or_else(bad)?;
+         }
+-        for direction in ["in", "out"] {
+-            if (n(ledger, &format!("vapor_energy_{direction}_j_m2"))?
+-                - n(ledger, &format!("liquid_energy_{direction}_j_m2"))?
+-                - n(ledger, &format!("ice_energy_{direction}_j_m2"))?)
+-            .abs()
+-                > 1e-6
+-            {
+-                return Err(bad());
+-            }
+-        }
+-        vin += n(ledger, "vapor_energy_in_j_m2")?;
+-        vout += n(ledger, "vapor_energy_out_j_m2")?;
+-        for phase in [clocks[h * 2].get("phase"), clocks[h * 2 + 1].get("phase")]
+-            .into_iter()
+-            .flatten()
+-        {
+-            if let Some(drain) = phase.get("litter_drainage").filter(|x| !x.is_null()) {
+-                let d = v3_raw_object(drain)?;
+-                let m = n(d, "mass_kg_m2")?;
+-                let e = n(d, "enthalpy_j_m2")?;
+-                inward[h].0 += m;
+-                inward[h].1 += e;
+-            }
+-        }
++        validate_v3_raw_ground_hour_vapor(ledger, &n, &mut vin, &mut vout)?;
++        v3_raw_ground_hour_litter_drainage(clocks, h, &n, &mut inward)?;
+         let mut bridge = [[0.; 4]; 10];
+         let mut hourly_ingress = [0.; 2];
+         for edge in hour

@@ -1,0 +1,31 @@
+{
+  "command": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r8/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/late-negative-r8",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/late-negative-r8/output",
+    "--policy",
+    "compat"
+  ],
+  "binary_sha256": "f47275442acc4f3181847fc3c92bf72b79ce5035bc462fc823db6576b59065e7",
+  "input_sha256": "74c765665d2f17cb1c333b4e7c3dc1c03d0a60f5cb2cd64f0ff56fd246ced01b",
+  "attempts": [
+    {
+      "attempt": 1,
+      "exit": 1,
+      "wall_seconds": 0.003834962844848633,
+      "outputs": {}
+    },
+    {
+      "attempt": 2,
+      "exit": 1,
+      "wall_seconds": 0.003602266311645508,
+      "outputs": {}
+    }
+  ],
+  "binary_unchanged": true,
+  "status": "FAIL"
+}

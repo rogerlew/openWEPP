@@ -1,0 +1,24 @@
+{
+  "arms": {
+    "10": {
+      "first_boundary_ordinal": 10,
+      "first_exception": "PhaseUnsupported",
+      "message": "clock 36: ValueError: cold material/cover domain",
+      "rows": []
+    },
+    "3": {
+      "first_boundary_ordinal": 10,
+      "first_exception": "PhaseUnsupported",
+      "message": "clock 36: ValueError: cold material/cover domain",
+      "rows": []
+    }
+  },
+  "bare_sha256": "3c52ca7ba68034aaddd934dca8e7cb95712f6c3b2d77172c89804b83173c7801",
+  "input_sha256": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+  "raw_basis_sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+  "schema": "openwepp.independent-may-reference",
+  "source_sha256": "14191c4b6ede89f42078a0d472b21b2e7613d08e3168aa3f81731f347df9e5bc",
+  "status": "PHYSICAL_BOUNDARY",
+  "thermal_sha256": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712",
+  "version": 1
+}

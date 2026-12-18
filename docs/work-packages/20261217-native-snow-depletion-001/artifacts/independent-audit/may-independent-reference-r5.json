@@ -1,0 +1,558 @@
+{
+  "arms": {
+    "10": {
+      "attempt_prestate": {
+        "absolute_snow_mass_kg_m2": 0.08032922465195177,
+        "cover_fraction": 0.027676283793260148,
+        "history_kg_m2": 2679.7352513758565,
+        "snow_enthalpy_j_m2": -139.651009103701
+      },
+      "first_boundary_ordinal": 36,
+      "first_exception": "PhaseUnsupported",
+      "message": "clock 36: ValueError: cold material/cover domain",
+      "rows": [
+        {
+          "ordinal": 10,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.0036,
+            "cover_fraction": 0.0003599999844480009,
+            "history_kg_m2": 720279.3009522165,
+            "snow_enthalpy_j_m2": -17.540609330314524
+          }
+        },
+        {
+          "ordinal": 11,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.0035955783905867607,
+            "cover_fraction": 0.0003599999844480009,
+            "history_kg_m2": 720279.3009522165,
+            "snow_enthalpy_j_m2": -38.941005116805705
+          }
+        },
+        {
+          "ordinal": 12,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004313382836906044,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -44.68618093514934
+          }
+        },
+        {
+          "ordinal": 13,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004309473240929096,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -51.29733909194044
+          }
+        },
+        {
+          "ordinal": 14,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004306272284870805,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -51.41094737397572
+          }
+        },
+        {
+          "ordinal": 15,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004302036131811821,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -49.87199277010955
+          }
+        },
+        {
+          "ordinal": 16,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004297638811408317,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -49.80634780186495
+          }
+        },
+        {
+          "ordinal": 17,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004295851599594595,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -54.47283050865487
+          }
+        },
+        {
+          "ordinal": 18,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.0042945915838475575,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -54.510962797112164
+          }
+        },
+        {
+          "ordinal": 19,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004294853807084569,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577134012,
+            "snow_enthalpy_j_m2": -57.29834163822334
+          }
+        },
+        {
+          "ordinal": 20,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004295424540114387,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.5771345828,
+            "snow_enthalpy_j_m2": -57.33940557260258
+          }
+        },
+        {
+          "ordinal": 21,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004297046844214155,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577136205,
+            "snow_enthalpy_j_m2": -59.00795944283561
+          }
+        },
+        {
+          "ordinal": 22,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004298846817752154,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577138005,
+            "snow_enthalpy_j_m2": -59.0585964479667
+          }
+        },
+        {
+          "ordinal": 23,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004302531596391387,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.5771416898,
+            "snow_enthalpy_j_m2": -59.22109471372013
+          }
+        },
+        {
+          "ordinal": 24,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.0043062322158860765,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.5771453904,
+            "snow_enthalpy_j_m2": -59.277624772294594
+          }
+        },
+        {
+          "ordinal": 25,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.00430989817777762,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.5771490564,
+            "snow_enthalpy_j_m2": -61.58748917824303
+          }
+        },
+        {
+          "ordinal": 26,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.005753742540253355,
+            "cover_fraction": 0.0005759118590646928,
+            "history_kg_m2": 449437.62975098507,
+            "snow_enthalpy_j_m2": -76.08352458886493
+          }
+        },
+        {
+          "ordinal": 27,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.005753423458398863,
+            "cover_fraction": 0.0005759118590646928,
+            "history_kg_m2": 449437.62975098507,
+            "snow_enthalpy_j_m2": -76.26773220740037
+          }
+        },
+        {
+          "ordinal": 28,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.00719310263521882,
+            "cover_fraction": 0.000719828926762256,
+            "history_kg_m2": 359868.3406402736,
+            "snow_enthalpy_j_m2": -89.92047758794888
+          }
+        },
+        {
+          "ordinal": 29,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.007183517904961169,
+            "cover_fraction": 0.000719828926762256,
+            "history_kg_m2": 359868.3406402736,
+            "snow_enthalpy_j_m2": -67.07896666039322
+          }
+        },
+        {
+          "ordinal": 30,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.008611669382836903,
+            "cover_fraction": 0.000863725270402238,
+            "history_kg_m2": 299602.27418500016,
+            "snow_enthalpy_j_m2": -77.83757008309864
+          }
+        },
+        {
+          "ordinal": 31,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.00857855294809121,
+            "cover_fraction": 0.000863725270402238,
+            "history_kg_m2": 299602.27418500016,
+            "snow_enthalpy_j_m2": -41.72941697175176
+          }
+        },
+        {
+          "ordinal": 32,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.01574110312194237,
+            "cover_fraction": 0.0015831032638989884,
+            "history_kg_m2": 163074.83863799134,
+            "snow_enthalpy_j_m2": -89.09518390775227
+          }
+        },
+        {
+          "ordinal": 33,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.015615504459018669,
+            "cover_fraction": 0.0015831032638989884,
+            "history_kg_m2": 163074.83863799134,
+            "snow_enthalpy_j_m2": -32.104381966114886
+          }
+        },
+        {
+          "ordinal": 34,
+          "outcome": "PhaseCandidate",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.04716199394832061,
+            "cover_fraction": 0.004746077411327043,
+            "history_kg_m2": 54235.51817397218,
+            "snow_enthalpy_j_m2": -196.18443191256415
+          }
+        },
+        {
+          "ordinal": 35,
+          "outcome": "PhaseCandidate",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.046535107826956704,
+            "cover_fraction": 0.004746077411327043,
+            "history_kg_m2": 54235.51817397218,
+            "snow_enthalpy_j_m2": 0.0
+          }
+        }
+      ]
+    },
+    "3": {
+      "attempt_prestate": {
+        "absolute_snow_mass_kg_m2": 0.08032922465195183,
+        "cover_fraction": 0.027676283793260148,
+        "history_kg_m2": 2679.7352513758583,
+        "snow_enthalpy_j_m2": -139.651009103701
+      },
+      "first_boundary_ordinal": 36,
+      "first_exception": "PhaseUnsupported",
+      "message": "clock 36: ValueError: cold material/cover domain",
+      "rows": [
+        {
+          "ordinal": 10,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.0036,
+            "cover_fraction": 0.0003599999844480009,
+            "history_kg_m2": 720279.3009522165,
+            "snow_enthalpy_j_m2": -17.540609330314524
+          }
+        },
+        {
+          "ordinal": 11,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.0035955783905867607,
+            "cover_fraction": 0.0003599999844480009,
+            "history_kg_m2": 720279.3009522165,
+            "snow_enthalpy_j_m2": -38.941005116805684
+          }
+        },
+        {
+          "ordinal": 12,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004313382836906044,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -44.68618093514921
+          }
+        },
+        {
+          "ordinal": 13,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004309473240929096,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -51.29733909194041
+          }
+        },
+        {
+          "ordinal": 14,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004306272284870805,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -51.410947373975524
+          }
+        },
+        {
+          "ordinal": 15,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004302036131811824,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -49.871992770109564
+          }
+        },
+        {
+          "ordinal": 16,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004297638811408319,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -49.80634780186505
+          }
+        },
+        {
+          "ordinal": 17,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.0042958515995945995,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -54.472830508654795
+          }
+        },
+        {
+          "ordinal": 18,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004294591583847561,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577133676,
+            "snow_enthalpy_j_m2": -54.51096279711195
+          }
+        },
+        {
+          "ordinal": 19,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004294853807084573,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577134012,
+            "snow_enthalpy_j_m2": -57.29834163822329
+          }
+        },
+        {
+          "ordinal": 20,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.0042954245401143915,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.5771345828,
+            "snow_enthalpy_j_m2": -57.33940557260253
+          }
+        },
+        {
+          "ordinal": 21,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004297046844214161,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577136205,
+            "snow_enthalpy_j_m2": -59.00795944283587
+          }
+        },
+        {
+          "ordinal": 22,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.00429884681775216,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.577138005,
+            "snow_enthalpy_j_m2": -59.05859644796678
+          }
+        },
+        {
+          "ordinal": 23,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004302531596391392,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.5771416898,
+            "snow_enthalpy_j_m2": -59.22109471372033
+          }
+        },
+        {
+          "ordinal": 24,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004306232215886081,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.5771453904,
+            "snow_enthalpy_j_m2": -59.277624772294736
+          }
+        },
+        {
+          "ordinal": 25,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.004309898177777624,
+            "cover_fraction": 0.0004319740643248249,
+            "history_kg_m2": 599652.5771490564,
+            "snow_enthalpy_j_m2": -61.5874891782432
+          }
+        },
+        {
+          "ordinal": 26,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.005753742540253358,
+            "cover_fraction": 0.0005759118590646928,
+            "history_kg_m2": 449437.62975098536,
+            "snow_enthalpy_j_m2": -76.08352458886486
+          }
+        },
+        {
+          "ordinal": 27,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.005753423458398863,
+            "cover_fraction": 0.0005759118590646928,
+            "history_kg_m2": 449437.62975098536,
+            "snow_enthalpy_j_m2": -76.26773220740033
+          }
+        },
+        {
+          "ordinal": 28,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.007193102635218824,
+            "cover_fraction": 0.000719828926762256,
+            "history_kg_m2": 359868.3406402736,
+            "snow_enthalpy_j_m2": -89.920477587949
+          }
+        },
+        {
+          "ordinal": 29,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.007183517904961172,
+            "cover_fraction": 0.000719828926762256,
+            "history_kg_m2": 359868.3406402736,
+            "snow_enthalpy_j_m2": -67.07896666039366
+          }
+        },
+        {
+          "ordinal": 30,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.008611669382836907,
+            "cover_fraction": 0.000863725270402238,
+            "history_kg_m2": 299602.2741850003,
+            "snow_enthalpy_j_m2": -77.83757008309871
+          }
+        },
+        {
+          "ordinal": 31,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.008578552948091216,
+            "cover_fraction": 0.000863725270402238,
+            "history_kg_m2": 299602.2741850003,
+            "snow_enthalpy_j_m2": -41.72941697175213
+          }
+        },
+        {
+          "ordinal": 32,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.01574110312194237,
+            "cover_fraction": 0.0015831032638989884,
+            "history_kg_m2": 163074.8386379914,
+            "snow_enthalpy_j_m2": -89.09518390775223
+          }
+        },
+        {
+          "ordinal": 33,
+          "outcome": "ColdComplete",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.015615504459018631,
+            "cover_fraction": 0.0015831032638989884,
+            "history_kg_m2": 163074.8386379914,
+            "snow_enthalpy_j_m2": -32.1043819661139
+          }
+        },
+        {
+          "ordinal": 34,
+          "outcome": "PhaseCandidate",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.047161993948320574,
+            "cover_fraction": 0.004746077411327043,
+            "history_kg_m2": 54235.51817397213,
+            "snow_enthalpy_j_m2": -196.18443191256364
+          }
+        },
+        {
+          "ordinal": 35,
+          "outcome": "PhaseCandidate",
+          "pre": {
+            "absolute_snow_mass_kg_m2": 0.04653510782695675,
+            "cover_fraction": 0.004746077411327043,
+            "history_kg_m2": 54235.51817397213,
+            "snow_enthalpy_j_m2": 0.0
+          }
+        }
+      ]
+    }
+  },
+  "bare_sha256": "3c52ca7ba68034aaddd934dca8e7cb95712f6c3b2d77172c89804b83173c7801",
+  "input_sha256": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+  "raw_basis_sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+  "schema": "openwepp.independent-may-reference",
+  "source_sha256": "bf51674f9ebb680586d52327d23b315eeab0c02d86e64f907ff07eedd1ae5089",
+  "status": "PHYSICAL_BOUNDARY",
+  "thermal_sha256": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712",
+  "version": 1
+}

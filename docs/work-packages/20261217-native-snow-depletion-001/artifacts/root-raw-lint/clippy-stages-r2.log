@@ -1,0 +1,25 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3412:6
+     |
+3412 |   ) -> Result<
+     |  ______^
+3413 | |     (
+3414 | |         &'a serde_json::Map<String, serde_json::Value>,
+3415 | |         &'a serde_json::Map<String, serde_json::Value>,
+3416 | |     ),
+3417 | |     NativeDayPublicationError,
+3418 | | > {
+     | |_^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#type_complexity
+     = note: `-D clippy::type-complexity` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error

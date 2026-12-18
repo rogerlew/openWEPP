@@ -17,14 +17,14 @@ pub use raw_optics::{
 use super::{
     AreaEnergy, AreaMass, DirectSnowLayerState, LF, NativeGroundBinding, NativeGroundConsumer,
     NativeGroundDirectSourceIdentity, NativeGroundDrySnow, NativeGroundError,
-    NativeGroundHourlyRainReceipt, NativeGroundIdentity, NativeGroundPendingHourly,
-    NativeGroundReceipt, NativeGroundResolvedRequest, NativeGroundRunReport,
-    NativeGroundRunRequest, NativeGroundSoilPhase, NativeGroundState, OccupiedSnowStage,
-    SnowContactEquilibrium, SnowCoverMaterialObservation, SnowCoverStartObservation,
-    SnowCoverState, SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2, SnowReceiptIdentity,
-    SnowRepresentation, SnowfallTiming, begin_cover_clock, begin_cover_clock_with_timing,
-    complete_cover_clock, complete_cover_clock_with_timing, energy, mass,
-    project_native_ground_soil_phases, snow_litter_contact_equilibrium, validate_pretrial,
+    NativeGroundHourlyRainReceipt, NativeGroundIdentity, NativeGroundLedger,
+    NativeGroundPendingHourly, NativeGroundReceipt, NativeGroundResolvedRequest,
+    NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSoilPhase, NativeGroundState,
+    OccupiedSnowStage, SnowContactEquilibrium, SnowCoverMaterialObservation,
+    SnowCoverStartObservation, SnowCoverState, SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2,
+    SnowReceiptIdentity, SnowRepresentation, SnowfallTiming, begin_cover_clock,
+    begin_cover_clock_with_timing, complete_cover_clock, complete_cover_clock_with_timing, energy,
+    mass, project_native_ground_soil_phases, snow_litter_contact_equilibrium, validate_pretrial,
 };
 use openwepp_meteorology::precipitation_caloric::{
     PrecipitationCaloricReceipt, PrescribedPrecipitationPhase,
@@ -105,6 +105,60 @@ pub struct NativeGroundNightReport {
     pub rejected_pairs: usize,
 }
 
+/// Private NG40 phase carrier.  It deliberately does not reuse the cold-only
+/// `NightReport` grammar: all vapor and liquid-facing operands remain gross.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundPhaseReport {
+    pub pre_mass_kg_m2: f64,
+    pub pre_enthalpy_j_m2: f64,
+    pub onset_mass_kg_m2: f64,
+    pub post_phase_mass_kg_m2: f64,
+    pub onset_elapsed_s: f64,
+    pub prefix_elapsed_s: f64,
+    pub remainder_elapsed_s: f64,
+    pub frost_kg_m2: f64,
+    pub sublimation_kg_m2: f64,
+    pub condensation_kg_m2: f64,
+    pub evaporation_kg_m2: f64,
+    pub melt_kg_m2: f64,
+    pub drainage_kg_m2: f64,
+    pub drainage_enthalpy_j_m2: f64,
+    pub phase_heat_j_m2: f64,
+    pub frost_vapor_in_j_m2: f64,
+    pub sublimation_vapor_out_j_m2: f64,
+    pub condensation_vapor_in_j_m2: f64,
+    pub evaporation_vapor_out_j_m2: f64,
+    pub snow_sw_j_m2: f64,
+    pub snow_lw_j_m2: f64,
+    pub snow_sensible_j_m2: f64,
+    pub litter_to_snow_j_m2: f64,
+    pub litter_sw_j_m2: f64,
+    pub litter_lw_j_m2: f64,
+    pub litter_sensible_j_m2: f64,
+    pub litter_condensation_kg_m2: f64,
+    pub litter_evaporation_kg_m2: f64,
+    pub litter_condensation_energy_j_m2: f64,
+    pub litter_evaporation_energy_j_m2: f64,
+    pub soil_faces_j_m2: Vec<f64>,
+    pub accepted_pairs: usize,
+    pub rejected_pairs: usize,
+    pub pre_age_days: f64,
+    pub onset_age_days: f64,
+    pub post_age_days: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum GenericColdOutcome {
+    Cold {
+        report: NativeGroundNightReport,
+        litter_condensation_kg_m2: f64,
+        litter_evaporation_kg_m2: f64,
+        litter_condensation_energy_j_m2: f64,
+        litter_evaporation_energy_j_m2: f64,
+    },
+    Phase(NativeGroundPhaseReport),
+}
+
 /// Prepared actual-forcing entrance to the canonical occupied cold-clock
 /// solver.  Historical May diagnostic tables are not reachable from this API.
 #[derive(Debug, Clone)]
@@ -114,7 +168,11 @@ pub struct GenericColdClock {
 }
 
 impl GenericColdClock {
-    /// Bind the raw optical basis to this clock's actual downward longwave.
+    /// Bind one explicitly supplied optical basis to this clock's actual downward longwave.
+    ///
+    /// This remains the stable single-basis constructor for callers that explicitly
+    /// select a supported basis. Ordinary actual-forcing clocks use
+    /// [`Self::with_shortwave`], which prepares the canonical V1/V2 composite.
     pub fn new(
         basis: ColdRawBasis,
         cover_fraction: f64,
@@ -132,20 +190,17 @@ impl GenericColdClock {
 
     /// Bind actual clock shortwave and geometry to the thermal response.
     fn with_shortwave(
-        basis: ColdRawBasis,
         cover_fraction: f64,
         lw_down_w_m2: f64,
         groups: [f64; 4],
         effective_mu: Option<f64>,
     ) -> Result<Self, ColdRawOpticsError> {
         Ok(Self {
-            prepared: ColdThermalPrepared::from_actual_longwave(
-                basis,
+            prepared: ColdThermalPrepared::continuous_actual_longwave(
                 cover_fraction,
                 lw_down_w_m2,
             )?,
-            solar: ColdSolarPrepared::from_actual_shortwave(
-                basis,
+            solar: ColdSolarPrepared::continuous_actual_shortwave(
                 cover_fraction,
                 groups,
                 effective_mu,
@@ -160,7 +215,7 @@ impl GenericColdClock {
         interval: &NativeGroundRunRequest,
         snow: &NativeGroundDrySnow,
         fraction: f64,
-    ) -> Result<(NativeGroundState, f64, f64, NativeGroundNightReport), NativeGroundError> {
+    ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), NativeGroundError> {
         solver::generic_cold_clock(owner, interval, snow, fraction, &self.prepared, &self.solar)
     }
 
@@ -553,6 +608,8 @@ pub struct NativeGroundGenericColdClock {
     // exact aliases of the detailed fields above, never reconstructed.
     pub(crate) clock: SnowCoverState,
     pub(crate) report: Option<NativeGroundNightReport>,
+    pub(crate) phase: Option<NativeGroundPhaseReport>,
+    pub(crate) history_receipts: Vec<SnowHistoryReceipt>,
     pub(crate) bare: Option<NativeGroundRunReport>,
     pub(crate) snow: Option<NativeGroundDrySnow>,
     pub(crate) state: NativeGroundState,
@@ -611,6 +668,14 @@ impl NativeGroundGenericColdClock {
     pub const fn report(&self) -> Option<&NativeGroundNightReport> {
         self.report.as_ref()
     }
+    #[must_use]
+    pub const fn phase(&self) -> Option<&NativeGroundPhaseReport> {
+        self.phase.as_ref()
+    }
+    #[must_use]
+    pub fn history_receipts(&self) -> &[SnowHistoryReceipt] {
+        &self.history_receipts
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -653,6 +718,9 @@ pub struct NativeGroundRadiationInput {
 /// clock.  These IDs are in the V2 global namespace, not date-derived IDs.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundGenericColdClockIdentity {
+    /// Sealed admitted run binding for phase-history receipt identity only;
+    /// it is deliberately not part of the public physical `ClockIdentity`.
+    pub run_id: u64,
     pub thermal_interval_id: u64,
     pub cover_proposal_id: u64,
     pub clock: super::SnowCoverClockIdentity,
@@ -885,6 +953,10 @@ impl NativeGroundConsumer {
 
     fn generic_occupied_receipt(
         report: &NativeGroundNightReport,
+        litter_condensation_kg_m2: f64,
+        litter_evaporation_kg_m2: f64,
+        litter_condensation_energy_j_m2: f64,
+        litter_evaporation_energy_j_m2: f64,
     ) -> Result<NativeGroundReceipt, NativeGroundError> {
         let zero = NativeGroundNightReport {
             snow_sw: energy(0.)?,
@@ -905,7 +977,57 @@ impl NativeGroundConsumer {
             accepted_pairs: 0,
             rejected_pairs: 0,
         };
-        Self::occupied_receipt(report, &zero)
+        let mut receipt = Self::occupied_receipt(report, &zero)?;
+        receipt.ledger.liquid_in = litter_condensation_kg_m2;
+        receipt.ledger.liquid_out = litter_evaporation_kg_m2;
+        receipt.ledger.liquid_energy_in = litter_condensation_energy_j_m2;
+        receipt.ledger.liquid_energy_out = litter_evaporation_energy_j_m2;
+        receipt.ledger.vapor_energy_in = litter_condensation_energy_j_m2;
+        receipt.ledger.vapor_energy_out = litter_evaporation_energy_j_m2;
+        Ok(receipt)
+    }
+
+    fn generic_phase_receipt(
+        phase: &NativeGroundPhaseReport,
+    ) -> Result<NativeGroundReceipt, NativeGroundError> {
+        if phase.soil_faces_j_m2.len() != 10
+            || !phase.drainage_kg_m2.is_finite()
+            || !phase.drainage_enthalpy_j_m2.is_finite()
+            || phase.drainage_kg_m2 < 0.
+            || phase.drainage_enthalpy_j_m2.to_bits()
+                != (super::LF * phase.drainage_kg_m2).to_bits()
+        {
+            return Err(NativeGroundError::Conservation("generic phase faces"));
+        }
+        let top = phase.soil_faces_j_m2[0];
+        let internal = phase.soil_faces_j_m2[1..].to_vec();
+        Ok(NativeGroundReceipt {
+            q_sw: phase.litter_sw_j_m2,
+            q_lw: phase.litter_lw_j_m2,
+            sensible: -phase.litter_sensible_j_m2,
+            top_conduction: top,
+            internal_conduction: internal.clone(),
+            top_litter_debit: top,
+            top_soil_credit: -top,
+            internal_owner_debits: internal.clone(),
+            internal_receiver_credits: internal.iter().map(|value| -value).collect(),
+            soil_melt: vec![0.; 10],
+            soil_freeze: vec![0.; 10],
+            snow_contact_out: phase.litter_to_snow_j_m2,
+            ledger: NativeGroundLedger {
+                liquid_in: phase.litter_condensation_kg_m2,
+                liquid_out: phase.litter_evaporation_kg_m2,
+                liquid_energy_in: phase.litter_condensation_energy_j_m2,
+                liquid_energy_out: phase.litter_evaporation_energy_j_m2,
+                vapor_energy_in: phase.litter_condensation_energy_j_m2,
+                vapor_energy_out: phase.litter_evaporation_energy_j_m2,
+                inward_snow_drain_mass: phase.drainage_kg_m2,
+                inward_snow_drain_energy: phase.drainage_enthalpy_j_m2,
+                ..NativeGroundLedger::default()
+            },
+            capacity_contacts: Vec::new(),
+            accepted_steps: phase.accepted_pairs,
+        })
     }
 
     #[allow(
@@ -1058,6 +1180,8 @@ impl NativeGroundConsumer {
                 radiation: None,
                 clock: next,
                 report: None,
+                phase: None,
+                history_receipts: Vec::new(),
                 bare: Some(bare.clone()),
                 snow,
                 state: bare.poststate,
@@ -1122,17 +1246,38 @@ impl NativeGroundConsumer {
         )
         .map_err(|_| invalid.clone())?;
         let cold = GenericColdClock::with_shortwave(
-            ColdRawBasis::embedded().map_err(|_| invalid.clone())?,
             event.cover.fraction().get(),
             interval.forcing.lw_down_w_m2,
             clock_shortwave,
             geometry.effective_cosine(),
         )
         .map_err(|_| invalid.clone())?;
-        let (state, mass_end, heat_end, report) =
+        let (state, mass_end, heat_end, outcome) =
             cold.solve(self, &interval, &event.snow, event.cover.fraction().get())?;
-        let ground_receipt = Self::generic_occupied_receipt(&report)?;
-        let survivor = Self::generic_cold_store(&event.snow, mass_end, heat_end, &report)?;
+        let (report, phase, ground_receipt, survivor_age) = match outcome {
+            GenericColdOutcome::Cold {
+                report,
+                litter_condensation_kg_m2,
+                litter_evaporation_kg_m2,
+                litter_condensation_energy_j_m2,
+                litter_evaporation_energy_j_m2,
+            } => {
+                let receipt = Self::generic_occupied_receipt(
+                    &report,
+                    litter_condensation_kg_m2,
+                    litter_evaporation_kg_m2,
+                    litter_condensation_energy_j_m2,
+                    litter_evaporation_energy_j_m2,
+                )?;
+                let age_days = report.age_days;
+                (Some(report), None, receipt, age_days)
+            }
+            GenericColdOutcome::Phase(phase) => {
+                let receipt = Self::generic_phase_receipt(&phase)?;
+                (None, Some(phase.clone()), receipt, phase.post_age_days)
+            }
+        };
+        let survivor = Self::generic_cold_store(&event.snow, mass_end, heat_end, survivor_age)?;
         let snow = match &identity.endpoint {
             NativeGroundGenericColdEndpointSeal::Positive(endpoint) => {
                 Self::generic_endpoint_mix(&survivor, endpoint, proposal.f_pre_flux().get())?
@@ -1141,14 +1286,46 @@ impl NativeGroundConsumer {
             | NativeGroundGenericColdEndpointSeal::Zero { .. } => survivor,
         };
         let mut history_receipts = Vec::new();
-        if report.frost.as_kg_m2() > 0. {
+        let frost = phase.as_ref().map_or_else(
+            || report.as_ref().map_or(0., |report| report.frost.as_kg_m2()),
+            |phase| phase.frost_kg_m2,
+        );
+        let condensation = phase.as_ref().map_or(0., |phase| phase.condensation_kg_m2);
+        if frost > 0. {
             history_receipts.push(SnowHistoryReceipt {
                 kind: SnowHistoryKind::Frost,
-                amount: SnowMassKgM2::new(report.frost.as_kg_m2()).map_err(|_| invalid.clone())?,
+                amount: SnowMassKgM2::new(frost).map_err(|_| invalid.clone())?,
                 process_representation: SnowRepresentation::ResolvedIceLiquid,
                 identity: SnowReceiptIdentity {
                     clock: identity.clock.clone(),
-                    receipt_id: format!("cold:{}:frost", identity.clock.ordinal),
+                    receipt_id: if phase.is_some() {
+                        format!(
+                            "phase-history:{}:{}:{}:{}:frost",
+                            identity.run_id,
+                            identity.clock.tile,
+                            identity.clock.provider,
+                            identity.clock.ordinal
+                        )
+                    } else {
+                        format!("cold:{}:frost", identity.clock.ordinal)
+                    },
+                },
+            });
+        }
+        if condensation > 0. {
+            history_receipts.push(SnowHistoryReceipt {
+                kind: SnowHistoryKind::Condensation,
+                amount: SnowMassKgM2::new(condensation).map_err(|_| invalid.clone())?,
+                process_representation: SnowRepresentation::ResolvedIceLiquid,
+                identity: SnowReceiptIdentity {
+                    clock: identity.clock.clone(),
+                    receipt_id: format!(
+                        "phase-history:{}:{}:{}:{}:condensation",
+                        identity.run_id,
+                        identity.clock.tile,
+                        identity.clock.provider,
+                        identity.clock.ordinal
+                    ),
                 },
             });
         }
@@ -1159,10 +1336,13 @@ impl NativeGroundConsumer {
                 end_representation: SnowRepresentation::ResolvedIceLiquid,
                 end_snow: SnowMassKgM2::new(snow.upper_mass().as_kg_m2())
                     .map_err(|_| invalid.clone())?,
-                current_drainage: zero,
+                current_drainage: SnowMassKgM2::new(
+                    phase.as_ref().map_or(0., |phase| phase.drainage_kg_m2),
+                )
+                .map_err(|_| invalid.clone())?,
                 snowfall_id,
                 snowfall,
-                history_receipts,
+                history_receipts: history_receipts.clone(),
             },
             SnowfallTiming::RightEndpoint,
         )
@@ -1198,7 +1378,9 @@ impl NativeGroundConsumer {
                 pre_carried_fraction,
             }),
             clock: cover,
-            report: Some(report),
+            report,
+            phase,
+            history_receipts: history_receipts.clone(),
             bare: None,
             snow: Some(snow),
             state,
@@ -1209,22 +1391,21 @@ impl NativeGroundConsumer {
         initial: &NativeGroundDrySnow,
         mass_end: f64,
         heat_end: f64,
-        report: &NativeGroundNightReport,
+        age_days: f64,
     ) -> Result<NativeGroundDrySnow, NativeGroundError> {
         if !mass_end.is_finite()
             || mass_end <= 0.
             || !heat_end.is_finite()
-            || heat_end >= 0.
-            || !report.age_days.is_finite()
-            || report.age_days < 0.
+            || heat_end > 0.
+            || !age_days.is_finite()
+            || age_days < 0.
         {
             return Err(NativeGroundError::Conservation(
                 "generic cold snow endpoint",
             ));
         }
-        let layer =
-            DirectSnowLayerState::new(mass_end / 1000., mass_end / 100., 100., report.age_days)
-                .with_stage3_thermal_liquid_state(heat_end / (2100. * mass_end), 0., -heat_end, 0.);
+        let layer = DirectSnowLayerState::new(mass_end / 1000., mass_end / 100., 100., age_days)
+            .with_stage3_thermal_liquid_state(heat_end / (2100. * mass_end), 0., -heat_end, 0.);
         if (layer.mass_swe_m * 1000. - mass_end).abs() > 1e-9
             || (layer.cold_content_j_m2 + heat_end).abs() > 1e-6
         {
@@ -1260,8 +1441,8 @@ impl NativeGroundConsumer {
         let final_mass = prior_mass + endpoint.receipt.mass().as_kg_m2();
         let final_heat =
             survivor.upper_enthalpy().as_j_m2() + endpoint.receipt.enthalpy().as_j_m2();
-        if !(final_mass > 0. && final_heat < 0. && (4.0..=11.0).contains(&(final_mass / fraction)))
-        {
+        let covered_mass = final_mass / fraction;
+        if !(final_mass > 0. && final_heat <= 0. && covered_mass > 1.0 && covered_mass <= 11.0) {
             return Err(NativeGroundError::Unsupported(
                 "generic endpoint snow support",
             ));
@@ -1797,12 +1978,14 @@ mod generic_clock_tests {
         };
         let clocks = [
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 10_001,
                 cover_proposal_id: 10_002,
                 clock,
                 endpoint: NativeGroundGenericColdEndpointSeal::Null,
             },
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 10_003,
                 cover_proposal_id: 10_004,
                 clock: SnowCoverClockIdentity {
@@ -1871,6 +2054,7 @@ mod generic_clock_tests {
         };
         let clocks = [
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 10_001,
                 cover_proposal_id: 10_002,
                 clock: SnowCoverClockIdentity {
@@ -1883,6 +2067,7 @@ mod generic_clock_tests {
                 endpoint: NativeGroundGenericColdEndpointSeal::Null,
             },
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 10_003,
                 cover_proposal_id: 10_004,
                 clock: SnowCoverClockIdentity {
@@ -2156,12 +2341,14 @@ mod generic_clock_tests {
         };
         let mut replay = [
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 11_001,
                 cover_proposal_id: 11_002,
                 clock: next_clock0.clone(),
                 endpoint: zero_endpoint(&next_clock0, 201),
             },
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 11_003,
                 cover_proposal_id: 11_004,
                 clock: next_clock1.clone(),
@@ -2249,10 +2436,72 @@ mod generic_clock_tests {
         assert_eq!(
             records[0].ground_receipt,
             NativeGroundConsumer::generic_occupied_receipt(
-                records[0].report.as_ref().expect("report")
+                records[0].report.as_ref().expect("report"),
+                0.,
+                0.,
+                0.,
+                0.
             )
             .expect("receipt")
         );
+    }
+
+    #[test]
+    fn generic_phase_endpoint_keeps_drainage_history_and_post_endpoint_age_distinct() {
+        let (mut owner, mut request, _rain, mut clocks) = occupied_hour_fixture();
+        request.forcing.boundary_temperature = TemperatureKelvin::try_new(300.).expect("warm air");
+        request.forcing.specific_humidity_kg_kg = 0.003;
+        request.forcing.sw_direct_vis_w_m2 = 1_000.;
+        let pre_snow = owner
+            .occupied_snow_event
+            .as_ref()
+            .expect("occupied snow")
+            .snow
+            .clone();
+        clocks[0].endpoint =
+            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
+                event_id: 91,
+                source: pre_snow.source.clone(),
+                receipt: pre_snow.receipt().clone(),
+            });
+        let geometry = prepare_cold_radiation_geometry(
+            43.068_584_402_488_334,
+            243.241_106_655_292_16,
+            2024,
+            122,
+            12,
+            [1_000., 0., 0., 0.],
+        )
+        .expect("geometry");
+        let record = owner
+            .generic_cold_clock(&request, &clocks[0], &geometry, 0)
+            .expect("phase endpoint clock");
+        let phase = record.phase().expect("phase carrier");
+        assert_eq!(record.identity().run_id, 20_240_501);
+        assert!(phase.drainage_kg_m2 > 0.);
+        assert!(record.post_cover().prior_drainage().get() > 0.);
+        assert!(record.post_cover().history().get() >= record.pre_cover().history().get());
+        let post = record.post_snow().expect("post endpoint snow");
+        assert!(post.upper_enthalpy().as_j_m2() < 0.);
+        assert!(post.upper_mass().as_kg_m2() > phase.post_phase_mass_kg_m2);
+        assert!(post.layer().settle_day_count < phase.post_age_days);
+        for receipt in record.history_receipts() {
+            let kind = match receipt.kind {
+                SnowHistoryKind::Frost => "frost",
+                SnowHistoryKind::Condensation => "condensation",
+                SnowHistoryKind::CoveredRain => panic!("phase history excludes covered rain"),
+            };
+            assert_eq!(
+                receipt.identity.receipt_id,
+                format!(
+                    "phase-history:20240501:{}:{}:{}:{kind}",
+                    receipt.identity.clock.tile,
+                    receipt.identity.clock.provider,
+                    receipt.identity.clock.ordinal
+                )
+            );
+            assert!(receipt.amount.get() > 0.);
+        }
     }
 
     #[test]
@@ -2349,6 +2598,7 @@ mod generic_clock_tests {
             .expect("install");
         let clocks = [
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 10_001,
                 cover_proposal_id: 10_002,
                 clock: SnowCoverClockIdentity {
@@ -2361,6 +2611,7 @@ mod generic_clock_tests {
                 endpoint: NativeGroundGenericColdEndpointSeal::Null,
             },
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 10_003,
                 cover_proposal_id: 10_004,
                 clock: SnowCoverClockIdentity {
@@ -2451,12 +2702,14 @@ mod generic_clock_tests {
         };
         let clocks = [
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 10_001,
                 cover_proposal_id: 10_002,
                 clock: endpoint.source.clock.clone(),
                 endpoint: NativeGroundGenericColdEndpointSeal::Positive(endpoint),
             },
             NativeGroundGenericColdClockIdentity {
+                run_id: 20_240_501,
                 thermal_interval_id: 10_003,
                 cover_proposal_id: 10_004,
                 clock: second_clock,
@@ -2566,13 +2819,103 @@ mod generic_clock_tests {
         let before = owner.clone();
         let clock = GenericColdClock::new(ColdRawBasis::embedded().expect("basis"), f, 213.7)
             .expect("prepared");
-        let (post, mass, heat, report) = clock
+        let (post, mass, heat, outcome) = clock
             .solve(&owner, &interval, &snow, f)
             .expect("supported generic cold clock");
+        let GenericColdOutcome::Cold { report, .. } = outcome else {
+            panic!("fixture must retain cold outcome");
+        };
         assert!(mass > 0. && heat < 0.);
         assert_eq!(report.snow_sw.as_j_m2().to_bits(), 0_f64.to_bits());
         assert_eq!(owner, before, "solve is a proposal, not a commit");
         assert_ne!(post, *owner.state());
+        let receipt = NativeGroundConsumer::generic_occupied_receipt(&report, 0.25, 0.1, 12., 5.)
+            .expect("wet cold receipt");
+        assert_eq!(receipt.ledger.liquid_in.to_bits(), 0.25_f64.to_bits());
+        assert_eq!(receipt.ledger.liquid_out.to_bits(), 0.1_f64.to_bits());
+        assert_eq!(receipt.ledger.liquid_energy_in.to_bits(), 12_f64.to_bits());
+        assert_eq!(receipt.ledger.liquid_energy_out.to_bits(), 5_f64.to_bits());
+    }
+
+    #[test]
+    fn generic_cold_wet_litter_carries_actual_receiver_gross_exchange() {
+        let (mut owner, mut interval, mut snow, f) = fixture();
+        interval.boundary.wind_m_s = 0.1;
+        interval.forcing.sw_direct_vis_w_m2 = 100.;
+        interval.forcing.sw_direct_nir_w_m2 = 100.;
+        snow.upper_enthalpy = energy(2100. * snow.upper_mass().as_kg_m2() * (265. - 273.15))
+            .expect("cold daylight snow");
+        let w = 3.0;
+        let t = 280.0;
+        let p = &owner.parameters;
+        let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+        let h = super::super::LF * w + (cd + super::super::CW * w) * (t - super::super::TF);
+        owner.state.litter.total_water = mass(w).expect("wet litter mass");
+        owner.state.litter.liquid = mass(w).expect("wet litter liquid");
+        owner.state.litter.ice = mass(0.).expect("wet litter ice");
+        owner.state.litter.enthalpy = energy(h).expect("wet litter heat");
+        owner.state.litter.temperature = super::super::temp(t).expect("wet litter temperature");
+        owner
+            .state
+            .validate(&owner.parameters)
+            .expect("canonical wet litter");
+        let before = owner.clone();
+        let clock = GenericColdClock::with_shortwave(
+            f,
+            interval.forcing.lw_down_w_m2,
+            [100., 0., 100., 0.],
+            Some(0.5),
+        )
+        .expect("clock");
+        let (post, _, _, outcome) = clock
+            .solve(&owner, &interval, &snow, f)
+            .expect("wet generic cold");
+        let GenericColdOutcome::Cold {
+            report,
+            litter_condensation_kg_m2,
+            litter_evaporation_kg_m2,
+            litter_condensation_energy_j_m2,
+            litter_evaporation_energy_j_m2,
+        } = outcome
+        else {
+            panic!("cold outcome");
+        };
+        assert!(litter_condensation_kg_m2 > 0. || litter_evaporation_kg_m2 > 0.);
+        let receipt = NativeGroundConsumer::generic_occupied_receipt(
+            &report,
+            litter_condensation_kg_m2,
+            litter_evaporation_kg_m2,
+            litter_condensation_energy_j_m2,
+            litter_evaporation_energy_j_m2,
+        )
+        .expect("receipt");
+        assert_eq!(
+            receipt.ledger.liquid_in.to_bits(),
+            litter_condensation_kg_m2.to_bits()
+        );
+        assert_eq!(
+            receipt.ledger.liquid_out.to_bits(),
+            litter_evaporation_kg_m2.to_bits()
+        );
+        assert!(
+            (post.litter.total_water.as_kg_m2()
+                - before.state.litter.total_water.as_kg_m2()
+                - litter_condensation_kg_m2
+                + litter_evaporation_kg_m2)
+                .abs()
+                < 1e-9
+        );
+        let h_residual = post.litter.enthalpy.as_j_m2()
+            - before.state.litter.enthalpy.as_j_m2()
+            - receipt.q_sw
+            - receipt.q_lw
+            + receipt.sensible
+            + receipt.snow_contact_out
+            + receipt.top_litter_debit
+            - receipt.ledger.liquid_energy_in
+            + receipt.ledger.liquid_energy_out;
+        assert!(h_residual.abs() < 1e-6);
+        assert_eq!(owner, before);
     }
 
     #[test]
@@ -2582,17 +2925,15 @@ mod generic_clock_tests {
         interval.forcing.sw_diffuse_vis_w_m2 = 1.;
         interval.forcing.sw_direct_nir_w_m2 = 1.;
         interval.forcing.sw_diffuse_nir_w_m2 = 1.;
-        let clock = GenericColdClock::with_shortwave(
-            ColdRawBasis::embedded().expect("basis"),
-            f,
-            interval.forcing.lw_down_w_m2,
-            [1.; 4],
-            Some(0.5),
-        )
-        .expect("prepared response");
-        let (_, _, _, report) = clock
+        let clock =
+            GenericColdClock::with_shortwave(f, interval.forcing.lw_down_w_m2, [1.; 4], Some(0.5))
+                .expect("prepared response");
+        let (_, _, _, outcome) = clock
             .solve(&owner, &interval, &snow, f)
             .expect("positive shortwave seam");
+        let GenericColdOutcome::Cold { report, .. } = outcome else {
+            panic!("fixture must retain cold outcome");
+        };
         assert!(report.snow_sw.as_j_m2() > 0.);
         for operand in [
             report.snow_sw.as_j_m2(),
@@ -2613,14 +2954,9 @@ mod generic_clock_tests {
             interval.forcing.lw_down_w_m2,
         )
         .expect("dark response");
-        let bound = GenericColdClock::with_shortwave(
-            ColdRawBasis::embedded().expect("basis"),
-            f,
-            interval.forcing.lw_down_w_m2,
-            [0.; 4],
-            None,
-        )
-        .expect("zero shortwave response");
+        let bound =
+            GenericColdClock::with_shortwave(f, interval.forcing.lw_down_w_m2, [0.; 4], None)
+                .expect("zero shortwave response");
         assert_eq!(
             dark.solve(&owner, &interval, &snow, f).expect("dark clock"),
             bound

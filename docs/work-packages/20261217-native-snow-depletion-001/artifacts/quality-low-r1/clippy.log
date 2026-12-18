@@ -1,0 +1,92 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this boolean expression can be simplified
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:81:12
+   |
+81 |           if !covered_mass_kg_m2.is_finite()
+   |  ____________^
+82 | |             || !(covered_mass_kg_m2 > 1.0 && covered_mass_kg_m2 <= 11.0)
+   | |________________________________________________________________________^ help: try: `!(covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 > 1.0 && covered_mass_kg_m2 <= 11.0)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+   = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: manual implementation of `midpoint` which can overflow
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:127:34
+    |
+127 |             mass_midpoint_kg_m2: (support_min_kg_m2 + support_max_kg_m2) / 2.0,
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use `f64::midpoint` instead: `f64::midpoint(support_min_kg_m2, support_max_kg_m2)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_midpoint
+    = note: `-D clippy::manual-midpoint` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_midpoint)]`
+
+error: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:542:12
+    |
+542 |         if !(covered_mass_kg_m2 > 1.0) {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#neg_cmp_op_on_partial_ord
+    = note: `-D clippy::neg-cmp-op-on-partial-ord` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::neg_cmp_op_on_partial_ord)]`
+
+error: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:804:12
+    |
+804 |         if !(covered_mass_kg_m2 > 1.0) {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#neg_cmp_op_on_partial_ord
+
+error: casts from `i32` to `f64` can be expressed infallibly using `From`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:980:19
+    |
+980 |         .map(|i| ((i as f64) * std::f64::consts::PI / 16.).cos())
+    |                   ^^^^^^^^^^
+    |
+    = help: an `as` cast can become silently lossy if the types change in the future
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_lossless
+    = note: `-D clippy::cast-lossless` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_lossless)]`
+help: use `f64::from` instead
+    |
+980 -         .map(|i| ((i as f64) * std::f64::consts::PI / 16.).cos())
+980 +         .map(|i| (f64::from(i) * std::f64::consts::PI / 16.).cos())
+    |
+
+error: casts from `i32` to `f64` can be expressed infallibly using `From`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1000:30
+     |
+1000 |         let x = -1.0 + 2.0 * ix as f64 / 256.0;
+     |                              ^^^^^^^^^
+     |
+     = help: an `as` cast can become silently lossy if the types change in the future
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_lossless
+help: use `f64::from` instead
+     |
+1000 -         let x = -1.0 + 2.0 * ix as f64 / 256.0;
+1000 +         let x = -1.0 + 2.0 * f64::from(ix) / 256.0;
+     |
+
+error: casts from `i32` to `f64` can be expressed infallibly using `From`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1002:34
+     |
+1002 |             let z = -1.0 + 2.0 * iz as f64 / 128.0;
+     |                                  ^^^^^^^^^
+     |
+     = help: an `as` cast can become silently lossy if the types change in the future
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_lossless
+help: use `f64::from` instead
+     |
+1002 -             let z = -1.0 + 2.0 * iz as f64 / 128.0;
+1002 +             let z = -1.0 + 2.0 * f64::from(iz) / 128.0;
+     |
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 7 previous errors

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "full-workspace",
+    "command": [
+      "tools/dev/develop",
+      "bash",
+      "-eu",
+      "-c",
+      "export TMPDIR=\"$1\"; shift; exec tools/dev/heavy \"$@\"",
+      "validation",
+      "/tmp/sdushxlosk",
+      "cargo",
+      "nextest",
+      "run",
+      "--locked",
+      "--workspace",
+      "--profile",
+      "full",
+      "--status-level",
+      "fail"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "started_unix": 1797565608.6850605,
+    "wall_seconds": 1063.3321206569672,
+    "exit": 100
+  }
+]

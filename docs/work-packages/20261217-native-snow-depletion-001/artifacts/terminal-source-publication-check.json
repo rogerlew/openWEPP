@@ -1,0 +1,80 @@
+{
+  "frozen_source_changed": [],
+  "production_source_patch_sha256": "f572ffae826c790cb14faae3aec44b587ad528bef6f96ef23e1a0531f0818589",
+  "selected_authority_suites": [
+    {
+      "name": "openwepp::auth05_level4_constitutive_authority_hardening_contract",
+      "tests": "3",
+      "disabled": "0",
+      "errors": "0",
+      "failures": "0"
+    },
+    {
+      "name": "openwepp::auth06_fixture_provenance_hash_enforcement_contract",
+      "tests": "5",
+      "disabled": "0",
+      "errors": "0",
+      "failures": "0"
+    },
+    {
+      "name": "openwepp::auth11_required_suite_obligation_guards_contract",
+      "tests": "3",
+      "disabled": "0",
+      "errors": "0",
+      "failures": "0"
+    },
+    {
+      "name": "openwepp::joint_native_enthalpy_authority_contract",
+      "tests": "3",
+      "disabled": "0",
+      "errors": "0",
+      "failures": "0"
+    },
+    {
+      "name": "openwepp::land_surface_energy_balance_authority_contract",
+      "tests": "11",
+      "disabled": "0",
+      "errors": "0",
+      "failures": "0"
+    },
+    {
+      "name": "openwepp-hillslope-orchestrator::native_cold_raw_optics_contract",
+      "tests": "10",
+      "disabled": "0",
+      "errors": "0",
+      "failures": "0"
+    },
+    {
+      "name": "openwepp-hillslope-orchestrator::native_generic_cold_clock_contract",
+      "tests": "1",
+      "disabled": "0",
+      "errors": "0",
+      "failures": "0"
+    }
+  ],
+  "post_validation_delta": ".gitattributes only adds this package raw evidence whitespace preservation; package/roadmap/evidence publication edits are nonnumerical. All frozen source bytes remain unchanged.",
+  "staged_frozen_paths_sha256": {
+    "crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v2.bin": "5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "51bd238c45d7f77fc94511ef98e04807c578a3b32bc6085576ceffffe5cc1267",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "671c11262bfcbdc6f8842f04b87787c08665a77865bbfab266fe9e83626a86ea",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "08d00893f059dc9baf955fdcf2042d8220ddf7e0d7624290f1993191f42bbbd5",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "eb904715379d0195ad3ea943b25a51e91c580a1aafd314efd8eb129609198a67",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs": "acf33add4322f4e12542dc3422eb16cc331d8265041e2264e8e43177c439ac46",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs": "60c89efc32a85e54fa9db1d25f717eb235bc20736ade399ebbd54ddbf5f6cd8c",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "6aeb1e9b1e81e6e1a9c89c2352fd64070027dbebb8b53ad0a50c075edb4dd01d",
+    "crates/openwepp-hillslope-orchestrator/src/snow_cover.rs": "933dbccebcc4c0e043b3d10e60f1b1ee5e9b30c6ab383080ad510fcdc5aef49d",
+    "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "af1435c8276e2f710c953074a160ed120328a83ee1f84bfc0ac19d02be8406b3",
+    "crates/openwepp-hillslope-orchestrator/tests/native_cold_raw_optics_contract.rs": "dbb2a63baad678491f547c730ff316298d6e5d9fb6c140dfb7869fb0f56d90e8",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "e0acde8b934ff51f9ad762533eb279cfa60049d743e6adec07c21ab1ff50e6b4",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "6b155894690d549561ef46e8c2bf42bc6631b3ccdd012d6a17edfc77e2e2a4ca",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "1b2502c583f073b7623fdfa660cd923cf5de92a6c03148359fc71881dcbd8d9b",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "903378221f585ee91fb6075b83f461c32dfb88e51ae93c48a9568f9ff4dba413",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "b172c340d1f1dfc611810ab32d12d2d7c3ea19841e3189eb5ad9b8a2e56ff9ef",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "58cdcd49fc6b15efaaa1117c1add647293b15ef73c43e5b41d3dc146e569909a",
+    "docs/specifications/science-contracts/index.md": "ce1ac3b3d7a85b668791a67d5dd845259254a8200eacd38e5d82440cf935a4bd",
+    "docs/work-packages/20261217-native-snow-depletion-001/artifacts/late-cover-negative/ordinal94-p2.json": "59c088eb17247548e853da8f6332127feb32032e1735c30e78836e621c4c01e9",
+    "docs/work-packages/20261217-native-snow-depletion-001/artifacts/validate_candidate.py": "eeafe54b74f1d4075b97e9bfb5a9945a1f97dcfa02c380fbda9d0fe2a6fdca89",
+    "tools/release/authority-policy/impact-map.json": "9a2b181c67c9c5798dfdbcfefd278c4fd9fd08d0ee296fb655f61d258499b249"
+  },
+  "staged_frozen_mismatches": []
+}

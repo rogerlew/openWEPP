@@ -1,0 +1,1420 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+index d9f8be5f5..368065938 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+@@ -17,14 +17,14 @@ pub use raw_optics::{
+ use super::{
+     AreaEnergy, AreaMass, DirectSnowLayerState, LF, NativeGroundBinding, NativeGroundConsumer,
+     NativeGroundDirectSourceIdentity, NativeGroundDrySnow, NativeGroundError,
+-    NativeGroundHourlyRainReceipt, NativeGroundIdentity, NativeGroundPendingHourly,
+-    NativeGroundReceipt, NativeGroundResolvedRequest, NativeGroundRunReport,
+-    NativeGroundRunRequest, NativeGroundSoilPhase, NativeGroundState, OccupiedSnowStage,
+-    SnowContactEquilibrium, SnowCoverMaterialObservation, SnowCoverStartObservation,
+-    SnowCoverState, SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2, SnowReceiptIdentity,
+-    SnowRepresentation, SnowfallTiming, begin_cover_clock, begin_cover_clock_with_timing,
+-    complete_cover_clock, complete_cover_clock_with_timing, energy, mass,
+-    project_native_ground_soil_phases, snow_litter_contact_equilibrium, validate_pretrial,
++    NativeGroundHourlyRainReceipt, NativeGroundIdentity, NativeGroundLedger,
++    NativeGroundPendingHourly, NativeGroundReceipt, NativeGroundResolvedRequest,
++    NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSoilPhase, NativeGroundState,
++    OccupiedSnowStage, SnowContactEquilibrium, SnowCoverMaterialObservation,
++    SnowCoverStartObservation, SnowCoverState, SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2,
++    SnowReceiptIdentity, SnowRepresentation, SnowfallTiming, begin_cover_clock,
++    begin_cover_clock_with_timing, complete_cover_clock, complete_cover_clock_with_timing, energy,
++    mass, project_native_ground_soil_phases, snow_litter_contact_equilibrium, validate_pretrial,
+ };
+ use openwepp_meteorology::precipitation_caloric::{
+     PrecipitationCaloricReceipt, PrescribedPrecipitationPhase,
+@@ -105,6 +105,60 @@ pub struct NativeGroundNightReport {
+     pub rejected_pairs: usize,
+ }
+ 
++/// Private NG40 phase carrier.  It deliberately does not reuse the cold-only
++/// `NightReport` grammar: all vapor and liquid-facing operands remain gross.
++#[derive(Debug, Clone, PartialEq)]
++pub struct NativeGroundPhaseReport {
++    pub pre_mass_kg_m2: f64,
++    pub pre_enthalpy_j_m2: f64,
++    pub onset_mass_kg_m2: f64,
++    pub post_phase_mass_kg_m2: f64,
++    pub onset_elapsed_s: f64,
++    pub prefix_elapsed_s: f64,
++    pub remainder_elapsed_s: f64,
++    pub frost_kg_m2: f64,
++    pub sublimation_kg_m2: f64,
++    pub condensation_kg_m2: f64,
++    pub evaporation_kg_m2: f64,
++    pub melt_kg_m2: f64,
++    pub drainage_kg_m2: f64,
++    pub drainage_enthalpy_j_m2: f64,
++    pub phase_heat_j_m2: f64,
++    pub frost_vapor_in_j_m2: f64,
++    pub sublimation_vapor_out_j_m2: f64,
++    pub condensation_vapor_in_j_m2: f64,
++    pub evaporation_vapor_out_j_m2: f64,
++    pub snow_sw_j_m2: f64,
++    pub snow_lw_j_m2: f64,
++    pub snow_sensible_j_m2: f64,
++    pub litter_to_snow_j_m2: f64,
++    pub litter_sw_j_m2: f64,
++    pub litter_lw_j_m2: f64,
++    pub litter_sensible_j_m2: f64,
++    pub litter_condensation_kg_m2: f64,
++    pub litter_evaporation_kg_m2: f64,
++    pub litter_condensation_energy_j_m2: f64,
++    pub litter_evaporation_energy_j_m2: f64,
++    pub soil_faces_j_m2: Vec<f64>,
++    pub accepted_pairs: usize,
++    pub rejected_pairs: usize,
++    pub pre_age_days: f64,
++    pub onset_age_days: f64,
++    pub post_age_days: f64,
++}
++
++#[derive(Debug, Clone, PartialEq)]
++pub enum GenericColdOutcome {
++    Cold {
++        report: NativeGroundNightReport,
++        litter_condensation_kg_m2: f64,
++        litter_evaporation_kg_m2: f64,
++        litter_condensation_energy_j_m2: f64,
++        litter_evaporation_energy_j_m2: f64,
++    },
++    Phase(NativeGroundPhaseReport),
++}
++
+ /// Prepared actual-forcing entrance to the canonical occupied cold-clock
+ /// solver.  Historical May diagnostic tables are not reachable from this API.
+ #[derive(Debug, Clone)]
+@@ -114,7 +168,11 @@ pub struct GenericColdClock {
+ }
+ 
+ impl GenericColdClock {
+-    /// Bind the raw optical basis to this clock's actual downward longwave.
++    /// Bind one explicitly supplied optical basis to this clock's actual downward longwave.
++    ///
++    /// This remains the stable single-basis constructor for callers that explicitly
++    /// select a supported basis. Ordinary actual-forcing clocks use
++    /// [`Self::with_shortwave`], which prepares the canonical V1/V2 composite.
+     pub fn new(
+         basis: ColdRawBasis,
+         cover_fraction: f64,
+@@ -132,20 +190,17 @@ impl GenericColdClock {
+ 
+     /// Bind actual clock shortwave and geometry to the thermal response.
+     fn with_shortwave(
+-        basis: ColdRawBasis,
+         cover_fraction: f64,
+         lw_down_w_m2: f64,
+         groups: [f64; 4],
+         effective_mu: Option<f64>,
+     ) -> Result<Self, ColdRawOpticsError> {
+         Ok(Self {
+-            prepared: ColdThermalPrepared::from_actual_longwave(
+-                basis,
++            prepared: ColdThermalPrepared::continuous_actual_longwave(
+                 cover_fraction,
+                 lw_down_w_m2,
+             )?,
+-            solar: ColdSolarPrepared::from_actual_shortwave(
+-                basis,
++            solar: ColdSolarPrepared::continuous_actual_shortwave(
+                 cover_fraction,
+                 groups,
+                 effective_mu,
+@@ -160,7 +215,7 @@ impl GenericColdClock {
+         interval: &NativeGroundRunRequest,
+         snow: &NativeGroundDrySnow,
+         fraction: f64,
+-    ) -> Result<(NativeGroundState, f64, f64, NativeGroundNightReport), NativeGroundError> {
++    ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), NativeGroundError> {
+         solver::generic_cold_clock(owner, interval, snow, fraction, &self.prepared, &self.solar)
+     }
+ 
+@@ -553,6 +608,8 @@ pub struct NativeGroundGenericColdClock {
+     // exact aliases of the detailed fields above, never reconstructed.
+     pub(crate) clock: SnowCoverState,
+     pub(crate) report: Option<NativeGroundNightReport>,
++    pub(crate) phase: Option<NativeGroundPhaseReport>,
++    pub(crate) history_receipts: Vec<SnowHistoryReceipt>,
+     pub(crate) bare: Option<NativeGroundRunReport>,
+     pub(crate) snow: Option<NativeGroundDrySnow>,
+     pub(crate) state: NativeGroundState,
+@@ -611,6 +668,14 @@ impl NativeGroundGenericColdClock {
+     pub const fn report(&self) -> Option<&NativeGroundNightReport> {
+         self.report.as_ref()
+     }
++    #[must_use]
++    pub const fn phase(&self) -> Option<&NativeGroundPhaseReport> {
++        self.phase.as_ref()
++    }
++    #[must_use]
++    pub fn history_receipts(&self) -> &[SnowHistoryReceipt] {
++        &self.history_receipts
++    }
+ }
+ 
+ #[derive(Debug, Clone, PartialEq)]
+@@ -653,6 +718,9 @@ pub struct NativeGroundRadiationInput {
+ /// clock.  These IDs are in the V2 global namespace, not date-derived IDs.
+ #[derive(Debug, Clone, PartialEq)]
+ pub struct NativeGroundGenericColdClockIdentity {
++    /// Sealed admitted run binding for phase-history receipt identity only;
++    /// it is deliberately not part of the public physical `ClockIdentity`.
++    pub run_id: u64,
+     pub thermal_interval_id: u64,
+     pub cover_proposal_id: u64,
+     pub clock: super::SnowCoverClockIdentity,
+@@ -885,6 +953,10 @@ impl NativeGroundConsumer {
+ 
+     fn generic_occupied_receipt(
+         report: &NativeGroundNightReport,
++        litter_condensation_kg_m2: f64,
++        litter_evaporation_kg_m2: f64,
++        litter_condensation_energy_j_m2: f64,
++        litter_evaporation_energy_j_m2: f64,
+     ) -> Result<NativeGroundReceipt, NativeGroundError> {
+         let zero = NativeGroundNightReport {
+             snow_sw: energy(0.)?,
+@@ -905,7 +977,57 @@ impl NativeGroundConsumer {
+             accepted_pairs: 0,
+             rejected_pairs: 0,
+         };
+-        Self::occupied_receipt(report, &zero)
++        let mut receipt = Self::occupied_receipt(report, &zero)?;
++        receipt.ledger.liquid_in = litter_condensation_kg_m2;
++        receipt.ledger.liquid_out = litter_evaporation_kg_m2;
++        receipt.ledger.liquid_energy_in = litter_condensation_energy_j_m2;
++        receipt.ledger.liquid_energy_out = litter_evaporation_energy_j_m2;
++        receipt.ledger.vapor_energy_in = litter_condensation_energy_j_m2;
++        receipt.ledger.vapor_energy_out = litter_evaporation_energy_j_m2;
++        Ok(receipt)
++    }
++
++    fn generic_phase_receipt(
++        phase: &NativeGroundPhaseReport,
++    ) -> Result<NativeGroundReceipt, NativeGroundError> {
++        if phase.soil_faces_j_m2.len() != 10
++            || !phase.drainage_kg_m2.is_finite()
++            || !phase.drainage_enthalpy_j_m2.is_finite()
++            || phase.drainage_kg_m2 < 0.
++            || phase.drainage_enthalpy_j_m2.to_bits()
++                != (super::LF * phase.drainage_kg_m2).to_bits()
++        {
++            return Err(NativeGroundError::Conservation("generic phase faces"));
++        }
++        let top = phase.soil_faces_j_m2[0];
++        let internal = phase.soil_faces_j_m2[1..].to_vec();
++        Ok(NativeGroundReceipt {
++            q_sw: phase.litter_sw_j_m2,
++            q_lw: phase.litter_lw_j_m2,
++            sensible: -phase.litter_sensible_j_m2,
++            top_conduction: top,
++            internal_conduction: internal.clone(),
++            top_litter_debit: top,
++            top_soil_credit: -top,
++            internal_owner_debits: internal.clone(),
++            internal_receiver_credits: internal.iter().map(|value| -value).collect(),
++            soil_melt: vec![0.; 10],
++            soil_freeze: vec![0.; 10],
++            snow_contact_out: phase.litter_to_snow_j_m2,
++            ledger: NativeGroundLedger {
++                liquid_in: phase.litter_condensation_kg_m2,
++                liquid_out: phase.litter_evaporation_kg_m2,
++                liquid_energy_in: phase.litter_condensation_energy_j_m2,
++                liquid_energy_out: phase.litter_evaporation_energy_j_m2,
++                vapor_energy_in: phase.litter_condensation_energy_j_m2,
++                vapor_energy_out: phase.litter_evaporation_energy_j_m2,
++                inward_snow_drain_mass: phase.drainage_kg_m2,
++                inward_snow_drain_energy: phase.drainage_enthalpy_j_m2,
++                ..NativeGroundLedger::default()
++            },
++            capacity_contacts: Vec::new(),
++            accepted_steps: phase.accepted_pairs,
++        })
+     }
+ 
+     #[allow(
+@@ -1058,6 +1180,8 @@ impl NativeGroundConsumer {
+                 radiation: None,
+                 clock: next,
+                 report: None,
++                phase: None,
++                history_receipts: Vec::new(),
+                 bare: Some(bare.clone()),
+                 snow,
+                 state: bare.poststate,
+@@ -1120,19 +1244,49 @@ impl NativeGroundConsumer {
+             identity.cover_proposal_id,
+             SnowfallTiming::RightEndpoint,
+         )
+-        .map_err(|_| invalid.clone())?;
++        .map_err(|error| {
++            eprintln!("diagnostic generic cold cover proposal: {error:?}");
++            invalid.clone()
++        })?;
+         let cold = GenericColdClock::with_shortwave(
+-            ColdRawBasis::embedded().map_err(|_| invalid.clone())?,
+             event.cover.fraction().get(),
+             interval.forcing.lw_down_w_m2,
+             clock_shortwave,
+             geometry.effective_cosine(),
+         )
+-        .map_err(|_| invalid.clone())?;
+-        let (state, mass_end, heat_end, report) =
++        .map_err(|error| {
++            eprintln!(
++                "diagnostic generic cold optical preparation ordinal={}: {error:?}",
++                identity.clock.ordinal
++            );
++            invalid.clone()
++        })?;
++        let (state, mass_end, heat_end, outcome) =
+             cold.solve(self, &interval, &event.snow, event.cover.fraction().get())?;
+-        let ground_receipt = Self::generic_occupied_receipt(&report)?;
+-        let survivor = Self::generic_cold_store(&event.snow, mass_end, heat_end, &report)?;
++        let (report, phase, ground_receipt, survivor_age) = match outcome {
++            GenericColdOutcome::Cold {
++                report,
++                litter_condensation_kg_m2,
++                litter_evaporation_kg_m2,
++                litter_condensation_energy_j_m2,
++                litter_evaporation_energy_j_m2,
++            } => {
++                let receipt = Self::generic_occupied_receipt(
++                    &report,
++                    litter_condensation_kg_m2,
++                    litter_evaporation_kg_m2,
++                    litter_condensation_energy_j_m2,
++                    litter_evaporation_energy_j_m2,
++                )?;
++                let age_days = report.age_days;
++                (Some(report), None, receipt, age_days)
++            }
++            GenericColdOutcome::Phase(phase) => {
++                let receipt = Self::generic_phase_receipt(&phase)?;
++                (None, Some(phase.clone()), receipt, phase.post_age_days)
++            }
++        };
++        let survivor = Self::generic_cold_store(&event.snow, mass_end, heat_end, survivor_age)?;
+         let snow = match &identity.endpoint {
+             NativeGroundGenericColdEndpointSeal::Positive(endpoint) => {
+                 Self::generic_endpoint_mix(&survivor, endpoint, proposal.f_pre_flux().get())?
+@@ -1141,14 +1295,46 @@ impl NativeGroundConsumer {
+             | NativeGroundGenericColdEndpointSeal::Zero { .. } => survivor,
+         };
+         let mut history_receipts = Vec::new();
+-        if report.frost.as_kg_m2() > 0. {
++        let frost = phase.as_ref().map_or_else(
++            || report.as_ref().map_or(0., |report| report.frost.as_kg_m2()),
++            |phase| phase.frost_kg_m2,
++        );
++        let condensation = phase.as_ref().map_or(0., |phase| phase.condensation_kg_m2);
++        if frost > 0. {
+             history_receipts.push(SnowHistoryReceipt {
+                 kind: SnowHistoryKind::Frost,
+-                amount: SnowMassKgM2::new(report.frost.as_kg_m2()).map_err(|_| invalid.clone())?,
++                amount: SnowMassKgM2::new(frost).map_err(|_| invalid.clone())?,
+                 process_representation: SnowRepresentation::ResolvedIceLiquid,
+                 identity: SnowReceiptIdentity {
+                     clock: identity.clock.clone(),
+-                    receipt_id: format!("cold:{}:frost", identity.clock.ordinal),
++                    receipt_id: if phase.is_some() {
++                        format!(
++                            "phase-history:{}:{}:{}:{}:frost",
++                            identity.run_id,
++                            identity.clock.tile,
++                            identity.clock.provider,
++                            identity.clock.ordinal
++                        )
++                    } else {
++                        format!("cold:{}:frost", identity.clock.ordinal)
++                    },
++                },
++            });
++        }
++        if condensation > 0. {
++            history_receipts.push(SnowHistoryReceipt {
++                kind: SnowHistoryKind::Condensation,
++                amount: SnowMassKgM2::new(condensation).map_err(|_| invalid.clone())?,
++                process_representation: SnowRepresentation::ResolvedIceLiquid,
++                identity: SnowReceiptIdentity {
++                    clock: identity.clock.clone(),
++                    receipt_id: format!(
++                        "phase-history:{}:{}:{}:{}:condensation",
++                        identity.run_id,
++                        identity.clock.tile,
++                        identity.clock.provider,
++                        identity.clock.ordinal
++                    ),
+                 },
+             });
+         }
+@@ -1159,14 +1345,20 @@ impl NativeGroundConsumer {
+                 end_representation: SnowRepresentation::ResolvedIceLiquid,
+                 end_snow: SnowMassKgM2::new(snow.upper_mass().as_kg_m2())
+                     .map_err(|_| invalid.clone())?,
+-                current_drainage: zero,
++                current_drainage: SnowMassKgM2::new(
++                    phase.as_ref().map_or(0., |phase| phase.drainage_kg_m2),
++                )
++                .map_err(|_| invalid.clone())?,
+                 snowfall_id,
+                 snowfall,
+-                history_receipts,
++                history_receipts: history_receipts.clone(),
+             },
+             SnowfallTiming::RightEndpoint,
+         )
+-        .map_err(|_| invalid.clone())?
++        .map_err(|error| {
++            eprintln!("diagnostic generic cold cover completion: {error:?}");
++            invalid.clone()
++        })?
+         .state;
+         self.consumed_interval_ids
+             .extend([identity.thermal_interval_id, identity.cover_proposal_id]);
+@@ -1198,7 +1390,9 @@ impl NativeGroundConsumer {
+                 pre_carried_fraction,
+             }),
+             clock: cover,
+-            report: Some(report),
++            report,
++            phase,
++            history_receipts: history_receipts.clone(),
+             bare: None,
+             snow: Some(snow),
+             state,
+@@ -1209,22 +1403,21 @@ impl NativeGroundConsumer {
+         initial: &NativeGroundDrySnow,
+         mass_end: f64,
+         heat_end: f64,
+-        report: &NativeGroundNightReport,
++        age_days: f64,
+     ) -> Result<NativeGroundDrySnow, NativeGroundError> {
+         if !mass_end.is_finite()
+             || mass_end <= 0.
+             || !heat_end.is_finite()
+-            || heat_end >= 0.
+-            || !report.age_days.is_finite()
+-            || report.age_days < 0.
++            || heat_end > 0.
++            || !age_days.is_finite()
++            || age_days < 0.
+         {
+             return Err(NativeGroundError::Conservation(
+                 "generic cold snow endpoint",
+             ));
+         }
+-        let layer =
+-            DirectSnowLayerState::new(mass_end / 1000., mass_end / 100., 100., report.age_days)
+-                .with_stage3_thermal_liquid_state(heat_end / (2100. * mass_end), 0., -heat_end, 0.);
++        let layer = DirectSnowLayerState::new(mass_end / 1000., mass_end / 100., 100., age_days)
++            .with_stage3_thermal_liquid_state(heat_end / (2100. * mass_end), 0., -heat_end, 0.);
+         if (layer.mass_swe_m * 1000. - mass_end).abs() > 1e-9
+             || (layer.cold_content_j_m2 + heat_end).abs() > 1e-6
+         {
+@@ -1260,8 +1453,8 @@ impl NativeGroundConsumer {
+         let final_mass = prior_mass + endpoint.receipt.mass().as_kg_m2();
+         let final_heat =
+             survivor.upper_enthalpy().as_j_m2() + endpoint.receipt.enthalpy().as_j_m2();
+-        if !(final_mass > 0. && final_heat < 0. && (4.0..=11.0).contains(&(final_mass / fraction)))
+-        {
++        let covered_mass = final_mass / fraction;
++        if !(final_mass > 0. && final_heat <= 0. && covered_mass > 1.0 && covered_mass <= 11.0) {
+             return Err(NativeGroundError::Unsupported(
+                 "generic endpoint snow support",
+             ));
+@@ -1797,12 +1990,14 @@ mod generic_clock_tests {
+         };
+         let clocks = [
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 10_001,
+                 cover_proposal_id: 10_002,
+                 clock,
+                 endpoint: NativeGroundGenericColdEndpointSeal::Null,
+             },
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 10_003,
+                 cover_proposal_id: 10_004,
+                 clock: SnowCoverClockIdentity {
+@@ -1871,6 +2066,7 @@ mod generic_clock_tests {
+         };
+         let clocks = [
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 10_001,
+                 cover_proposal_id: 10_002,
+                 clock: SnowCoverClockIdentity {
+@@ -1883,6 +2079,7 @@ mod generic_clock_tests {
+                 endpoint: NativeGroundGenericColdEndpointSeal::Null,
+             },
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 10_003,
+                 cover_proposal_id: 10_004,
+                 clock: SnowCoverClockIdentity {
+@@ -2156,12 +2353,14 @@ mod generic_clock_tests {
+         };
+         let mut replay = [
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 11_001,
+                 cover_proposal_id: 11_002,
+                 clock: next_clock0.clone(),
+                 endpoint: zero_endpoint(&next_clock0, 201),
+             },
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 11_003,
+                 cover_proposal_id: 11_004,
+                 clock: next_clock1.clone(),
+@@ -2249,12 +2448,74 @@ mod generic_clock_tests {
+         assert_eq!(
+             records[0].ground_receipt,
+             NativeGroundConsumer::generic_occupied_receipt(
+-                records[0].report.as_ref().expect("report")
++                records[0].report.as_ref().expect("report"),
++                0.,
++                0.,
++                0.,
++                0.
+             )
+             .expect("receipt")
+         );
+     }
+ 
++    #[test]
++    fn generic_phase_endpoint_keeps_drainage_history_and_post_endpoint_age_distinct() {
++        let (mut owner, mut request, _rain, mut clocks) = occupied_hour_fixture();
++        request.forcing.boundary_temperature = TemperatureKelvin::try_new(300.).expect("warm air");
++        request.forcing.specific_humidity_kg_kg = 0.003;
++        request.forcing.sw_direct_vis_w_m2 = 1_000.;
++        let pre_snow = owner
++            .occupied_snow_event
++            .as_ref()
++            .expect("occupied snow")
++            .snow
++            .clone();
++        clocks[0].endpoint =
++            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
++                event_id: 91,
++                source: pre_snow.source.clone(),
++                receipt: pre_snow.receipt().clone(),
++            });
++        let geometry = prepare_cold_radiation_geometry(
++            43.068_584_402_488_334,
++            243.241_106_655_292_16,
++            2024,
++            122,
++            12,
++            [1_000., 0., 0., 0.],
++        )
++        .expect("geometry");
++        let record = owner
++            .generic_cold_clock(&request, &clocks[0], &geometry, 0)
++            .expect("phase endpoint clock");
++        let phase = record.phase().expect("phase carrier");
++        assert_eq!(record.identity().run_id, 20_240_501);
++        assert!(phase.drainage_kg_m2 > 0.);
++        assert!(record.post_cover().prior_drainage().get() > 0.);
++        assert!(record.post_cover().history().get() >= record.pre_cover().history().get());
++        let post = record.post_snow().expect("post endpoint snow");
++        assert!(post.upper_enthalpy().as_j_m2() < 0.);
++        assert!(post.upper_mass().as_kg_m2() > phase.post_phase_mass_kg_m2);
++        assert!(post.layer().settle_day_count < phase.post_age_days);
++        for receipt in record.history_receipts() {
++            let kind = match receipt.kind {
++                SnowHistoryKind::Frost => "frost",
++                SnowHistoryKind::Condensation => "condensation",
++                SnowHistoryKind::CoveredRain => panic!("phase history excludes covered rain"),
++            };
++            assert_eq!(
++                receipt.identity.receipt_id,
++                format!(
++                    "phase-history:20240501:{}:{}:{}:{kind}",
++                    receipt.identity.clock.tile,
++                    receipt.identity.clock.provider,
++                    receipt.identity.clock.ordinal
++                )
++            );
++            assert!(receipt.amount.get() > 0.);
++        }
++    }
++
+     #[test]
+     fn generic_two_clock_second_clock_failure_rolls_back_full_original_owner() {
+         let (owner, request, rain, mut clocks) = occupied_hour_fixture();
+@@ -2349,6 +2610,7 @@ mod generic_clock_tests {
+             .expect("install");
+         let clocks = [
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 10_001,
+                 cover_proposal_id: 10_002,
+                 clock: SnowCoverClockIdentity {
+@@ -2361,6 +2623,7 @@ mod generic_clock_tests {
+                 endpoint: NativeGroundGenericColdEndpointSeal::Null,
+             },
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 10_003,
+                 cover_proposal_id: 10_004,
+                 clock: SnowCoverClockIdentity {
+@@ -2451,12 +2714,14 @@ mod generic_clock_tests {
+         };
+         let clocks = [
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 10_001,
+                 cover_proposal_id: 10_002,
+                 clock: endpoint.source.clock.clone(),
+                 endpoint: NativeGroundGenericColdEndpointSeal::Positive(endpoint),
+             },
+             NativeGroundGenericColdClockIdentity {
++                run_id: 20_240_501,
+                 thermal_interval_id: 10_003,
+                 cover_proposal_id: 10_004,
+                 clock: second_clock,
+@@ -2566,13 +2831,103 @@ mod generic_clock_tests {
+         let before = owner.clone();
+         let clock = GenericColdClock::new(ColdRawBasis::embedded().expect("basis"), f, 213.7)
+             .expect("prepared");
+-        let (post, mass, heat, report) = clock
++        let (post, mass, heat, outcome) = clock
+             .solve(&owner, &interval, &snow, f)
+             .expect("supported generic cold clock");
++        let GenericColdOutcome::Cold { report, .. } = outcome else {
++            panic!("fixture must retain cold outcome");
++        };
+         assert!(mass > 0. && heat < 0.);
+         assert_eq!(report.snow_sw.as_j_m2().to_bits(), 0_f64.to_bits());
+         assert_eq!(owner, before, "solve is a proposal, not a commit");
+         assert_ne!(post, *owner.state());
++        let receipt = NativeGroundConsumer::generic_occupied_receipt(&report, 0.25, 0.1, 12., 5.)
++            .expect("wet cold receipt");
++        assert_eq!(receipt.ledger.liquid_in.to_bits(), 0.25_f64.to_bits());
++        assert_eq!(receipt.ledger.liquid_out.to_bits(), 0.1_f64.to_bits());
++        assert_eq!(receipt.ledger.liquid_energy_in.to_bits(), 12_f64.to_bits());
++        assert_eq!(receipt.ledger.liquid_energy_out.to_bits(), 5_f64.to_bits());
++    }
++
++    #[test]
++    fn generic_cold_wet_litter_carries_actual_receiver_gross_exchange() {
++        let (mut owner, mut interval, mut snow, f) = fixture();
++        interval.boundary.wind_m_s = 0.1;
++        interval.forcing.sw_direct_vis_w_m2 = 100.;
++        interval.forcing.sw_direct_nir_w_m2 = 100.;
++        snow.upper_enthalpy = energy(2100. * snow.upper_mass().as_kg_m2() * (265. - 273.15))
++            .expect("cold daylight snow");
++        let w = 3.0;
++        let t = 280.0;
++        let p = &owner.parameters;
++        let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
++        let h = super::super::LF * w + (cd + super::super::CW * w) * (t - super::super::TF);
++        owner.state.litter.total_water = mass(w).expect("wet litter mass");
++        owner.state.litter.liquid = mass(w).expect("wet litter liquid");
++        owner.state.litter.ice = mass(0.).expect("wet litter ice");
++        owner.state.litter.enthalpy = energy(h).expect("wet litter heat");
++        owner.state.litter.temperature = super::super::temp(t).expect("wet litter temperature");
++        owner
++            .state
++            .validate(&owner.parameters)
++            .expect("canonical wet litter");
++        let before = owner.clone();
++        let clock = GenericColdClock::with_shortwave(
++            f,
++            interval.forcing.lw_down_w_m2,
++            [100., 0., 100., 0.],
++            Some(0.5),
++        )
++        .expect("clock");
++        let (post, _, _, outcome) = clock
++            .solve(&owner, &interval, &snow, f)
++            .expect("wet generic cold");
++        let GenericColdOutcome::Cold {
++            report,
++            litter_condensation_kg_m2,
++            litter_evaporation_kg_m2,
++            litter_condensation_energy_j_m2,
++            litter_evaporation_energy_j_m2,
++        } = outcome
++        else {
++            panic!("cold outcome");
++        };
++        assert!(litter_condensation_kg_m2 > 0. || litter_evaporation_kg_m2 > 0.);
++        let receipt = NativeGroundConsumer::generic_occupied_receipt(
++            &report,
++            litter_condensation_kg_m2,
++            litter_evaporation_kg_m2,
++            litter_condensation_energy_j_m2,
++            litter_evaporation_energy_j_m2,
++        )
++        .expect("receipt");
++        assert_eq!(
++            receipt.ledger.liquid_in.to_bits(),
++            litter_condensation_kg_m2.to_bits()
++        );
++        assert_eq!(
++            receipt.ledger.liquid_out.to_bits(),
++            litter_evaporation_kg_m2.to_bits()
++        );
++        assert!(
++            (post.litter.total_water.as_kg_m2()
++                - before.state.litter.total_water.as_kg_m2()
++                - litter_condensation_kg_m2
++                + litter_evaporation_kg_m2)
++                .abs()
++                < 1e-9
++        );
++        let h_residual = post.litter.enthalpy.as_j_m2()
++            - before.state.litter.enthalpy.as_j_m2()
++            - receipt.q_sw
++            - receipt.q_lw
++            + receipt.sensible
++            + receipt.snow_contact_out
++            + receipt.top_litter_debit
++            - receipt.ledger.liquid_energy_in
++            + receipt.ledger.liquid_energy_out;
++        assert!(h_residual.abs() < 1e-6);
++        assert_eq!(owner, before);
+     }
+ 
+     #[test]
+@@ -2582,17 +2937,15 @@ mod generic_clock_tests {
+         interval.forcing.sw_diffuse_vis_w_m2 = 1.;
+         interval.forcing.sw_direct_nir_w_m2 = 1.;
+         interval.forcing.sw_diffuse_nir_w_m2 = 1.;
+-        let clock = GenericColdClock::with_shortwave(
+-            ColdRawBasis::embedded().expect("basis"),
+-            f,
+-            interval.forcing.lw_down_w_m2,
+-            [1.; 4],
+-            Some(0.5),
+-        )
+-        .expect("prepared response");
+-        let (_, _, _, report) = clock
++        let clock =
++            GenericColdClock::with_shortwave(f, interval.forcing.lw_down_w_m2, [1.; 4], Some(0.5))
++                .expect("prepared response");
++        let (_, _, _, outcome) = clock
+             .solve(&owner, &interval, &snow, f)
+             .expect("positive shortwave seam");
++        let GenericColdOutcome::Cold { report, .. } = outcome else {
++            panic!("fixture must retain cold outcome");
++        };
+         assert!(report.snow_sw.as_j_m2() > 0.);
+         for operand in [
+             report.snow_sw.as_j_m2(),
+@@ -2613,14 +2966,9 @@ mod generic_clock_tests {
+             interval.forcing.lw_down_w_m2,
+         )
+         .expect("dark response");
+-        let bound = GenericColdClock::with_shortwave(
+-            ColdRawBasis::embedded().expect("basis"),
+-            f,
+-            interval.forcing.lw_down_w_m2,
+-            [0.; 4],
+-            None,
+-        )
+-        .expect("zero shortwave response");
++        let bound =
++            GenericColdClock::with_shortwave(f, interval.forcing.lw_down_w_m2, [0.; 4], None)
++                .expect("zero shortwave response");
+         assert_eq!(
+             dark.solve(&owner, &interval, &snow, f).expect("dark clock"),
+             bound
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+index 7c2820189..26d364f2b 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+@@ -9,16 +9,20 @@ use super::solar_slab::{RawLayer, boundary_response};
+ use sha2::{Digest, Sha256};
+ use std::{fmt, sync::OnceLock};
+ 
+-const BASIS_ID: &[u8] = b"OPENWEPP_COLD_RAW_BASIS_V1\0";
+-const BASIS_SHA256: &str = "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7";
++const BASIS_V1_ID: &[u8] = b"OPENWEPP_COLD_RAW_BASIS_V1\0";
++const BASIS_V1_SHA256: &str = "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7";
++const BASIS_V2_ID: &[u8] = b"OPENWEPP_COLD_RAW_BASIS_V2\0";
++const BASIS_V2_SHA256: &str = "5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223";
+ const BASIS_LEN: usize = 9_227_603;
+ const MASS_COUNT: usize = 33;
+ const WAVE_COUNT: usize = 4_336;
+ const THERMAL_CHANNELS: usize = 4;
+ const SIGMA: f64 = 5.670_374_419_184_429_4e-8;
+ 
+-static EMBEDDED: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v1.bin");
+-static VALIDATED: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
++static EMBEDDED_V1: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v1.bin");
++static EMBEDDED_V2: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v2.bin");
++static VALIDATED_V1: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
++static VALIDATED_V2: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
+ 
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub enum ColdRawOpticsError {
+@@ -54,25 +58,56 @@ pub struct ColdRawBasis {
+     mass_offset: usize,
+     nodes_offset: usize,
+     thermal_offset: usize,
++    support_min_kg_m2: f64,
++    support_max_kg_m2: f64,
++    mass_midpoint_kg_m2: f64,
++    mass_half_width_kg_m2: f64,
+ }
+ 
+ impl ColdRawBasis {
+     pub fn embedded() -> Result<Self, ColdRawOpticsError> {
+-        VALIDATED.get_or_init(|| Self::validate(EMBEDDED)).clone()
++        VALIDATED_V1
++            .get_or_init(|| Self::validate(EMBEDDED_V1, BASIS_V1_ID, BASIS_V1_SHA256, 4.0, 11.0))
++            .clone()
+     }
+ 
+-    fn validate(bytes: &'static [u8]) -> Result<Self, ColdRawOpticsError> {
++    pub fn low_embedded() -> Result<Self, ColdRawOpticsError> {
++        VALIDATED_V2
++            .get_or_init(|| Self::validate(EMBEDDED_V2, BASIS_V2_ID, BASIS_V2_SHA256, 1.0, 4.0))
++            .clone()
++    }
++
++    pub fn for_covered_mass(covered_mass_kg_m2: f64) -> Result<Self, ColdRawOpticsError> {
++        if !covered_mass_kg_m2.is_finite()
++            || !(covered_mass_kg_m2 > 1.0 && covered_mass_kg_m2 <= 11.0)
++        {
++            return Err(ColdRawOpticsError::Domain("covered mass"));
++        }
++        if covered_mass_kg_m2 < 4.0 {
++            Self::low_embedded()
++        } else {
++            Self::embedded()
++        }
++    }
++
++    fn validate(
++        bytes: &'static [u8],
++        basis_id: &[u8],
++        basis_sha256: &str,
++        support_min_kg_m2: f64,
++        support_max_kg_m2: f64,
++    ) -> Result<Self, ColdRawOpticsError> {
+         if bytes.len() != BASIS_LEN {
+             return Err(ColdRawOpticsError::BasisLength);
+         }
+-        if !bytes.starts_with(BASIS_ID) {
++        if !bytes.starts_with(basis_id) {
+             return Err(ColdRawOpticsError::BasisHeader);
+         }
+         let digest = format!("{:x}", Sha256::digest(bytes));
+-        if digest != BASIS_SHA256 {
++        if digest != basis_sha256 {
+             return Err(ColdRawOpticsError::BasisDigest);
+         }
+-        let mass_offset = BASIS_ID.len();
++        let mass_offset = basis_id.len();
+         let nodes_offset = mass_offset + MASS_COUNT * 8;
+         let thermal_offset = nodes_offset + WAVE_COUNT * 2 * 8;
+         let expected = thermal_offset
+@@ -87,6 +122,10 @@ impl ColdRawBasis {
+             mass_offset,
+             nodes_offset,
+             thermal_offset,
++            support_min_kg_m2,
++            support_max_kg_m2,
++            mass_midpoint_kg_m2: (support_min_kg_m2 + support_max_kg_m2) / 2.0,
++            mass_half_width_kg_m2: (support_max_kg_m2 - support_min_kg_m2) / 2.0,
+         };
+         for offset in (mass_offset..bytes.len()).step_by(8) {
+             if !basis.scalar(offset).is_finite() {
+@@ -96,6 +135,18 @@ impl ColdRawBasis {
+         Ok(basis)
+     }
+ 
++    pub(super) fn supports(&self, covered_mass_kg_m2: f64) -> bool {
++        covered_mass_kg_m2.is_finite()
++            && (self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
++    }
++
++    fn normalized_mass(&self, covered_mass_kg_m2: f64) -> Result<f64, ColdRawOpticsError> {
++        if !self.supports(covered_mass_kg_m2) {
++            return Err(ColdRawOpticsError::Domain("covered mass"));
++        }
++        Ok((covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2)
++    }
++
+     fn scalar(&self, offset: usize) -> f64 {
+         let mut bytes = [0_u8; 8];
+         bytes.copy_from_slice(&self.bytes[offset..offset + 8]);
+@@ -262,6 +313,11 @@ pub(super) struct ColdSolarPrepared {
+     effective_mu: Option<f64>,
+     snow: Vec<f64>,
+     litter_delta: Vec<f64>,
++    support_min_kg_m2: f64,
++    support_max_kg_m2: f64,
++    mass_midpoint_kg_m2: f64,
++    mass_half_width_kg_m2: f64,
++    low_response: Option<Box<Self>>,
+ }
+ 
+ impl ColdSolarPrepared {
+@@ -290,6 +346,11 @@ impl ColdSolarPrepared {
+                 effective_mu,
+                 snow: vec![0.; 21],
+                 litter_delta: vec![0.; 21],
++                support_min_kg_m2: basis.support_min_kg_m2,
++                support_max_kg_m2: basis.support_max_kg_m2,
++                mass_midpoint_kg_m2: basis.mass_midpoint_kg_m2,
++                mass_half_width_kg_m2: basis.mass_half_width_kg_m2,
++                low_response: None,
+             });
+         }
+         let mut snow = vec![0.; MASS_COUNT];
+@@ -406,21 +467,61 @@ impl ColdSolarPrepared {
+                 .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
+         }
+         let x: Vec<f64> = (0..MASS_COUNT)
+-            .map(|i| (basis.mass_node(i) - 7.5) / 3.5)
+-            .collect();
++            .map(|i| basis.normalized_mass(basis.mass_node(i)))
++            .collect::<Result<_, _>>()?;
+         Ok(Self {
+             cover_fraction,
+             groups,
+             effective_mu,
+-            snow: fit_boundary(&x, &snow, cover_fraction)?,
+-            litter_delta: fit_boundary(&x, &delta, cover_fraction)?,
++            snow: if basis.support_min_kg_m2 < 4.0 {
++                fit_boundary_full(&x, &snow, cover_fraction)?
++            } else {
++                fit_boundary(&x, &snow, cover_fraction)?
++            },
++            litter_delta: if basis.support_min_kg_m2 < 4.0 {
++                fit_boundary_full(&x, &delta, cover_fraction)?
++            } else {
++                fit_boundary(&x, &delta, cover_fraction)?
++            },
++            support_min_kg_m2: basis.support_min_kg_m2,
++            support_max_kg_m2: basis.support_max_kg_m2,
++            mass_midpoint_kg_m2: basis.mass_midpoint_kg_m2,
++            mass_half_width_kg_m2: basis.mass_half_width_kg_m2,
++            low_response: None,
+         })
+     }
++
++    pub(super) fn continuous_actual_shortwave(
++        cover_fraction: f64,
++        groups: [f64; 4],
++        effective_mu: Option<f64>,
++    ) -> Result<Self, ColdRawOpticsError> {
++        let mut high = Self::from_actual_shortwave(
++            ColdRawBasis::embedded()?,
++            cover_fraction,
++            groups,
++            effective_mu,
++        )?;
++        high.low_response = Some(Box::new(Self::from_actual_shortwave(
++            ColdRawBasis::low_embedded()?,
++            cover_fraction,
++            groups,
++            effective_mu,
++        )?));
++        Ok(high)
++    }
+     pub(super) fn evaluate(&self, mass: f64) -> Result<(f64, f64), ColdRawOpticsError> {
+-        if !mass.is_finite() || !(4.0..=11.0).contains(&mass) {
++        if mass.is_finite() && mass < 4.0 && self.low_response.is_some() {
++            return self
++                .low_response
++                .as_deref()
++                .ok_or(ColdRawOpticsError::Domain("covered mass"))?
++                .evaluate(mass);
++        }
++        if !mass.is_finite() || !(self.support_min_kg_m2..=self.support_max_kg_m2).contains(&mass) {
+             return Err(ColdRawOpticsError::Domain("covered mass"));
+         }
+-        let x = (mass - 7.5) / 3.5;
++        let x = (mass - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2;
+         let snow = clenshaw(&self.snow, x);
+         let litter_delta = clenshaw(&self.litter_delta, x);
+         if !snow.is_finite() || snow < 0.0 || !litter_delta.is_finite() {
+@@ -437,6 +538,20 @@ impl ColdSolarPrepared {
+     pub(super) const fn effective_mu(&self) -> Option<f64> {
+         self.effective_mu
+     }
++    pub(super) fn supports(&self, covered_mass_kg_m2: f64) -> bool {
++        if !(covered_mass_kg_m2 > 1.0) {
++            return false;
++        }
++        if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
++        {
++            return self
++                .low_response
++                .as_deref()
++                .is_some_and(|low| low.supports(covered_mass_kg_m2));
++        }
++        covered_mass_kg_m2.is_finite()
++            && (self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
++    }
+ }
+ 
+ /// Canonical r23 thermal preparation: actual sky plus 33x17 material nodes.
+@@ -450,6 +565,12 @@ pub struct ColdThermalPrepared {
+     emission_a: Vec<f64>,
+     emission_b: Vec<f64>,
+     emission_c: Vec<f64>,
++    support_min_kg_m2: f64,
++    support_max_kg_m2: f64,
++    mass_midpoint_kg_m2: f64,
++    mass_half_width_kg_m2: f64,
++    full_mass_series: bool,
++    low_response: Option<Box<Self>>,
+ }
+ 
+ impl ColdThermalPrepared {
+@@ -459,6 +580,7 @@ impl ColdThermalPrepared {
+         lw_down_w_m2: f64,
+     ) -> Result<Self, ColdRawOpticsError> {
+         if !(cover_fraction.is_finite() && cover_fraction > 0.0 && cover_fraction <= 0.04) {
++            eprintln!("diagnostic cold thermal cover fraction {cover_fraction:?}");
+             return Err(ColdRawOpticsError::Domain("cover fraction"));
+         }
+         if !lw_down_w_m2.is_finite() || lw_down_w_m2 < 0.0 {
+@@ -466,8 +588,8 @@ impl ColdThermalPrepared {
+         }
+         let sky_temperature_k = sky_temperature_from_longwave(lw_down_w_m2)?;
+         let mass_x: Vec<f64> = (0..MASS_COUNT)
+-            .map(|i| (basis.mass_node(i) - 7.5) / 3.5)
+-            .collect();
++            .map(|i| basis.normalized_mass(basis.mass_node(i)))
++            .collect::<Result<_, _>>()?;
+         // Raw level 0 is retained solely to qualify level-1 angular refinement.
+         // The Planck 265--320 K envelope makes this a uniform tile-power bound.
+         for m in 0..MASS_COUNT {
+@@ -524,46 +646,149 @@ impl ColdThermalPrepared {
+         Ok(Self {
+             cover_fraction,
+             lw_down_w_m2,
+-            boundary_a: fit_boundary(&mass_x, &boundary_a, cover_fraction)?,
+-            boundary_b: fit_boundary(&mass_x, &boundary_b, cover_fraction)?,
+-            emission_a: fit_2d(&mass_x, &emission_a, cover_fraction)?,
+-            emission_b: fit_2d(&mass_x, &emission_b, cover_fraction)?,
+-            emission_c: fit_2d(&mass_x, &emission_c, cover_fraction)?,
++            boundary_a: if basis.support_min_kg_m2 < 4.0 {
++                fit_boundary_full(&mass_x, &boundary_a, cover_fraction)?
++            } else {
++                fit_boundary(&mass_x, &boundary_a, cover_fraction)?
++            },
++            boundary_b: if basis.support_min_kg_m2 < 4.0 {
++                fit_boundary_full(&mass_x, &boundary_b, cover_fraction)?
++            } else {
++                fit_boundary(&mass_x, &boundary_b, cover_fraction)?
++            },
++            emission_a: if basis.support_min_kg_m2 < 4.0 {
++                fit_2d_full(&mass_x, &emission_a, cover_fraction)?
++            } else {
++                fit_2d(&mass_x, &emission_a, cover_fraction)?
++            },
++            emission_b: if basis.support_min_kg_m2 < 4.0 {
++                fit_2d_full(&mass_x, &emission_b, cover_fraction)?
++            } else {
++                fit_2d(&mass_x, &emission_b, cover_fraction)?
++            },
++            emission_c: if basis.support_min_kg_m2 < 4.0 {
++                fit_2d_full(&mass_x, &emission_c, cover_fraction)?
++            } else {
++                fit_2d(&mass_x, &emission_c, cover_fraction)?
++            },
++            support_min_kg_m2: basis.support_min_kg_m2,
++            support_max_kg_m2: basis.support_max_kg_m2,
++            mass_midpoint_kg_m2: basis.mass_midpoint_kg_m2,
++            mass_half_width_kg_m2: basis.mass_half_width_kg_m2,
++            full_mass_series: basis.support_min_kg_m2 < 4.0,
++            low_response: None,
+         })
+     }
++
++    pub fn continuous_actual_longwave(
++        cover_fraction: f64,
++        lw_down_w_m2: f64,
++    ) -> Result<Self, ColdRawOpticsError> {
++        let mut high =
++            Self::from_actual_longwave(ColdRawBasis::embedded()?, cover_fraction, lw_down_w_m2)?;
++        high.low_response = Some(Box::new(Self::from_actual_longwave(
++            ColdRawBasis::low_embedded()?,
++            cover_fraction,
++            lw_down_w_m2,
++        )?));
++        Ok(high)
++    }
+     pub fn evaluate(
+         &self,
+         covered_mass_kg_m2: f64,
+         snow_temperature_k: f64,
+         litter_temperature_k: f64,
+     ) -> Result<ColdThermalOptics, ColdRawOpticsError> {
+-        let check = ColdThermalForcing::from_longwave(
+-            covered_mass_kg_m2,
+-            self.cover_fraction,
+-            snow_temperature_k,
+-            litter_temperature_k,
+-            self.lw_down_w_m2,
+-        )?;
+-        let x = (covered_mass_kg_m2 - 7.5) / 3.5;
++        if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
++        {
++            return self
++                .low_response
++                .as_deref()
++                .ok_or(ColdRawOpticsError::Domain("covered mass"))?
++                .evaluate(covered_mass_kg_m2, snow_temperature_k, litter_temperature_k);
++        }
++        if !covered_mass_kg_m2.is_finite()
++            || !(self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
++            || !snow_temperature_k.is_finite()
++            || !(265.0..273.15).contains(&snow_temperature_k)
++            || !litter_temperature_k.is_finite()
++            || !(265.0..=320.0).contains(&litter_temperature_k)
++        {
++            return Err(ColdRawOpticsError::Domain("thermal evaluation"));
++        }
++        let x = (covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2;
+         let zs = (snow_temperature_k - 292.5) / 27.5;
+         let zl = (litter_temperature_k - 292.5) / 27.5;
+-        let a_s = eval_2d(&self.emission_a, x, zs);
+-        let b_l = eval_2d(&self.emission_b, x, zl);
+-        let c_s = eval_2d(&self.emission_c, x, zs);
+-        let c_l = eval_2d(&self.emission_c, x, zl);
++        let evaluate = |values: &[f64], z| {
++            if self.full_mass_series {
++                eval_full_2d(values, x, z)
++            } else {
++                eval_2d(values, x, z)
++            }
++        };
++        let a_s = evaluate(&self.emission_a, zs);
++        let b_l = evaluate(&self.emission_b, zl);
++        let c_s = evaluate(&self.emission_c, zs);
++        let c_l = evaluate(&self.emission_c, zl);
+         let snow = clenshaw(&self.boundary_a, x) - a_s + c_l - c_s;
+         let litter = 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4))
+             + clenshaw(&self.boundary_b, x)
+             - b_l
+             - c_l
+             + c_s;
+-        let _ = check;
+         Ok(ColdThermalOptics {
+             snow_lw_w_m2: snow,
+             litter_lw_w_m2: litter,
+         })
+     }
+ 
++    /// NG40-only Tf endpoint evaluation. Strict cold forcing validation stays
++    /// in `evaluate`; this path is reachable only from the typed phase regime.
++    pub fn evaluate_isothermal(
++        &self,
++        covered_mass_kg_m2: f64,
++        litter_temperature_k: f64,
++    ) -> Result<ColdThermalOptics, ColdRawOpticsError> {
++        if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
++        {
++            return self
++                .low_response
++                .as_deref()
++                .ok_or(ColdRawOpticsError::Domain("covered mass"))?
++                .evaluate_isothermal(covered_mass_kg_m2, litter_temperature_k);
++        }
++        if !covered_mass_kg_m2.is_finite()
++            || !(self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
++        {
++            return Err(ColdRawOpticsError::Domain("covered mass"));
++        }
++        if !litter_temperature_k.is_finite() || !(265.0..=320.0).contains(&litter_temperature_k) {
++            return Err(ColdRawOpticsError::Domain("litter temperature"));
++        }
++        let x = (covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2;
++        let zs = (273.15 - 292.5) / 27.5;
++        let zl = (litter_temperature_k - 292.5) / 27.5;
++        let evaluate = |values: &[f64], z| {
++            if self.full_mass_series {
++                eval_full_2d(values, x, z)
++            } else {
++                eval_2d(values, x, z)
++            }
++        };
++        let a_s = evaluate(&self.emission_a, zs);
++        let b_l = evaluate(&self.emission_b, zl);
++        let c_s = evaluate(&self.emission_c, zs);
++        let c_l = evaluate(&self.emission_c, zl);
++        Ok(ColdThermalOptics {
++            snow_lw_w_m2: clenshaw(&self.boundary_a, x) - a_s + c_l - c_s,
++            litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4))
++                + clenshaw(&self.boundary_b, x)
++                - b_l
++                - c_l
++                + c_s,
++        })
++    }
++
+     /// Covered fraction sealed into this forcing-bound response.
+     #[must_use]
+     pub const fn cover_fraction(&self) -> f64 {
+@@ -575,6 +800,21 @@ impl ColdThermalPrepared {
+     pub const fn lw_down_w_m2(&self) -> f64 {
+         self.lw_down_w_m2
+     }
++
++    pub(super) fn supports(&self, covered_mass_kg_m2: f64) -> bool {
++        if !(covered_mass_kg_m2 > 1.0) {
++            return false;
++        }
++        if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
++        {
++            return self
++                .low_response
++                .as_deref()
++                .is_some_and(|low| low.supports(covered_mass_kg_m2));
++        }
++        covered_mass_kg_m2.is_finite()
++            && (self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
++    }
+ }
+ 
+ fn chebyshev_row(x: f64, n: usize) -> Vec<f64> {
+@@ -652,6 +892,27 @@ fn fit_boundary(
+     qualify_refinement(refinement * 0.04 / fraction)?;
+     Ok(full[..21].to_vec())
+ }
++
++/// Low-support material keeps every resolved mass coefficient.  It performs
++/// the same 33/17-node refinement qualification as V1, but has no omitted
++/// series whose error could be relaxed or hidden.
++fn fit_boundary_full(
++    nodes: &[f64],
++    values: &[f64],
++    fraction: f64,
++) -> Result<Vec<f64>, ColdRawOpticsError> {
++    let full = solve(nodes, values)?;
++    let coarse_nodes: Vec<f64> = (0..17).map(|i| nodes[2 * i]).collect();
++    let coarse_values: Vec<f64> = (0..17).map(|i| values[2 * i]).collect();
++    let coarse = solve(&coarse_nodes, &coarse_values)?;
++    let mut refinement = 0.0_f64;
++    for index in 0..257 {
++        let x = -1.0 + 2.0 * f64::from(index) / 256.0;
++        refinement = refinement.max((clenshaw(&full, x) - clenshaw(&coarse, x)).abs());
++    }
++    qualify_refinement(refinement * 0.04 / fraction)?;
++    Ok(full)
++}
+ #[allow(
+     clippy::cast_precision_loss,
+     clippy::cast_lossless,
+@@ -708,6 +969,46 @@ fn fit_2d(
+     Ok(out)
+ }
+ 
++/// Full low-support tensor counterpart to `fit_2d`: no material or
++/// temperature coefficients are omitted after the same dense refinement
++/// comparison against the 17x9-node reconstruction.
++fn fit_2d_full(
++    mass_nodes: &[f64],
++    values: &[f64],
++    fraction: f64,
++) -> Result<Vec<f64>, ColdRawOpticsError> {
++    let temp_nodes: Vec<f64> = (0..17)
++        .map(|i| ((i as f64) * std::f64::consts::PI / 16.).cos())
++        .collect();
++    let mut intermediate = vec![0.; 33 * 17];
++    for mass in 0..33 {
++        intermediate[mass * 17..mass * 17 + 17]
++            .copy_from_slice(&solve(&temp_nodes, &values[mass * 17..mass * 17 + 17])?);
++    }
++    let mut full = vec![0.; 33 * 17];
++    for temperature in 0..17 {
++        let column: Vec<f64> = (0..33)
++            .map(|mass| intermediate[mass * 17 + temperature])
++            .collect();
++        let fitted = solve(mass_nodes, &column)?;
++        for coefficient in 0..33 {
++            full[coefficient * 17 + temperature] = fitted[coefficient];
++        }
++    }
++    let coarse = coarse_2d(mass_nodes, values)?;
++    let mut refinement = 0.0_f64;
++    for ix in 0..257 {
++        let x = -1.0 + 2.0 * ix as f64 / 256.0;
++        for iz in 0..129 {
++            let z = -1.0 + 2.0 * iz as f64 / 128.0;
++            refinement =
++                refinement.max((eval_full_2d(&full, x, z) - eval_coarse_2d(&coarse, x, z)).abs());
++        }
++    }
++    qualify_refinement(refinement * 0.04 / fraction)?;
++    Ok(full)
++}
++
+ fn qualify_angular(angular: f64, face: f64) -> Result<(), ColdRawOpticsError> {
+     if !angular.is_finite() || angular > 1e-6 {
+         return Err(ColdRawOpticsError::Domain("thermal angular refinement"));
+@@ -796,7 +1097,7 @@ pub fn prepare_cold_thermal_optics(
+     basis: &ColdRawBasis,
+     forcing: ColdThermalForcing,
+ ) -> Result<ColdThermalOptics, ColdRawOpticsError> {
+-    let x = (forcing.covered_mass_kg_m2 - 7.5) / 3.5;
++    let x = basis.normalized_mass(forcing.covered_mass_kg_m2)?;
+     let mut snow = 0.0;
+     let mut litter_change = 0.0;
+     for wave in 0..WAVE_COUNT {
+@@ -838,8 +1139,8 @@ fn chebyshev_factor(
+     x: f64,
+ ) -> Result<f64, ColdRawOpticsError> {
+     let nodes: Vec<f64> = (0..MASS_COUNT)
+-        .map(|i| (basis.mass_node(i) - 7.5) / 3.5)
+-        .collect();
++        .map(|i| basis.normalized_mass(basis.mass_node(i)))
++        .collect::<Result<_, _>>()?;
+     let values: Vec<f64> = (0..MASS_COUNT)
+         .map(|i| basis.factor(wave, 1, i, channel))
+         .collect();
+@@ -922,6 +1223,122 @@ mod qualification_tests {
+         assert!(basis.solar_triple(true, 5).is_err());
+     }
+ 
++    #[test]
++    fn low_basis_is_separate_and_selector_preserves_the_v1_join() {
++        let low = ColdRawBasis::low_embedded().expect("authenticated V2 basis");
++        let high = ColdRawBasis::embedded().expect("authenticated V1 basis");
++        assert_eq!(low.mass_node(0).to_bits(), high.mass_node(32).to_bits());
++        assert!(low.supports(2.902_457_092_008_103));
++        assert!(!high.supports(2.902_457_092_008_103));
++        assert!(high.supports(4.0));
++        assert_eq!(
++            ColdRawBasis::for_covered_mass(2.902_457_092_008_103)
++                .expect("low selector")
++                .mass_node(0)
++                .to_bits(),
++            low.mass_node(0).to_bits()
++        );
++        assert_eq!(
++            ColdRawBasis::for_covered_mass(4.0)
++                .expect("high join selector")
++                .mass_node(32)
++                .to_bits(),
++            high.mass_node(32).to_bits()
++        );
++        assert!(ColdRawBasis::for_covered_mass(1.0).is_err());
++        assert!(ColdRawBasis::for_covered_mass(1.0_f64.next_down()).is_err());
++        assert!(ColdRawBasis::for_covered_mass(11.0_f64.next_up()).is_err());
++    }
++
++    #[test]
++    fn low_basis_prepares_actual_shortwave_without_v1_extrapolation() {
++        let low = ColdRawBasis::low_embedded().expect("authenticated V2 basis");
++        let prepared = ColdSolarPrepared::from_actual_shortwave(
++            low,
++            0.027_676_284_124_843_353,
++            [1.0, 0.25, 2.0, 0.5],
++            Some(0.765_666_941_626_305_6),
++        )
++        .expect("low actual shortwave preparation");
++        let (snow, litter_change) = prepared
++            .evaluate(2.902_457_092_008_103)
++            .expect("low shortwave evaluation");
++        assert!(snow.is_finite() && snow >= 0.0 && litter_change.is_finite());
++        assert!(prepared.evaluate(4.0_f64.next_up()).is_err());
++    }
++
++    #[test]
++    fn low_basis_prepares_actual_longwave_without_v1_extrapolation() {
++        let low = ColdRawBasis::low_embedded().expect("authenticated V2 basis");
++        let prepared =
++            super::ColdThermalPrepared::from_actual_longwave(low, 0.027_676_284_124_843_353, 230.0)
++                .expect("low actual longwave preparation");
++        let response = prepared
++            .evaluate(2.902_457_092_008_103, 270.0, 275.0)
++            .expect("low longwave evaluation");
++        assert!(response.snow_lw_w_m2.is_finite() && response.litter_lw_w_m2.is_finite());
++    }
++
++    #[test]
++    fn continuous_preparation_selects_both_sides_of_the_node_four_join() {
++        let fraction = 0.027_676_284_124_843_353;
++        let thermal = super::ColdThermalPrepared::continuous_actual_longwave(fraction, 229.9)
++            .expect("actual composite longwave preparation");
++        let solar = ColdSolarPrepared::continuous_actual_shortwave(
++            fraction,
++            [
++                179.883_260_501_338_55,
++                194.437_377_353_795_8,
++                255.591_673_102_968_14,
++                163.387_413_328_121_34,
++            ],
++            Some(0.765_666_941_626_305_6),
++        )
++        .expect("actual composite shortwave preparation");
++        for mass in [
++            1.000_001,
++            2.902_457_092_008_103,
++            3.0_f64.next_down(),
++            3.0_f64.next_up(),
++            4.0_f64.next_down(),
++            4.0,
++            4.0_f64.next_up(),
++            11.0,
++        ] {
++            assert!(thermal.supports(mass), "thermal support {mass}");
++            assert!(solar.supports(mass), "solar support {mass}");
++            assert!(
++                thermal.evaluate(mass, 270.0, 275.0).is_ok(),
++                "thermal evaluate {mass}"
++            );
++            assert!(solar.evaluate(mass).is_ok(), "solar evaluate {mass}");
++        }
++        // One forcing-bound response remains prepared while RK stages cross the
++        // interpolation partition in either direction; neither child delegates
++        // to a second basis or retries a failed preparation.
++        for stages in [
++            [
++                4.0_f64.next_up(),
++                4.0_f64.next_down(),
++                2.902_457_092_008_103,
++            ],
++            [
++                2.902_457_092_008_103,
++                4.0_f64.next_down(),
++                4.0_f64.next_up(),
++            ],
++        ] {
++            for mass in stages {
++                assert!(thermal.evaluate(mass, 270.0, 275.0).is_ok());
++                assert!(solar.evaluate(mass).is_ok());
++            }
++        }
++        assert!(!thermal.supports(1.0));
++        assert!(!solar.supports(1.0));
++        assert!(!thermal.supports(11.0_f64.next_up()));
++        assert!(!solar.supports(11.0_f64.next_up()));
++    }
++
+     #[test]
+     fn all_zero_shortwave_is_exactly_zero_at_mass_endpoints_and_center() {
+         let basis = ColdRawBasis::embedded().expect("authenticated basis");
+@@ -941,6 +1358,17 @@ mod qualification_tests {
+         );
+     }
+ 
++    #[test]
++    fn cold_thermal_forcing_rejects_tf_and_the_next_representable_warm_value() {
++        let tf = 273.15_f64;
++        let just_warm = f64::from_bits(tf.to_bits() + 1);
++        assert!(super::ColdThermalForcing::from_longwave(8., 0.02, tf, 282., 330.).is_err());
++        assert!(matches!(
++            super::ColdThermalForcing::from_longwave(8., 0.02, just_warm, 282., 330.),
++            Err(ColdRawOpticsError::Domain("snow temperature"))
++        ));
++    }
++
+     #[test]
+     fn shortwave_binding_rejects_invalid_cover_groups_and_missing_direct_cosine() {
+         let basis = ColdRawBasis::embedded().expect("authenticated basis");

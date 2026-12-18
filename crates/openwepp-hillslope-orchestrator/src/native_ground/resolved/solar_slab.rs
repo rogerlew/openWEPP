@@ -302,13 +302,13 @@ pub(super) fn boundary_response(
     let mu = f(mu)?;
     let alpha = f(albedo)?;
     let cover = f(layers[0].cover_fraction)?;
-    if !gt(&cover, &zero()?)? || gt(&cover, &f(0.04)?)? {
+    if !gt(&cover, &zero()?)? || gt(&cover, &f(0.1)?)? {
         return Err(SolarSlabError::Domain("cover"));
     }
     for layer in layers {
         if !layer.cover_fraction.is_finite()
             || e(f(layer.cover_fraction)?.cmp(&cover))? != Ordering::Equal
-            || !(4.0..=11.0).contains(&layer.covered_mass_kg_m2)
+            || !(1.0..=11.0).contains(&layer.covered_mass_kg_m2)
         {
             return Err(SolarSlabError::Domain("ordinary layer"));
         }
@@ -664,17 +664,24 @@ mod tests {
         );
         assert!(
             call(&[RawLayer {
-                cover_fraction: 0.040_000_000_000_000_01,
+                cover_fraction: 0.100_000_000_000_000_02,
                 ..admitted
             }])
             .is_err()
         );
         assert!(
             call(&[RawLayer {
-                covered_mass_kg_m2: 3.999_999_999_999_999_6,
+                covered_mass_kg_m2: 1.0_f64.next_down(),
                 ..admitted
             }])
             .is_err()
+        );
+        assert!(
+            call(&[RawLayer {
+                covered_mass_kg_m2: 4.0_f64.next_down(),
+                ..admitted
+            }])
+            .is_ok()
         );
         assert!(
             call(&[RawLayer {

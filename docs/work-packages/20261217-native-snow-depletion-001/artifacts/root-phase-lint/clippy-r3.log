@@ -1,0 +1,165 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+    Checking openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+    Checking openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-legacy-bridge)
+    Checking openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-comparator-metadata)
+    Checking openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-plant-phenology)
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+    Checking openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: 5 bindings with single-character names in scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3370:9
+     |
+3370 |     let n = |o: &serde_json::Map<String, serde_json::Value>, k: &str| {
+     |         ^
+...
+3590 |         let c = n(hour, "snow_contact_out_j_m2")?;
+     |             ^
+...
+3682 |                 let d = v3_raw_object(drain)?;
+     |                     ^
+3683 |                 let m = n(d, "mass_kg_m2")?;
+     |                     ^
+3684 |                 let e = n(d, "enthalpy_j_m2")?;
+     |                     ^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+     = note: `-D clippy::many-single-char-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::many_single_char_names)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5189:323
+     |
+5189 | ...vapor_out_j_m2":0.0,"drainage_enthalpy_j_m2":166800.0,"phase_heat_j_m2":66720.0,"snow_sw_j_m2":0.0,"snow_lw_j_m2":166897.0,"sno...
+     |                                                 ^^^^^^^^ help: consider: `166_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5189:392
+     |
+5189 | ...2":66720.0,"snow_sw_j_m2":0.0,"snow_lw_j_m2":166897.0,"snow_sensible_j_m2":0.0,"litter_to_snow_j_m2":0.0});
+     |                                                 ^^^^^^^^ help: consider: `166_897.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5202:59
+     |
+5202 |         ground["post_state"]["litter"]["enthalpy_j_m2"] = 166800.0.into();
+     |                                                           ^^^^^^^^ help: consider: `166_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5206:87
+     |
+5206 | ...   let endpoint = serde_json::json!({"receipt_id":"endpoint:20240501:0","run_id":20240501,"source_id":"source","provider_id":"p...
+     |                                                                                     ^^^^^^^^ help: consider: `20_240_501`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5207:371
+     |
+5207 | ...d":"litter","mass_kg_m2":0.5,"enthalpy_j_m2":166800.0},"age_history":{"pre_age_days":4.0,"onset_age_days":4.0,"post_age_days":4...
+     |                                                 ^^^^^^^^ help: consider: `166_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5223:96
+     |
+5223 | ..."receipt_id":"endpoint:20240501:46","run_id":20240501,"source_id":"source","provider_id":"provider","tile_id":"tile","area_id":...
+     |                                                 ^^^^^^^^ help: consider: `20_240_501`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5249:13
+     |
+5249 |             166800.0,
+     |             ^^^^^^^^ help: consider: `166_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5295:209
+     |
+5295 | ....0,"ice_scale_kg_m2":4.4,"energy_scale_j_m2":333800.0});
+     |                                                 ^^^^^^^^ help: consider: `333_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5315:66
+     |
+5315 | ...   let mut fixture = serde_json::json!({"sink_id":{"run_id":20240501},"binding":{"source_id":"source","provider_id":"provider",...
+     |                                                                ^^^^^^^^ help: consider: `20_240_501`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5315:615
+     |
+5315 | ....0,"ice_scale_kg_m2":0.0,"energy_scale_j_m2":333600.0},"cold_snow":{"clocks":clocks,"snow_residuals":snow_residuals,"combined_r...
+     |                                                 ^^^^^^^^ help: consider: `333_600.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5315:868
+     |
+5315 | ....0,"ice_scale_kg_m2":4.4,"energy_scale_j_m2":667400.0}},"phase_continuation":{"phase_clocks":[{"tile":0,"provider":0,"ordinal":...
+     |                                                 ^^^^^^^^ help: consider: `667_400.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: this function has too many lines (664/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3365:1
+     |
+3365 | / fn validate_v3_raw_ground_daily(
+3366 | |     value: &serde_json::Value,
+3367 | |     clocks: &[serde_json::Value],
+3368 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (153/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4041:1
+     |
+4041 | / fn validate_v3_all_clock_snow_closure(
+4042 | |     value: &serde_json::Value,
+4043 | |     clocks: &[serde_json::Value],
+4044 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-runner` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: this argument is passed by value, but not consumed in the function body
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5254:45
+     |
+5254 |     fn v3_phase_fixture_with_clocks(clocks: Vec<serde_json::Value>) -> serde_json::Value {
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^ help: consider changing the type to: `&[serde_json::Value]`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+     = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+
+error: could not compile `openwepp-runner` (lib test) due to 15 previous errors

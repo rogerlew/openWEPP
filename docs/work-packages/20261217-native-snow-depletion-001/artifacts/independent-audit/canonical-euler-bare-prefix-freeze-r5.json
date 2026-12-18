@@ -1,0 +1,32 @@
+{
+  "control": "docs/work-packages/20261217-native-phase-publication-001/artifacts/may-terminal-r11/run/full-may-control-v2.json",
+  "execution_environment": {
+    "LD_LIBRARY_PATH": "/usr/lib/x86_64-linux-gnu",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONPATH": "/workdir/.cache/openwepp/reference-python/native-snow-depletion-20261217-py312"
+  },
+  "profile": {
+    "default_cap_s": 900.0,
+    "energy_abs_j_m2": 1.0,
+    "max_rejections": 64,
+    "method": "forward_euler_step_doubling",
+    "minimum_support_s": 1e-09,
+    "proposal_cap_s": [
+      10.0,
+      3.0
+    ],
+    "relative": 0.01
+  },
+  "raw_basis": "crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin",
+  "schema": "openwepp.canonical-euler-bare-prefix-freeze",
+  "sha256": {
+    "control": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+    "oracle": "8cabd92351e9ef12ea4edab10136959bcdf2162827f82965011e028c4a74d8df",
+    "physical_rhs": "acb8acecdcab4eaa6446c272f770a06bd55df08473a5f11bb54ab1b9f5d06d2e",
+    "raw_basis": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7"
+  },
+  "status": "FROZEN_BEFORE_RESULT"
+}

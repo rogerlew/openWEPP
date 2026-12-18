@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 20
+contract_version: 22
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -1192,6 +1192,42 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 `calibration_evidence_status=NOT_CALIBRATION_READY`, and
 `identifiability_status=NOT_ASSESSED`.
 
+### Revision 21: continuous low-mass raw response companion (prospective authority)
+
+[DIRECT][Ran] `ColdSnowRawSupportV1` remains the sole caller-visible input grammar and retains its V1 digest, length, layout, and every `4<=m<=11` evaluation unchanged. The engine may additionally load only the separately owned `OPENWEPP_COLD_RAW_BASIS_V2` binary, SHA-256 `5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223`, length `9227603`. Its no-padding preimage has the identical V1 layout and little-endian axis order, except the NUL-terminated identifier is V2 and the 33 Chebyshev covered-mass nodes span `[1,4]`. Its full-spectrum thermal source is `thermal-low-v2.npz` SHA-256 `80197440a658770f9eba59adedcfea6715803787bf967628b20d4deaaeb2c6eb`; V1's solar property/weight tail is copied byte-for-byte as material primitive data, never as a low-mass response table.
+
+[INFERENCE][Static] V2 is an engine-authenticated companion only: no caller may name, replace, hash-select, or supply it. Header, exact length, digest, finite layout, node support, and V1 immutability fail closed before preparation. Prepare V1 and V2 responses from the same actual forcing. At each ordinary RK stage use V2 only for `1<m<4`, V1 for `4<=m<=11`, and V1 exactly at 4. This is a continuous constitutive partition within one existing solver, not a clock/event boundary, fallback, restart, interpolation across supports, or a new input version.
+
+V2 retains all 33 mass by 17 temperature thermal coefficients after qualified projection: it omits no low-support mass or temperature series coefficient. It retains the existing angular/face, spectral order, coarse/fine interpolation, reciprocal/passivity, and actual-four-group shortwave checks. Actual-May direct cosine and covered-fraction captures are evidence for their bound forcing only; broader direct-cosine support requires a separately qualified numerical bound. Any exterior support, nonfinite primitive, authentication mismatch, or unsupported phase remains typed failure. This prospective authority does not promote numerical qualification, trajectory, full B, release, or default activation.
+
+`INV-NATIVEPARAM-020`: V1 digest/evaluation is frozen; V2 authentication and its complete low-series representation are mandatory; both are prepared before ordinary integration; current-stage selection is exact at the node-four join; two-sided within-clock crossing is continuous and no basis is extrapolated.
+
+### Revision 22: bounded ordinary cover numerical support (prospective authority)
+
+`SC-SNOWCOVER-001` retains its physical `0<=f<=1` cover domain. This revision
+admits optical-response preparation only at finite `0<f<=0.1`; it is a
+numerical-support bound, not a physical cover clamp, input adjustment, date
+selector, alternate cover law, or solver fallback. At fixed `m=S/f`, snow,
+floor and reflected/top terms retain exact affine tile mixing
+`f*covered+(1-f)*bare`. Nonfinite, zero or `f>0.1` response preparation fails
+typed and atomically before integration.
+
+V2 is an atomic engine asset at
+`crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v2.bin`, with
+the Revision-21 length/digest. The existing caller/publication
+`raw_basis_sha256` remains V1-only identity and must carry the frozen V1
+digest; V2's digest/version is the separate internal engine binding. No
+caller V2 selector or output grammar change is authorized. Qualification must
+retain all existing absolute angular, face, spectral, interpolation,
+omitted-series, reciprocal, passivity and closure limits at f=.1 and actual
+May forcing/cover. V2 also requires dense prepared-thermal receiver and
+reciprocal-posting reconstruction; V1 former-support outputs remain frozen.
+
+`INV-NATIVEPARAM-021`: both authenticated bases are required for bounded
+ordinary cover response; tests reject V2 length/header/digest/layout damage
+and exterior f atomically, prove affine solar/reflection closure and dense V2
+thermal reciprocity, and retain existing V1 output bytes for former support.
+
 ## Binding Exposure Index
 
 | Entry | Source | Status | Classification | Canonical IDs | Gate | Notes |
@@ -1215,6 +1251,8 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | `ordinary-supplied-native-v1` | Revision 15 supplied-model boundary | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-013, INV-NATIVEPARAM-014` | `flagged-binding-addition` | Static authority adopted after dual independent review; runtime/default qualification remains open. RME remains unchanged. |
 | `ordinary-cold-control-v1` | Revisions 16–19 prescribed cold-control input and custody | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-015, INV-NATIVEPARAM-016` | `dual-review-complete` | Engine-owned raw support and state-dependent projection only; revision 19 freezes a separate assumed daylight input and expected old-binary rejection, with no observation, numerical/implementation qualification, full B or default claim. |
 | `ordinary-full-may-control-v1` | Revision 20 artifact-only full-May V2 preparation | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-019` | `dual-review-complete` | Adopted input prescription only; no adopter, runtime-domain, trajectory, physical qualification, default, or C3 expansion authority. |
+| `ordinary-cold-low-response-v2` | Revision 21 engine-owned V2 raw companion | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-020` | `prospective-review-required` | V1 input grammar/digest unchanged; V2 authenticates internally and remains qualification/default HOLD. |
+| `ordinary-cold-cover-numerical-v1` | Revision 22 bounded f response and engine V2 asset | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-020, INV-NATIVEPARAM-021` | `prospective-review-required` | V1 publication field is caller identity only; V2 is internally authenticated. |
 
 ## Change log
 
@@ -1242,3 +1280,5 @@ or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
 | 2026-12-17 | 18 | Complete the PC4-required sealed dry-receipt solver witness and zero-result grammar; no physical input, solver or default change. Static authority dual-reviewed; implementation remains HOLD. |
 | 2026-12-17 | 19 | Froze the separate assumed ordinary-daylight GenericCold control and its fail-closed preimplementation expectation; no solver, source qualification, or default change. |
 | 2026-12-17 | 20 | Adopted dual-reviewed full-24-row May supplied-V2 input prescription and canonical external dry-receipt custody; runtime physical/result/default qualification remains separate. |
+| 2026-12-18 | 21 | Prospective V2 low-mass raw companion authority: immutable V1 retention, full low series, continuous current-stage partition, and required authentication/qualification; no promotion. |
+| 2026-12-18 | 22 | Prospective bounded ordinary cover numerical support and V2 engine-asset lineage; no physical cover-law or default promotion. |

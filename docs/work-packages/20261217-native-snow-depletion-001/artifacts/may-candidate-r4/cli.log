@@ -1,0 +1,11 @@
+started_utc=2026-12-18T02:14:46Z
+a38384255d825295a3778b6e24a69c7f882cd520
+73617a91725f346cc2be353578d13651f80733ba83d091b5a873016ddd457145  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r4/source.patch
+a97226eaf12fb266ac913d626b8974b44dc28f610f4f940cc1c9860a94e0e144  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r4/openwepp-cli-hill
+a2ebbbd73023d27fd8251c2056cd70439d799a0a818b80775fc82961ed78eaa0  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r4/run/case.run
+9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r4/run/full-may-control-v2.json
+183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7  crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin
+5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223  crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v2.bin
+CLIHILL-E-021 supplied-native Direct runtime failure: direct runtime day execution failed at lane 1 day 1: native-ground initial-column admission failed: NG-E-001 generic cold clock custody
+cli_exit=1
+finished_utc=2026-12-18T02:14:52Z

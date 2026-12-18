@@ -1,0 +1,248 @@
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -705,112 +705,113 @@
+         ))
+ }
+ 
++const V3_DIAGNOSTICS_FIELDS: &[&str] = &[
++    "gross_freeze_kg_m2",
++    "gross_melt_kg_m2",
++    "hourly",
++    "vapor_energy_in_j_m2",
++    "vapor_energy_out_j_m2",
++    "wb14_partitions",
++];
++const V3_HOUR_FIELDS: &[&str] = &[
++    "edges",
++    "hour_ordinal",
++    "internal_owner_debits_j_m2",
++    "internal_receiver_credits_j_m2",
++    "interval_id",
++    "ledger",
++    "post_state",
++    "pre_state",
++    "receipt_id",
++    "snow_contact_out_j_m2",
++    "soil_freeze_kg_m2",
++    "soil_melt_kg_m2",
++    "top_litter_debit_j_m2",
++    "top_soil_credit_j_m2",
++    "transport_soil_freeze_kg_m2",
++    "transport_soil_melt_kg_m2",
++];
++const V3_LEDGER_FIELDS: &[&str] = &[
++    "drain_energy_out_j_m2",
++    "drain_mass_out_kg_m2",
++    "ice_energy_in_j_m2",
++    "ice_energy_out_j_m2",
++    "ice_in_kg_m2",
++    "ice_out_kg_m2",
++    "liquid_energy_in_j_m2",
++    "liquid_energy_out_j_m2",
++    "liquid_in_kg_m2",
++    "liquid_out_kg_m2",
++    "litter_freeze_kg_m2",
++    "litter_melt_kg_m2",
++    "q_lw_j_m2",
++    "q_sw_j_m2",
++    "rain_energy_in_j_m2",
++    "rain_mass_in_kg_m2",
++    "sensible_j_m2",
++    "vapor_energy_in_j_m2",
++    "vapor_energy_out_j_m2",
++];
++const V3_PARTITION_FIELDS: &[&str] = &[
++    "hour_ordinal",
++    "infiltration_j_m2",
++    "infiltration_kg_m2",
++    "ingress_j_m2",
++    "ingress_kg_m2",
++    "retention_j_m2",
++    "retention_kg_m2",
++    "runoff_j_m2",
++    "runoff_kg_m2",
++];
++const V3_AUTHORITATIVE_FIELDS: &[&str] = &[
++    "external_egress_energy_j_m2",
++    "external_egress_mass_kg_m2",
++    "external_ingress_energy_j_m2",
++    "external_ingress_mass_kg_m2",
++    "floor_drain_energy_out_j_m2",
++    "floor_drain_mass_out_kg_m2",
++    "ice_energy_in_j_m2",
++    "ice_energy_out_j_m2",
++    "internal_credit_energy_j_m2",
++    "internal_credit_mass_kg_m2",
++    "internal_debit_energy_j_m2",
++    "internal_debit_mass_kg_m2",
++    "liquid_energy_in_j_m2",
++    "liquid_energy_out_j_m2",
++    "plant_export_energy_credit_j_m2",
++    "plant_export_energy_debit_j_m2",
++    "plant_export_mass_credit_kg_m2",
++    "plant_export_mass_debit_kg_m2",
++    "q_lw_j_m2",
++    "q_sw_j_m2",
++    "rain_energy_in_j_m2",
++    "rain_mass_in_kg_m2",
++    "sensible_j_m2",
++    "vapor_ice_mass_in_kg_m2",
++    "vapor_ice_mass_out_kg_m2",
++    "vapor_liquid_mass_in_kg_m2",
++    "vapor_liquid_mass_out_kg_m2",
++];
++const V3_RESIDUAL_FIELDS: &[&str] = &[
++    "energy_j_m2",
++    "energy_scale_j_m2",
++    "ice_kg_m2",
++    "ice_scale_kg_m2",
++    "liquid_kg_m2",
++    "liquid_scale_kg_m2",
++    "mass_kg_m2",
++    "mass_scale_kg_m2",
++];
++
+ fn validate_v3_wire_bindings(value: &serde_json::Value) -> Result<(), NativeDayPublicationError> {
+     let bad = || NativeDayPublicationError::InvalidRequest("sink V3 wire bindings");
+-    let diagnostics_fields: &[&str] = &[
+-        "gross_freeze_kg_m2",
+-        "gross_melt_kg_m2",
+-        "hourly",
+-        "vapor_energy_in_j_m2",
+-        "vapor_energy_out_j_m2",
+-        "wb14_partitions",
+-    ];
+-    let hour_fields: &[&str] = &[
+-        "edges",
+-        "hour_ordinal",
+-        "internal_owner_debits_j_m2",
+-        "internal_receiver_credits_j_m2",
+-        "interval_id",
+-        "ledger",
+-        "post_state",
+-        "pre_state",
+-        "receipt_id",
+-        "snow_contact_out_j_m2",
+-        "soil_freeze_kg_m2",
+-        "soil_melt_kg_m2",
+-        "top_litter_debit_j_m2",
+-        "top_soil_credit_j_m2",
+-        "transport_soil_freeze_kg_m2",
+-        "transport_soil_melt_kg_m2",
+-    ];
+-    let ledger_fields: &[&str] = &[
+-        "drain_energy_out_j_m2",
+-        "drain_mass_out_kg_m2",
+-        "ice_energy_in_j_m2",
+-        "ice_energy_out_j_m2",
+-        "ice_in_kg_m2",
+-        "ice_out_kg_m2",
+-        "liquid_energy_in_j_m2",
+-        "liquid_energy_out_j_m2",
+-        "liquid_in_kg_m2",
+-        "liquid_out_kg_m2",
+-        "litter_freeze_kg_m2",
+-        "litter_melt_kg_m2",
+-        "q_lw_j_m2",
+-        "q_sw_j_m2",
+-        "rain_energy_in_j_m2",
+-        "rain_mass_in_kg_m2",
+-        "sensible_j_m2",
+-        "vapor_energy_in_j_m2",
+-        "vapor_energy_out_j_m2",
+-    ];
+-    let partition_fields: &[&str] = &[
+-        "hour_ordinal",
+-        "infiltration_j_m2",
+-        "infiltration_kg_m2",
+-        "ingress_j_m2",
+-        "ingress_kg_m2",
+-        "retention_j_m2",
+-        "retention_kg_m2",
+-        "runoff_j_m2",
+-        "runoff_kg_m2",
+-    ];
+-    let authoritative_fields: &[&str] = &[
+-        "external_egress_energy_j_m2",
+-        "external_egress_mass_kg_m2",
+-        "external_ingress_energy_j_m2",
+-        "external_ingress_mass_kg_m2",
+-        "floor_drain_energy_out_j_m2",
+-        "floor_drain_mass_out_kg_m2",
+-        "ice_energy_in_j_m2",
+-        "ice_energy_out_j_m2",
+-        "internal_credit_energy_j_m2",
+-        "internal_credit_mass_kg_m2",
+-        "internal_debit_energy_j_m2",
+-        "internal_debit_mass_kg_m2",
+-        "liquid_energy_in_j_m2",
+-        "liquid_energy_out_j_m2",
+-        "plant_export_energy_credit_j_m2",
+-        "plant_export_energy_debit_j_m2",
+-        "plant_export_mass_credit_kg_m2",
+-        "plant_export_mass_debit_kg_m2",
+-        "q_lw_j_m2",
+-        "q_sw_j_m2",
+-        "rain_energy_in_j_m2",
+-        "rain_mass_in_kg_m2",
+-        "sensible_j_m2",
+-        "vapor_ice_mass_in_kg_m2",
+-        "vapor_ice_mass_out_kg_m2",
+-        "vapor_liquid_mass_in_kg_m2",
+-        "vapor_liquid_mass_out_kg_m2",
+-    ];
+-    let residual_fields: &[&str] = &[
+-        "energy_j_m2",
+-        "energy_scale_j_m2",
+-        "ice_kg_m2",
+-        "ice_scale_kg_m2",
+-        "liquid_kg_m2",
+-        "liquid_scale_kg_m2",
+-        "mass_kg_m2",
+-        "mass_scale_kg_m2",
+-    ];
+     let diagnostics = v3_wire_object(value.get("diagnostics"))?;
+-    v3_wire_exact_object(diagnostics, diagnostics_fields)?;
++    v3_wire_exact_object(diagnostics, V3_DIAGNOSTICS_FIELDS)?;
+     v3_wire_exact_object(
+         v3_wire_object(value.get("authoritative"))?,
+-        authoritative_fields,
++        V3_AUTHORITATIVE_FIELDS,
+     )?;
+-    v3_wire_exact_object(v3_wire_object(value.get("residuals"))?, residual_fields)?;
++    v3_wire_exact_object(v3_wire_object(value.get("residuals"))?, V3_RESIDUAL_FIELDS)?;
+     let requests = v3_wire_array(value.get("requests"))?;
+     let rain = v3_wire_array(value.get("rain_receipts"))?;
+     for request in requests {
+@@ -836,6 +837,17 @@
+     {
+         return Err(bad());
+     }
++    validate_v3_wire_typed_and_hourly(value, requests, rain, hourly, partitions)
++}
++
++fn validate_v3_wire_typed_and_hourly(
++    value: &serde_json::Value,
++    requests: &[serde_json::Value],
++    rain: &[serde_json::Value],
++    hourly: &[serde_json::Value],
++    partitions: &[serde_json::Value],
++) -> Result<(), NativeDayPublicationError> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V3 wire bindings");
+     // These public wire declarations own the recursive request/rain/binding
+     // and plant-free grammar, including their provenance children.
+     let decode = |field: &str| value.get(field).cloned().ok_or_else(bad);
+@@ -883,10 +895,10 @@
+         let receipt = v3_wire_object(rain.get(h))?;
+         let hour = v3_wire_object(hourly.get(h))?;
+         let partition = v3_wire_object(partitions.get(h))?;
+-        v3_wire_exact_object(hour, hour_fields)?;
++        v3_wire_exact_object(hour, V3_HOUR_FIELDS)?;
+         let ledger = v3_wire_object(hour.get("ledger"))?;
+-        v3_wire_exact_object(ledger, ledger_fields)?;
+-        v3_wire_exact_object(partition, partition_fields)?;
++        v3_wire_exact_object(ledger, V3_LEDGER_FIELDS)?;
++        v3_wire_exact_object(partition, V3_PARTITION_FIELDS)?;
+         let ordinal = u64::try_from(h).map_err(|_| bad())?;
+         let interval = request
+             .get("interval_id")

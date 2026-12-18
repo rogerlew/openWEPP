@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "gross_in_out_same_net_detected": true,
+    "large_scale_rejects": true,
+    "opposed_half_residuals_do_not_cancel": true,
+    "small_scale_rejects": true,
+    "top_conduction_component_detected": true
+  },
+  "pass": true,
+  "schema": "openwepp.r7-negative-predicate-checks"
+}

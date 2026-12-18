@@ -1,0 +1,12 @@
+{
+  "purpose": "Exact historical cache-byte custody only; portable reproduction uses the retained Python sources and versions, not these caches.",
+  "files": {
+    "independent-audit/r15-full-source/dependencies/__pycache__/native_b_daylight_optics.cpython-312.pyc": "c21b1e46a97722318c5d2f488429991332caa01e5a56168fc9026406a5d42c67",
+    "independent-audit/r15-full-source/dependencies/__pycache__/native_b_daylight_oracle.cpython-312.pyc": "512eeed22bda16c4eca7e084b10a24df1bae4c76fafc2d6e347b743a83418ca1",
+    "independent-audit/r15-full-source/dependencies/__pycache__/native_b_phase_oracle.cpython-312.pyc": "81adb08b578f44850831128d194a2a9c4729bb38957a8ca374dd3d3bb1c86afa",
+    "independent-audit/r15-full-source/dependencies/__pycache__/reconstruct.cpython-312.pyc": "8cd43df258489349938be8622cac03847ddb140c2ead6c89a3a4a880d77391a9",
+    "independent-audit/r15-full-source/dependencies/__pycache__/solar_reference.cpython-312.pyc": "0e256a004c9a6af84cce6f1f61bf769662286c9895cbb465c3b182cc3a3c6402",
+    "independent-audit/r15-full-source/transport-low-v2/__pycache__/capture_low_support_order32.cpython-312.pyc": "b23096c640d55284b038e45e82f478285b8986e9f0931663b03a95e762746b52"
+  },
+  "zip_sha256": "147693fedf32af3e7052ab2d5458782468058cd6c93e94fe9f24468a44ef3a64"
+}

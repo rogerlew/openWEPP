@@ -1,0 +1,24 @@
+{
+  "arms": {
+    "10": {
+      "first_boundary_ordinal": 10,
+      "first_exception": "PhaseUnsupported",
+      "message": "clock 10: KeyError: 'identity'",
+      "rows": []
+    },
+    "3": {
+      "first_boundary_ordinal": 10,
+      "first_exception": "PhaseUnsupported",
+      "message": "clock 10: KeyError: 'identity'",
+      "rows": []
+    }
+  },
+  "bare_sha256": "3c52ca7ba68034aaddd934dca8e7cb95712f6c3b2d77172c89804b83173c7801",
+  "input_sha256": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+  "raw_basis_sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+  "schema": "openwepp.independent-may-reference",
+  "source_sha256": "bbd6c3283e2d4dd84036859792e632c1fc8fc24feab81c5c33fd7cbf591b35f3",
+  "status": "PHYSICAL_BOUNDARY",
+  "thermal_sha256": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712",
+  "version": 1
+}

@@ -1,0 +1,15 @@
+{
+  "format_exit": 0,
+  "diff_check_exit": 0,
+  "compiled": "NOT RUN: publication file concurrently under author refactor",
+  "files": {
+    "supplied_native.rs": {
+      "changed": true,
+      "sha256": "6b155894690d549561ef46e8c2bf42bc6631b3ccdd012d6a17edfc77e2e2a4ca"
+    },
+    "supplied_native_runfile.rs": {
+      "changed": false,
+      "sha256": "ec9e9e42b776e791aa7ab93f6f25810bad7ef728595932aecdd09a323a901c0c"
+    }
+  }
+}

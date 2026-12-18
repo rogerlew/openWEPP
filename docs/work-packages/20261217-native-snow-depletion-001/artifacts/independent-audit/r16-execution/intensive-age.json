@@ -1,0 +1,550 @@
+{
+  "arms": {
+    "10": {
+      "rows": [
+        {
+          "ordinal": 10,
+          "independent_mass_kg_m2": 0.0035955784204767657,
+          "independent_age_days": 0.020833333333333336,
+          "producer_age_days": 0.020833333333333634,
+          "difference_days": -2.983724378680108e-16
+        },
+        {
+          "ordinal": 11,
+          "independent_mass_kg_m2": 0.00431338290099979,
+          "independent_age_days": 0.034711568849348756,
+          "producer_age_days": 0.03471156884934921,
+          "difference_days": -4.510281037539698e-16
+        },
+        {
+          "ordinal": 12,
+          "independent_mass_kg_m2": 0.004309473338344497,
+          "independent_age_days": 0.05554490218268208,
+          "producer_age_days": 0.055544902182682786,
+          "difference_days": -7.077671781985373e-16
+        },
+        {
+          "ordinal": 13,
+          "independent_mass_kg_m2": 0.004306272409631835,
+          "independent_age_days": 0.0763782355160154,
+          "producer_age_days": 0.07637823551601636,
+          "difference_days": -9.575673587391975e-16
+        },
+        {
+          "ordinal": 14,
+          "independent_mass_kg_m2": 0.0043020362804540475,
+          "independent_age_days": 0.09721156884934873,
+          "producer_age_days": 0.09721156884934991,
+          "difference_days": -1.1796119636642288e-15
+        },
+        {
+          "ordinal": 15,
+          "independent_mass_kg_m2": 0.004297638979621838,
+          "independent_age_days": 0.11804490218268207,
+          "producer_age_days": 0.11804490218268347,
+          "difference_days": -1.4016565685892601e-15
+        },
+        {
+          "ordinal": 16,
+          "independent_mass_kg_m2": 0.00429585178428464,
+          "independent_age_days": 0.1388782355160154,
+          "producer_age_days": 0.13887823551601705,
+          "difference_days": -1.6375789613221059e-15
+        },
+        {
+          "ordinal": 17,
+          "independent_mass_kg_m2": 0.004294591782604554,
+          "independent_age_days": 0.15971156884934873,
+          "producer_age_days": 0.15971156884935062,
+          "difference_days": -1.887379141862766e-15
+        },
+        {
+          "ordinal": 18,
+          "independent_mass_kg_m2": 0.004294854018031709,
+          "independent_age_days": 0.18053131135462927,
+          "producer_age_days": 0.18053131135463116,
+          "difference_days": -1.887379141862766e-15
+        },
+        {
+          "ordinal": 19,
+          "independent_mass_kg_m2": 0.00429542476185439,
+          "independent_age_days": 0.20133926757004475,
+          "producer_age_days": 0.20133926757004672,
+          "difference_days": -1.970645868709653e-15
+        },
+        {
+          "ordinal": 20,
+          "independent_mass_kg_m2": 0.004297047075533727,
+          "independent_age_days": 0.22209240899828883,
+          "producer_age_days": 0.22209240899829102,
+          "difference_days": -2.192690473634684e-15
+        },
+        {
+          "ordinal": 21,
+          "independent_mass_kg_m2": 0.004298847057875701,
+          "independent_age_days": 0.24282838382098587,
+          "producer_age_days": 0.24282838382098804,
+          "difference_days": -2.1649348980190553e-15
+        },
+        {
+          "ordinal": 22,
+          "independent_mass_kg_m2": 0.004302531844509454,
+          "independent_age_days": 0.2634448120946681,
+          "producer_age_days": 0.2634448120946702,
+          "difference_days": -2.1094237467877974e-15
+        },
+        {
+          "ordinal": 23,
+          "independent_mass_kg_m2": 0.004306232471209,
+          "independent_age_days": 0.28404279735166665,
+          "producer_age_days": 0.2840427973516687,
+          "difference_days": -2.0539125955565396e-15
+        },
+        {
+          "ordinal": 24,
+          "independent_mass_kg_m2": 0.0043098984395834065,
+          "independent_age_days": 0.30462536837657817,
+          "producer_age_days": 0.30462536837658066,
+          "difference_days": -2.4980018054066022e-15
+        },
+        {
+          "ordinal": 25,
+          "independent_mass_kg_m2": 0.0057537428083748845,
+          "independent_age_days": 0.24379505813144292,
+          "producer_age_days": 0.24379505813144484,
+          "difference_days": -1.915134717478395e-15
+        },
+        {
+          "ordinal": 26,
+          "independent_mass_kg_m2": 0.00575342373404823,
+          "independent_age_days": 0.2646283914647763,
+          "producer_age_days": 0.26462839146477846,
+          "difference_days": -2.1649348980190553e-15
+        },
+        {
+          "ordinal": 27,
+          "independent_mass_kg_m2": 0.0071931029190097,
+          "independent_age_days": 0.2283146370478525,
+          "producer_age_days": 0.2283146370478544,
+          "difference_days": -1.915134717478395e-15
+        },
+        {
+          "ordinal": 28,
+          "independent_mass_kg_m2": 0.007183518198876171,
+          "independent_age_days": 0.24914797038118555,
+          "producer_age_days": 0.24914797038118805,
+          "difference_days": -2.4980018054066022e-15
+        },
+        {
+          "ordinal": 29,
+          "independent_mass_kg_m2": 0.008611669687594567,
+          "independent_age_days": 0.2248363908866443,
+          "producer_age_days": 0.22483639088664648,
+          "difference_days": -2.1649348980190553e-15
+        },
+        {
+          "ordinal": 30,
+          "independent_mass_kg_m2": 0.008578553266681332,
+          "independent_age_days": 0.2456697242199779,
+          "producer_age_days": 0.2456697242199801,
+          "difference_days": -2.192690473634684e-15
+        },
+        {
+          "ordinal": 31,
+          "independent_mass_kg_m2": 0.015741103453329353,
+          "independent_age_days": 0.1446042326028916,
+          "producer_age_days": 0.14460423260289287,
+          "difference_days": -1.27675647831893e-15
+        },
+        {
+          "ordinal": 32,
+          "independent_mass_kg_m2": 0.015615504811619076,
+          "independent_age_days": 0.16543756593622477,
+          "producer_age_days": 0.1654375659362265,
+          "difference_days": -1.7208456881689926e-15
+        },
+        {
+          "ordinal": 33,
+          "independent_mass_kg_m2": 0.04716199432192708,
+          "independent_age_days": 0.06114764751351402,
+          "producer_age_days": 0.061147647513514716,
+          "difference_days": -6.938893903907228e-16
+        },
+        {
+          "ordinal": 34,
+          "independent_mass_kg_m2": 0.04653510909543647,
+          "independent_age_days": 0.0819809808468473,
+          "producer_age_days": 0.08198098084684854,
+          "difference_days": -1.2490009027033011e-15
+        },
+        {
+          "ordinal": 35,
+          "independent_mass_kg_m2": 0.08032922711914123,
+          "independent_age_days": 0.05858056731744805,
+          "producer_age_days": 0.05858056731744893,
+          "difference_days": -8.81239525796218e-16
+        },
+        {
+          "ordinal": 36,
+          "independent_mass_kg_m2": 0.06917404922736912,
+          "independent_age_days": 0.07941390065078135,
+          "producer_age_days": 0.07941390065078219,
+          "difference_days": -8.326672684688674e-16
+        },
+        {
+          "ordinal": 37,
+          "independent_mass_kg_m2": 0.11756670090477203,
+          "independent_age_days": 0.04867691122520535,
+          "producer_age_days": 0.04867691122520594,
+          "difference_days": -5.898059818321144e-16
+        },
+        {
+          "ordinal": 38,
+          "independent_mass_kg_m2": 0.09355688521062368,
+          "independent_age_days": 0.06951024455853881,
+          "producer_age_days": 0.06951024455853852,
+          "difference_days": 2.914335439641036e-16
+        },
+        {
+          "ordinal": 39,
+          "independent_mass_kg_m2": 0.14350106383382127,
+          "independent_age_days": 0.04320157816163053,
+          "producer_age_days": 0.043201578161630755,
+          "difference_days": -2.220446049250313e-16
+        },
+        {
+          "ordinal": 40,
+          "independent_mass_kg_m2": 0.11347969520129356,
+          "independent_age_days": 0.06403491149496389,
+          "producer_age_days": 0.0640349114949646,
+          "difference_days": -7.077671781985373e-16
+        },
+        {
+          "ordinal": 41,
+          "independent_mass_kg_m2": 0.08616749837683435,
+          "independent_age_days": 0.08250443258557498,
+          "producer_age_days": 0.08250443258557588,
+          "difference_days": -9.020562075079397e-16
+        },
+        {
+          "ordinal": 42,
+          "independent_mass_kg_m2": 0.06679441020938175,
+          "independent_age_days": 0.10333776591890835,
+          "producer_age_days": 0.10333776591890996,
+          "difference_days": -1.609823385706477e-15
+        },
+        {
+          "ordinal": 43,
+          "independent_mass_kg_m2": 0.050413837472775176,
+          "independent_age_days": 0.1241710992522419,
+          "producer_age_days": 0.12417109925224354,
+          "difference_days": -1.6375789613221059e-15
+        },
+        {
+          "ordinal": 44,
+          "independent_mass_kg_m2": 0.04229314297782582,
+          "independent_age_days": 0.14500443258557522,
+          "producer_age_days": 0.14500443258557716,
+          "difference_days": -1.942890293094024e-15
+        },
+        {
+          "ordinal": 45,
+          "independent_mass_kg_m2": 0.03532748570306444,
+          "independent_age_days": 0.16583776591890864,
+          "producer_age_days": 0.16583776591891072,
+          "difference_days": -2.0816681711721685e-15
+        },
+        {
+          "ordinal": 46,
+          "independent_mass_kg_m2": 0.031974382471337146,
+          "independent_age_days": 0.18667109925224193,
+          "producer_age_days": 0.18667109925224434,
+          "difference_days": -2.4147350785597155e-15
+        },
+        {
+          "ordinal": 47,
+          "independent_mass_kg_m2": 0.029421908169881657,
+          "independent_age_days": 0.20411912776217706,
+          "producer_age_days": 0.20411912776217989,
+          "difference_days": -2.831068712794149e-15
+        }
+      ],
+      "breaches": [],
+      "maximum_absolute_difference_days": 2.831068712794149e-15
+    },
+    "3": {
+      "rows": [
+        {
+          "ordinal": 10,
+          "independent_mass_kg_m2": 0.0035955784204767657,
+          "independent_age_days": 0.02083333333333335,
+          "producer_age_days": 0.020833333333333634,
+          "difference_days": -2.8449465006019636e-16
+        },
+        {
+          "ordinal": 11,
+          "independent_mass_kg_m2": 0.00431338290099979,
+          "independent_age_days": 0.03471156884934877,
+          "producer_age_days": 0.03471156884934921,
+          "difference_days": -4.371503159461554e-16
+        },
+        {
+          "ordinal": 12,
+          "independent_mass_kg_m2": 0.004309473338344498,
+          "independent_age_days": 0.055544902182682106,
+          "producer_age_days": 0.055544902182682786,
+          "difference_days": -6.800116025829084e-16
+        },
+        {
+          "ordinal": 13,
+          "independent_mass_kg_m2": 0.004306272409631836,
+          "independent_age_days": 0.07637823551601533,
+          "producer_age_days": 0.07637823551601636,
+          "difference_days": -1.0269562977782698e-15
+        },
+        {
+          "ordinal": 14,
+          "independent_mass_kg_m2": 0.004302036280454049,
+          "independent_age_days": 0.09721156884934862,
+          "producer_age_days": 0.09721156884934991,
+          "difference_days": -1.2906342661267445e-15
+        },
+        {
+          "ordinal": 15,
+          "independent_mass_kg_m2": 0.00429763897962184,
+          "independent_age_days": 0.11804490218268188,
+          "producer_age_days": 0.11804490218268347,
+          "difference_days": -1.5959455978986625e-15
+        },
+        {
+          "ordinal": 16,
+          "independent_mass_kg_m2": 0.004295851784284642,
+          "independent_age_days": 0.1388782355160154,
+          "producer_age_days": 0.13887823551601705,
+          "difference_days": -1.6375789613221059e-15
+        },
+        {
+          "ordinal": 17,
+          "independent_mass_kg_m2": 0.004294591782604555,
+          "independent_age_days": 0.15971156884934873,
+          "producer_age_days": 0.15971156884935062,
+          "difference_days": -1.887379141862766e-15
+        },
+        {
+          "ordinal": 18,
+          "independent_mass_kg_m2": 0.004294854018031709,
+          "independent_age_days": 0.1805313113546291,
+          "producer_age_days": 0.18053131135463116,
+          "difference_days": -2.0539125955565396e-15
+        },
+        {
+          "ordinal": 19,
+          "independent_mass_kg_m2": 0.00429542476185439,
+          "independent_age_days": 0.20133926757004467,
+          "producer_age_days": 0.20133926757004672,
+          "difference_days": -2.0539125955565396e-15
+        },
+        {
+          "ordinal": 20,
+          "independent_mass_kg_m2": 0.004297047075533726,
+          "independent_age_days": 0.222092408998289,
+          "producer_age_days": 0.22209240899829102,
+          "difference_days": -2.0261570199409107e-15
+        },
+        {
+          "ordinal": 21,
+          "independent_mass_kg_m2": 0.0042988470578757005,
+          "independent_age_days": 0.24282838382098534,
+          "producer_age_days": 0.24282838382098804,
+          "difference_days": -2.6922908347160046e-15
+        },
+        {
+          "ordinal": 22,
+          "independent_mass_kg_m2": 0.004302531844509452,
+          "independent_age_days": 0.26344481209466725,
+          "producer_age_days": 0.2634448120946702,
+          "difference_days": -2.942091015256665e-15
+        },
+        {
+          "ordinal": 23,
+          "independent_mass_kg_m2": 0.004306232471208999,
+          "independent_age_days": 0.2840427973516661,
+          "producer_age_days": 0.2840427973516687,
+          "difference_days": -2.609024107869118e-15
+        },
+        {
+          "ordinal": 24,
+          "independent_mass_kg_m2": 0.004309898439583407,
+          "independent_age_days": 0.30462536837657833,
+          "producer_age_days": 0.30462536837658066,
+          "difference_days": -2.3314683517128287e-15
+        },
+        {
+          "ordinal": 25,
+          "independent_mass_kg_m2": 0.005753742808374884,
+          "independent_age_days": 0.24379505813144306,
+          "producer_age_days": 0.24379505813144484,
+          "difference_days": -1.7763568394002505e-15
+        },
+        {
+          "ordinal": 26,
+          "independent_mass_kg_m2": 0.005753423734048226,
+          "independent_age_days": 0.26462839146477646,
+          "producer_age_days": 0.26462839146477846,
+          "difference_days": -1.9984014443252818e-15
+        },
+        {
+          "ordinal": 27,
+          "independent_mass_kg_m2": 0.007193102919009688,
+          "independent_age_days": 0.22831463704785288,
+          "producer_age_days": 0.2283146370478544,
+          "difference_days": -1.5265566588595902e-15
+        },
+        {
+          "ordinal": 28,
+          "independent_mass_kg_m2": 0.007183518198876158,
+          "independent_age_days": 0.2491479703811861,
+          "producer_age_days": 0.24914797038118805,
+          "difference_days": -1.942890293094024e-15
+        },
+        {
+          "ordinal": 29,
+          "independent_mass_kg_m2": 0.00861166968759456,
+          "independent_age_days": 0.2248363908866444,
+          "producer_age_days": 0.22483639088664648,
+          "difference_days": -2.0816681711721685e-15
+        },
+        {
+          "ordinal": 30,
+          "independent_mass_kg_m2": 0.008578553266681326,
+          "independent_age_days": 0.2456697242199778,
+          "producer_age_days": 0.2456697242199801,
+          "difference_days": -2.3037127760972e-15
+        },
+        {
+          "ordinal": 31,
+          "independent_mass_kg_m2": 0.015741103453329346,
+          "independent_age_days": 0.14460423260289137,
+          "producer_age_days": 0.14460423260289287,
+          "difference_days": -1.4988010832439613e-15
+        },
+        {
+          "ordinal": 32,
+          "independent_mass_kg_m2": 0.015615504811619076,
+          "independent_age_days": 0.16543756593622438,
+          "producer_age_days": 0.1654375659362265,
+          "difference_days": -2.1094237467877974e-15
+        },
+        {
+          "ordinal": 33,
+          "independent_mass_kg_m2": 0.04716199432192708,
+          "independent_age_days": 0.06114764751351402,
+          "producer_age_days": 0.061147647513514716,
+          "difference_days": -6.938893903907228e-16
+        },
+        {
+          "ordinal": 34,
+          "independent_mass_kg_m2": 0.04653510909543637,
+          "independent_age_days": 0.0819809808468474,
+          "producer_age_days": 0.08198098084684854,
+          "difference_days": -1.1379786002407855e-15
+        },
+        {
+          "ordinal": 35,
+          "independent_mass_kg_m2": 0.08032922711914112,
+          "independent_age_days": 0.05858056731744795,
+          "producer_age_days": 0.05858056731744893,
+          "difference_days": -9.783840404509192e-16
+        },
+        {
+          "ordinal": 36,
+          "independent_mass_kg_m2": 0.06917404922736915,
+          "independent_age_days": 0.07941390065078123,
+          "producer_age_days": 0.07941390065078219,
+          "difference_days": -9.575673587391975e-16
+        },
+        {
+          "ordinal": 37,
+          "independent_mass_kg_m2": 0.11756670090477214,
+          "independent_age_days": 0.04867691122520523,
+          "producer_age_days": 0.04867691122520594,
+          "difference_days": -7.077671781985373e-16
+        },
+        {
+          "ordinal": 38,
+          "independent_mass_kg_m2": 0.09355688521062398,
+          "independent_age_days": 0.06951024455853846,
+          "producer_age_days": 0.06951024455853852,
+          "difference_days": -5.551115123125783e-17
+        },
+        {
+          "ordinal": 39,
+          "independent_mass_kg_m2": 0.1435010638338216,
+          "independent_age_days": 0.043201578161630436,
+          "producer_age_days": 0.043201578161630755,
+          "difference_days": -3.191891195797325e-16
+        },
+        {
+          "ordinal": 40,
+          "independent_mass_kg_m2": 0.11347969520129368,
+          "independent_age_days": 0.06403491149496376,
+          "producer_age_days": 0.0640349114949646,
+          "difference_days": -8.326672684688674e-16
+        },
+        {
+          "ordinal": 41,
+          "independent_mass_kg_m2": 0.0861674983768345,
+          "independent_age_days": 0.08250443258557484,
+          "producer_age_days": 0.08250443258557588,
+          "difference_days": -1.0408340855860843e-15
+        },
+        {
+          "ordinal": 42,
+          "independent_mass_kg_m2": 0.06679441020938198,
+          "independent_age_days": 0.10333776591890818,
+          "producer_age_days": 0.10333776591890996,
+          "difference_days": -1.7763568394002505e-15
+        },
+        {
+          "ordinal": 43,
+          "independent_mass_kg_m2": 0.05041383747277543,
+          "independent_age_days": 0.12417109925224137,
+          "producer_age_days": 0.12417109925224354,
+          "difference_days": -2.1649348980190553e-15
+        },
+        {
+          "ordinal": 44,
+          "independent_mass_kg_m2": 0.042293142977826,
+          "independent_age_days": 0.14500443258557455,
+          "producer_age_days": 0.14500443258557716,
+          "difference_days": -2.609024107869118e-15
+        },
+        {
+          "ordinal": 45,
+          "independent_mass_kg_m2": 0.03532748570306459,
+          "independent_age_days": 0.165837765918908,
+          "producer_age_days": 0.16583776591891072,
+          "difference_days": -2.7200464103316335e-15
+        },
+        {
+          "ordinal": 46,
+          "independent_mass_kg_m2": 0.031974382471337257,
+          "independent_age_days": 0.18667109925224112,
+          "producer_age_days": 0.18667109925224434,
+          "difference_days": -3.219646771412954e-15
+        },
+        {
+          "ordinal": 47,
+          "independent_mass_kg_m2": 0.029421908169881775,
+          "independent_age_days": 0.20411912776217603,
+          "producer_age_days": 0.20411912776217989,
+          "difference_days": -3.858025010572419e-15
+        }
+      ],
+      "breaches": [],
+      "maximum_absolute_difference_days": 3.858025010572419e-15
+    }
+  },
+  "unchanged": true,
+  "status": "PASS"
+}

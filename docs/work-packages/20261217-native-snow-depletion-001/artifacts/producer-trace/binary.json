@@ -1,0 +1,10 @@
+{
+  "binary": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/producer-trace/openwepp-cli-hill-low-r1-debug",
+  "sha256": "f2e53c8f44ab9c660e568996f20999e35ed2016371a3e302685aa6debfb39a9b",
+  "size": 224726408,
+  "source_binary_mtime_unix": 1797561542.6925416,
+  "source_binding": "Built at 02:39:02 UTC within full-low-r1 source freeze. Source/HEAD/index unchanged before and after full regression; full-low-r1/source.json and source.patch bind source. No claim this is historical baseline executable.",
+  "source_manifest": "../full-low-r1/source.json",
+  "source_patch": "../full-low-r1/source.patch",
+  "role": "DIAGNOSTIC_PRODUCER_TRACE_NOT_INDEPENDENT_SEED"
+}

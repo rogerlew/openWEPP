@@ -1,0 +1,24 @@
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/producer-trace/openwepp-cli-hill-low-r1-debug.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+Breakpoint 1 at 0x15bd02f: file crates/openwepp-hillslope-orchestrator/src/native_ground.rs, line 2525.
+Breakpoint 2 at 0x15cfb48: file crates/openwepp-hillslope-orchestrator/src/native_ground.rs, line 3660.
+warning: File "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+warning: Unable to find libthread_db matching inferior's thread library, thread debugging will not be available.
+INPUT self.profile openwepp_hillslope_orchestrator::native_ground::NativeGroundNumericalProfile {mass_abs: 0.001, energy_abs: 1, relative: 0.01, proposal_cap_s: 900}
+INPUT request.forcing openwepp_hillslope_orchestrator::native_ground::NativeGroundForcing {boundary_temperature: openwepp_unit_boundary::TemperatureKelvin (277.10000000000002), specific_humidity_kg_kg: 0.00208983532409668, sw_direct_vis_w_m2: 33.653170604828958, sw_diffuse_vis_w_m2: 123.35346290519462, sw_direct_nir_w_m2: 48.574855021975345, sw_diffuse_nir_w_m2: 123.79245813660506, lw_down_w_m2: 247.69999999999999, rain_kg_m2_s: 0, ground_snow_kg_m2: 0, terminal_packet: false}
+INPUT request.boundary openwepp_hillslope_orchestrator::native_ground::NativeGroundBoundary {provider_id: alloc::string::String {vec: alloc::vec::Vec<u8, alloc::alloc::Global> {buf: alloc::raw_vec::RawVec<u8, alloc::alloc::Global> {inner: alloc::raw_vec::RawVecInner<alloc::alloc::Global> {ptr: core::ptr::unique::Unique<u8> {pointer: core::ptr::non_null::NonNull<u8> {pointer: 0x555558b3e4d0}, _marker: core::marker::PhantomData<u8>}, cap: core::num::niche_types::UsizeNoHighBit (69), alloc: alloc::alloc::Global}, _marker: core::marker::PhantomData<u8>}, len: 69}}, area_id: alloc::string::String {vec: alloc::vec::Vec<u8, alloc::alloc::Global> {buf: alloc::raw_vec::RawVec<u8, alloc::alloc::Global> {inner: alloc::raw_vec::RawVecInner<alloc::alloc::Global> {ptr: core::ptr::unique::Unique<u8> {pointer: core::ptr::non_null::NonNull<u8> {pointer: 0x555558b3e520}, _marker: core::marker::PhantomData<u8>}, cap: core::num::niche_types::UsizeNoHighBit (10), alloc: alloc::alloc::Global}, _marker: core::marker::PhantomData<u8>}, len: 10}}, pai: 0, canopy_provider_id: core::option::Option<alloc::string::String>::None, pressure_pa: 81840.621875000012, wind_m_s: 9.9712386392062662, reference_height_m: 10, displacement_m: 0, momentum_roughness_m: 0.01, ground_roughness_m: 0.01, vis_albedo: 0.10000000000000001, nir_albedo: 0.17999999999999999, emissivity: 0.95999999999999996, neutral: true}
+INITIAL_RATES {"cap": 3.5999999999999996, "ei": 0.0, "el": 0.0, "faces": [5.247350107579844, 0.0, 19.74168503533219, 0.0, 6.083138699929845, 5.093558382611982, 0.0, 2.0609873073659846, 4.377954087399309, 0.0], "h": 219.26195630400514, "hdot": -446.72151794599654, "ice": 0.0, "lt": 282.0, "m": 0.0, "qlw": -106.46232324258875, "qsw": 282.6471669490571, "sensible": 617.6590115448851, "w": 0.0}
+
+Breakpoint 2, openwepp_hillslope_orchestrator::native_ground::elementary_with_rates_capacity (s=0x7fffffe9a288, p=0x7fffffea8600, h=219.26195630400514, rates=..., certified_capacity=...) at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3660
+warning: Source file is more recent than executable.
+3660	    } = rates;

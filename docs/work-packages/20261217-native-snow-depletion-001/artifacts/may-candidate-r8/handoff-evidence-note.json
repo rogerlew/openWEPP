@@ -1,0 +1,4 @@
+{
+  "reason": "Author build session55925 was unknown to root tools after author returned; build process finished and binarymtime advanced. Repeat incremental build to establish retained command exit against root captured source; not a repeated May run.",
+  "source_manifest_phase": "during_build_after_author_freeze_handoff; not misrepresented as prebuild full manifest"
+}

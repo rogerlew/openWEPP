@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-18T05:00:12.117924+00:00",
+  "files": {
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/verify_bare_operands_r16.py": "da60c0576bf57b753d83c7229cd0e98475c52cb5f54a480d0e4cd938ffae739c",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/may-bare-prefix-canonical-euler-r13.json": "c1ad5876bf12f30ce9ac7edfac76eb59b46a1d507f5d08014d8bc7fdde98dd24",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r8/run/native-days/20240501/lane-000/day-1.json": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc"
+  },
+  "criteria": {
+    "serialized_half_residual_and_tolerance": "exact reconstructed binary64 equality",
+    "signed_receiver_pairs": "exact zero signed sum",
+    "zero_material_branches": "exact zero every retained half operand",
+    "bare_post_owner_difference_j_m2": 1e-06
+  }
+}

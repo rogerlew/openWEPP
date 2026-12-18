@@ -1,0 +1,8 @@
+started_utc=2026-12-18T02:25:46Z
+a38384255d825295a3778b6e24a69c7f882cd520
+eebe8aa0b11bf4c16014e07b2e33e88762fd961d302a507c72cec765faa49505  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r6/source.patch
+a93d71fb4abe11c34bd9446cfd5243f164a5b0adddbbcb25e4e741398721e3f2  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r6/openwepp-cli-hill
+a2ebbbd73023d27fd8251c2056cd70439d799a0a818b80775fc82961ed78eaa0  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r6/run/case.run
+9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75  docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r6/run/full-may-control-v2.json
+183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7  crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin
+5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223  crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v2.bin

@@ -2079,6 +2079,620 @@ pub(crate) mod tests {
     }
 
     #[test]
+    #[ignore = "writes the prospectively frozen NG40 mixed-day supplied input"]
+    fn write_ng40_late_arrival_control() {
+        use openwepp_meteorology::precipitation_caloric::{
+            ActualVaporPressurePascals, HumidityConvention, PrecipitationCaloricInput,
+            PrecipitationCaloricResult, PrescribedPrecipitationPhase, VaporPressureProvenance,
+            produce,
+        };
+        use openwepp_unit_boundary::{AreaMass, TemperatureKelvin};
+
+        const RUN_ID: u64 = 2_026_121_701;
+        const DAY: usize = 1;
+        const CLOCK: usize = 46;
+        const PRESSURE_PA: f64 = 90_000.;
+        const AIR_TEMPERATURE_K: f64 = 274.;
+        const VAPOR_PRESSURE_PA: f64 = 550.;
+        const Q: f64 = 0.622 * VAPOR_PRESSURE_PA / (PRESSURE_PA - 0.378 * VAPOR_PRESSURE_PA);
+        const RECEIPT_ID: &str = "ng40-late-arrival-94";
+        const SUPPORT: &str = "tile:0:provider:0:clock:94:end:171000:event:95:kg_m2_tile";
+
+        let mut value = ng40_late_arrival_value(RUN_ID, AIR_TEMPERATURE_K, Q);
+        let start = value["days"][DAY]["cold_snow"]["clocks"][CLOCK]["start_epoch_s"]
+            .as_u64()
+            .expect("clock start");
+        let end = value["days"][DAY]["cold_snow"]["clocks"][CLOCK]["end_epoch_s"]
+            .as_u64()
+            .expect("clock end");
+        let ordinal = value["days"][DAY]["cold_snow"]["clocks"][CLOCK]["clock_ordinal"]
+            .as_u64()
+            .expect("clock ordinal");
+        assert_eq!((ordinal, end), (94, 171_000));
+        let provenance = VaporPressureProvenance::try_new(
+            HumidityConvention::DirectVaporPressure,
+            "canonical_direct_vapor_pressure",
+            "ASSUMED_FOR_EXECUTION: NG40 late-arrival control",
+            RECEIPT_ID,
+            SUPPORT,
+            "Pa",
+        )
+        .expect("provenance");
+        let PrecipitationCaloricResult::Receipt(receipt) = produce(PrecipitationCaloricInput {
+            phase: PrescribedPrecipitationPhase::DrySnow,
+            mass: AreaMass::try_new(0.160).expect("positive mass"),
+            air_temperature: TemperatureKelvin::try_new(AIR_TEMPERATURE_K).expect("air"),
+            actual_vapor_pressure: ActualVaporPressurePascals::try_new(VAPOR_PRESSURE_PA)
+                .expect("vapor pressure"),
+            vapor_pressure_provenance: provenance,
+        })
+        .expect("canonical caloric receipt") else {
+            panic!("positive dry-snow receipt")
+        };
+        value["days"][DAY]["cold_snow"]["clocks"][CLOCK]["right_endpoint_dry_snow"] = serde_json::json!({
+            "receipt_id":RECEIPT_ID,"run_id":RUN_ID,"source_id":"source","provider_id":"provider","tile_id":"tile","area_id":"area",
+            "utc_date":value["days"][DAY]["identity"]["utc_date"],"day_ordinal":DAY,"clock_ordinal":ordinal,"start_epoch_s":start,"end_epoch_s":end,
+            "phase":"dry_snow_v1","producer_profile":"EXTERNAL_HP_CALORIC_V1","caloric_model_id":"EXTERNAL_DRY_SNOW_V1",
+            "mass_kg_m2":receipt.mass().as_kg_m2(),"enthalpy_j_m2":receipt.enthalpy().as_j_m2(),"temperature_k":receipt.temperature().as_kelvin(),"receiver_lineage":"ng40-late-arrival-litter",
+            "provenance":{"humidity_convention":"DirectVaporPressure","conversion_method":"canonical_direct_vapor_pressure","conversion_reference":"ASSUMED_FOR_EXECUTION: NG40 late-arrival control","source_identity":RECEIPT_ID,"support":SUPPORT,"units":"Pa"},
+            "solver_witness":{"air_temperature_k":AIR_TEMPERATURE_K,"actual_vapor_pressure_pa":VAPOR_PRESSURE_PA,"evaluations":receipt.convergence().evaluations,"midpoint_evaluations":receipt.convergence().midpoint_evaluations,"half_width_k":receipt.convergence().half_width_k,"absolute_residual_kg_m3":receipt.convergence().absolute_residual_kg_m3}
+        });
+        let path = std::env::var_os("OPENWEPP_PHASE_CONTROL_PATH")
+            .map(std::path::PathBuf::from)
+            .expect("OPENWEPP_PHASE_CONTROL_PATH");
+        let bytes = serde_json::to_vec_pretty(&value).expect("JSON");
+        let input = decode_v2(&bytes).expect("V2 schema");
+        super::validate_v2_header(&input).expect("V2 preflight");
+        let projection = input.into_v1_projection();
+        validate_header(&projection.common).expect("V1 projection header");
+        validate_warm_bare_semantics(&projection.common).expect("warm/bare semantics");
+        validate_canonical_requests(&projection.common).expect("request semantics");
+        validate_canonical_receipts(&projection.common).expect("receipt semantics");
+        let envelopes = projection
+            .common
+            .days
+            .iter()
+            .enumerate()
+            .map(|(index, _)| day_envelope(&projection.common, index).expect("envelope"))
+            .collect::<Vec<_>>();
+        DirectGenericColdRunInput::try_new(
+            &projection.cold_support,
+            &projection.cold_days,
+            &envelopes,
+        )
+        .expect("generic cold admission");
+        std::fs::write(&path, bytes).expect("write control");
+    }
+
+    fn ng40_late_arrival_value(
+        run_id: u64,
+        air_temperature_k: f64,
+        humidity: f64,
+    ) -> serde_json::Value {
+        let mut value = warm_null_v2_value();
+        value["run_binding"]["run_id"] = run_id.into();
+        value["initial"]["binding"]["run_id"] = run_id.into();
+        value["plant_free"]["initial"]["binding"]["run_id"] = run_id.into();
+        for (day_index, day) in value["days"]
+            .as_array_mut()
+            .expect("two days")
+            .iter_mut()
+            .enumerate()
+        {
+            day["identity"]["source_id"] = "source".into();
+            day["identity"]["day_ordinal"] = day_index.into();
+            day["identity"]["day_interval_id"] = (day_index + 1).into();
+            day["plant_free_day"]["binding"]["run_id"] = run_id.into();
+            for request in day["requests"].as_array_mut().expect("requests") {
+                request["forcing"]["boundary_temperature_k"] = air_temperature_k.into();
+                request["forcing"]["specific_humidity_kg_kg"] = humidity.into();
+                request["forcing"]["sw_direct_vis_w_m2"] = 0.into();
+                request["forcing"]["sw_diffuse_vis_w_m2"] = 0.into();
+                request["forcing"]["sw_direct_nir_w_m2"] = 0.into();
+                request["forcing"]["sw_diffuse_nir_w_m2"] = 0.into();
+                request["forcing"]["lw_down_w_m2"] = 330.into();
+                request["forcing"]["rain_kg_m2_s"] = 0.into();
+                request["forcing"]["ground_snow_kg_m2"] = 0.into();
+                request["boundary"]["wind_m_s"] = 0.2.into();
+                request["boundary"]["nir_albedo_1"] = 0.18.into();
+            }
+            for receipt in day["rain_receipts"].as_array_mut().expect("rain") {
+                receipt["run_id"] = run_id.into();
+            }
+        }
+        value
+    }
+
+    #[test]
+    fn ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication() {
+        const CONTROL: &[u8] = include_bytes!(
+            "../../../../docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/ng40-late-arrival-v2-r3.json"
+        );
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(CONTROL)),
+            "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47",
+            "the regression must exercise the prospectively frozen r3 control"
+        );
+        let input = decode_v2(CONTROL).expect("r3 V2 input");
+        super::validate_v2_header(&input).expect("r3 V2 preflight");
+        let projection = input.into_v1_projection();
+        validate_header(&projection.common).expect("r3 V1 projection header");
+        validate_warm_bare_semantics(&projection.common).expect("r3 warm/bare semantics");
+        validate_canonical_requests(&projection.common).expect("r3 request semantics");
+        validate_canonical_receipts(&projection.common).expect("r3 receipt semantics");
+        let envelopes = projection
+            .common
+            .days
+            .iter()
+            .enumerate()
+            .map(|(index, _)| day_envelope(&projection.common, index).expect("r3 envelope"))
+            .collect::<Vec<_>>();
+        let cold = DirectGenericColdRunInput::try_new(
+            &projection.cold_support,
+            &projection.cold_days,
+            &envelopes,
+        )
+        .expect("r3 generic-cold admission");
+        let packets = (0..2)
+            .map(|index| day_packet(&projection.common, index).expect("r3 packet"))
+            .collect::<Vec<_>>();
+        let proofs = projection
+            .common
+            .days
+            .iter()
+            .map(|day| qualified_plant_free(&day.plant_free_day).expect("r3 plant proof"))
+            .collect::<Vec<_>>();
+        let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
+            openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
+        );
+        let mut frame = initial_frame(&projection.common).expect("r3 frame");
+        let first = executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packets[0],
+                &proofs[0],
+                &envelopes[0],
+                &cold.days()[0],
+            )
+            .expect("r3 bare day zero");
+        assert!(!first.has_phase_continuation());
+        let before_day_two = frame.clone();
+        let second = executor.run_supplied_native_v2_daily_packet(
+            &mut frame,
+            &packets[1],
+            &proofs[1],
+            &envelopes[1],
+            &cold.days()[1],
+        );
+        let second = match second {
+            Ok(result) => result,
+            Err(error) => {
+                assert_eq!(frame, before_day_two, "rejected day two must be atomic");
+                panic!("r3 late-arrival day two must close independently: {error:?}");
+            }
+        };
+        assert!(second.has_phase_continuation());
+        let sink =
+            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v3(&second)
+                .expect("r3 V3 renderer");
+        if let Some(dir) = std::env::var_os("OPENWEPP_NG40_V3_UNCOMMITTED_EVIDENCE_DIR") {
+            std::fs::create_dir_all(&dir).expect("create requested V3 evidence directory");
+            let path = std::path::Path::new(&dir).join("r3-day-two-v3-uncommitted.json");
+            std::fs::write(&path, &sink).expect("write uncommitted V3 evidence");
+            std::fs::write(
+                std::path::Path::new(&dir).join("r3-day-two-v3-uncommitted.sha256"),
+                format!("{:x}\n", sha2::Sha256::digest(&sink)),
+            )
+            .expect("write uncommitted V3 digest");
+        }
+        let root = std::env::temp_dir().join(format!(
+            "openwepp-ng40-v3-publication-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&root).expect("fresh V3 publication root");
+        let identity = &projection.common.days[1].identity;
+        let publication = crate::hillslope::supplied_native_publication::NativeDayPublication {
+            native_daily: &root,
+            run_id: projection.common.run_binding.run_id,
+            day_ordinal: identity.day_ordinal,
+            day_interval_id: identity.day_interval_id,
+            utc_date: &identity.utc_date,
+            supplied_json_sha256: "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47",
+            runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            supplied_pointer: "ng40-late-arrival-v2-r3.json",
+            sink_bytes: &sink,
+        };
+        crate::hillslope::supplied_native_publication::publish_native_day(&publication)
+            .expect("r3 reader/publication admission");
+        std::fs::remove_dir_all(root).expect("remove V3 publication root");
+    }
+
+    #[test]
+    fn late_optical_timing_direct_day_two_reaches_phase_publication_path() {
+        const CONTROL: &[u8] = include_bytes!(
+            "../../../../docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-execution/late-optical-timing.json"
+        );
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(CONTROL)),
+            "e051813217f5fc952cb7c7f07b5a6794c7a203bdda7fb4ce66b89c5a95366e68",
+            "the rollback witness must retain the frozen timing input"
+        );
+        let input = decode_v2(CONTROL).expect("timing V2 input");
+        super::validate_v2_header(&input).expect("timing V2 preflight");
+        let projection = input.into_v1_projection();
+        validate_header(&projection.common).expect("timing V1 projection header");
+        validate_warm_bare_semantics(&projection.common).expect("timing warm/bare semantics");
+        validate_canonical_requests(&projection.common).expect("timing request semantics");
+        validate_canonical_receipts(&projection.common).expect("timing receipt semantics");
+        let envelopes = projection
+            .common
+            .days
+            .iter()
+            .enumerate()
+            .map(|(index, _)| day_envelope(&projection.common, index).expect("timing envelope"))
+            .collect::<Vec<_>>();
+        let cold = DirectGenericColdRunInput::try_new(
+            &projection.cold_support,
+            &projection.cold_days,
+            &envelopes,
+        )
+        .expect("timing generic-cold admission");
+        let packets = (0..2)
+            .map(|index| day_packet(&projection.common, index).expect("timing packet"))
+            .collect::<Vec<_>>();
+        let proofs = projection
+            .common
+            .days
+            .iter()
+            .map(|day| qualified_plant_free(&day.plant_free_day).expect("timing plant proof"))
+            .collect::<Vec<_>>();
+        let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
+            openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
+        );
+        let mut frame = initial_frame(&projection.common).expect("timing frame");
+        executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packets[0],
+                &proofs[0],
+                &envelopes[0],
+                &cold.days()[0],
+            )
+            .expect("timing day zero commits");
+        executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packets[1],
+                &proofs[1],
+                &envelopes[1],
+                &cold.days()[1],
+            )
+            .expect("the bounded-cover late optical control now completes");
+        assert!(
+            frame.lanes[0].native_ground_owner.is_some(),
+            "the phase-capable day commits its native owner"
+        );
+    }
+
+    #[test]
+    fn ordinal94_p2_postmix_late_cover_exit_rejects_day_atomically() {
+        const CONTROL: &[u8] = include_bytes!(
+            "../../../../docs/work-packages/20261217-native-snow-depletion-001/artifacts/late-cover-negative/ordinal94-p2.json"
+        );
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(CONTROL)),
+            "59c088eb17247548e853da8f6332127feb32032e1735c30e78836e621c4c01e9"
+        );
+        // Receipt 94 is admitted and raises the next cover state by at least
+        // tanh(P / 10) = tanh(0.2), beyond the f_q = 0.1 numerical envelope.
+        // The next thermal clock—not the sealed endpoint receipt—is therefore
+        // the expected ordinary typed rejection boundary.
+        assert!(2.0_f64.tanh() > 0.1);
+        let input = decode_v2(CONTROL).expect("P2 V2 input");
+        super::validate_v2_header(&input).expect("P2 V2 preflight");
+        let projection = input.into_v1_projection();
+        validate_header(&projection.common).expect("P2 V1 projection header");
+        validate_warm_bare_semantics(&projection.common).expect("P2 warm/bare semantics");
+        validate_canonical_requests(&projection.common).expect("P2 request semantics");
+        validate_canonical_receipts(&projection.common).expect("P2 receipt semantics");
+        let envelopes = projection
+            .common
+            .days
+            .iter()
+            .enumerate()
+            .map(|(index, _)| day_envelope(&projection.common, index).expect("P2 envelope"))
+            .collect::<Vec<_>>();
+        let cold = DirectGenericColdRunInput::try_new(
+            &projection.cold_support,
+            &projection.cold_days,
+            &envelopes,
+        )
+        .expect("P2 generic-cold admission");
+        let packets = (0..2)
+            .map(|index| day_packet(&projection.common, index).expect("P2 packet"))
+            .collect::<Vec<_>>();
+        let proofs = projection
+            .common
+            .days
+            .iter()
+            .map(|day| qualified_plant_free(&day.plant_free_day).expect("P2 plant proof"))
+            .collect::<Vec<_>>();
+        let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
+            openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
+        );
+        let mut frame = initial_frame(&projection.common).expect("P2 frame");
+        executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packets[0],
+                &proofs[0],
+                &envelopes[0],
+                &cold.days()[0],
+            )
+            .expect("P2 day zero commits");
+        let before_day_two = frame.clone();
+        let error = executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packets[1],
+                &proofs[1],
+                &envelopes[1],
+                &cold.days()[1],
+            )
+            .expect_err("P2 late cover exit must reject");
+        assert!(matches!(
+            error,
+            openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure {
+                lane_index: 0,
+                day_index: 1,
+                ..
+            }
+        ));
+        assert_eq!(frame, before_day_two, "late P2 failure is atomic");
+    }
+
+    fn assert_control_publication(
+        input: &super::SuppliedNativeGroundRunV1,
+        sink: &[u8],
+        input_sha256: &str,
+        label: &str,
+        pointer: &str,
+    ) {
+        let root = std::env::temp_dir().join(format!(
+            "openwepp-ng40-{label}-publication-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&root).expect("fresh publication root");
+        let identity = &input.days[1].identity;
+        let request = crate::hillslope::supplied_native_publication::NativeDayPublication {
+            native_daily: &root,
+            run_id: input.run_binding.run_id,
+            day_ordinal: identity.day_ordinal,
+            day_interval_id: identity.day_interval_id,
+            utc_date: &identity.utc_date,
+            supplied_json_sha256: input_sha256,
+            runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            supplied_pointer: pointer,
+            sink_bytes: sink,
+        };
+        crate::hillslope::supplied_native_publication::publish_native_day(&request)
+            .expect("reader/publication admission");
+        std::fs::remove_dir_all(root).expect("remove publication root");
+    }
+
+    fn assert_phase_receipt_summation(body: &serde_json::Value) {
+        let phases = body["cold_snow"]["clocks"]
+            .as_array()
+            .expect("r7 clocks")
+            .iter()
+            .filter_map(|clock| clock.get("phase"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            phases.len(),
+            2,
+            "the frozen control must reach two phase clocks"
+        );
+        let drainage = phases
+            .iter()
+            .map(|phase| phase["integrals"]["drainage_kg_m2"].as_f64().expect("D"))
+            .collect::<Vec<_>>();
+        let enthalpy = phases
+            .iter()
+            .map(|phase| {
+                phase["integrals"]["drainage_enthalpy_j_m2"]
+                    .as_f64()
+                    .expect("HD")
+            })
+            .collect::<Vec<_>>();
+        assert!(
+            drainage
+                .iter()
+                .zip(&enthalpy)
+                .all(|(d, hd)| hd.to_bits() == (333_600. * d).to_bits()),
+            "each phase receipt remains canonical before aggregation"
+        );
+        let ordered_mass = drainage.iter().sum::<f64>();
+        let ordered_enthalpy = enthalpy.iter().sum::<f64>();
+        assert_ne!(
+            ordered_enthalpy.to_bits(),
+            (333_600. * ordered_mass).to_bits(),
+            "this fixture discriminates receipt-preserving summation from non-associative recomputation"
+        );
+    }
+
+    #[test]
+    fn ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication() {
+        const CONTROL: &[u8] = include_bytes!(
+            "../../../../docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-execution/late-optical.json"
+        );
+        const CONTROL_SHA256: &str =
+            "eb663c769a27664d8ff6304dfaaea9c098c35e2fabe848aa79879b0468feb3e4";
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(CONTROL)),
+            CONTROL_SHA256,
+            "the regression must exercise the prospectively frozen two-phase control"
+        );
+        let input = decode_v2(CONTROL).expect("r7 V2 input");
+        super::validate_v2_header(&input).expect("r7 V2 preflight");
+        let projection = input.into_v1_projection();
+        validate_header(&projection.common).expect("r7 V1 projection header");
+        validate_warm_bare_semantics(&projection.common).expect("r7 warm/bare semantics");
+        validate_canonical_requests(&projection.common).expect("r7 request semantics");
+        validate_canonical_receipts(&projection.common).expect("r7 receipt semantics");
+        let envelopes = projection
+            .common
+            .days
+            .iter()
+            .enumerate()
+            .map(|(index, _)| day_envelope(&projection.common, index).expect("r7 envelope"))
+            .collect::<Vec<_>>();
+        let cold = DirectGenericColdRunInput::try_new(
+            &projection.cold_support,
+            &projection.cold_days,
+            &envelopes,
+        )
+        .expect("r7 generic-cold admission");
+        let packets = (0..2)
+            .map(|index| day_packet(&projection.common, index).expect("r7 packet"))
+            .collect::<Vec<_>>();
+        let proofs = projection
+            .common
+            .days
+            .iter()
+            .map(|day| qualified_plant_free(&day.plant_free_day).expect("r7 plant proof"))
+            .collect::<Vec<_>>();
+        let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
+            openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
+        );
+        let mut frame = initial_frame(&projection.common).expect("r7 frame");
+        let first = executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packets[0],
+                &proofs[0],
+                &envelopes[0],
+                &cold.days()[0],
+            )
+            .expect("r7 bare day zero");
+        assert!(!first.has_phase_continuation());
+        let second = executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packets[1],
+                &proofs[1],
+                &envelopes[1],
+                &cold.days()[1],
+            )
+            .expect("r7 two-phase day");
+        let sink =
+            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v3(&second)
+                .expect("r7 V3 renderer preserves ordered hourly receipts");
+        let body: serde_json::Value = serde_json::from_slice(&sink).expect("r7 V3 JSON");
+        assert_phase_receipt_summation(&body);
+        assert_control_publication(
+            &projection.common,
+            &sink,
+            CONTROL_SHA256,
+            "r7",
+            "late-optical.json",
+        );
+    }
+
+    #[test]
+    fn ng40_recooling_direct_renderer_reader_publication_regression() {
+        const CONTROL: &[u8] = include_bytes!(
+            "../../../../docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-execution/recooling-timing.json"
+        );
+        const SHA: &str = "05e93a2a891f0fbc8abb75ca65331d893c387d5b8f215e952bbe265cb92a2a5f";
+        assert_eq!(format!("{:x}", sha2::Sha256::digest(CONTROL)), SHA);
+        let input = decode_v2(CONTROL).expect("recooling V2 input");
+        let projection = input.into_v1_projection();
+        validate_header(&projection.common).expect("recooling V1 header");
+        validate_warm_bare_semantics(&projection.common).expect("recooling bare semantics");
+        validate_canonical_requests(&projection.common).expect("recooling requests");
+        validate_canonical_receipts(&projection.common).expect("recooling receipts");
+        let envelopes = projection
+            .common
+            .days
+            .iter()
+            .enumerate()
+            .map(|(i, _)| day_envelope(&projection.common, i).expect("recooling envelope"))
+            .collect::<Vec<_>>();
+        let cold = DirectGenericColdRunInput::try_new(
+            &projection.cold_support,
+            &projection.cold_days,
+            &envelopes,
+        )
+        .expect("recooling cold admission");
+        let packets = (0..2)
+            .map(|i| day_packet(&projection.common, i).expect("recooling packet"))
+            .collect::<Vec<_>>();
+        let proofs = projection
+            .common
+            .days
+            .iter()
+            .map(|day| qualified_plant_free(&day.plant_free_day).expect("recooling plant proof"))
+            .collect::<Vec<_>>();
+        let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
+            openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
+        );
+        let mut frame = initial_frame(&projection.common).expect("recooling frame");
+        executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packets[0],
+                &proofs[0],
+                &envelopes[0],
+                &cold.days()[0],
+            )
+            .expect("recooling day one");
+        let second = executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packets[1],
+                &proofs[1],
+                &envelopes[1],
+                &cold.days()[1],
+            )
+            .expect("recooling day two");
+        let sink =
+            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v3(&second)
+                .expect("recooling V3 renderer");
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(&sink)),
+            "a5e3fa6ae6764ab5cb8287a7493906c44167c473869f5d60699508cbe271c06d",
+            "publication bytes are a frozen public witness"
+        );
+        let body: serde_json::Value = serde_json::from_slice(&sink).expect("recooling JSON");
+        let phases = body["cold_snow"]["clocks"]
+            .as_array()
+            .expect("recooling clocks")
+            .iter()
+            .filter_map(|clock| clock.get("phase"))
+            .collect::<Vec<_>>();
+        assert_eq!(phases.len(), 2);
+        assert!(
+            phases[0]["post_snow"]["enthalpy_j_m2"]
+                .as_f64()
+                .expect("phase94 H")
+                < 0.
+        );
+        assert!(
+            phases[1]["phase_onset_elapsed_s"]
+                .as_f64()
+                .expect("phase95 onset")
+                > 0.
+        );
+        assert_control_publication(
+            &projection.common,
+            &sink,
+            SHA,
+            "recooling",
+            "recooling-timing.json",
+        );
+    }
+
+    #[test]
     #[allow(
         clippy::too_many_lines,
         clippy::unreadable_literal,
@@ -3517,12 +4131,10 @@ pub(crate) mod tests {
             .requests[23]
             .forcing
             .lw_down_w_m2 = f64::NAN;
-        let mut late_requests = envelopes[0].requests().to_vec();
-        late_requests[23].forcing.lw_down_w_m2 = f64::NAN;
-        let late_envelope = openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeDayEnvelope::try_new(
-            envelopes[0].binding.clone(), envelopes[0].identity.clone(), envelopes[0].forcing_source.clone(),
-            late_requests, envelopes[0].rain_receipts().to_vec(),
-        ).expect("matched late envelope");
+        let mut late_wire = serde_json::to_value(&envelopes[0]).expect("valid envelope wire");
+        late_wire["requests"][23]["forcing"]["lw_down_w_m2"] = 123.0.into();
+        let late_envelope: openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeDayEnvelope =
+            serde_json::from_value(late_wire).expect("unchecked typed wire mutation");
         let late_before = frame.clone();
         assert!(
             executor
@@ -4056,6 +4668,7 @@ pub(crate) mod tests {
                 "../../../../tests/fixtures/native_supplied/two_days.json"
             ))
             .expect("base");
+            let envelope = day_envelope(&input, 0).expect("valid pre-mutation envelope");
             match mutation {
                 0 => input.days[0].requests[0].boundary.pai_1 = 1.0,
                 1 => {
@@ -4066,8 +4679,14 @@ pub(crate) mod tests {
                 3 => input.days[0].requests[0].boundary.neutral = false,
                 _ => unreachable!(),
             }
+            if matches!(mutation, 0 | 1 | 3) {
+                assert!(
+                    day_envelope(&input, 0).is_err(),
+                    "semantic constructor guard"
+                );
+                continue;
+            }
             let packet = day_packet(&input, 0).expect("typed candidate");
-            let envelope = day_envelope(&input, 0).expect("matched envelope");
             let proof = qualified_plant_free(&input.days[0].plant_free_day).expect("proof");
             let mut frame = initial_frame(&input).expect("candidate frame");
             let before = frame.clone();

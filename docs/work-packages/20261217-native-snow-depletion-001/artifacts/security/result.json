@@ -1,0 +1,42 @@
+{
+  "command": [
+    "env",
+    "OPENWEPP_TASK_ID=native-snow-depletion-security",
+    "tools/dev/develop",
+    "cargo",
+    "deny",
+    "--locked",
+    "check"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "head": "a38384255d825295a3778b6e24a69c7f882cd520",
+  "started_unix": 1797558384.2359595,
+  "wall_seconds": 1.5957586765289307,
+  "exit": 1,
+  "dependency_inputs_sha256": {
+    "Cargo.lock": "fd4eaefe8115f677ef1894eafe42250e9806c2a061974180e3a2cc459e0d9f61",
+    "Cargo.toml": "af8cdc0da6b49c1f8b79fbd37424c07dae4a666d2d2d8938fd7f07956fb3b78a",
+    "deny.toml": "850ba0fbab8e6738367aeb0ed53773db7d98bd5e7918d3257fd9c88a7bf43c86",
+    "crates/openwepp-sim-contract/Cargo.toml": "fe5886650f8e3538ae675b71a1f3fd290426402dcee2788de97ac84e48872635",
+    "crates/openwepp-watershed-output/Cargo.toml": "84842ca513eebb5c81fea2d2fb4c8df5172c84055e91e7d8914304742c8cd33a",
+    "crates/openwepp-management-schema/Cargo.toml": "ee97270e6c012bf685c8b4160a70766e63639582499ea33dd09ff6d8d58b8f54",
+    "crates/openwepp-hillslope-output/Cargo.toml": "2d41a4780e53307154803b1ac7a386d1d0a5c845186734c94a7bdebbf1159d4c",
+    "crates/openwepp-assurance/Cargo.toml": "ac6c56c8f1e67eb63903b0f6869677ea86faaabb27c33e3397c32202bd1b8fa4",
+    "crates/openwepp-kernel-contract/Cargo.toml": "8081174ab6aa65f6ddfa23b966a63e98a3325240b4db36d17e9b1724e77f5501",
+    "crates/openwepp-legacy-bridge/Cargo.toml": "81512437cfea8cfbd431d30f71942e09602b146ce441b03f0929c9a0fde2cad3",
+    "crates/openwepp-hillslope-orchestrator/Cargo.toml": "b8fb2941b41f318bc1a915081292d7fde2fbf587697ff76b5b137249679bb8b8",
+    "crates/openwepp-runner/Cargo.toml": "7e690b1cf46168a2f79c8d91118a43b01dc15de2ecdaba240f970dc51bd44c39",
+    "crates/openwepp-landuse-migrate/Cargo.toml": "a7e86b337c3c8ecca576dec59d24da4f1b73657e1113c72395c108295f3a6cc6",
+    "crates/openwepp-meteorology/Cargo.toml": "fbb6595c9d09d16fb719e746425d2149da497ed84dfb6060b248ae5095415a5a",
+    "crates/openwepp-input-contract/Cargo.toml": "4aac7126662472644fb71d902c8591403c77051b37811ff6643cb33d7ba5cdcd",
+    "crates/openwepp-climate-runtime-adapter/Cargo.toml": "387bf39e324085ac929cd4989b6a455e75cf3efbe6644b28267724bf6ec888a6",
+    "crates/openwepp-watershed-orchestrator/Cargo.toml": "9df2905955a0229e28c3a6f34d24d231ba81c9c121c3ad579601d98ef388dd1c",
+    "crates/openwepp-plant-phenology/Cargo.toml": "e82e5ccf26711cc8dc4d94d8367601fa609a16f028a51be4bfcb1390f4b9d07a",
+    "crates/openwepp-unit-boundary/Cargo.toml": "f9c95eca8b9d5888cb6220258392d279329194916513173b0746522ecad96610",
+    "crates/openwepp-summary-accumulator/Cargo.toml": "009f09f63ef2552e51ed144b14bf030a74be86ae902580f6f2105a1b59f98dfa",
+    "crates/openwepp-comparator-metadata/Cargo.toml": "f741eb25063e0a9feecdfbafacbb22aeff7916d15ffd7d69d11a4c657f37c429",
+    "crates/openwepp-topology/Cargo.toml": "710ace0bccb4f5b4806f13f34aa2fa50da4eb444e0725c9244ecbdea270dad7d"
+  },
+  "inputs_unchanged": true,
+  "disposition": "Unwaived security result; no dependency migration in this package."
+}

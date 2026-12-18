@@ -1,0 +1,28 @@
+{
+  "command": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r9/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r9/run",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r9/run/output",
+    "--policy",
+    "compat"
+  ],
+  "binary_sha256": "c335e8121984647f96bc75f0d3156927b8e74aa0122f9693549a036136fb830d",
+  "started_unix": 1797571558.6193066,
+  "wall_seconds": 26.948907375335693,
+  "exit": 0,
+  "before": {
+    "20240501/lane-000/day-1.json": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+    "20240501/lane-000/day-1.manifest.json": "9bd6c27392b123b8f870293ecca6024898ad9dbe749206b80728094402a7650b"
+  },
+  "after": {
+    "20240501/lane-000/day-1.json": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+    "20240501/lane-000/day-1.manifest.json": "9bd6c27392b123b8f870293ecca6024898ad9dbe749206b80728094402a7650b"
+  },
+  "identical_native_day_bytes": true,
+  "binary_unchanged": true,
+  "status": "PASS"
+}

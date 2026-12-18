@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r9/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r9/run",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-candidate-r9/run/output",
+    "--policy",
+    "compat"
+  ],
+  "started_unix": 1797571475.477611,
+  "wall_seconds": 16.749396085739136,
+  "user_cpu_seconds": 16.705309,
+  "system_cpu_seconds": 0.03026200000000001,
+  "exit": 0
+}

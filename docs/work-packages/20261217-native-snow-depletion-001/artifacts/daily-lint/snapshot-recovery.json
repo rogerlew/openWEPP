@@ -1,0 +1,5 @@
+{
+  "restored_base_sha256": "a00f962e88aeb6df37ad3eddecb3ed7c2c1d43812c78d0c1954a824c0e3d4c68",
+  "candidate_sha256": "dc882d8d530988c6d3bc0af1d7e7ee4bea8efdcff9786d66849d6a6f3972881b",
+  "note": "Staged author modified its snapshot path in place; root retained the candidate separately and restored exact a00 base from independently preserved pre-refactor copy."
+}

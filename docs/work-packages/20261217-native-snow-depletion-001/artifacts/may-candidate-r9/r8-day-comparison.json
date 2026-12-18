@@ -1,0 +1,6 @@
+{
+  "r8_sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+  "r9_sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+  "byte_identical": true,
+  "claim": "Exact public-day equality transfers independently accepted r8 trajectory and operand comparisons to terminal r9; executable workflows and source review remain separate."
+}

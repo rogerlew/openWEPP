@@ -1,0 +1,97 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.13s
+────────────
+ Nextest run ID c78d9ca7-d1b0-4c04-be78-bb01da0ef13c with nextest profile: full
+    Starting 3011 tests across 224 binaries (41 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.004s] (2191/3011) openwepp-hillslope-orchestrator::native_cold_raw_optics_contract public_thermal_domain_rejects_invalid_and_overflow_operands
+  stdout ───
+
+    running 1 test
+    test public_thermal_domain_rejects_invalid_and_overflow_operands ... FAILED
+
+    failures:
+
+    failures:
+        public_thermal_domain_rejects_invalid_and_overflow_operands
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'public_thermal_domain_rejects_invalid_and_overflow_operands' (525360) panicked at crates/openwepp-hillslope-orchestrator/tests/native_cold_raw_optics_contract.rs:133:9:
+    assertion failed: ColdThermalForcing::new(mass, cover, snow, litter, sky).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  14.430s] (2570/3011) openwepp-runner hillslope::supplied_native::tests::late_optical_timing_direct_day_two_failure_rolls_back_whole_frame
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::late_optical_timing_direct_day_two_failure_rolls_back_whole_frame ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::late_optical_timing_direct_day_two_failure_rolls_back_whole_frame
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 318 filtered out; finished in 14.42s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::late_optical_timing_direct_day_two_failure_rolls_back_whole_frame' (526060) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:2370:9:
+    assertion failed: matches!(failure,
+        Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure
+        { lane_index: 0, day_index: 1, detail, }) if detail ==
+        "native-ground initial-column admission failed: NG-E-001 generic cold clock custody")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [1020.484s] 3011 tests run: 3009 passed (5 slow), 2 failed, 41 skipped
+        FAIL [   0.004s] (2191/3011) openwepp-hillslope-orchestrator::native_cold_raw_optics_contract public_thermal_domain_rejects_invalid_and_overflow_operands
+  stdout ───
+
+    running 1 test
+    test public_thermal_domain_rejects_invalid_and_overflow_operands ... FAILED
+
+    failures:
+
+    failures:
+        public_thermal_domain_rejects_invalid_and_overflow_operands
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'public_thermal_domain_rejects_invalid_and_overflow_operands' (525360) panicked at crates/openwepp-hillslope-orchestrator/tests/native_cold_raw_optics_contract.rs:133:9:
+    assertion failed: ColdThermalForcing::new(mass, cover, snow, litter, sky).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  14.430s] (2570/3011) openwepp-runner hillslope::supplied_native::tests::late_optical_timing_direct_day_two_failure_rolls_back_whole_frame
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::late_optical_timing_direct_day_two_failure_rolls_back_whole_frame ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::late_optical_timing_direct_day_two_failure_rolls_back_whole_frame
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 318 filtered out; finished in 14.42s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::late_optical_timing_direct_day_two_failure_rolls_back_whole_frame' (526060) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:2370:9:
+    assertion failed: matches!(failure,
+        Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure
+        { lane_index: 0, day_index: 1, detail, }) if detail ==
+        "native-ground initial-column admission failed: NG-E-001 generic cold clock custody")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

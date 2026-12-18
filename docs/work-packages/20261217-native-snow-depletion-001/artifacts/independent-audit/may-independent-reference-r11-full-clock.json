@@ -1,0 +1,70 @@
+{
+  "arm_comparison": {
+    "first_frozen_tolerance_breach": null,
+    "rows": []
+  },
+  "arms": {
+    "10": {
+      "attempt_prestate": {
+        "absolute_snow_mass_kg_m2": 0.0036,
+        "cover_fraction": 0.0003599999844480009,
+        "history_kg_m2": 720279.3009522165,
+        "snow_enthalpy_j_m2": -17.540609330314524
+      },
+      "first_boundary_ordinal": 10,
+      "first_exception": "PhaseUnsupported",
+      "message": "full cold clock closure",
+      "rows": []
+    },
+    "3": {
+      "attempt_prestate": {
+        "absolute_snow_mass_kg_m2": 0.0036,
+        "cover_fraction": 0.0003599999844480009,
+        "history_kg_m2": 720279.3009522165,
+        "snow_enthalpy_j_m2": -17.540609330314524
+      },
+      "first_boundary_ordinal": 10,
+      "first_exception": "PhaseUnsupported",
+      "message": "full cold clock closure",
+      "rows": []
+    }
+  },
+  "closure_folds": {
+    "10": {
+      "clock": [],
+      "hourly": []
+    },
+    "3": {
+      "clock": [],
+      "hourly": []
+    }
+  },
+  "manifest": {
+    "bare": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/may-bare-prefix-r2.json",
+    "control": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/may-baseline-r1/run/full-may-control-v2.json",
+    "raw_basis": "/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin",
+    "sha256": {
+      "bare": "3c52ca7ba68034aaddd934dca8e7cb95712f6c3b2d77172c89804b83173c7801",
+      "bare_reference": "acb8acecdcab4eaa6446c272f770a06bd55df08473a5f11bb54ab1b9f5d06d2e",
+      "control": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+      "daylight_optics": "dc5bf5e69469b2c43c8e73c71e87202bf329d4daa6d15254dd79e167355c8e74",
+      "daylight_oracle": "f84bb5cfc4dc27988e9657d22c668fed452eba5fc7e397c9cd94744667428f04",
+      "driver": "f5f466b919fe572d6438c591f18297065a8028e0dafa141b547ef4f33eccfbe8",
+      "phase_oracle": "75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0",
+      "phase_reference": "471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14",
+      "raw_basis": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+      "reconstruct": "3dd459a364cb45d4643237aedf11b83d6b5b16c9178a75c1d3159357f489faa0",
+      "solar_reference": "f2f6dd7c952b63db0423cb6db9edcc92666748e8fac1266d5673bdfc462ee9e2",
+      "thermal": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712"
+    },
+    "thermal": "docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz"
+  },
+  "numerical_agreement": "PENDING_PRODUCER_TRACE",
+  "producer_diagnostic": {
+    "status": "NO_RETAINED_TRACE"
+  },
+  "schema": "openwepp.independent-may-reference",
+  "status": "REFERENCE_FAILURE",
+  "support_exit": [],
+  "version": 3
+}

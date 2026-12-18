@@ -1,0 +1,10 @@
+{
+  "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/may_independent_reference.py": {
+    "sha256": "700d4ea6025f4e42fbfff6ce7987afabd1c81b4929b2e77bcef01c0e1d250263",
+    "snapshot": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/r7-source/may_independent_reference.py"
+  },
+  "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/bare_prefix_reference.py": {
+    "sha256": "acb8acecdcab4eaa6446c272f770a06bd55df08473a5f11bb54ab1b9f5d06d2e",
+    "snapshot": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/r7-source/bare_prefix_reference.py"
+  }
+}

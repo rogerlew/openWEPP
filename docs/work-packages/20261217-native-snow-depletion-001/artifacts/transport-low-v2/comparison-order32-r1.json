@@ -1,0 +1,345 @@
+{
+  "coefficient_sum_bound_w_m2": {
+    "litter": 1.0717736104955969e-10,
+    "snow": 2.8246172243168465e-10
+  },
+  "dense_receiver_max_w_m2": {
+    "litter": 9.970855678038538e-11,
+    "snow": 2.8129942819532516e-10
+  },
+  "environment": {
+    "numpy": "2.2.6",
+    "python": "3.12.14"
+  },
+  "inputs_sha256": {
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/thermal-low-v2-order32.npz": "cad63fe639d8fbb7730e27c3a7cb0e5280a01114113fe1b0ca9b3236499d7baf",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/transport-low-v2/thermal-low-v2.npz": "80197440a658770f9eba59adedcfea6715803787bf967628b20d4deaaeb2c6eb"
+  },
+  "method": "Evaluate the prospectively frozen 16/32 spectral receiver criterion.\n\nReference-only NumPy calculation; does not invoke production numerical code.\nThe coefficient bound combines signed receiver contributions before taking the\nabsolute sum, on each receiver's declared temperature rectangle.\n",
+  "per_forcing": [
+    {
+      "coefficient_bound": {
+        "litter": 1.0717593027264417e-10,
+        "snow": 2.756275834104301e-10
+      },
+      "dense": {
+        "litter": 9.970558014143804e-11,
+        "snow": 2.744302562973644e-10
+      },
+      "lw_down_w_m2": 199.0
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0715529861416264e-10,
+        "snow": 2.7568793119764057e-10
+      },
+      "dense": {
+        "litter": 9.969152355643932e-11,
+        "snow": 2.74446243508919e-10
+      },
+      "lw_down_w_m2": 199.8
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0717736104955969e-10,
+        "snow": 2.757204739628e-10
+      },
+      "dense": {
+        "litter": 9.970855678038538e-11,
+        "snow": 2.745190741393344e-10
+      },
+      "lw_down_w_m2": 200.0
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0714384239866241e-10,
+        "snow": 2.756867813250165e-10
+      },
+      "dense": {
+        "litter": 9.965275951921718e-11,
+        "snow": 2.744888760730646e-10
+      },
+      "lw_down_w_m2": 200.6
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0711447008881376e-10,
+        "snow": 2.757775637329308e-10
+      },
+      "dense": {
+        "litter": 9.96989024777433e-11,
+        "snow": 2.74570588487677e-10
+      },
+      "lw_down_w_m2": 201.2
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.07096043158584e-10,
+        "snow": 2.758559640894519e-10
+      },
+      "dense": {
+        "litter": 9.968801751656588e-11,
+        "snow": 2.7469848618011383e-10
+      },
+      "lw_down_w_m2": 203.3
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0707476302983867e-10,
+        "snow": 2.759072404054045e-10
+      },
+      "dense": {
+        "litter": 9.969599027061793e-11,
+        "snow": 2.7474467145793824e-10
+      },
+      "lw_down_w_m2": 203.4
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0703188351490486e-10,
+        "snow": 2.759066914790258e-10
+      },
+      "dense": {
+        "litter": 9.967157186268762e-11,
+        "snow": 2.7469670982327443e-10
+      },
+      "lw_down_w_m2": 204.9
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0696970684887676e-10,
+        "snow": 2.7623330382895966e-10
+      },
+      "dense": {
+        "litter": 9.969375791397195e-11,
+        "snow": 2.7498980870177547e-10
+      },
+      "lw_down_w_m2": 209.5
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.069491815621894e-10,
+        "snow": 2.7629413331213817e-10
+      },
+      "dense": {
+        "litter": 9.967741325901581e-11,
+        "snow": 2.751425753899639e-10
+      },
+      "lw_down_w_m2": 210.3
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0685485180575117e-10,
+        "snow": 2.7646821548790596e-10
+      },
+      "dense": {
+        "litter": 9.967245427564026e-11,
+        "snow": 2.753060002191887e-10
+      },
+      "lw_down_w_m2": 213.7
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0663898358365026e-10,
+        "snow": 2.770375146766115e-10
+      },
+      "dense": {
+        "litter": 9.965198903329404e-11,
+        "snow": 2.758406836278482e-10
+      },
+      "lw_down_w_m2": 221.6
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.066319992658724e-10,
+        "snow": 2.7700379524114127e-10
+      },
+      "dense": {
+        "litter": 9.965827661324001e-11,
+        "snow": 2.757412076448418e-10
+      },
+      "lw_down_w_m2": 221.7
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0663811268904187e-10,
+        "snow": 2.77018274752421e-10
+      },
+      "dense": {
+        "litter": 9.969555016693466e-11,
+        "snow": 2.758406836278482e-10
+      },
+      "lw_down_w_m2": 222.5
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0660698756485885e-10,
+        "snow": 2.7709148798022465e-10
+      },
+      "dense": {
+        "litter": 9.968006131451157e-11,
+        "snow": 2.759135142582636e-10
+      },
+      "lw_down_w_m2": 223.1
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0656839887937988e-10,
+        "snow": 2.7728523241397915e-10
+      },
+      "dense": {
+        "litter": 9.969719399234628e-11,
+        "snow": 2.760414119507004e-10
+      },
+      "lw_down_w_m2": 225.8
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0646714125663167e-10,
+        "snow": 2.776246146030903e-10
+      },
+      "dense": {
+        "litter": 9.968796945022023e-11,
+        "snow": 2.764481976669231e-10
+      },
+      "lw_down_w_m2": 229.9
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0635241860163446e-10,
+        "snow": 2.778206224312152e-10
+      },
+      "dense": {
+        "litter": 9.967629229437779e-11,
+        "snow": 2.766045170687903e-10
+      },
+      "lw_down_w_m2": 232.3
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0629871746401062e-10,
+        "snow": 2.779118187264386e-10
+      },
+      "dense": {
+        "litter": 9.967272945893771e-11,
+        "snow": 2.767004403381179e-10
+      },
+      "lw_down_w_m2": 233.5
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0628169451094311e-10,
+        "snow": 2.7792355156255974e-10
+      },
+      "dense": {
+        "litter": 9.967857229708647e-11,
+        "snow": 2.767306384043877e-10
+      },
+      "lw_down_w_m2": 233.7
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0584701046521795e-10,
+        "snow": 2.790130903997483e-10
+      },
+      "dense": {
+        "litter": 9.966769010470729e-11,
+        "snow": 2.778461904995311e-10
+      },
+      "lw_down_w_m2": 245.4
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.057835851310687e-10,
+        "snow": 2.792597439717708e-10
+      },
+      "dense": {
+        "litter": 9.96788265534453e-11,
+        "snow": 2.780629060339379e-10
+      },
+      "lw_down_w_m2": 247.7
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0574314104907622e-10,
+        "snow": 2.792810219005158e-10
+      },
+      "dense": {
+        "litter": 9.965696765818626e-11,
+        "snow": 2.78101097705985e-10
+      },
+      "lw_down_w_m2": 247.8
+    },
+    {
+      "coefficient_bound": {
+        "litter": 1.0446428401627781e-10,
+        "snow": 2.8246172243168465e-10
+      },
+      "dense": {
+        "litter": 9.967151573385421e-11,
+        "snow": 2.8129942819532516e-10
+      },
+      "lw_down_w_m2": 272.7
+    }
+  ],
+  "predicate_pass": {
+    "litter": true,
+    "snow": true
+  },
+  "protocol": {
+    "actual_may_longwave_w_m2": [
+      199.0,
+      199.8,
+      200.0,
+      200.6,
+      201.2,
+      203.3,
+      203.4,
+      204.9,
+      209.5,
+      210.3,
+      213.7,
+      221.6,
+      221.7,
+      222.5,
+      223.1,
+      225.8,
+      229.9,
+      232.3,
+      233.5,
+      233.7,
+      245.4,
+      247.7,
+      247.8,
+      272.7
+    ],
+    "coarse_order": 16,
+    "comparison": "Reconstruct both raw quadrature projections; evaluate dense receiver differences and absolute coefficient-sum bounds for their difference. Both must meet the frozen per-receiver limit. Existing angular/face/interpolation/omission criteria remain additional.",
+    "cover_fraction": 0.1,
+    "fine_order": 32,
+    "litter_temperature_k_grid": [
+      265,
+      320,
+      129
+    ],
+    "mass_kg_m2_grid": [
+      1,
+      4,
+      257
+    ],
+    "old_8_vs_16": "diagnostic_only",
+    "receiver_limits_w_m2": {
+      "litter": 5.555555555555555e-10,
+      "snow": 5.555555555555555e-10
+    },
+    "snow_temperature_k_grid": [
+      265,
+      273.15,
+      129
+    ]
+  },
+  "protocol_sha256": "0f5d6402a537179b858cd92ea1ddc60d5ae577332f9e007f3298f7bb0ef10826",
+  "scope": "Spectral criterion only; independent review and other numerical/physical predicates remain required.",
+  "script_sha256": "dd199f71d7db07f070a6b81b36c9383e8239dd696f7718af7bd97cc6645e258e",
+  "spectral_status": "PASS"
+}
