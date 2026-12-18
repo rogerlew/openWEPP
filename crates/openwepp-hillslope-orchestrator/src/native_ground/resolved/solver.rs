@@ -2294,13 +2294,13 @@ mod tests {
                 };
                 let event_id = clock.clock_ordinal + 1;
                 match admit_dry_snow_receipt(wire).expect("canonical frozen endpoint admission") {
-                    Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(
+                    Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(Box::new(
                         NativeGroundGenericColdEndpoint {
                             event_id,
                             source,
                             receipt,
                         },
-                    ),
+                    )),
                     None => NativeGroundGenericColdEndpointSeal::Zero { event_id, source },
                 }
             }
@@ -2485,6 +2485,57 @@ mod tests {
                     &["enthalpy_j_m2"],
                 ),
                 "soil H",
+            );
+        }
+    }
+
+    #[test]
+    fn supplied_generic_cold_checkpoint_round_trips_occupied_custody_and_rejects_mutations() {
+        let (owner, _, _) = original_clock_ten_seed();
+        let checkpoint = owner.serialize_checkpoint().expect("checkpoint");
+        let restored =
+            NativeGroundConsumer::restore_checkpoint(owner.parameters.clone(), &checkpoint)
+                .expect("restored supplied cold checkpoint");
+        assert_eq!(restored, owner);
+
+        for mutate in [
+            |checkpoint: &mut serde_json::Value| {
+                checkpoint["generic_cold_cover"]["shape_exponent"] = serde_json::json!(1.0);
+            },
+            |checkpoint: &mut serde_json::Value| {
+                checkpoint["occupied_snow_event"]["receipt"]["evaluations"] = serde_json::json!(0);
+            },
+            |checkpoint: &mut serde_json::Value| {
+                checkpoint["occupied_snow_event"]["upper_mass_kg_m2"] = serde_json::json!(0.0);
+            },
+            |checkpoint: &mut serde_json::Value| {
+                checkpoint["generic_cold_endpoint_ids"] = serde_json::json!([]);
+            },
+            |checkpoint: &mut serde_json::Value| {
+                checkpoint["generic_cold_endpoint_ids"]
+                    .as_array_mut()
+                    .expect("endpoint ids")
+                    .push(serde_json::json!("event:10"));
+            },
+            |checkpoint: &mut serde_json::Value| {
+                checkpoint["occupied_snow_event"]["receipt_id"] = serde_json::json!("foreign");
+            },
+            |checkpoint: &mut serde_json::Value| {
+                checkpoint
+                    .as_object_mut()
+                    .expect("checkpoint object")
+                    .remove("generic_cold_cover");
+            },
+        ] {
+            let mut tampered: serde_json::Value =
+                serde_json::from_slice(&checkpoint).expect("json");
+            mutate(&mut tampered);
+            assert!(
+                NativeGroundConsumer::restore_checkpoint(
+                    owner.parameters.clone(),
+                    &serde_json::to_vec(&tampered).expect("bytes"),
+                )
+                .is_err()
             );
         }
     }

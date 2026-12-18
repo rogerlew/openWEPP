@@ -227,6 +227,31 @@ pub struct ExternalDryReceiptInput {
     pub witness: Option<ExternalDryReceiptWitness>,
 }
 
+/// Closed JSON-safe custody for a re-admissible external dry-snow receipt.
+///
+/// This is deliberately an input to the canonical re-admission gate, rather
+/// than a serialization of its private receipt internals.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExternalDryReceiptCheckpointV1 {
+    pub version: u32,
+    pub mass_kg_m2: f64,
+    pub enthalpy_j_m2: f64,
+    pub temperature_k: f64,
+    pub humidity_convention: String,
+    pub conversion_method: String,
+    pub conversion_reference: String,
+    pub source_identity: String,
+    pub support: String,
+    pub units: String,
+    pub air_temperature_k: f64,
+    pub actual_vapor_pressure_pa: f64,
+    pub evaluations: u64,
+    pub midpoint_evaluations: u64,
+    pub half_width_k: f64,
+    pub absolute_residual_kg_m3: f64,
+}
+
 /// Complete bounded producer witness carried with a positive sealed result.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ExternalDryReceiptWitness {
@@ -257,6 +282,9 @@ pub struct PrecipitationCaloricReceipt {
     vapor_pressure_provenance: VaporPressureProvenance,
     /// Bounded solver evidence.
     convergence: ConvergenceMetadata,
+    /// Original externally sealed witness for a dry-receipt admission. This
+    /// remains absent for receipts created by the canonical producer.
+    external_dry_witness: Option<ExternalDryReceiptWitness>,
 }
 
 impl PrecipitationCaloricReceipt {
@@ -299,6 +327,158 @@ impl PrecipitationCaloricReceipt {
     #[must_use]
     pub const fn convergence(&self) -> ConvergenceMetadata {
         self.convergence
+    }
+    /// Exact external dry witness retained for checkpoint custody.
+    #[must_use]
+    pub const fn external_dry_witness(&self) -> Option<ExternalDryReceiptWitness> {
+        self.external_dry_witness
+    }
+
+    /// Reconstructs the only canonical re-admission input for checkpoint
+    /// custody. Internally produced or non-dry receipts have no such route.
+    ///
+    /// # Errors
+    ///
+    /// Returns a typed admission error unless this is an externally admitted
+    /// positive dry receipt with its original witness.
+    pub fn external_dry_re_admission_input(
+        &self,
+    ) -> Result<ExternalDryReceiptInput, PrecipitationCaloricError> {
+        let witness = self.external_dry_witness.ok_or(
+            PrecipitationCaloricError::ExternalDryReceiptAdmission {
+                detail: "checkpoint unsupported origin",
+            },
+        )?;
+        if self.phase != PrescribedPrecipitationPhase::DrySnow
+            || self.caloric_model_id != PrecipitationCaloricModelId::ExternalDrySnowV1
+            || self.producer_profile != PrecipitationCaloricProducerProfile::ExternalHpCaloricV1
+        {
+            return Err(PrecipitationCaloricError::ExternalDryReceiptAdmission {
+                detail: "checkpoint profile",
+            });
+        }
+        Ok(ExternalDryReceiptInput {
+            mass: self.mass,
+            enthalpy: self.enthalpy,
+            temperature: Some(self.temperature),
+            vapor_pressure_provenance: self.vapor_pressure_provenance.clone(),
+            witness: Some(witness),
+        })
+    }
+
+    /// Exports the complete external dry-receipt witness required for a
+    /// checkpoint restore. Receipts without that sealed external lineage are
+    /// intentionally not checkpointable through this route.
+    ///
+    /// # Errors
+    ///
+    /// Returns a typed admission error for a non-external, non-dry, or
+    /// witness-incomplete receipt.
+    pub fn external_dry_checkpoint_v1(
+        &self,
+    ) -> Result<ExternalDryReceiptCheckpointV1, PrecipitationCaloricError> {
+        let input = self.external_dry_re_admission_input()?;
+        let witness =
+            input
+                .witness
+                .ok_or(PrecipitationCaloricError::ExternalDryReceiptAdmission {
+                    detail: "checkpoint witness",
+                })?;
+        Ok(ExternalDryReceiptCheckpointV1 {
+            version: 1,
+            mass_kg_m2: input.mass.as_kg_m2(),
+            enthalpy_j_m2: input.enthalpy.as_j_m2(),
+            temperature_k: input
+                .temperature
+                .ok_or(PrecipitationCaloricError::ExternalDryReceiptAdmission {
+                    detail: "checkpoint temperature",
+                })?
+                .as_kelvin(),
+            humidity_convention: match input.vapor_pressure_provenance.convention() {
+                HumidityConvention::DirectVaporPressure => "direct_vapor_pressure",
+                HumidityConvention::RelativeHumidityWater => "relative_humidity_water",
+                HumidityConvention::RelativeHumidityIce => "relative_humidity_ice",
+            }
+            .into(),
+            conversion_method: input.vapor_pressure_provenance.conversion_method().into(),
+            conversion_reference: input
+                .vapor_pressure_provenance
+                .conversion_reference()
+                .into(),
+            source_identity: input.vapor_pressure_provenance.source_identity().into(),
+            support: input.vapor_pressure_provenance.support().into(),
+            units: input.vapor_pressure_provenance.units().into(),
+            air_temperature_k: witness.air_temperature.as_kelvin(),
+            actual_vapor_pressure_pa: witness.actual_vapor_pressure.as_pascals(),
+            evaluations: witness.evaluations,
+            midpoint_evaluations: witness.midpoint_evaluations,
+            half_width_k: witness.half_width_k,
+            absolute_residual_kg_m3: witness.absolute_residual_kg_m3,
+        })
+    }
+
+    /// Re-admits one closed checkpoint payload through the ordinary external
+    /// dry-receipt witness validation.
+    ///
+    /// # Errors
+    ///
+    /// Returns the ordinary typed admission error when the record is not a
+    /// complete, valid external dry receipt.
+    pub fn restore_external_dry_checkpoint_v1(
+        checkpoint: ExternalDryReceiptCheckpointV1,
+    ) -> Result<Self, PrecipitationCaloricError> {
+        if checkpoint.version != 1 {
+            return Err(PrecipitationCaloricError::ExternalDryReceiptAdmission {
+                detail: "checkpoint version",
+            });
+        }
+        let convention = match checkpoint.humidity_convention.as_str() {
+            "direct_vapor_pressure" => HumidityConvention::DirectVaporPressure,
+            "relative_humidity_water" => HumidityConvention::RelativeHumidityWater,
+            "relative_humidity_ice" => HumidityConvention::RelativeHumidityIce,
+            _ => {
+                return Err(PrecipitationCaloricError::ExternalDryReceiptAdmission {
+                    detail: "checkpoint humidity convention",
+                });
+            }
+        };
+        let invalid = || PrecipitationCaloricError::ExternalDryReceiptAdmission {
+            detail: "checkpoint typed operand",
+        };
+        let admitted = admit_external_dry_receipt(ExternalDryReceiptInput {
+            mass: AreaMass::try_new(checkpoint.mass_kg_m2).map_err(|_| invalid())?,
+            enthalpy: AreaEnergy::try_new(checkpoint.enthalpy_j_m2).map_err(|_| invalid())?,
+            temperature: Some(
+                TemperatureKelvin::try_new(checkpoint.temperature_k).map_err(|_| invalid())?,
+            ),
+            vapor_pressure_provenance: VaporPressureProvenance::try_new(
+                convention,
+                checkpoint.conversion_method,
+                checkpoint.conversion_reference,
+                checkpoint.source_identity,
+                checkpoint.support,
+                checkpoint.units,
+            )?,
+            witness: Some(ExternalDryReceiptWitness {
+                air_temperature: TemperatureKelvin::try_new(checkpoint.air_temperature_k)
+                    .map_err(|_| invalid())?,
+                actual_vapor_pressure: ActualVaporPressurePascals::try_new(
+                    checkpoint.actual_vapor_pressure_pa,
+                )?,
+                evaluations: checkpoint.evaluations,
+                midpoint_evaluations: checkpoint.midpoint_evaluations,
+                half_width_k: checkpoint.half_width_k,
+                absolute_residual_kg_m3: checkpoint.absolute_residual_kg_m3,
+            }),
+        })?;
+        match admitted {
+            PrecipitationCaloricResult::Receipt(receipt) => Ok(receipt),
+            PrecipitationCaloricResult::ZeroMass(_) => {
+                Err(PrecipitationCaloricError::ExternalDryReceiptAdmission {
+                    detail: "checkpoint zero receipt",
+                })
+            }
+        }
     }
 }
 
@@ -444,6 +624,7 @@ pub fn produce(
             enthalpy,
             vapor_pressure_provenance: input.vapor_pressure_provenance,
             convergence,
+            external_dry_witness: None,
         },
     ))
 }
@@ -521,6 +702,7 @@ pub fn admit_external_dry_receipt(
             enthalpy: input.enthalpy,
             vapor_pressure_provenance: input.vapor_pressure_provenance,
             convergence,
+            external_dry_witness: Some(witness),
         },
     ))
 }
@@ -1076,6 +1258,33 @@ mod tests {
         );
     }
 
+    fn assert_external_dry_checkpoint_round_trip(
+        accepted: &PrecipitationCaloricReceipt,
+        sealed: &PrecipitationCaloricReceipt,
+    ) {
+        let restored = admit_external_dry_receipt(
+            accepted
+                .external_dry_re_admission_input()
+                .expect("checkpoint input"),
+        )
+        .expect("checkpoint re-admission");
+        assert_eq!(
+            restored,
+            PrecipitationCaloricResult::Receipt(accepted.clone())
+        );
+        let checkpoint = accepted.external_dry_checkpoint_v1().expect("checkpoint");
+        let checkpoint_restored =
+            PrecipitationCaloricReceipt::restore_external_dry_checkpoint_v1(checkpoint.clone())
+                .expect("checkpoint restore");
+        assert_eq!(checkpoint_restored, *accepted);
+        let mut corrupted = checkpoint;
+        corrupted.actual_vapor_pressure_pa += 1.0;
+        assert!(
+            PrecipitationCaloricReceipt::restore_external_dry_checkpoint_v1(corrupted).is_err()
+        );
+        assert!(sealed.external_dry_re_admission_input().is_err());
+    }
+
     #[test]
     fn external_dry_admission_replays_witness_and_preserves_supplied_enthalpy_bits() {
         let provenance = VaporPressureProvenance::try_new(
@@ -1123,6 +1332,9 @@ mod tests {
             accepted.enthalpy().as_j_m2().to_bits(),
             sealed.enthalpy().as_j_m2().to_bits()
         );
+        assert_eq!(accepted.external_dry_witness(), Some(witness));
+        assert_eq!(sealed.external_dry_witness(), None);
+        assert_external_dry_checkpoint_round_trip(&accepted, &sealed);
 
         let altered = admit_external_dry_receipt(ExternalDryReceiptInput {
             mass: sealed.mass(),

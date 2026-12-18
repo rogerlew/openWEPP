@@ -74,6 +74,24 @@ pub struct SnowCoverState {
     next_clock: SnowCoverClockIdentity,
     regime: SnowCoverSourceRegime,
 }
+
+/// Closed checkpoint form of committed cover/history custody.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SnowCoverCheckpointV1 {
+    pub version: u32,
+    pub fraction: f64,
+    pub history_kg_m2: f64,
+    pub prior_drainage_kg_m2: f64,
+    pub shape_exponent: f64,
+    pub tile: u64,
+    pub provider: u64,
+    pub sigma_topo_m: f64,
+    pub clock_ordinal: u64,
+    pub exact_start_seconds: u64,
+    pub exact_end_seconds: u64,
+    pub regime: String,
+}
 /// Provenance-qualified site input used to derive the CTSM cover exponent.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SnowCoverSiteIdentity {
@@ -135,6 +153,64 @@ impl SnowCoverState {
     #[must_use]
     pub const fn site(&self) -> SnowCoverSiteIdentity {
         self.site
+    }
+
+    /// Exports complete committed cover custody, never a pending proposal.
+    pub fn checkpoint_v1(&self) -> Result<SnowCoverCheckpointV1, SnowCoverError> {
+        if self.regime != SnowCoverSourceRegime::SelectedNonlakeNonurban {
+            return Err(SnowCoverError::UnsupportedScope);
+        }
+        Ok(SnowCoverCheckpointV1 {
+            version: 1,
+            fraction: self.fraction.get(),
+            history_kg_m2: self.history.get(),
+            prior_drainage_kg_m2: self.prior_drainage.get(),
+            shape_exponent: self.shape_exponent,
+            tile: self.site.tile,
+            provider: self.site.provider,
+            sigma_topo_m: self.site.sigma_topo_m,
+            clock_ordinal: self.next_clock.ordinal,
+            exact_start_seconds: self.next_clock.exact_start_seconds,
+            exact_end_seconds: self.next_clock.exact_end_seconds,
+            regime: match self.regime {
+                SnowCoverSourceRegime::SelectedNonlakeNonurban => "selected",
+                SnowCoverSourceRegime::Unsupported => "unsupported",
+            }
+            .into(),
+        })
+    }
+
+    /// Restores only a complete committed selected-regime cover state.
+    pub fn restore_checkpoint_v1(dto: &SnowCoverCheckpointV1) -> Result<Self, SnowCoverError> {
+        let regime = match dto.regime.as_str() {
+            "selected" => SnowCoverSourceRegime::SelectedNonlakeNonurban,
+            _ => return Err(SnowCoverError::InvalidDomain),
+        };
+        if dto.version != 1 {
+            return Err(SnowCoverError::InvalidDomain);
+        }
+        let restored = Self::new(
+            SnowFraction::new(dto.fraction)?,
+            SnowMassKgM2::new(dto.history_kg_m2)?,
+            SnowMassKgM2::new(dto.prior_drainage_kg_m2)?,
+            SnowCoverSiteIdentity {
+                tile: dto.tile,
+                provider: dto.provider,
+                sigma_topo_m: dto.sigma_topo_m,
+            },
+            SnowCoverClockIdentity {
+                tile: dto.tile,
+                provider: dto.provider,
+                ordinal: dto.clock_ordinal,
+                exact_start_seconds: dto.exact_start_seconds,
+                exact_end_seconds: dto.exact_end_seconds,
+            },
+            regime,
+        )?;
+        if restored.shape_exponent.to_bits() != dto.shape_exponent.to_bits() {
+            return Err(SnowCoverError::InvalidDomain);
+        }
+        Ok(restored)
     }
 }
 
@@ -934,5 +1010,19 @@ mod tests {
         )
         .expect("positive represented liquid-bearing snow is not exhausted");
         assert_eq!(liquid_bearing.f_end, proposal.f_pre_flux());
+    }
+
+    #[test]
+    fn checkpoint_round_trip_preserves_committed_cover_custody_and_rejects_regime() {
+        let state = state(0.25, 1.0);
+        let dto = state.checkpoint_v1().expect("checkpoint");
+        let restored = SnowCoverState::restore_checkpoint_v1(&dto).expect("restore");
+        assert_eq!(restored, state);
+        let mut invalid = dto.clone();
+        invalid.regime = "unsupported".into();
+        assert!(SnowCoverState::restore_checkpoint_v1(&invalid).is_err());
+        let mut invalid_shape = dto;
+        invalid_shape.shape_exponent = 1.0;
+        assert!(SnowCoverState::restore_checkpoint_v1(&invalid_shape).is_err());
     }
 }

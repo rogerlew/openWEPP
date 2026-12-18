@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.28s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/openwepp_runner-41b733172f7e346a)
+
+running 1 test
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+thread 'hillslope::supplied_native_runfile::tests::supplied_v2_canonical_checkpoint_semantic_mutations_reject_before_day_two_mutation' (1163363) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1138:5:
+assertion `left == right` failed: consumer token
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hillslope::supplied_native_runfile::tests::supplied_v2_canonical_checkpoint_semantic_mutations_reject_before_day_two_mutation ... FAILED
+
+failures:
+
+failures:
+    hillslope::supplied_native_runfile::tests::supplied_v2_canonical_checkpoint_semantic_mutations_reject_before_day_two_mutation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 330 filtered out; finished in 3.90s
+
+error: test failed, to rerun pass `-p openwepp-runner --lib`

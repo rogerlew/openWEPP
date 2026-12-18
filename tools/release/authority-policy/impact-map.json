@@ -1919,6 +1919,26 @@
       "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md"]
     },
     {
+      "entry_id": "precipcaloric-manifest",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-meteorology/Cargo.toml" },
+      "owner": "openwepp-climate-process-owner", "semantic_surface": "external-hp-caloric-manifest", "risk_floor": "BOUNDED_COMPONENT",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-meteorology"],
+      "test_targets": ["openwepp-meteorology"], "covering_test_targets": ["openwepp-meteorology"],
+      "contracts": ["SC-PRECIPCALORIC-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-snow-phase-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md"]
+    },
+    {
+      "entry_id": "supplied-native-restart-cli",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/bin/openwepp-cli-hill.rs" },
+      "owner": "openwepp-native-ground-owner", "semantic_surface": "supplied-native-restart-cli", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-NATIVEGROUND-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]
+    },
+    {
       "entry_id": "precipcaloric-psychrometrics",
       "matcher": { "kind": "exact_path", "value": "crates/openwepp-meteorology/src/psychrometrics.rs" },
       "owner": "openwepp-climate-process-owner", "semantic_surface": "external-hp-caloric-psychrometrics", "risk_floor": "BOUNDED_COMPONENT",

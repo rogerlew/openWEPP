@@ -20,6 +20,26 @@ const WAVE_COUNT: usize = 4_336;
 const THERMAL_CHANNELS: usize = 4;
 const SIGMA: f64 = 5.670_374_419_184_429_4e-8;
 
+/// Immutable engine asset identities bound into supplied-V2 restart custody.
+#[must_use]
+pub(crate) const fn embedded_asset_identities() -> (
+    &'static str,
+    &'static str,
+    u64,
+    &'static str,
+    &'static str,
+    u64,
+) {
+    (
+        "OPENWEPP_COLD_RAW_BASIS_V1",
+        BASIS_V1_SHA256,
+        BASIS_LEN as u64,
+        "OPENWEPP_COLD_RAW_BASIS_V2",
+        BASIS_V2_SHA256,
+        BASIS_LEN as u64,
+    )
+}
+
 static EMBEDDED_V1: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v1.bin");
 static EMBEDDED_V2: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v2.bin");
 static VALIDATED_V1: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();

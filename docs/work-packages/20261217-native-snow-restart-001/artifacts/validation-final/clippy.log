@@ -1,0 +1,26 @@
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking half v2.7.1
+    Checking ahash v0.8.12
+    Checking toml v0.8.23
+    Checking idna_adapter v1.2.2
+    Checking openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)
+    Checking idna v1.1.0
+    Checking referencing v0.42.2
+    Checking arrow-buffer v54.3.1
+    Checking jsonschema v0.42.2
+    Checking arrow-data v54.3.1
+    Checking arrow-array v54.3.1
+    Checking arrow-select v54.3.1
+    Checking arrow-ipc v54.3.1
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-landuse-migrate)
+    Checking arrow-cast v54.3.1
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+    Checking parquet v54.3.1
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.28s

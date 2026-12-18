@@ -1,0 +1,64 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1104:
+     use std::io::Write;
+     // This follows successful real packet execution, so it records a committed
+     // endpoint consumption rather than packet dispatch alone.
+-    let mut output = fs::OpenOptions::new().create(true).append(true).open(path)
++    let mut output = fs::OpenOptions::new()
++        .create(true)
++        .append(true)
++        .open(path)
+         .expect("test endpoint observer");
+-    output.write_all(format!("endpoint_clock={} consumed=1\n", day_index * 48 + 47).as_bytes())
++    output
++        .write_all(format!("endpoint_clock={} consumed=1\n", day_index * 48 + 47).as_bytes())
+         .expect("test endpoint observer write");
+ }
+ #[cfg(test)]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2336:
+         let expected_days = day_pair_bytes_for(&uninterrupted, RUN_ID);
+         let expected_manifest: serde_json::Value = serde_json::from_slice(
+             &fs::read(&uninterrupted_manifest).expect("uninterrupted abort-matrix manifest"),
+-        ).expect("uninterrupted abort-matrix manifest JSON");
++        )
++        .expect("uninterrupted abort-matrix manifest JSON");
+         for (label, boundary) in [
+             ("envelope", TEST_RESTART_INTERRUPT_AFTER_ENVELOPE),
+             ("checkpoint", TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2408:
+             }
+             let manifest: serde_json::Value = serde_json::from_slice(
+                 &fs::read(dir.join("output/final.json")).expect("recovered final manifest"),
+-            ).expect("recovered final manifest JSON");
++            )
++            .expect("recovered final manifest JSON");
+             for field in ["schema", "engine"] {
+                 assert_eq!(manifest[field], expected_manifest[field], "{label} {field}");
+             }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2415:
+             for field in ["input_checksums", "output_checksums"] {
+                 let values = |value: &serde_json::Value| {
+-                    let mut values = value[field].as_object().expect("checksum object")
+-                        .values().cloned().collect::<Vec<_>>();
++                    let mut values = value[field]
++                        .as_object()
++                        .expect("checksum object")
++                        .values()
++                        .cloned()
++                        .collect::<Vec<_>>();
+                     values.sort_by(|left, right| left.as_str().cmp(&right.as_str()));
+                     values
+                 };
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2422:
+-                assert_eq!(values(&manifest), values(&expected_manifest), "{label} {field}");
++                assert_eq!(
++                    values(&manifest),
++                    values(&expected_manifest),
++                    "{label} {field}"
++                );
+             }
+         }
+     }

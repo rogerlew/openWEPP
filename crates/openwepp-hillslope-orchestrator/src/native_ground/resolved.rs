@@ -9,6 +9,7 @@ mod solver;
 
 pub use radiation::{ColdRadiationGeometry, prepare as prepare_cold_radiation_geometry};
 use raw_optics::ColdSolarPrepared;
+pub(crate) use raw_optics::embedded_asset_identities;
 pub use raw_optics::{
     ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics, ColdThermalPrepared,
     prepare_cold_thermal_optics,
@@ -764,11 +765,15 @@ pub enum NativeGroundGenericColdEndpointSeal {
         event_id: u64,
         source: SnowReceiptIdentity,
     },
-    Positive(NativeGroundGenericColdEndpoint),
+    // The admitted caloric receipt is substantially larger than the null and
+    // zero endpoint identities. Keep the sealed material custody heap-owned
+    // so the public endpoint discriminator remains compact without relaxing
+    // any receipt or restore validation.
+    Positive(Box<NativeGroundGenericColdEndpoint>),
 }
 
 impl NativeGroundGenericColdEndpointSeal {
-    fn identity(&self) -> Option<(u64, &SnowReceiptIdentity)> {
+    pub(crate) fn identity(&self) -> Option<(u64, &SnowReceiptIdentity)> {
         match self {
             Self::Null => None,
             Self::Zero { event_id, source } => Some((*event_id, source)),
@@ -2178,15 +2183,16 @@ mod generic_clock_tests {
         request.forcing.sw_diffuse_vis_w_m2 = 2.;
         request.forcing.sw_direct_nir_w_m2 = 3.;
         request.forcing.sw_diffuse_nir_w_m2 = 4.;
-        clocks[1].endpoint =
-            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
+        clocks[1].endpoint = NativeGroundGenericColdEndpointSeal::Positive(Box::new(
+            NativeGroundGenericColdEndpoint {
                 event_id: 77,
                 source: SnowReceiptIdentity {
                     clock: clocks[0].clock.clone(),
                     receipt_id: "foreign-second-endpoint".into(),
                 },
                 receipt: fixture().2.receipt().clone(),
-            });
+            },
+        ));
         assert!(
             owner
                 .propose_generic_cold_hour(
@@ -2458,12 +2464,13 @@ mod generic_clock_tests {
             .expect("occupied snow")
             .snow
             .clone();
-        clocks[0].endpoint =
-            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
+        clocks[0].endpoint = NativeGroundGenericColdEndpointSeal::Positive(Box::new(
+            NativeGroundGenericColdEndpoint {
                 event_id: 91,
                 source: pre_snow.source.clone(),
                 receipt: pre_snow.receipt().clone(),
-            });
+            },
+        ));
         let geometry = prepare_cold_radiation_geometry(
             43.068_584_402_488_334,
             243.241_106_655_292_16,
@@ -2511,8 +2518,8 @@ mod generic_clock_tests {
         // The first clock is valid and is evaluated in the cloned candidate.
         // Make only clock two's sealed endpoint foreign, so this cannot be
         // rejected by the hour-level preflight before clock one runs.
-        clocks[1].endpoint =
-            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
+        clocks[1].endpoint = NativeGroundGenericColdEndpointSeal::Positive(Box::new(
+            NativeGroundGenericColdEndpoint {
                 event_id: 77,
                 source: SnowReceiptIdentity {
                     clock: clocks[0].clock.clone(),
@@ -2525,7 +2532,8 @@ mod generic_clock_tests {
                     .snow
                     .receipt()
                     .clone(),
-            });
+            },
+        ));
         let source = NativeGroundDirectSourceIdentity {
             source_id: "source".into(),
             tile_id: "tile:0".into(),
@@ -2706,7 +2714,7 @@ mod generic_clock_tests {
                 thermal_interval_id: 10_001,
                 cover_proposal_id: 10_002,
                 clock: endpoint.source.clock.clone(),
-                endpoint: NativeGroundGenericColdEndpointSeal::Positive(endpoint),
+                endpoint: NativeGroundGenericColdEndpointSeal::Positive(Box::new(endpoint)),
             },
             NativeGroundGenericColdClockIdentity {
                 run_id: 20_240_501,
@@ -2733,15 +2741,16 @@ mod generic_clock_tests {
         let before = owner.clone();
         let mut failing_clocks = clocks.clone();
         let foreign_clock = failing_clocks[0].clock.clone();
-        failing_clocks[1].endpoint =
-            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
+        failing_clocks[1].endpoint = NativeGroundGenericColdEndpointSeal::Positive(Box::new(
+            NativeGroundGenericColdEndpoint {
                 event_id: 2,
                 source: SnowReceiptIdentity {
                     clock: foreign_clock,
                     receipt_id: "foreign-second-endpoint".into(),
                 },
                 receipt: snow.receipt().clone(),
-            });
+            },
+        ));
         assert!(
             owner
                 .propose_generic_cold_hour(

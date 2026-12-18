@@ -29,15 +29,16 @@ use std::cell::Cell;
 use std::{collections::BTreeSet, fmt, sync::Arc};
 
 use crate::snow_cover::{
-    SnowCoverCandidate, SnowCoverClockIdentity, SnowCoverMaterialObservation, SnowCoverProposal,
-    SnowCoverStartObservation, SnowCoverState, SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2,
-    SnowReceiptIdentity, SnowRepresentation, SnowfallTiming, begin_cover_clock,
-    begin_cover_clock_with_timing, complete_cover_clock, complete_cover_clock_with_timing,
+    SnowCoverCandidate, SnowCoverCheckpointV1, SnowCoverClockIdentity,
+    SnowCoverMaterialObservation, SnowCoverProposal, SnowCoverStartObservation, SnowCoverState,
+    SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2, SnowReceiptIdentity, SnowRepresentation,
+    SnowfallTiming, begin_cover_clock, begin_cover_clock_with_timing, complete_cover_clock,
+    complete_cover_clock_with_timing,
 };
 use crate::winter_column::DirectSnowLayerState;
 use openwepp_meteorology::precipitation_caloric::{
-    PrecipitationCaloricModelId, PrecipitationCaloricProducerProfile, PrecipitationCaloricReceipt,
-    PrescribedPrecipitationPhase,
+    ExternalDryReceiptCheckpointV1, PrecipitationCaloricModelId,
+    PrecipitationCaloricProducerProfile, PrecipitationCaloricReceipt, PrescribedPrecipitationPhase,
 };
 use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
 
@@ -1230,6 +1231,19 @@ fn strictly_contiguous(start_time_s: f64, prior_end_time_s: f64) -> bool {
 }
 
 impl NativeGroundConsumer {
+    /// Exact generic-cold cover cursor retained in V2 checkpoint custody.
+    #[must_use]
+    pub fn generic_cold_next_clock_ordinal(&self) -> Option<u64> {
+        self.generic_cold_cover
+            .as_ref()
+            .map(|cover| cover.next_clock().ordinal)
+    }
+    pub(crate) fn generic_cold_endpoint_ids(&self) -> &BTreeSet<String> {
+        &self.generic_cold_endpoint_ids
+    }
+    pub(crate) fn consumed_interval_ids(&self) -> &BTreeSet<u64> {
+        &self.consumed_interval_ids
+    }
     #[cfg(test)]
     pub(crate) fn occupied_dry_snow_snapshot(&self) -> Option<NativeGroundOccupiedDrySnowSnapshot> {
         self.occupied_snow_event.as_deref().map(|event| {
@@ -1863,15 +1877,34 @@ impl NativeGroundConsumer {
 
     /// Serializes the complete versioned persistent owner state.
     pub fn serialize_checkpoint(&self) -> Result<Vec<u8>, NativeGroundError> {
-        self.reject_occupied_snow_clock()?;
-        if self.generic_cold_cover.is_some() {
-            return Err(NativeGroundError::Unsupported(
-                "generic cold cover checkpoint",
-            ));
+        // GenericCold is the only occupied stage authorized for V2 custody.
+        // Preserve the older occupied-clock guard for every other stage;
+        // callers depend on that precedence before any codec-scope detail.
+        if self
+            .occupied_snow_event
+            .as_ref()
+            .is_some_and(|event| event.stage != OccupiedSnowStage::GenericCold)
+        {
+            self.reject_occupied_snow_clock()?;
         }
         self.state.validate(&self.parameters)?;
+        let generic_cold_cover = self
+            .generic_cold_cover
+            .as_ref()
+            .map(SnowCoverState::checkpoint_v1)
+            .transpose()
+            .map_err(|_| NativeGroundError::Invalid("generic cold cover checkpoint"))?;
+        let occupied_snow_event = self
+            .occupied_snow_event
+            .as_deref()
+            .map(occupied_snow_event_to_dto)
+            .transpose()?;
         let dto = NativeGroundCheckpointDto {
-            version: NATIVE_GROUND_CHECKPOINT_VERSION,
+            version: if generic_cold_cover.is_none() && occupied_snow_event.is_none() {
+                1
+            } else {
+                NATIVE_GROUND_CHECKPOINT_VERSION
+            },
             parameters: parameters_to_dto(&self.parameters),
             profile: NativeGroundProfileDto {
                 mass_abs: self.profile.mass_abs,
@@ -1891,21 +1924,81 @@ impl NativeGroundConsumer {
             }),
             last_end_time_s: self.last_end_time_s,
             consumed_interval_ids: self.consumed_interval_ids.iter().copied().collect(),
+            generic_cold_endpoint_ids: self.generic_cold_endpoint_ids.iter().cloned().collect(),
+            generic_cold_cover,
+            occupied_snow_event,
         };
+        // V1 must retain its historical direct-struct field order because
+        // Direct authenticates legacy checkpoint bytes exactly. V2 carries
+        // every custody member, including canonical [] and null values.
+        if dto.version == 1 {
+            return serde_json::to_vec(&NativeGroundCheckpointV1Dto {
+                version: dto.version,
+                parameters: dto.parameters,
+                profile: dto.profile,
+                state: dto.state,
+                binding: dto.binding,
+                last: dto.last,
+                last_end_time_s: dto.last_end_time_s,
+                consumed_interval_ids: dto.consumed_interval_ids,
+            })
+            .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint serialize"));
+        }
         serde_json::to_vec(&dto)
             .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint serialize"))
     }
 
     /// Restores a checked versioned checkpoint using caller-owned column parameters.
+    #[allow(
+        clippy::too_many_lines,
+        reason = "the versioned checkpoint gate validates all persistent owners before constructing one consumer"
+    )]
     pub fn restore_checkpoint(
         parameters: NativeGroundParameters,
         bytes: &[u8],
     ) -> Result<Self, NativeGroundError> {
-        let dto: NativeGroundCheckpointDto = serde_json::from_slice(bytes)
+        let raw: serde_json::Value = serde_json::from_slice(bytes)
             .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint deserialize"))?;
-        if dto.version != NATIVE_GROUND_CHECKPOINT_VERSION {
+        let dto: NativeGroundCheckpointDto = serde_json::from_value(raw.clone())
+            .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint deserialize"))?;
+        if !(1..=NATIVE_GROUND_CHECKPOINT_VERSION).contains(&dto.version) {
             return Err(NativeGroundError::Invalid(
                 "native-ground checkpoint version",
+            ));
+        }
+        if dto.version == NATIVE_GROUND_CHECKPOINT_VERSION
+            && ![
+                "generic_cold_endpoint_ids",
+                "generic_cold_cover",
+                "occupied_snow_event",
+            ]
+            .iter()
+            .all(|field| raw.get(*field).is_some())
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint v2 custody fields",
+            ));
+        }
+        if dto.version == 1
+            && [
+                "generic_cold_endpoint_ids",
+                "generic_cold_cover",
+                "occupied_snow_event",
+            ]
+            .iter()
+            .any(|field| raw.get(*field).is_some())
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint v1 custody fields",
+            ));
+        }
+        if dto.version == NATIVE_GROUND_CHECKPOINT_VERSION
+            && dto.generic_cold_endpoint_ids.is_empty()
+            && dto.generic_cold_cover.is_none()
+            && dto.occupied_snow_event.is_none()
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint empty v2 custody",
             ));
         }
         if dto.parameters != parameters_to_dto(&parameters) {
@@ -1989,6 +2082,61 @@ impl NativeGroundConsumer {
         if !(pristine || bound) {
             return Err(NativeGroundError::Invalid("native-ground checkpoint tuple"));
         }
+        let generic_cold_endpoint_ids: BTreeSet<String> =
+            dto.generic_cold_endpoint_ids.iter().cloned().collect();
+        if generic_cold_endpoint_ids.len() != dto.generic_cold_endpoint_ids.len()
+            || generic_cold_endpoint_ids
+                .iter()
+                .any(|id| id.trim().is_empty())
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint generic cold lineage",
+            ));
+        }
+        let generic_cold_cover = dto
+            .generic_cold_cover
+            .map(|cover| SnowCoverState::restore_checkpoint_v1(&cover))
+            .transpose()
+            .map_err(|_| {
+                NativeGroundError::Invalid("native-ground checkpoint generic cold cover")
+            })?;
+        if (!generic_cold_endpoint_ids.is_empty() || dto.occupied_snow_event.is_some())
+            && generic_cold_cover.is_none()
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint generic cold owner",
+            ));
+        }
+        let occupied_snow_event = dto
+            .occupied_snow_event
+            .map(|event| occupied_snow_event_from_dto(&event, generic_cold_cover.as_ref()))
+            .transpose()?;
+        if let Some(event) = &occupied_snow_event {
+            let event_id = format!("event:{}", event.snow.event_id());
+            let receipt_id = format!("receipt:{}", event.snow.source().receipt_id);
+            if event.snow.event_id()
+                != event.snow.source().clock.ordinal.checked_add(1).ok_or(
+                    NativeGroundError::Invalid(
+                        "native-ground checkpoint occupied endpoint lineage",
+                    ),
+                )?
+                || !generic_cold_endpoint_ids.contains(&event_id)
+                || !generic_cold_endpoint_ids.contains(&receipt_id)
+            {
+                return Err(NativeGroundError::Invalid(
+                    "native-ground checkpoint occupied endpoint lineage",
+                ));
+            }
+        }
+        if dto.version == 1
+            && (!generic_cold_endpoint_ids.is_empty()
+                || generic_cold_cover.is_some()
+                || occupied_snow_event.is_some())
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint version custody",
+            ));
+        }
         Ok(Self {
             parameters,
             profile,
@@ -1997,9 +2145,9 @@ impl NativeGroundConsumer {
             last,
             last_end_time_s: dto.last_end_time_s,
             consumed_interval_ids,
-            generic_cold_endpoint_ids: BTreeSet::new(),
-            generic_cold_cover: None,
-            occupied_snow_event: None,
+            generic_cold_endpoint_ids,
+            generic_cold_cover,
+            occupied_snow_event: occupied_snow_event.map(Box::new),
         })
     }
 
@@ -2630,6 +2778,19 @@ impl NativeGroundConsumer {
     }
 }
 
+/// Engine-owned V1/V2 optical asset identities for restart authentication.
+#[must_use]
+pub(crate) const fn generic_cold_optical_asset_identities() -> (
+    &'static str,
+    &'static str,
+    u64,
+    &'static str,
+    &'static str,
+    u64,
+) {
+    resolved::embedded_asset_identities()
+}
+
 #[allow(clippy::too_many_arguments)] // One closure report has four independent conservation families.
 fn material_closure(
     liquid_mass_residual: f64,
@@ -2708,9 +2869,10 @@ pub struct NativeGroundState {
     pub soil: Vec<NativeGroundSoilLayer>,
 }
 
-const NATIVE_GROUND_CHECKPOINT_VERSION: u32 = 1;
+const NATIVE_GROUND_CHECKPOINT_VERSION: u32 = 2;
 
 #[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 struct NativeGroundCheckpointDto {
     version: u32,
     parameters: NativeGroundParametersDto,
@@ -2720,6 +2882,202 @@ struct NativeGroundCheckpointDto {
     last: Option<NativeGroundIdentityDto>,
     last_end_time_s: Option<f64>,
     consumed_interval_ids: Vec<u64>,
+    #[serde(default)]
+    generic_cold_endpoint_ids: Vec<String>,
+    #[serde(default)]
+    generic_cold_cover: Option<SnowCoverCheckpointV1>,
+    #[serde(default)]
+    occupied_snow_event: Option<NativeGroundOccupiedSnowEventDto>,
+}
+
+/// Frozen pre-V2 wire layout. Its field order is part of Direct's legacy
+/// byte authentication and must not be routed through `serde_json::Value`.
+#[derive(serde::Serialize)]
+struct NativeGroundCheckpointV1Dto {
+    version: u32,
+    parameters: NativeGroundParametersDto,
+    profile: NativeGroundProfileDto,
+    state: NativeGroundStateDto,
+    binding: Option<NativeGroundBindingDto>,
+    last: Option<NativeGroundIdentityDto>,
+    last_end_time_s: Option<f64>,
+    consumed_interval_ids: Vec<u64>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeGroundOccupiedSnowEventDto {
+    cover: SnowCoverCheckpointV1,
+    event_id: u64,
+    source_clock: SnowCoverClockIdentityDto,
+    receipt_id: String,
+    receipt: ExternalDryReceiptCheckpointV1,
+    layer: DirectSnowLayerState,
+    upper_mass_kg_m2: f64,
+    upper_enthalpy_j_m2: f64,
+    lower_mass_kg_m2: Option<f64>,
+    lower_enthalpy_j_m2: Option<f64>,
+    stage: String,
+}
+
+#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SnowCoverClockIdentityDto {
+    tile: u64,
+    provider: u64,
+    ordinal: u64,
+    exact_start_seconds: u64,
+    exact_end_seconds: u64,
+}
+
+fn clock_to_dto(clock: &SnowCoverClockIdentity) -> SnowCoverClockIdentityDto {
+    SnowCoverClockIdentityDto {
+        tile: clock.tile,
+        provider: clock.provider,
+        ordinal: clock.ordinal,
+        exact_start_seconds: clock.exact_start_seconds,
+        exact_end_seconds: clock.exact_end_seconds,
+    }
+}
+
+fn clock_from_dto(dto: SnowCoverClockIdentityDto) -> SnowCoverClockIdentity {
+    SnowCoverClockIdentity {
+        tile: dto.tile,
+        provider: dto.provider,
+        ordinal: dto.ordinal,
+        exact_start_seconds: dto.exact_start_seconds,
+        exact_end_seconds: dto.exact_end_seconds,
+    }
+}
+
+fn occupied_snow_event_to_dto(
+    event: &NativeGroundOccupiedSnowEvent,
+) -> Result<NativeGroundOccupiedSnowEventDto, NativeGroundError> {
+    if event.stage != OccupiedSnowStage::GenericCold {
+        return Err(NativeGroundError::Unsupported(
+            "occupied snow checkpoint scope",
+        ));
+    }
+    Ok(NativeGroundOccupiedSnowEventDto {
+        cover: event
+            .cover
+            .checkpoint_v1()
+            .map_err(|_| NativeGroundError::Invalid("occupied snow cover checkpoint"))?,
+        event_id: event.snow.event_id(),
+        source_clock: clock_to_dto(&event.snow.source().clock),
+        receipt_id: event.snow.source().receipt_id.clone(),
+        receipt: event
+            .snow
+            .receipt()
+            .external_dry_checkpoint_v1()
+            .map_err(|_| NativeGroundError::Invalid("occupied snow receipt checkpoint"))?,
+        layer: event.snow.layer(),
+        upper_mass_kg_m2: event.snow.upper_mass().as_kg_m2(),
+        upper_enthalpy_j_m2: event.snow.upper_enthalpy().as_j_m2(),
+        lower_mass_kg_m2: event.snow.lower_mass().map(AreaMass::as_kg_m2),
+        lower_enthalpy_j_m2: event.snow.lower_enthalpy().map(AreaEnergy::as_j_m2),
+        stage: "generic_cold".into(),
+    })
+}
+
+fn occupied_snow_event_from_dto(
+    dto: &NativeGroundOccupiedSnowEventDto,
+    generic_cover: Option<&SnowCoverState>,
+) -> Result<NativeGroundOccupiedSnowEvent, NativeGroundError> {
+    if dto.stage != "generic_cold" || dto.event_id == 0 || dto.receipt_id.trim().is_empty() {
+        return Err(NativeGroundError::Invalid(
+            "occupied snow checkpoint custody",
+        ));
+    }
+    let cover = SnowCoverState::restore_checkpoint_v1(&dto.cover)
+        .map_err(|_| NativeGroundError::Invalid("occupied snow checkpoint cover"))?;
+    if generic_cover != Some(&cover) {
+        return Err(NativeGroundError::Invalid(
+            "occupied snow checkpoint cover lineage",
+        ));
+    }
+    let source = SnowReceiptIdentity {
+        clock: clock_from_dto(dto.source_clock),
+        receipt_id: dto.receipt_id.clone(),
+    };
+    if source.clock.tile != cover.next_clock().tile
+        || source.clock.provider != cover.next_clock().provider
+        || source.clock.ordinal.checked_add(1) != Some(cover.next_clock().ordinal)
+        || source.clock.exact_end_seconds != cover.next_clock().exact_start_seconds
+        || source
+            .clock
+            .exact_end_seconds
+            .checked_sub(source.clock.exact_start_seconds)
+            != Some(1800)
+    {
+        return Err(NativeGroundError::Invalid("occupied snow checkpoint clock"));
+    }
+    let receipt =
+        PrecipitationCaloricReceipt::restore_external_dry_checkpoint_v1(dto.receipt.clone())
+            .map_err(|_| NativeGroundError::Invalid("occupied snow checkpoint receipt"))?;
+    if receipt.vapor_pressure_provenance().source_identity() != source.receipt_id {
+        return Err(NativeGroundError::Invalid(
+            "occupied snow checkpoint receipt lineage",
+        ));
+    }
+    let snow = evolved_generic_cold_snow_from_checkpoint(dto, source, receipt)?;
+    Ok(NativeGroundOccupiedSnowEvent {
+        cover,
+        snow,
+        stage: OccupiedSnowStage::GenericCold,
+    })
+}
+
+fn evolved_generic_cold_snow_from_checkpoint(
+    dto: &NativeGroundOccupiedSnowEventDto,
+    source: SnowReceiptIdentity,
+    receipt: PrecipitationCaloricReceipt,
+) -> Result<NativeGroundDrySnow, NativeGroundError> {
+    if dto.lower_mass_kg_m2.is_some()
+        || dto.lower_enthalpy_j_m2.is_some()
+        || !dto.upper_mass_kg_m2.is_finite()
+        || dto.upper_mass_kg_m2 <= 0.0
+        || !dto.upper_enthalpy_j_m2.is_finite()
+        || dto.upper_enthalpy_j_m2 > 0.0
+    {
+        return Err(NativeGroundError::Invalid(
+            "occupied snow checkpoint material",
+        ));
+    }
+    let age = dto.layer.settle_day_count;
+    if !age.is_finite() || age < 0.0 {
+        return Err(NativeGroundError::Invalid(
+            "occupied snow checkpoint material",
+        ));
+    }
+    let canonical = DirectSnowLayerState::new(
+        dto.upper_mass_kg_m2 / 1000.0,
+        dto.upper_mass_kg_m2 / 100.0,
+        100.0,
+        age,
+    )
+    .with_stage3_thermal_liquid_state(
+        dto.upper_enthalpy_j_m2 / (2100.0 * dto.upper_mass_kg_m2),
+        0.0,
+        -dto.upper_enthalpy_j_m2,
+        0.0,
+    );
+    let temperature_k = TF + canonical.temperature_c;
+    if !(265.0..=TF).contains(&temperature_k) || dto.layer != canonical {
+        return Err(NativeGroundError::Invalid(
+            "occupied snow checkpoint material",
+        ));
+    }
+    Ok(NativeGroundDrySnow {
+        event_id: dto.event_id,
+        source,
+        receipt,
+        layer: canonical,
+        upper_mass: mass(dto.upper_mass_kg_m2)?,
+        upper_enthalpy: energy(dto.upper_enthalpy_j_m2)?,
+        lower_mass: None,
+        lower_enthalpy: None,
+    })
 }
 #[derive(serde::Serialize, serde::Deserialize, PartialEq)]
 struct NativeGroundParametersDto {
@@ -5872,6 +6230,7 @@ fn advance_native_ground_with_profile_and_rain(
 mod tests {
     #![allow(clippy::float_cmp)] // Several vectors assert required exact binary64 contact.
     use super::*;
+    use sha2::Digest;
 
     fn parameters() -> NativeGroundParameters {
         NativeGroundParameters {
@@ -8681,6 +9040,26 @@ mod tests {
             NativeGroundConsumer::restore_checkpoint(parameters(), &checkpoint).expect("restore"),
             owner
         );
+    }
+
+    #[test]
+    fn frozen_base_v1_rme_midnight_wire_retains_legacy_shape() {
+        const WIRE: &[u8] = include_bytes!(
+            "../../../docs/work-packages/20261217-native-snow-restart-001/artifacts/legacy-v1/native-ground-checkpoint-v1-rme-midnight.json"
+        );
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(WIRE)),
+            "57181f46945a149578b43678532d3a3fc55c7ed2229f768c39c218480401623b"
+        );
+        let raw: serde_json::Value = serde_json::from_slice(WIRE).expect("frozen V1 JSON");
+        assert_eq!(raw["version"], serde_json::json!(1));
+        for field in [
+            "generic_cold_endpoint_ids",
+            "generic_cold_cover",
+            "occupied_snow_event",
+        ] {
+            assert!(raw.get(field).is_none(), "V1 excludes {field}");
+        }
     }
 
     #[test]

@@ -1,0 +1,11 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.66s
+────────────
+ Nextest run ID 1f2c889d-e5fb-4a5e-b2ce-903808251c34 with nextest profile: full
+    Starting 3025 tests across 224 binaries (41 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [1294.566s] 3025 tests run: 3025 passed (8 slow), 41 skipped

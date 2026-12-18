@@ -128,6 +128,17 @@ fn parse_cli_args(args: &[String]) -> Result<CliAction, String> {
             "--direct-default-candidate" => {
                 set_default_activation(&mut state)?;
             }
+            // Supplied-native restart flags are consumed by the native
+            // runfile selector from the original argv; keeping them here
+            // makes the operation explicit without widening the common
+            // HillslopeRunRequest API.
+            "--supplied-native-stop-after-commit" => {}
+            "--supplied-native-resume" => {
+                let _ = next_cli_value(args, &mut cursor, "--supplied-native-resume")?;
+            }
+            "--supplied-native-checkpoint-sha256" => {
+                let _ = next_cli_value(args, &mut cursor, "--supplied-native-checkpoint-sha256")?;
+            }
             "--help" | "-h" => return Ok(CliAction::Help),
             flag => {
                 return Err(format!("CLIHILL-E-001 unrecognized argument {flag}"));

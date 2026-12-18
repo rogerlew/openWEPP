@@ -1,0 +1,3766 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 0d203cd6d..27055b677 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1135,6 +1135,7 @@ name = "openwepp-meteorology"
+ version = "0.1.0"
+ dependencies = [
+  "openwepp-unit-boundary",
++ "serde",
+ ]
+ 
+ [[package]]
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+index 41f425a2b..c7b1ebf6c 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+@@ -1990,6 +1990,34 @@ struct DirectNativeStaticSettings {
+     subsurface_substeps: usize,
+ }
+ 
++/// Exact identities of both engine-owned optical bases.  The supplied V1 raw
++/// basis is caller custody; V2 is an internal engine asset and therefore must
++/// be bound separately across a fresh-process restart.
++#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
++struct DirectNativeOpticalAssetIdentities {
++    v1_basis_id: String,
++    v1_sha256: String,
++    v1_length_bytes: u64,
++    v2_basis_id: String,
++    v2_sha256: String,
++    v2_length_bytes: u64,
++}
++
++impl DirectNativeOpticalAssetIdentities {
++    fn current() -> Self {
++        let (v1_basis_id, v1_sha256, v1_length_bytes, v2_basis_id, v2_sha256, v2_length_bytes) =
++            crate::native_ground::generic_cold_optical_asset_identities();
++        Self {
++            v1_basis_id: v1_basis_id.into(),
++            v1_sha256: v1_sha256.into(),
++            v1_length_bytes,
++            v2_basis_id: v2_basis_id.into(),
++            v2_sha256: v2_sha256.into(),
++            v2_length_bytes,
++        }
++    }
++}
++
+ /// Opaque, versioned native Direct midnight custody.  Only an authenticated
+ /// Direct frame can mint or restore this value.
+ #[derive(Debug, Clone, PartialEq)]
+@@ -1997,6 +2025,60 @@ pub struct DirectNativeMidnightCheckpoint {
+     bytes: Vec<u8>,
+ }
+ 
++/// Caller-authenticated custody outside the Direct frame.  The runner obtains
++/// these digests from independently retained raw bytes after requalifying the
++/// complete V2 document; embedded checkpoint values never select an input.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct DirectSuppliedNativeV2RestartContext {
++    pub runfile_sha256: String,
++    pub supplied_sha256: String,
++    pub committed_day_ordinal: u64,
++    pub committed_day_interval_id: u64,
++    pub committed_sink_sha256: String,
++    pub committed_day_manifest_sha256: String,
++}
++
++/// Freshly requalified, caller-owned inputs required to restore a supplied-V2
++/// prefix. Grouping them prevents an unstructured restore argument list from
++/// obscuring the all-before-mutation trust boundary.
++pub struct DirectSuppliedNativeV2RestoreInputs<'a> {
++    pub cold_run: &'a crate::supplied_native_contract::DirectGenericColdRunInput,
++    pub percolation: &'a crate::direct_runtime::subsurface::DirectPercolationInputs,
++    pub subsurface: &'a crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
++    pub expected_supplied_receipt_ids: &'a std::collections::BTreeSet<String>,
++    pub expected_request_interval_ids: &'a std::collections::BTreeSet<u64>,
++}
++
++#[derive(serde::Serialize, serde::Deserialize)]
++#[serde(deny_unknown_fields)]
++struct DirectSuppliedNativeV2CheckpointDto {
++    schema: String,
++    version: u8,
++    run_id: u64,
++    hillslope_id: u32,
++    lane_id: u32,
++    binding: crate::supplied_native_contract::Binding,
++    runfile_sha256: String,
++    supplied_sha256: String,
++    committed_day_ordinal: u64,
++    committed_day_interval_id: u64,
++    next_clock_ordinal: u64,
++    committed_sink_sha256: String,
++    committed_day_manifest_sha256: String,
++    supplied_receipt_ids: Vec<String>,
++    consumer_checkpoint: Vec<u8>,
++    plant_water_stress_bits: u64,
++    static_references: DirectNativeStaticHydraulicReferences,
++    optical_assets: DirectNativeOpticalAssetIdentities,
++}
++
++fn canonical_sha256(value: &str) -> bool {
++    value.len() == 64
++        && value
++            .bytes()
++            .all(|byte| byte.is_ascii_digit() || (byte.is_ascii_lowercase() && byte.is_ascii_hexdigit()))
++}
++
+ impl DirectNativeMidnightCheckpoint {
+     #[must_use]
+     pub fn as_bytes(&self) -> &[u8] {
+@@ -3112,6 +3194,183 @@ impl DirectRunFrame {
+         Ok(())
+     }
+ 
++    /// Exports a committed supplied-V2 prefix.  Unlike the RME checkpoint,
++    /// this requires the ordinary supplied binding and its private cold seal.
++    pub fn serialize_supplied_native_v2_checkpoint(
++        &self,
++        lane_index: usize,
++        context: &DirectSuppliedNativeV2RestartContext,
++    ) -> Result<DirectNativeMidnightCheckpoint, DirectRuntimeError> {
++        let lane = self.lanes.get(lane_index).ok_or(DirectRuntimeError::LaneIndexOutOfRange {
++            lane_index,
++            lane_count: self.identity.lane_count,
++        })?;
++        let owner = lane.native_ground_owner.as_ref().ok_or(DirectRuntimeError::MissingDirectUpstream {
++            upstream: "committed supplied native owner",
++        })?;
++        let inventory = lane.native_daily_inventory.as_ref().ok_or(DirectRuntimeError::MissingDirectUpstream {
++            upstream: "committed supplied native daily inventory",
++        })?;
++        let binding = owner.supplied_binding().ok_or(DirectRuntimeError::DirectDomainViolation {
++            field: "supplied_native_v2.checkpoint.binding",
++        })?;
++        let audit = &inventory.receipts.first().ok_or(DirectRuntimeError::DirectDomainViolation {
++            field: "supplied_native_v2.checkpoint.receipts",
++        })?.hydraulic_audit;
++        let next_clock_ordinal = context.committed_day_ordinal.checked_add(1)
++            .and_then(|day| day.checked_mul(48))
++            .ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.cursor" })?;
++        let expected_last_interval = context.committed_day_ordinal.checked_add(1)
++            .and_then(|day| day.checked_mul(24));
++        let expected_last_end = context.committed_day_ordinal.checked_add(1)
++            .and_then(|day| day.checked_mul(86_400))
++            .and_then(|value| u32::try_from(value).ok())
++            .map(f64::from);
++        // Supplied V2 admission gives every qualified day its one-based ordinal
++        // interval identity.  Do not allow the export caller to mint a record
++        // whose cursor agrees with this owner but whose day identity can never
++        // be restored against the freshly qualified sequence.
++        let expected_day_interval_id = context.committed_day_ordinal.checked_add(1);
++        if owner.generic_cold_run_seal().is_none()
++            || context.committed_day_ordinal >= u64::try_from(self.identity.day_count).unwrap_or(u64::MAX)
++            || context.committed_day_ordinal.checked_add(1) == u64::try_from(self.identity.day_count).ok()
++            || *owner.consumer.state() != inventory.final_state
++            || lane.plant_water_stress.to_bits() != inventory.final_ws.to_bits()
++            || owner.consumer.last_identity().map(|value| value.interval_id) != expected_last_interval
++            || owner.consumer.last_end_time_s() != expected_last_end
++            || owner.consumer.generic_cold_next_clock_ordinal() != Some(next_clock_ordinal)
++            || Some(context.committed_day_interval_id) != expected_day_interval_id
++            || !native_audit_vectors_match_sources(audit)
++            || !canonical_sha256(&context.runfile_sha256)
++            || !canonical_sha256(&context.supplied_sha256)
++            || !canonical_sha256(&context.committed_sink_sha256)
++            || !canonical_sha256(&context.committed_day_manifest_sha256)
++        {
++            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.custody" });
++        }
++        let dto = DirectSuppliedNativeV2CheckpointDto {
++            schema: "openwepp.supplied-native-v2-restart".into(),
++            version: 1,
++            run_id: self.identity.run_id,
++            hillslope_id: self.identity.hillslope_id,
++            lane_id: lane.lane_id,
++            binding: binding.clone(),
++            runfile_sha256: context.runfile_sha256.clone(),
++            supplied_sha256: context.supplied_sha256.clone(),
++            committed_day_ordinal: context.committed_day_ordinal,
++            committed_day_interval_id: context.committed_day_interval_id,
++            next_clock_ordinal,
++            committed_sink_sha256: context.committed_sink_sha256.clone(),
++            committed_day_manifest_sha256: context.committed_day_manifest_sha256.clone(),
++            supplied_receipt_ids: owner.supplied_receipt_ids.iter().cloned().collect(),
++            consumer_checkpoint: owner.consumer.serialize_checkpoint().map_err(DirectRuntimeError::NativeGroundAdmission)?,
++            plant_water_stress_bits: lane.plant_water_stress.to_bits(),
++            static_references: DirectNativeStaticHydraulicReferences::project(audit),
++            optical_assets: DirectNativeOpticalAssetIdentities::current(),
++        };
++        let bytes = serde_json::to_vec(&dto).map_err(|_| DirectRuntimeError::DirectDomainViolation {
++            field: "supplied_native_v2.checkpoint.serialize",
++        })?;
++        Ok(DirectNativeMidnightCheckpoint { bytes })
++    }
++
++    /// Restores an authenticated supplied-V2 prefix only after the caller has
++    /// reparsed and qualified every day. The fresh cold-run seal is installed
++    /// here, never serialized, so a prior process identity cannot cross the
++    /// restart boundary.
++    pub fn restore_supplied_native_v2_checkpoint_bytes(
++        &mut self,
++        lane_index: usize,
++        bytes: &[u8],
++        context: &DirectSuppliedNativeV2RestartContext,
++        inputs: &DirectSuppliedNativeV2RestoreInputs<'_>,
++    ) -> Result<(), DirectRuntimeError> {
++        let dto: DirectSuppliedNativeV2CheckpointDto = serde_json::from_slice(bytes).map_err(|_| DirectRuntimeError::DirectDomainViolation {
++            field: "supplied_native_v2.checkpoint.deserialize",
++        })?;
++        let expected_next = context.committed_day_ordinal.checked_add(1).and_then(|day| day.checked_mul(48));
++        let lane = self.lanes.get(lane_index).ok_or(DirectRuntimeError::LaneIndexOutOfRange {
++            lane_index, lane_count: self.identity.lane_count,
++        })?;
++        let owner = lane.native_ground_owner.as_ref().ok_or(DirectRuntimeError::MissingDirectUpstream {
++            upstream: "preconstructed supplied native owner",
++        })?;
++        if dto.schema != "openwepp.supplied-native-v2-restart"
++            || dto.version != 1
++            || dto.run_id != self.identity.run_id
++            || dto.hillslope_id != self.identity.hillslope_id
++            || dto.lane_id != lane.lane_id
++            || dto.binding != *inputs.cold_run.binding()
++            || owner.supplied_binding() != Some(&dto.binding)
++            || dto.runfile_sha256 != context.runfile_sha256
++            || dto.supplied_sha256 != context.supplied_sha256
++            || dto.committed_day_ordinal != context.committed_day_ordinal
++            || dto.committed_day_interval_id != context.committed_day_interval_id
++            || dto.committed_sink_sha256 != context.committed_sink_sha256
++            || dto.committed_day_manifest_sha256 != context.committed_day_manifest_sha256
++            || Some(dto.next_clock_ordinal) != expected_next
++            || dto.committed_day_ordinal >= u64::try_from(inputs.cold_run.days().len()).unwrap_or(u64::MAX) - 1
++            || inputs.cold_run
++                .days()
++                .get(usize::try_from(dto.committed_day_ordinal).unwrap_or(usize::MAX))
++                .is_none_or(|day| day.restart_day_identity().day_interval_id != dto.committed_day_interval_id)
++            || dto.static_references != DirectNativeStaticHydraulicReferences::from_inputs(inputs.percolation, inputs.subsurface)
++            || dto.optical_assets != DirectNativeOpticalAssetIdentities::current()
++            || serde_json::to_vec(&dto).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.encoding" })? != bytes
++            || lane.native_daily_inventory.is_some()
++            || lane.restart_inputs().is_some()
++            || owner.consumer.last_identity().is_some()
++            || owner.consumer.last_end_time_s().is_some()
++            || owner.generic_cold_run_seal().is_some()
++            || dto.supplied_receipt_ids.windows(2).any(|ids| ids[0] >= ids[1])
++            || dto.supplied_receipt_ids.iter().cloned().collect::<std::collections::BTreeSet<_>>()
++                != *inputs.expected_supplied_receipt_ids
++        {
++            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.binding" });
++        }
++        let restored = crate::native_ground::NativeGroundConsumer::restore_checkpoint(
++            owner.consumer.soil_parameters().clone(), &dto.consumer_checkpoint,
++        ).map_err(DirectRuntimeError::NativeGroundAdmission)?;
++        let canonical = restored.serialize_checkpoint().map_err(DirectRuntimeError::NativeGroundAdmission)?;
++        let ws = f64::from_bits(dto.plant_water_stress_bits);
++        let seal = inputs.cold_run.restart_seal().ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.cold_run" })?;
++        let expected_endpoint_ids = inputs.cold_run
++            .restart_endpoint_ids(dto.committed_day_ordinal)
++            .ok_or(DirectRuntimeError::DirectDomainViolation {
++                field: "supplied_native_v2.checkpoint.endpoint_prefix",
++            })?;
++        let mut expected_consumed_interval_ids = inputs.expected_request_interval_ids.clone();
++        expected_consumed_interval_ids.extend(
++            inputs.cold_run
++                .restart_auxiliary_interval_ids(dto.committed_day_ordinal)
++                .ok_or(DirectRuntimeError::DirectDomainViolation {
++                    field: "supplied_native_v2.checkpoint.interval_prefix",
++                })?,
++        );
++        if canonical != dto.consumer_checkpoint
++            || restored.generic_cold_next_clock_ordinal() != Some(dto.next_clock_ordinal)
++            || restored.generic_cold_endpoint_ids() != &expected_endpoint_ids
++            || restored.consumed_interval_ids() != &expected_consumed_interval_ids
++            || !owner.consumer.has_same_numerical_profile(&restored)
++            || !ws.is_finite() || !(0.0..=1.0).contains(&ws)
++        {
++            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.cursor" });
++        }
++        let owner_binding = owner.binding.clone();
++        let supplied_litter_sources = owner.supplied_litter_sources.clone();
++        let lane = self.lanes.get_mut(lane_index).ok_or(DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count: self.identity.lane_count })?;
++        let binding = dto.binding;
++        lane.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
++            consumer: Box::new(restored), binding: owner_binding,
++            restart: Some(Box::new(DirectNativeRestartInputs { percolation: inputs.percolation.clone(), subsurface: inputs.subsurface.clone() })),
++            supplied_binding: Some(binding), generic_cold_run_seal: Some(seal),
++            supplied_litter_sources,
++            supplied_receipt_ids: dto.supplied_receipt_ids.into_iter().collect(),
++        }));
++        lane.plant_water_stress = ws;
++        Ok(())
++    }
++
+     pub fn run_r3c_lane_transfer_span(
+         &mut self,
+     ) -> Result<DirectRunTransferSpanReport, DirectRuntimeError> {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index fb1fb8f1e..77f8ab1c0 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -205,6 +205,32 @@ impl DirectGenericColdDayInput {
+             run_seal,
+         }
+     }
++
++    pub(crate) fn restart_seal(
++        &self,
++    ) -> crate::supplied_native_contract::DirectGenericColdRunSeal {
++        self.run_seal.clone()
++    }
++
++    pub(crate) fn restart_day_identity(
++        &self,
++    ) -> &crate::supplied_native_contract::SuppliedNativeEnvelopeDayIdentity {
++        &self.day_identity
++    }
++
++    pub(crate) fn restart_endpoint_ids(
++        &self,
++    ) -> impl Iterator<Item = (u64, &crate::snow_cover::SnowReceiptIdentity)> {
++        self.clocks
++            .iter()
++            .filter_map(|clock| clock.endpoint().identity())
++    }
++
++    pub(crate) fn restart_auxiliary_interval_ids(&self) -> impl Iterator<Item = u64> + '_ {
++        self.clocks
++            .iter()
++            .flat_map(|clock| [clock.thermal_interval_id(), clock.cover_proposal_id()])
++    }
+ }
+ 
+ enum NativePrefix {
+@@ -4571,6 +4597,7 @@ impl DirectFrameExecutor {
+ #[cfg(test)]
+ mod cqr_executor_tests {
+     use super::*;
++    use sha2::Digest;
+     use crate::{
+         NativeGroundBoundary, NativeGroundCapacityState, NativeGroundConsumer, NativeGroundError,
+         NativeGroundForcing, NativeGroundHourlyRainReceipt, NativeGroundInterval,
+@@ -6168,6 +6195,7 @@ mod cqr_executor_tests {
+     }
+ 
+     #[test]
++    #[allow(clippy::too_many_lines)] // Explicit frozen V1 restore and day-two equivalence proof.
+     fn native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection() {
+         let (mut uninterrupted, mut day_one, template) =
+             native_direct_run_commit_then_seed_fixture();
+@@ -6187,6 +6215,23 @@ mod cqr_executor_tests {
+         let checkpoint = uninterrupted
+             .encode_first_midnight(0)
+             .expect("committed midnight custody");
++        // This is a pre-change, independently captured V1 consumer wire, not
++        // a fixture produced by the current serializer.  Its bytes must still
++        // traverse the real Direct/RME restore before day-two continuation.
++        let frozen_v1 = include_bytes!(
++            "../../../../docs/work-packages/20261217-native-snow-restart-001/artifacts/legacy-v1/native-ground-checkpoint-v1-rme-midnight.json"
++        );
++        assert_eq!(
++            format!("{:x}", sha2::Sha256::digest(frozen_v1)),
++            "57181f46945a149578b43678532d3a3fc55c7ed2229f768c39c218480401623b"
++        );
++        let mut frozen_dto: DirectNativeMidnightCheckpointDto =
++            serde_json::from_slice(checkpoint.as_bytes()).expect("current RME outer checkpoint");
++        assert_eq!(frozen_dto.consumer_checkpoint, frozen_v1);
++        frozen_dto.consumer_checkpoint = frozen_v1.to_vec();
++        let checkpoint = DirectNativeMidnightCheckpoint {
++            bytes: serde_json::to_vec(&frozen_dto).expect("historical RME outer checkpoint"),
++        };
+ 
+         let mut uninterrupted_day_two = uninterrupted
+             .seed_day_frame(0, 1)
+diff --git a/crates/openwepp-hillslope-orchestrator/src/lib.rs b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+index 632be12c4..d034bf731 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/lib.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+@@ -171,16 +171,17 @@ pub use direct_runtime::{
+     DirectSubsurfaceLossDownstreamOperands, DirectSubsurfaceLossInputs,
+     DirectSubsurfaceLossShadowProjection, DirectSubsurfaceLossSpanReport,
+     DirectSubsurfaceLossState, DirectSubsurfaceSaturationTraceEvent,
+-    DirectSuppliedNativeDailyOrigin, DirectSuppliedNativeDailyResult, DirectTransferBuffers,
+-    DirectV2DailyResult, DirectWaterBalanceCadence, DirectWaterLedgerState, DirectWaterState,
+-    DirectWave1ContinuityInputs, DirectWave1ContinuityState, DirectWave1SlopeSegment,
+-    DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S,
+-    NativePmetError, Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime,
+-    capture_strict_v1_pmet, compute_direct_canopy_interception, compute_direct_wave1_continuity,
+-    compute_direct_wave1_continuity_quantum, compute_strict_v1_wb15,
+-    cropland_flat_residue_water_factor, cropland_residue_environments, derive_wave1_slope_segments,
+-    direct_native_canopy_height_m, direct_runtime_audit_snapshot, erosion_sheart,
+-    record_direct_runtime_compatibility_edge_invocation,
++    DirectSuppliedNativeDailyOrigin, DirectSuppliedNativeDailyResult,
++    DirectSuppliedNativeV2RestartContext, DirectSuppliedNativeV2RestoreInputs,
++    DirectTransferBuffers, DirectV2DailyResult, DirectWaterBalanceCadence, DirectWaterLedgerState,
++    DirectWaterState, DirectWave1ContinuityInputs, DirectWave1ContinuityState,
++    DirectWave1SlopeSegment, DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs,
++    LANED_ACTIVE_MAX_DT_S, NativePmetError, Wave1InterOfeContinuity, Wave1ShearClassification,
++    Wave1ShearRegime, capture_strict_v1_pmet, compute_direct_canopy_interception,
++    compute_direct_wave1_continuity, compute_direct_wave1_continuity_quantum,
++    compute_strict_v1_wb15, cropland_flat_residue_water_factor, cropland_residue_environments,
++    derive_wave1_slope_segments, direct_native_canopy_height_m, direct_runtime_audit_snapshot,
++    erosion_sheart, record_direct_runtime_compatibility_edge_invocation,
+     record_direct_runtime_ksatadj_effective_conductivity_evaluation,
+     reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
+     validate_direct_native_canopy_height_parameters, wave1_classifier_shear,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index bc0b8eee9..e0f56af2b 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -29,15 +29,16 @@ use std::cell::Cell;
+ use std::{collections::BTreeSet, fmt, sync::Arc};
+ 
+ use crate::snow_cover::{
+-    SnowCoverCandidate, SnowCoverClockIdentity, SnowCoverMaterialObservation, SnowCoverProposal,
+-    SnowCoverStartObservation, SnowCoverState, SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2,
+-    SnowReceiptIdentity, SnowRepresentation, SnowfallTiming, begin_cover_clock,
+-    begin_cover_clock_with_timing, complete_cover_clock, complete_cover_clock_with_timing,
++    SnowCoverCandidate, SnowCoverCheckpointV1, SnowCoverClockIdentity,
++    SnowCoverMaterialObservation, SnowCoverProposal, SnowCoverStartObservation, SnowCoverState,
++    SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2, SnowReceiptIdentity, SnowRepresentation,
++    SnowfallTiming, begin_cover_clock, begin_cover_clock_with_timing, complete_cover_clock,
++    complete_cover_clock_with_timing,
+ };
+ use crate::winter_column::DirectSnowLayerState;
+ use openwepp_meteorology::precipitation_caloric::{
+-    PrecipitationCaloricModelId, PrecipitationCaloricProducerProfile, PrecipitationCaloricReceipt,
+-    PrescribedPrecipitationPhase,
++    ExternalDryReceiptCheckpointV1, PrecipitationCaloricModelId,
++    PrecipitationCaloricProducerProfile, PrecipitationCaloricReceipt, PrescribedPrecipitationPhase,
+ };
+ use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+ 
+@@ -1230,6 +1231,19 @@ fn strictly_contiguous(start_time_s: f64, prior_end_time_s: f64) -> bool {
+ }
+ 
+ impl NativeGroundConsumer {
++    /// Exact generic-cold cover cursor retained in V2 checkpoint custody.
++    #[must_use]
++    pub fn generic_cold_next_clock_ordinal(&self) -> Option<u64> {
++        self.generic_cold_cover
++            .as_ref()
++            .map(|cover| cover.next_clock().ordinal)
++    }
++    pub(crate) fn generic_cold_endpoint_ids(&self) -> &BTreeSet<String> {
++        &self.generic_cold_endpoint_ids
++    }
++    pub(crate) fn consumed_interval_ids(&self) -> &BTreeSet<u64> {
++        &self.consumed_interval_ids
++    }
+     #[cfg(test)]
+     pub(crate) fn occupied_dry_snow_snapshot(&self) -> Option<NativeGroundOccupiedDrySnowSnapshot> {
+         self.occupied_snow_event.as_deref().map(|event| {
+@@ -1863,15 +1877,34 @@ impl NativeGroundConsumer {
+ 
+     /// Serializes the complete versioned persistent owner state.
+     pub fn serialize_checkpoint(&self) -> Result<Vec<u8>, NativeGroundError> {
+-        self.reject_occupied_snow_clock()?;
+-        if self.generic_cold_cover.is_some() {
+-            return Err(NativeGroundError::Unsupported(
+-                "generic cold cover checkpoint",
+-            ));
++        // GenericCold is the only occupied stage authorized for V2 custody.
++        // Preserve the older occupied-clock guard for every other stage;
++        // callers depend on that precedence before any codec-scope detail.
++        if self
++            .occupied_snow_event
++            .as_ref()
++            .is_some_and(|event| event.stage != OccupiedSnowStage::GenericCold)
++        {
++            self.reject_occupied_snow_clock()?;
+         }
+         self.state.validate(&self.parameters)?;
++        let generic_cold_cover = self
++            .generic_cold_cover
++            .as_ref()
++            .map(SnowCoverState::checkpoint_v1)
++            .transpose()
++            .map_err(|_| NativeGroundError::Invalid("generic cold cover checkpoint"))?;
++        let occupied_snow_event = self
++            .occupied_snow_event
++            .as_deref()
++            .map(occupied_snow_event_to_dto)
++            .transpose()?;
+         let dto = NativeGroundCheckpointDto {
+-            version: NATIVE_GROUND_CHECKPOINT_VERSION,
++            version: if generic_cold_cover.is_none() && occupied_snow_event.is_none() {
++                1
++            } else {
++                NATIVE_GROUND_CHECKPOINT_VERSION
++            },
+             parameters: parameters_to_dto(&self.parameters),
+             profile: NativeGroundProfileDto {
+                 mass_abs: self.profile.mass_abs,
+@@ -1891,23 +1924,83 @@ impl NativeGroundConsumer {
+             }),
+             last_end_time_s: self.last_end_time_s,
+             consumed_interval_ids: self.consumed_interval_ids.iter().copied().collect(),
++            generic_cold_endpoint_ids: self.generic_cold_endpoint_ids.iter().cloned().collect(),
++            generic_cold_cover,
++            occupied_snow_event,
+         };
++        // V1 must retain its historical direct-struct field order because
++        // Direct authenticates legacy checkpoint bytes exactly. V2 carries
++        // every custody member, including canonical [] and null values.
++        if dto.version == 1 {
++            return serde_json::to_vec(&NativeGroundCheckpointV1Dto {
++                version: dto.version,
++                parameters: dto.parameters,
++                profile: dto.profile,
++                state: dto.state,
++                binding: dto.binding,
++                last: dto.last,
++                last_end_time_s: dto.last_end_time_s,
++                consumed_interval_ids: dto.consumed_interval_ids,
++            })
++            .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint serialize"));
++        }
+         serde_json::to_vec(&dto)
+             .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint serialize"))
+     }
+ 
+     /// Restores a checked versioned checkpoint using caller-owned column parameters.
++    #[allow(
++        clippy::too_many_lines,
++        reason = "the versioned checkpoint gate validates all persistent owners before constructing one consumer"
++    )]
+     pub fn restore_checkpoint(
+         parameters: NativeGroundParameters,
+         bytes: &[u8],
+     ) -> Result<Self, NativeGroundError> {
+-        let dto: NativeGroundCheckpointDto = serde_json::from_slice(bytes)
++        let raw: serde_json::Value = serde_json::from_slice(bytes)
++            .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint deserialize"))?;
++        let dto: NativeGroundCheckpointDto = serde_json::from_value(raw.clone())
+             .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint deserialize"))?;
+-        if dto.version != NATIVE_GROUND_CHECKPOINT_VERSION {
++        if !(1..=NATIVE_GROUND_CHECKPOINT_VERSION).contains(&dto.version) {
+             return Err(NativeGroundError::Invalid(
+                 "native-ground checkpoint version",
+             ));
+         }
++        if dto.version == NATIVE_GROUND_CHECKPOINT_VERSION
++            && ![
++                "generic_cold_endpoint_ids",
++                "generic_cold_cover",
++                "occupied_snow_event",
++            ]
++            .iter()
++            .all(|field| raw.get(*field).is_some())
++        {
++            return Err(NativeGroundError::Invalid(
++                "native-ground checkpoint v2 custody fields",
++            ));
++        }
++        if dto.version == 1
++            && [
++                "generic_cold_endpoint_ids",
++                "generic_cold_cover",
++                "occupied_snow_event",
++            ]
++            .iter()
++            .any(|field| raw.get(*field).is_some())
++        {
++            return Err(NativeGroundError::Invalid(
++                "native-ground checkpoint v1 custody fields",
++            ));
++        }
++        if dto.version == NATIVE_GROUND_CHECKPOINT_VERSION
++            && dto.generic_cold_endpoint_ids.is_empty()
++            && dto.generic_cold_cover.is_none()
++            && dto.occupied_snow_event.is_none()
++        {
++            return Err(NativeGroundError::Invalid(
++                "native-ground checkpoint empty v2 custody",
++            ));
++        }
+         if dto.parameters != parameters_to_dto(&parameters) {
+             return Err(NativeGroundError::Invalid(
+                 "native-ground checkpoint parameters",
+@@ -1989,6 +2082,61 @@ impl NativeGroundConsumer {
+         if !(pristine || bound) {
+             return Err(NativeGroundError::Invalid("native-ground checkpoint tuple"));
+         }
++        let generic_cold_endpoint_ids: BTreeSet<String> =
++            dto.generic_cold_endpoint_ids.iter().cloned().collect();
++        if generic_cold_endpoint_ids.len() != dto.generic_cold_endpoint_ids.len()
++            || generic_cold_endpoint_ids
++                .iter()
++                .any(|id| id.trim().is_empty())
++        {
++            return Err(NativeGroundError::Invalid(
++                "native-ground checkpoint generic cold lineage",
++            ));
++        }
++        let generic_cold_cover = dto
++            .generic_cold_cover
++            .map(|cover| SnowCoverState::restore_checkpoint_v1(&cover))
++            .transpose()
++            .map_err(|_| {
++                NativeGroundError::Invalid("native-ground checkpoint generic cold cover")
++            })?;
++        if (!generic_cold_endpoint_ids.is_empty() || dto.occupied_snow_event.is_some())
++            && generic_cold_cover.is_none()
++        {
++            return Err(NativeGroundError::Invalid(
++                "native-ground checkpoint generic cold owner",
++            ));
++        }
++        let occupied_snow_event = dto
++            .occupied_snow_event
++            .map(|event| occupied_snow_event_from_dto(&event, generic_cold_cover.as_ref()))
++            .transpose()?;
++        if let Some(event) = &occupied_snow_event {
++            let event_id = format!("event:{}", event.snow.event_id());
++            let receipt_id = format!("receipt:{}", event.snow.source().receipt_id);
++            if event.snow.event_id()
++                != event.snow.source().clock.ordinal.checked_add(1).ok_or(
++                    NativeGroundError::Invalid(
++                        "native-ground checkpoint occupied endpoint lineage",
++                    ),
++                )?
++                || !generic_cold_endpoint_ids.contains(&event_id)
++                || !generic_cold_endpoint_ids.contains(&receipt_id)
++            {
++                return Err(NativeGroundError::Invalid(
++                    "native-ground checkpoint occupied endpoint lineage",
++                ));
++            }
++        }
++        if dto.version == 1
++            && (!generic_cold_endpoint_ids.is_empty()
++                || generic_cold_cover.is_some()
++                || occupied_snow_event.is_some())
++        {
++            return Err(NativeGroundError::Invalid(
++                "native-ground checkpoint version custody",
++            ));
++        }
+         Ok(Self {
+             parameters,
+             profile,
+@@ -1997,9 +2145,9 @@ impl NativeGroundConsumer {
+             last,
+             last_end_time_s: dto.last_end_time_s,
+             consumed_interval_ids,
+-            generic_cold_endpoint_ids: BTreeSet::new(),
+-            generic_cold_cover: None,
+-            occupied_snow_event: None,
++            generic_cold_endpoint_ids,
++            generic_cold_cover,
++            occupied_snow_event: occupied_snow_event.map(Box::new),
+         })
+     }
+ 
+@@ -2630,6 +2778,19 @@ impl NativeGroundConsumer {
+     }
+ }
+ 
++/// Engine-owned V1/V2 optical asset identities for restart authentication.
++#[must_use]
++pub(crate) const fn generic_cold_optical_asset_identities() -> (
++    &'static str,
++    &'static str,
++    u64,
++    &'static str,
++    &'static str,
++    u64,
++) {
++    resolved::embedded_asset_identities()
++}
++
+ #[allow(clippy::too_many_arguments)] // One closure report has four independent conservation families.
+ fn material_closure(
+     liquid_mass_residual: f64,
+@@ -2708,9 +2869,10 @@ pub struct NativeGroundState {
+     pub soil: Vec<NativeGroundSoilLayer>,
+ }
+ 
+-const NATIVE_GROUND_CHECKPOINT_VERSION: u32 = 1;
++const NATIVE_GROUND_CHECKPOINT_VERSION: u32 = 2;
+ 
+ #[derive(serde::Serialize, serde::Deserialize)]
++#[serde(deny_unknown_fields)]
+ struct NativeGroundCheckpointDto {
+     version: u32,
+     parameters: NativeGroundParametersDto,
+@@ -2720,6 +2882,202 @@ struct NativeGroundCheckpointDto {
+     last: Option<NativeGroundIdentityDto>,
+     last_end_time_s: Option<f64>,
+     consumed_interval_ids: Vec<u64>,
++    #[serde(default)]
++    generic_cold_endpoint_ids: Vec<String>,
++    #[serde(default)]
++    generic_cold_cover: Option<SnowCoverCheckpointV1>,
++    #[serde(default)]
++    occupied_snow_event: Option<NativeGroundOccupiedSnowEventDto>,
++}
++
++/// Frozen pre-V2 wire layout. Its field order is part of Direct's legacy
++/// byte authentication and must not be routed through `serde_json::Value`.
++#[derive(serde::Serialize)]
++struct NativeGroundCheckpointV1Dto {
++    version: u32,
++    parameters: NativeGroundParametersDto,
++    profile: NativeGroundProfileDto,
++    state: NativeGroundStateDto,
++    binding: Option<NativeGroundBindingDto>,
++    last: Option<NativeGroundIdentityDto>,
++    last_end_time_s: Option<f64>,
++    consumed_interval_ids: Vec<u64>,
++}
++
++#[derive(serde::Serialize, serde::Deserialize)]
++#[serde(deny_unknown_fields)]
++struct NativeGroundOccupiedSnowEventDto {
++    cover: SnowCoverCheckpointV1,
++    event_id: u64,
++    source_clock: SnowCoverClockIdentityDto,
++    receipt_id: String,
++    receipt: ExternalDryReceiptCheckpointV1,
++    layer: DirectSnowLayerState,
++    upper_mass_kg_m2: f64,
++    upper_enthalpy_j_m2: f64,
++    lower_mass_kg_m2: Option<f64>,
++    lower_enthalpy_j_m2: Option<f64>,
++    stage: String,
++}
++
++#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
++#[serde(deny_unknown_fields)]
++struct SnowCoverClockIdentityDto {
++    tile: u64,
++    provider: u64,
++    ordinal: u64,
++    exact_start_seconds: u64,
++    exact_end_seconds: u64,
++}
++
++fn clock_to_dto(clock: &SnowCoverClockIdentity) -> SnowCoverClockIdentityDto {
++    SnowCoverClockIdentityDto {
++        tile: clock.tile,
++        provider: clock.provider,
++        ordinal: clock.ordinal,
++        exact_start_seconds: clock.exact_start_seconds,
++        exact_end_seconds: clock.exact_end_seconds,
++    }
++}
++
++fn clock_from_dto(dto: SnowCoverClockIdentityDto) -> SnowCoverClockIdentity {
++    SnowCoverClockIdentity {
++        tile: dto.tile,
++        provider: dto.provider,
++        ordinal: dto.ordinal,
++        exact_start_seconds: dto.exact_start_seconds,
++        exact_end_seconds: dto.exact_end_seconds,
++    }
++}
++
++fn occupied_snow_event_to_dto(
++    event: &NativeGroundOccupiedSnowEvent,
++) -> Result<NativeGroundOccupiedSnowEventDto, NativeGroundError> {
++    if event.stage != OccupiedSnowStage::GenericCold {
++        return Err(NativeGroundError::Unsupported(
++            "occupied snow checkpoint scope",
++        ));
++    }
++    Ok(NativeGroundOccupiedSnowEventDto {
++        cover: event
++            .cover
++            .checkpoint_v1()
++            .map_err(|_| NativeGroundError::Invalid("occupied snow cover checkpoint"))?,
++        event_id: event.snow.event_id(),
++        source_clock: clock_to_dto(&event.snow.source().clock),
++        receipt_id: event.snow.source().receipt_id.clone(),
++        receipt: event
++            .snow
++            .receipt()
++            .external_dry_checkpoint_v1()
++            .map_err(|_| NativeGroundError::Invalid("occupied snow receipt checkpoint"))?,
++        layer: event.snow.layer(),
++        upper_mass_kg_m2: event.snow.upper_mass().as_kg_m2(),
++        upper_enthalpy_j_m2: event.snow.upper_enthalpy().as_j_m2(),
++        lower_mass_kg_m2: event.snow.lower_mass().map(AreaMass::as_kg_m2),
++        lower_enthalpy_j_m2: event.snow.lower_enthalpy().map(AreaEnergy::as_j_m2),
++        stage: "generic_cold".into(),
++    })
++}
++
++fn occupied_snow_event_from_dto(
++    dto: &NativeGroundOccupiedSnowEventDto,
++    generic_cover: Option<&SnowCoverState>,
++) -> Result<NativeGroundOccupiedSnowEvent, NativeGroundError> {
++    if dto.stage != "generic_cold" || dto.event_id == 0 || dto.receipt_id.trim().is_empty() {
++        return Err(NativeGroundError::Invalid(
++            "occupied snow checkpoint custody",
++        ));
++    }
++    let cover = SnowCoverState::restore_checkpoint_v1(&dto.cover)
++        .map_err(|_| NativeGroundError::Invalid("occupied snow checkpoint cover"))?;
++    if generic_cover != Some(&cover) {
++        return Err(NativeGroundError::Invalid(
++            "occupied snow checkpoint cover lineage",
++        ));
++    }
++    let source = SnowReceiptIdentity {
++        clock: clock_from_dto(dto.source_clock),
++        receipt_id: dto.receipt_id.clone(),
++    };
++    if source.clock.tile != cover.next_clock().tile
++        || source.clock.provider != cover.next_clock().provider
++        || source.clock.ordinal.checked_add(1) != Some(cover.next_clock().ordinal)
++        || source.clock.exact_end_seconds != cover.next_clock().exact_start_seconds
++        || source
++            .clock
++            .exact_end_seconds
++            .checked_sub(source.clock.exact_start_seconds)
++            != Some(1800)
++    {
++        return Err(NativeGroundError::Invalid("occupied snow checkpoint clock"));
++    }
++    let receipt =
++        PrecipitationCaloricReceipt::restore_external_dry_checkpoint_v1(dto.receipt.clone())
++            .map_err(|_| NativeGroundError::Invalid("occupied snow checkpoint receipt"))?;
++    if receipt.vapor_pressure_provenance().source_identity() != source.receipt_id {
++        return Err(NativeGroundError::Invalid(
++            "occupied snow checkpoint receipt lineage",
++        ));
++    }
++    let snow = evolved_generic_cold_snow_from_checkpoint(dto, source, receipt)?;
++    Ok(NativeGroundOccupiedSnowEvent {
++        cover,
++        snow,
++        stage: OccupiedSnowStage::GenericCold,
++    })
++}
++
++fn evolved_generic_cold_snow_from_checkpoint(
++    dto: &NativeGroundOccupiedSnowEventDto,
++    source: SnowReceiptIdentity,
++    receipt: PrecipitationCaloricReceipt,
++) -> Result<NativeGroundDrySnow, NativeGroundError> {
++    if dto.lower_mass_kg_m2.is_some()
++        || dto.lower_enthalpy_j_m2.is_some()
++        || !dto.upper_mass_kg_m2.is_finite()
++        || dto.upper_mass_kg_m2 <= 0.0
++        || !dto.upper_enthalpy_j_m2.is_finite()
++        || dto.upper_enthalpy_j_m2 > 0.0
++    {
++        return Err(NativeGroundError::Invalid(
++            "occupied snow checkpoint material",
++        ));
++    }
++    let age = dto.layer.settle_day_count;
++    if !age.is_finite() || age < 0.0 {
++        return Err(NativeGroundError::Invalid(
++            "occupied snow checkpoint material",
++        ));
++    }
++    let canonical = DirectSnowLayerState::new(
++        dto.upper_mass_kg_m2 / 1000.0,
++        dto.upper_mass_kg_m2 / 100.0,
++        100.0,
++        age,
++    )
++    .with_stage3_thermal_liquid_state(
++        dto.upper_enthalpy_j_m2 / (2100.0 * dto.upper_mass_kg_m2),
++        0.0,
++        -dto.upper_enthalpy_j_m2,
++        0.0,
++    );
++    let temperature_k = TF + canonical.temperature_c;
++    if !(265.0..=TF).contains(&temperature_k) || dto.layer != canonical {
++        return Err(NativeGroundError::Invalid(
++            "occupied snow checkpoint material",
++        ));
++    }
++    Ok(NativeGroundDrySnow {
++        event_id: dto.event_id,
++        source,
++        receipt,
++        layer: canonical,
++        upper_mass: mass(dto.upper_mass_kg_m2)?,
++        upper_enthalpy: energy(dto.upper_enthalpy_j_m2)?,
++        lower_mass: None,
++        lower_enthalpy: None,
++    })
+ }
+ #[derive(serde::Serialize, serde::Deserialize, PartialEq)]
+ struct NativeGroundParametersDto {
+@@ -5872,6 +6230,7 @@ fn advance_native_ground_with_profile_and_rain(
+ mod tests {
+     #![allow(clippy::float_cmp)] // Several vectors assert required exact binary64 contact.
+     use super::*;
++    use sha2::Digest;
+ 
+     fn parameters() -> NativeGroundParameters {
+         NativeGroundParameters {
+@@ -8683,6 +9042,26 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn frozen_base_v1_rme_midnight_wire_retains_legacy_shape() {
++        const WIRE: &[u8] = include_bytes!(
++            "../../../docs/work-packages/20261217-native-snow-restart-001/artifacts/legacy-v1/native-ground-checkpoint-v1-rme-midnight.json"
++        );
++        assert_eq!(
++            format!("{:x}", sha2::Sha256::digest(WIRE)),
++            "57181f46945a149578b43678532d3a3fc55c7ed2229f768c39c218480401623b"
++        );
++        let raw: serde_json::Value = serde_json::from_slice(WIRE).expect("frozen V1 JSON");
++        assert_eq!(raw["version"], serde_json::json!(1));
++        for field in [
++            "generic_cold_endpoint_ids",
++            "generic_cold_cover",
++            "occupied_snow_event",
++        ] {
++            assert!(raw.get(field).is_none(), "V1 excludes {field}");
++        }
++    }
++
+     #[test]
+     fn snow_contact_exhausts_ordered_layers_then_runs_entire_clock() {
+         let (mut owner, mut cover, input) = contact_fixture();
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+index 76e21f43f..446db83c8 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+@@ -9,6 +9,7 @@ mod solver;
+ 
+ pub use radiation::{ColdRadiationGeometry, prepare as prepare_cold_radiation_geometry};
+ use raw_optics::ColdSolarPrepared;
++pub(crate) use raw_optics::embedded_asset_identities;
+ pub use raw_optics::{
+     ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics, ColdThermalPrepared,
+     prepare_cold_thermal_optics,
+@@ -764,11 +765,15 @@ pub enum NativeGroundGenericColdEndpointSeal {
+         event_id: u64,
+         source: SnowReceiptIdentity,
+     },
+-    Positive(NativeGroundGenericColdEndpoint),
++    // The admitted caloric receipt is substantially larger than the null and
++    // zero endpoint identities. Keep the sealed material custody heap-owned
++    // so the public endpoint discriminator remains compact without relaxing
++    // any receipt or restore validation.
++    Positive(Box<NativeGroundGenericColdEndpoint>),
+ }
+ 
+ impl NativeGroundGenericColdEndpointSeal {
+-    fn identity(&self) -> Option<(u64, &SnowReceiptIdentity)> {
++    pub(crate) fn identity(&self) -> Option<(u64, &SnowReceiptIdentity)> {
+         match self {
+             Self::Null => None,
+             Self::Zero { event_id, source } => Some((*event_id, source)),
+@@ -2178,15 +2183,16 @@ mod generic_clock_tests {
+         request.forcing.sw_diffuse_vis_w_m2 = 2.;
+         request.forcing.sw_direct_nir_w_m2 = 3.;
+         request.forcing.sw_diffuse_nir_w_m2 = 4.;
+-        clocks[1].endpoint =
+-            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
++        clocks[1].endpoint = NativeGroundGenericColdEndpointSeal::Positive(Box::new(
++            NativeGroundGenericColdEndpoint {
+                 event_id: 77,
+                 source: SnowReceiptIdentity {
+                     clock: clocks[0].clock.clone(),
+                     receipt_id: "foreign-second-endpoint".into(),
+                 },
+                 receipt: fixture().2.receipt().clone(),
+-            });
++            },
++        ));
+         assert!(
+             owner
+                 .propose_generic_cold_hour(
+@@ -2458,12 +2464,13 @@ mod generic_clock_tests {
+             .expect("occupied snow")
+             .snow
+             .clone();
+-        clocks[0].endpoint =
+-            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
++        clocks[0].endpoint = NativeGroundGenericColdEndpointSeal::Positive(Box::new(
++            NativeGroundGenericColdEndpoint {
+                 event_id: 91,
+                 source: pre_snow.source.clone(),
+                 receipt: pre_snow.receipt().clone(),
+-            });
++            },
++        ));
+         let geometry = prepare_cold_radiation_geometry(
+             43.068_584_402_488_334,
+             243.241_106_655_292_16,
+@@ -2511,8 +2518,8 @@ mod generic_clock_tests {
+         // The first clock is valid and is evaluated in the cloned candidate.
+         // Make only clock two's sealed endpoint foreign, so this cannot be
+         // rejected by the hour-level preflight before clock one runs.
+-        clocks[1].endpoint =
+-            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
++        clocks[1].endpoint = NativeGroundGenericColdEndpointSeal::Positive(Box::new(
++            NativeGroundGenericColdEndpoint {
+                 event_id: 77,
+                 source: SnowReceiptIdentity {
+                     clock: clocks[0].clock.clone(),
+@@ -2525,7 +2532,8 @@ mod generic_clock_tests {
+                     .snow
+                     .receipt()
+                     .clone(),
+-            });
++            },
++        ));
+         let source = NativeGroundDirectSourceIdentity {
+             source_id: "source".into(),
+             tile_id: "tile:0".into(),
+@@ -2706,7 +2714,7 @@ mod generic_clock_tests {
+                 thermal_interval_id: 10_001,
+                 cover_proposal_id: 10_002,
+                 clock: endpoint.source.clock.clone(),
+-                endpoint: NativeGroundGenericColdEndpointSeal::Positive(endpoint),
++                endpoint: NativeGroundGenericColdEndpointSeal::Positive(Box::new(endpoint)),
+             },
+             NativeGroundGenericColdClockIdentity {
+                 run_id: 20_240_501,
+@@ -2733,15 +2741,16 @@ mod generic_clock_tests {
+         let before = owner.clone();
+         let mut failing_clocks = clocks.clone();
+         let foreign_clock = failing_clocks[0].clock.clone();
+-        failing_clocks[1].endpoint =
+-            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
++        failing_clocks[1].endpoint = NativeGroundGenericColdEndpointSeal::Positive(Box::new(
++            NativeGroundGenericColdEndpoint {
+                 event_id: 2,
+                 source: SnowReceiptIdentity {
+                     clock: foreign_clock,
+                     receipt_id: "foreign-second-endpoint".into(),
+                 },
+                 receipt: snow.receipt().clone(),
+-            });
++            },
++        ));
+         assert!(
+             owner
+                 .propose_generic_cold_hour(
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+index a022a5711..e98203f0d 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+@@ -20,6 +20,26 @@ const WAVE_COUNT: usize = 4_336;
+ const THERMAL_CHANNELS: usize = 4;
+ const SIGMA: f64 = 5.670_374_419_184_429_4e-8;
+ 
++/// Immutable engine asset identities bound into supplied-V2 restart custody.
++#[must_use]
++pub(crate) const fn embedded_asset_identities() -> (
++    &'static str,
++    &'static str,
++    u64,
++    &'static str,
++    &'static str,
++    u64,
++) {
++    (
++        "OPENWEPP_COLD_RAW_BASIS_V1",
++        BASIS_V1_SHA256,
++        BASIS_LEN as u64,
++        "OPENWEPP_COLD_RAW_BASIS_V2",
++        BASIS_V2_SHA256,
++        BASIS_LEN as u64,
++    )
++}
++
+ static EMBEDDED_V1: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v1.bin");
+ static EMBEDDED_V2: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v2.bin");
+ static VALIDATED_V1: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+index 31a47edc5..0d08c0b0b 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+@@ -2294,13 +2294,13 @@ mod tests {
+                 };
+                 let event_id = clock.clock_ordinal + 1;
+                 match admit_dry_snow_receipt(wire).expect("canonical frozen endpoint admission") {
+-                    Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(
++                    Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(Box::new(
+                         NativeGroundGenericColdEndpoint {
+                             event_id,
+                             source,
+                             receipt,
+                         },
+-                    ),
++                    )),
+                     None => NativeGroundGenericColdEndpointSeal::Zero { event_id, source },
+                 }
+             }
+@@ -2489,6 +2489,57 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn supplied_generic_cold_checkpoint_round_trips_occupied_custody_and_rejects_mutations() {
++        let (owner, _, _) = original_clock_ten_seed();
++        let checkpoint = owner.serialize_checkpoint().expect("checkpoint");
++        let restored =
++            NativeGroundConsumer::restore_checkpoint(owner.parameters.clone(), &checkpoint)
++                .expect("restored supplied cold checkpoint");
++        assert_eq!(restored, owner);
++
++        for mutate in [
++            |checkpoint: &mut serde_json::Value| {
++                checkpoint["generic_cold_cover"]["shape_exponent"] = serde_json::json!(1.0);
++            },
++            |checkpoint: &mut serde_json::Value| {
++                checkpoint["occupied_snow_event"]["receipt"]["evaluations"] = serde_json::json!(0);
++            },
++            |checkpoint: &mut serde_json::Value| {
++                checkpoint["occupied_snow_event"]["upper_mass_kg_m2"] = serde_json::json!(0.0);
++            },
++            |checkpoint: &mut serde_json::Value| {
++                checkpoint["generic_cold_endpoint_ids"] = serde_json::json!([]);
++            },
++            |checkpoint: &mut serde_json::Value| {
++                checkpoint["generic_cold_endpoint_ids"]
++                    .as_array_mut()
++                    .expect("endpoint ids")
++                    .push(serde_json::json!("event:10"));
++            },
++            |checkpoint: &mut serde_json::Value| {
++                checkpoint["occupied_snow_event"]["receipt_id"] = serde_json::json!("foreign");
++            },
++            |checkpoint: &mut serde_json::Value| {
++                checkpoint
++                    .as_object_mut()
++                    .expect("checkpoint object")
++                    .remove("generic_cold_cover");
++            },
++        ] {
++            let mut tampered: serde_json::Value =
++                serde_json::from_slice(&checkpoint).expect("json");
++            mutate(&mut tampered);
++            assert!(
++                NativeGroundConsumer::restore_checkpoint(
++                    owner.parameters.clone(),
++                    &serde_json::to_vec(&tampered).expect("bytes"),
++                )
++                .is_err()
++            );
++        }
++    }
++
+     fn generic_cold_fixture() -> (
+         NativeGroundConsumer,
+         NativeGroundRunRequest,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/snow_cover.rs b/crates/openwepp-hillslope-orchestrator/src/snow_cover.rs
+index a32521c3e..c381660c2 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/snow_cover.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/snow_cover.rs
+@@ -74,6 +74,24 @@ pub struct SnowCoverState {
+     next_clock: SnowCoverClockIdentity,
+     regime: SnowCoverSourceRegime,
+ }
++
++/// Closed checkpoint form of committed cover/history custody.
++#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct SnowCoverCheckpointV1 {
++    pub version: u32,
++    pub fraction: f64,
++    pub history_kg_m2: f64,
++    pub prior_drainage_kg_m2: f64,
++    pub shape_exponent: f64,
++    pub tile: u64,
++    pub provider: u64,
++    pub sigma_topo_m: f64,
++    pub clock_ordinal: u64,
++    pub exact_start_seconds: u64,
++    pub exact_end_seconds: u64,
++    pub regime: String,
++}
+ /// Provenance-qualified site input used to derive the CTSM cover exponent.
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ pub struct SnowCoverSiteIdentity {
+@@ -136,6 +154,64 @@ impl SnowCoverState {
+     pub const fn site(&self) -> SnowCoverSiteIdentity {
+         self.site
+     }
++
++    /// Exports complete committed cover custody, never a pending proposal.
++    pub fn checkpoint_v1(&self) -> Result<SnowCoverCheckpointV1, SnowCoverError> {
++        if self.regime != SnowCoverSourceRegime::SelectedNonlakeNonurban {
++            return Err(SnowCoverError::UnsupportedScope);
++        }
++        Ok(SnowCoverCheckpointV1 {
++            version: 1,
++            fraction: self.fraction.get(),
++            history_kg_m2: self.history.get(),
++            prior_drainage_kg_m2: self.prior_drainage.get(),
++            shape_exponent: self.shape_exponent,
++            tile: self.site.tile,
++            provider: self.site.provider,
++            sigma_topo_m: self.site.sigma_topo_m,
++            clock_ordinal: self.next_clock.ordinal,
++            exact_start_seconds: self.next_clock.exact_start_seconds,
++            exact_end_seconds: self.next_clock.exact_end_seconds,
++            regime: match self.regime {
++                SnowCoverSourceRegime::SelectedNonlakeNonurban => "selected",
++                SnowCoverSourceRegime::Unsupported => "unsupported",
++            }
++            .into(),
++        })
++    }
++
++    /// Restores only a complete committed selected-regime cover state.
++    pub fn restore_checkpoint_v1(dto: &SnowCoverCheckpointV1) -> Result<Self, SnowCoverError> {
++        let regime = match dto.regime.as_str() {
++            "selected" => SnowCoverSourceRegime::SelectedNonlakeNonurban,
++            _ => return Err(SnowCoverError::InvalidDomain),
++        };
++        if dto.version != 1 {
++            return Err(SnowCoverError::InvalidDomain);
++        }
++        let restored = Self::new(
++            SnowFraction::new(dto.fraction)?,
++            SnowMassKgM2::new(dto.history_kg_m2)?,
++            SnowMassKgM2::new(dto.prior_drainage_kg_m2)?,
++            SnowCoverSiteIdentity {
++                tile: dto.tile,
++                provider: dto.provider,
++                sigma_topo_m: dto.sigma_topo_m,
++            },
++            SnowCoverClockIdentity {
++                tile: dto.tile,
++                provider: dto.provider,
++                ordinal: dto.clock_ordinal,
++                exact_start_seconds: dto.exact_start_seconds,
++                exact_end_seconds: dto.exact_end_seconds,
++            },
++            regime,
++        )?;
++        if restored.shape_exponent.to_bits() != dto.shape_exponent.to_bits() {
++            return Err(SnowCoverError::InvalidDomain);
++        }
++        Ok(restored)
++    }
+ }
+ 
+ #[derive(Clone, Debug)]
+@@ -935,4 +1011,18 @@ mod tests {
+         .expect("positive represented liquid-bearing snow is not exhausted");
+         assert_eq!(liquid_bearing.f_end, proposal.f_pre_flux());
+     }
++
++    #[test]
++    fn checkpoint_round_trip_preserves_committed_cover_custody_and_rejects_regime() {
++        let state = state(0.25, 1.0);
++        let dto = state.checkpoint_v1().expect("checkpoint");
++        let restored = SnowCoverState::restore_checkpoint_v1(&dto).expect("restore");
++        assert_eq!(restored, state);
++        let mut invalid = dto.clone();
++        invalid.regime = "unsupported".into();
++        assert!(SnowCoverState::restore_checkpoint_v1(&invalid).is_err());
++        let mut invalid_shape = dto;
++        invalid_shape.shape_exponent = 1.0;
++        assert!(SnowCoverState::restore_checkpoint_v1(&invalid_shape).is_err());
++    }
+ }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs b/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs
+index 39b87f843..3710fe993 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs
+@@ -338,11 +338,11 @@ impl DirectGenericColdRunInput {
+                         };
+                         match admit_dry_snow_receipt(receipt).map_err(|_| invalid())? {
+                             Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(
+-                                NativeGroundGenericColdEndpoint {
++                                Box::new(NativeGroundGenericColdEndpoint {
+                                     event_id,
+                                     source,
+                                     receipt,
+-                                },
++                                }),
+                             ),
+                             None => NativeGroundGenericColdEndpointSeal::Zero { event_id, source },
+                         }
+@@ -424,6 +424,44 @@ impl DirectGenericColdRunInput {
+     pub fn binding(&self) -> &Binding {
+         &self.binding
+     }
++
++    /// Exact non-null endpoint lineage for an already committed cold prefix.
++    pub(crate) fn restart_endpoint_ids(
++        &self,
++        committed_day_ordinal: u64,
++    ) -> Option<std::collections::BTreeSet<String>> {
++        let count = usize::try_from(committed_day_ordinal.checked_add(1)?).ok()?;
++        self.days.get(..count).map(|days| {
++            days.iter()
++                .flat_map(DirectGenericColdDayInput::restart_endpoint_ids)
++                .flat_map(|(event_id, source)| {
++                    [
++                        format!("event:{event_id}"),
++                        format!("receipt:{}", source.receipt_id),
++                    ]
++                })
++                .collect()
++        })
++    }
++
++    pub(crate) fn restart_auxiliary_interval_ids(
++        &self,
++        committed_day_ordinal: u64,
++    ) -> Option<std::collections::BTreeSet<u64>> {
++        let count = usize::try_from(committed_day_ordinal.checked_add(1)?).ok()?;
++        self.days.get(..count).map(|days| {
++            days.iter()
++                .flat_map(DirectGenericColdDayInput::restart_auxiliary_interval_ids)
++                .collect()
++        })
++    }
++
++    /// Fresh private seal minted only by complete all-days requalification.
++    pub(crate) fn restart_seal(&self) -> Option<DirectGenericColdRunSeal> {
++        self.days
++            .first()
++            .map(DirectGenericColdDayInput::restart_seal)
++    }
+ }
+ 
+ fn validate_cold_receipt(
+diff --git a/crates/openwepp-meteorology/Cargo.toml b/crates/openwepp-meteorology/Cargo.toml
+index 76517fa4e..29f6cff73 100644
+--- a/crates/openwepp-meteorology/Cargo.toml
++++ b/crates/openwepp-meteorology/Cargo.toml
+@@ -12,3 +12,4 @@ workspace = true
+ 
+ [dependencies]
+ openwepp-unit-boundary = { path = "../openwepp-unit-boundary", version = "0.1.0" }
++serde = { version = "1", features = ["derive"] }
+diff --git a/crates/openwepp-meteorology/src/precipitation_caloric.rs b/crates/openwepp-meteorology/src/precipitation_caloric.rs
+index 956432ac5..69c549988 100644
+--- a/crates/openwepp-meteorology/src/precipitation_caloric.rs
++++ b/crates/openwepp-meteorology/src/precipitation_caloric.rs
+@@ -227,6 +227,31 @@ pub struct ExternalDryReceiptInput {
+     pub witness: Option<ExternalDryReceiptWitness>,
+ }
+ 
++/// Closed JSON-safe custody for a re-admissible external dry-snow receipt.
++///
++/// This is deliberately an input to the canonical re-admission gate, rather
++/// than a serialization of its private receipt internals.
++#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct ExternalDryReceiptCheckpointV1 {
++    pub version: u32,
++    pub mass_kg_m2: f64,
++    pub enthalpy_j_m2: f64,
++    pub temperature_k: f64,
++    pub humidity_convention: String,
++    pub conversion_method: String,
++    pub conversion_reference: String,
++    pub source_identity: String,
++    pub support: String,
++    pub units: String,
++    pub air_temperature_k: f64,
++    pub actual_vapor_pressure_pa: f64,
++    pub evaluations: u64,
++    pub midpoint_evaluations: u64,
++    pub half_width_k: f64,
++    pub absolute_residual_kg_m3: f64,
++}
++
+ /// Complete bounded producer witness carried with a positive sealed result.
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub struct ExternalDryReceiptWitness {
+@@ -257,6 +282,9 @@ pub struct PrecipitationCaloricReceipt {
+     vapor_pressure_provenance: VaporPressureProvenance,
+     /// Bounded solver evidence.
+     convergence: ConvergenceMetadata,
++    /// Original externally sealed witness for a dry-receipt admission. This
++    /// remains absent for receipts created by the canonical producer.
++    external_dry_witness: Option<ExternalDryReceiptWitness>,
+ }
+ 
+ impl PrecipitationCaloricReceipt {
+@@ -300,6 +328,158 @@ impl PrecipitationCaloricReceipt {
+     pub const fn convergence(&self) -> ConvergenceMetadata {
+         self.convergence
+     }
++    /// Exact external dry witness retained for checkpoint custody.
++    #[must_use]
++    pub const fn external_dry_witness(&self) -> Option<ExternalDryReceiptWitness> {
++        self.external_dry_witness
++    }
++
++    /// Reconstructs the only canonical re-admission input for checkpoint
++    /// custody. Internally produced or non-dry receipts have no such route.
++    ///
++    /// # Errors
++    ///
++    /// Returns a typed admission error unless this is an externally admitted
++    /// positive dry receipt with its original witness.
++    pub fn external_dry_re_admission_input(
++        &self,
++    ) -> Result<ExternalDryReceiptInput, PrecipitationCaloricError> {
++        let witness = self.external_dry_witness.ok_or(
++            PrecipitationCaloricError::ExternalDryReceiptAdmission {
++                detail: "checkpoint unsupported origin",
++            },
++        )?;
++        if self.phase != PrescribedPrecipitationPhase::DrySnow
++            || self.caloric_model_id != PrecipitationCaloricModelId::ExternalDrySnowV1
++            || self.producer_profile != PrecipitationCaloricProducerProfile::ExternalHpCaloricV1
++        {
++            return Err(PrecipitationCaloricError::ExternalDryReceiptAdmission {
++                detail: "checkpoint profile",
++            });
++        }
++        Ok(ExternalDryReceiptInput {
++            mass: self.mass,
++            enthalpy: self.enthalpy,
++            temperature: Some(self.temperature),
++            vapor_pressure_provenance: self.vapor_pressure_provenance.clone(),
++            witness: Some(witness),
++        })
++    }
++
++    /// Exports the complete external dry-receipt witness required for a
++    /// checkpoint restore. Receipts without that sealed external lineage are
++    /// intentionally not checkpointable through this route.
++    ///
++    /// # Errors
++    ///
++    /// Returns a typed admission error for a non-external, non-dry, or
++    /// witness-incomplete receipt.
++    pub fn external_dry_checkpoint_v1(
++        &self,
++    ) -> Result<ExternalDryReceiptCheckpointV1, PrecipitationCaloricError> {
++        let input = self.external_dry_re_admission_input()?;
++        let witness =
++            input
++                .witness
++                .ok_or(PrecipitationCaloricError::ExternalDryReceiptAdmission {
++                    detail: "checkpoint witness",
++                })?;
++        Ok(ExternalDryReceiptCheckpointV1 {
++            version: 1,
++            mass_kg_m2: input.mass.as_kg_m2(),
++            enthalpy_j_m2: input.enthalpy.as_j_m2(),
++            temperature_k: input
++                .temperature
++                .ok_or(PrecipitationCaloricError::ExternalDryReceiptAdmission {
++                    detail: "checkpoint temperature",
++                })?
++                .as_kelvin(),
++            humidity_convention: match input.vapor_pressure_provenance.convention() {
++                HumidityConvention::DirectVaporPressure => "direct_vapor_pressure",
++                HumidityConvention::RelativeHumidityWater => "relative_humidity_water",
++                HumidityConvention::RelativeHumidityIce => "relative_humidity_ice",
++            }
++            .into(),
++            conversion_method: input.vapor_pressure_provenance.conversion_method().into(),
++            conversion_reference: input
++                .vapor_pressure_provenance
++                .conversion_reference()
++                .into(),
++            source_identity: input.vapor_pressure_provenance.source_identity().into(),
++            support: input.vapor_pressure_provenance.support().into(),
++            units: input.vapor_pressure_provenance.units().into(),
++            air_temperature_k: witness.air_temperature.as_kelvin(),
++            actual_vapor_pressure_pa: witness.actual_vapor_pressure.as_pascals(),
++            evaluations: witness.evaluations,
++            midpoint_evaluations: witness.midpoint_evaluations,
++            half_width_k: witness.half_width_k,
++            absolute_residual_kg_m3: witness.absolute_residual_kg_m3,
++        })
++    }
++
++    /// Re-admits one closed checkpoint payload through the ordinary external
++    /// dry-receipt witness validation.
++    ///
++    /// # Errors
++    ///
++    /// Returns the ordinary typed admission error when the record is not a
++    /// complete, valid external dry receipt.
++    pub fn restore_external_dry_checkpoint_v1(
++        checkpoint: ExternalDryReceiptCheckpointV1,
++    ) -> Result<Self, PrecipitationCaloricError> {
++        if checkpoint.version != 1 {
++            return Err(PrecipitationCaloricError::ExternalDryReceiptAdmission {
++                detail: "checkpoint version",
++            });
++        }
++        let convention = match checkpoint.humidity_convention.as_str() {
++            "direct_vapor_pressure" => HumidityConvention::DirectVaporPressure,
++            "relative_humidity_water" => HumidityConvention::RelativeHumidityWater,
++            "relative_humidity_ice" => HumidityConvention::RelativeHumidityIce,
++            _ => {
++                return Err(PrecipitationCaloricError::ExternalDryReceiptAdmission {
++                    detail: "checkpoint humidity convention",
++                });
++            }
++        };
++        let invalid = || PrecipitationCaloricError::ExternalDryReceiptAdmission {
++            detail: "checkpoint typed operand",
++        };
++        let admitted = admit_external_dry_receipt(ExternalDryReceiptInput {
++            mass: AreaMass::try_new(checkpoint.mass_kg_m2).map_err(|_| invalid())?,
++            enthalpy: AreaEnergy::try_new(checkpoint.enthalpy_j_m2).map_err(|_| invalid())?,
++            temperature: Some(
++                TemperatureKelvin::try_new(checkpoint.temperature_k).map_err(|_| invalid())?,
++            ),
++            vapor_pressure_provenance: VaporPressureProvenance::try_new(
++                convention,
++                checkpoint.conversion_method,
++                checkpoint.conversion_reference,
++                checkpoint.source_identity,
++                checkpoint.support,
++                checkpoint.units,
++            )?,
++            witness: Some(ExternalDryReceiptWitness {
++                air_temperature: TemperatureKelvin::try_new(checkpoint.air_temperature_k)
++                    .map_err(|_| invalid())?,
++                actual_vapor_pressure: ActualVaporPressurePascals::try_new(
++                    checkpoint.actual_vapor_pressure_pa,
++                )?,
++                evaluations: checkpoint.evaluations,
++                midpoint_evaluations: checkpoint.midpoint_evaluations,
++                half_width_k: checkpoint.half_width_k,
++                absolute_residual_kg_m3: checkpoint.absolute_residual_kg_m3,
++            }),
++        })?;
++        match admitted {
++            PrecipitationCaloricResult::Receipt(receipt) => Ok(receipt),
++            PrecipitationCaloricResult::ZeroMass(_) => {
++                Err(PrecipitationCaloricError::ExternalDryReceiptAdmission {
++                    detail: "checkpoint zero receipt",
++                })
++            }
++        }
++    }
+ }
+ 
+ /// Sealed zero-mass result payload without a solved temperature or convergence.
+@@ -444,6 +624,7 @@ pub fn produce(
+             enthalpy,
+             vapor_pressure_provenance: input.vapor_pressure_provenance,
+             convergence,
++            external_dry_witness: None,
+         },
+     ))
+ }
+@@ -521,6 +702,7 @@ pub fn admit_external_dry_receipt(
+             enthalpy: input.enthalpy,
+             vapor_pressure_provenance: input.vapor_pressure_provenance,
+             convergence,
++            external_dry_witness: Some(witness),
+         },
+     ))
+ }
+@@ -1076,6 +1258,33 @@ mod tests {
+         );
+     }
+ 
++    fn assert_external_dry_checkpoint_round_trip(
++        accepted: &PrecipitationCaloricReceipt,
++        sealed: &PrecipitationCaloricReceipt,
++    ) {
++        let restored = admit_external_dry_receipt(
++            accepted
++                .external_dry_re_admission_input()
++                .expect("checkpoint input"),
++        )
++        .expect("checkpoint re-admission");
++        assert_eq!(
++            restored,
++            PrecipitationCaloricResult::Receipt(accepted.clone())
++        );
++        let checkpoint = accepted.external_dry_checkpoint_v1().expect("checkpoint");
++        let checkpoint_restored =
++            PrecipitationCaloricReceipt::restore_external_dry_checkpoint_v1(checkpoint.clone())
++                .expect("checkpoint restore");
++        assert_eq!(checkpoint_restored, *accepted);
++        let mut corrupted = checkpoint;
++        corrupted.actual_vapor_pressure_pa += 1.0;
++        assert!(
++            PrecipitationCaloricReceipt::restore_external_dry_checkpoint_v1(corrupted).is_err()
++        );
++        assert!(sealed.external_dry_re_admission_input().is_err());
++    }
++
+     #[test]
+     fn external_dry_admission_replays_witness_and_preserves_supplied_enthalpy_bits() {
+         let provenance = VaporPressureProvenance::try_new(
+@@ -1123,6 +1332,9 @@ mod tests {
+             accepted.enthalpy().as_j_m2().to_bits(),
+             sealed.enthalpy().as_j_m2().to_bits()
+         );
++        assert_eq!(accepted.external_dry_witness(), Some(witness));
++        assert_eq!(sealed.external_dry_witness(), None);
++        assert_external_dry_checkpoint_round_trip(&accepted, &sealed);
+ 
+         let altered = admit_external_dry_receipt(ExternalDryReceiptInput {
+             mass: sealed.mass(),
+diff --git a/crates/openwepp-runner/src/bin/openwepp-cli-hill.rs b/crates/openwepp-runner/src/bin/openwepp-cli-hill.rs
+index 57087d647..7aab07048 100644
+--- a/crates/openwepp-runner/src/bin/openwepp-cli-hill.rs
++++ b/crates/openwepp-runner/src/bin/openwepp-cli-hill.rs
+@@ -128,6 +128,17 @@ fn parse_cli_args(args: &[String]) -> Result<CliAction, String> {
+             "--direct-default-candidate" => {
+                 set_default_activation(&mut state)?;
+             }
++            // Supplied-native restart flags are consumed by the native
++            // runfile selector from the original argv; keeping them here
++            // makes the operation explicit without widening the common
++            // HillslopeRunRequest API.
++            "--supplied-native-stop-after-commit" => {}
++            "--supplied-native-resume" => {
++                let _ = next_cli_value(args, &mut cursor, "--supplied-native-resume")?;
++            }
++            "--supplied-native-checkpoint-sha256" => {
++                let _ = next_cli_value(args, &mut cursor, "--supplied-native-checkpoint-sha256")?;
++            }
+             "--help" | "-h" => return Ok(CliAction::Help),
+             flag => {
+                 return Err(format!("CLIHILL-E-001 unrecognized argument {flag}"));
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+index b75b7b94c..1c329fbbc 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -401,12 +401,28 @@ pub(crate) fn publish_native_day(
+         return Err(NativeDayPublicationError::UnsupportedPlatform);
+     }
+     #[cfg(unix)]
+-    publish_native_day_unix(request)
++    publish_native_day_unix(request, false)
++}
++
++/// Completes the sole authenticated orphan-result recovery transition. Callers
++/// must have already authenticated restart custody before reaching this entry.
++pub(crate) fn recover_authenticated_native_day(
++    request: &NativeDayPublication<'_>,
++) -> Result<(), NativeDayPublicationError> {
++    validate_request(request)?;
++    #[cfg(not(unix))]
++    {
++        let _ = request;
++        return Err(NativeDayPublicationError::UnsupportedPlatform);
++    }
++    #[cfg(unix)]
++    publish_native_day_unix(request, true)
+ }
+ 
+ #[cfg(unix)]
+ fn publish_native_day_unix(
+     request: &NativeDayPublication<'_>,
++    allow_authenticated_orphan_recovery: bool,
+ ) -> Result<(), NativeDayPublicationError> {
+     let day_dir = request
+         .native_daily
+@@ -419,7 +435,13 @@ fn publish_native_day_unix(
+     match (path_state(&result)?, path_state(&manifest)?) {
+         (PathState::Missing, PathState::Missing) => publish_new(request, &result, &manifest),
+         (PathState::Regular, PathState::Regular) => validate_retry(request, &result, &manifest),
+-        (PathState::Missing, _) | (_, PathState::Missing) => Err(
++        // A process can die after the create-only sink link and before the
++        // manifest link. Recover only the exact authenticated candidate; a
++        // foreign or changed sink remains fail-closed.
++        (PathState::Regular, PathState::Missing) if allow_authenticated_orphan_recovery => {
++            recover_result_manifest(request, &result, &manifest)
++        }
++        (PathState::Regular, PathState::Missing) | (PathState::Missing, _) => Err(
+             NativeDayPublicationError::Existing("orphaned result/manifest pair"),
+         ),
+         _ => Err(NativeDayPublicationError::Existing(
+@@ -428,6 +450,28 @@ fn publish_native_day_unix(
+     }
+ }
+ 
++#[cfg(unix)]
++fn recover_result_manifest(
++    request: &NativeDayPublication<'_>,
++    result: &Path,
++    manifest: &Path,
++) -> Result<(), NativeDayPublicationError> {
++    if read_regular(result)? != request.sink_bytes {
++        return Err(NativeDayPublicationError::Conflict(
++            "result bytes differ from candidate",
++        ));
++    }
++    let bytes = manifest_bytes(request)?;
++    let staged = stage_bytes(manifest, &bytes, request.day_ordinal)?;
++    let outcome = create_link(&staged.path, manifest);
++    let cleanup = remove_owned_file(&staged);
++    cleanup?;
++    match outcome {
++        Ok(()) => validate_retry(request, result, manifest),
++        Err(error) => Err(error),
++    }
++}
++
+ #[cfg(unix)]
+ fn publish_new(
+     request: &NativeDayPublication<'_>,
+@@ -554,6 +598,15 @@ fn manifest_bytes(
+     serde_json::to_vec(&value).map_err(|_| NativeDayPublicationError::Manifest("serialize"))
+ }
+ 
++/// Deterministic bytes for checkpoint custody before either day object is
++/// visible. Publication reuses this same canonical manifest representation.
++pub(crate) fn preview_native_day_manifest(
++    request: &NativeDayPublication<'_>,
++) -> Result<Vec<u8>, NativeDayPublicationError> {
++    validate_request(request)?;
++    manifest_bytes(request)
++}
++
+ fn validate_request(request: &NativeDayPublication<'_>) -> Result<(), NativeDayPublicationError> {
+     validate_sink_header(request)?;
+     if !is_digest(request.supplied_json_sha256) {
+@@ -4640,7 +4693,7 @@ fn path_state(path: &Path) -> Result<PathState, NativeDayPublicationError> {
+         Err(source) => Err(io("inspect target", path, source)),
+     }
+ }
+-fn read_regular(path: &Path) -> Result<Vec<u8>, NativeDayPublicationError> {
++pub(crate) fn read_regular(path: &Path) -> Result<Vec<u8>, NativeDayPublicationError> {
+     if !matches!(path_state(path)?, PathState::Regular) {
+         return Err(NativeDayPublicationError::Existing("nonregular target"));
+     }
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+index 08cc1cbe3..7a88f3fb3 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -2,10 +2,12 @@
+ 
+ use std::collections::BTreeMap;
+ use std::fs;
++use std::io::Write;
+ use std::path::{Path, PathBuf};
+ 
+ use openwepp_hillslope_orchestrator::{
+-    DirectExecutorMode, DirectFrameExecutor, supplied_native_contract::DirectGenericColdRunInput,
++    DirectExecutorMode, DirectFrameExecutor, DirectSuppliedNativeV2RestartContext,
++    DirectSuppliedNativeV2RestoreInputs, supplied_native_contract::DirectGenericColdRunInput,
+ };
+ use serde::{Deserialize, Serialize};
+ 
+@@ -20,7 +22,8 @@ use crate::shared::{
+ 
+ use super::supplied_native::{self, SuppliedNativeGroundRunV1};
+ use super::supplied_native_publication::{
+-    AtomicCreateOnly, NativeDayPublication, atomic_create_only, publish_native_day,
++    AtomicCreateOnly, NativeDayPublication, atomic_create_only, preview_native_day_manifest,
++    publish_native_day, read_regular, recover_authenticated_native_day,
+ };
+ 
+ const NATIVE_KEY: &str = "supplied_native_ground_v1";
+@@ -51,6 +54,201 @@ struct NativeFinalManifest {
+     output_checksums: BTreeMap<String, String>,
+ }
+ 
++#[derive(Debug, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++struct SuppliedNativeRestartMarker {
++    schema: String,
++    checkpoint_sha256: String,
++    context: RestartContextWire,
++}
++
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++struct SuppliedNativeRestartTransaction {
++    schema: String,
++    checkpoint_sha256: String,
++    sink_sha256: String,
++    manifest_sha256: String,
++    context: RestartContextWire,
++}
++
++/// One self-contained pre-visibility custody object.  It is created before
++/// any checkpoint/stage component so abrupt loss cannot leave unrecoverable
++/// partial restart debris.
++#[derive(Debug, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++struct SuppliedNativeRestartEnvelope {
++    schema: String,
++    checkpoint: Vec<u8>,
++    sink: Vec<u8>,
++    manifest: Vec<u8>,
++    transaction: SuppliedNativeRestartTransaction,
++}
++
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++struct RestartContextWire {
++    runfile_sha256: String,
++    supplied_sha256: String,
++    committed_day_ordinal: u64,
++    committed_day_interval_id: u64,
++    committed_sink_sha256: String,
++    committed_day_manifest_sha256: String,
++}
++
++impl From<RestartContextWire> for DirectSuppliedNativeV2RestartContext {
++    fn from(value: RestartContextWire) -> Self {
++        Self {
++            runfile_sha256: value.runfile_sha256,
++            supplied_sha256: value.supplied_sha256,
++            committed_day_ordinal: value.committed_day_ordinal,
++            committed_day_interval_id: value.committed_day_interval_id,
++            committed_sink_sha256: value.committed_sink_sha256,
++            committed_day_manifest_sha256: value.committed_day_manifest_sha256,
++        }
++    }
++}
++
++impl From<&DirectSuppliedNativeV2RestartContext> for RestartContextWire {
++    fn from(value: &DirectSuppliedNativeV2RestartContext) -> Self {
++        Self {
++            runfile_sha256: value.runfile_sha256.clone(),
++            supplied_sha256: value.supplied_sha256.clone(),
++            committed_day_ordinal: value.committed_day_ordinal,
++            committed_day_interval_id: value.committed_day_interval_id,
++            committed_sink_sha256: value.committed_sink_sha256.clone(),
++            committed_day_manifest_sha256: value.committed_day_manifest_sha256.clone(),
++        }
++    }
++}
++
++fn is_canonical_sha256(value: &str) -> bool {
++    value.len() == 64
++        && value.bytes().all(|byte| {
++            byte.is_ascii_digit() || (byte.is_ascii_lowercase() && byte.is_ascii_hexdigit())
++        })
++}
++
++fn validate_restart_envelope(
++    envelope: SuppliedNativeRestartEnvelope,
++) -> Result<SuppliedNativeRestartEnvelope, HillslopeCliError> {
++    let transaction = &envelope.transaction;
++    if envelope.schema != "openwepp.supplied-native-v2-restart-envelope-v1"
++        || transaction.schema != "openwepp.supplied-native-v2-restart-transaction-v1"
++        || !is_canonical_sha256(&transaction.checkpoint_sha256)
++        || !is_canonical_sha256(&transaction.sink_sha256)
++        || !is_canonical_sha256(&transaction.manifest_sha256)
++        || sha256_bytes_hex(&envelope.checkpoint) != transaction.checkpoint_sha256
++        || sha256_bytes_hex(&envelope.sink) != transaction.sink_sha256
++        || sha256_bytes_hex(&envelope.manifest) != transaction.manifest_sha256
++        || transaction.context.committed_sink_sha256 != transaction.sink_sha256
++        || transaction.context.committed_day_manifest_sha256 != transaction.manifest_sha256
++    {
++        return Err(admission("supplied_native_v2.restart_envelope"));
++    }
++    Ok(envelope)
++}
++
++/// Reconstruct the only admissible pre-restart receipt and request prefixes
++/// from freshly qualified input. Both markerless recovery and marker-present
++/// restore use this one path so their history admission cannot diverge.
++fn qualified_restart_prefix_ids(
++    common: &supplied_native::SuppliedNativeGroundRunV1,
++    committed_day_ordinal: u64,
++) -> Result<
++    (
++        std::collections::BTreeSet<String>,
++        std::collections::BTreeSet<u64>,
++    ),
++    HillslopeCliError,
++> {
++    let end = usize::try_from(committed_day_ordinal)
++        .map_err(|_| admission("supplied_native_v2.restart_cursor"))?
++        .checked_add(1)
++        .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?;
++    let prefix = common
++        .days
++        .get(..end)
++        .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?;
++    Ok((
++        prefix
++            .iter()
++            .flat_map(|day| day.rain_receipts.iter())
++            .map(|receipt| receipt.receipt_id.clone())
++            .collect(),
++        prefix
++            .iter()
++            .flat_map(|day| day.requests.iter())
++            .map(|request| request.interval_id)
++            .collect(),
++    ))
++}
++
++fn emit_checkpoint_ready(
++    checkpoint_sha256: &str,
++    context: &DirectSuppliedNativeV2RestartContext,
++) -> Result<(), HillslopeCliError> {
++    let receipt = serde_json::json!({
++        "schema": "openwepp.supplied-native-checkpoint-ready-v1",
++        "checkpoint_sha256": checkpoint_sha256,
++        "committed_day_ordinal": context.committed_day_ordinal,
++        "committed_day_interval_id": context.committed_day_interval_id,
++    });
++    let bytes = serde_json::to_vec(&receipt)
++        .map_err(|_| admission("supplied_native_v2.restart_receipt"))?;
++    let stderr = std::io::stderr();
++    let mut stderr = stderr.lock();
++    stderr
++        .write_all(&bytes)
++        .and_then(|()| stderr.write_all(b"\n"))
++        .and_then(|()| stderr.flush())
++        .map_err(|_| admission("supplied_native_v2.restart_receipt"))
++}
++
++fn supplied_restart_option(
++    argv: &[String],
++) -> Result<(bool, Option<(PathBuf, String)>), HillslopeCliError> {
++    let mut stop = false;
++    let mut resume = None;
++    let mut expected_digest = None;
++    let mut index = 0;
++    while index < argv.len() {
++        match argv[index].as_str() {
++            "--supplied-native-stop-after-commit" => stop = true,
++            "--supplied-native-resume" => {
++                index += 1;
++                let path = argv
++                    .get(index)
++                    .ok_or_else(|| admission("supplied_native_v2.restart_argument"))?;
++                if resume.replace(PathBuf::from(path)).is_some() {
++                    return Err(admission("supplied_native_v2.restart_argument"));
++                }
++            }
++            "--supplied-native-checkpoint-sha256" => {
++                index += 1;
++                let digest = argv
++                    .get(index)
++                    .ok_or_else(|| admission("supplied_native_v2.restart_argument"))?
++                    .clone();
++                if expected_digest.replace(digest).is_some() {
++                    return Err(admission("supplied_native_v2.restart_argument"));
++                }
++            }
++            _ => {}
++        }
++        index += 1;
++    }
++    if stop && resume.is_some() {
++        return Err(admission("supplied_native_v2.restart_argument"));
++    }
++    let resume = match (resume, expected_digest) {
++        (Some(path), Some(digest)) if is_canonical_sha256(&digest) => Some((path, digest)),
++        (None, None) => None,
++        _ => return Err(admission("supplied_native_v2.restart_argument")),
++    };
++    Ok((stop, resume))
++}
++
+ /// Returns `None` only when the runfile is a legacy candidate. Native-key
+ /// presence makes all syntax failures terminal native admission errors.
+ #[allow(clippy::too_many_lines)]
+@@ -144,8 +342,271 @@ pub(super) fn select_and_execute(
+         let mut frame = supplied_native::initial_frame(&projection.common).map_err(convert)?;
+         let run_digest = sha256_bytes_hex(&runfile_bytes);
+         let supplied_digest = sha256_bytes_hex(&supplied_bytes);
++        let (stop_after_commit, resume_checkpoint) = supplied_restart_option(argv)?;
++        let final_manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
++            request
++                .output_dir
++                .join("openwepp_hillslope_run_manifest.json")
++        });
++        // A retained final manifest denotes a completed publication. A restart
++        // checkpoint may recover a missing final marker, but may never replay a
++        // completed run through the solver or accept an idempotent final retry.
++        if resume_checkpoint.is_some() && final_manifest_path.exists() {
++            read_regular(&final_manifest_path)
++                .map_err(|_| admission("supplied_native_v2.restart_completed"))?;
++            return Err(admission("supplied_native_v2.restart_completed"));
++        }
++        let percolation = packets
++            .first()
++            .and_then(|packet| packet.percolation_inputs.as_ref())
++            .ok_or_else(|| admission("supplied_native_v2.restart_hydraulics"))?
++            .clone();
++        let subsurface = packets
++            .first()
++            .and_then(|packet| packet.subsurface_compute_inputs.as_ref())
++            .ok_or_else(|| admission("supplied_native_v2.restart_hydraulics"))?
++            .clone();
++        let mut start_index = 0;
++        let mut restored_from_transaction = false;
++        if let Some((checkpoint_path, expected_checkpoint_digest)) = resume_checkpoint {
++            let marker_path = checkpoint_path.with_extension("marker.json");
++            let envelope_path = checkpoint_path.with_extension("envelope.json");
++            let envelope = match fs::read(&envelope_path) {
++                Ok(bytes) => Some(validate_restart_envelope(
++                    serde_json::from_slice(&bytes)
++                        .map_err(|_| admission("supplied_native_v2.restart_envelope"))?,
++                )?),
++                Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
++                Err(source) => {
++                    return Err(HillslopeCliError::Io {
++                        path: envelope_path.clone(),
++                        source,
++                    });
++                }
++            };
++            let checkpoint = match fs::read(&checkpoint_path) {
++                Ok(bytes) => bytes,
++                Err(error) if error.kind() == std::io::ErrorKind::NotFound => envelope
++                    .as_ref()
++                    .map(|value| value.checkpoint.clone())
++                    .ok_or_else(|| HillslopeCliError::Io {
++                        path: checkpoint_path.clone(),
++                        source: error,
++                    })?,
++                Err(source) => {
++                    return Err(HillslopeCliError::Io {
++                        path: checkpoint_path.clone(),
++                        source,
++                    });
++                }
++            };
++            if sha256_bytes_hex(&checkpoint) != expected_checkpoint_digest {
++                return Err(admission("supplied_native_v2.restart_marker"));
++            }
++            let marker: SuppliedNativeRestartMarker = match fs::symlink_metadata(&marker_path) {
++                Ok(_) => serde_json::from_slice(
++                    &read_regular(&marker_path)
++                        .map_err(|_| admission("supplied_native_v2.restart_marker"))?,
++                )
++                .map_err(|_| admission("supplied_native_v2.restart_marker"))?,
++                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
++                    let transaction_path = checkpoint_path.with_extension("transaction.json");
++                    let transaction: SuppliedNativeRestartTransaction =
++                        match fs::read(&transaction_path) {
++                            Ok(bytes) => serde_json::from_slice(&bytes)
++                                .map_err(|_| admission("supplied_native_v2.restart_marker"))?,
++                            Err(io) if io.kind() == std::io::ErrorKind::NotFound => envelope
++                                .as_ref()
++                                .map(|value| value.transaction.clone())
++                                .ok_or_else(|| admission("supplied_native_v2.restart_marker"))?,
++                            Err(source) => {
++                                return Err(HillslopeCliError::Io {
++                                    path: transaction_path.clone(),
++                                    source,
++                                });
++                            }
++                        };
++                    if transaction.schema != "openwepp.supplied-native-v2-restart-transaction-v1"
++                        || transaction.checkpoint_sha256 != expected_checkpoint_digest
++                    {
++                        return Err(admission("supplied_native_v2.restart_marker"));
++                    }
++                    let context: DirectSuppliedNativeV2RestartContext =
++                        transaction.context.clone().into();
++                    if context.runfile_sha256 != run_digest
++                        || context.supplied_sha256 != supplied_digest
++                    {
++                        return Err(admission("supplied_native_v2.restart_binding"));
++                    }
++                    let day = projection
++                        .common
++                        .days
++                        .get(
++                            usize::try_from(context.committed_day_ordinal)
++                                .map_err(|_| admission("supplied_native_v2.restart_cursor"))?,
++                        )
++                        .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?;
++                    let sink = fs::read(checkpoint_path.with_extension("sink.stage"))
++                        .ok()
++                        .or_else(|| envelope.as_ref().map(|value| value.sink.clone()))
++                        .ok_or_else(|| admission("supplied_native_v2.restart_prefix"))?;
++                    let manifest = fs::read(checkpoint_path.with_extension("manifest.stage"))
++                        .ok()
++                        .or_else(|| envelope.as_ref().map(|value| value.manifest.clone()))
++                        .ok_or_else(|| admission("supplied_native_v2.restart_prefix"))?;
++                    if sha256_bytes_hex(&sink) != transaction.sink_sha256
++                        || sha256_bytes_hex(&manifest) != transaction.manifest_sha256
++                        || transaction.sink_sha256 != context.committed_sink_sha256
++                        || transaction.manifest_sha256 != context.committed_day_manifest_sha256
++                    {
++                        return Err(admission("supplied_native_v2.restart_prefix"));
++                    }
++                    let publication = NativeDayPublication {
++                        native_daily: &config.native_daily,
++                        run_id: projection.common.run_binding.run_id,
++                        day_ordinal: day.identity.day_ordinal,
++                        day_interval_id: day.identity.day_interval_id,
++                        utc_date: &day.identity.utc_date,
++                        supplied_json_sha256: &supplied_digest,
++                        runfile_sha256: &run_digest,
++                        supplied_pointer: &config.supplied_pointer,
++                        sink_bytes: &sink,
++                    };
++                    if preview_native_day_manifest(&publication).map_err(sink_commit)? != manifest {
++                        return Err(admission("supplied_native_v2.restart_prefix"));
++                    }
++                    // Authenticate and restore the staged custody before any
++                    // staged prefix is linked into a visible native-day path.
++                    let (expected_receipt_ids, expected_request_interval_ids) =
++                        qualified_restart_prefix_ids(
++                            &projection.common,
++                            context.committed_day_ordinal,
++                        )?;
++                    frame
++                        .restore_supplied_native_v2_checkpoint_bytes(
++                            0,
++                            &checkpoint,
++                            &context,
++                            &DirectSuppliedNativeV2RestoreInputs {
++                                cold_run: &cold_run,
++                                percolation: &percolation,
++                                subsurface: &subsurface,
++                                expected_supplied_receipt_ids: &expected_receipt_ids,
++                                expected_request_interval_ids: &expected_request_interval_ids,
++                            },
++                        )
++                        .map_err(
++                            |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
++                                source: error,
++                            },
++                        )?;
++                    restored_from_transaction = true;
++                    recover_authenticated_native_day(&publication)
++                        .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
++                    let marker = SuppliedNativeRestartMarker {
++                        schema: "openwepp.supplied-native-v2-restart-marker-v1".into(),
++                        checkpoint_sha256: expected_checkpoint_digest.clone(),
++                        context: transaction.context,
++                    };
++                    let bytes = serde_json::to_vec(&marker)
++                        .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
++                    match atomic_create_only(&marker_path, &bytes).map_err(sink_commit)? {
++                        AtomicCreateOnly::Created => marker,
++                        AtomicCreateOnly::AlreadyExists => {
++                            return Err(admission("supplied_native_v2.restart_existing"));
++                        }
++                    }
++                }
++                Err(source) => {
++                    return Err(HillslopeCliError::Io {
++                        path: marker_path.clone(),
++                        source,
++                    });
++                }
++            };
++            if marker.schema != "openwepp.supplied-native-v2-restart-marker-v1"
++                || marker.checkpoint_sha256 != expected_checkpoint_digest
++            {
++                return Err(admission("supplied_native_v2.restart_marker"));
++            }
++            let context: DirectSuppliedNativeV2RestartContext = marker.context.into();
++            if context.runfile_sha256 != run_digest || context.supplied_sha256 != supplied_digest {
++                return Err(admission("supplied_native_v2.restart_binding"));
++            }
++            let day = projection
++                .common
++                .days
++                .get(
++                    usize::try_from(context.committed_day_ordinal)
++                        .map_err(|_| admission("supplied_native_v2.restart_cursor"))?,
++                )
++                .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?;
++            let day_dir = config
++                .native_daily
++                .join(projection.common.run_binding.run_id.to_string())
++                .join("lane-000");
++            let sink_path = day_dir.join(format!("day-{}.json", day.identity.day_interval_id));
++            let day_manifest_path = day_dir.join(format!(
++                "day-{}.manifest.json",
++                day.identity.day_interval_id
++            ));
++            let committed_sink = read_regular(&sink_path)
++                .map_err(|_| admission("supplied_native_v2.restart_prefix"))?;
++            let committed_manifest = read_regular(&day_manifest_path)
++                .map_err(|_| admission("supplied_native_v2.restart_prefix"))?;
++            if sha256_bytes_hex(&committed_sink) != context.committed_sink_sha256
++                || sha256_bytes_hex(&committed_manifest) != context.committed_day_manifest_sha256
++            {
++                return Err(admission("supplied_native_v2.restart_prefix"));
++            }
++            let committed_publication = NativeDayPublication {
++                native_daily: &config.native_daily,
++                run_id: projection.common.run_binding.run_id,
++                day_ordinal: day.identity.day_ordinal,
++                day_interval_id: day.identity.day_interval_id,
++                utc_date: &day.identity.utc_date,
++                supplied_json_sha256: &supplied_digest,
++                runfile_sha256: &run_digest,
++                supplied_pointer: &config.supplied_pointer,
++                sink_bytes: &committed_sink,
++            };
++            if preview_native_day_manifest(&committed_publication).map_err(sink_commit)?
++                != committed_manifest
++            {
++                return Err(admission("supplied_native_v2.restart_prefix"));
++            }
++            let (expected_receipt_ids, expected_request_interval_ids) =
++                qualified_restart_prefix_ids(&projection.common, context.committed_day_ordinal)?;
++            if !restored_from_transaction {
++                frame
++                    .restore_supplied_native_v2_checkpoint_bytes(
++                        0,
++                        &checkpoint,
++                        &context,
++                        &DirectSuppliedNativeV2RestoreInputs {
++                            cold_run: &cold_run,
++                            percolation: &percolation,
++                            subsurface: &subsurface,
++                            expected_supplied_receipt_ids: &expected_receipt_ids,
++                            expected_request_interval_ids: &expected_request_interval_ids,
++                        },
++                    )
++                    .map_err(
++                        |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
++                            source: error,
++                        },
++                    )?;
++            }
++            start_index = usize::try_from(
++                context
++                    .committed_day_ordinal
++                    .checked_add(1)
++                    .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
++            )
++            .map_err(|_| admission("supplied_native_v2.restart_cursor"))?;
++        }
+         let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+-        for index in 0..packets.len() {
++        for index in start_index..packets.len() {
+             recheck_snapshot(
+                 &runfile_path,
+                 &run_digest,
+@@ -154,6 +615,8 @@ pub(super) fn select_and_execute(
+                 "supplied_native_v2.binding_snapshot",
+             )?;
+             let mut candidate = frame.clone();
++            #[cfg(test)]
++            test_observe_solver_invocation(index);
+             let result = executor
+                 .run_supplied_native_v2_daily_packet(
+                     &mut candidate,
+@@ -166,6 +629,8 @@ pub(super) fn select_and_execute(
+                     |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source: error },
+                 )?;
+             #[cfg(test)]
++            test_observe_endpoint_consumption(index);
++            #[cfg(test)]
+             test_mutate_after_candidate(index, packets.len(), &runfile_path, &config.supplied_path);
+             recheck_snapshot(
+                 &runfile_path,
+@@ -182,7 +647,7 @@ pub(super) fn select_and_execute(
+                     .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?
+             };
+             let identity = &projection.common.days[index].identity;
+-            publish_native_day(&NativeDayPublication {
++            let publication = NativeDayPublication {
+                 native_daily: &config.native_daily,
+                 run_id: projection.common.run_binding.run_id,
+                 day_ordinal: identity.day_ordinal,
+@@ -192,17 +657,178 @@ pub(super) fn select_and_execute(
+                 runfile_sha256: &run_digest,
+                 supplied_pointer: &config.supplied_pointer,
+                 sink_bytes: &sink,
+-            })
+-            .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
++            };
++            if stop_after_commit {
++                let manifest_bytes =
++                    preview_native_day_manifest(&publication).map_err(sink_commit)?;
++                let day_dir = config
++                    .native_daily
++                    .join(projection.common.run_binding.run_id.to_string())
++                    .join("lane-000");
++                fs::create_dir_all(&day_dir).map_err(|source| HillslopeCliError::Io {
++                    path: day_dir.clone(),
++                    source,
++                })?;
++                let context = DirectSuppliedNativeV2RestartContext {
++                    runfile_sha256: run_digest.clone(),
++                    supplied_sha256: supplied_digest.clone(),
++                    committed_day_ordinal: identity.day_ordinal,
++                    committed_day_interval_id: identity.day_interval_id,
++                    committed_sink_sha256: sha256_bytes_hex(&sink),
++                    committed_day_manifest_sha256: sha256_bytes_hex(&manifest_bytes),
++                };
++                let checkpoint = candidate
++                    .serialize_supplied_native_v2_checkpoint(0, &context)
++                    .map_err(
++                        |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
++                            source: error,
++                        },
++                    )?;
++                let checkpoint_path =
++                    day_dir.join(format!("day-{}.restart.json", identity.day_interval_id));
++                let sink_stage = checkpoint_path.with_extension("sink.stage");
++                let manifest_stage = checkpoint_path.with_extension("manifest.stage");
++                let transaction_path = checkpoint_path.with_extension("transaction.json");
++                let envelope_path = checkpoint_path.with_extension("envelope.json");
++                let transaction = SuppliedNativeRestartTransaction {
++                    schema: "openwepp.supplied-native-v2-restart-transaction-v1".into(),
++                    checkpoint_sha256: sha256_bytes_hex(checkpoint.as_bytes()),
++                    sink_sha256: sha256_bytes_hex(&sink),
++                    manifest_sha256: sha256_bytes_hex(&manifest_bytes),
++                    context: RestartContextWire::from(&context),
++                };
++                emit_checkpoint_ready(&transaction.checkpoint_sha256, &context)?;
++                let envelope = SuppliedNativeRestartEnvelope {
++                    schema: "openwepp.supplied-native-v2-restart-envelope-v1".into(),
++                    checkpoint: checkpoint.as_bytes().to_vec(),
++                    sink: sink.clone(),
++                    manifest: manifest_bytes.clone(),
++                    transaction: SuppliedNativeRestartTransaction {
++                        schema: transaction.schema.clone(),
++                        checkpoint_sha256: transaction.checkpoint_sha256.clone(),
++                        sink_sha256: transaction.sink_sha256.clone(),
++                        manifest_sha256: transaction.manifest_sha256.clone(),
++                        context: transaction.context.clone(),
++                    },
++                };
++                let envelope_bytes = serde_json::to_vec(&envelope)
++                    .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
++                if !matches!(
++                    atomic_create_only(&envelope_path, &envelope_bytes).map_err(sink_commit)?,
++                    AtomicCreateOnly::Created
++                ) {
++                    return Err(admission("supplied_native_v2.restart_existing"));
++                }
++                #[cfg(test)]
++                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_ENVELOPE) {
++                    return Err(admission("supplied_native_v2.restart_interrupted"));
++                }
++                match atomic_create_only(&checkpoint_path, checkpoint.as_bytes())
++                    .map_err(sink_commit)?
++                {
++                    AtomicCreateOnly::Created => {}
++                    AtomicCreateOnly::AlreadyExists => {
++                        return Err(admission("supplied_native_v2.restart_existing"));
++                    }
++                }
++                #[cfg(test)]
++                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT) {
++                    return Err(admission("supplied_native_v2.restart_interrupted"));
++                }
++                if !matches!(
++                    atomic_create_only(&sink_stage, &sink).map_err(sink_commit)?,
++                    AtomicCreateOnly::Created
++                ) {
++                    return Err(admission("supplied_native_v2.restart_existing"));
++                }
++                #[cfg(test)]
++                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE) {
++                    return Err(admission("supplied_native_v2.restart_interrupted"));
++                }
++                if !matches!(
++                    atomic_create_only(&manifest_stage, &manifest_bytes).map_err(sink_commit)?,
++                    AtomicCreateOnly::Created
++                ) {
++                    return Err(admission("supplied_native_v2.restart_existing"));
++                }
++                #[cfg(test)]
++                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE) {
++                    return Err(admission("supplied_native_v2.restart_interrupted"));
++                }
++                let bytes = serde_json::to_vec(&transaction)
++                    .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
++                if !matches!(
++                    atomic_create_only(&transaction_path, &bytes).map_err(sink_commit)?,
++                    AtomicCreateOnly::Created
++                ) {
++                    return Err(admission("supplied_native_v2.restart_existing"));
++                }
++                #[cfg(test)]
++                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_STAGE) {
++                    return Err(admission("supplied_native_v2.restart_interrupted"));
++                }
++            }
++            publish_native_day(&publication)
++                .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+             frame = candidate;
++            if stop_after_commit {
++                let day_dir = config
++                    .native_daily
++                    .join(projection.common.run_binding.run_id.to_string())
++                    .join("lane-000");
++                let sink_path = day_dir.join(format!("day-{}.json", identity.day_interval_id));
++                let day_manifest_path =
++                    day_dir.join(format!("day-{}.manifest.json", identity.day_interval_id));
++                let context = DirectSuppliedNativeV2RestartContext {
++                    runfile_sha256: run_digest.clone(),
++                    supplied_sha256: supplied_digest.clone(),
++                    committed_day_ordinal: identity.day_ordinal,
++                    committed_day_interval_id: identity.day_interval_id,
++                    committed_sink_sha256: sha256_file_hex(&sink_path)
++                        .map_err(|_| admission("supplied_native_v2.restart_prefix"))?,
++                    committed_day_manifest_sha256: sha256_file_hex(&day_manifest_path)
++                        .map_err(|_| admission("supplied_native_v2.restart_prefix"))?,
++                };
++                let checkpoint_path =
++                    day_dir.join(format!("day-{}.restart.json", identity.day_interval_id));
++                let checkpoint =
++                    fs::read(&checkpoint_path).map_err(|source| HillslopeCliError::Io {
++                        path: checkpoint_path.clone(),
++                        source,
++                    })?;
++                let marker = SuppliedNativeRestartMarker {
++                    schema: "openwepp.supplied-native-v2-restart-marker-v1".into(),
++                    checkpoint_sha256: sha256_bytes_hex(&checkpoint),
++                    context: RestartContextWire::from(&context),
++                };
++                let marker_bytes = serde_json::to_vec(&marker)
++                    .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
++                let marker_path = checkpoint_path.with_extension("marker.json");
++                #[cfg(test)]
++                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_LINK)
++                    || test_restart_interrupt(TEST_RESTART_INTERRUPT_BEFORE_MARKER)
++                {
++                    return Err(admission("supplied_native_v2.restart_interrupted"));
++                }
++                match atomic_create_only(&marker_path, &marker_bytes).map_err(sink_commit)? {
++                    AtomicCreateOnly::Created => {}
++                    AtomicCreateOnly::AlreadyExists => {
++                        return Err(admission("supplied_native_v2.restart_existing"));
++                    }
++                }
++                return Ok(Some(HillslopeRunReport {
++                    output_pass: PathBuf::new(),
++                    output_loss: PathBuf::new(),
++                    optional_outputs: vec![checkpoint_path, marker_path],
++                    manifest_path: PathBuf::new(),
++                    sidecar_warnings: Vec::new(),
++                    native_daily_result: Some(sink_path),
++                }));
++            }
+             #[cfg(test)]
+             test_mutate_after_day_commit(index, &runfile_path, &config.supplied_path);
+         }
+-        let manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
+-            request
+-                .output_dir
+-                .join("openwepp_hillslope_run_manifest.json")
+-        });
++        let manifest_path = final_manifest_path;
+         #[cfg(test)]
+         test_mutate_before_final_manifest(&runfile_path, &config.supplied_path);
+         recheck_snapshot(
+@@ -403,6 +1029,7 @@ pub(super) fn select_and_execute(
+ #[cfg(test)]
+ thread_local! {
+     static SNAPSHOT_MUTATION: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
++    static RESTART_INTERRUPT: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+ }
+ #[cfg(test)]
+ pub(crate) const TEST_MUTATE_SUPPLIED_AFTER_DAY_ONE: u8 = 1;
+@@ -417,15 +1044,108 @@ pub(crate) const TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE: u8 = 5;
+ #[cfg(test)]
+ pub(crate) const TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST: u8 = 6;
+ #[cfg(test)]
++pub(crate) const TEST_RESTART_INTERRUPT_AFTER_STAGE: u8 = 1;
++#[cfg(test)]
++pub(crate) const TEST_RESTART_INTERRUPT_AFTER_SINK_LINK: u8 = 2;
++#[cfg(test)]
++pub(crate) const TEST_RESTART_INTERRUPT_BEFORE_MARKER: u8 = 3;
++#[cfg(test)]
++pub(crate) const TEST_RESTART_INTERRUPT_AFTER_ENVELOPE: u8 = 4;
++#[cfg(test)]
++pub(crate) const TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT: u8 = 5;
++#[cfg(test)]
++pub(crate) const TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE: u8 = 6;
++#[cfg(test)]
++pub(crate) const TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE: u8 = 7;
++#[cfg(test)]
+ pub(crate) fn set_test_snapshot_mutation(boundary: u8) {
+     SNAPSHOT_MUTATION.with(|value| value.set(boundary));
+ }
+ #[cfg(test)]
++pub(crate) fn set_test_restart_interrupt(boundary: u8) {
++    RESTART_INTERRUPT.with(|value| value.set(boundary));
++}
++#[cfg(test)]
++fn test_restart_interrupt(boundary: u8) -> bool {
++    if std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_ABORT")
++        .ok()
++        .and_then(|value| value.parse::<u8>().ok())
++        == Some(boundary)
++    {
++        // Test-binary child only: model an abrupt process loss rather than an
++        // ordinary returned error. This code is absent from production builds.
++        std::process::abort();
++    }
++    RESTART_INTERRUPT.with(|value| value.get() == boundary)
++}
++#[cfg(test)]
++fn test_observe_solver_invocation(day_index: usize) {
++    let Ok(path) = std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_OBSERVER") else {
++        return;
++    };
++    let line = format!("day_index={day_index} first_clock={}\n", day_index * 48);
++    let mut output = fs::OpenOptions::new()
++        .create(true)
++        .append(true)
++        .open(path)
++        .expect("test solver observer");
++    output
++        .write_all(line.as_bytes())
++        .expect("test solver observer write");
++}
++
++#[cfg(test)]
++fn test_observe_endpoint_consumption(day_index: usize) {
++    let Ok(path) = std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_OBSERVER") else {
++        return;
++    };
++    // This follows successful real packet execution, so it records a committed
++    // endpoint consumption rather than packet dispatch alone.
++    let mut output = fs::OpenOptions::new()
++        .create(true)
++        .append(true)
++        .open(path)
++        .expect("test endpoint observer");
++    output
++        .write_all(format!("endpoint_clock={} consumed=1\n", day_index * 48 + 47).as_bytes())
++        .expect("test endpoint observer write");
++}
++#[cfg(test)]
+ fn mutate_raw_snapshot(path: &Path) {
+     let mut bytes = fs::read(path).expect("test snapshot input");
+     bytes.extend_from_slice(b"\n# test snapshot mutation\n");
+     fs::write(path, bytes).expect("test snapshot mutation write");
+ }
++
++#[cfg(test)]
++fn replace_consumer_checkpoint_token(
++    checkpoint_text: &str,
++    needle: &str,
++    replacement: &str,
++) -> String {
++    let field = "\"consumer_checkpoint\":";
++    let value_start = checkpoint_text
++        .find(field)
++        .expect("consumer checkpoint field")
++        + field.len();
++    let value_end = checkpoint_text[value_start..]
++        .find(']')
++        .map(|offset| value_start + offset + 1)
++        .expect("consumer checkpoint byte vector end");
++    let encoded = &checkpoint_text[value_start..value_end];
++    let bytes: Vec<u8> = serde_json::from_str(encoded).expect("consumer checkpoint byte vector");
++    let consumer = String::from_utf8(bytes).expect("consumer checkpoint UTF-8");
++    assert_eq!(consumer.matches(needle).count(), 1, "consumer token");
++    let changed = consumer.replacen(needle, replacement, 1);
++    let replacement = serde_json::to_string(&changed.into_bytes())
++        .expect("consumer checkpoint byte vector serialization");
++    format!(
++        "{}{}{}",
++        &checkpoint_text[..value_start],
++        replacement,
++        &checkpoint_text[value_end..]
++    )
++}
+ #[cfg(test)]
+ fn test_mutate_after_candidate(index: usize, day_count: usize, runfile: &Path, supplied: &Path) {
+     if index + 1 != day_count {
+@@ -826,6 +1546,7 @@ mod tests {
+     use std::collections::BTreeMap;
+     use std::fs;
+     use std::path::{Path, PathBuf};
++    use std::process::Command;
+     use std::sync::atomic::{AtomicUsize, Ordering};
+ 
+     use sha2::Digest;
+@@ -843,7 +1564,11 @@ mod tests {
+         TEST_MUTATE_RUNFILE_AFTER_DAY_ONE, TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE,
+         TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST, TEST_MUTATE_SUPPLIED_AFTER_DAY_ONE,
+         TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE, TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST,
+-        set_test_snapshot_mutation,
++        TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT, TEST_RESTART_INTERRUPT_AFTER_ENVELOPE,
++        TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE, TEST_RESTART_INTERRUPT_AFTER_SINK_LINK,
++        TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE, TEST_RESTART_INTERRUPT_AFTER_STAGE,
++        TEST_RESTART_INTERRUPT_BEFORE_MARKER, replace_consumer_checkpoint_token,
++        set_test_restart_interrupt, set_test_snapshot_mutation,
+     };
+ 
+     static TEST_ID: AtomicUsize = AtomicUsize::new(0);
+@@ -954,10 +1679,19 @@ mod tests {
+     fn execute_native(
+         dir: &Path,
+         manifest_path: PathBuf,
++    ) -> Result<crate::api::HillslopeRunReport, HillslopeCliError> {
++        execute_native_with_argv(dir, manifest_path, native_argv(dir))
++    }
++
++    #[allow(clippy::needless_pass_by_value)] // Test helper mirrors CLI-owned argv.
++    fn execute_native_with_argv(
++        dir: &Path,
++        manifest_path: PathBuf,
++        argv: Vec<String>,
+     ) -> Result<crate::api::HillslopeRunReport, HillslopeCliError> {
+         execute_hillslope_run_with_runtime_policy(
+             &native_request(dir, manifest_path),
+-            &native_argv(dir),
++            &argv,
+             HillslopeRuntimeSelectionPolicy::default(),
+         )
+     }
+@@ -1435,6 +2169,551 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn supplied_v2_stop_fresh_resume_and_markerless_recovery_match_uninterrupted_bytes() {
++        const RUN_ID: u64 = 2_026_121_701;
++        let uninterrupted = test_dir("restart-uninterrupted");
++        write_native_v2_runfile(&uninterrupted, &r3_phase_fixture());
++        let uninterrupted_manifest = uninterrupted.join("output/final.json");
++        execute_native(&uninterrupted, uninterrupted_manifest.clone())
++            .expect("uninterrupted V2 completion");
++        let expected_days = day_pair_bytes_for(&uninterrupted, RUN_ID);
++        let expected_manifest: serde_json::Value = serde_json::from_slice(
++            &fs::read(&uninterrupted_manifest).expect("uninterrupted manifest"),
++        )
++        .expect("uninterrupted manifest JSON");
++
++        for markerless in [false, true] {
++            let dir = test_dir(if markerless {
++                "restart-markerless"
++            } else {
++                "restart-marker"
++            });
++            write_native_v2_runfile(&dir, &r3_phase_fixture());
++            let manifest = dir.join("output/final.json");
++            let mut stop_argv = native_argv(&dir);
++            stop_argv.push("--supplied-native-stop-after-commit".into());
++            let stopped = execute_native_with_argv(&dir, manifest.clone(), stop_argv)
++                .expect("stop after committed first day");
++            let checkpoint = stopped
++                .optional_outputs
++                .iter()
++                .find(|path| {
++                    path.extension().and_then(|extension| extension.to_str()) == Some("json")
++                        && path.to_string_lossy().ends_with(".restart.json")
++                })
++                .cloned()
++                .expect("restart checkpoint");
++            let protected = day_pair_bytes_for(&dir, RUN_ID);
++            let day_one = protected
++                .iter()
++                .filter(|(name, _)| matches!(name.as_str(), "day-1.json" | "day-1.manifest.json"))
++                .map(|(name, bytes)| (name.clone(), bytes.clone()))
++                .collect::<BTreeMap<_, _>>();
++            assert_eq!(day_one.len(), 2);
++            let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
++            if markerless {
++                fs::remove_file(checkpoint.with_extension("marker.json"))
++                    .expect("simulate loss after sink link before marker");
++            }
++            let mut resume_argv = native_argv(&dir);
++            resume_argv.extend([
++                "--supplied-native-resume".into(),
++                checkpoint.display().to_string(),
++                "--supplied-native-checkpoint-sha256".into(),
++                digest,
++            ]);
++            execute_native_with_argv(&dir, manifest.clone(), resume_argv)
++                .expect("fresh-frame resume");
++            let actual_days = day_pair_bytes_for(&dir, RUN_ID);
++            for (name, bytes) in &day_one {
++                assert_eq!(actual_days.get(name), Some(bytes), "protected {name}");
++            }
++            assert_eq!(
++                actual_days.get("day-1.json"),
++                expected_days.get("day-1.json")
++            );
++            assert_eq!(
++                actual_days.get("day-1.manifest.json"),
++                expected_days.get("day-1.manifest.json")
++            );
++            assert_eq!(
++                actual_days.get("day-2.json"),
++                expected_days.get("day-2.json")
++            );
++            assert_eq!(
++                actual_days.get("day-2.manifest.json"),
++                expected_days.get("day-2.manifest.json")
++            );
++            let resumed_manifest: serde_json::Value =
++                serde_json::from_slice(&fs::read(&manifest).expect("resumed manifest"))
++                    .expect("resumed manifest JSON");
++            for field in ["schema", "engine"] {
++                assert_eq!(resumed_manifest[field], expected_manifest[field], "{field}");
++            }
++            for field in ["input_checksums", "output_checksums"] {
++                let checksum_values = |manifest: &serde_json::Value| {
++                    let mut values = manifest[field]
++                        .as_object()
++                        .expect("checksum object")
++                        .values()
++                        .cloned()
++                        .collect::<Vec<_>>();
++                    values.sort_by(|left, right| left.as_str().cmp(&right.as_str()));
++                    values
++                };
++                assert_eq!(
++                    checksum_values(&resumed_manifest),
++                    checksum_values(&expected_manifest),
++                    "{field} values"
++                );
++            }
++        }
++    }
++
++    #[test]
++    fn supplied_v2_foreign_checkpoint_digest_rejects_before_day_two_mutation() {
++        const RUN_ID: u64 = 2_026_121_701;
++        let dir = test_dir("restart-foreign-digest");
++        write_native_v2_runfile(&dir, &r3_phase_fixture());
++        let manifest = dir.join("output/final.json");
++        let mut stop_argv = native_argv(&dir);
++        stop_argv.push("--supplied-native-stop-after-commit".into());
++        let stopped = execute_native_with_argv(&dir, manifest.clone(), stop_argv).expect("stop");
++        let checkpoint = stopped.optional_outputs[0].clone();
++        let before = day_pair_bytes_for(&dir, RUN_ID);
++        let mut resume_argv = native_argv(&dir);
++        resume_argv.extend([
++            "--supplied-native-resume".into(),
++            checkpoint.display().to_string(),
++            "--supplied-native-checkpoint-sha256".into(),
++            "0".repeat(64),
++        ]);
++        let error = execute_native_with_argv(&dir, manifest, resume_argv)
++            .expect_err("foreign digest must reject");
++        assert_eq!(error.code(), "CLIHILL-E-020");
++        assert_eq!(day_pair_bytes_for(&dir, RUN_ID), before);
++    }
++
++    #[test]
++    fn supplied_v2_canonical_checkpoint_semantic_mutations_reject_before_day_two_mutation() {
++        const RUN_ID: u64 = 2_026_121_701;
++        // Raw substitutions retain the production DTO's exact field order.
++        // The old Value-based matrix reordered maps and only exercised the
++        // canonical-byte guard, not these semantic restore boundaries.
++        for (label, consumer, needle, replacement, boundary) in [
++            (
++                "schema",
++                false,
++                "\"schema\":\"openwepp.supplied-native-v2-restart\"",
++                "\"schema\":\"foreign-supplied-native-v2-restart\"",
++                "checkpoint.binding",
++            ),
++            (
++                "cursor",
++                false,
++                "\"next_clock_ordinal\":48",
++                "\"next_clock_ordinal\":49",
++                "checkpoint.binding",
++            ),
++            (
++                "area",
++                false,
++                "\"area_id\":\"area\"",
++                "\"area_id\":\"zrea\"",
++                "checkpoint.binding",
++            ),
++            (
++                "context-ordinal",
++                false,
++                "\"committed_day_ordinal\":0",
++                "\"committed_day_ordinal\":1",
++                "checkpoint.binding",
++            ),
++            (
++                "receipt-inventory",
++                false,
++                "\"r1\"",
++                "\"q1\"",
++                "checkpoint.binding",
++            ),
++            (
++                "hydraulic-profile",
++                false,
++                "\"percolation_substeps\":24",
++                "\"percolation_substeps\":25",
++                "checkpoint.binding",
++            ),
++            (
++                "consumed-history",
++                true,
++                "\"consumed_interval_ids\":[1,2",
++                "\"consumed_interval_ids\":[2,2",
++                "native-ground checkpoint replay lineage",
++            ),
++            (
++                "plant-stress-state",
++                false,
++                "\"plant_water_stress_bits\":4607182418800017408",
++                "\"plant_water_stress_bits\":4607182418800017409",
++                "supplied_native_v2.checkpoint.cursor",
++            ),
++            (
++                "optical-seal",
++                false,
++                "\"v1_sha256\":\"183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7\"",
++                "\"v1_sha256\":\"283f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7\"",
++                "supplied_native_v2.checkpoint.binding",
++            ),
++            (
++                "consumer-thermal-state",
++                true,
++                "\"enthalpy\":3311.2821183621872",
++                "\"enthalpy\":3312.2821183621872",
++                "NG-E-001 litter caloric consistency",
++            ),
++        ] {
++            assert_canonical_checkpoint_mutation_rejected(
++                RUN_ID,
++                label,
++                consumer,
++                needle,
++                replacement,
++                boundary,
++            );
++        }
++    }
++
++    fn assert_canonical_checkpoint_mutation_rejected(
++        run_id: u64,
++        label: &str,
++        consumer: bool,
++        needle: &str,
++        replacement: &str,
++        boundary: &str,
++    ) {
++        let dir = test_dir(&format!("restart-custody-{label}"));
++        write_native_v2_runfile(&dir, &r3_phase_fixture());
++        let manifest = dir.join("output/final.json");
++        let mut stop = native_argv(&dir);
++        stop.push("--supplied-native-stop-after-commit".into());
++        let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("stop");
++        let checkpoint = stopped
++            .optional_outputs
++            .iter()
++            .find(|path| path.to_string_lossy().ends_with(".restart.json"))
++            .cloned()
++            .expect("checkpoint");
++        let before = day_pair_bytes_for(&dir, run_id);
++        let checkpoint_text = String::from_utf8(fs::read(&checkpoint).expect("checkpoint bytes"))
++            .expect("canonical checkpoint UTF-8");
++        let checkpoint_bytes = if consumer {
++            replace_consumer_checkpoint_token(&checkpoint_text, needle, replacement).into_bytes()
++        } else {
++            assert_eq!(checkpoint_text.matches(needle).count(), 1, "{label} token");
++            checkpoint_text
++                .replacen(needle, replacement, 1)
++                .into_bytes()
++        };
++        fs::write(&checkpoint, &checkpoint_bytes).expect("write mutated checkpoint");
++        let digest = super::sha256_file_hex(&checkpoint).expect("mutated checkpoint digest");
++        let marker_path = checkpoint.with_extension("marker.json");
++        let mut marker: serde_json::Value =
++            serde_json::from_slice(&fs::read(&marker_path).expect("marker bytes"))
++                .expect("marker JSON");
++        marker["checkpoint_sha256"] = digest.clone().into();
++        fs::write(
++            &marker_path,
++            serde_json::to_vec(&marker).expect("mutated marker JSON"),
++        )
++        .expect("write mutated marker");
++        let mut resume = native_argv(&dir);
++        resume.extend([
++            "--supplied-native-resume".into(),
++            checkpoint.display().to_string(),
++            "--supplied-native-checkpoint-sha256".into(),
++            digest,
++        ]);
++        let error = execute_native_with_argv(&dir, manifest.clone(), resume)
++            .expect_err("mutated custody must reject");
++        assert_eq!(error.code(), "CLIHILL-E-021", "{label}");
++        assert!(error.to_string().contains(boundary), "{label}: {error}");
++        let after = day_pair_bytes_for(&dir, run_id);
++        for name in ["day-1.json", "day-1.manifest.json"] {
++            assert_eq!(
++                after.get(name),
++                before.get(name),
++                "{label} protected {name}"
++            );
++        }
++        assert!(
++            !after.contains_key("day-2.json"),
++            "{label} no day-two result"
++        );
++        assert!(
++            !after.contains_key("day-2.manifest.json"),
++            "{label} no day-two manifest"
++        );
++        assert!(!manifest.exists(), "{label} no final manifest");
++    }
++
++    #[test]
++    fn supplied_v2_future_input_and_markerless_poison_reject_before_day_two_mutation() {
++        const RUN_ID: u64 = 2_026_121_701;
++        for mode in ["future-input", "poisoned-stage"] {
++            let dir = test_dir(&format!("restart-negative-{mode}"));
++            write_native_v2_runfile(&dir, &r3_phase_fixture());
++            let manifest = dir.join("output/final.json");
++            let mut stop = native_argv(&dir);
++            stop.push("--supplied-native-stop-after-commit".into());
++            let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("stop");
++            let checkpoint = stopped
++                .optional_outputs
++                .iter()
++                .find(|path| path.to_string_lossy().ends_with(".restart.json"))
++                .cloned()
++                .expect("checkpoint");
++            let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
++            let before = day_pair_bytes_for(&dir, RUN_ID);
++            if mode == "future-input" {
++                let supplied = dir.join("supplied.json");
++                let mut bytes = fs::read(&supplied).expect("supplied bytes");
++                bytes.push(b' ');
++                fs::write(supplied, bytes).expect("mutate future input");
++            } else {
++                fs::remove_file(checkpoint.with_extension("marker.json")).expect("remove marker");
++                let stage = checkpoint.with_extension("sink.stage");
++                let mut bytes = fs::read(&stage).expect("sink stage");
++                bytes.push(b'X');
++                fs::write(stage, bytes).expect("poison stage");
++            }
++            let mut resume = native_argv(&dir);
++            resume.extend([
++                "--supplied-native-resume".into(),
++                checkpoint.display().to_string(),
++                "--supplied-native-checkpoint-sha256".into(),
++                digest,
++            ]);
++            assert!(
++                execute_native_with_argv(&dir, manifest.clone(), resume).is_err(),
++                "{mode}"
++            );
++            let after = day_pair_bytes_for(&dir, RUN_ID);
++            for name in ["day-1.json", "day-1.manifest.json"] {
++                assert_eq!(after.get(name), before.get(name), "{mode} protected {name}");
++            }
++            assert!(!after.contains_key("day-2.json"), "{mode} no day two");
++            assert!(!manifest.exists(), "{mode} no final manifest");
++        }
++    }
++
++    #[cfg(unix)]
++    #[test]
++    fn supplied_v2_marker_symlink_rejects_before_day_two_mutation() {
++        use std::os::unix::fs::symlink;
++        const RUN_ID: u64 = 2_026_121_701;
++        let dir = test_dir("restart-marker-symlink");
++        write_native_v2_runfile(&dir, &r3_phase_fixture());
++        let manifest = dir.join("output/final.json");
++        let mut stop = native_argv(&dir);
++        stop.push("--supplied-native-stop-after-commit".into());
++        let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("stop");
++        let checkpoint = stopped
++            .optional_outputs
++            .iter()
++            .find(|path| path.to_string_lossy().ends_with(".restart.json"))
++            .cloned()
++            .expect("checkpoint");
++        let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
++        let before = day_pair_bytes_for(&dir, RUN_ID);
++        let marker = checkpoint.with_extension("marker.json");
++        let referent = dir.join("foreign-marker.json");
++        fs::rename(&marker, &referent).expect("preserve marker referent");
++        symlink(&referent, &marker).expect("marker symlink");
++        let mut resume = native_argv(&dir);
++        resume.extend([
++            "--supplied-native-resume".into(),
++            checkpoint.display().to_string(),
++            "--supplied-native-checkpoint-sha256".into(),
++            digest,
++        ]);
++        assert!(execute_native_with_argv(&dir, manifest.clone(), resume).is_err());
++        assert_eq!(day_pair_bytes_for(&dir, RUN_ID), before);
++        assert!(!manifest.exists());
++    }
++
++    #[test]
++    fn supplied_v2_interruption_boundaries_recover_from_transaction_without_replay() {
++        const RUN_ID: u64 = 2_026_121_701;
++        for (label, boundary) in [
++            ("after-stage", TEST_RESTART_INTERRUPT_AFTER_STAGE),
++            ("after-sink-link", TEST_RESTART_INTERRUPT_AFTER_SINK_LINK),
++            ("before-marker", TEST_RESTART_INTERRUPT_BEFORE_MARKER),
++        ] {
++            let dir = test_dir(label);
++            write_native_v2_runfile(&dir, &r3_phase_fixture());
++            let manifest = dir.join("output/final.json");
++            let mut stop_argv = native_argv(&dir);
++            stop_argv.push("--supplied-native-stop-after-commit".into());
++            set_test_restart_interrupt(boundary);
++            let interrupted = execute_native_with_argv(&dir, manifest.clone(), stop_argv)
++                .expect_err("injected interruption");
++            set_test_restart_interrupt(0);
++            assert_eq!(interrupted.code(), "CLIHILL-E-020");
++            let checkpoint = dir.join(format!("native-days/{RUN_ID}/lane-000/day-1.restart.json"));
++            let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
++            let mut resume_argv = native_argv(&dir);
++            resume_argv.extend([
++                "--supplied-native-resume".into(),
++                checkpoint.display().to_string(),
++                "--supplied-native-checkpoint-sha256".into(),
++                digest,
++            ]);
++            execute_native_with_argv(&dir, manifest.clone(), resume_argv)
++                .expect("fresh-frame recovery");
++            let days = day_pair_bytes_for(&dir, RUN_ID);
++            assert!(days.contains_key("day-1.json"), "{label} day one");
++            assert!(days.contains_key("day-2.json"), "{label} day two");
++            assert!(manifest.is_file(), "{label} final manifest");
++        }
++    }
++
++    #[test]
++    fn supplied_v2_subprocess_abort_child() {
++        let Ok(dir) = std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_DIR") else {
++            return;
++        };
++        let dir = PathBuf::from(dir);
++        let mut argv = native_argv(&dir);
++        if std::env::var_os("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_RESUME").is_some() {
++            let checkpoint = dir.join("native-days/2026121701/lane-000/day-1.restart.json");
++            argv.extend([
++                "--supplied-native-resume".into(),
++                checkpoint.display().to_string(),
++                "--supplied-native-checkpoint-sha256".into(),
++                std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_DIGEST")
++                    .or_else(|_| super::sha256_file_hex(&checkpoint))
++                    .expect("child checkpoint digest"),
++            ]);
++            execute_native_with_argv(&dir, dir.join("output/final.json"), argv)
++                .expect("child resume");
++            return;
++        }
++        argv.push("--supplied-native-stop-after-commit".into());
++        let _ = execute_native_with_argv(&dir, dir.join("output/final.json"), argv);
++        panic!("abort hook did not terminate child")
++    }
++
++    #[test]
++    #[allow(clippy::too_many_lines)] // Seven failure boundaries require direct, readable assertions.
++    fn supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay() {
++        const RUN_ID: u64 = 2_026_121_701;
++        let uninterrupted = test_dir("restart-subprocess-abort-uninterrupted");
++        write_native_v2_runfile(&uninterrupted, &r3_phase_fixture());
++        let uninterrupted_manifest = uninterrupted.join("output/final.json");
++        execute_native(&uninterrupted, uninterrupted_manifest.clone())
++            .expect("uninterrupted abort-matrix control");
++        let expected_days = day_pair_bytes_for(&uninterrupted, RUN_ID);
++        let expected_manifest: serde_json::Value = serde_json::from_slice(
++            &fs::read(&uninterrupted_manifest).expect("uninterrupted abort-matrix manifest"),
++        )
++        .expect("uninterrupted abort-matrix manifest JSON");
++        for (label, boundary) in [
++            ("envelope", TEST_RESTART_INTERRUPT_AFTER_ENVELOPE),
++            ("checkpoint", TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT),
++            ("sink-stage", TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE),
++            (
++                "manifest-stage",
++                TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE,
++            ),
++            ("transaction", TEST_RESTART_INTERRUPT_AFTER_STAGE),
++            ("sink-link", TEST_RESTART_INTERRUPT_AFTER_SINK_LINK),
++            ("before-marker", TEST_RESTART_INTERRUPT_BEFORE_MARKER),
++        ] {
++            let dir = test_dir(&format!("restart-subprocess-abort-{label}"));
++            write_native_v2_runfile(&dir, &r3_phase_fixture());
++            let observer = dir.join("solver-observer.log");
++            let aborted = Command::new(std::env::current_exe().expect("test binary"))
++                .args([
++                    "--exact",
++                    "hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child",
++                    "--nocapture",
++                ])
++                .env("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_DIR", &dir)
++                .env("OPENWEPP_TEST_SUPPLIED_RESTART_ABORT", boundary.to_string())
++                .env("OPENWEPP_TEST_SUPPLIED_RESTART_OBSERVER", &observer)
++                .output()
++                .expect("spawn abort child");
++            assert!(!aborted.status.success(), "child must terminate by abort");
++            let receipt = String::from_utf8(aborted.stderr)
++                .expect("checkpoint-ready stderr")
++                .lines()
++                .find_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
++                .expect("checkpoint-ready receipt");
++            let digest = receipt["checkpoint_sha256"]
++                .as_str()
++                .expect("receipt digest")
++                .to_string();
++            let before = day_pair_bytes_for(&dir, RUN_ID);
++            assert!(
++                !before.contains_key("day-1.json")
++                    || boundary == TEST_RESTART_INTERRUPT_AFTER_SINK_LINK
++                    || boundary == TEST_RESTART_INTERRUPT_BEFORE_MARKER,
++                "{label} has no unexpected visible day"
++            );
++            let protected = before.clone();
++            let resumed = Command::new(std::env::current_exe().expect("test binary"))
++                .args([
++                    "--exact",
++                    "hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child",
++                    "--nocapture",
++                ])
++                .env("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_DIR", &dir)
++                .env("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_RESUME", "1")
++                .env("OPENWEPP_TEST_SUPPLIED_RESTART_DIGEST", digest)
++                .env("OPENWEPP_TEST_SUPPLIED_RESTART_OBSERVER", &observer)
++                .status()
++                .expect("spawn resume child");
++            assert!(resumed.success(), "resume child succeeds");
++            assert_eq!(
++                fs::read_to_string(&observer).expect("observer log"),
++                "day_index=0 first_clock=0\nendpoint_clock=47 consumed=1\nday_index=1 first_clock=48\nendpoint_clock=95 consumed=1\n",
++                "resume consumes each endpoint once and invokes only successor clock 48 ({label})"
++            );
++            let days = day_pair_bytes_for(&dir, RUN_ID);
++            for (name, bytes) in &protected {
++                assert_eq!(days.get(name), Some(bytes), "{label} protected {name}");
++            }
++            for (name, bytes) in &expected_days {
++                assert_eq!(days.get(name), Some(bytes), "{label} recovered {name}");
++            }
++            let manifest: serde_json::Value = serde_json::from_slice(
++                &fs::read(dir.join("output/final.json")).expect("recovered final manifest"),
++            )
++            .expect("recovered final manifest JSON");
++            for field in ["schema", "engine"] {
++                assert_eq!(manifest[field], expected_manifest[field], "{label} {field}");
++            }
++            for field in ["input_checksums", "output_checksums"] {
++                let values = |value: &serde_json::Value| {
++                    let mut values = value[field]
++                        .as_object()
++                        .expect("checksum object")
++                        .values()
++                        .cloned()
++                        .collect::<Vec<_>>();
++                    values.sort_by(|left, right| left.as_str().cmp(&right.as_str()));
++                    values
++                };
++                assert_eq!(
++                    values(&manifest),
++                    values(&expected_manifest),
++                    "{label} {field}"
++                );
++            }
++        }
++    }
++
+     #[test]
+     fn frozen_may_v2_direct_renderer_reader_and_retry_are_exact() {
+         const RUN_ID: u64 = 20_240_501;
+@@ -1570,6 +2849,99 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn supplied_v2_checkpoint_resume_final_faults_retry_once_then_reject_completed_replay() {
++        const RUN_ID: u64 = 2_026_121_701;
++        for (label, stage, install) in [("stage", true, false), ("install", false, true)] {
++            let dir = test_dir(&format!("restart-final-{label}"));
++            write_native_v2_runfile(&dir, &r3_phase_fixture());
++            let manifest = dir.join("output/final.json");
++            let mut stop = native_argv(&dir);
++            stop.push("--supplied-native-stop-after-commit".into());
++            let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("stop");
++            let checkpoint = stopped
++                .optional_outputs
++                .iter()
++                .find(|path| path.to_string_lossy().ends_with(".restart.json"))
++                .cloned()
++                .expect("checkpoint");
++            let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
++            let mut resume = native_argv(&dir);
++            resume.extend([
++                "--supplied-native-resume".into(),
++                checkpoint.display().to_string(),
++                "--supplied-native-checkpoint-sha256".into(),
++                digest.clone(),
++            ]);
++            set_test_final_manifest_failure(stage, install);
++            let error = execute_native_with_argv(&dir, manifest.clone(), resume.clone())
++                .expect_err("resumed final fault");
++            set_test_final_manifest_failure(false, false);
++            assert!(
++                error.to_string().contains("injected final-manifest"),
++                "{label}"
++            );
++            let after_failure = day_pair_bytes_for(&dir, RUN_ID);
++            assert!(
++                after_failure.contains_key("day-1.json")
++                    && after_failure.contains_key("day-2.json")
++            );
++            assert!(!manifest.exists(), "{label} no final manifest");
++            execute_native_with_argv(&dir, manifest.clone(), resume.clone()).expect("one retry");
++            let final_bytes = fs::read(&manifest).expect("final manifest");
++            assert_eq!(
++                day_pair_bytes_for(&dir, RUN_ID),
++                after_failure,
++                "{label} exact daily retry"
++            );
++            let replay = execute_native_with_argv(&dir, manifest.clone(), resume)
++                .expect_err("completed restart replay");
++            assert_eq!(replay.code(), "CLIHILL-E-020", "{label}");
++            assert_eq!(fs::read(&manifest).expect("final preserved"), final_bytes);
++        }
++    }
++
++    #[test]
++    fn frozen_d8_checkpoint_resume_repeats_late_typed_failure_without_day_two_mutation() {
++        const RUN_ID: u64 = 20_240_501;
++        const D8: &[u8] = include_bytes!(
++            "../../../../docs/work-packages/20261217-native-snow-restart-001/inputs/two-day-modeled-v2.json"
++        );
++        let dir = test_dir("restart-d8-late-retry");
++        write_native_v2_runfile_bytes(&dir, D8);
++        let manifest = dir.join("output/final.json");
++        let mut stop = native_argv(&dir);
++        stop.push("--supplied-native-stop-after-commit".into());
++        let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("d8 stop");
++        let checkpoint = stopped
++            .optional_outputs
++            .iter()
++            .find(|path| path.to_string_lossy().ends_with(".restart.json"))
++            .cloned()
++            .expect("checkpoint");
++        let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
++        let before = day_pair_bytes_for(&dir, RUN_ID);
++        let mut resume = native_argv(&dir);
++        resume.extend([
++            "--supplied-native-resume".into(),
++            checkpoint.display().to_string(),
++            "--supplied-native-checkpoint-sha256".into(),
++            digest,
++        ]);
++        for attempt in 0..2 {
++            let error = execute_native_with_argv(&dir, manifest.clone(), resume.clone())
++                .expect_err("d8 late failure");
++            assert_eq!(error.code(), "CLIHILL-E-021", "attempt {attempt}");
++            assert!(error.to_string().contains("generic cold optical response"));
++            assert_eq!(
++                day_pair_bytes_for(&dir, RUN_ID),
++                before,
++                "attempt {attempt} prefix"
++            );
++            assert!(!manifest.exists(), "attempt {attempt} final manifest");
++        }
++    }
++
+     #[test]
+     fn final_manifest_stage_or_install_failure_preserves_days_and_allows_exact_retry() {
+         for (label, stage, install) in [("stage", true, false), ("install", false, true)] {
+diff --git a/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md b/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+index 01456bab0..3285496f0 100644
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + land-surface-energy/soil reviewer
+-contract_version: 43
++contract_version: 44
+ producer_scope: [default-off native-ground caller and forcing packet]
+ consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
+ evidence_level: static
+-last_reviewed: 2026-12-17
++last_reviewed: 2026-12-18
+ supersedes: []
+ superseded_by: []
+ ---
+@@ -2404,6 +2404,69 @@ tolerance, input value, cover rule, solver,
+ or public grammar changes under this revision.  Qualification, trajectory,
+ full-B, and default activation remain HOLD.
+ 
++## Revision 44. Supplied V2 committed-day restart (prospective authority)
++
++[INFERENCE][Static] A `supplied_native_ground_v2` job with exactly one
++plant-free lane may stop only after a complete native-day sink and its
++create-only day manifest have committed.  Its restart record is a closed,
++canonical UTF-8 JSON object, separately SHA-256 authenticated by the caller,
++and contains: schema/version; the complete runfile and supplied-input digests;
++the run/lane/binding and V2 cold-support identities (including the engine-owned
++optical asset identities); committed day ordinal/interval and next 48-clock
++ordinal; every consumed endpoint/receipt identity; the committed native
++consumer checkpoint; exact snow material (mass, enthalpy, phase, age), cover
++`(f,A,D_prev,next_clock)`, soil/litter state, hydraulic static references and
++carry, plant stress, and the committed native-day manifest/sink digests.  It
++contains no mutable solver trial, partial proposal, inferred forcing, or
++pointer identity.
++
++Restart publication uses one create-only commit marker written last. Its
++authenticated record names immutable staged checkpoint and committed-day sink
++and manifest objects; neither staged object is a visible restart point alone.
++Before the marker, recovery removes only the unreferenced staged objects or
++retains them as non-authoritative debris, never replays or overwrites a visible
++day. After the marker, recovery verifies every named prefix object before
++restore. A process loss at each checkpoint-stage, sink-stage, day-manifest-stage
++or marker-stage boundary therefore leaves either the prior committed prefix or
++one fully verifiable next restart point; no order admits a visible day without
++its recoverable custody.
++
++Before creating the envelope or any derived restart/publication file, the CLI
++emits and flushes one structured `supplied-native-checkpoint-ready` receipt to
++stderr containing the independently retained checkpoint SHA-256 and proposed
++prefix identity. The caller retains that stderr record outside the publication
++directory and supplies the digest explicitly on resume. Receipt write/flush
++failure is typed and leaves no envelope or visible day; a later envelope never
++qualifies its own digest expectation.
++
++Restore first independently hashes the record, runfile and complete supplied
++document, then requalifies every day and cold clock from the supplied document.
++It verifies the committed-prefix files and their manifests, strict cursor and
++receipt prefix, exact static/profile/area/binding identities, and that the
++first unconsumed clock is the required successor.  Only after all checks pass
++may it construct a fresh private qualification seal and restore the owner.  A
++missing, stale, foreign, corrupt, skipped, duplicate, mismatched, or
++already-complete record fails before owner/output mutation; it never falls back
++to initialization or replays a committed day.  Checkpoint creation, sink/day
++manifest visibility, restored day commit, and final manifest remain separate
++atomic boundaries: failure preserves the prior committed prefix and permits one
++identical retry from that checkpoint.  No legacy callback, routing, default
++activation, physics, tolerance, or C3 expansion is authorized.
++
++`INV-NATIVEGROUND-044`: contract-derived tests require byte-identical committed
++daily publication (including resumed day-two sink and day manifest) and
++semantically identical final manifests except predeclared invocation/path
++metadata, plus authoritative terminal custody, across uninterrupted and fresh
++process 96-clock V2 runs; zero replayed day-one solver calls; exact first
++resumed clock and single endpoint consumption; the same typed failure and
++unchanged committed prefix for the frozen d8 clock-52 support failure;
++rejection-before-mutation of
++record/schema/digest/cursor/history/profile/area/future-input/seal/inventory
++mutations; interrupted checkpoint/day/final-manifest recovery; late-day-two
++rollback and one retry; and completed-run replay rejection.
++
++The persisted cover owner is exact `(f,A,D_prev,N,site(tile,provider,sigma_topo),regime,next_clock)` custody. The persisted occupied owner is exact stage, endpoint source/event identity, validated caloric receipt including original vapor/witness operands, complete snow layer, and upper/lower mass/enthalpy; restore uses the same constructors and rejects altered custody before mutation.
++
+ ## Binding Exposure Index
+ 
+ | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+@@ -2434,6 +2497,7 @@ full-B, and default activation remain HOLD.
+ | `NATIVEGROUND-ORDINARY-DAYLIGHT-HANDOFF` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Revision 39 requires positive-SW per-clock custody and four explicit radiation operands; optical preparation and qualification remain HOLD. |
+ | `NATIVEGROUND-COLD-CONTROL-V2` | Revisions 36–37 prescribed cold-control and custody authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
+ | `NATIVEGROUND-ORDINARY-PHASE-CONTINUATION` | Revision 40 warming-to-isothermal-drain/V3-sink authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-040` | `dual-review-complete` | Static authority adopted after dual review; production and numerical qualification remain required. |
++| `NATIVEGROUND-ORDINARY-SUPPLIED-RESTART` | `direct_runtime/00_core_frames.rs`; `03_executor.rs`; supplied-native runner/publication | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-044` | `prospective-review-required` | Fresh-process V2 restart from a verified committed native-day prefix only; no legacy/default promotion. |
+ 
+ ## Gap register and promotability labels
+ 
+@@ -2457,6 +2521,7 @@ reserved to later authority.
+ | `2026-12-16` | `35` | `Codex` | Adopted static authority for default-off ordinary single-lane supplied-native admission and a receipt-derived native-only sink; no legacy callback, PASS, solver, or activation change. |
+ | `2026-12-17` | `40` | `Codex` | Drafted bounded ordinary resolved warming-to-H0/isothermal-draining continuation with typed unsupported phase boundaries; independent review and implementation remain required. |
+ | `2026-12-18` | `43` | `Codex` | Added bounded receipt-to-SWE geometry-cache round-off authority; receipt material/enthalpy, carry/restart and V1/V2/V3 grammar remain unchanged. |
++| `2026-12-18` | `44` | `Codex` | Added prospective verified fresh-process supplied-V2 committed-day restart authority; physics/default activation remain unchanged. |
+ 
+ | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate |
+ |---|---|---|---|---|---|
+diff --git a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+index 07dcd641b..6f310877d 100644
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + land-surface-energy/soil reviewer
+-contract_version: 22
++contract_version: 23
+ producer_scope:
+   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
+   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
+@@ -14,7 +14,7 @@ consumer_scope:
+   - explicit native-ground configuration assembly and authenticated RME native daily results
+   - default-off ordinary single-lane supplied-native input admission; no legacy publication or activation
+ evidence_level: static
+-last_reviewed: 2026-12-17
++last_reviewed: 2026-12-18
+ supersedes: []
+ superseded_by: []
+ ---
+@@ -1228,6 +1228,24 @@ ordinary cover response; tests reject V2 length/header/digest/layout damage
+ and exterior f atomically, prove affine solar/reflection closure and dense V2
+ thermal reciprocity, and retain existing V1 output bytes for former support.
+ 
++### Revision 23: supplied-V2 restart input binding (prospective authority)
++
++The complete V2 document is immutable restart authority: a restart record must
++bind its independently retained SHA-256 expectation to the exact runfile bytes
++and entire V2 JSON bytes, including all future days, all 48-clock cold records,
++caloric receipts, V1/V2 optical identities and plant-free declarations.  The
++embedded digest is informational only and cannot qualify a record.  A resumed
++process reparses and revalidates the whole document before it restores any
++state; it does not select a day by date, hash, fixture or cursor, derive a
++replacement forcing/receipt, or admit a partial document.  This is custody
++authority only: the second-day continuation remains `ASSUMED_FOR_EXECUTION`,
++not observed forcing, calibration, or general climate support.
++
++`INV-NATIVEPARAM-022`: tests must reject a changed runfile, prior or future
++day, cold clock, receipt, raw asset identity, binding, area, schema/version,
++or expected digest before restore mutation, while accepting only an exact
++complete-document requalification.
++
+ ## Binding Exposure Index
+ 
+ | Entry | Source | Status | Classification | Canonical IDs | Gate | Notes |
+@@ -1253,6 +1271,7 @@ thermal reciprocity, and retain existing V1 output bytes for former support.
+ | `ordinary-full-may-control-v1` | Revision 20 artifact-only full-May V2 preparation | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-019` | `dual-review-complete` | Adopted input prescription only; no adopter, runtime-domain, trajectory, physical qualification, default, or C3 expansion authority. |
+ | `ordinary-cold-low-response-v2` | Revision 21 engine-owned V2 raw companion | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-020` | `prospective-review-required` | V1 input grammar/digest unchanged; V2 authenticates internally and remains qualification/default HOLD. |
+ | `ordinary-cold-cover-numerical-v1` | Revision 22 bounded f response and engine V2 asset | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-020, INV-NATIVEPARAM-021` | `prospective-review-required` | V1 publication field is caller identity only; V2 is internally authenticated. |
++| `ordinary-supplied-v2-restart` | Revision 23 complete-document restart binding | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-022` | `prospective-review-required` | Whole supplied document and external expectations are requalified before restore; no climate/default claim. |
+ 
+ ## Change log
+ 
+@@ -1282,3 +1301,4 @@ thermal reciprocity, and retain existing V1 output bytes for former support.
+ | 2026-12-17 | 20 | Adopted dual-reviewed full-24-row May supplied-V2 input prescription and canonical external dry-receipt custody; runtime physical/result/default qualification remains separate. |
+ | 2026-12-18 | 21 | Prospective V2 low-mass raw companion authority: immutable V1 retention, full low series, continuous current-stage partition, and required authentication/qualification; no promotion. |
+ | 2026-12-18 | 22 | Prospective bounded ordinary cover numerical support and V2 engine-asset lineage; no physical cover-law or default promotion. |
++| 2026-12-18 | 23 | Prospective complete-document supplied-V2 restart binding and requalification; no forcing or default promotion. |
+diff --git a/docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md b/docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md
+index 1eb4cffdc..e202e59c5 100644
+--- a/docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md
+@@ -4,7 +4,7 @@ title: External Prescribed-Phase Precipitation Caloric Producer Contract
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + hydrology reviewer
+-contract_version: 5
++contract_version: 6
+ producer_scope:
+   - external prescribed rain and dry-snow equilibrium-temperature/enthalpy preparation
+ consumer_scope:
+@@ -161,6 +161,20 @@ seals, impossible witness, altered H with valid P/T/witness, exact supplied-H
+ bit preservation, and zero-envelope/null/replay/output crossover. This does not
+ qualify an observation, change producer physics, or activate a default.
+ 
++### Revision 6: closed external dry-receipt checkpoint custody
++
++[INFERENCE][Static] A positive externally admitted dry receipt may cross a
++restart boundary only as a versioned closed record containing exact `m`, `H`,
++`T`, complete vapor-pressure provenance, and every bounded witness coordinate
++(`T_a`, `e_a`, evaluation counts, half-width and residual). Restore constructs
++typed operands and calls the same external-dry re-admission gate; it never
++calls `produce`, reruns a solver to replace the receipt, or trusts a serialized
++profile/model label. Unsupported origins, zero receipts, schema/version errors,
++malformed provenance, changed witness coordinates, or changed `m`/`H`/`T` fail
++before a consumer receives material. A successful restore retains supplied `m`
++and `H` bits and has the ordinary external dry identity/profile. This changes
++no caloric law, solver, tolerance, phase selection, or producer activation.
++
+ ## Producer and consumer obligations
+ 
+ External owners supply the actual pressure and immutable provenance; they own
+@@ -196,6 +210,7 @@ its 2106 J kg^-1 K^-1 source reference to snow with 2100 J kg^-1 K^-1.
+ | `midpoint_evaluations` | `PrecipitationCaloricReceipt::convergence().midpoint_evaluations` | positive diagnostic | count; no conversion | SC-PRECIPCALORIC-001 |
+ | `half_width` | `PrecipitationCaloricReceipt::convergence().half_width_k` | positive diagnostic | `K`; bounded scalar diagnostic | SC-PRECIPCALORIC-001 |
+ | `abs_residual` | `PrecipitationCaloricReceipt::convergence().absolute_residual_kg_m3` | positive diagnostic | `kg m^-3`; bounded scalar diagnostic | SC-PRECIPCALORIC-001 |
++| `external_dry_checkpoint` | `PrecipitationCaloricReceipt::{external_dry_checkpoint_v1,restore_external_dry_checkpoint_v1}` | restart custody | complete versioned scalar/provenance/witness record; restore via canonical admission | SC-PRECIPCALORIC-001 revision 6 |
+ | `phase` | `ZeroMassPrecipitationCaloricReceipt::phase()` | zero-mass accessor | enum; preserved | SC-PRECIPCALORIC-001 |
+ | `m=0` | `ZeroMassPrecipitationCaloricReceipt::mass()` | zero-mass accessor | `AreaMass`, `kg m^-2`; typed wrapper | SC-PRECIPCALORIC-001 |
+ | `H=0` | `ZeroMassPrecipitationCaloricReceipt::enthalpy()` | zero-mass accessor | `AreaEnergy`, `J m^-2`; typed wrapper | SC-PRECIPCALORIC-001 |
+@@ -215,6 +230,7 @@ Issued payload fields are private and read-only. The zero-mass variant has no
+ | INV-PRECIPCALORIC-002 | `produce` has no RH conversion, clamp, repartition, implicit temperature, or alternate solver; source review scans API/call surface | governance | no alternate behavior; external-only scope remains `HOLD` | promotion `HOLD` | `hp-authority-final-profile-checklist-20261211.md`; contract algorithm/obligation text |
+ | INV-PRECIPCALORIC-003 | `model_id(phase)` and immutable private receipt fields; read-only accessors; native liquid receiver admits rain only | runtime + governance | identity cannot mutate; dry-snow receipt restricted to INV-NATIVEGROUND-022 | blocking identity guard; receiver promotion `HOLD` | producer source; `SC-NATIVEGROUND-001` supplied-H section |
+ | INV-PRECIPCALORIC-004 | shared `psychrometrics` calls in `residual`; unit/regression and frozen vector tests; phase selected before `solve` | test + runtime | typed test failure or vector mismatch; promotion `HOLD` | blocking touched-family evidence gate | `crates/openwepp-meteorology/src/psychrometrics.rs`; `crates/openwepp-meteorology/tests/precipitation_caloric.rs` |
++| INV-PRECIPCALORIC-005 | closed receipt export accepts only externally admitted positive dry custody; restore rebuilds typed input and calls `admit_external_dry_receipt` | runtime + test | typed admission failure before consumer mutation; no producer rerun or normalization | blocking restart custody guard | `crates/openwepp-meteorology/src/precipitation_caloric.rs` |
+ | OBL-PRECIPCALORIC-P-001 | no partition/C3/Direct/wet-snow/default caller admitted; governance review and profile checklist | governance + profile | explicit `HOLD` outside INV-NATIVEGROUND-022 | promotion `HOLD` | `hp-authority-final-profile-checklist-20261211.md`; producer/consumer obligations |
+ 
+ ## Constants and unit-governance map
+@@ -287,7 +303,7 @@ arithmetic, and exhaustion after exactly 42 calls.
+ 
+ | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+ |---|---|---|---|---|---|---|
+-| `PRECIPCALORIC-EXTERNAL-HP-V1` | Harder--Pomeroy 2013; Buck 1981 | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-002, INV-PRECIPCALORIC-003, INV-PRECIPCALORIC-004, OBL-PRECIPCALORIC-P-001` | `none` | external rain/dry snow only; no activation |
++| `PRECIPCALORIC-EXTERNAL-HP-V1` | Harder--Pomeroy 2013; Buck 1981 | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-002, INV-PRECIPCALORIC-003, INV-PRECIPCALORIC-004, INV-PRECIPCALORIC-005, OBL-PRECIPCALORIC-P-001` | `none` | external rain/dry snow only; no activation |
+ 
+ ## Gap register and promotability
+ 
+@@ -307,3 +323,4 @@ arithmetic, and exhaustion after exactly 42 calls.
+ | 2026-12-16 | 4 | Added the qualified ordinary cold-clock receiver; producer equations and no-inference posture remain unchanged. |
+ 
+ | 2026-12-17 | 5 | Clarify validation-only sealed dry witness/H consistency and custody-only zero envelopes; producer and native caloric laws unchanged. Static authority dual-reviewed; implementation remains HOLD. |
++| 2026-12-18 | 6 | Define closed checkpoint custody for externally admitted positive dry receipts and canonical re-admission on restore; no caloric or solver change. |
+diff --git a/docs/work-packages/20261217-native-snow-restart-001/package.md b/docs/work-packages/20261217-native-snow-restart-001/package.md
+index b37bd55cc..299572eb3 100644
+--- a/docs/work-packages/20261217-native-snow-restart-001/package.md
++++ b/docs/work-packages/20261217-native-snow-restart-001/package.md
+@@ -182,3 +182,250 @@ failure. Report ordinary restart, physical coverage and adoption separately.
+ Update the [roadmap](../../ROADMAP.md#functional-model-recovery) from evidence.
+ 
+ **First action on execution** is verifying May and freezing the two-day job.
++
++## Execution ledger
++
++**2026-12-18T06:24Z–06:31Z (active 0.1167 h; cumulative 35.7935 h; remaining 7.8833 h).**
++Implementation began from `24e686d2e2de8bc19760a6ba7fdf8ca76c21c18d` (clean tracked
++tree) with normative baseline `/workdir/wepp-forest_260430_baseline` at
++`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`.  The frozen May r9 inputs verify:
++`case.run` `a2ebbbd73023d27fd8251c2056cd70439d799a0a818b80775fc82961ed78eaa0`,
++`full-may-control-v2.json` `9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75`,
++and committed day one `8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc`.
++
++Intent is implementation of supplied V2 cold-state restart, not calibration;
++`science_implementation_status=NOT_IMPLEMENTED`,
++`calibration_evidence_status=NOT_APPLICABLE`, and
++`identifiability_status=NOT_APPLICABLE`.  The frozen protocol requires the
++complete two-day V2 document, independent runfile and supplied-input SHA-256
++expectations, no-replay continuation at interval 49, and the existing
++`1e-9 kg m^-2` / `1e-6 J m^-2` closure bounds.  No two-day result has run.
++
++Static pre-edit finding: the V2 runner preflights all days but constructs a new
++frame and loops from zero; the only existing midnight codec is deliberately
++RME-scoped, while its V2 qualification uses an in-memory `Arc` pointer seal.
++Thus a fresh process cannot restore the qualified cold owner without replay or
++trust-boundary violation.  May-1 GFS reaches 2024-05-02T00:00Z, but no matching
++supplied May-2 packet was found; the continuation remains an explicitly
++modeled, plant-free `ASSUMED_FOR_EXECUTION` candidate pending authority and
++input freeze.  Next: amend canonical supplied-restart authority, then construct
++and hash the complete two-day input before baseline execution.  Independent
++reference work is assigned separately under
++`../20261217-native-snow-depletion-001/artifacts/independent-audit/`.
++
++**2026-12-18T06:31Z–06:44Z (active 0.2167 h; cumulative 36.0102 h; remaining 7.6665 h; reassessment).**
++The first modeled input candidate (`169e08387ef214ca15d75f08f11d4fdc9e5969f86251164fd3ac4be20aab0f6a`) is retained at
++`artifacts/failed-input-wb14-identity.json`: independent admission correctly
++rejected its stale day-zero WB14 identity before propagation. The next candidate
++(`b9d33316dfc9f381365fbaf77c2c5f6e2909a88a64c09fc28cd6438e7e7549a9`) is retained at
++`artifacts/failed-input-rain-consistency.json`: runner preflight rejected an
++invalid `terminal_packet:true` day-two request, also before physics. An earlier
++CLI attempt independently caught the case-run schema typo (`CLIHILL-E-010`).
++These are construction/admission defects, not scientific feasibility failures;
++no production source changed and no unchanged candidate was rerun. Corrected
++generator semantics now keep day-two endpoint receipts null, all `terminal_packet`
++values false, day-two WB14/root identities current, and change only diffuse VIS
++shortwave by `+0.1 W m^-2`; the modeled continuation remains plant-free
++`ASSUMED_FOR_EXECUTION`, not observed weather. The independent reference is
++assigned in this package's `artifacts/independent-audit/` (prior-package audit
++is source-only). Next: freeze/re-preflight the corrected input, then execute
++the changed uninterrupted baseline.
++
++**2026-12-18T06:44Z–06:49Z (active 0.0833 h; cumulative 36.0935 h; remaining 7.5832 h).**
++Final input `inputs/two-day-modeled-v2.json` is frozen at SHA-256
++`d5fab49612edf6e8a993b0a0e3389460f90a4af1d44e414393f34e44bd5c3058`.
++Its local input preflight and independent canonical V2 admission PASS (96
++clocks, ordinals 0--95 and correct 47→48 midnight succession). The exact
++pre-edit release binary is
++`/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/release/openwepp-cli-hill`,
++SHA-256 `dcc2107a378b6cdbde3a05c7e23e5987ed47b48ebb030fc82820dc8d3ad6fb67`.
++The prescribed uninterrupted CLI baseline from
++`/tmp/openwepp-native-snow-restart-baseline-final` fails before restart work at
++day two: `CLIHILL-E-021 ... native-ground initial-column admission failed:
++NG-E-003 generic cold optical response`. This is a production optical/domain
++failure, not checkpoint/schema/fresh-process failure. The independent
++carried-state 10-s/3-s calculation is in progress and reads no checkpoint or
++publication. Bounded diagnosis continues; required restart implementation and
++all equivalence/retry/review acceptance remain open.
++
++**2026-12-18T06:49Z–07:12Z (active 0.3833 h; cumulative 36.4768 h; remaining 7.1832 h).**
++Final copied-forcing input is SHA-256 `d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012`;
++independent V2/radiation admission PASS. Its unmodified production baseline
++commits day one then fails day two with the existing typed generic-cold optical
++failure. A temporary diagnostic rebuild located the inner cause as covered-mass
++support; that diagnostic source was restored exactly (no persistent runtime
++instrumentation). Independent 10-s/3-s reference likewise stops at clock 52
++after clock 51, at `S=0.02035088571133243 kg m^-2`,
++`f=0.019367890952278866`, `m=S/f=1.0507538358965152 kg m^-2`, and
++`H=-85.06466249097059 J m^-2`, with no drainage/rain/root flow. It is an
++unresolved low-mass phase/support boundary, not a restart result. The principal
++directed that forcing remain frozen; no tuning or physics extension was made.
++
++Codec inventory confirms why a real fresh-process restart remains pending:
++`NativeGroundConsumer::serialize_checkpoint` currently rejects both
++`generic_cold_cover` and `occupied_snow_event`; the RME-only Direct codec also
++rejects supplied binding/GenericCold seal. A correct V2 codec must add canonical
++serialization/restore of exact cover/history cursor, occupied material/heat and
++receipt lineage, plus whole-input requalification and fresh seal installation;
++it cannot use the existing bare/RME checkpoint or reconstruct from a sink.
++
++**2026-12-18T07:12Z–07:13Z (active 0.0167 h; cumulative 36.4935 h; remaining 7.1665 h).**
++Consumer checkpoint milestone: `NativeGroundConsumer` now emits V2 custody and
++continues to accept V1 bare records. It carries generic endpoint lineage,
++complete selected-regime cover including exact `N`, and only a `GenericCold`
++occupied event. Restore rebuilds the cover through its constructor and snow
++through the sealed external receipt re-admission gate, then compares every
++derived layer/partition coordinate before owner construction. Unsupported cover
++export, altered `N`, receipt witness, and material fields reject. The new
++public meteorology receipt checkpoint is mapped by SC-PRECIPCALORIC-001
++revision 6. Focused check/round-trip/mutation tests PASS; full strict Clippy is
++not yet PASS because `NativeGroundGenericColdEndpointSeal` now exceeds the
++large-variant threshold and needs a scoped layout correction. Rev44 now defines
++a marker-last staged commit/recovery order and requires resumed day-two/final
++manifest equivalence plus the frozen d8 typed-failure/prefix proof. Next:
++independent consumer review, then Direct/runner integration.
++
++**2026-12-18T07:13Z–07:17Z (active 0.0667 h; cumulative 36.5602 h; remaining 7.0998 h).**
++The independent consumer review found and the implementation corrected three
++blocking custody defects: bare V1 reserializes as canonical V1 (so the RME
++byte comparison remains valid), V2 rejects omission of any V2 custody field
++despite serde defaults, and an occupied event requires its exact event and
++receipt lineage members. Evolved GenericCold snow is reconstructed as checked
++current custody after separately re-admitting the original receipt; it no
++longer replays the arrival constructor. Focused `cargo check` and V2 occupied
++round-trip plus bare-V1 compatibility tests PASS. The reviewer still requires
++later-clock/day-terminal round-trip and broader endpoint/omission mutation
++coverage; Direct/runner integration remains open.
++
++**2026-12-18T07:17Z–07:34Z (active 0.2833 h; cumulative 36.8435 h; remaining 6.8165 h).**
++Implemented supplied-V2 Direct checkpoint/export/restore and runner stop/resume
++operations. Resume requires an independently passed canonical checkpoint
++SHA-256, marker/prefix hash checks, complete V2 requalification and fresh seal
++installation; it preserves receipt lineage and binds the restored cover cursor.
++Release execution stopped after actual day one and a new CLI process resumed to
++the frozen day-two `CLIHILL-E-021` / `NG-E-003 generic cold optical response`
++at the expected physical boundary, without writing a second day-one file.
++Runner check PASS. Separate Direct optical-asset identity projection and
++remaining review/test coverage are still required before acceptance.
++
++**2026-12-18T07:34Z–08:02Z (active 0.4667 h; cumulative 37.3102 h; remaining 6.3498 h).**
++The independent copied mechanics control is frozen at
++`inputs/in-domain-control/input.json`
++`6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47`
++and `case.run`
++`1374d4163104d724487ea36f48b7b5d85b170465337746a55009906e66b11146`.
++Independent source preflight reports 96 V2 clocks (`0..95`). The release CLI
++binary was built at
++`/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/release/openwepp-cli-hill`
++(final SHA-256 `b692ea808441b062243fa6a52207819595f476af0aafd07e9c76b128591028c1`).
++Uninterrupted and stop/new-process-resume arms completed the two supplied days;
++all four authoritative daily files are byte-identical (day 1 result
++`4849770a...c215`, day 1 manifest `14856218...5667`, day 2 result
++`e4d50644...c9b9`, day 2 manifest `8845e604...1a67`). Final-manifest checksum
++values and semantic fields agree; invocation/path metadata differs as
++predeclared.
++
++The first completing resume exposed `NG-E-001 native-ground checkpoint v2
++custody fields`: V2 had omitted canonical empty/null custody fields under
++serde skip rules. The correction serializes all three V2 fields and removes
++them only for canonical V1; restore now rejects V2 omission and V1 field
++injection. Added focused runner regressions for full stop/fresh-frame resume,
++markerless transaction recovery, foreign checkpoint digest rejection before
++day-two mutation, and injected test-only interruption after staging, after
++sink link, and before marker. All focused runner tests PASS. A broad native
++ground unit selection has one pre-existing/unrelated current-cut failure:
++`snow_deposition_blocks_every_unjoined_owner_entry_and_preserves_custody`
++expects `Unsupported("occupied snow clock")` but receives
++`Unsupported("occupied snow checkpoint scope")`; it is retained visible.
++The direct optical-asset identity and exact independently-derived
++endpoint/rain-prefix binding findings remain open, as do required critical
++full regression, clippy and reviewer fix verification; overall package remains
++HOLD.
++
++**2026-12-18T08:02Z–08:18Z (active 0.2667 h; cumulative 37.5769 h; remaining 6.0831 h).**
++Direct restart custody now serializes and rechecks both engine optical asset
++identities (V1/V2 basis id, SHA-256 and byte length), derives the exact
++committed endpoint event/receipt prefix from the requalified cold run, and
++compares it against restored consumer lineage. The runner derives the prior
++rain-receipt set from the freshly qualified envelopes and Direct rejects a
++checkpoint whose sorted custody set differs. `cargo check -p openwepp-runner`
++and the stop/fresh-frame/markerless regression PASS. Restored non-GenericCold
++occupied-clock guard precedence makes
++`snow_deposition_blocks_every_unjoined_owner_entry_and_preserves_custody`
++PASS without widening checkpoint scope. Real CLI arm files are retained at
++`artifacts/dry-cli-control/` with SHA list
++`653bbf9725e548bf231a3564f9cd6ad1ad4d20c296af5fd836ba4d88a5f9ce6c`.
++The present interruption hooks return a typed error in-process; they are not
++yet a genuine subprocess abort proof. Expanded mutation matrix, true process
++loss/no-replay observer, critical gates and reviewer re-verification remain
++required; HOLD remains.
++
++**2026-12-18T06:24Z–08:38Z (active 2.2333 h; cumulative 37.9101 h; remaining 5.7667 h; reconciled).**
++Hardening on dirty source based at
++`24e686d2e2de8bc19760a6ba7fdf8ca76c21c18d` added an export-side binding of
++the committed qualified-day identity (`day_interval_id = ordinal + 1`), so a
++caller cannot mint a checkpoint whose cursor is valid but whose day identity
++cannot restore. The frozen historical consumer V1 wire at
++`artifacts/legacy-v1/native-ground-checkpoint-v1-rme-midnight.json`
++(`57181f46945a149578b43678532d3a3fc55c7ed2229f768c39c218480401623b`)
++now traverses real Direct/RME restore and day-two continuation, PASS.
++
++The seven true subprocess-abort boundaries now retain one uninterrupted control
++and assert protected pre-resume bytes, both daily result/manifest bytes, and
++permitted final-manifest semantics after each fresh-child recovery. A
++post-success endpoint observer records the two real endpoint consumptions
++(47 then 95), not just daily dispatch. Focused runner abort matrix PASS; the
++frozen V1 Direct/RME restore PASS; `cargo fmt` and focused strict Clippy for
++runner/orchestrator PASS. A0 admission is PASS after adding the missing atomic
++authority bindings for the meteorology manifest and restart CLI. Remaining
++mandatory evidence is the full negative mutation matrix (schema/state/cursor/
++history/profile/area/future forcing/seals/inventory and poisoned stages,
++envelopes, symlinks, all with no-write proof), shared prefix reconstruction
++deduplication, and the one final common-binary CLI arm/reproducible checksum
++receipt. Full workspace gates and dual fix verification remain orchestrator
++work; snowy d8 remains HOLD at the retained covered-mass domain failure.
++
++**2026-12-18T08:38Z–08:52Z (active 0.2333 h; cumulative 38.1434 h; remaining 5.5334 h).**
++Marker-present and markerless recovery now call one
++`qualified_restart_prefix_ids` reconstruction over the freshly qualified
++common document. The new retained mutation evidence exercises re-sealed
++checkpoint schema, cursor, area binding, stress/profile, optical seal, receipt
++inventory, and consumer-byte mutations; each rejects before day two/final
++manifest publication while retaining the committed day-one pair. Separate
++negative controls PASS for changed future supplied bytes, a poisoned markerless
++sink stage, and a marker symlink, again with no day-two/final write. Focused
++negative-path tests PASS and focused strict Clippy for runner/orchestrator
++PASS after the final source cut. The full final CLI same-binary receipt,
++critical workspace gates, and required independent fix verification remain
++open; the frozen d8 physical result remains HOLD.
++
++**2026-12-18T08:52Z–09:21Z (active 0.4833 h; cumulative 38.6267 h; remaining 5.0501 h).**
++The frozen full-correctness first failure (`3,022 pass; 1 fail; 41 skip`) and
++full-Clippy findings remain retained under `artifacts/validation/` unchanged.
++Post-freeze correction began: ordinary `publish_native_day` again rejects an
++orphan result/manifest pair, while only the markerless restart branch invokes
++the new explicit authenticated orphan-recovery entry after Direct custody
++restore. Existing ordinary-orphan and markerless-recovery focused tests PASS.
++Resume now rejects a present regular final manifest before frame construction
++or solver dispatch. This is an in-progress correction cut: canonical semantic
++mutation probes, late-failure/retry rows, resumed-final-manifest fault rows,
++and the meteorology test refactor remain open; do not treat this paragraph as
++a new source freeze or supersede the retained full-run first failure.
++
++**2026-12-18T09:21Z–09:47Z (active 0.4333 h; cumulative 39.0600 h; remaining 4.6168 h).**
++The correction cut is source-freeze ready. The completed-run pre-solver guard,
++authenticated-only orphan recovery, same-checkpoint late-failure and
++final-publication retry rows, and the meteorology receipt-checkpoint test split
++are present. The canonical mutation matrix now changes raw checkpoint tokens
++without changing outer field order; for consumer state it rewrites only the
++encoded `consumer_checkpoint` byte-vector value. It re-seals the marker digest
++and proves no day-two/final writes after rejections for schema, cursor, area,
++context ordinal, receipt inventory, hydraulic profile, actual consumed-history
++lineage, plant stress, the optical asset seal, and a syntactically valid but
++calorically inconsistent consumer thermal state. Each case asserts its observed
++typed rejection boundary. `cargo fmt`, the focused matrix test, and workspace
++strict Clippy PASS in
++`artifacts/focused-canonical-semantic-mutations-freeze-2.log`; `git diff --check`
++also PASS. The retained 3,022/1/41 frozen full-correctness first failure is not
++replaced by these focused checks; broad exact-head validation and independent
++re-review remain orchestrator work.
+diff --git a/tools/release/authority-policy/impact-map.json b/tools/release/authority-policy/impact-map.json
+index 79135efb5..055a923b5 100644
+--- a/tools/release/authority-policy/impact-map.json
++++ b/tools/release/authority-policy/impact-map.json
+@@ -1918,6 +1918,26 @@
+       "gate_definition_ids": ["hard-invariant-snow-phase-v1"],
+       "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md"]
+     },
++    {
++      "entry_id": "precipcaloric-manifest",
++      "matcher": { "kind": "exact_path", "value": "crates/openwepp-meteorology/Cargo.toml" },
++      "owner": "openwepp-climate-process-owner", "semantic_surface": "external-hp-caloric-manifest", "risk_floor": "BOUNDED_COMPONENT",
++      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-meteorology"],
++      "test_targets": ["openwepp-meteorology"], "covering_test_targets": ["openwepp-meteorology"],
++      "contracts": ["SC-PRECIPCALORIC-001"], "authority_suites": [], "assurance_watches": [],
++      "gate_definition_ids": ["hard-invariant-snow-phase-v1"],
++      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md"]
++    },
++    {
++      "entry_id": "supplied-native-restart-cli",
++      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/bin/openwepp-cli-hill.rs" },
++      "owner": "openwepp-native-ground-owner", "semantic_surface": "supplied-native-restart-cli", "risk_floor": "CRITICAL",
++      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
++      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
++      "contracts": ["SC-NATIVEGROUND-001"], "authority_suites": [], "assurance_watches": [],
++      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
++      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]
++    },
+     {
+       "entry_id": "precipcaloric-psychrometrics",
+       "matcher": { "kind": "exact_path", "value": "crates/openwepp-meteorology/src/psychrometrics.rs" },

@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 43
+contract_version: 44
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-18
 supersedes: []
 superseded_by: []
 ---
@@ -2404,6 +2404,69 @@ tolerance, input value, cover rule, solver,
 or public grammar changes under this revision.  Qualification, trajectory,
 full-B, and default activation remain HOLD.
 
+## Revision 44. Supplied V2 committed-day restart (prospective authority)
+
+[INFERENCE][Static] A `supplied_native_ground_v2` job with exactly one
+plant-free lane may stop only after a complete native-day sink and its
+create-only day manifest have committed.  Its restart record is a closed,
+canonical UTF-8 JSON object, separately SHA-256 authenticated by the caller,
+and contains: schema/version; the complete runfile and supplied-input digests;
+the run/lane/binding and V2 cold-support identities (including the engine-owned
+optical asset identities); committed day ordinal/interval and next 48-clock
+ordinal; every consumed endpoint/receipt identity; the committed native
+consumer checkpoint; exact snow material (mass, enthalpy, phase, age), cover
+`(f,A,D_prev,next_clock)`, soil/litter state, hydraulic static references and
+carry, plant stress, and the committed native-day manifest/sink digests.  It
+contains no mutable solver trial, partial proposal, inferred forcing, or
+pointer identity.
+
+Restart publication uses one create-only commit marker written last. Its
+authenticated record names immutable staged checkpoint and committed-day sink
+and manifest objects; neither staged object is a visible restart point alone.
+Before the marker, recovery removes only the unreferenced staged objects or
+retains them as non-authoritative debris, never replays or overwrites a visible
+day. After the marker, recovery verifies every named prefix object before
+restore. A process loss at each checkpoint-stage, sink-stage, day-manifest-stage
+or marker-stage boundary therefore leaves either the prior committed prefix or
+one fully verifiable next restart point; no order admits a visible day without
+its recoverable custody.
+
+Before creating the envelope or any derived restart/publication file, the CLI
+emits and flushes one structured `supplied-native-checkpoint-ready` receipt to
+stderr containing the independently retained checkpoint SHA-256 and proposed
+prefix identity. The caller retains that stderr record outside the publication
+directory and supplies the digest explicitly on resume. Receipt write/flush
+failure is typed and leaves no envelope or visible day; a later envelope never
+qualifies its own digest expectation.
+
+Restore first independently hashes the record, runfile and complete supplied
+document, then requalifies every day and cold clock from the supplied document.
+It verifies the committed-prefix files and their manifests, strict cursor and
+receipt prefix, exact static/profile/area/binding identities, and that the
+first unconsumed clock is the required successor.  Only after all checks pass
+may it construct a fresh private qualification seal and restore the owner.  A
+missing, stale, foreign, corrupt, skipped, duplicate, mismatched, or
+already-complete record fails before owner/output mutation; it never falls back
+to initialization or replays a committed day.  Checkpoint creation, sink/day
+manifest visibility, restored day commit, and final manifest remain separate
+atomic boundaries: failure preserves the prior committed prefix and permits one
+identical retry from that checkpoint.  No legacy callback, routing, default
+activation, physics, tolerance, or C3 expansion is authorized.
+
+`INV-NATIVEGROUND-044`: contract-derived tests require byte-identical committed
+daily publication (including resumed day-two sink and day manifest) and
+semantically identical final manifests except predeclared invocation/path
+metadata, plus authoritative terminal custody, across uninterrupted and fresh
+process 96-clock V2 runs; zero replayed day-one solver calls; exact first
+resumed clock and single endpoint consumption; the same typed failure and
+unchanged committed prefix for the frozen d8 clock-52 support failure;
+rejection-before-mutation of
+record/schema/digest/cursor/history/profile/area/future-input/seal/inventory
+mutations; interrupted checkpoint/day/final-manifest recovery; late-day-two
+rollback and one retry; and completed-run replay rejection.
+
+The persisted cover owner is exact `(f,A,D_prev,N,site(tile,provider,sigma_topo),regime,next_clock)` custody. The persisted occupied owner is exact stage, endpoint source/event identity, validated caloric receipt including original vapor/witness operands, complete snow layer, and upper/lower mass/enthalpy; restore uses the same constructors and rejects altered custody before mutation.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -2434,6 +2497,7 @@ full-B, and default activation remain HOLD.
 | `NATIVEGROUND-ORDINARY-DAYLIGHT-HANDOFF` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Revision 39 requires positive-SW per-clock custody and four explicit radiation operands; optical preparation and qualification remain HOLD. |
 | `NATIVEGROUND-COLD-CONTROL-V2` | Revisions 36–37 prescribed cold-control and custody authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
 | `NATIVEGROUND-ORDINARY-PHASE-CONTINUATION` | Revision 40 warming-to-isothermal-drain/V3-sink authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-040` | `dual-review-complete` | Static authority adopted after dual review; production and numerical qualification remain required. |
+| `NATIVEGROUND-ORDINARY-SUPPLIED-RESTART` | `direct_runtime/00_core_frames.rs`; `03_executor.rs`; supplied-native runner/publication | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-044` | `prospective-review-required` | Fresh-process V2 restart from a verified committed native-day prefix only; no legacy/default promotion. |
 
 ## Gap register and promotability labels
 
@@ -2457,6 +2521,7 @@ reserved to later authority.
 | `2026-12-16` | `35` | `Codex` | Adopted static authority for default-off ordinary single-lane supplied-native admission and a receipt-derived native-only sink; no legacy callback, PASS, solver, or activation change. |
 | `2026-12-17` | `40` | `Codex` | Drafted bounded ordinary resolved warming-to-H0/isothermal-draining continuation with typed unsupported phase boundaries; independent review and implementation remain required. |
 | `2026-12-18` | `43` | `Codex` | Added bounded receipt-to-SWE geometry-cache round-off authority; receipt material/enthalpy, carry/restart and V1/V2/V3 grammar remain unchanged. |
+| `2026-12-18` | `44` | `Codex` | Added prospective verified fresh-process supplied-V2 committed-day restart authority; physics/default activation remain unchanged. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate |
 |---|---|---|---|---|---|

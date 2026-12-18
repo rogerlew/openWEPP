@@ -4,7 +4,7 @@ title: External Prescribed-Phase Precipitation Caloric Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 5
+contract_version: 6
 producer_scope:
   - external prescribed rain and dry-snow equilibrium-temperature/enthalpy preparation
 consumer_scope:
@@ -161,6 +161,20 @@ seals, impossible witness, altered H with valid P/T/witness, exact supplied-H
 bit preservation, and zero-envelope/null/replay/output crossover. This does not
 qualify an observation, change producer physics, or activate a default.
 
+### Revision 6: closed external dry-receipt checkpoint custody
+
+[INFERENCE][Static] A positive externally admitted dry receipt may cross a
+restart boundary only as a versioned closed record containing exact `m`, `H`,
+`T`, complete vapor-pressure provenance, and every bounded witness coordinate
+(`T_a`, `e_a`, evaluation counts, half-width and residual). Restore constructs
+typed operands and calls the same external-dry re-admission gate; it never
+calls `produce`, reruns a solver to replace the receipt, or trusts a serialized
+profile/model label. Unsupported origins, zero receipts, schema/version errors,
+malformed provenance, changed witness coordinates, or changed `m`/`H`/`T` fail
+before a consumer receives material. A successful restore retains supplied `m`
+and `H` bits and has the ordinary external dry identity/profile. This changes
+no caloric law, solver, tolerance, phase selection, or producer activation.
+
 ## Producer and consumer obligations
 
 External owners supply the actual pressure and immutable provenance; they own
@@ -196,6 +210,7 @@ its 2106 J kg^-1 K^-1 source reference to snow with 2100 J kg^-1 K^-1.
 | `midpoint_evaluations` | `PrecipitationCaloricReceipt::convergence().midpoint_evaluations` | positive diagnostic | count; no conversion | SC-PRECIPCALORIC-001 |
 | `half_width` | `PrecipitationCaloricReceipt::convergence().half_width_k` | positive diagnostic | `K`; bounded scalar diagnostic | SC-PRECIPCALORIC-001 |
 | `abs_residual` | `PrecipitationCaloricReceipt::convergence().absolute_residual_kg_m3` | positive diagnostic | `kg m^-3`; bounded scalar diagnostic | SC-PRECIPCALORIC-001 |
+| `external_dry_checkpoint` | `PrecipitationCaloricReceipt::{external_dry_checkpoint_v1,restore_external_dry_checkpoint_v1}` | restart custody | complete versioned scalar/provenance/witness record; restore via canonical admission | SC-PRECIPCALORIC-001 revision 6 |
 | `phase` | `ZeroMassPrecipitationCaloricReceipt::phase()` | zero-mass accessor | enum; preserved | SC-PRECIPCALORIC-001 |
 | `m=0` | `ZeroMassPrecipitationCaloricReceipt::mass()` | zero-mass accessor | `AreaMass`, `kg m^-2`; typed wrapper | SC-PRECIPCALORIC-001 |
 | `H=0` | `ZeroMassPrecipitationCaloricReceipt::enthalpy()` | zero-mass accessor | `AreaEnergy`, `J m^-2`; typed wrapper | SC-PRECIPCALORIC-001 |
@@ -215,6 +230,7 @@ Issued payload fields are private and read-only. The zero-mass variant has no
 | INV-PRECIPCALORIC-002 | `produce` has no RH conversion, clamp, repartition, implicit temperature, or alternate solver; source review scans API/call surface | governance | no alternate behavior; external-only scope remains `HOLD` | promotion `HOLD` | `hp-authority-final-profile-checklist-20261211.md`; contract algorithm/obligation text |
 | INV-PRECIPCALORIC-003 | `model_id(phase)` and immutable private receipt fields; read-only accessors; native liquid receiver admits rain only | runtime + governance | identity cannot mutate; dry-snow receipt restricted to INV-NATIVEGROUND-022 | blocking identity guard; receiver promotion `HOLD` | producer source; `SC-NATIVEGROUND-001` supplied-H section |
 | INV-PRECIPCALORIC-004 | shared `psychrometrics` calls in `residual`; unit/regression and frozen vector tests; phase selected before `solve` | test + runtime | typed test failure or vector mismatch; promotion `HOLD` | blocking touched-family evidence gate | `crates/openwepp-meteorology/src/psychrometrics.rs`; `crates/openwepp-meteorology/tests/precipitation_caloric.rs` |
+| INV-PRECIPCALORIC-005 | closed receipt export accepts only externally admitted positive dry custody; restore rebuilds typed input and calls `admit_external_dry_receipt` | runtime + test | typed admission failure before consumer mutation; no producer rerun or normalization | blocking restart custody guard | `crates/openwepp-meteorology/src/precipitation_caloric.rs` |
 | OBL-PRECIPCALORIC-P-001 | no partition/C3/Direct/wet-snow/default caller admitted; governance review and profile checklist | governance + profile | explicit `HOLD` outside INV-NATIVEGROUND-022 | promotion `HOLD` | `hp-authority-final-profile-checklist-20261211.md`; producer/consumer obligations |
 
 ## Constants and unit-governance map
@@ -287,7 +303,7 @@ arithmetic, and exhaustion after exactly 42 calls.
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
-| `PRECIPCALORIC-EXTERNAL-HP-V1` | Harder--Pomeroy 2013; Buck 1981 | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-002, INV-PRECIPCALORIC-003, INV-PRECIPCALORIC-004, OBL-PRECIPCALORIC-P-001` | `none` | external rain/dry snow only; no activation |
+| `PRECIPCALORIC-EXTERNAL-HP-V1` | Harder--Pomeroy 2013; Buck 1981 | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-002, INV-PRECIPCALORIC-003, INV-PRECIPCALORIC-004, INV-PRECIPCALORIC-005, OBL-PRECIPCALORIC-P-001` | `none` | external rain/dry snow only; no activation |
 
 ## Gap register and promotability
 
@@ -307,3 +323,4 @@ arithmetic, and exhaustion after exactly 42 calls.
 | 2026-12-16 | 4 | Added the qualified ordinary cold-clock receiver; producer equations and no-inference posture remain unchanged. |
 
 | 2026-12-17 | 5 | Clarify validation-only sealed dry witness/H consistency and custody-only zero envelopes; producer and native caloric laws unchanged. Static authority dual-reviewed; implementation remains HOLD. |
+| 2026-12-18 | 6 | Define closed checkpoint custody for externally admitted positive dry receipts and canonical re-admission on restore; no caloric or solver change. |

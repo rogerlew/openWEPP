@@ -23,18 +23,19 @@ also completes and has bounded scientific/workflow qualification.
 
 ## Functional model recovery
 
-**Principal review, 2026-12-17 Pacific.** The
-[May delivery](work-packages/20261217-native-snow-depletion-001/package.md#final-bounded-disposition)
-passed both reviews, strict lint and 3,012 tests with 41 skips.
-The last package used 5.0794 active hours, bringing recorded effort to
-35.6768 hours. The CLI completed one OFE-day in 16.75 s wall and 16.71 s
-user CPU. It ended with 0.02942 kg/m² of snow. This gives us a qualified
-state for testing continuity across midnight. Legacy Direct remains default.
+**Principal execution review, 2026-12-18 UTC.** The
+[snowy restart package](work-packages/20261217-native-snow-restart-001/package.md#executed-disposition-2026-12-18-utc)
+delivers supplied-V2 committed-day restart, independently retained digest trust,
+seven-boundary process-loss recovery and a completing dry two-day CLI control.
+The final regression passes 3,025 tests with 41 inherited skips and strict
+workspace lint. The snowy job preserves May day one exactly and resumes to
+the same clock-52 covered-mass support failure; full snowy completion remains
+HOLD. Default and ten inherited dependency holds are unchanged.
 
-1. Execute the [snowy midnight restart ExecPlan](work-packages/20261217-native-snow-restart-001/package.md)
-   within its proposed eight active hours. Require a two-day uninterrupted
-   result, equivalent fresh-process resume, zero replay and recovery after a
-   late failure. Keep modeled second-day forcing distinct from observed data.
+1. Preserve qualified restart mechanics and address the existing strict
+   covered-snow mass >1 kg/m² support boundary through a separate authority-led
+   physical qualification. Do not tune the frozen failed forcing or claim a
+   completed snowy two-day trajectory from restart equivalence.
 2. Use consecutive supported forcing to demonstrate refreeze, disappearance
    and bare return. Close outstanding exact-end coverage without repeating
    the failed arbitrary search. Preserve the current cover and forcing

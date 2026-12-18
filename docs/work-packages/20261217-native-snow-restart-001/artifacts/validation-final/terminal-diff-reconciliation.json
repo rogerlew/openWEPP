@@ -1,0 +1,10 @@
+{
+  "validated_diff_sha256": "5ea2a782cfbea4e3a2d7946cebf15f9add1fb3f4c755a290a6a5c7dd73518d65",
+  "substantive_diff_unchanged": true,
+  "excluded_post_validation_paths": [
+    "docs/ROADMAP.md",
+    "docs/work-packages/20261217-native-snow-restart-001/package.md"
+  ],
+  "substantive_diff_sha256": "8d6108d6e53691776a26b8753a24d7d34d6db1753e526a570f7cc477305a0727",
+  "classification": "Outcome/reproduction/ledger narrative only; existing reviewers checked final claims."
+}

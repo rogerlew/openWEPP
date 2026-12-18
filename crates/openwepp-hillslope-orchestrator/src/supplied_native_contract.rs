@@ -338,11 +338,11 @@ impl DirectGenericColdRunInput {
                         };
                         match admit_dry_snow_receipt(receipt).map_err(|_| invalid())? {
                             Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(
-                                NativeGroundGenericColdEndpoint {
+                                Box::new(NativeGroundGenericColdEndpoint {
                                     event_id,
                                     source,
                                     receipt,
-                                },
+                                }),
                             ),
                             None => NativeGroundGenericColdEndpointSeal::Zero { event_id, source },
                         }
@@ -423,6 +423,44 @@ impl DirectGenericColdRunInput {
     #[must_use]
     pub fn binding(&self) -> &Binding {
         &self.binding
+    }
+
+    /// Exact non-null endpoint lineage for an already committed cold prefix.
+    pub(crate) fn restart_endpoint_ids(
+        &self,
+        committed_day_ordinal: u64,
+    ) -> Option<std::collections::BTreeSet<String>> {
+        let count = usize::try_from(committed_day_ordinal.checked_add(1)?).ok()?;
+        self.days.get(..count).map(|days| {
+            days.iter()
+                .flat_map(DirectGenericColdDayInput::restart_endpoint_ids)
+                .flat_map(|(event_id, source)| {
+                    [
+                        format!("event:{event_id}"),
+                        format!("receipt:{}", source.receipt_id),
+                    ]
+                })
+                .collect()
+        })
+    }
+
+    pub(crate) fn restart_auxiliary_interval_ids(
+        &self,
+        committed_day_ordinal: u64,
+    ) -> Option<std::collections::BTreeSet<u64>> {
+        let count = usize::try_from(committed_day_ordinal.checked_add(1)?).ok()?;
+        self.days.get(..count).map(|days| {
+            days.iter()
+                .flat_map(DirectGenericColdDayInput::restart_auxiliary_interval_ids)
+                .collect()
+        })
+    }
+
+    /// Fresh private seal minted only by complete all-days requalification.
+    pub(crate) fn restart_seal(&self) -> Option<DirectGenericColdRunSeal> {
+        self.days
+            .first()
+            .map(DirectGenericColdDayInput::restart_seal)
     }
 }
 

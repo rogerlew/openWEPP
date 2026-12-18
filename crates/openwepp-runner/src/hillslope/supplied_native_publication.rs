@@ -401,12 +401,28 @@ pub(crate) fn publish_native_day(
         return Err(NativeDayPublicationError::UnsupportedPlatform);
     }
     #[cfg(unix)]
-    publish_native_day_unix(request)
+    publish_native_day_unix(request, false)
+}
+
+/// Completes the sole authenticated orphan-result recovery transition. Callers
+/// must have already authenticated restart custody before reaching this entry.
+pub(crate) fn recover_authenticated_native_day(
+    request: &NativeDayPublication<'_>,
+) -> Result<(), NativeDayPublicationError> {
+    validate_request(request)?;
+    #[cfg(not(unix))]
+    {
+        let _ = request;
+        return Err(NativeDayPublicationError::UnsupportedPlatform);
+    }
+    #[cfg(unix)]
+    publish_native_day_unix(request, true)
 }
 
 #[cfg(unix)]
 fn publish_native_day_unix(
     request: &NativeDayPublication<'_>,
+    allow_authenticated_orphan_recovery: bool,
 ) -> Result<(), NativeDayPublicationError> {
     let day_dir = request
         .native_daily
@@ -419,12 +435,40 @@ fn publish_native_day_unix(
     match (path_state(&result)?, path_state(&manifest)?) {
         (PathState::Missing, PathState::Missing) => publish_new(request, &result, &manifest),
         (PathState::Regular, PathState::Regular) => validate_retry(request, &result, &manifest),
-        (PathState::Missing, _) | (_, PathState::Missing) => Err(
+        // A process can die after the create-only sink link and before the
+        // manifest link. Recover only the exact authenticated candidate; a
+        // foreign or changed sink remains fail-closed.
+        (PathState::Regular, PathState::Missing) if allow_authenticated_orphan_recovery => {
+            recover_result_manifest(request, &result, &manifest)
+        }
+        (PathState::Regular, PathState::Missing) | (PathState::Missing, _) => Err(
             NativeDayPublicationError::Existing("orphaned result/manifest pair"),
         ),
         _ => Err(NativeDayPublicationError::Existing(
             "nonregular result/manifest target",
         )),
+    }
+}
+
+#[cfg(unix)]
+fn recover_result_manifest(
+    request: &NativeDayPublication<'_>,
+    result: &Path,
+    manifest: &Path,
+) -> Result<(), NativeDayPublicationError> {
+    if read_regular(result)? != request.sink_bytes {
+        return Err(NativeDayPublicationError::Conflict(
+            "result bytes differ from candidate",
+        ));
+    }
+    let bytes = manifest_bytes(request)?;
+    let staged = stage_bytes(manifest, &bytes, request.day_ordinal)?;
+    let outcome = create_link(&staged.path, manifest);
+    let cleanup = remove_owned_file(&staged);
+    cleanup?;
+    match outcome {
+        Ok(()) => validate_retry(request, result, manifest),
+        Err(error) => Err(error),
     }
 }
 
@@ -552,6 +596,15 @@ fn manifest_bytes(
         supplied_pointer: request.supplied_pointer,
     };
     serde_json::to_vec(&value).map_err(|_| NativeDayPublicationError::Manifest("serialize"))
+}
+
+/// Deterministic bytes for checkpoint custody before either day object is
+/// visible. Publication reuses this same canonical manifest representation.
+pub(crate) fn preview_native_day_manifest(
+    request: &NativeDayPublication<'_>,
+) -> Result<Vec<u8>, NativeDayPublicationError> {
+    validate_request(request)?;
+    manifest_bytes(request)
 }
 
 fn validate_request(request: &NativeDayPublication<'_>) -> Result<(), NativeDayPublicationError> {
@@ -4640,7 +4693,7 @@ fn path_state(path: &Path) -> Result<PathState, NativeDayPublicationError> {
         Err(source) => Err(io("inspect target", path, source)),
     }
 }
-fn read_regular(path: &Path) -> Result<Vec<u8>, NativeDayPublicationError> {
+pub(crate) fn read_regular(path: &Path) -> Result<Vec<u8>, NativeDayPublicationError> {
     if !matches!(path_state(path)?, PathState::Regular) {
         return Err(NativeDayPublicationError::Existing("nonregular target"));
     }

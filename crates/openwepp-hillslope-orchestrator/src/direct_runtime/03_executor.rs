@@ -205,6 +205,32 @@ impl DirectGenericColdDayInput {
             run_seal,
         }
     }
+
+    pub(crate) fn restart_seal(
+        &self,
+    ) -> crate::supplied_native_contract::DirectGenericColdRunSeal {
+        self.run_seal.clone()
+    }
+
+    pub(crate) fn restart_day_identity(
+        &self,
+    ) -> &crate::supplied_native_contract::SuppliedNativeEnvelopeDayIdentity {
+        &self.day_identity
+    }
+
+    pub(crate) fn restart_endpoint_ids(
+        &self,
+    ) -> impl Iterator<Item = (u64, &crate::snow_cover::SnowReceiptIdentity)> {
+        self.clocks
+            .iter()
+            .filter_map(|clock| clock.endpoint().identity())
+    }
+
+    pub(crate) fn restart_auxiliary_interval_ids(&self) -> impl Iterator<Item = u64> + '_ {
+        self.clocks
+            .iter()
+            .flat_map(|clock| [clock.thermal_interval_id(), clock.cover_proposal_id()])
+    }
 }
 
 enum NativePrefix {
@@ -4571,6 +4597,7 @@ impl DirectFrameExecutor {
 #[cfg(test)]
 mod cqr_executor_tests {
     use super::*;
+    use sha2::Digest;
     use crate::{
         NativeGroundBoundary, NativeGroundCapacityState, NativeGroundConsumer, NativeGroundError,
         NativeGroundForcing, NativeGroundHourlyRainReceipt, NativeGroundInterval,
@@ -6168,6 +6195,7 @@ mod cqr_executor_tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)] // Explicit frozen V1 restore and day-two equivalence proof.
     fn native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection() {
         let (mut uninterrupted, mut day_one, template) =
             native_direct_run_commit_then_seed_fixture();
@@ -6187,6 +6215,23 @@ mod cqr_executor_tests {
         let checkpoint = uninterrupted
             .encode_first_midnight(0)
             .expect("committed midnight custody");
+        // This is a pre-change, independently captured V1 consumer wire, not
+        // a fixture produced by the current serializer.  Its bytes must still
+        // traverse the real Direct/RME restore before day-two continuation.
+        let frozen_v1 = include_bytes!(
+            "../../../../docs/work-packages/20261217-native-snow-restart-001/artifacts/legacy-v1/native-ground-checkpoint-v1-rme-midnight.json"
+        );
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(frozen_v1)),
+            "57181f46945a149578b43678532d3a3fc55c7ed2229f768c39c218480401623b"
+        );
+        let mut frozen_dto: DirectNativeMidnightCheckpointDto =
+            serde_json::from_slice(checkpoint.as_bytes()).expect("current RME outer checkpoint");
+        assert_eq!(frozen_dto.consumer_checkpoint, frozen_v1);
+        frozen_dto.consumer_checkpoint = frozen_v1.to_vec();
+        let checkpoint = DirectNativeMidnightCheckpoint {
+            bytes: serde_json::to_vec(&frozen_dto).expect("historical RME outer checkpoint"),
+        };
 
         let mut uninterrupted_day_two = uninterrupted
             .seed_day_frame(0, 1)

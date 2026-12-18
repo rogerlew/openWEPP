@@ -1990,11 +1990,93 @@ struct DirectNativeStaticSettings {
     subsurface_substeps: usize,
 }
 
+/// Exact identities of both engine-owned optical bases.  The supplied V1 raw
+/// basis is caller custody; V2 is an internal engine asset and therefore must
+/// be bound separately across a fresh-process restart.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct DirectNativeOpticalAssetIdentities {
+    v1_basis_id: String,
+    v1_sha256: String,
+    v1_length_bytes: u64,
+    v2_basis_id: String,
+    v2_sha256: String,
+    v2_length_bytes: u64,
+}
+
+impl DirectNativeOpticalAssetIdentities {
+    fn current() -> Self {
+        let (v1_basis_id, v1_sha256, v1_length_bytes, v2_basis_id, v2_sha256, v2_length_bytes) =
+            crate::native_ground::generic_cold_optical_asset_identities();
+        Self {
+            v1_basis_id: v1_basis_id.into(),
+            v1_sha256: v1_sha256.into(),
+            v1_length_bytes,
+            v2_basis_id: v2_basis_id.into(),
+            v2_sha256: v2_sha256.into(),
+            v2_length_bytes,
+        }
+    }
+}
+
 /// Opaque, versioned native Direct midnight custody.  Only an authenticated
 /// Direct frame can mint or restore this value.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectNativeMidnightCheckpoint {
     bytes: Vec<u8>,
+}
+
+/// Caller-authenticated custody outside the Direct frame.  The runner obtains
+/// these digests from independently retained raw bytes after requalifying the
+/// complete V2 document; embedded checkpoint values never select an input.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DirectSuppliedNativeV2RestartContext {
+    pub runfile_sha256: String,
+    pub supplied_sha256: String,
+    pub committed_day_ordinal: u64,
+    pub committed_day_interval_id: u64,
+    pub committed_sink_sha256: String,
+    pub committed_day_manifest_sha256: String,
+}
+
+/// Freshly requalified, caller-owned inputs required to restore a supplied-V2
+/// prefix. Grouping them prevents an unstructured restore argument list from
+/// obscuring the all-before-mutation trust boundary.
+pub struct DirectSuppliedNativeV2RestoreInputs<'a> {
+    pub cold_run: &'a crate::supplied_native_contract::DirectGenericColdRunInput,
+    pub percolation: &'a crate::direct_runtime::subsurface::DirectPercolationInputs,
+    pub subsurface: &'a crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
+    pub expected_supplied_receipt_ids: &'a std::collections::BTreeSet<String>,
+    pub expected_request_interval_ids: &'a std::collections::BTreeSet<u64>,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DirectSuppliedNativeV2CheckpointDto {
+    schema: String,
+    version: u8,
+    run_id: u64,
+    hillslope_id: u32,
+    lane_id: u32,
+    binding: crate::supplied_native_contract::Binding,
+    runfile_sha256: String,
+    supplied_sha256: String,
+    committed_day_ordinal: u64,
+    committed_day_interval_id: u64,
+    next_clock_ordinal: u64,
+    committed_sink_sha256: String,
+    committed_day_manifest_sha256: String,
+    supplied_receipt_ids: Vec<String>,
+    consumer_checkpoint: Vec<u8>,
+    plant_water_stress_bits: u64,
+    static_references: DirectNativeStaticHydraulicReferences,
+    optical_assets: DirectNativeOpticalAssetIdentities,
+}
+
+fn canonical_sha256(value: &str) -> bool {
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (byte.is_ascii_lowercase() && byte.is_ascii_hexdigit()))
 }
 
 impl DirectNativeMidnightCheckpoint {
@@ -3107,6 +3189,183 @@ impl DirectRunFrame {
             generic_cold_run_seal: None,
             supplied_litter_sources: None,
             supplied_receipt_ids: std::collections::BTreeSet::new(),
+        }));
+        lane.plant_water_stress = ws;
+        Ok(())
+    }
+
+    /// Exports a committed supplied-V2 prefix.  Unlike the RME checkpoint,
+    /// this requires the ordinary supplied binding and its private cold seal.
+    pub fn serialize_supplied_native_v2_checkpoint(
+        &self,
+        lane_index: usize,
+        context: &DirectSuppliedNativeV2RestartContext,
+    ) -> Result<DirectNativeMidnightCheckpoint, DirectRuntimeError> {
+        let lane = self.lanes.get(lane_index).ok_or(DirectRuntimeError::LaneIndexOutOfRange {
+            lane_index,
+            lane_count: self.identity.lane_count,
+        })?;
+        let owner = lane.native_ground_owner.as_ref().ok_or(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "committed supplied native owner",
+        })?;
+        let inventory = lane.native_daily_inventory.as_ref().ok_or(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "committed supplied native daily inventory",
+        })?;
+        let binding = owner.supplied_binding().ok_or(DirectRuntimeError::DirectDomainViolation {
+            field: "supplied_native_v2.checkpoint.binding",
+        })?;
+        let audit = &inventory.receipts.first().ok_or(DirectRuntimeError::DirectDomainViolation {
+            field: "supplied_native_v2.checkpoint.receipts",
+        })?.hydraulic_audit;
+        let next_clock_ordinal = context.committed_day_ordinal.checked_add(1)
+            .and_then(|day| day.checked_mul(48))
+            .ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.cursor" })?;
+        let expected_last_interval = context.committed_day_ordinal.checked_add(1)
+            .and_then(|day| day.checked_mul(24));
+        let expected_last_end = context.committed_day_ordinal.checked_add(1)
+            .and_then(|day| day.checked_mul(86_400))
+            .and_then(|value| u32::try_from(value).ok())
+            .map(f64::from);
+        // Supplied V2 admission gives every qualified day its one-based ordinal
+        // interval identity.  Do not allow the export caller to mint a record
+        // whose cursor agrees with this owner but whose day identity can never
+        // be restored against the freshly qualified sequence.
+        let expected_day_interval_id = context.committed_day_ordinal.checked_add(1);
+        if owner.generic_cold_run_seal().is_none()
+            || context.committed_day_ordinal >= u64::try_from(self.identity.day_count).unwrap_or(u64::MAX)
+            || context.committed_day_ordinal.checked_add(1) == u64::try_from(self.identity.day_count).ok()
+            || *owner.consumer.state() != inventory.final_state
+            || lane.plant_water_stress.to_bits() != inventory.final_ws.to_bits()
+            || owner.consumer.last_identity().map(|value| value.interval_id) != expected_last_interval
+            || owner.consumer.last_end_time_s() != expected_last_end
+            || owner.consumer.generic_cold_next_clock_ordinal() != Some(next_clock_ordinal)
+            || Some(context.committed_day_interval_id) != expected_day_interval_id
+            || !native_audit_vectors_match_sources(audit)
+            || !canonical_sha256(&context.runfile_sha256)
+            || !canonical_sha256(&context.supplied_sha256)
+            || !canonical_sha256(&context.committed_sink_sha256)
+            || !canonical_sha256(&context.committed_day_manifest_sha256)
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.custody" });
+        }
+        let dto = DirectSuppliedNativeV2CheckpointDto {
+            schema: "openwepp.supplied-native-v2-restart".into(),
+            version: 1,
+            run_id: self.identity.run_id,
+            hillslope_id: self.identity.hillslope_id,
+            lane_id: lane.lane_id,
+            binding: binding.clone(),
+            runfile_sha256: context.runfile_sha256.clone(),
+            supplied_sha256: context.supplied_sha256.clone(),
+            committed_day_ordinal: context.committed_day_ordinal,
+            committed_day_interval_id: context.committed_day_interval_id,
+            next_clock_ordinal,
+            committed_sink_sha256: context.committed_sink_sha256.clone(),
+            committed_day_manifest_sha256: context.committed_day_manifest_sha256.clone(),
+            supplied_receipt_ids: owner.supplied_receipt_ids.iter().cloned().collect(),
+            consumer_checkpoint: owner.consumer.serialize_checkpoint().map_err(DirectRuntimeError::NativeGroundAdmission)?,
+            plant_water_stress_bits: lane.plant_water_stress.to_bits(),
+            static_references: DirectNativeStaticHydraulicReferences::project(audit),
+            optical_assets: DirectNativeOpticalAssetIdentities::current(),
+        };
+        let bytes = serde_json::to_vec(&dto).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+            field: "supplied_native_v2.checkpoint.serialize",
+        })?;
+        Ok(DirectNativeMidnightCheckpoint { bytes })
+    }
+
+    /// Restores an authenticated supplied-V2 prefix only after the caller has
+    /// reparsed and qualified every day. The fresh cold-run seal is installed
+    /// here, never serialized, so a prior process identity cannot cross the
+    /// restart boundary.
+    pub fn restore_supplied_native_v2_checkpoint_bytes(
+        &mut self,
+        lane_index: usize,
+        bytes: &[u8],
+        context: &DirectSuppliedNativeV2RestartContext,
+        inputs: &DirectSuppliedNativeV2RestoreInputs<'_>,
+    ) -> Result<(), DirectRuntimeError> {
+        let dto: DirectSuppliedNativeV2CheckpointDto = serde_json::from_slice(bytes).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+            field: "supplied_native_v2.checkpoint.deserialize",
+        })?;
+        let expected_next = context.committed_day_ordinal.checked_add(1).and_then(|day| day.checked_mul(48));
+        let lane = self.lanes.get(lane_index).ok_or(DirectRuntimeError::LaneIndexOutOfRange {
+            lane_index, lane_count: self.identity.lane_count,
+        })?;
+        let owner = lane.native_ground_owner.as_ref().ok_or(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "preconstructed supplied native owner",
+        })?;
+        if dto.schema != "openwepp.supplied-native-v2-restart"
+            || dto.version != 1
+            || dto.run_id != self.identity.run_id
+            || dto.hillslope_id != self.identity.hillslope_id
+            || dto.lane_id != lane.lane_id
+            || dto.binding != *inputs.cold_run.binding()
+            || owner.supplied_binding() != Some(&dto.binding)
+            || dto.runfile_sha256 != context.runfile_sha256
+            || dto.supplied_sha256 != context.supplied_sha256
+            || dto.committed_day_ordinal != context.committed_day_ordinal
+            || dto.committed_day_interval_id != context.committed_day_interval_id
+            || dto.committed_sink_sha256 != context.committed_sink_sha256
+            || dto.committed_day_manifest_sha256 != context.committed_day_manifest_sha256
+            || Some(dto.next_clock_ordinal) != expected_next
+            || dto.committed_day_ordinal >= u64::try_from(inputs.cold_run.days().len()).unwrap_or(u64::MAX) - 1
+            || inputs.cold_run
+                .days()
+                .get(usize::try_from(dto.committed_day_ordinal).unwrap_or(usize::MAX))
+                .is_none_or(|day| day.restart_day_identity().day_interval_id != dto.committed_day_interval_id)
+            || dto.static_references != DirectNativeStaticHydraulicReferences::from_inputs(inputs.percolation, inputs.subsurface)
+            || dto.optical_assets != DirectNativeOpticalAssetIdentities::current()
+            || serde_json::to_vec(&dto).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.encoding" })? != bytes
+            || lane.native_daily_inventory.is_some()
+            || lane.restart_inputs().is_some()
+            || owner.consumer.last_identity().is_some()
+            || owner.consumer.last_end_time_s().is_some()
+            || owner.generic_cold_run_seal().is_some()
+            || dto.supplied_receipt_ids.windows(2).any(|ids| ids[0] >= ids[1])
+            || dto.supplied_receipt_ids.iter().cloned().collect::<std::collections::BTreeSet<_>>()
+                != *inputs.expected_supplied_receipt_ids
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.binding" });
+        }
+        let restored = crate::native_ground::NativeGroundConsumer::restore_checkpoint(
+            owner.consumer.soil_parameters().clone(), &dto.consumer_checkpoint,
+        ).map_err(DirectRuntimeError::NativeGroundAdmission)?;
+        let canonical = restored.serialize_checkpoint().map_err(DirectRuntimeError::NativeGroundAdmission)?;
+        let ws = f64::from_bits(dto.plant_water_stress_bits);
+        let seal = inputs.cold_run.restart_seal().ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.cold_run" })?;
+        let expected_endpoint_ids = inputs.cold_run
+            .restart_endpoint_ids(dto.committed_day_ordinal)
+            .ok_or(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v2.checkpoint.endpoint_prefix",
+            })?;
+        let mut expected_consumed_interval_ids = inputs.expected_request_interval_ids.clone();
+        expected_consumed_interval_ids.extend(
+            inputs.cold_run
+                .restart_auxiliary_interval_ids(dto.committed_day_ordinal)
+                .ok_or(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v2.checkpoint.interval_prefix",
+                })?,
+        );
+        if canonical != dto.consumer_checkpoint
+            || restored.generic_cold_next_clock_ordinal() != Some(dto.next_clock_ordinal)
+            || restored.generic_cold_endpoint_ids() != &expected_endpoint_ids
+            || restored.consumed_interval_ids() != &expected_consumed_interval_ids
+            || !owner.consumer.has_same_numerical_profile(&restored)
+            || !ws.is_finite() || !(0.0..=1.0).contains(&ws)
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.cursor" });
+        }
+        let owner_binding = owner.binding.clone();
+        let supplied_litter_sources = owner.supplied_litter_sources.clone();
+        let lane = self.lanes.get_mut(lane_index).ok_or(DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count: self.identity.lane_count })?;
+        let binding = dto.binding;
+        lane.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
+            consumer: Box::new(restored), binding: owner_binding,
+            restart: Some(Box::new(DirectNativeRestartInputs { percolation: inputs.percolation.clone(), subsurface: inputs.subsurface.clone() })),
+            supplied_binding: Some(binding), generic_cold_run_seal: Some(seal),
+            supplied_litter_sources,
+            supplied_receipt_ids: dto.supplied_receipt_ids.into_iter().collect(),
         }));
         lane.plant_water_stress = ws;
         Ok(())

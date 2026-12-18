@@ -2,10 +2,12 @@
 
 use std::collections::BTreeMap;
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use openwepp_hillslope_orchestrator::{
-    DirectExecutorMode, DirectFrameExecutor, supplied_native_contract::DirectGenericColdRunInput,
+    DirectExecutorMode, DirectFrameExecutor, DirectSuppliedNativeV2RestartContext,
+    DirectSuppliedNativeV2RestoreInputs, supplied_native_contract::DirectGenericColdRunInput,
 };
 use serde::{Deserialize, Serialize};
 
@@ -20,7 +22,8 @@ use crate::shared::{
 
 use super::supplied_native::{self, SuppliedNativeGroundRunV1};
 use super::supplied_native_publication::{
-    AtomicCreateOnly, NativeDayPublication, atomic_create_only, publish_native_day,
+    AtomicCreateOnly, NativeDayPublication, atomic_create_only, preview_native_day_manifest,
+    publish_native_day, read_regular, recover_authenticated_native_day,
 };
 
 const NATIVE_KEY: &str = "supplied_native_ground_v1";
@@ -49,6 +52,201 @@ struct NativeFinalManifest {
     run_file: String,
     input_checksums: BTreeMap<String, String>,
     output_checksums: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuppliedNativeRestartMarker {
+    schema: String,
+    checkpoint_sha256: String,
+    context: RestartContextWire,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuppliedNativeRestartTransaction {
+    schema: String,
+    checkpoint_sha256: String,
+    sink_sha256: String,
+    manifest_sha256: String,
+    context: RestartContextWire,
+}
+
+/// One self-contained pre-visibility custody object.  It is created before
+/// any checkpoint/stage component so abrupt loss cannot leave unrecoverable
+/// partial restart debris.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuppliedNativeRestartEnvelope {
+    schema: String,
+    checkpoint: Vec<u8>,
+    sink: Vec<u8>,
+    manifest: Vec<u8>,
+    transaction: SuppliedNativeRestartTransaction,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RestartContextWire {
+    runfile_sha256: String,
+    supplied_sha256: String,
+    committed_day_ordinal: u64,
+    committed_day_interval_id: u64,
+    committed_sink_sha256: String,
+    committed_day_manifest_sha256: String,
+}
+
+impl From<RestartContextWire> for DirectSuppliedNativeV2RestartContext {
+    fn from(value: RestartContextWire) -> Self {
+        Self {
+            runfile_sha256: value.runfile_sha256,
+            supplied_sha256: value.supplied_sha256,
+            committed_day_ordinal: value.committed_day_ordinal,
+            committed_day_interval_id: value.committed_day_interval_id,
+            committed_sink_sha256: value.committed_sink_sha256,
+            committed_day_manifest_sha256: value.committed_day_manifest_sha256,
+        }
+    }
+}
+
+impl From<&DirectSuppliedNativeV2RestartContext> for RestartContextWire {
+    fn from(value: &DirectSuppliedNativeV2RestartContext) -> Self {
+        Self {
+            runfile_sha256: value.runfile_sha256.clone(),
+            supplied_sha256: value.supplied_sha256.clone(),
+            committed_day_ordinal: value.committed_day_ordinal,
+            committed_day_interval_id: value.committed_day_interval_id,
+            committed_sink_sha256: value.committed_sink_sha256.clone(),
+            committed_day_manifest_sha256: value.committed_day_manifest_sha256.clone(),
+        }
+    }
+}
+
+fn is_canonical_sha256(value: &str) -> bool {
+    value.len() == 64
+        && value.bytes().all(|byte| {
+            byte.is_ascii_digit() || (byte.is_ascii_lowercase() && byte.is_ascii_hexdigit())
+        })
+}
+
+fn validate_restart_envelope(
+    envelope: SuppliedNativeRestartEnvelope,
+) -> Result<SuppliedNativeRestartEnvelope, HillslopeCliError> {
+    let transaction = &envelope.transaction;
+    if envelope.schema != "openwepp.supplied-native-v2-restart-envelope-v1"
+        || transaction.schema != "openwepp.supplied-native-v2-restart-transaction-v1"
+        || !is_canonical_sha256(&transaction.checkpoint_sha256)
+        || !is_canonical_sha256(&transaction.sink_sha256)
+        || !is_canonical_sha256(&transaction.manifest_sha256)
+        || sha256_bytes_hex(&envelope.checkpoint) != transaction.checkpoint_sha256
+        || sha256_bytes_hex(&envelope.sink) != transaction.sink_sha256
+        || sha256_bytes_hex(&envelope.manifest) != transaction.manifest_sha256
+        || transaction.context.committed_sink_sha256 != transaction.sink_sha256
+        || transaction.context.committed_day_manifest_sha256 != transaction.manifest_sha256
+    {
+        return Err(admission("supplied_native_v2.restart_envelope"));
+    }
+    Ok(envelope)
+}
+
+/// Reconstruct the only admissible pre-restart receipt and request prefixes
+/// from freshly qualified input. Both markerless recovery and marker-present
+/// restore use this one path so their history admission cannot diverge.
+fn qualified_restart_prefix_ids(
+    common: &supplied_native::SuppliedNativeGroundRunV1,
+    committed_day_ordinal: u64,
+) -> Result<
+    (
+        std::collections::BTreeSet<String>,
+        std::collections::BTreeSet<u64>,
+    ),
+    HillslopeCliError,
+> {
+    let end = usize::try_from(committed_day_ordinal)
+        .map_err(|_| admission("supplied_native_v2.restart_cursor"))?
+        .checked_add(1)
+        .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?;
+    let prefix = common
+        .days
+        .get(..end)
+        .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?;
+    Ok((
+        prefix
+            .iter()
+            .flat_map(|day| day.rain_receipts.iter())
+            .map(|receipt| receipt.receipt_id.clone())
+            .collect(),
+        prefix
+            .iter()
+            .flat_map(|day| day.requests.iter())
+            .map(|request| request.interval_id)
+            .collect(),
+    ))
+}
+
+fn emit_checkpoint_ready(
+    checkpoint_sha256: &str,
+    context: &DirectSuppliedNativeV2RestartContext,
+) -> Result<(), HillslopeCliError> {
+    let receipt = serde_json::json!({
+        "schema": "openwepp.supplied-native-checkpoint-ready-v1",
+        "checkpoint_sha256": checkpoint_sha256,
+        "committed_day_ordinal": context.committed_day_ordinal,
+        "committed_day_interval_id": context.committed_day_interval_id,
+    });
+    let bytes = serde_json::to_vec(&receipt)
+        .map_err(|_| admission("supplied_native_v2.restart_receipt"))?;
+    let stderr = std::io::stderr();
+    let mut stderr = stderr.lock();
+    stderr
+        .write_all(&bytes)
+        .and_then(|()| stderr.write_all(b"\n"))
+        .and_then(|()| stderr.flush())
+        .map_err(|_| admission("supplied_native_v2.restart_receipt"))
+}
+
+fn supplied_restart_option(
+    argv: &[String],
+) -> Result<(bool, Option<(PathBuf, String)>), HillslopeCliError> {
+    let mut stop = false;
+    let mut resume = None;
+    let mut expected_digest = None;
+    let mut index = 0;
+    while index < argv.len() {
+        match argv[index].as_str() {
+            "--supplied-native-stop-after-commit" => stop = true,
+            "--supplied-native-resume" => {
+                index += 1;
+                let path = argv
+                    .get(index)
+                    .ok_or_else(|| admission("supplied_native_v2.restart_argument"))?;
+                if resume.replace(PathBuf::from(path)).is_some() {
+                    return Err(admission("supplied_native_v2.restart_argument"));
+                }
+            }
+            "--supplied-native-checkpoint-sha256" => {
+                index += 1;
+                let digest = argv
+                    .get(index)
+                    .ok_or_else(|| admission("supplied_native_v2.restart_argument"))?
+                    .clone();
+                if expected_digest.replace(digest).is_some() {
+                    return Err(admission("supplied_native_v2.restart_argument"));
+                }
+            }
+            _ => {}
+        }
+        index += 1;
+    }
+    if stop && resume.is_some() {
+        return Err(admission("supplied_native_v2.restart_argument"));
+    }
+    let resume = match (resume, expected_digest) {
+        (Some(path), Some(digest)) if is_canonical_sha256(&digest) => Some((path, digest)),
+        (None, None) => None,
+        _ => return Err(admission("supplied_native_v2.restart_argument")),
+    };
+    Ok((stop, resume))
 }
 
 /// Returns `None` only when the runfile is a legacy candidate. Native-key
@@ -144,8 +342,271 @@ pub(super) fn select_and_execute(
         let mut frame = supplied_native::initial_frame(&projection.common).map_err(convert)?;
         let run_digest = sha256_bytes_hex(&runfile_bytes);
         let supplied_digest = sha256_bytes_hex(&supplied_bytes);
+        let (stop_after_commit, resume_checkpoint) = supplied_restart_option(argv)?;
+        let final_manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
+            request
+                .output_dir
+                .join("openwepp_hillslope_run_manifest.json")
+        });
+        // A retained final manifest denotes a completed publication. A restart
+        // checkpoint may recover a missing final marker, but may never replay a
+        // completed run through the solver or accept an idempotent final retry.
+        if resume_checkpoint.is_some() && final_manifest_path.exists() {
+            read_regular(&final_manifest_path)
+                .map_err(|_| admission("supplied_native_v2.restart_completed"))?;
+            return Err(admission("supplied_native_v2.restart_completed"));
+        }
+        let percolation = packets
+            .first()
+            .and_then(|packet| packet.percolation_inputs.as_ref())
+            .ok_or_else(|| admission("supplied_native_v2.restart_hydraulics"))?
+            .clone();
+        let subsurface = packets
+            .first()
+            .and_then(|packet| packet.subsurface_compute_inputs.as_ref())
+            .ok_or_else(|| admission("supplied_native_v2.restart_hydraulics"))?
+            .clone();
+        let mut start_index = 0;
+        let mut restored_from_transaction = false;
+        if let Some((checkpoint_path, expected_checkpoint_digest)) = resume_checkpoint {
+            let marker_path = checkpoint_path.with_extension("marker.json");
+            let envelope_path = checkpoint_path.with_extension("envelope.json");
+            let envelope = match fs::read(&envelope_path) {
+                Ok(bytes) => Some(validate_restart_envelope(
+                    serde_json::from_slice(&bytes)
+                        .map_err(|_| admission("supplied_native_v2.restart_envelope"))?,
+                )?),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+                Err(source) => {
+                    return Err(HillslopeCliError::Io {
+                        path: envelope_path.clone(),
+                        source,
+                    });
+                }
+            };
+            let checkpoint = match fs::read(&checkpoint_path) {
+                Ok(bytes) => bytes,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => envelope
+                    .as_ref()
+                    .map(|value| value.checkpoint.clone())
+                    .ok_or_else(|| HillslopeCliError::Io {
+                        path: checkpoint_path.clone(),
+                        source: error,
+                    })?,
+                Err(source) => {
+                    return Err(HillslopeCliError::Io {
+                        path: checkpoint_path.clone(),
+                        source,
+                    });
+                }
+            };
+            if sha256_bytes_hex(&checkpoint) != expected_checkpoint_digest {
+                return Err(admission("supplied_native_v2.restart_marker"));
+            }
+            let marker: SuppliedNativeRestartMarker = match fs::symlink_metadata(&marker_path) {
+                Ok(_) => serde_json::from_slice(
+                    &read_regular(&marker_path)
+                        .map_err(|_| admission("supplied_native_v2.restart_marker"))?,
+                )
+                .map_err(|_| admission("supplied_native_v2.restart_marker"))?,
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                    let transaction_path = checkpoint_path.with_extension("transaction.json");
+                    let transaction: SuppliedNativeRestartTransaction =
+                        match fs::read(&transaction_path) {
+                            Ok(bytes) => serde_json::from_slice(&bytes)
+                                .map_err(|_| admission("supplied_native_v2.restart_marker"))?,
+                            Err(io) if io.kind() == std::io::ErrorKind::NotFound => envelope
+                                .as_ref()
+                                .map(|value| value.transaction.clone())
+                                .ok_or_else(|| admission("supplied_native_v2.restart_marker"))?,
+                            Err(source) => {
+                                return Err(HillslopeCliError::Io {
+                                    path: transaction_path.clone(),
+                                    source,
+                                });
+                            }
+                        };
+                    if transaction.schema != "openwepp.supplied-native-v2-restart-transaction-v1"
+                        || transaction.checkpoint_sha256 != expected_checkpoint_digest
+                    {
+                        return Err(admission("supplied_native_v2.restart_marker"));
+                    }
+                    let context: DirectSuppliedNativeV2RestartContext =
+                        transaction.context.clone().into();
+                    if context.runfile_sha256 != run_digest
+                        || context.supplied_sha256 != supplied_digest
+                    {
+                        return Err(admission("supplied_native_v2.restart_binding"));
+                    }
+                    let day = projection
+                        .common
+                        .days
+                        .get(
+                            usize::try_from(context.committed_day_ordinal)
+                                .map_err(|_| admission("supplied_native_v2.restart_cursor"))?,
+                        )
+                        .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?;
+                    let sink = fs::read(checkpoint_path.with_extension("sink.stage"))
+                        .ok()
+                        .or_else(|| envelope.as_ref().map(|value| value.sink.clone()))
+                        .ok_or_else(|| admission("supplied_native_v2.restart_prefix"))?;
+                    let manifest = fs::read(checkpoint_path.with_extension("manifest.stage"))
+                        .ok()
+                        .or_else(|| envelope.as_ref().map(|value| value.manifest.clone()))
+                        .ok_or_else(|| admission("supplied_native_v2.restart_prefix"))?;
+                    if sha256_bytes_hex(&sink) != transaction.sink_sha256
+                        || sha256_bytes_hex(&manifest) != transaction.manifest_sha256
+                        || transaction.sink_sha256 != context.committed_sink_sha256
+                        || transaction.manifest_sha256 != context.committed_day_manifest_sha256
+                    {
+                        return Err(admission("supplied_native_v2.restart_prefix"));
+                    }
+                    let publication = NativeDayPublication {
+                        native_daily: &config.native_daily,
+                        run_id: projection.common.run_binding.run_id,
+                        day_ordinal: day.identity.day_ordinal,
+                        day_interval_id: day.identity.day_interval_id,
+                        utc_date: &day.identity.utc_date,
+                        supplied_json_sha256: &supplied_digest,
+                        runfile_sha256: &run_digest,
+                        supplied_pointer: &config.supplied_pointer,
+                        sink_bytes: &sink,
+                    };
+                    if preview_native_day_manifest(&publication).map_err(sink_commit)? != manifest {
+                        return Err(admission("supplied_native_v2.restart_prefix"));
+                    }
+                    // Authenticate and restore the staged custody before any
+                    // staged prefix is linked into a visible native-day path.
+                    let (expected_receipt_ids, expected_request_interval_ids) =
+                        qualified_restart_prefix_ids(
+                            &projection.common,
+                            context.committed_day_ordinal,
+                        )?;
+                    frame
+                        .restore_supplied_native_v2_checkpoint_bytes(
+                            0,
+                            &checkpoint,
+                            &context,
+                            &DirectSuppliedNativeV2RestoreInputs {
+                                cold_run: &cold_run,
+                                percolation: &percolation,
+                                subsurface: &subsurface,
+                                expected_supplied_receipt_ids: &expected_receipt_ids,
+                                expected_request_interval_ids: &expected_request_interval_ids,
+                            },
+                        )
+                        .map_err(
+                            |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                                source: error,
+                            },
+                        )?;
+                    restored_from_transaction = true;
+                    recover_authenticated_native_day(&publication)
+                        .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+                    let marker = SuppliedNativeRestartMarker {
+                        schema: "openwepp.supplied-native-v2-restart-marker-v1".into(),
+                        checkpoint_sha256: expected_checkpoint_digest.clone(),
+                        context: transaction.context,
+                    };
+                    let bytes = serde_json::to_vec(&marker)
+                        .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
+                    match atomic_create_only(&marker_path, &bytes).map_err(sink_commit)? {
+                        AtomicCreateOnly::Created => marker,
+                        AtomicCreateOnly::AlreadyExists => {
+                            return Err(admission("supplied_native_v2.restart_existing"));
+                        }
+                    }
+                }
+                Err(source) => {
+                    return Err(HillslopeCliError::Io {
+                        path: marker_path.clone(),
+                        source,
+                    });
+                }
+            };
+            if marker.schema != "openwepp.supplied-native-v2-restart-marker-v1"
+                || marker.checkpoint_sha256 != expected_checkpoint_digest
+            {
+                return Err(admission("supplied_native_v2.restart_marker"));
+            }
+            let context: DirectSuppliedNativeV2RestartContext = marker.context.into();
+            if context.runfile_sha256 != run_digest || context.supplied_sha256 != supplied_digest {
+                return Err(admission("supplied_native_v2.restart_binding"));
+            }
+            let day = projection
+                .common
+                .days
+                .get(
+                    usize::try_from(context.committed_day_ordinal)
+                        .map_err(|_| admission("supplied_native_v2.restart_cursor"))?,
+                )
+                .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?;
+            let day_dir = config
+                .native_daily
+                .join(projection.common.run_binding.run_id.to_string())
+                .join("lane-000");
+            let sink_path = day_dir.join(format!("day-{}.json", day.identity.day_interval_id));
+            let day_manifest_path = day_dir.join(format!(
+                "day-{}.manifest.json",
+                day.identity.day_interval_id
+            ));
+            let committed_sink = read_regular(&sink_path)
+                .map_err(|_| admission("supplied_native_v2.restart_prefix"))?;
+            let committed_manifest = read_regular(&day_manifest_path)
+                .map_err(|_| admission("supplied_native_v2.restart_prefix"))?;
+            if sha256_bytes_hex(&committed_sink) != context.committed_sink_sha256
+                || sha256_bytes_hex(&committed_manifest) != context.committed_day_manifest_sha256
+            {
+                return Err(admission("supplied_native_v2.restart_prefix"));
+            }
+            let committed_publication = NativeDayPublication {
+                native_daily: &config.native_daily,
+                run_id: projection.common.run_binding.run_id,
+                day_ordinal: day.identity.day_ordinal,
+                day_interval_id: day.identity.day_interval_id,
+                utc_date: &day.identity.utc_date,
+                supplied_json_sha256: &supplied_digest,
+                runfile_sha256: &run_digest,
+                supplied_pointer: &config.supplied_pointer,
+                sink_bytes: &committed_sink,
+            };
+            if preview_native_day_manifest(&committed_publication).map_err(sink_commit)?
+                != committed_manifest
+            {
+                return Err(admission("supplied_native_v2.restart_prefix"));
+            }
+            let (expected_receipt_ids, expected_request_interval_ids) =
+                qualified_restart_prefix_ids(&projection.common, context.committed_day_ordinal)?;
+            if !restored_from_transaction {
+                frame
+                    .restore_supplied_native_v2_checkpoint_bytes(
+                        0,
+                        &checkpoint,
+                        &context,
+                        &DirectSuppliedNativeV2RestoreInputs {
+                            cold_run: &cold_run,
+                            percolation: &percolation,
+                            subsurface: &subsurface,
+                            expected_supplied_receipt_ids: &expected_receipt_ids,
+                            expected_request_interval_ids: &expected_request_interval_ids,
+                        },
+                    )
+                    .map_err(
+                        |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                            source: error,
+                        },
+                    )?;
+            }
+            start_index = usize::try_from(
+                context
+                    .committed_day_ordinal
+                    .checked_add(1)
+                    .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
+            )
+            .map_err(|_| admission("supplied_native_v2.restart_cursor"))?;
+        }
         let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
-        for index in 0..packets.len() {
+        for index in start_index..packets.len() {
             recheck_snapshot(
                 &runfile_path,
                 &run_digest,
@@ -154,6 +615,8 @@ pub(super) fn select_and_execute(
                 "supplied_native_v2.binding_snapshot",
             )?;
             let mut candidate = frame.clone();
+            #[cfg(test)]
+            test_observe_solver_invocation(index);
             let result = executor
                 .run_supplied_native_v2_daily_packet(
                     &mut candidate,
@@ -165,6 +628,8 @@ pub(super) fn select_and_execute(
                 .map_err(
                     |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source: error },
                 )?;
+            #[cfg(test)]
+            test_observe_endpoint_consumption(index);
             #[cfg(test)]
             test_mutate_after_candidate(index, packets.len(), &runfile_path, &config.supplied_path);
             recheck_snapshot(
@@ -182,7 +647,7 @@ pub(super) fn select_and_execute(
                     .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?
             };
             let identity = &projection.common.days[index].identity;
-            publish_native_day(&NativeDayPublication {
+            let publication = NativeDayPublication {
                 native_daily: &config.native_daily,
                 run_id: projection.common.run_binding.run_id,
                 day_ordinal: identity.day_ordinal,
@@ -192,17 +657,178 @@ pub(super) fn select_and_execute(
                 runfile_sha256: &run_digest,
                 supplied_pointer: &config.supplied_pointer,
                 sink_bytes: &sink,
-            })
-            .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+            };
+            if stop_after_commit {
+                let manifest_bytes =
+                    preview_native_day_manifest(&publication).map_err(sink_commit)?;
+                let day_dir = config
+                    .native_daily
+                    .join(projection.common.run_binding.run_id.to_string())
+                    .join("lane-000");
+                fs::create_dir_all(&day_dir).map_err(|source| HillslopeCliError::Io {
+                    path: day_dir.clone(),
+                    source,
+                })?;
+                let context = DirectSuppliedNativeV2RestartContext {
+                    runfile_sha256: run_digest.clone(),
+                    supplied_sha256: supplied_digest.clone(),
+                    committed_day_ordinal: identity.day_ordinal,
+                    committed_day_interval_id: identity.day_interval_id,
+                    committed_sink_sha256: sha256_bytes_hex(&sink),
+                    committed_day_manifest_sha256: sha256_bytes_hex(&manifest_bytes),
+                };
+                let checkpoint = candidate
+                    .serialize_supplied_native_v2_checkpoint(0, &context)
+                    .map_err(
+                        |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                            source: error,
+                        },
+                    )?;
+                let checkpoint_path =
+                    day_dir.join(format!("day-{}.restart.json", identity.day_interval_id));
+                let sink_stage = checkpoint_path.with_extension("sink.stage");
+                let manifest_stage = checkpoint_path.with_extension("manifest.stage");
+                let transaction_path = checkpoint_path.with_extension("transaction.json");
+                let envelope_path = checkpoint_path.with_extension("envelope.json");
+                let transaction = SuppliedNativeRestartTransaction {
+                    schema: "openwepp.supplied-native-v2-restart-transaction-v1".into(),
+                    checkpoint_sha256: sha256_bytes_hex(checkpoint.as_bytes()),
+                    sink_sha256: sha256_bytes_hex(&sink),
+                    manifest_sha256: sha256_bytes_hex(&manifest_bytes),
+                    context: RestartContextWire::from(&context),
+                };
+                emit_checkpoint_ready(&transaction.checkpoint_sha256, &context)?;
+                let envelope = SuppliedNativeRestartEnvelope {
+                    schema: "openwepp.supplied-native-v2-restart-envelope-v1".into(),
+                    checkpoint: checkpoint.as_bytes().to_vec(),
+                    sink: sink.clone(),
+                    manifest: manifest_bytes.clone(),
+                    transaction: SuppliedNativeRestartTransaction {
+                        schema: transaction.schema.clone(),
+                        checkpoint_sha256: transaction.checkpoint_sha256.clone(),
+                        sink_sha256: transaction.sink_sha256.clone(),
+                        manifest_sha256: transaction.manifest_sha256.clone(),
+                        context: transaction.context.clone(),
+                    },
+                };
+                let envelope_bytes = serde_json::to_vec(&envelope)
+                    .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
+                if !matches!(
+                    atomic_create_only(&envelope_path, &envelope_bytes).map_err(sink_commit)?,
+                    AtomicCreateOnly::Created
+                ) {
+                    return Err(admission("supplied_native_v2.restart_existing"));
+                }
+                #[cfg(test)]
+                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_ENVELOPE) {
+                    return Err(admission("supplied_native_v2.restart_interrupted"));
+                }
+                match atomic_create_only(&checkpoint_path, checkpoint.as_bytes())
+                    .map_err(sink_commit)?
+                {
+                    AtomicCreateOnly::Created => {}
+                    AtomicCreateOnly::AlreadyExists => {
+                        return Err(admission("supplied_native_v2.restart_existing"));
+                    }
+                }
+                #[cfg(test)]
+                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT) {
+                    return Err(admission("supplied_native_v2.restart_interrupted"));
+                }
+                if !matches!(
+                    atomic_create_only(&sink_stage, &sink).map_err(sink_commit)?,
+                    AtomicCreateOnly::Created
+                ) {
+                    return Err(admission("supplied_native_v2.restart_existing"));
+                }
+                #[cfg(test)]
+                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE) {
+                    return Err(admission("supplied_native_v2.restart_interrupted"));
+                }
+                if !matches!(
+                    atomic_create_only(&manifest_stage, &manifest_bytes).map_err(sink_commit)?,
+                    AtomicCreateOnly::Created
+                ) {
+                    return Err(admission("supplied_native_v2.restart_existing"));
+                }
+                #[cfg(test)]
+                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE) {
+                    return Err(admission("supplied_native_v2.restart_interrupted"));
+                }
+                let bytes = serde_json::to_vec(&transaction)
+                    .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
+                if !matches!(
+                    atomic_create_only(&transaction_path, &bytes).map_err(sink_commit)?,
+                    AtomicCreateOnly::Created
+                ) {
+                    return Err(admission("supplied_native_v2.restart_existing"));
+                }
+                #[cfg(test)]
+                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_STAGE) {
+                    return Err(admission("supplied_native_v2.restart_interrupted"));
+                }
+            }
+            publish_native_day(&publication)
+                .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
             frame = candidate;
+            if stop_after_commit {
+                let day_dir = config
+                    .native_daily
+                    .join(projection.common.run_binding.run_id.to_string())
+                    .join("lane-000");
+                let sink_path = day_dir.join(format!("day-{}.json", identity.day_interval_id));
+                let day_manifest_path =
+                    day_dir.join(format!("day-{}.manifest.json", identity.day_interval_id));
+                let context = DirectSuppliedNativeV2RestartContext {
+                    runfile_sha256: run_digest.clone(),
+                    supplied_sha256: supplied_digest.clone(),
+                    committed_day_ordinal: identity.day_ordinal,
+                    committed_day_interval_id: identity.day_interval_id,
+                    committed_sink_sha256: sha256_file_hex(&sink_path)
+                        .map_err(|_| admission("supplied_native_v2.restart_prefix"))?,
+                    committed_day_manifest_sha256: sha256_file_hex(&day_manifest_path)
+                        .map_err(|_| admission("supplied_native_v2.restart_prefix"))?,
+                };
+                let checkpoint_path =
+                    day_dir.join(format!("day-{}.restart.json", identity.day_interval_id));
+                let checkpoint =
+                    fs::read(&checkpoint_path).map_err(|source| HillslopeCliError::Io {
+                        path: checkpoint_path.clone(),
+                        source,
+                    })?;
+                let marker = SuppliedNativeRestartMarker {
+                    schema: "openwepp.supplied-native-v2-restart-marker-v1".into(),
+                    checkpoint_sha256: sha256_bytes_hex(&checkpoint),
+                    context: RestartContextWire::from(&context),
+                };
+                let marker_bytes = serde_json::to_vec(&marker)
+                    .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
+                let marker_path = checkpoint_path.with_extension("marker.json");
+                #[cfg(test)]
+                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_LINK)
+                    || test_restart_interrupt(TEST_RESTART_INTERRUPT_BEFORE_MARKER)
+                {
+                    return Err(admission("supplied_native_v2.restart_interrupted"));
+                }
+                match atomic_create_only(&marker_path, &marker_bytes).map_err(sink_commit)? {
+                    AtomicCreateOnly::Created => {}
+                    AtomicCreateOnly::AlreadyExists => {
+                        return Err(admission("supplied_native_v2.restart_existing"));
+                    }
+                }
+                return Ok(Some(HillslopeRunReport {
+                    output_pass: PathBuf::new(),
+                    output_loss: PathBuf::new(),
+                    optional_outputs: vec![checkpoint_path, marker_path],
+                    manifest_path: PathBuf::new(),
+                    sidecar_warnings: Vec::new(),
+                    native_daily_result: Some(sink_path),
+                }));
+            }
             #[cfg(test)]
             test_mutate_after_day_commit(index, &runfile_path, &config.supplied_path);
         }
-        let manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
-            request
-                .output_dir
-                .join("openwepp_hillslope_run_manifest.json")
-        });
+        let manifest_path = final_manifest_path;
         #[cfg(test)]
         test_mutate_before_final_manifest(&runfile_path, &config.supplied_path);
         recheck_snapshot(
@@ -403,6 +1029,7 @@ pub(super) fn select_and_execute(
 #[cfg(test)]
 thread_local! {
     static SNAPSHOT_MUTATION: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
+    static RESTART_INTERRUPT: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
 }
 #[cfg(test)]
 pub(crate) const TEST_MUTATE_SUPPLIED_AFTER_DAY_ONE: u8 = 1;
@@ -417,14 +1044,107 @@ pub(crate) const TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE: u8 = 5;
 #[cfg(test)]
 pub(crate) const TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST: u8 = 6;
 #[cfg(test)]
+pub(crate) const TEST_RESTART_INTERRUPT_AFTER_STAGE: u8 = 1;
+#[cfg(test)]
+pub(crate) const TEST_RESTART_INTERRUPT_AFTER_SINK_LINK: u8 = 2;
+#[cfg(test)]
+pub(crate) const TEST_RESTART_INTERRUPT_BEFORE_MARKER: u8 = 3;
+#[cfg(test)]
+pub(crate) const TEST_RESTART_INTERRUPT_AFTER_ENVELOPE: u8 = 4;
+#[cfg(test)]
+pub(crate) const TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT: u8 = 5;
+#[cfg(test)]
+pub(crate) const TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE: u8 = 6;
+#[cfg(test)]
+pub(crate) const TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE: u8 = 7;
+#[cfg(test)]
 pub(crate) fn set_test_snapshot_mutation(boundary: u8) {
     SNAPSHOT_MUTATION.with(|value| value.set(boundary));
+}
+#[cfg(test)]
+pub(crate) fn set_test_restart_interrupt(boundary: u8) {
+    RESTART_INTERRUPT.with(|value| value.set(boundary));
+}
+#[cfg(test)]
+fn test_restart_interrupt(boundary: u8) -> bool {
+    if std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_ABORT")
+        .ok()
+        .and_then(|value| value.parse::<u8>().ok())
+        == Some(boundary)
+    {
+        // Test-binary child only: model an abrupt process loss rather than an
+        // ordinary returned error. This code is absent from production builds.
+        std::process::abort();
+    }
+    RESTART_INTERRUPT.with(|value| value.get() == boundary)
+}
+#[cfg(test)]
+fn test_observe_solver_invocation(day_index: usize) {
+    let Ok(path) = std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_OBSERVER") else {
+        return;
+    };
+    let line = format!("day_index={day_index} first_clock={}\n", day_index * 48);
+    let mut output = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .expect("test solver observer");
+    output
+        .write_all(line.as_bytes())
+        .expect("test solver observer write");
+}
+
+#[cfg(test)]
+fn test_observe_endpoint_consumption(day_index: usize) {
+    let Ok(path) = std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_OBSERVER") else {
+        return;
+    };
+    // This follows successful real packet execution, so it records a committed
+    // endpoint consumption rather than packet dispatch alone.
+    let mut output = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .expect("test endpoint observer");
+    output
+        .write_all(format!("endpoint_clock={} consumed=1\n", day_index * 48 + 47).as_bytes())
+        .expect("test endpoint observer write");
 }
 #[cfg(test)]
 fn mutate_raw_snapshot(path: &Path) {
     let mut bytes = fs::read(path).expect("test snapshot input");
     bytes.extend_from_slice(b"\n# test snapshot mutation\n");
     fs::write(path, bytes).expect("test snapshot mutation write");
+}
+
+#[cfg(test)]
+fn replace_consumer_checkpoint_token(
+    checkpoint_text: &str,
+    needle: &str,
+    replacement: &str,
+) -> String {
+    let field = "\"consumer_checkpoint\":";
+    let value_start = checkpoint_text
+        .find(field)
+        .expect("consumer checkpoint field")
+        + field.len();
+    let value_end = checkpoint_text[value_start..]
+        .find(']')
+        .map(|offset| value_start + offset + 1)
+        .expect("consumer checkpoint byte vector end");
+    let encoded = &checkpoint_text[value_start..value_end];
+    let bytes: Vec<u8> = serde_json::from_str(encoded).expect("consumer checkpoint byte vector");
+    let consumer = String::from_utf8(bytes).expect("consumer checkpoint UTF-8");
+    assert_eq!(consumer.matches(needle).count(), 1, "consumer token");
+    let changed = consumer.replacen(needle, replacement, 1);
+    let replacement = serde_json::to_string(&changed.into_bytes())
+        .expect("consumer checkpoint byte vector serialization");
+    format!(
+        "{}{}{}",
+        &checkpoint_text[..value_start],
+        replacement,
+        &checkpoint_text[value_end..]
+    )
 }
 #[cfg(test)]
 fn test_mutate_after_candidate(index: usize, day_count: usize, runfile: &Path, supplied: &Path) {
@@ -826,6 +1546,7 @@ mod tests {
     use std::collections::BTreeMap;
     use std::fs;
     use std::path::{Path, PathBuf};
+    use std::process::Command;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     use sha2::Digest;
@@ -843,7 +1564,11 @@ mod tests {
         TEST_MUTATE_RUNFILE_AFTER_DAY_ONE, TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE,
         TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST, TEST_MUTATE_SUPPLIED_AFTER_DAY_ONE,
         TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE, TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST,
-        set_test_snapshot_mutation,
+        TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT, TEST_RESTART_INTERRUPT_AFTER_ENVELOPE,
+        TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE, TEST_RESTART_INTERRUPT_AFTER_SINK_LINK,
+        TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE, TEST_RESTART_INTERRUPT_AFTER_STAGE,
+        TEST_RESTART_INTERRUPT_BEFORE_MARKER, replace_consumer_checkpoint_token,
+        set_test_restart_interrupt, set_test_snapshot_mutation,
     };
 
     static TEST_ID: AtomicUsize = AtomicUsize::new(0);
@@ -955,9 +1680,18 @@ mod tests {
         dir: &Path,
         manifest_path: PathBuf,
     ) -> Result<crate::api::HillslopeRunReport, HillslopeCliError> {
+        execute_native_with_argv(dir, manifest_path, native_argv(dir))
+    }
+
+    #[allow(clippy::needless_pass_by_value)] // Test helper mirrors CLI-owned argv.
+    fn execute_native_with_argv(
+        dir: &Path,
+        manifest_path: PathBuf,
+        argv: Vec<String>,
+    ) -> Result<crate::api::HillslopeRunReport, HillslopeCliError> {
         execute_hillslope_run_with_runtime_policy(
             &native_request(dir, manifest_path),
-            &native_argv(dir),
+            &argv,
             HillslopeRuntimeSelectionPolicy::default(),
         )
     }
@@ -1436,6 +2170,551 @@ mod tests {
     }
 
     #[test]
+    fn supplied_v2_stop_fresh_resume_and_markerless_recovery_match_uninterrupted_bytes() {
+        const RUN_ID: u64 = 2_026_121_701;
+        let uninterrupted = test_dir("restart-uninterrupted");
+        write_native_v2_runfile(&uninterrupted, &r3_phase_fixture());
+        let uninterrupted_manifest = uninterrupted.join("output/final.json");
+        execute_native(&uninterrupted, uninterrupted_manifest.clone())
+            .expect("uninterrupted V2 completion");
+        let expected_days = day_pair_bytes_for(&uninterrupted, RUN_ID);
+        let expected_manifest: serde_json::Value = serde_json::from_slice(
+            &fs::read(&uninterrupted_manifest).expect("uninterrupted manifest"),
+        )
+        .expect("uninterrupted manifest JSON");
+
+        for markerless in [false, true] {
+            let dir = test_dir(if markerless {
+                "restart-markerless"
+            } else {
+                "restart-marker"
+            });
+            write_native_v2_runfile(&dir, &r3_phase_fixture());
+            let manifest = dir.join("output/final.json");
+            let mut stop_argv = native_argv(&dir);
+            stop_argv.push("--supplied-native-stop-after-commit".into());
+            let stopped = execute_native_with_argv(&dir, manifest.clone(), stop_argv)
+                .expect("stop after committed first day");
+            let checkpoint = stopped
+                .optional_outputs
+                .iter()
+                .find(|path| {
+                    path.extension().and_then(|extension| extension.to_str()) == Some("json")
+                        && path.to_string_lossy().ends_with(".restart.json")
+                })
+                .cloned()
+                .expect("restart checkpoint");
+            let protected = day_pair_bytes_for(&dir, RUN_ID);
+            let day_one = protected
+                .iter()
+                .filter(|(name, _)| matches!(name.as_str(), "day-1.json" | "day-1.manifest.json"))
+                .map(|(name, bytes)| (name.clone(), bytes.clone()))
+                .collect::<BTreeMap<_, _>>();
+            assert_eq!(day_one.len(), 2);
+            let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
+            if markerless {
+                fs::remove_file(checkpoint.with_extension("marker.json"))
+                    .expect("simulate loss after sink link before marker");
+            }
+            let mut resume_argv = native_argv(&dir);
+            resume_argv.extend([
+                "--supplied-native-resume".into(),
+                checkpoint.display().to_string(),
+                "--supplied-native-checkpoint-sha256".into(),
+                digest,
+            ]);
+            execute_native_with_argv(&dir, manifest.clone(), resume_argv)
+                .expect("fresh-frame resume");
+            let actual_days = day_pair_bytes_for(&dir, RUN_ID);
+            for (name, bytes) in &day_one {
+                assert_eq!(actual_days.get(name), Some(bytes), "protected {name}");
+            }
+            assert_eq!(
+                actual_days.get("day-1.json"),
+                expected_days.get("day-1.json")
+            );
+            assert_eq!(
+                actual_days.get("day-1.manifest.json"),
+                expected_days.get("day-1.manifest.json")
+            );
+            assert_eq!(
+                actual_days.get("day-2.json"),
+                expected_days.get("day-2.json")
+            );
+            assert_eq!(
+                actual_days.get("day-2.manifest.json"),
+                expected_days.get("day-2.manifest.json")
+            );
+            let resumed_manifest: serde_json::Value =
+                serde_json::from_slice(&fs::read(&manifest).expect("resumed manifest"))
+                    .expect("resumed manifest JSON");
+            for field in ["schema", "engine"] {
+                assert_eq!(resumed_manifest[field], expected_manifest[field], "{field}");
+            }
+            for field in ["input_checksums", "output_checksums"] {
+                let checksum_values = |manifest: &serde_json::Value| {
+                    let mut values = manifest[field]
+                        .as_object()
+                        .expect("checksum object")
+                        .values()
+                        .cloned()
+                        .collect::<Vec<_>>();
+                    values.sort_by(|left, right| left.as_str().cmp(&right.as_str()));
+                    values
+                };
+                assert_eq!(
+                    checksum_values(&resumed_manifest),
+                    checksum_values(&expected_manifest),
+                    "{field} values"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn supplied_v2_foreign_checkpoint_digest_rejects_before_day_two_mutation() {
+        const RUN_ID: u64 = 2_026_121_701;
+        let dir = test_dir("restart-foreign-digest");
+        write_native_v2_runfile(&dir, &r3_phase_fixture());
+        let manifest = dir.join("output/final.json");
+        let mut stop_argv = native_argv(&dir);
+        stop_argv.push("--supplied-native-stop-after-commit".into());
+        let stopped = execute_native_with_argv(&dir, manifest.clone(), stop_argv).expect("stop");
+        let checkpoint = stopped.optional_outputs[0].clone();
+        let before = day_pair_bytes_for(&dir, RUN_ID);
+        let mut resume_argv = native_argv(&dir);
+        resume_argv.extend([
+            "--supplied-native-resume".into(),
+            checkpoint.display().to_string(),
+            "--supplied-native-checkpoint-sha256".into(),
+            "0".repeat(64),
+        ]);
+        let error = execute_native_with_argv(&dir, manifest, resume_argv)
+            .expect_err("foreign digest must reject");
+        assert_eq!(error.code(), "CLIHILL-E-020");
+        assert_eq!(day_pair_bytes_for(&dir, RUN_ID), before);
+    }
+
+    #[test]
+    fn supplied_v2_canonical_checkpoint_semantic_mutations_reject_before_day_two_mutation() {
+        const RUN_ID: u64 = 2_026_121_701;
+        // Raw substitutions retain the production DTO's exact field order.
+        // The old Value-based matrix reordered maps and only exercised the
+        // canonical-byte guard, not these semantic restore boundaries.
+        for (label, consumer, needle, replacement, boundary) in [
+            (
+                "schema",
+                false,
+                "\"schema\":\"openwepp.supplied-native-v2-restart\"",
+                "\"schema\":\"foreign-supplied-native-v2-restart\"",
+                "checkpoint.binding",
+            ),
+            (
+                "cursor",
+                false,
+                "\"next_clock_ordinal\":48",
+                "\"next_clock_ordinal\":49",
+                "checkpoint.binding",
+            ),
+            (
+                "area",
+                false,
+                "\"area_id\":\"area\"",
+                "\"area_id\":\"zrea\"",
+                "checkpoint.binding",
+            ),
+            (
+                "context-ordinal",
+                false,
+                "\"committed_day_ordinal\":0",
+                "\"committed_day_ordinal\":1",
+                "checkpoint.binding",
+            ),
+            (
+                "receipt-inventory",
+                false,
+                "\"r1\"",
+                "\"q1\"",
+                "checkpoint.binding",
+            ),
+            (
+                "hydraulic-profile",
+                false,
+                "\"percolation_substeps\":24",
+                "\"percolation_substeps\":25",
+                "checkpoint.binding",
+            ),
+            (
+                "consumed-history",
+                true,
+                "\"consumed_interval_ids\":[1,2",
+                "\"consumed_interval_ids\":[2,2",
+                "native-ground checkpoint replay lineage",
+            ),
+            (
+                "plant-stress-state",
+                false,
+                "\"plant_water_stress_bits\":4607182418800017408",
+                "\"plant_water_stress_bits\":4607182418800017409",
+                "supplied_native_v2.checkpoint.cursor",
+            ),
+            (
+                "optical-seal",
+                false,
+                "\"v1_sha256\":\"183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7\"",
+                "\"v1_sha256\":\"283f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7\"",
+                "supplied_native_v2.checkpoint.binding",
+            ),
+            (
+                "consumer-thermal-state",
+                true,
+                "\"enthalpy\":3311.2821183621872",
+                "\"enthalpy\":3312.2821183621872",
+                "NG-E-001 litter caloric consistency",
+            ),
+        ] {
+            assert_canonical_checkpoint_mutation_rejected(
+                RUN_ID,
+                label,
+                consumer,
+                needle,
+                replacement,
+                boundary,
+            );
+        }
+    }
+
+    fn assert_canonical_checkpoint_mutation_rejected(
+        run_id: u64,
+        label: &str,
+        consumer: bool,
+        needle: &str,
+        replacement: &str,
+        boundary: &str,
+    ) {
+        let dir = test_dir(&format!("restart-custody-{label}"));
+        write_native_v2_runfile(&dir, &r3_phase_fixture());
+        let manifest = dir.join("output/final.json");
+        let mut stop = native_argv(&dir);
+        stop.push("--supplied-native-stop-after-commit".into());
+        let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("stop");
+        let checkpoint = stopped
+            .optional_outputs
+            .iter()
+            .find(|path| path.to_string_lossy().ends_with(".restart.json"))
+            .cloned()
+            .expect("checkpoint");
+        let before = day_pair_bytes_for(&dir, run_id);
+        let checkpoint_text = String::from_utf8(fs::read(&checkpoint).expect("checkpoint bytes"))
+            .expect("canonical checkpoint UTF-8");
+        let checkpoint_bytes = if consumer {
+            replace_consumer_checkpoint_token(&checkpoint_text, needle, replacement).into_bytes()
+        } else {
+            assert_eq!(checkpoint_text.matches(needle).count(), 1, "{label} token");
+            checkpoint_text
+                .replacen(needle, replacement, 1)
+                .into_bytes()
+        };
+        fs::write(&checkpoint, &checkpoint_bytes).expect("write mutated checkpoint");
+        let digest = super::sha256_file_hex(&checkpoint).expect("mutated checkpoint digest");
+        let marker_path = checkpoint.with_extension("marker.json");
+        let mut marker: serde_json::Value =
+            serde_json::from_slice(&fs::read(&marker_path).expect("marker bytes"))
+                .expect("marker JSON");
+        marker["checkpoint_sha256"] = digest.clone().into();
+        fs::write(
+            &marker_path,
+            serde_json::to_vec(&marker).expect("mutated marker JSON"),
+        )
+        .expect("write mutated marker");
+        let mut resume = native_argv(&dir);
+        resume.extend([
+            "--supplied-native-resume".into(),
+            checkpoint.display().to_string(),
+            "--supplied-native-checkpoint-sha256".into(),
+            digest,
+        ]);
+        let error = execute_native_with_argv(&dir, manifest.clone(), resume)
+            .expect_err("mutated custody must reject");
+        assert_eq!(error.code(), "CLIHILL-E-021", "{label}");
+        assert!(error.to_string().contains(boundary), "{label}: {error}");
+        let after = day_pair_bytes_for(&dir, run_id);
+        for name in ["day-1.json", "day-1.manifest.json"] {
+            assert_eq!(
+                after.get(name),
+                before.get(name),
+                "{label} protected {name}"
+            );
+        }
+        assert!(
+            !after.contains_key("day-2.json"),
+            "{label} no day-two result"
+        );
+        assert!(
+            !after.contains_key("day-2.manifest.json"),
+            "{label} no day-two manifest"
+        );
+        assert!(!manifest.exists(), "{label} no final manifest");
+    }
+
+    #[test]
+    fn supplied_v2_future_input_and_markerless_poison_reject_before_day_two_mutation() {
+        const RUN_ID: u64 = 2_026_121_701;
+        for mode in ["future-input", "poisoned-stage"] {
+            let dir = test_dir(&format!("restart-negative-{mode}"));
+            write_native_v2_runfile(&dir, &r3_phase_fixture());
+            let manifest = dir.join("output/final.json");
+            let mut stop = native_argv(&dir);
+            stop.push("--supplied-native-stop-after-commit".into());
+            let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("stop");
+            let checkpoint = stopped
+                .optional_outputs
+                .iter()
+                .find(|path| path.to_string_lossy().ends_with(".restart.json"))
+                .cloned()
+                .expect("checkpoint");
+            let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
+            let before = day_pair_bytes_for(&dir, RUN_ID);
+            if mode == "future-input" {
+                let supplied = dir.join("supplied.json");
+                let mut bytes = fs::read(&supplied).expect("supplied bytes");
+                bytes.push(b' ');
+                fs::write(supplied, bytes).expect("mutate future input");
+            } else {
+                fs::remove_file(checkpoint.with_extension("marker.json")).expect("remove marker");
+                let stage = checkpoint.with_extension("sink.stage");
+                let mut bytes = fs::read(&stage).expect("sink stage");
+                bytes.push(b'X');
+                fs::write(stage, bytes).expect("poison stage");
+            }
+            let mut resume = native_argv(&dir);
+            resume.extend([
+                "--supplied-native-resume".into(),
+                checkpoint.display().to_string(),
+                "--supplied-native-checkpoint-sha256".into(),
+                digest,
+            ]);
+            assert!(
+                execute_native_with_argv(&dir, manifest.clone(), resume).is_err(),
+                "{mode}"
+            );
+            let after = day_pair_bytes_for(&dir, RUN_ID);
+            for name in ["day-1.json", "day-1.manifest.json"] {
+                assert_eq!(after.get(name), before.get(name), "{mode} protected {name}");
+            }
+            assert!(!after.contains_key("day-2.json"), "{mode} no day two");
+            assert!(!manifest.exists(), "{mode} no final manifest");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn supplied_v2_marker_symlink_rejects_before_day_two_mutation() {
+        use std::os::unix::fs::symlink;
+        const RUN_ID: u64 = 2_026_121_701;
+        let dir = test_dir("restart-marker-symlink");
+        write_native_v2_runfile(&dir, &r3_phase_fixture());
+        let manifest = dir.join("output/final.json");
+        let mut stop = native_argv(&dir);
+        stop.push("--supplied-native-stop-after-commit".into());
+        let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("stop");
+        let checkpoint = stopped
+            .optional_outputs
+            .iter()
+            .find(|path| path.to_string_lossy().ends_with(".restart.json"))
+            .cloned()
+            .expect("checkpoint");
+        let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
+        let before = day_pair_bytes_for(&dir, RUN_ID);
+        let marker = checkpoint.with_extension("marker.json");
+        let referent = dir.join("foreign-marker.json");
+        fs::rename(&marker, &referent).expect("preserve marker referent");
+        symlink(&referent, &marker).expect("marker symlink");
+        let mut resume = native_argv(&dir);
+        resume.extend([
+            "--supplied-native-resume".into(),
+            checkpoint.display().to_string(),
+            "--supplied-native-checkpoint-sha256".into(),
+            digest,
+        ]);
+        assert!(execute_native_with_argv(&dir, manifest.clone(), resume).is_err());
+        assert_eq!(day_pair_bytes_for(&dir, RUN_ID), before);
+        assert!(!manifest.exists());
+    }
+
+    #[test]
+    fn supplied_v2_interruption_boundaries_recover_from_transaction_without_replay() {
+        const RUN_ID: u64 = 2_026_121_701;
+        for (label, boundary) in [
+            ("after-stage", TEST_RESTART_INTERRUPT_AFTER_STAGE),
+            ("after-sink-link", TEST_RESTART_INTERRUPT_AFTER_SINK_LINK),
+            ("before-marker", TEST_RESTART_INTERRUPT_BEFORE_MARKER),
+        ] {
+            let dir = test_dir(label);
+            write_native_v2_runfile(&dir, &r3_phase_fixture());
+            let manifest = dir.join("output/final.json");
+            let mut stop_argv = native_argv(&dir);
+            stop_argv.push("--supplied-native-stop-after-commit".into());
+            set_test_restart_interrupt(boundary);
+            let interrupted = execute_native_with_argv(&dir, manifest.clone(), stop_argv)
+                .expect_err("injected interruption");
+            set_test_restart_interrupt(0);
+            assert_eq!(interrupted.code(), "CLIHILL-E-020");
+            let checkpoint = dir.join(format!("native-days/{RUN_ID}/lane-000/day-1.restart.json"));
+            let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
+            let mut resume_argv = native_argv(&dir);
+            resume_argv.extend([
+                "--supplied-native-resume".into(),
+                checkpoint.display().to_string(),
+                "--supplied-native-checkpoint-sha256".into(),
+                digest,
+            ]);
+            execute_native_with_argv(&dir, manifest.clone(), resume_argv)
+                .expect("fresh-frame recovery");
+            let days = day_pair_bytes_for(&dir, RUN_ID);
+            assert!(days.contains_key("day-1.json"), "{label} day one");
+            assert!(days.contains_key("day-2.json"), "{label} day two");
+            assert!(manifest.is_file(), "{label} final manifest");
+        }
+    }
+
+    #[test]
+    fn supplied_v2_subprocess_abort_child() {
+        let Ok(dir) = std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_DIR") else {
+            return;
+        };
+        let dir = PathBuf::from(dir);
+        let mut argv = native_argv(&dir);
+        if std::env::var_os("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_RESUME").is_some() {
+            let checkpoint = dir.join("native-days/2026121701/lane-000/day-1.restart.json");
+            argv.extend([
+                "--supplied-native-resume".into(),
+                checkpoint.display().to_string(),
+                "--supplied-native-checkpoint-sha256".into(),
+                std::env::var("OPENWEPP_TEST_SUPPLIED_RESTART_DIGEST")
+                    .or_else(|_| super::sha256_file_hex(&checkpoint))
+                    .expect("child checkpoint digest"),
+            ]);
+            execute_native_with_argv(&dir, dir.join("output/final.json"), argv)
+                .expect("child resume");
+            return;
+        }
+        argv.push("--supplied-native-stop-after-commit".into());
+        let _ = execute_native_with_argv(&dir, dir.join("output/final.json"), argv);
+        panic!("abort hook did not terminate child")
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)] // Seven failure boundaries require direct, readable assertions.
+    fn supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay() {
+        const RUN_ID: u64 = 2_026_121_701;
+        let uninterrupted = test_dir("restart-subprocess-abort-uninterrupted");
+        write_native_v2_runfile(&uninterrupted, &r3_phase_fixture());
+        let uninterrupted_manifest = uninterrupted.join("output/final.json");
+        execute_native(&uninterrupted, uninterrupted_manifest.clone())
+            .expect("uninterrupted abort-matrix control");
+        let expected_days = day_pair_bytes_for(&uninterrupted, RUN_ID);
+        let expected_manifest: serde_json::Value = serde_json::from_slice(
+            &fs::read(&uninterrupted_manifest).expect("uninterrupted abort-matrix manifest"),
+        )
+        .expect("uninterrupted abort-matrix manifest JSON");
+        for (label, boundary) in [
+            ("envelope", TEST_RESTART_INTERRUPT_AFTER_ENVELOPE),
+            ("checkpoint", TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT),
+            ("sink-stage", TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE),
+            (
+                "manifest-stage",
+                TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE,
+            ),
+            ("transaction", TEST_RESTART_INTERRUPT_AFTER_STAGE),
+            ("sink-link", TEST_RESTART_INTERRUPT_AFTER_SINK_LINK),
+            ("before-marker", TEST_RESTART_INTERRUPT_BEFORE_MARKER),
+        ] {
+            let dir = test_dir(&format!("restart-subprocess-abort-{label}"));
+            write_native_v2_runfile(&dir, &r3_phase_fixture());
+            let observer = dir.join("solver-observer.log");
+            let aborted = Command::new(std::env::current_exe().expect("test binary"))
+                .args([
+                    "--exact",
+                    "hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child",
+                    "--nocapture",
+                ])
+                .env("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_DIR", &dir)
+                .env("OPENWEPP_TEST_SUPPLIED_RESTART_ABORT", boundary.to_string())
+                .env("OPENWEPP_TEST_SUPPLIED_RESTART_OBSERVER", &observer)
+                .output()
+                .expect("spawn abort child");
+            assert!(!aborted.status.success(), "child must terminate by abort");
+            let receipt = String::from_utf8(aborted.stderr)
+                .expect("checkpoint-ready stderr")
+                .lines()
+                .find_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+                .expect("checkpoint-ready receipt");
+            let digest = receipt["checkpoint_sha256"]
+                .as_str()
+                .expect("receipt digest")
+                .to_string();
+            let before = day_pair_bytes_for(&dir, RUN_ID);
+            assert!(
+                !before.contains_key("day-1.json")
+                    || boundary == TEST_RESTART_INTERRUPT_AFTER_SINK_LINK
+                    || boundary == TEST_RESTART_INTERRUPT_BEFORE_MARKER,
+                "{label} has no unexpected visible day"
+            );
+            let protected = before.clone();
+            let resumed = Command::new(std::env::current_exe().expect("test binary"))
+                .args([
+                    "--exact",
+                    "hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child",
+                    "--nocapture",
+                ])
+                .env("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_DIR", &dir)
+                .env("OPENWEPP_TEST_SUPPLIED_RESTART_CHILD_RESUME", "1")
+                .env("OPENWEPP_TEST_SUPPLIED_RESTART_DIGEST", digest)
+                .env("OPENWEPP_TEST_SUPPLIED_RESTART_OBSERVER", &observer)
+                .status()
+                .expect("spawn resume child");
+            assert!(resumed.success(), "resume child succeeds");
+            assert_eq!(
+                fs::read_to_string(&observer).expect("observer log"),
+                "day_index=0 first_clock=0\nendpoint_clock=47 consumed=1\nday_index=1 first_clock=48\nendpoint_clock=95 consumed=1\n",
+                "resume consumes each endpoint once and invokes only successor clock 48 ({label})"
+            );
+            let days = day_pair_bytes_for(&dir, RUN_ID);
+            for (name, bytes) in &protected {
+                assert_eq!(days.get(name), Some(bytes), "{label} protected {name}");
+            }
+            for (name, bytes) in &expected_days {
+                assert_eq!(days.get(name), Some(bytes), "{label} recovered {name}");
+            }
+            let manifest: serde_json::Value = serde_json::from_slice(
+                &fs::read(dir.join("output/final.json")).expect("recovered final manifest"),
+            )
+            .expect("recovered final manifest JSON");
+            for field in ["schema", "engine"] {
+                assert_eq!(manifest[field], expected_manifest[field], "{label} {field}");
+            }
+            for field in ["input_checksums", "output_checksums"] {
+                let values = |value: &serde_json::Value| {
+                    let mut values = value[field]
+                        .as_object()
+                        .expect("checksum object")
+                        .values()
+                        .cloned()
+                        .collect::<Vec<_>>();
+                    values.sort_by(|left, right| left.as_str().cmp(&right.as_str()));
+                    values
+                };
+                assert_eq!(
+                    values(&manifest),
+                    values(&expected_manifest),
+                    "{label} {field}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn frozen_may_v2_direct_renderer_reader_and_retry_are_exact() {
         const RUN_ID: u64 = 20_240_501;
         let dir = test_dir("frozen-may-v2-direct-reader-retry");
@@ -1567,6 +2846,99 @@ mod tests {
                 "{label} no rewrite"
             );
             assert_eq!(day_pair_bytes_for(&dir, RUN_ID), expected_days);
+        }
+    }
+
+    #[test]
+    fn supplied_v2_checkpoint_resume_final_faults_retry_once_then_reject_completed_replay() {
+        const RUN_ID: u64 = 2_026_121_701;
+        for (label, stage, install) in [("stage", true, false), ("install", false, true)] {
+            let dir = test_dir(&format!("restart-final-{label}"));
+            write_native_v2_runfile(&dir, &r3_phase_fixture());
+            let manifest = dir.join("output/final.json");
+            let mut stop = native_argv(&dir);
+            stop.push("--supplied-native-stop-after-commit".into());
+            let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("stop");
+            let checkpoint = stopped
+                .optional_outputs
+                .iter()
+                .find(|path| path.to_string_lossy().ends_with(".restart.json"))
+                .cloned()
+                .expect("checkpoint");
+            let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
+            let mut resume = native_argv(&dir);
+            resume.extend([
+                "--supplied-native-resume".into(),
+                checkpoint.display().to_string(),
+                "--supplied-native-checkpoint-sha256".into(),
+                digest.clone(),
+            ]);
+            set_test_final_manifest_failure(stage, install);
+            let error = execute_native_with_argv(&dir, manifest.clone(), resume.clone())
+                .expect_err("resumed final fault");
+            set_test_final_manifest_failure(false, false);
+            assert!(
+                error.to_string().contains("injected final-manifest"),
+                "{label}"
+            );
+            let after_failure = day_pair_bytes_for(&dir, RUN_ID);
+            assert!(
+                after_failure.contains_key("day-1.json")
+                    && after_failure.contains_key("day-2.json")
+            );
+            assert!(!manifest.exists(), "{label} no final manifest");
+            execute_native_with_argv(&dir, manifest.clone(), resume.clone()).expect("one retry");
+            let final_bytes = fs::read(&manifest).expect("final manifest");
+            assert_eq!(
+                day_pair_bytes_for(&dir, RUN_ID),
+                after_failure,
+                "{label} exact daily retry"
+            );
+            let replay = execute_native_with_argv(&dir, manifest.clone(), resume)
+                .expect_err("completed restart replay");
+            assert_eq!(replay.code(), "CLIHILL-E-020", "{label}");
+            assert_eq!(fs::read(&manifest).expect("final preserved"), final_bytes);
+        }
+    }
+
+    #[test]
+    fn frozen_d8_checkpoint_resume_repeats_late_typed_failure_without_day_two_mutation() {
+        const RUN_ID: u64 = 20_240_501;
+        const D8: &[u8] = include_bytes!(
+            "../../../../docs/work-packages/20261217-native-snow-restart-001/inputs/two-day-modeled-v2.json"
+        );
+        let dir = test_dir("restart-d8-late-retry");
+        write_native_v2_runfile_bytes(&dir, D8);
+        let manifest = dir.join("output/final.json");
+        let mut stop = native_argv(&dir);
+        stop.push("--supplied-native-stop-after-commit".into());
+        let stopped = execute_native_with_argv(&dir, manifest.clone(), stop).expect("d8 stop");
+        let checkpoint = stopped
+            .optional_outputs
+            .iter()
+            .find(|path| path.to_string_lossy().ends_with(".restart.json"))
+            .cloned()
+            .expect("checkpoint");
+        let digest = super::sha256_file_hex(&checkpoint).expect("checkpoint digest");
+        let before = day_pair_bytes_for(&dir, RUN_ID);
+        let mut resume = native_argv(&dir);
+        resume.extend([
+            "--supplied-native-resume".into(),
+            checkpoint.display().to_string(),
+            "--supplied-native-checkpoint-sha256".into(),
+            digest,
+        ]);
+        for attempt in 0..2 {
+            let error = execute_native_with_argv(&dir, manifest.clone(), resume.clone())
+                .expect_err("d8 late failure");
+            assert_eq!(error.code(), "CLIHILL-E-021", "attempt {attempt}");
+            assert!(error.to_string().contains("generic cold optical response"));
+            assert_eq!(
+                day_pair_bytes_for(&dir, RUN_ID),
+                before,
+                "attempt {attempt} prefix"
+            );
+            assert!(!manifest.exists(), "attempt {attempt} final manifest");
         }
     }
 

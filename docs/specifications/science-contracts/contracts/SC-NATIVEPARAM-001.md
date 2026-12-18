@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 22
+contract_version: 23
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -14,7 +14,7 @@ consumer_scope:
   - explicit native-ground configuration assembly and authenticated RME native daily results
   - default-off ordinary single-lane supplied-native input admission; no legacy publication or activation
 evidence_level: static
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-18
 supersedes: []
 superseded_by: []
 ---
@@ -1228,6 +1228,24 @@ ordinary cover response; tests reject V2 length/header/digest/layout damage
 and exterior f atomically, prove affine solar/reflection closure and dense V2
 thermal reciprocity, and retain existing V1 output bytes for former support.
 
+### Revision 23: supplied-V2 restart input binding (prospective authority)
+
+The complete V2 document is immutable restart authority: a restart record must
+bind its independently retained SHA-256 expectation to the exact runfile bytes
+and entire V2 JSON bytes, including all future days, all 48-clock cold records,
+caloric receipts, V1/V2 optical identities and plant-free declarations.  The
+embedded digest is informational only and cannot qualify a record.  A resumed
+process reparses and revalidates the whole document before it restores any
+state; it does not select a day by date, hash, fixture or cursor, derive a
+replacement forcing/receipt, or admit a partial document.  This is custody
+authority only: the second-day continuation remains `ASSUMED_FOR_EXECUTION`,
+not observed forcing, calibration, or general climate support.
+
+`INV-NATIVEPARAM-022`: tests must reject a changed runfile, prior or future
+day, cold clock, receipt, raw asset identity, binding, area, schema/version,
+or expected digest before restore mutation, while accepting only an exact
+complete-document requalification.
+
 ## Binding Exposure Index
 
 | Entry | Source | Status | Classification | Canonical IDs | Gate | Notes |
@@ -1253,6 +1271,7 @@ thermal reciprocity, and retain existing V1 output bytes for former support.
 | `ordinary-full-may-control-v1` | Revision 20 artifact-only full-May V2 preparation | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-019` | `dual-review-complete` | Adopted input prescription only; no adopter, runtime-domain, trajectory, physical qualification, default, or C3 expansion authority. |
 | `ordinary-cold-low-response-v2` | Revision 21 engine-owned V2 raw companion | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-020` | `prospective-review-required` | V1 input grammar/digest unchanged; V2 authenticates internally and remains qualification/default HOLD. |
 | `ordinary-cold-cover-numerical-v1` | Revision 22 bounded f response and engine V2 asset | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-020, INV-NATIVEPARAM-021` | `prospective-review-required` | V1 publication field is caller identity only; V2 is internally authenticated. |
+| `ordinary-supplied-v2-restart` | Revision 23 complete-document restart binding | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-022` | `prospective-review-required` | Whole supplied document and external expectations are requalified before restore; no climate/default claim. |
 
 ## Change log
 
@@ -1282,3 +1301,4 @@ thermal reciprocity, and retain existing V1 output bytes for former support.
 | 2026-12-17 | 20 | Adopted dual-reviewed full-24-row May supplied-V2 input prescription and canonical external dry-receipt custody; runtime physical/result/default qualification remains separate. |
 | 2026-12-18 | 21 | Prospective V2 low-mass raw companion authority: immutable V1 retention, full low series, continuous current-stage partition, and required authentication/qualification; no promotion. |
 | 2026-12-18 | 22 | Prospective bounded ordinary cover numerical support and V2 engine-asset lineage; no physical cover-law or default promotion. |
+| 2026-12-18 | 23 | Prospective complete-document supplied-V2 restart binding and requalification; no forcing or default promotion. |
