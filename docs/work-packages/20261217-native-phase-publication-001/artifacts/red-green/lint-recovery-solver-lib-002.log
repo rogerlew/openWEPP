@@ -1,0 +1,91 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (153/100)
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:644:5
+    |
+644 | /     pub fn validate_published_parts(
+645 | |         binding: &Binding,
+646 | |         identity: &SuppliedNativeEnvelopeDayIdentity,
+647 | |         requests: &[SuppliedNativeEnvelopeRequest],
+648 | |         rain_receipts: &[SuppliedNativeEnvelopeRainReceipt],
+649 | |     ) -> Result<(), SuppliedNativeDayEnvelopeError> {
+    | |___________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1529:8
+     |
+1529 |     if interval.duration_s != 1800.
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(interval.duration_s - 1800.).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1530:12
+     |
+1530 |           || [
+     |  ____________^
+1531 | |             forcing.sw_direct_vis_w_m2,
+1532 | |             forcing.sw_diffuse_vis_w_m2,
+1533 | |             forcing.sw_direct_nir_w_m2,
+1534 | |             forcing.sw_diffuse_nir_w_m2,
+1535 | |         ] != solar_prepared.groups()
+     | |____________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1540:12
+     |
+1540 |         || deposit.layer().density_kg_m3 != 100.
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(deposit.layer().density_kg_m3 - 100.).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1544:12
+     |
+1544 |         || fraction != prepared.cover_fraction()
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(fraction - prepared.cover_fraction()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1545:12
+     |
+1545 |         || fraction != solar_prepared.cover_fraction()
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(fraction - solar_prepared.cover_fraction()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1548:12
+     |
+1548 |         || forcing.lw_down_w_m2 != prepared.lw_down_w_m2()
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(forcing.lw_down_w_m2 - prepared.lw_down_w_m2()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this function has too many lines (169/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1565:1
+     |
+1565 | / pub(super) fn generic_cold_clock(
+1566 | |     owner: &NativeGroundConsumer,
+1567 | |     interval: &NativeGroundRunRequest,
+1568 | |     deposit: &NativeGroundDrySnow,
+...    |
+1571 | |     solar_prepared: &ColdSolarPrepared,
+1572 | | ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), Error> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 8 previous errors

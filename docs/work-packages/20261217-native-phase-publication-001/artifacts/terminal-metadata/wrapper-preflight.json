@@ -1,0 +1,5 @@
+{
+  "status": "BLOCKED_BEFORE_CHECK_EXECUTION",
+  "reason": "tools/dev/develop refused occupied Cargo target during full regression",
+  "source": "observed tool command output"
+}

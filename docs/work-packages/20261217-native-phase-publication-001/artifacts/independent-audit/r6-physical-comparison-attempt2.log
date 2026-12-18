@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+INPUTS {"docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/run-r6/ng40-late-arrival-v2-r3.json": "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47", "docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/run-r6/native-days/2026121701/lane-000/day-2.json": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9", "docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712", "docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py": "d700f7502cb5940a0560a37187dfa4273710cd5f33e25ee268e5e0b973c8d78f", "docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_v3_audit.py": "f79285598dfae0d3a2b037a575bf0d490bf22c1cab2ceaafc49e7593c4ab9d84"}
+coarse EXECUTED
+fine EXECUTED
+COARSE_FINE PASS
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/r6-reference-run.py", line 30, in <module>
+    r.compare_reference_to_v3(result['phase_clocks'], sink)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py", line 1093, in compare_reference_to_v3
+    for i,(reference,wire) in enumerate(zip(reference_rows,producer)): compare(reference,wire,f"clock[{i}]")
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py", line 1082, in compare
+    for k in a: compare(a[k],b[k],path+"."+k)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py", line 1081, in compare
+    if set(a)!=set(b): raise PhaseUnsupported("producer schema "+path)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_phase_reference.PhaseUnsupported: producer schema clock[0].pre_cover

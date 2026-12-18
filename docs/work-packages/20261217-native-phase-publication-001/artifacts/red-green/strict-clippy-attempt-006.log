@@ -1,0 +1,130 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (153/100)
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:644:5
+    |
+644 | /     pub fn validate_published_parts(
+645 | |         binding: &Binding,
+646 | |         identity: &SuppliedNativeEnvelopeDayIdentity,
+647 | |         requests: &[SuppliedNativeEnvelopeRequest],
+648 | |         rain_receipts: &[SuppliedNativeEnvelopeRainReceipt],
+649 | |     ) -> Result<(), SuppliedNativeDayEnvelopeError> {
+    | |___________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error[E0382]: use of moved value: `initial`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3798:17
+     |
+3764 |         let initial = GenericPhaseInitial {
+     |             ------- move occurs because `initial` has type `native_ground::resolved::solver::GenericPhaseInitial`, which does not implement the `Copy` trait
+...
+3777 |             initial,
+     |             ------- value moved here
+...
+3798 |                 initial,
+     |                 ^^^^^^^ value used here after move
+     |
+note: consider changing this parameter type in function `generic_phase_report` to borrow instead if owning the value isn't necessary
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1012:14
+     |
+1010 | fn generic_phase_report(
+     |    -------------------- in this function
+1011 |     ledgers: GenericPhaseLedgers<'_>,
+1012 |     initial: GenericPhaseInitial,
+     |              ^^^^^^^^^^^^^^^^^^^ this parameter takes ownership of the value
+note: if `native_ground::resolved::solver::GenericPhaseInitial` implemented `Clone`, you could clone the value
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1002:1
+     |
+1002 | struct GenericPhaseInitial {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^ consider implementing `Clone` for this type
+...
+3777 |             initial,
+     |             ------- you could clone this value
+
+error: this function has too many lines (181/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:5
+    |
+664 | /     fn stage(
+665 | |         &self,
+666 | |         y: &Ledger,
+667 | |         segment: Segment,
+668 | |         x: f64,
+669 | |         rates: &mut Ledger,
+670 | |     ) -> Result<std::ops::ControlFlow<(), f64>, Error> {
+    | |______________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this argument is passed by value, but not consumed in the function body
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1011:14
+     |
+1011 |     ledgers: GenericPhaseLedgers<'_>,
+     |              ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: or consider marking this type as `Copy`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:996:1
+     |
+ 996 | struct GenericPhaseLedgers<'a> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+     = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+     |
+1011 |     ledgers: &GenericPhaseLedgers<'_>,
+     |              +
+
+error: this argument is passed by value, but not consumed in the function body
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1012:14
+     |
+1012 |     initial: GenericPhaseInitial,
+     |              ^^^^^^^^^^^^^^^^^^^
+     |
+help: or consider marking this type as `Copy`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1002:1
+     |
+1002 | struct GenericPhaseInitial {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+help: consider taking a reference instead
+     |
+1012 |     initial: &GenericPhaseInitial,
+     |              +
+
+error: this function has too many lines (110/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1080:5
+     |
+1080 | /     fn integrate_outcome(
+1081 | |         &self,
+1082 | |         segment: Segment,
+1083 | |         start: &Ledger,
+1084 | |         counts: &mut Counts,
+1085 | |     ) -> Result<IntegrateOutcome, Error> {
+     | |________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+For more information about this error, try `rustc --explain E0382`.
+error: this function has too many lines (198/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1395:1
+     |
+1395 | / pub(super) fn generic_cold_clock(
+1396 | |     owner: &NativeGroundConsumer,
+1397 | |     interval: &NativeGroundRunRequest,
+1398 | |     deposit: &NativeGroundDrySnow,
+...    |
+1401 | |     solar_prepared: &ColdSolarPrepared,
+1402 | | ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), Error> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 6 previous errors

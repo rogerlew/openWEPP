@@ -1,0 +1,21 @@
+{
+  "command": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/binaries/openwepp-cli-hill-terminal-r11",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/may-terminal-r11/run",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/may-terminal-r11/run/output",
+    "--policy",
+    "compat"
+  ],
+  "exit": 1,
+  "wall_seconds": 6.048128366470337,
+  "input_sha256": {
+    "case.run": "a2ebbbd73023d27fd8251c2056cd70439d799a0a818b80775fc82961ed78eaa0",
+    "full-may-control-v2.json": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75"
+  },
+  "binary_sha256": "79ad6bd0fd84c0c1f6511810f9a06d507e5544f1be389f0fdc8c36358b6948a9",
+  "output_files": []
+}

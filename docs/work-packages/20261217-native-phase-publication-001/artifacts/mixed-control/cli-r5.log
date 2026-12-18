@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+9eec7b9206e1f0b179b433db358d0930c4c41533cecbda726122c996d450f5be  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/release/openwepp-cli-hill
+real 0.39
+user 0.36
+sys 0.02
+EXIT=0

@@ -1,0 +1,10 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_v3_audit.py", line 467, in audit_v3_sink
+    if daily.get("mass_scale_kg_m2") != ordered_binary64(x["mass_scale"] for x in rows) or daily.get("snow_energy_scale_j_m2") != ordered_binary64(x["energy_scale"] for x in rows): raise PhaseUnsupported("daily residual scales")
+                                                                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_phase_reference.PhaseUnsupported: daily residual scales

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/run-r6-global95-prearrival.py", line 19, in <module>
+    day1_hydraulic= audit.daylight.v2_ground_fold(day1,day1_ground)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_daylight_oracle.py", line 1281, in v2_ground_fold
+    raise ValueError("detailed litter mass/phase closure")
+ValueError: detailed litter mass/phase closure

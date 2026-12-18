@@ -1,0 +1,10 @@
+baseline: PASS
+contact-energy-compensation: REJECT
+drain-melt-compensation: REJECT
+history-drain-compensation: REJECT
+time-rate-compensation: REJECT
+litter-total-ice-compensation: REJECT
+soil-phase-compensation: REJECT
+foreign-cover-cursor: REJECT
+short-soil-phase-vector: REJECT
+r6-phase-compensation-mutations: PASS

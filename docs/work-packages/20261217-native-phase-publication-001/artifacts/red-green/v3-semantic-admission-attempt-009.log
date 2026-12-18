@@ -1,0 +1,14 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.94s
+────────────
+ Nextest run ID 617afede-9fcf-4b04-8cfc-5422ffb9cb0f with nextest profile: default
+    Starting 3 tests across 14 binaries (396 tests skipped)
+        PASS [   0.015s] (1/3) openwepp-runner hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback
+        PASS [   0.077s] (2/3) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+        PASS [   0.235s] (3/3) openwepp-runner hillslope::supplied_native_publication::tests::actual_v3_sink_header_binds_canonical_identity_domains_and_receipts
+────────────
+     Summary [   0.237s] 3 tests run: 3 passed, 396 skipped

@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0716]: temporary value dropped while borrowed
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:828:9
+    |
+828 | /         openwepp_hillslope_orchestrator::supplied_native_contract::QualifiedPlantFreeDay::try_new(
+829 | |             plant,
+830 | |         )
+831 | |         .map_err(|_| bad())?
+    | |____________________________^ creates a temporary value which is freed while still in use
+832 |           .declaration();
+    |                         - temporary value is freed at the end of this statement
+...
+837 |           || plant.binding != binding
+    |              ------------- borrow later used here
+    |
+help: consider using a `let` binding to create a longer lived value
+    |
+827 ~     let binding = openwepp_hillslope_orchestrator::supplied_native_contract::QualifiedPlantFreeDay::try_new(
+828 +             plant,
+829 +         )
+830 +         .map_err(|_| bad())?;
+831 ~     let plant =
+832 ~         binding
+    |
+
+For more information about this error, try `rustc --explain E0716`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

@@ -1,0 +1,10 @@
+{
+  "mutation-tests.rs": {
+    "sha256": "fe4abeb35c3c8c660bfa3acf3901312aeef6ed6b7ff1624265a89eec42278128",
+    "source": "artifacts/hydraulic-bridge-fix/mutation-tests.rs"
+  },
+  "validate_v3_raw_ground_daily.rs": {
+    "sha256": "f6117972b9e39c952cfa59052d5ae541f994a52dc7af2b7b0a5627336df9bc87",
+    "source": "artifacts/hydraulic-bridge-fix/validate_v3_raw_ground_daily.rs"
+  }
+}

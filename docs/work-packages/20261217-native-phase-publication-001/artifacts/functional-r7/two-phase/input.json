@@ -1,0 +1,5119 @@
+{
+  "cold_support": {
+    "cover": {
+      "provenance": {
+        "assumptions": [
+          "Predeclared physical-matrix sigma; no empirical calibration"
+        ],
+        "method": "declared_assumption",
+        "producer_id": "synthetic",
+        "source_uri": "synthetic://ng40-matrix/late-optical"
+      },
+      "sigma_topo_m": 25.0
+    },
+    "material": {
+      "density_kg_m3": 100.0,
+      "grain_radius_um": 100.0
+    },
+    "raw_basis": {
+      "basis_id": "OPENWEPP_COLD_RAW_BASIS_V1",
+      "length_bytes": 9227603,
+      "sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7"
+    },
+    "site": {
+      "area_id": "area",
+      "elevation_m": 1.0,
+      "latitude_deg": 43.0,
+      "longitude_deg": 243.0,
+      "provider_id": "provider",
+      "timezone": "UTC"
+    },
+    "support_id": "cold-support"
+  },
+  "days": [
+    {
+      "cold_snow": {
+        "clocks": [
+          {
+            "clock_ordinal": 0,
+            "cover_proposal_id": 1000001,
+            "end_epoch_s": 1800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 0,
+            "thermal_interval_id": 1000000
+          },
+          {
+            "clock_ordinal": 1,
+            "cover_proposal_id": 1000003,
+            "end_epoch_s": 3600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 1800,
+            "thermal_interval_id": 1000002
+          },
+          {
+            "clock_ordinal": 2,
+            "cover_proposal_id": 1000005,
+            "end_epoch_s": 5400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 3600,
+            "thermal_interval_id": 1000004
+          },
+          {
+            "clock_ordinal": 3,
+            "cover_proposal_id": 1000007,
+            "end_epoch_s": 7200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 5400,
+            "thermal_interval_id": 1000006
+          },
+          {
+            "clock_ordinal": 4,
+            "cover_proposal_id": 1000009,
+            "end_epoch_s": 9000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 7200,
+            "thermal_interval_id": 1000008
+          },
+          {
+            "clock_ordinal": 5,
+            "cover_proposal_id": 1000011,
+            "end_epoch_s": 10800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 9000,
+            "thermal_interval_id": 1000010
+          },
+          {
+            "clock_ordinal": 6,
+            "cover_proposal_id": 1000013,
+            "end_epoch_s": 12600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 10800,
+            "thermal_interval_id": 1000012
+          },
+          {
+            "clock_ordinal": 7,
+            "cover_proposal_id": 1000015,
+            "end_epoch_s": 14400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 12600,
+            "thermal_interval_id": 1000014
+          },
+          {
+            "clock_ordinal": 8,
+            "cover_proposal_id": 1000017,
+            "end_epoch_s": 16200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 14400,
+            "thermal_interval_id": 1000016
+          },
+          {
+            "clock_ordinal": 9,
+            "cover_proposal_id": 1000019,
+            "end_epoch_s": 18000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 16200,
+            "thermal_interval_id": 1000018
+          },
+          {
+            "clock_ordinal": 10,
+            "cover_proposal_id": 1000021,
+            "end_epoch_s": 19800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 18000,
+            "thermal_interval_id": 1000020
+          },
+          {
+            "clock_ordinal": 11,
+            "cover_proposal_id": 1000023,
+            "end_epoch_s": 21600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 19800,
+            "thermal_interval_id": 1000022
+          },
+          {
+            "clock_ordinal": 12,
+            "cover_proposal_id": 1000025,
+            "end_epoch_s": 23400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 21600,
+            "thermal_interval_id": 1000024
+          },
+          {
+            "clock_ordinal": 13,
+            "cover_proposal_id": 1000027,
+            "end_epoch_s": 25200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 23400,
+            "thermal_interval_id": 1000026
+          },
+          {
+            "clock_ordinal": 14,
+            "cover_proposal_id": 1000029,
+            "end_epoch_s": 27000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 25200,
+            "thermal_interval_id": 1000028
+          },
+          {
+            "clock_ordinal": 15,
+            "cover_proposal_id": 1000031,
+            "end_epoch_s": 28800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 27000,
+            "thermal_interval_id": 1000030
+          },
+          {
+            "clock_ordinal": 16,
+            "cover_proposal_id": 1000033,
+            "end_epoch_s": 30600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 28800,
+            "thermal_interval_id": 1000032
+          },
+          {
+            "clock_ordinal": 17,
+            "cover_proposal_id": 1000035,
+            "end_epoch_s": 32400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 30600,
+            "thermal_interval_id": 1000034
+          },
+          {
+            "clock_ordinal": 18,
+            "cover_proposal_id": 1000037,
+            "end_epoch_s": 34200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 32400,
+            "thermal_interval_id": 1000036
+          },
+          {
+            "clock_ordinal": 19,
+            "cover_proposal_id": 1000039,
+            "end_epoch_s": 36000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 34200,
+            "thermal_interval_id": 1000038
+          },
+          {
+            "clock_ordinal": 20,
+            "cover_proposal_id": 1000041,
+            "end_epoch_s": 37800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 36000,
+            "thermal_interval_id": 1000040
+          },
+          {
+            "clock_ordinal": 21,
+            "cover_proposal_id": 1000043,
+            "end_epoch_s": 39600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 37800,
+            "thermal_interval_id": 1000042
+          },
+          {
+            "clock_ordinal": 22,
+            "cover_proposal_id": 1000045,
+            "end_epoch_s": 41400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 39600,
+            "thermal_interval_id": 1000044
+          },
+          {
+            "clock_ordinal": 23,
+            "cover_proposal_id": 1000047,
+            "end_epoch_s": 43200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 41400,
+            "thermal_interval_id": 1000046
+          },
+          {
+            "clock_ordinal": 24,
+            "cover_proposal_id": 1000049,
+            "end_epoch_s": 45000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 43200,
+            "thermal_interval_id": 1000048
+          },
+          {
+            "clock_ordinal": 25,
+            "cover_proposal_id": 1000051,
+            "end_epoch_s": 46800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 45000,
+            "thermal_interval_id": 1000050
+          },
+          {
+            "clock_ordinal": 26,
+            "cover_proposal_id": 1000053,
+            "end_epoch_s": 48600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 46800,
+            "thermal_interval_id": 1000052
+          },
+          {
+            "clock_ordinal": 27,
+            "cover_proposal_id": 1000055,
+            "end_epoch_s": 50400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 48600,
+            "thermal_interval_id": 1000054
+          },
+          {
+            "clock_ordinal": 28,
+            "cover_proposal_id": 1000057,
+            "end_epoch_s": 52200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 50400,
+            "thermal_interval_id": 1000056
+          },
+          {
+            "clock_ordinal": 29,
+            "cover_proposal_id": 1000059,
+            "end_epoch_s": 54000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 52200,
+            "thermal_interval_id": 1000058
+          },
+          {
+            "clock_ordinal": 30,
+            "cover_proposal_id": 1000061,
+            "end_epoch_s": 55800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 54000,
+            "thermal_interval_id": 1000060
+          },
+          {
+            "clock_ordinal": 31,
+            "cover_proposal_id": 1000063,
+            "end_epoch_s": 57600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 55800,
+            "thermal_interval_id": 1000062
+          },
+          {
+            "clock_ordinal": 32,
+            "cover_proposal_id": 1000065,
+            "end_epoch_s": 59400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 57600,
+            "thermal_interval_id": 1000064
+          },
+          {
+            "clock_ordinal": 33,
+            "cover_proposal_id": 1000067,
+            "end_epoch_s": 61200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 59400,
+            "thermal_interval_id": 1000066
+          },
+          {
+            "clock_ordinal": 34,
+            "cover_proposal_id": 1000069,
+            "end_epoch_s": 63000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 61200,
+            "thermal_interval_id": 1000068
+          },
+          {
+            "clock_ordinal": 35,
+            "cover_proposal_id": 1000071,
+            "end_epoch_s": 64800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 63000,
+            "thermal_interval_id": 1000070
+          },
+          {
+            "clock_ordinal": 36,
+            "cover_proposal_id": 1000073,
+            "end_epoch_s": 66600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 64800,
+            "thermal_interval_id": 1000072
+          },
+          {
+            "clock_ordinal": 37,
+            "cover_proposal_id": 1000075,
+            "end_epoch_s": 68400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 66600,
+            "thermal_interval_id": 1000074
+          },
+          {
+            "clock_ordinal": 38,
+            "cover_proposal_id": 1000077,
+            "end_epoch_s": 70200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 68400,
+            "thermal_interval_id": 1000076
+          },
+          {
+            "clock_ordinal": 39,
+            "cover_proposal_id": 1000079,
+            "end_epoch_s": 72000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 70200,
+            "thermal_interval_id": 1000078
+          },
+          {
+            "clock_ordinal": 40,
+            "cover_proposal_id": 1000081,
+            "end_epoch_s": 73800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 72000,
+            "thermal_interval_id": 1000080
+          },
+          {
+            "clock_ordinal": 41,
+            "cover_proposal_id": 1000083,
+            "end_epoch_s": 75600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 73800,
+            "thermal_interval_id": 1000082
+          },
+          {
+            "clock_ordinal": 42,
+            "cover_proposal_id": 1000085,
+            "end_epoch_s": 77400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 75600,
+            "thermal_interval_id": 1000084
+          },
+          {
+            "clock_ordinal": 43,
+            "cover_proposal_id": 1000087,
+            "end_epoch_s": 79200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 77400,
+            "thermal_interval_id": 1000086
+          },
+          {
+            "clock_ordinal": 44,
+            "cover_proposal_id": 1000089,
+            "end_epoch_s": 81000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 79200,
+            "thermal_interval_id": 1000088
+          },
+          {
+            "clock_ordinal": 45,
+            "cover_proposal_id": 1000091,
+            "end_epoch_s": 82800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 81000,
+            "thermal_interval_id": 1000090
+          },
+          {
+            "clock_ordinal": 46,
+            "cover_proposal_id": 1000093,
+            "end_epoch_s": 84600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 82800,
+            "thermal_interval_id": 1000092
+          },
+          {
+            "clock_ordinal": 47,
+            "cover_proposal_id": 1000095,
+            "end_epoch_s": 86400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 84600,
+            "thermal_interval_id": 1000094
+          }
+        ],
+        "control": "ASSUMED_FOR_EXECUTION",
+        "support_id": "cold-support"
+      },
+      "forcing_source": {
+        "assumptions": [
+          "synthetic declared assumption"
+        ],
+        "method": "declared_assumption",
+        "producer_id": "synthetic",
+        "source_uri": "synthetic://native-a"
+      },
+      "identity": {
+        "area_id": "area",
+        "day_interval_id": 1,
+        "day_ordinal": 0,
+        "end_epoch_s": 86400,
+        "provider_id": "provider",
+        "source_id": "source",
+        "start_epoch_s": 0,
+        "tile_id": "tile",
+        "utc_date": "2026-01-01"
+      },
+      "plant_free_day": {
+        "binding": {
+          "area_id": "area",
+          "area_m2": 123.5,
+          "calendar": "proleptic_gregorian_utc",
+          "epoch_utc": "2026-01-01T00:00:00Z",
+          "provider_id": "provider",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "tile_id": "tile"
+        },
+        "carried_ws_1": 1,
+        "day_ordinal": 0,
+        "demand_witness": {
+          "atmospheric_kind": "pt",
+          "ep_m": 0,
+          "lai_1": 0,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "root_depth_m": 0,
+          "transpiration_m": 0,
+          "withdrawal_m": 0
+        },
+        "litter": {
+          "dry_capacity_source_id": "capacity",
+          "geometry_source_id": "geometry",
+          "material_source_id": "litter",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "unchanged": true
+        },
+        "operations": {
+          "allocation_kg_m2": 0,
+          "burn_kg_m2": 0,
+          "cut_kg_m2": 0,
+          "decomposition_kg_m2": 0,
+          "graze_kg_m2": 0,
+          "gross_senescence_kg_m2": 0,
+          "harvest_kg_m2": 0,
+          "management_transition": false,
+          "removal_kg_m2": 0
+        },
+        "provenance": {
+          "assumptions": [
+            "synthetic declared assumption"
+          ],
+          "method": "declared_assumption",
+          "producer_id": "synthetic",
+          "source_uri": "synthetic://native-a"
+        },
+        "state": {
+          "flat_biomass_kg_m2": 0,
+          "growth_state_projection_1": 0,
+          "lai_1": 0,
+          "live_biomass_kg_m2": 0,
+          "pai_1": 0,
+          "pending_fine_woody_kg_m2": 0,
+          "pending_leaf_kg_m2": 0,
+          "pending_needle_kg_m2": 0,
+          "root_biomass_kg_m2": 0,
+          "root_depth_m": 0,
+          "standing_biomass_kg_m2": 0
+        },
+        "support_end_epoch_s": 86400,
+        "support_start_epoch_s": 0,
+        "tissues": {
+          "incoming_fine_woody_kg_m2": 0,
+          "incoming_leaf_kg_m2": 0,
+          "incoming_needle_kg_m2": 0,
+          "outgoing_fine_woody_kg_m2": 0,
+          "outgoing_leaf_kg_m2": 0,
+          "outgoing_needle_kg_m2": 0,
+          "status": "complete_zero"
+        },
+        "utc_date": "2026-01-01"
+      },
+      "rain_receipts": [
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 3600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 0,
+          "interval_id": 1,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r1",
+          "receiver_lineage": "lineage-1",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 0,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 7200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 1,
+          "interval_id": 2,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r2",
+          "receiver_lineage": "lineage-2",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 3600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 10800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 2,
+          "interval_id": 3,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r3",
+          "receiver_lineage": "lineage-3",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 7200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 14400,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 3,
+          "interval_id": 4,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r4",
+          "receiver_lineage": "lineage-4",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 10800,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 18000,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 4,
+          "interval_id": 5,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r5",
+          "receiver_lineage": "lineage-5",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 14400,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 21600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 5,
+          "interval_id": 6,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r6",
+          "receiver_lineage": "lineage-6",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 18000,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 25200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 6,
+          "interval_id": 7,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r7",
+          "receiver_lineage": "lineage-7",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 21600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 28800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 7,
+          "interval_id": 8,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r8",
+          "receiver_lineage": "lineage-8",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 25200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 32400,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 8,
+          "interval_id": 9,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r9",
+          "receiver_lineage": "lineage-9",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 28800,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 36000,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 9,
+          "interval_id": 10,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r10",
+          "receiver_lineage": "lineage-10",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 32400,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 39600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 10,
+          "interval_id": 11,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r11",
+          "receiver_lineage": "lineage-11",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 36000,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 43200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 11,
+          "interval_id": 12,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r12",
+          "receiver_lineage": "lineage-12",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 39600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 46800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 12,
+          "interval_id": 13,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r13",
+          "receiver_lineage": "lineage-13",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 43200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 50400,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 13,
+          "interval_id": 14,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r14",
+          "receiver_lineage": "lineage-14",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 46800,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 54000,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 14,
+          "interval_id": 15,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r15",
+          "receiver_lineage": "lineage-15",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 50400,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 57600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 15,
+          "interval_id": 16,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r16",
+          "receiver_lineage": "lineage-16",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 54000,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 61200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 16,
+          "interval_id": 17,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r17",
+          "receiver_lineage": "lineage-17",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 57600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 64800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 17,
+          "interval_id": 18,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r18",
+          "receiver_lineage": "lineage-18",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 61200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 68400,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 18,
+          "interval_id": 19,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r19",
+          "receiver_lineage": "lineage-19",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 64800,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 72000,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 19,
+          "interval_id": 20,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r20",
+          "receiver_lineage": "lineage-20",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 68400,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 75600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 20,
+          "interval_id": 21,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r21",
+          "receiver_lineage": "lineage-21",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 72000,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 79200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 21,
+          "interval_id": 22,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r22",
+          "receiver_lineage": "lineage-22",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 75600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 82800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 22,
+          "interval_id": 23,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r23",
+          "receiver_lineage": "lineage-23",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 79200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 0,
+          "end_epoch_s": 86400,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 23,
+          "interval_id": 24,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r24",
+          "receiver_lineage": "lineage-24",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 82800,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        }
+      ],
+      "requests": [
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 1,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 0,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 2,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 3600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 3,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 7200,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 4,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 10800,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 5,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 14400,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 6,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 18000,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 7,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 21600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 8,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 25200,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 9,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 28800,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 10,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 32400,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 11,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 36000,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 12,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 39600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 13,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 43200,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 14,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 46800,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 15,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 50400,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 16,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 54000,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 17,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 57600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 18,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 61200,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 19,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 64800,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 20,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 68400,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 21,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 72000,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 22,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 75600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 23,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 79200,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 24,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 82800,
+          "trace": false
+        }
+      ],
+      "root_demand": {
+        "demand": {
+          "eu_m": 0,
+          "kind": "pt"
+        },
+        "ep_m": 0,
+        "identity": {
+          "area_id": "area",
+          "day_interval_id": 1,
+          "day_ordinal": 0,
+          "end_epoch_s": 86400,
+          "provider_id": "provider",
+          "source_id": "source",
+          "start_epoch_s": 0,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        "lai_1": 0,
+        "management_pltol": null,
+        "provenance": {
+          "assumptions": [
+            "synthetic declared assumption"
+          ],
+          "method": "declared_assumption",
+          "producer_id": "synthetic",
+          "source_uri": "synthetic://native-a"
+        },
+        "root_depth_m": 0,
+        "source_lineage": "root",
+        "transpiration_m": 0,
+        "withdrawal_m": 0
+      },
+      "wb14": {
+        "depression_storage_capacity_m": 0,
+        "effective_conductivity_m_s": 1e-06,
+        "identity": {
+          "area_id": "area",
+          "day_interval_id": 1,
+          "day_ordinal": 0,
+          "end_epoch_s": 86400,
+          "provider_id": "provider",
+          "source_id": "source",
+          "start_epoch_s": 0,
+          "tile_id": "tile",
+          "utc_date": "2026-01-01"
+        },
+        "matric_potential_m": 0.1,
+        "provenance": {
+          "assumptions": [
+            "synthetic declared assumption"
+          ],
+          "method": "declared_assumption",
+          "producer_id": "synthetic",
+          "source_uri": "synthetic://native-a"
+        },
+        "receiver_lineage": "wb14",
+        "storage_capacity_m": 0.1,
+        "tile_id": "tile"
+      }
+    },
+    {
+      "cold_snow": {
+        "clocks": [
+          {
+            "clock_ordinal": 48,
+            "cover_proposal_id": 1000097,
+            "end_epoch_s": 88200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 86400,
+            "thermal_interval_id": 1000096
+          },
+          {
+            "clock_ordinal": 49,
+            "cover_proposal_id": 1000099,
+            "end_epoch_s": 90000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 88200,
+            "thermal_interval_id": 1000098
+          },
+          {
+            "clock_ordinal": 50,
+            "cover_proposal_id": 1000101,
+            "end_epoch_s": 91800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 90000,
+            "thermal_interval_id": 1000100
+          },
+          {
+            "clock_ordinal": 51,
+            "cover_proposal_id": 1000103,
+            "end_epoch_s": 93600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 91800,
+            "thermal_interval_id": 1000102
+          },
+          {
+            "clock_ordinal": 52,
+            "cover_proposal_id": 1000105,
+            "end_epoch_s": 95400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 93600,
+            "thermal_interval_id": 1000104
+          },
+          {
+            "clock_ordinal": 53,
+            "cover_proposal_id": 1000107,
+            "end_epoch_s": 97200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 95400,
+            "thermal_interval_id": 1000106
+          },
+          {
+            "clock_ordinal": 54,
+            "cover_proposal_id": 1000109,
+            "end_epoch_s": 99000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 97200,
+            "thermal_interval_id": 1000108
+          },
+          {
+            "clock_ordinal": 55,
+            "cover_proposal_id": 1000111,
+            "end_epoch_s": 100800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 99000,
+            "thermal_interval_id": 1000110
+          },
+          {
+            "clock_ordinal": 56,
+            "cover_proposal_id": 1000113,
+            "end_epoch_s": 102600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 100800,
+            "thermal_interval_id": 1000112
+          },
+          {
+            "clock_ordinal": 57,
+            "cover_proposal_id": 1000115,
+            "end_epoch_s": 104400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 102600,
+            "thermal_interval_id": 1000114
+          },
+          {
+            "clock_ordinal": 58,
+            "cover_proposal_id": 1000117,
+            "end_epoch_s": 106200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 104400,
+            "thermal_interval_id": 1000116
+          },
+          {
+            "clock_ordinal": 59,
+            "cover_proposal_id": 1000119,
+            "end_epoch_s": 108000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 106200,
+            "thermal_interval_id": 1000118
+          },
+          {
+            "clock_ordinal": 60,
+            "cover_proposal_id": 1000121,
+            "end_epoch_s": 109800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 108000,
+            "thermal_interval_id": 1000120
+          },
+          {
+            "clock_ordinal": 61,
+            "cover_proposal_id": 1000123,
+            "end_epoch_s": 111600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 109800,
+            "thermal_interval_id": 1000122
+          },
+          {
+            "clock_ordinal": 62,
+            "cover_proposal_id": 1000125,
+            "end_epoch_s": 113400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 111600,
+            "thermal_interval_id": 1000124
+          },
+          {
+            "clock_ordinal": 63,
+            "cover_proposal_id": 1000127,
+            "end_epoch_s": 115200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 113400,
+            "thermal_interval_id": 1000126
+          },
+          {
+            "clock_ordinal": 64,
+            "cover_proposal_id": 1000129,
+            "end_epoch_s": 117000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 115200,
+            "thermal_interval_id": 1000128
+          },
+          {
+            "clock_ordinal": 65,
+            "cover_proposal_id": 1000131,
+            "end_epoch_s": 118800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 117000,
+            "thermal_interval_id": 1000130
+          },
+          {
+            "clock_ordinal": 66,
+            "cover_proposal_id": 1000133,
+            "end_epoch_s": 120600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 118800,
+            "thermal_interval_id": 1000132
+          },
+          {
+            "clock_ordinal": 67,
+            "cover_proposal_id": 1000135,
+            "end_epoch_s": 122400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 120600,
+            "thermal_interval_id": 1000134
+          },
+          {
+            "clock_ordinal": 68,
+            "cover_proposal_id": 1000137,
+            "end_epoch_s": 124200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 122400,
+            "thermal_interval_id": 1000136
+          },
+          {
+            "clock_ordinal": 69,
+            "cover_proposal_id": 1000139,
+            "end_epoch_s": 126000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 124200,
+            "thermal_interval_id": 1000138
+          },
+          {
+            "clock_ordinal": 70,
+            "cover_proposal_id": 1000141,
+            "end_epoch_s": 127800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 126000,
+            "thermal_interval_id": 1000140
+          },
+          {
+            "clock_ordinal": 71,
+            "cover_proposal_id": 1000143,
+            "end_epoch_s": 129600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 127800,
+            "thermal_interval_id": 1000142
+          },
+          {
+            "clock_ordinal": 72,
+            "cover_proposal_id": 1000145,
+            "end_epoch_s": 131400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 129600,
+            "thermal_interval_id": 1000144
+          },
+          {
+            "clock_ordinal": 73,
+            "cover_proposal_id": 1000147,
+            "end_epoch_s": 133200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 131400,
+            "thermal_interval_id": 1000146
+          },
+          {
+            "clock_ordinal": 74,
+            "cover_proposal_id": 1000149,
+            "end_epoch_s": 135000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 133200,
+            "thermal_interval_id": 1000148
+          },
+          {
+            "clock_ordinal": 75,
+            "cover_proposal_id": 1000151,
+            "end_epoch_s": 136800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 135000,
+            "thermal_interval_id": 1000150
+          },
+          {
+            "clock_ordinal": 76,
+            "cover_proposal_id": 1000153,
+            "end_epoch_s": 138600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 136800,
+            "thermal_interval_id": 1000152
+          },
+          {
+            "clock_ordinal": 77,
+            "cover_proposal_id": 1000155,
+            "end_epoch_s": 140400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 138600,
+            "thermal_interval_id": 1000154
+          },
+          {
+            "clock_ordinal": 78,
+            "cover_proposal_id": 1000157,
+            "end_epoch_s": 142200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 140400,
+            "thermal_interval_id": 1000156
+          },
+          {
+            "clock_ordinal": 79,
+            "cover_proposal_id": 1000159,
+            "end_epoch_s": 144000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 142200,
+            "thermal_interval_id": 1000158
+          },
+          {
+            "clock_ordinal": 80,
+            "cover_proposal_id": 1000161,
+            "end_epoch_s": 145800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 144000,
+            "thermal_interval_id": 1000160
+          },
+          {
+            "clock_ordinal": 81,
+            "cover_proposal_id": 1000163,
+            "end_epoch_s": 147600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 145800,
+            "thermal_interval_id": 1000162
+          },
+          {
+            "clock_ordinal": 82,
+            "cover_proposal_id": 1000165,
+            "end_epoch_s": 149400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 147600,
+            "thermal_interval_id": 1000164
+          },
+          {
+            "clock_ordinal": 83,
+            "cover_proposal_id": 1000167,
+            "end_epoch_s": 151200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 149400,
+            "thermal_interval_id": 1000166
+          },
+          {
+            "clock_ordinal": 84,
+            "cover_proposal_id": 1000169,
+            "end_epoch_s": 153000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 151200,
+            "thermal_interval_id": 1000168
+          },
+          {
+            "clock_ordinal": 85,
+            "cover_proposal_id": 1000171,
+            "end_epoch_s": 154800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 153000,
+            "thermal_interval_id": 1000170
+          },
+          {
+            "clock_ordinal": 86,
+            "cover_proposal_id": 1000173,
+            "end_epoch_s": 156600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 154800,
+            "thermal_interval_id": 1000172
+          },
+          {
+            "clock_ordinal": 87,
+            "cover_proposal_id": 1000175,
+            "end_epoch_s": 158400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 156600,
+            "thermal_interval_id": 1000174
+          },
+          {
+            "clock_ordinal": 88,
+            "cover_proposal_id": 1000177,
+            "end_epoch_s": 160200,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 158400,
+            "thermal_interval_id": 1000176
+          },
+          {
+            "clock_ordinal": 89,
+            "cover_proposal_id": 1000179,
+            "end_epoch_s": 162000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 160200,
+            "thermal_interval_id": 1000178
+          },
+          {
+            "clock_ordinal": 90,
+            "cover_proposal_id": 1000181,
+            "end_epoch_s": 163800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 162000,
+            "thermal_interval_id": 1000180
+          },
+          {
+            "clock_ordinal": 91,
+            "cover_proposal_id": 1000183,
+            "end_epoch_s": 165600,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 163800,
+            "thermal_interval_id": 1000182
+          },
+          {
+            "clock_ordinal": 92,
+            "cover_proposal_id": 1000185,
+            "end_epoch_s": 167400,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 165600,
+            "thermal_interval_id": 1000184
+          },
+          {
+            "clock_ordinal": 93,
+            "cover_proposal_id": 1000187,
+            "end_epoch_s": 169200,
+            "right_endpoint_dry_snow": {
+              "area_id": "area",
+              "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+              "clock_ordinal": 93,
+              "day_ordinal": 1,
+              "end_epoch_s": 169200,
+              "enthalpy_j_m2": -64.67890598000234,
+              "mass_kg_m2": 0.16,
+              "phase": "dry_snow_v1",
+              "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+              "provenance": {
+                "conversion_method": "canonical_direct_vapor_pressure",
+                "conversion_reference": "ASSUMED_FOR_EXECUTION: predeclared NG40 physical matrix",
+                "humidity_convention": "DirectVaporPressure",
+                "source_identity": "late-optical:93",
+                "support": "tile:0:provider:0:clock:93:end:169200:kg_m2_tile",
+                "units": "Pa"
+              },
+              "provider_id": "provider",
+              "receipt_id": "late-optical:93",
+              "receiver_lineage": "ng40-late-arrival-litter",
+              "run_id": 2026121701,
+              "solver_witness": {
+                "absolute_residual_kg_m3": 2.7024823351373684e-13,
+                "actual_vapor_pressure_pa": 550.0,
+                "air_temperature_k": 274.0,
+                "evaluations": 34,
+                "half_width_k": 2.6950033316097688e-09,
+                "midpoint_evaluations": 32
+              },
+              "source_id": "source",
+              "start_epoch_s": 167400,
+              "temperature_k": 272.9580516797839,
+              "tile_id": "tile",
+              "utc_date": "2026-01-02"
+            },
+            "start_epoch_s": 167400,
+            "thermal_interval_id": 1000186
+          },
+          {
+            "clock_ordinal": 94,
+            "cover_proposal_id": 1000189,
+            "end_epoch_s": 171000,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 169200,
+            "thermal_interval_id": 1000188
+          },
+          {
+            "clock_ordinal": 95,
+            "cover_proposal_id": 1000191,
+            "end_epoch_s": 172800,
+            "right_endpoint_dry_snow": null,
+            "start_epoch_s": 171000,
+            "thermal_interval_id": 1000190
+          }
+        ],
+        "control": "ASSUMED_FOR_EXECUTION",
+        "support_id": "cold-support"
+      },
+      "forcing_source": {
+        "assumptions": [
+          "synthetic declared assumption"
+        ],
+        "method": "declared_assumption",
+        "producer_id": "synthetic",
+        "source_uri": "synthetic://native-a"
+      },
+      "identity": {
+        "area_id": "area",
+        "day_interval_id": 2,
+        "day_ordinal": 1,
+        "end_epoch_s": 172800,
+        "provider_id": "provider",
+        "source_id": "source",
+        "start_epoch_s": 86400,
+        "tile_id": "tile",
+        "utc_date": "2026-01-02"
+      },
+      "plant_free_day": {
+        "binding": {
+          "area_id": "area",
+          "area_m2": 123.5,
+          "calendar": "proleptic_gregorian_utc",
+          "epoch_utc": "2026-01-01T00:00:00Z",
+          "provider_id": "provider",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "tile_id": "tile"
+        },
+        "carried_ws_1": 1,
+        "day_ordinal": 1,
+        "demand_witness": {
+          "atmospheric_kind": "pt",
+          "ep_m": 0,
+          "lai_1": 0,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "root_depth_m": 0,
+          "transpiration_m": 0,
+          "withdrawal_m": 0
+        },
+        "litter": {
+          "dry_capacity_source_id": "capacity",
+          "geometry_source_id": "geometry",
+          "material_source_id": "litter",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "unchanged": true
+        },
+        "operations": {
+          "allocation_kg_m2": 0,
+          "burn_kg_m2": 0,
+          "cut_kg_m2": 0,
+          "decomposition_kg_m2": 0,
+          "graze_kg_m2": 0,
+          "gross_senescence_kg_m2": 0,
+          "harvest_kg_m2": 0,
+          "management_transition": false,
+          "removal_kg_m2": 0
+        },
+        "provenance": {
+          "assumptions": [
+            "synthetic declared assumption"
+          ],
+          "method": "declared_assumption",
+          "producer_id": "synthetic",
+          "source_uri": "synthetic://native-a"
+        },
+        "state": {
+          "flat_biomass_kg_m2": 0,
+          "growth_state_projection_1": 0,
+          "lai_1": 0,
+          "live_biomass_kg_m2": 0,
+          "pai_1": 0,
+          "pending_fine_woody_kg_m2": 0,
+          "pending_leaf_kg_m2": 0,
+          "pending_needle_kg_m2": 0,
+          "root_biomass_kg_m2": 0,
+          "root_depth_m": 0,
+          "standing_biomass_kg_m2": 0
+        },
+        "support_end_epoch_s": 172800,
+        "support_start_epoch_s": 86400,
+        "tissues": {
+          "incoming_fine_woody_kg_m2": 0,
+          "incoming_leaf_kg_m2": 0,
+          "incoming_needle_kg_m2": 0,
+          "outgoing_fine_woody_kg_m2": 0,
+          "outgoing_leaf_kg_m2": 0,
+          "outgoing_needle_kg_m2": 0,
+          "status": "complete_zero"
+        },
+        "utc_date": "2026-01-02"
+      },
+      "rain_receipts": [
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 90000,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 0,
+          "interval_id": 25,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r25",
+          "receiver_lineage": "lineage-25",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 86400,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 93600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 1,
+          "interval_id": 26,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r26",
+          "receiver_lineage": "lineage-26",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 90000,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 97200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 2,
+          "interval_id": 27,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r27",
+          "receiver_lineage": "lineage-27",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 93600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 100800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 3,
+          "interval_id": 28,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r28",
+          "receiver_lineage": "lineage-28",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 97200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 104400,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 4,
+          "interval_id": 29,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r29",
+          "receiver_lineage": "lineage-29",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 100800,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 108000,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 5,
+          "interval_id": 30,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r30",
+          "receiver_lineage": "lineage-30",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 104400,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 111600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 6,
+          "interval_id": 31,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r31",
+          "receiver_lineage": "lineage-31",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 108000,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 115200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 7,
+          "interval_id": 32,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r32",
+          "receiver_lineage": "lineage-32",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 111600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 118800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 8,
+          "interval_id": 33,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r33",
+          "receiver_lineage": "lineage-33",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 115200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 122400,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 9,
+          "interval_id": 34,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r34",
+          "receiver_lineage": "lineage-34",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 118800,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 126000,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 10,
+          "interval_id": 35,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r35",
+          "receiver_lineage": "lineage-35",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 122400,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 129600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 11,
+          "interval_id": 36,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r36",
+          "receiver_lineage": "lineage-36",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 126000,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 133200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 12,
+          "interval_id": 37,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r37",
+          "receiver_lineage": "lineage-37",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 129600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 136800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 13,
+          "interval_id": 38,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r38",
+          "receiver_lineage": "lineage-38",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 133200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 140400,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 14,
+          "interval_id": 39,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r39",
+          "receiver_lineage": "lineage-39",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 136800,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 144000,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 15,
+          "interval_id": 40,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r40",
+          "receiver_lineage": "lineage-40",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 140400,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 147600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 16,
+          "interval_id": 41,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r41",
+          "receiver_lineage": "lineage-41",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 144000,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 151200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 17,
+          "interval_id": 42,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r42",
+          "receiver_lineage": "lineage-42",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 147600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 154800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 18,
+          "interval_id": 43,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r43",
+          "receiver_lineage": "lineage-43",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 151200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 158400,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 19,
+          "interval_id": 44,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r44",
+          "receiver_lineage": "lineage-44",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 154800,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 162000,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 20,
+          "interval_id": 45,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r45",
+          "receiver_lineage": "lineage-45",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 158400,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 165600,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 21,
+          "interval_id": 46,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r46",
+          "receiver_lineage": "lineage-46",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 162000,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 169200,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 22,
+          "interval_id": 47,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r47",
+          "receiver_lineage": "lineage-47",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 165600,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        {
+          "area_id": "area",
+          "caloric_profile": "liquid_v1",
+          "day_ordinal": 1,
+          "end_epoch_s": 172800,
+          "enthalpy_j_m2": 0,
+          "hour_ordinal": 23,
+          "interval_id": 48,
+          "mass_kg_m2": 0,
+          "phase": "liquid_v1",
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "rain_rate_kg_m2_s": 0,
+          "receipt_id": "r48",
+          "receiver_lineage": "lineage-48",
+          "run_id": 2026121701,
+          "source_id": "source",
+          "start_epoch_s": 169200,
+          "temperature_k": 280,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        }
+      ],
+      "requests": [
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 25,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 86400,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 26,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 90000,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 27,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 93600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 28,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 97200,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 29,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 100800,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 30,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 104400,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 31,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 108000,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 32,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 111600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 33,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 115200,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 34,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 118800,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 35,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 122400,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 36,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 126000,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 37,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 129600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 38,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 133200,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 39,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 136800,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 40,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 140400,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 41,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 144000,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 42,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 147600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 43,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 151200,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 44,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 154800,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 45,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 158400,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 46,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 162000,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 47,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 165600,
+          "trace": false
+        },
+        {
+          "area_id": "area",
+          "boundary": {
+            "area_id": "area",
+            "canopy_provider_id": null,
+            "displacement_m": 0,
+            "emissivity_1": 0.96,
+            "ground_roughness_m": 0.01,
+            "momentum_roughness_m": 0.01,
+            "neutral": true,
+            "nir_albedo_1": 0.18,
+            "pai_1": 0,
+            "pressure_pa": 90000,
+            "provider_id": "provider",
+            "reference_height_m": 2,
+            "vis_albedo_1": 0.1,
+            "wind_m_s": 0.2
+          },
+          "duration_s": 3600,
+          "forcing": {
+            "boundary_temperature_k": 274.0,
+            "ground_snow_kg_m2": 0,
+            "lw_down_w_m2": 330,
+            "rain_kg_m2_s": 0,
+            "specific_humidity_kg_kg": 0.003809912007849243,
+            "sw_diffuse_nir_w_m2": 0,
+            "sw_diffuse_vis_w_m2": 0,
+            "sw_direct_nir_w_m2": 0,
+            "sw_direct_vis_w_m2": 0,
+            "terminal_packet": false
+          },
+          "interval_id": 48,
+          "provenance": {
+            "assumptions": [
+              "synthetic declared assumption"
+            ],
+            "method": "declared_assumption",
+            "producer_id": "synthetic",
+            "source_uri": "synthetic://native-a"
+          },
+          "provider_id": "provider",
+          "start_epoch_s": 169200,
+          "trace": false
+        }
+      ],
+      "root_demand": {
+        "demand": {
+          "eu_m": 0,
+          "kind": "pt"
+        },
+        "ep_m": 0,
+        "identity": {
+          "area_id": "area",
+          "day_interval_id": 2,
+          "day_ordinal": 1,
+          "end_epoch_s": 172800,
+          "provider_id": "provider",
+          "source_id": "source",
+          "start_epoch_s": 86400,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        "lai_1": 0,
+        "management_pltol": null,
+        "provenance": {
+          "assumptions": [
+            "synthetic declared assumption"
+          ],
+          "method": "declared_assumption",
+          "producer_id": "synthetic",
+          "source_uri": "synthetic://native-a"
+        },
+        "root_depth_m": 0,
+        "source_lineage": "root",
+        "transpiration_m": 0,
+        "withdrawal_m": 0
+      },
+      "wb14": {
+        "depression_storage_capacity_m": 0,
+        "effective_conductivity_m_s": 1e-06,
+        "identity": {
+          "area_id": "area",
+          "day_interval_id": 2,
+          "day_ordinal": 1,
+          "end_epoch_s": 172800,
+          "provider_id": "provider",
+          "source_id": "source",
+          "start_epoch_s": 86400,
+          "tile_id": "tile",
+          "utc_date": "2026-01-02"
+        },
+        "matric_potential_m": 0.1,
+        "provenance": {
+          "assumptions": [
+            "synthetic declared assumption"
+          ],
+          "method": "declared_assumption",
+          "producer_id": "synthetic",
+          "source_uri": "synthetic://native-a"
+        },
+        "receiver_lineage": "wb14",
+        "storage_capacity_m": 0.1,
+        "tile_id": "tile"
+      }
+    }
+  ],
+  "hydraulics": {
+    "layers": [
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      },
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      },
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      },
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      },
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      },
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      },
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      },
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      },
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      },
+      {
+        "coca_1": 1,
+        "conductivity_m_s": 1e-06,
+        "depth_m": 0.2,
+        "field_capacity_m": 0.04000000000000001,
+        "field_capacity_theta_1": 0.25,
+        "frozen_depth_m": 0,
+        "frozen_water_m": 0,
+        "lateral_conductivity_m_s": 1e-06,
+        "porosity_1": 0.45,
+        "residual_theta_1": 0.05,
+        "theta_m": 0.04,
+        "upper_limit_m": 0.08000000000000002
+      }
+    ],
+    "percolation": {
+      "lane_substeps": 24,
+      "reconcile_legacy_soil_water_from_layers": true,
+      "restrictive_layer_conductivity_m_s": 0,
+      "restrictive_layer_enabled": false,
+      "restrictive_layer_thickness_m": 0,
+      "same_pass_infiltration_lineage": false,
+      "same_pass_infiltration_m": 0,
+      "soil_water_initial_m": 0.39999999999999997,
+      "tillage_depth_m": 0,
+      "water_balance_cadence": "hourly"
+    },
+    "provenance": {
+      "assumptions": [
+        "synthetic declared assumption"
+      ],
+      "method": "declared_assumption",
+      "producer_id": "synthetic",
+      "source_uri": "synthetic://native-a"
+    },
+    "subsurface": {
+      "avg_slope_1": 0.1,
+      "drain_depth_m": 0.4,
+      "drain_diameter_m": 0.1,
+      "drain_enabled": false,
+      "drain_spacing_m": 1,
+      "drainage_capacity_m": 0,
+      "lane_substeps": 24,
+      "lateral_anisotropy_ratio_1": 1,
+      "mofe_hourly_carry_arrays_enabled": true,
+      "slope_length_m": 1,
+      "soil_depth_m": 1.9999999999999998,
+      "solwpv_mode": 0
+    }
+  },
+  "initial": {
+    "binding": {
+      "area_id": "area",
+      "area_m2": 123.5,
+      "calendar": "proleptic_gregorian_utc",
+      "epoch_utc": "2026-01-01T00:00:00Z",
+      "provider_id": "provider",
+      "run_id": 2026121701,
+      "source_id": "source",
+      "tile_id": "tile"
+    },
+    "mass_temperature_seed": {
+      "litter_liquid_fraction_at_freezing": null,
+      "litter_temperature_k": 280,
+      "litter_total_water_kg_m2": 0,
+      "soil_temperature_k": [
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280
+      ],
+      "soil_total_water_kg_m2": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    "native_parameters": {
+      "litter_depth_m": 0.02,
+      "litter_dry_density_kg_m3": 100,
+      "litter_specific_heat_j_kg_k": 1000,
+      "soil_b": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "soil_depth_m": [
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "soil_dry_k_w_m_k": [
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "soil_porosity": [
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45,
+        0.45
+      ],
+      "soil_solid_heat_capacity_j_m3_k": [
+        2000000.0,
+        2000000.0,
+        2000000.0,
+        2000000.0,
+        2000000.0,
+        2000000.0,
+        2000000.0,
+        2000000.0,
+        2000000.0,
+        2000000.0
+      ],
+      "soil_solid_k_w_m_k": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "soil_suction_m": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    "provenance": {
+      "assumptions": [
+        "synthetic declared assumption"
+      ],
+      "method": "declared_assumption",
+      "producer_id": "synthetic",
+      "source_uri": "synthetic://native-a"
+    }
+  },
+  "lane": {
+    "lane_id": 0
+  },
+  "plant_free": {
+    "initial": {
+      "binding": {
+        "area_id": "area",
+        "area_m2": 123.5,
+        "calendar": "proleptic_gregorian_utc",
+        "epoch_utc": "2026-01-01T00:00:00Z",
+        "provider_id": "provider",
+        "run_id": 2026121701,
+        "source_id": "source",
+        "tile_id": "tile"
+      },
+      "carried_ws_1": 1,
+      "day_ordinal": 0,
+      "demand_witness": {
+        "atmospheric_kind": "pt",
+        "ep_m": 0,
+        "lai_1": 0,
+        "provenance": {
+          "assumptions": [
+            "synthetic declared assumption"
+          ],
+          "method": "declared_assumption",
+          "producer_id": "synthetic",
+          "source_uri": "synthetic://native-a"
+        },
+        "root_depth_m": 0,
+        "transpiration_m": 0,
+        "withdrawal_m": 0
+      },
+      "litter": {
+        "dry_capacity_source_id": "capacity",
+        "geometry_source_id": "geometry",
+        "material_source_id": "litter",
+        "provenance": {
+          "assumptions": [
+            "synthetic declared assumption"
+          ],
+          "method": "declared_assumption",
+          "producer_id": "synthetic",
+          "source_uri": "synthetic://native-a"
+        },
+        "unchanged": true
+      },
+      "operations": {
+        "allocation_kg_m2": 0,
+        "burn_kg_m2": 0,
+        "cut_kg_m2": 0,
+        "decomposition_kg_m2": 0,
+        "graze_kg_m2": 0,
+        "gross_senescence_kg_m2": 0,
+        "harvest_kg_m2": 0,
+        "management_transition": false,
+        "removal_kg_m2": 0
+      },
+      "provenance": {
+        "assumptions": [
+          "synthetic declared assumption"
+        ],
+        "method": "declared_assumption",
+        "producer_id": "synthetic",
+        "source_uri": "synthetic://native-a"
+      },
+      "state": {
+        "flat_biomass_kg_m2": 0,
+        "growth_state_projection_1": 0,
+        "lai_1": 0,
+        "live_biomass_kg_m2": 0,
+        "pai_1": 0,
+        "pending_fine_woody_kg_m2": 0,
+        "pending_leaf_kg_m2": 0,
+        "pending_needle_kg_m2": 0,
+        "root_biomass_kg_m2": 0,
+        "root_depth_m": 0,
+        "standing_biomass_kg_m2": 0
+      },
+      "support_end_epoch_s": 86400,
+      "support_start_epoch_s": 0,
+      "tissues": {
+        "incoming_fine_woody_kg_m2": 0,
+        "incoming_leaf_kg_m2": 0,
+        "incoming_needle_kg_m2": 0,
+        "outgoing_fine_woody_kg_m2": 0,
+        "outgoing_leaf_kg_m2": 0,
+        "outgoing_needle_kg_m2": 0,
+        "status": "complete_zero"
+      },
+      "utc_date": "2026-01-01"
+    }
+  },
+  "run_binding": {
+    "area_id": "area",
+    "area_m2": 123.5,
+    "calendar": "proleptic_gregorian_utc",
+    "epoch_utc": "2026-01-01T00:00:00Z",
+    "provider_id": "provider",
+    "run_id": 2026121701,
+    "source_id": "source",
+    "tile_id": "tile"
+  },
+  "schema": "openwepp.supplied-native-ground",
+  "version": 2
+}

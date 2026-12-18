@@ -1,0 +1,98 @@
+[
+  {
+    "name": "openwepp::advisory_linter_authority_contract",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::assurance_v2_amendment_contract",
+    "tests": "23",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::auth11_required_suite_obligation_guards_contract",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::cli01_runner_contract_derived_tests",
+    "tests": "13",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::cli01_runner_hillslope_integration",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::cli03_runner_contract_derived_tests",
+    "tests": "25",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::joint_native_enthalpy_authority_contract",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::land_surface_energy_balance_authority_contract",
+    "tests": "11",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::paradigm2_stage0_surface_energy_balance_contract",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::snow_surface_eb03_contract",
+    "tests": "11",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::snow_surface_eb03_runtime",
+    "tests": "26",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  },
+  {
+    "name": "openwepp::snow_terminal_enthalpy_event_numerics_contract",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": null,
+    "time": null
+  }
+]

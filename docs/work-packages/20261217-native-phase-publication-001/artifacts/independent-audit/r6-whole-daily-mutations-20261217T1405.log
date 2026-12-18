@@ -1,0 +1,6 @@
+baseline: PASS
+paired-ground-footer-combined-alias: REJECT
+paired-uncancelled-scale-alias: REJECT
+paired-owner-compensation: REJECT
+detached-clock-hourly-aggregate: REJECT
+r6-whole-daily-mutations: PASS

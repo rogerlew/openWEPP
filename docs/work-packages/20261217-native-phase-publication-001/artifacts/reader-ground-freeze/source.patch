@@ -1,0 +1,2166 @@
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+index fa2dd2791..6f2d19913 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -124,6 +124,7 @@ struct SinkHeader {
+     day_interval_id: u64,
+     utc_date: String,
+     has_cold_snow: bool,
++    has_phase_continuation: bool,
+ }
+ 
+ #[allow(
+@@ -164,6 +165,7 @@ impl<'de> Deserialize<'de> for SinkHeader {
+                 let mut sink = None;
+                 let mut identity = None;
+                 let mut cold_snow = None;
++                let mut phase_continuation = None;
+                 let mut seen = std::collections::BTreeSet::new();
+                 while let Some(key) = map.next_key::<String>()? {
+                     if !seen.insert(key.clone()) {
+@@ -203,9 +205,18 @@ impl<'de> Deserialize<'de> for SinkHeader {
+                             if cold_snow.is_some() {
+                                 return Err(de::Error::duplicate_field("cold_snow"));
+                             }
++                            // The V3 cold container retains the V2 top-level
++                            // members; parse it regardless of key order.
+                             let _: ColdSnowHeader = map.next_value()?;
+                             cold_snow = Some(());
+                         }
++                        "phase_continuation" => {
++                            if phase_continuation.is_some() {
++                                return Err(de::Error::duplicate_field("phase_continuation"));
++                            }
++                            let _: de::IgnoredAny = map.next_value()?;
++                            phase_continuation = Some(());
++                        }
+                         _ => return Err(de::Error::unknown_field(&key, SINK_FIELDS)),
+                     }
+                 }
+@@ -220,6 +231,7 @@ impl<'de> Deserialize<'de> for SinkHeader {
+                     day_interval_id: sink.day_interval_id,
+                     utc_date: identity.utc_date,
+                     has_cold_snow: cold_snow.is_some(),
++                    has_phase_continuation: phase_continuation.is_some(),
+                 })
+             }
+         }
+@@ -238,6 +250,7 @@ impl<'de> Deserialize<'de> for SinkHeader {
+             "residuals",
+             "plant_free",
+             "cold_snow",
++            "phase_continuation",
+         ];
+         deserializer.deserialize_map(V)
+     }
+@@ -559,12 +572,16 @@ fn validate_request(request: &NativeDayPublication<'_>) -> Result<(), NativeDayP
+ fn validate_sink_header(
+     request: &NativeDayPublication<'_>,
+ ) -> Result<(), NativeDayPublicationError> {
+-    let sink: SinkHeader = serde_json::from_slice(request.sink_bytes)
++    let checked = duplicate_free_json(request.sink_bytes)
++        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
++    let sink: SinkHeader = serde_json::from_value(checked.clone())
+         .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
+     if sink.schema != "openwepp.native-daily-sink"
+-        || !matches!(sink.version, 1 | 2)
++        || !matches!(sink.version, 1 | 2 | 3)
+         || (sink.version == 1 && sink.has_cold_snow)
+         || (sink.version == 2 && !sink.has_cold_snow)
++        || (sink.version == 3 && (!sink.has_cold_snow || !sink.has_phase_continuation))
++        || (matches!(sink.version, 1 | 2) && sink.has_phase_continuation)
+         || sink.run_id != request.run_id
+         || sink.lane_id != 0
+         || sink.day_ordinal != request.day_ordinal
+@@ -573,9 +590,8 @@ fn validate_sink_header(
+     {
+         return Err(NativeDayPublicationError::InvalidRequest("sink identity"));
+     }
+-    if sink.version == 2 {
+-        let value: serde_json::Value = serde_json::from_slice(request.sink_bytes)
+-            .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
++    if matches!(sink.version, 2 | 3) {
++        let value = checked.clone();
+         let top = value
+             .as_object()
+             .ok_or(NativeDayPublicationError::InvalidRequest(
+@@ -596,8 +612,14 @@ fn validate_sink_header(
+             "residuals",
+             "plant_free",
+             "cold_snow",
++            "phase_continuation",
+         ];
+-        if top.len() != V2_TOP.len() || V2_TOP.iter().any(|key| !top.contains_key(*key)) {
++        let expected = if sink.version == 2 {
++            &V2_TOP[..V2_TOP.len() - 1]
++        } else {
++            V2_TOP
++        };
++        if top.len() != expected.len() || expected.iter().any(|key| !top.contains_key(*key)) {
+             return Err(NativeDayPublicationError::InvalidRequest(
+                 "sink JSON grammar",
+             ));
+@@ -625,6 +647,1602 @@ fn validate_sink_header(
+             ));
+         }
+     }
++    if sink.version == 3 {
++        validate_v3_phase_body(&checked)?;
++    }
++    Ok(())
++}
++
++fn duplicate_free_json(bytes: &[u8]) -> Result<serde_json::Value, serde_json::Error> {
++    struct Strict;
++    impl<'de> de::DeserializeSeed<'de> for Strict {
++        type Value = serde_json::Value;
++        fn deserialize<D>(self, d: D) -> Result<Self::Value, D::Error>
++        where
++            D: Deserializer<'de>,
++        {
++            d.deserialize_any(Strict)
++        }
++    }
++    impl<'de> serde::de::Visitor<'de> for Strict {
++        type Value = serde_json::Value;
++        fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++            f.write_str("duplicate-free JSON")
++        }
++        fn visit_bool<E>(self, v: bool) -> Result<Self::Value, E> {
++            Ok(serde_json::Value::Bool(v))
++        }
++        fn visit_i64<E>(self, v: i64) -> Result<Self::Value, E>
++        where
++            E: de::Error,
++        {
++            Ok(serde_json::Value::Number(v.into()))
++        }
++        fn visit_u64<E>(self, v: u64) -> Result<Self::Value, E>
++        where
++            E: de::Error,
++        {
++            Ok(serde_json::Value::Number(v.into()))
++        }
++        fn visit_f64<E>(self, v: f64) -> Result<Self::Value, E>
++        where
++            E: de::Error,
++        {
++            serde_json::Number::from_f64(v)
++                .map(serde_json::Value::Number)
++                .ok_or_else(|| E::custom("nonfinite"))
++        }
++        fn visit_str<E>(self, v: &str) -> Result<Self::Value, E> {
++            Ok(serde_json::Value::String(v.into()))
++        }
++        fn visit_string<E>(self, v: String) -> Result<Self::Value, E> {
++            Ok(serde_json::Value::String(v))
++        }
++        fn visit_unit<E>(self) -> Result<Self::Value, E> {
++            Ok(serde_json::Value::Null)
++        }
++        fn visit_none<E>(self) -> Result<Self::Value, E> {
++            Ok(serde_json::Value::Null)
++        }
++        fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
++        where
++            A: de::SeqAccess<'de>,
++        {
++            let mut out = Vec::new();
++            while let Some(v) = seq.next_element_seed(Strict)? {
++                out.push(v);
++            }
++            Ok(serde_json::Value::Array(out))
++        }
++        fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
++        where
++            A: de::MapAccess<'de>,
++        {
++            let mut out = serde_json::Map::new();
++            while let Some(k) = map.next_key::<String>()? {
++                let v = map.next_value_seed(Strict)?;
++                if out.insert(k, v).is_some() {
++                    return Err(de::Error::custom("duplicate JSON key"));
++                }
++            }
++            Ok(serde_json::Value::Object(out))
++        }
++    }
++    let mut de = serde_json::Deserializer::from_slice(bytes);
++    de.deserialize_any(Strict)
++}
++
++fn valid_ground_clock_shape(ground: &serde_json::Map<String, serde_json::Value>) -> bool {
++    const GROUND: &[&str] = &[
++        "pre_state",
++        "post_state",
++        "ledger",
++        "top_litter_debit_j_m2",
++        "top_soil_credit_j_m2",
++        "internal_owner_debits_j_m2",
++        "internal_receiver_credits_j_m2",
++        "soil_melt_kg_m2",
++        "soil_freeze_kg_m2",
++        "snow_contact_out_j_m2",
++    ];
++    const LITTER: &[&str] = &[
++        "total_water_kg_m2",
++        "capacity_state",
++        "liquid_kg_m2",
++        "ice_kg_m2",
++        "enthalpy_j_m2",
++        "temperature_k",
++    ];
++    const SOIL: &[&str] = &[
++        "total_water_kg_m2",
++        "liquid_kg_m2",
++        "ice_kg_m2",
++        "enthalpy_j_m2",
++        "temperature_k",
++    ];
++    const LEDGER: &[&str] = &[
++        "liquid_in_kg_m2",
++        "liquid_out_kg_m2",
++        "ice_in_kg_m2",
++        "ice_out_kg_m2",
++        "rain_mass_in_kg_m2",
++        "drain_mass_out_kg_m2",
++        "liquid_energy_in_j_m2",
++        "liquid_energy_out_j_m2",
++        "ice_energy_in_j_m2",
++        "ice_energy_out_j_m2",
++        "rain_energy_in_j_m2",
++        "drain_energy_out_j_m2",
++        "vapor_energy_in_j_m2",
++        "vapor_energy_out_j_m2",
++        "litter_melt_kg_m2",
++        "litter_freeze_kg_m2",
++        "q_sw_j_m2",
++        "q_lw_j_m2",
++        "sensible_j_m2",
++    ];
++    if ground.len() != GROUND.len() || GROUND.iter().any(|key| !ground.contains_key(*key)) {
++        return false;
++    }
++    let finite = |value: &serde_json::Value| value.as_f64().is_some_and(f64::is_finite);
++    for name in ["pre_state", "post_state"] {
++        let Some(state) = ground.get(name).and_then(serde_json::Value::as_object) else {
++            return false;
++        };
++        if state.len() != 2 || !state.contains_key("litter") || !state.contains_key("soil") {
++            return false;
++        };
++        let Some(litter) = state.get("litter").and_then(serde_json::Value::as_object) else {
++            return false;
++        };
++        if litter.len() != LITTER.len()
++            || LITTER.iter().any(|key| !litter.contains_key(*key))
++            || !matches!(
++                litter
++                    .get("capacity_state")
++                    .and_then(serde_json::Value::as_str),
++                Some("Free" | "CapacityActive")
++            )
++        {
++            return false;
++        };
++        for key in ["total_water_kg_m2", "liquid_kg_m2", "ice_kg_m2"] {
++            if litter
++                .get(key)
++                .and_then(serde_json::Value::as_f64)
++                .is_none_or(|x| !x.is_finite() || x < 0.)
++            {
++                return false;
++            }
++        }
++        if !finite(&litter["enthalpy_j_m2"])
++            || litter["temperature_k"]
++                .as_f64()
++                .is_none_or(|x| !x.is_finite() || x <= 0.)
++        {
++            return false;
++        };
++        let Some(soil) = state.get("soil").and_then(serde_json::Value::as_array) else {
++            return false;
++        };
++        if soil.len() != 10 {
++            return false;
++        };
++        for layer in soil {
++            let Some(layer) = layer.as_object() else {
++                return false;
++            };
++            if layer.len() != SOIL.len() || SOIL.iter().any(|key| !layer.contains_key(*key)) {
++                return false;
++            }
++            for key in ["total_water_kg_m2", "liquid_kg_m2", "ice_kg_m2"] {
++                if layer
++                    .get(key)
++                    .and_then(serde_json::Value::as_f64)
++                    .is_none_or(|x| !x.is_finite() || x < 0.)
++                {
++                    return false;
++                }
++            }
++            if !finite(&layer["enthalpy_j_m2"])
++                || layer["temperature_k"]
++                    .as_f64()
++                    .is_none_or(|x| !x.is_finite() || x <= 0.)
++            {
++                return false;
++            }
++        }
++    }
++    let Some(ledger) = ground.get("ledger").and_then(serde_json::Value::as_object) else {
++        return false;
++    };
++    if ledger.len() != LEDGER.len()
++        || LEDGER
++            .iter()
++            .any(|key| !ledger.get(*key).is_some_and(finite))
++    {
++        return false;
++    }
++    for key in [
++        "top_litter_debit_j_m2",
++        "top_soil_credit_j_m2",
++        "snow_contact_out_j_m2",
++    ] {
++        if !ground.get(key).is_some_and(finite) {
++            return false;
++        }
++    }
++    for key in [
++        "internal_owner_debits_j_m2",
++        "internal_receiver_credits_j_m2",
++    ] {
++        if ground
++            .get(key)
++            .and_then(serde_json::Value::as_array)
++            .is_none_or(|v| v.len() != 9 || v.iter().any(|x| !finite(x)))
++        {
++            return false;
++        }
++    }
++    for key in ["soil_melt_kg_m2", "soil_freeze_kg_m2"] {
++        if ground
++            .get(key)
++            .and_then(serde_json::Value::as_array)
++            .is_none_or(|v| {
++                v.len() != 10
++                    || v.iter()
++                        .any(|x| x.as_f64().is_none_or(|n| !n.is_finite() || n < 0.))
++            })
++        {
++            return false;
++        }
++    }
++    true
++}
++
++fn valid_radiation_custody(
++    radiation: &serde_json::Map<String, serde_json::Value>,
++    identity: &serde_json::Map<String, serde_json::Value>,
++    ordinal: u64,
++    raw_basis: Option<&str>,
++) -> bool {
++    const FIELDS: &[&str] = &[
++        "raw_basis_sha256",
++        "latitude_deg",
++        "longitude_deg",
++        "utc_year",
++        "utc_day_of_year",
++        "hour_start_epoch_s",
++        "daylight_clock_mask",
++        "effective_cosine",
++        "hourly_sw_w_m2",
++        "clock_sw_w_m2",
++        "lw_down_w_m2",
++        "carried_fraction",
++    ];
++    if radiation.len() != FIELDS.len()
++        || FIELDS.iter().any(|key| !radiation.contains_key(*key))
++        || !radiation["raw_basis_sha256"]
++            .as_str()
++            .is_some_and(is_digest)
++    {
++        return false;
++    }
++    if raw_basis.is_some_and(|raw| radiation["raw_basis_sha256"].as_str() != Some(raw)) {
++        return false;
++    }
++    let bounded = |key: &str, lo: f64, hi: f64| {
++        radiation[key]
++            .as_f64()
++            .is_some_and(|x| x.is_finite() && (lo..=hi).contains(&x))
++    };
++    if !bounded("latitude_deg", -90., 90.)
++        || !bounded("longitude_deg", 0., 360.)
++        || !bounded("lw_down_w_m2", 0., f64::INFINITY)
++        || !bounded("carried_fraction", 0., 1.)
++        || radiation["utc_year"]
++            .as_u64()
++            .is_none_or(|x| x > u64::from(u32::MAX))
++        || radiation["utc_day_of_year"]
++            .as_u64()
++            .is_none_or(|x| !(1..=366).contains(&x))
++    {
++        return false;
++    }
++    match radiation.get("effective_cosine") {
++        Some(serde_json::Value::Null) => {}
++        Some(value)
++            if value
++                .as_f64()
++                .is_some_and(|x| x.is_finite() && (0. ..=1.).contains(&x)) => {}
++        _ => return false,
++    }
++    for key in ["hourly_sw_w_m2", "clock_sw_w_m2"] {
++        if radiation[key].as_array().is_none_or(|v| {
++            v.len() != 4
++                || v.iter()
++                    .any(|x| x.as_f64().is_none_or(|n| !n.is_finite() || n < 0.))
++        }) {
++            return false;
++        }
++    }
++    if radiation["daylight_clock_mask"]
++        .as_array()
++        .is_none_or(|v| v.len() != 2 || v.iter().any(|x| !x.is_boolean()))
++    {
++        return false;
++    }
++    let (Some(start), Some(hour)) = (
++        identity["exact_start_seconds"].as_u64(),
++        radiation["hour_start_epoch_s"].as_u64(),
++    ) else {
++        return false;
++    };
++    start >= hour && start - hour == (ordinal % 2) * 1800
++}
++
++fn validate_v3_phase_body(value: &serde_json::Value) -> Result<(), NativeDayPublicationError> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V3 phase grammar");
++    let cold = value
++        .get("cold_snow")
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++    let clocks = cold
++        .get("clocks")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    if clocks.len() != 48 {
++        return Err(bad());
++    }
++    let continuation = value
++        .get("phase_continuation")
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++    let ids = continuation
++        .get("phase_clocks")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    let daily = continuation
++        .get("daily")
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++    const DAILY: &[&str] = &[
++        "phase_clock_ids",
++        "frost_kg_m2",
++        "sublimation_kg_m2",
++        "condensation_kg_m2",
++        "evaporation_kg_m2",
++        "melt_kg_m2",
++        "drainage_kg_m2",
++        "drainage_enthalpy_j_m2",
++        "phase_heat_j_m2",
++        "mass_residual_kg_m2",
++        "mass_scale_kg_m2",
++        "frost_vapor_in_j_m2",
++        "sublimation_vapor_out_j_m2",
++        "condensation_vapor_in_j_m2",
++        "evaporation_vapor_out_j_m2",
++        "snow_sw_j_m2",
++        "snow_lw_j_m2",
++        "snow_sensible_j_m2",
++        "litter_to_snow_j_m2",
++        "snow_energy_residual_j_m2",
++        "snow_energy_scale_j_m2",
++    ];
++    if daily.len() != DAILY.len() || DAILY.iter().any(|k| !daily.contains_key(*k)) {
++        return Err(bad());
++    }
++    let daily_ids = daily
++        .get("phase_clock_ids")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    if ids != daily_ids || ids.is_empty() || ids.len() > 48 {
++        return Err(bad());
++    }
++    let mut phase_count = 0;
++    let mut actual_phase_ids = Vec::new();
++    let mut previous_end = None;
++    let mut previous_post_snow: Option<&serde_json::Value> = None;
++    let mut previous_post_cover: Option<&serde_json::Value> = None;
++    for (clock_index, clock) in clocks.iter().enumerate() {
++        let object = clock.as_object().ok_or_else(bad)?;
++        if object.len() != 2 {
++            return Err(bad());
++        }
++        let kind = object.get("kind").and_then(serde_json::Value::as_str);
++        let body = match kind {
++            Some("cold_v2") => object.get("cold"),
++            Some("phase_v3") => object.get("phase"),
++            _ => None,
++        }
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++        let identity = body
++            .get("identity")
++            .and_then(serde_json::Value::as_object)
++            .ok_or_else(bad)?;
++        const ID: &[&str] = &[
++            "tile",
++            "provider",
++            "ordinal",
++            "exact_start_seconds",
++            "exact_end_seconds",
++        ];
++        if identity.len() != ID.len() || ID.iter().any(|key| !identity.contains_key(*key)) {
++            return Err(bad());
++        }
++        let ordinal = identity
++            .get("ordinal")
++            .and_then(serde_json::Value::as_u64)
++            .ok_or_else(bad)?;
++        let start = identity
++            .get("exact_start_seconds")
++            .and_then(serde_json::Value::as_u64)
++            .ok_or_else(bad)?;
++        let end = identity
++            .get("exact_end_seconds")
++            .and_then(serde_json::Value::as_u64)
++            .ok_or_else(bad)?;
++        let day_ordinal = value
++            .get("identity")
++            .and_then(serde_json::Value::as_object)
++            .and_then(|identity| identity.get("day_ordinal"))
++            .and_then(serde_json::Value::as_u64)
++            .ok_or_else(bad)?;
++        let expected_ordinal = day_ordinal
++            .checked_mul(48)
++            .and_then(|base| base.checked_add(u64::try_from(clock_index).ok()?))
++            .ok_or_else(bad)?;
++        if ordinal != expected_ordinal
++            || end.checked_sub(start) != Some(1800)
++            || previous_end.is_some_and(|prior| prior != start)
++        {
++            return Err(bad());
++        }
++        previous_end = Some(end);
++        if let Some(previous) = previous_post_snow {
++            if body.get("pre_snow") != Some(previous) {
++                return Err(bad());
++            }
++        }
++        if let Some(previous) = previous_post_cover {
++            let same_cover_material = |left: &serde_json::Value, right: &serde_json::Value| {
++                let (Some(left), Some(right)) = (left.as_object(), right.as_object()) else {
++                    return false;
++                };
++                [
++                    "fraction",
++                    "history_kg_m2",
++                    "prior_drainage_kg_m2",
++                    "shape_exponent",
++                    "sigma_topo_m",
++                ]
++                .iter()
++                .all(|key| left.get(*key) == right.get(*key))
++            };
++            if !same_cover_material(previous, body.get("pre_cover").ok_or_else(bad)?) {
++                return Err(bad());
++            }
++        }
++        match kind {
++            Some("cold_v2") => {
++                const COLD: &[&str] = &[
++                    "identity",
++                    "request_interval_id",
++                    "thermal_interval_id",
++                    "cover_proposal_id",
++                    "pre_snow",
++                    "post_snow",
++                    "pre_cover",
++                    "post_cover",
++                    "endpoint_receipt",
++                    "ground",
++                    "snow",
++                    "radiation",
++                ];
++                if body.len() != COLD.len() || COLD.iter().any(|key| !body.contains_key(*key)) {
++                    return Err(bad());
++                }
++                for name in ["pre_snow", "post_snow"] {
++                    if let Some(snow) = body.get(name).filter(|value| !value.is_null()) {
++                        let snow = snow.as_object().ok_or_else(bad)?;
++                        const SNOW: &[&str] = &[
++                            "mass_kg_m2",
++                            "enthalpy_j_m2",
++                            "temperature_k",
++                            "thickness_m",
++                            "density_kg_m3",
++                            "age_days",
++                        ];
++                        if snow.len() != SNOW.len()
++                            || SNOW.iter().any(|key| !snow.contains_key(*key))
++                        {
++                            return Err(bad());
++                        }
++                        for key in SNOW {
++                            if snow
++                                .get(*key)
++                                .and_then(serde_json::Value::as_f64)
++                                .is_none_or(|number| !number.is_finite())
++                            {
++                                return Err(bad());
++                            }
++                        }
++                        if snow["mass_kg_m2"].as_f64().ok_or_else(bad)? <= 0.
++                            || snow["enthalpy_j_m2"].as_f64().ok_or_else(bad)? >= 0.
++                            || snow["temperature_k"].as_f64().ok_or_else(bad)? >= 273.15
++                        {
++                            return Err(bad());
++                        }
++                    }
++                }
++                let snow = body
++                    .get("snow")
++                    .and_then(serde_json::Value::as_object)
++                    .ok_or_else(bad)?;
++                const SNOW_FLUX: &[&str] = &[
++                    "frost_kg_m2",
++                    "sublimation_kg_m2",
++                    "vapor_in_j_m2",
++                    "vapor_out_j_m2",
++                    "sw_j_m2",
++                    "lw_j_m2",
++                    "sensible_in_j_m2",
++                    "contact_in_j_m2",
++                ];
++                if snow.len() != SNOW_FLUX.len()
++                    || SNOW_FLUX.iter().any(|key| !snow.contains_key(*key))
++                {
++                    return Err(bad());
++                }
++                for key in [
++                    "frost_kg_m2",
++                    "sublimation_kg_m2",
++                    "vapor_in_j_m2",
++                    "vapor_out_j_m2",
++                ] {
++                    if snow
++                        .get(key)
++                        .and_then(serde_json::Value::as_f64)
++                        .is_none_or(|number| !number.is_finite() || number < 0.)
++                    {
++                        return Err(bad());
++                    }
++                }
++                for key in ["sw_j_m2", "lw_j_m2", "sensible_in_j_m2", "contact_in_j_m2"] {
++                    if snow
++                        .get(key)
++                        .and_then(serde_json::Value::as_f64)
++                        .is_none_or(|number| !number.is_finite())
++                    {
++                        return Err(bad());
++                    }
++                }
++                let ground = body
++                    .get("ground")
++                    .and_then(serde_json::Value::as_object)
++                    .ok_or_else(bad)?;
++                if !valid_ground_clock_shape(ground)
++                    || ground
++                        .get("snow_contact_out_j_m2")
++                        .and_then(serde_json::Value::as_f64)
++                        != snow
++                            .get("contact_in_j_m2")
++                            .and_then(serde_json::Value::as_f64)
++                {
++                    return Err(bad());
++                }
++                for (name, pre) in [("pre_cover", true), ("post_cover", false)] {
++                    let cover = body
++                        .get(name)
++                        .and_then(serde_json::Value::as_object)
++                        .ok_or_else(bad)?;
++                    const COVER: &[&str] = &[
++                        "fraction",
++                        "history_kg_m2",
++                        "prior_drainage_kg_m2",
++                        "shape_exponent",
++                        "sigma_topo_m",
++                        "next_clock",
++                    ];
++                    if cover.len() != COVER.len()
++                        || COVER.iter().any(|key| !cover.contains_key(*key))
++                    {
++                        return Err(bad());
++                    }
++                    if cover["fraction"]
++                        .as_f64()
++                        .is_none_or(|x| !x.is_finite() || !(0. ..=1.).contains(&x))
++                        || cover["history_kg_m2"]
++                            .as_f64()
++                            .is_none_or(|x| !x.is_finite() || x < 0.)
++                        || cover["prior_drainage_kg_m2"]
++                            .as_f64()
++                            .is_none_or(|x| !x.is_finite() || x < 0.)
++                        || cover["shape_exponent"]
++                            .as_f64()
++                            .is_none_or(|x| !x.is_finite() || x <= 0.)
++                        || cover["sigma_topo_m"]
++                            .as_f64()
++                            .is_none_or(|x| !x.is_finite() || x < 0.)
++                    {
++                        return Err(bad());
++                    }
++                    let cursor = cover["next_clock"].as_object().ok_or_else(bad)?;
++                    if cursor.len() != ID.len()
++                        || ID.iter().any(|key| !cursor.contains_key(*key))
++                        || cursor.get("tile") != identity.get("tile")
++                        || cursor.get("provider") != identity.get("provider")
++                        || (pre
++                            && (cursor.get("ordinal") != Some(&serde_json::json!(ordinal))
++                                || cursor.get("exact_start_seconds")
++                                    != identity.get("exact_start_seconds")
++                                || cursor.get("exact_end_seconds")
++                                    != identity.get("exact_end_seconds")))
++                        || (!pre
++                            && (cursor.get("ordinal") != Some(&serde_json::json!(ordinal + 1))
++                                || cursor.get("exact_start_seconds")
++                                    != identity.get("exact_end_seconds")))
++                    {
++                        return Err(bad());
++                    }
++                }
++                match body.get("radiation") {
++                    Some(serde_json::Value::Null) if body["pre_snow"].is_null() => {}
++                    Some(radiation_value) if radiation_value.is_object() => {
++                        let radiation = radiation_value.as_object().ok_or_else(bad)?;
++                        let raw_basis = value
++                            .get("cold_snow")
++                            .and_then(serde_json::Value::as_object)
++                            .and_then(|cold| cold.get("raw_basis_sha256"))
++                            .and_then(serde_json::Value::as_str);
++                        if !valid_radiation_custody(radiation, identity, ordinal, raw_basis) {
++                            return Err(bad());
++                        }
++                        const RADIATION: &[&str] = &[
++                            "raw_basis_sha256",
++                            "latitude_deg",
++                            "longitude_deg",
++                            "utc_year",
++                            "utc_day_of_year",
++                            "hour_start_epoch_s",
++                            "daylight_clock_mask",
++                            "effective_cosine",
++                            "hourly_sw_w_m2",
++                            "clock_sw_w_m2",
++                            "lw_down_w_m2",
++                            "carried_fraction",
++                        ];
++                        if radiation.len() != RADIATION.len()
++                            || RADIATION.iter().any(|key| !radiation.contains_key(*key))
++                            || !radiation["raw_basis_sha256"]
++                                .as_str()
++                                .is_some_and(is_digest)
++                        {
++                            return Err(bad());
++                        }
++                        if radiation["hour_start_epoch_s"]
++                            .as_u64()
++                            .is_none_or(|hour| start < hour || start - hour != (ordinal % 2) * 1800)
++                        {
++                            return Err(bad());
++                        }
++                    }
++                    _ => return Err(bad()),
++                }
++                if let Some(receipt) = body.get("endpoint_receipt").filter(|x| !x.is_null()) {
++                    let receipt:openwepp_hillslope_orchestrator::supplied_native_contract::DrySnowReceipt=serde_json::from_value(receipt.clone()).map_err(|_|bad())?;
++                    if receipt.clock_ordinal != ordinal
++                        || receipt.start_epoch_s != start
++                        || receipt.end_epoch_s != end
++                        || receipt.phase != "dry_snow_v1"
++                        || !receipt.mass_kg_m2.is_finite()
++                        || receipt.mass_kg_m2 < 0.
++                        || !receipt.enthalpy_j_m2.is_finite()
++                    {
++                        return Err(bad());
++                    }
++                }
++            }
++            Some("phase_v3") => {
++                let phase = object
++                    .get("phase")
++                    .and_then(serde_json::Value::as_object)
++                    .ok_or_else(bad)?;
++                const PHASE: &[&str] = &[
++                    "identity",
++                    "request_interval_id",
++                    "thermal_interval_id",
++                    "cover_proposal_id",
++                    "phase_onset_elapsed_s",
++                    "prefix_elapsed_s",
++                    "remainder_elapsed_s",
++                    "pre_snow",
++                    "onset_snow",
++                    "post_snow",
++                    "integrals",
++                    "litter_drainage",
++                    "age_history",
++                    "ground",
++                    "radiation",
++                    "endpoint_receipt",
++                    "pre_cover",
++                    "post_cover",
++                ];
++                if phase.len() != PHASE.len() || PHASE.iter().any(|key| !phase.contains_key(*key)) {
++                    return Err(bad());
++                }
++                let onset = phase["phase_onset_elapsed_s"].as_f64().ok_or_else(bad)?;
++                let prefix = phase["prefix_elapsed_s"].as_f64().ok_or_else(bad)?;
++                let remainder = phase["remainder_elapsed_s"].as_f64().ok_or_else(bad)?;
++                if [onset, prefix, remainder]
++                    .iter()
++                    .any(|x| !x.is_finite() || *x < 0.)
++                    || onset.to_bits() != prefix.to_bits()
++                    || (prefix + remainder).to_bits() != 1800.0f64.to_bits()
++                {
++                    return Err(bad());
++                }
++                let integrals = phase
++                    .get("integrals")
++                    .and_then(serde_json::Value::as_object)
++                    .ok_or_else(bad)?;
++                const INTEGRALS: &[&str] = &[
++                    "frost_kg_m2",
++                    "sublimation_kg_m2",
++                    "condensation_kg_m2",
++                    "evaporation_kg_m2",
++                    "melt_kg_m2",
++                    "drainage_kg_m2",
++                    "frost_vapor_in_j_m2",
++                    "sublimation_vapor_out_j_m2",
++                    "condensation_vapor_in_j_m2",
++                    "evaporation_vapor_out_j_m2",
++                    "drainage_enthalpy_j_m2",
++                    "phase_heat_j_m2",
++                    "snow_sw_j_m2",
++                    "snow_lw_j_m2",
++                    "snow_sensible_j_m2",
++                    "litter_to_snow_j_m2",
++                ];
++                if integrals.len() != INTEGRALS.len()
++                    || INTEGRALS.iter().any(|key| {
++                        integrals
++                            .get(*key)
++                            .and_then(serde_json::Value::as_f64)
++                            .is_none_or(|x| !x.is_finite())
++                    })
++                {
++                    return Err(bad());
++                }
++                for key in [
++                    "frost_kg_m2",
++                    "sublimation_kg_m2",
++                    "condensation_kg_m2",
++                    "evaporation_kg_m2",
++                    "melt_kg_m2",
++                    "drainage_kg_m2",
++                    "frost_vapor_in_j_m2",
++                    "sublimation_vapor_out_j_m2",
++                    "condensation_vapor_in_j_m2",
++                    "evaporation_vapor_out_j_m2",
++                    "drainage_enthalpy_j_m2",
++                    "phase_heat_j_m2",
++                ] {
++                    if integrals[key].as_f64().ok_or_else(bad)? < 0. {
++                        return Err(bad());
++                    }
++                }
++                let d = integrals["drainage_kg_m2"].as_f64().ok_or_else(bad)?;
++                let hd = integrals["drainage_enthalpy_j_m2"]
++                    .as_f64()
++                    .ok_or_else(bad)?;
++                let m = integrals["melt_kg_m2"].as_f64().ok_or_else(bad)?;
++                let c = integrals["condensation_kg_m2"].as_f64().ok_or_else(bad)?;
++                let e = integrals["evaporation_kg_m2"].as_f64().ok_or_else(bad)?;
++                if hd.to_bits() != (333_600. * d).to_bits() {
++                    return Err(bad());
++                }
++                if (m + c - e - d).abs() > 1e-9
++                    || integrals["phase_heat_j_m2"].as_f64().ok_or_else(bad)?.to_bits()
++                        != (333_600. * m).to_bits()
++                {
++                    return Err(bad());
++                }
++                if remainder == 0.
++                    && [
++                        "condensation_kg_m2",
++                        "evaporation_kg_m2",
++                        "melt_kg_m2",
++                        "drainage_kg_m2",
++                        "drainage_enthalpy_j_m2",
++                        "phase_heat_j_m2",
++                    ]
++                    .iter()
++                    .any(|key| integrals[*key].as_f64() != Some(0.))
++                {
++                    return Err(bad());
++                }
++                for (name, onset) in [
++                    ("pre_snow", false),
++                    ("onset_snow", true),
++                    ("post_snow", false),
++                ] {
++                    let snow = phase
++                        .get(name)
++                        .and_then(serde_json::Value::as_object)
++                        .ok_or_else(bad)?;
++                    const SNOW: &[&str] = &[
++                        "mass_kg_m2",
++                        "enthalpy_j_m2",
++                        "temperature_k",
++                        "thickness_m",
++                        "density_kg_m3",
++                        "age_days",
++                    ];
++                    if snow.len() != SNOW.len() || SNOW.iter().any(|k| !snow.contains_key(*k)) {
++                        return Err(bad());
++                    }
++                    let m = snow["mass_kg_m2"].as_f64().ok_or_else(bad)?;
++                    let h = snow["enthalpy_j_m2"].as_f64().ok_or_else(bad)?;
++                    let t = snow["temperature_k"].as_f64().ok_or_else(bad)?;
++                    if !m.is_finite() || !h.is_finite() || !t.is_finite() || m <= 0. {
++                        return Err(bad());
++                    }
++                    if onset {
++                        if h != 0. || t != 273.15 {
++                            return Err(bad());
++                        }
++                    } else if !((h < 0. && t < 273.15) || (h == 0. && t == 273.15)) {
++                        return Err(bad());
++                    }
++                }
++                let identity = phase
++                    .get("identity")
++                    .and_then(serde_json::Value::as_object)
++                    .ok_or_else(bad)?;
++                if identity.len() != ID.len() || ID.iter().any(|k| !identity.contains_key(*k)) {
++                    return Err(bad());
++                }
++                actual_phase_ids.push(serde_json::Value::Object(identity.clone()));
++                let age = phase
++                    .get("age_history")
++                    .and_then(serde_json::Value::as_object)
++                    .ok_or_else(bad)?;
++                const AGE: &[&str] = &[
++                    "pre_age_days",
++                    "onset_age_days",
++                    "post_age_days",
++                    "history_receipts",
++                    "prior_drainage_next_clock_kg_m2",
++                ];
++                if age.len() != AGE.len() || AGE.iter().any(|key| !age.contains_key(*key)) {
++                    return Err(bad());
++                }
++                let histories = age["history_receipts"].as_array().ok_or_else(bad)?;
++                if histories.len() > 2 {
++                    return Err(bad());
++                }
++                let mut prior_kind = "";
++                let mut saw_frost = false;
++                let mut saw_condensation = false;
++                for receipt in histories {
++                    let receipt = receipt.as_object().ok_or_else(bad)?;
++                    let kind = receipt
++                        .get("kind")
++                        .and_then(serde_json::Value::as_str)
++                        .ok_or_else(bad)?;
++                    if !matches!(kind, "frost" | "condensation")
++                        || (kind == "frost" && prior_kind != "")
++                        || (kind == "condensation" && prior_kind == "condensation")
++                    {
++                        return Err(bad());
++                    }
++                    prior_kind = kind;
++                    saw_frost |= kind == "frost";
++                    saw_condensation |= kind == "condensation";
++                    let run = receipt
++                        .get("run_id")
++                        .and_then(serde_json::Value::as_u64)
++                        .ok_or_else(bad)?;
++                    let tile = receipt
++                        .get("tile")
++                        .and_then(serde_json::Value::as_u64)
++                        .ok_or_else(bad)?;
++                    let provider = receipt
++                        .get("provider")
++                        .and_then(serde_json::Value::as_u64)
++                        .ok_or_else(bad)?;
++                    let sink_run = value
++                        .get("sink_id")
++                        .and_then(serde_json::Value::as_object)
++                        .and_then(|sink| sink.get("run_id"))
++                        .and_then(serde_json::Value::as_u64)
++                        .ok_or_else(bad)?;
++                    if run != sink_run
++                        || tile
++                        != identity
++                            .get("tile")
++                            .and_then(serde_json::Value::as_u64)
++                            .ok_or_else(bad)?
++                        || provider
++                            != identity
++                                .get("provider")
++                                .and_then(serde_json::Value::as_u64)
++                                .ok_or_else(bad)?
++                        || receipt
++                            .get("clock_ordinal")
++                            .and_then(serde_json::Value::as_u64)
++                            != Some(ordinal)
++                        || receipt
++                            .get("receipt_id")
++                            .and_then(serde_json::Value::as_str)
++                            != Some(&format!(
++                                "phase-history:{run}:{tile}:{provider}:{ordinal}:{kind}"
++                            ))
++                    {
++                        return Err(bad());
++                    }
++                    let expected = if kind == "frost" {
++                        integrals["frost_kg_m2"].as_f64()
++                    } else {
++                        integrals["condensation_kg_m2"].as_f64()
++                    };
++                    if receipt
++                        .get("mass_kg_m2")
++                        .and_then(serde_json::Value::as_f64)
++                        != expected
++                    {
++                        return Err(bad());
++                    }
++                }
++                if (integrals["frost_kg_m2"].as_f64().ok_or_else(bad)? > 0.) != saw_frost
++                    || (integrals["condensation_kg_m2"].as_f64().ok_or_else(bad)? > 0.)
++                        != saw_condensation
++                {
++                    return Err(bad());
++                }
++                let drainage = phase.get("litter_drainage");
++                if d == 0. && hd == 0. {
++                    if !drainage.is_some_and(serde_json::Value::is_null) {
++                        return Err(bad());
++                    }
++                } else {
++                    let drainage = drainage
++                        .and_then(serde_json::Value::as_object)
++                        .ok_or_else(bad)?;
++                    if drainage
++                        .get("receiver_id")
++                        .and_then(serde_json::Value::as_str)
++                        != Some("litter")
++                        || drainage
++                            .get("mass_kg_m2")
++                            .and_then(serde_json::Value::as_f64)
++                            != Some(d)
++                        || drainage
++                            .get("enthalpy_j_m2")
++                            .and_then(serde_json::Value::as_f64)
++                            != Some(hd)
++                    {
++                        return Err(bad());
++                    }
++                }
++                let ground = phase
++                    .get("ground")
++                    .and_then(serde_json::Value::as_object)
++                    .ok_or_else(bad)?;
++                const GROUND: &[&str] = &[
++                    "pre_state",
++                    "post_state",
++                    "ledger",
++                    "top_litter_debit_j_m2",
++                    "top_soil_credit_j_m2",
++                    "internal_owner_debits_j_m2",
++                    "internal_receiver_credits_j_m2",
++                    "soil_melt_kg_m2",
++                    "soil_freeze_kg_m2",
++                    "snow_contact_out_j_m2",
++                ];
++                if ground.len() != GROUND.len() || GROUND.iter().any(|k| !ground.contains_key(*k)) {
++                    return Err(bad());
++                }
++                for state_name in ["pre_state", "post_state"] {
++                    let state = ground[state_name].as_object().ok_or_else(bad)?;
++                    const STATE: &[&str] = &["litter", "soil"];
++                    if state.len() != STATE.len() || STATE.iter().any(|k| !state.contains_key(*k)) {
++                        return Err(bad());
++                    }
++                    let litter = state
++                        .get("litter")
++                        .and_then(serde_json::Value::as_object)
++                        .ok_or_else(bad)?;
++                    const LITTER: &[&str] = &[
++                        "total_water_kg_m2",
++                        "capacity_state",
++                        "liquid_kg_m2",
++                        "ice_kg_m2",
++                        "enthalpy_j_m2",
++                        "temperature_k",
++                    ];
++                    if litter.len() != LITTER.len()
++                        || LITTER.iter().any(|k| !litter.contains_key(*k))
++                    {
++                        return Err(bad());
++                    }
++                    if !matches!(
++                        litter
++                            .get("capacity_state")
++                            .and_then(serde_json::Value::as_str),
++                        Some("Free" | "CapacityActive")
++                    ) {
++                        return Err(bad());
++                    }
++                    for key in ["total_water_kg_m2", "liquid_kg_m2", "ice_kg_m2"] {
++                        if litter
++                            .get(key)
++                            .and_then(serde_json::Value::as_f64)
++                            .is_none_or(|x| !x.is_finite() || x < 0.)
++                        {
++                            return Err(bad());
++                        }
++                    }
++                    if litter
++                        .get("enthalpy_j_m2")
++                        .and_then(serde_json::Value::as_f64)
++                        .is_none_or(|x| !x.is_finite())
++                        || litter
++                            .get("temperature_k")
++                            .and_then(serde_json::Value::as_f64)
++                            .is_none_or(|x| !x.is_finite() || x <= 0.)
++                    {
++                        return Err(bad());
++                    }
++                    let soil = state
++                        .get("soil")
++                        .and_then(serde_json::Value::as_array)
++                        .ok_or_else(bad)?;
++                    if soil.len() != 10 {
++                        return Err(bad());
++                    }
++                    const SOIL: &[&str] = &[
++                        "total_water_kg_m2",
++                        "liquid_kg_m2",
++                        "ice_kg_m2",
++                        "enthalpy_j_m2",
++                        "temperature_k",
++                    ];
++                    for layer in soil {
++                        let layer = layer.as_object().ok_or_else(bad)?;
++                        if layer.len() != SOIL.len() || SOIL.iter().any(|k| !layer.contains_key(*k))
++                        {
++                            return Err(bad());
++                        }
++                        for key in ["total_water_kg_m2", "liquid_kg_m2", "ice_kg_m2"] {
++                            if layer
++                                .get(key)
++                                .and_then(serde_json::Value::as_f64)
++                                .is_none_or(|x| !x.is_finite() || x < 0.)
++                            {
++                                return Err(bad());
++                            }
++                        }
++                        if layer
++                            .get("enthalpy_j_m2")
++                            .and_then(serde_json::Value::as_f64)
++                            .is_none_or(|x| !x.is_finite())
++                            || layer
++                                .get("temperature_k")
++                                .and_then(serde_json::Value::as_f64)
++                                .is_none_or(|x| !x.is_finite() || x <= 0.)
++                        {
++                            return Err(bad());
++                        }
++                    }
++                }
++                let ledger = ground["ledger"].as_object().ok_or_else(bad)?;
++                const LEDGER: &[&str] = &[
++                    "liquid_in_kg_m2",
++                    "liquid_out_kg_m2",
++                    "ice_in_kg_m2",
++                    "ice_out_kg_m2",
++                    "rain_mass_in_kg_m2",
++                    "drain_mass_out_kg_m2",
++                    "liquid_energy_in_j_m2",
++                    "liquid_energy_out_j_m2",
++                    "ice_energy_in_j_m2",
++                    "ice_energy_out_j_m2",
++                    "rain_energy_in_j_m2",
++                    "drain_energy_out_j_m2",
++                    "vapor_energy_in_j_m2",
++                    "vapor_energy_out_j_m2",
++                    "litter_melt_kg_m2",
++                    "litter_freeze_kg_m2",
++                    "q_sw_j_m2",
++                    "q_lw_j_m2",
++                    "sensible_j_m2",
++                ];
++                if ledger.len() != LEDGER.len() || LEDGER.iter().any(|k| !ledger.contains_key(*k)) {
++                    return Err(bad());
++                }
++                for key in LEDGER {
++                    let signed = matches!(*key, "q_sw_j_m2" | "q_lw_j_m2" | "sensible_j_m2");
++                    if ledger
++                        .get(*key)
++                        .and_then(serde_json::Value::as_f64)
++                        .is_none_or(|x| !x.is_finite() || (!signed && x < 0.))
++                    {
++                        return Err(bad());
++                    }
++                }
++                for key in [
++                    "top_litter_debit_j_m2",
++                    "top_soil_credit_j_m2",
++                    "snow_contact_out_j_m2",
++                ] {
++                    if ground
++                        .get(key)
++                        .and_then(serde_json::Value::as_f64)
++                        .is_none_or(|x| !x.is_finite())
++                    {
++                        return Err(bad());
++                    }
++                }
++                for key in [
++                    "internal_owner_debits_j_m2",
++                    "internal_receiver_credits_j_m2",
++                ] {
++                    if ground
++                        .get(key)
++                        .and_then(serde_json::Value::as_array)
++                        .is_none_or(|values| {
++                            values.len() != 9
++                                || values.iter().any(|value| {
++                                    value.as_f64().is_none_or(|number| !number.is_finite())
++                                })
++                        })
++                    {
++                        return Err(bad());
++                    }
++                }
++                for key in ["soil_melt_kg_m2", "soil_freeze_kg_m2"] {
++                    if ground
++                        .get(key)
++                        .and_then(serde_json::Value::as_array)
++                        .is_none_or(|values| {
++                            values.len() != 10
++                                || values.iter().any(|value| {
++                                    value
++                                        .as_f64()
++                                        .is_none_or(|number| !number.is_finite() || number < 0.)
++                                })
++                        })
++                    {
++                        return Err(bad());
++                    }
++                }
++                // The phase drainage receipt is deliberately V3-only rather
++                // than a generic ledger edge. Reconstruct its complete litter
++                // material effect here before accepting publication bytes.
++                let number = |object: &serde_json::Map<String, serde_json::Value>, key| {
++                    object
++                        .get(key)
++                        .and_then(serde_json::Value::as_f64)
++                        .ok_or_else(bad)
++                };
++                let pre_state = ground["pre_state"].as_object().ok_or_else(bad)?;
++                let post_state = ground["post_state"].as_object().ok_or_else(bad)?;
++                let pre_litter = pre_state["litter"].as_object().ok_or_else(bad)?;
++                let post_litter = post_state["litter"].as_object().ok_or_else(bad)?;
++                for litter in [pre_litter, post_litter] {
++                    if (number(litter, "total_water_kg_m2")?
++                        - number(litter, "liquid_kg_m2")?
++                        - number(litter, "ice_kg_m2")?)
++                    .abs()
++                        > 1e-9
++                    {
++                        return Err(bad());
++                    }
++                }
++                let mass_in = number(ledger, "liquid_in_kg_m2")?
++                    + number(ledger, "ice_in_kg_m2")?
++                    + number(ledger, "rain_mass_in_kg_m2")?
++                    + d;
++                let mass_out = number(ledger, "liquid_out_kg_m2")?
++                    + number(ledger, "ice_out_kg_m2")?
++                    + number(ledger, "drain_mass_out_kg_m2")?;
++                if ((number(post_litter, "total_water_kg_m2")?
++                    - number(pre_litter, "total_water_kg_m2")?)
++                    - (mass_in - mass_out))
++                    .abs()
++                    > 1e-9
++                    || ((number(post_litter, "liquid_kg_m2")?
++                        - number(pre_litter, "liquid_kg_m2")?)
++                        - (number(ledger, "liquid_in_kg_m2")?
++                            - number(ledger, "liquid_out_kg_m2")?
++                            + number(ledger, "rain_mass_in_kg_m2")?
++                            - number(ledger, "drain_mass_out_kg_m2")?
++                            + d
++                            + number(ledger, "litter_melt_kg_m2")?
++                            - number(ledger, "litter_freeze_kg_m2")?))
++                        .abs()
++                        > 1e-9
++                    || ((number(post_litter, "ice_kg_m2")?
++                        - number(pre_litter, "ice_kg_m2")?)
++                        - (number(ledger, "ice_in_kg_m2")?
++                            - number(ledger, "ice_out_kg_m2")?
++                            - number(ledger, "litter_melt_kg_m2")?
++                            + number(ledger, "litter_freeze_kg_m2")?))
++                        .abs()
++                        > 1e-9
++                {
++                    return Err(bad());
++                }
++                if number(ledger, "rain_mass_in_kg_m2")? != 0.
++                    || number(ledger, "drain_mass_out_kg_m2")? != 0.
++                    || number(ledger, "rain_energy_in_j_m2")? != 0.
++                    || number(ledger, "drain_energy_out_j_m2")? != 0.
++                    || (number(post_litter, "enthalpy_j_m2")?
++                        - number(pre_litter, "enthalpy_j_m2")?
++                        - (number(ledger, "liquid_energy_in_j_m2")?
++                            - number(ledger, "liquid_energy_out_j_m2")?
++                            + number(ledger, "ice_energy_in_j_m2")?
++                            - number(ledger, "ice_energy_out_j_m2")?
++                            + number(ledger, "q_sw_j_m2")?
++                            + number(ledger, "q_lw_j_m2")?
++                            - number(ledger, "sensible_j_m2")?
++                            - number(ground, "top_litter_debit_j_m2")?
++                            - number(ground, "snow_contact_out_j_m2")?
++                            + hd))
++                        .abs()
++                        > 1e-6
++                {
++                    return Err(bad());
++                }
++                let owner_faces = ground["internal_owner_debits_j_m2"]
++                    .as_array()
++                    .ok_or_else(bad)?;
++                let receiver_faces = ground["internal_receiver_credits_j_m2"]
++                    .as_array()
++                    .ok_or_else(bad)?;
++                if (number(ground, "top_litter_debit_j_m2")?
++                    + number(ground, "top_soil_credit_j_m2")?)
++                .abs()
++                    > 1e-6
++                    || owner_faces.iter().zip(receiver_faces).any(|(owner, receiver)| {
++                        owner.as_f64().zip(receiver.as_f64()).is_none_or(|(owner, receiver)| {
++                            (owner + receiver).abs() > 1e-6
++                        })
++                    })
++                {
++                    return Err(bad());
++                }
++                let pre_soil = pre_state["soil"].as_array().ok_or_else(bad)?;
++                let post_soil = post_state["soil"].as_array().ok_or_else(bad)?;
++                let soil_melt = ground["soil_melt_kg_m2"].as_array().ok_or_else(bad)?;
++                let soil_freeze = ground["soil_freeze_kg_m2"].as_array().ok_or_else(bad)?;
++                for index in 0..10 {
++                    let pre = pre_soil[index].as_object().ok_or_else(bad)?;
++                    let post = post_soil[index].as_object().ok_or_else(bad)?;
++                    let melt = soil_melt[index].as_f64().ok_or_else(bad)?;
++                    let freeze = soil_freeze[index].as_f64().ok_or_else(bad)?;
++                    if (number(pre, "total_water_kg_m2")?
++                        - number(pre, "liquid_kg_m2")?
++                        - number(pre, "ice_kg_m2")?)
++                    .abs()
++                        > 1e-9
++                        || (number(post, "total_water_kg_m2")?
++                            - number(post, "liquid_kg_m2")?
++                            - number(post, "ice_kg_m2")?)
++                        .abs()
++                            > 1e-9
++                        || (number(post, "total_water_kg_m2")?
++                            - number(pre, "total_water_kg_m2")?)
++                        .abs()
++                            > 1e-9
++                        || ((number(post, "liquid_kg_m2")? - number(pre, "liquid_kg_m2")?)
++                            - (melt - freeze))
++                            .abs()
++                            > 1e-9
++                        || ((number(post, "ice_kg_m2")? - number(pre, "ice_kg_m2")?)
++                            + melt
++                            - freeze)
++                            .abs()
++                            > 1e-9
++                    {
++                        return Err(bad());
++                    }
++                    let face_delta = if index == 0 {
++                        -number(ground, "top_soil_credit_j_m2")?
++                            - owner_faces[0].as_f64().ok_or_else(bad)?
++                    } else if index == 9 {
++                        -receiver_faces[8].as_f64().ok_or_else(bad)?
++                    } else {
++                        -receiver_faces[index - 1].as_f64().ok_or_else(bad)?
++                            - owner_faces[index].as_f64().ok_or_else(bad)?
++                    };
++                    if ((number(post, "enthalpy_j_m2")? - number(pre, "enthalpy_j_m2")?)
++                        - face_delta)
++                        .abs()
++                        > 1e-6
++                    {
++                        return Err(bad());
++                    }
++                }
++                for (name, is_pre) in [("pre_cover", true), ("post_cover", false)] {
++                    let cover = phase
++                        .get(name)
++                        .and_then(serde_json::Value::as_object)
++                        .ok_or_else(bad)?;
++                    const COVER: &[&str] = &[
++                        "fraction",
++                        "history_kg_m2",
++                        "prior_drainage_kg_m2",
++                        "shape_exponent",
++                        "sigma_topo_m",
++                        "next_clock",
++                    ];
++                    if cover.len() != COVER.len()
++                        || COVER.iter().any(|key| !cover.contains_key(*key))
++                    {
++                        return Err(bad());
++                    }
++                    for key in ["history_kg_m2", "prior_drainage_kg_m2", "sigma_topo_m"] {
++                        if cover
++                            .get(key)
++                            .and_then(serde_json::Value::as_f64)
++                            .is_none_or(|x| !x.is_finite() || x < 0.)
++                        {
++                            return Err(bad());
++                        }
++                    }
++                    if cover
++                        .get("fraction")
++                        .and_then(serde_json::Value::as_f64)
++                        .is_none_or(|x| !x.is_finite() || !(0. ..=1.).contains(&x))
++                        || cover
++                            .get("shape_exponent")
++                            .and_then(serde_json::Value::as_f64)
++                            .is_none_or(|x| !x.is_finite() || x <= 0.)
++                    {
++                        return Err(bad());
++                    }
++                    let cursor = cover
++                        .get("next_clock")
++                        .and_then(serde_json::Value::as_object)
++                        .ok_or_else(bad)?;
++                    if cursor.len() != ID.len() || ID.iter().any(|key| !cursor.contains_key(*key)) {
++                        return Err(bad());
++                    }
++                    let cursor_tile = cursor.get("tile").and_then(serde_json::Value::as_u64);
++                    let cursor_provider =
++                        cursor.get("provider").and_then(serde_json::Value::as_u64);
++                    let cursor_ordinal = cursor.get("ordinal").and_then(serde_json::Value::as_u64);
++                    let cursor_start = cursor
++                        .get("exact_start_seconds")
++                        .and_then(serde_json::Value::as_u64);
++                    let cursor_end = cursor
++                        .get("exact_end_seconds")
++                        .and_then(serde_json::Value::as_u64);
++                    let identity_tile = identity.get("tile").and_then(serde_json::Value::as_u64);
++                    let identity_provider =
++                        identity.get("provider").and_then(serde_json::Value::as_u64);
++                    let identity_start = identity
++                        .get("exact_start_seconds")
++                        .and_then(serde_json::Value::as_u64);
++                    let identity_end = identity
++                        .get("exact_end_seconds")
++                        .and_then(serde_json::Value::as_u64);
++                    if cursor_tile != identity_tile
++                        || cursor_provider != identity_provider
++                        || cursor_start
++                            .is_none_or(|start| cursor_end.is_none_or(|end| end <= start))
++                        || (is_pre
++                            && (cursor_ordinal != Some(ordinal)
++                                || cursor_start != identity_start
++                                || cursor_end != identity_end))
++                        || (!is_pre
++                            && (cursor_ordinal != ordinal.checked_add(1)
++                                || cursor_start != identity_end))
++                    {
++                        return Err(bad());
++                    }
++                }
++                if phase["post_cover"]["prior_drainage_kg_m2"].as_f64() != Some(d) {
++                    return Err(bad());
++                }
++                let radiation = phase.get("radiation");
++                if !radiation.is_some_and(serde_json::Value::is_null) {
++                    let radiation = radiation
++                        .and_then(serde_json::Value::as_object)
++                        .ok_or_else(bad)?;
++                    let raw_basis = value
++                        .get("cold_snow")
++                        .and_then(serde_json::Value::as_object)
++                        .and_then(|cold| cold.get("raw_basis_sha256"))
++                        .and_then(serde_json::Value::as_str);
++                    if !valid_radiation_custody(radiation, identity, ordinal, raw_basis) {
++                        return Err(bad());
++                    }
++                    const RADIATION: &[&str] = &[
++                        "raw_basis_sha256",
++                        "latitude_deg",
++                        "longitude_deg",
++                        "utc_year",
++                        "utc_day_of_year",
++                        "hour_start_epoch_s",
++                        "daylight_clock_mask",
++                        "effective_cosine",
++                        "hourly_sw_w_m2",
++                        "clock_sw_w_m2",
++                        "lw_down_w_m2",
++                        "carried_fraction",
++                    ];
++                    if radiation.len() != RADIATION.len()
++                        || RADIATION.iter().any(|key| !radiation.contains_key(*key))
++                        || !radiation
++                            .get("raw_basis_sha256")
++                            .and_then(serde_json::Value::as_str)
++                            .is_some_and(is_digest)
++                    {
++                        return Err(bad());
++                    }
++                    let finite_in = |key: &str, lower: f64, upper: f64| {
++                        radiation
++                            .get(key)
++                            .and_then(serde_json::Value::as_f64)
++                            .is_some_and(|x| x.is_finite() && (lower..=upper).contains(&x))
++                    };
++                    if !finite_in("latitude_deg", -90., 90.)
++                        || !finite_in("longitude_deg", 0., 360.)
++                        || !finite_in("lw_down_w_m2", 0., f64::INFINITY)
++                        || !finite_in("carried_fraction", 0., 1.)
++                        || radiation
++                            .get("utc_day_of_year")
++                            .and_then(serde_json::Value::as_u64)
++                            .is_none_or(|day| !(1..=366).contains(&day))
++                        || radiation
++                            .get("utc_year")
++                            .and_then(serde_json::Value::as_u64)
++                            .is_none_or(|year| year > u64::from(u32::MAX))
++                    {
++                        return Err(bad());
++                    }
++                    match radiation.get("effective_cosine") {
++                        Some(serde_json::Value::Null) => {}
++                        Some(value)
++                            if value
++                                .as_f64()
++                                .is_some_and(|x| x.is_finite() && (0. ..=1.).contains(&x)) => {}
++                        _ => return Err(bad()),
++                    }
++                    for key in ["hourly_sw_w_m2", "clock_sw_w_m2"] {
++                        if radiation
++                            .get(key)
++                            .and_then(serde_json::Value::as_array)
++                            .is_none_or(|values| {
++                                values.len() != 4
++                                    || values.iter().any(|value| {
++                                        value.as_f64().is_none_or(|x| !x.is_finite() || x < 0.)
++                                    })
++                            })
++                        {
++                            return Err(bad());
++                        }
++                    }
++                    if radiation
++                        .get("daylight_clock_mask")
++                        .and_then(serde_json::Value::as_array)
++                        .is_none_or(|values| {
++                            values.len() != 2 || values.iter().any(|value| !value.is_boolean())
++                        })
++                    {
++                        return Err(bad());
++                    }
++                    let hour_start = radiation
++                        .get("hour_start_epoch_s")
++                        .and_then(serde_json::Value::as_u64)
++                        .ok_or_else(bad)?;
++                    let start = identity
++                        .get("exact_start_seconds")
++                        .and_then(serde_json::Value::as_u64)
++                        .ok_or_else(bad)?;
++                    if start < hour_start || start - hour_start != (ordinal % 2) * 1800 {
++                        return Err(bad());
++                    }
++                    if let Some(raw_basis) = value
++                        .get("cold_snow")
++                        .and_then(serde_json::Value::as_object)
++                        .and_then(|cold| cold.get("raw_basis_sha256"))
++                        .and_then(serde_json::Value::as_str)
++                    {
++                        if radiation
++                            .get("raw_basis_sha256")
++                            .and_then(serde_json::Value::as_str)
++                            != Some(raw_basis)
++                        {
++                            return Err(bad());
++                        }
++                    }
++                }
++                if let Some(receipt) = phase
++                    .get("endpoint_receipt")
++                    .filter(|value| !value.is_null())
++                {
++                    let receipt: openwepp_hillslope_orchestrator::supplied_native_contract::DrySnowReceipt =
++                        serde_json::from_value(receipt.clone()).map_err(|_| bad())?;
++                    let start = identity
++                        .get("exact_start_seconds")
++                        .and_then(serde_json::Value::as_u64)
++                        .ok_or_else(bad)?;
++                    let end = identity
++                        .get("exact_end_seconds")
++                        .and_then(serde_json::Value::as_u64)
++                        .ok_or_else(bad)?;
++                    if receipt.phase != "dry_snow_v1"
++                        || receipt.clock_ordinal != ordinal
++                        || receipt.start_epoch_s != start
++                        || receipt.end_epoch_s != end
++                        || !receipt.mass_kg_m2.is_finite()
++                        || receipt.mass_kg_m2 < 0.
++                        || !receipt.enthalpy_j_m2.is_finite()
++                        || (receipt.mass_kg_m2 == 0.
++                            && (receipt.enthalpy_j_m2 != 0.
++                                || receipt.temperature_k.is_some()
++                                || receipt.solver_witness.is_some()))
++                    {
++                        return Err(bad());
++                    }
++                    if let Some(sink_run) = value
++                        .get("sink_id")
++                        .and_then(serde_json::Value::as_object)
++                        .and_then(|sink| sink.get("run_id"))
++                        .and_then(serde_json::Value::as_u64)
++                    {
++                        if receipt.run_id != sink_run {
++                            return Err(bad());
++                        }
++                    }
++                    if let Some(binding) =
++                        value.get("binding").and_then(serde_json::Value::as_object)
++                    {
++                        for (binding_key, receipt_value) in [
++                            ("source_id", receipt.source_id.as_str()),
++                            ("provider_id", receipt.provider_id.as_str()),
++                            ("tile_id", receipt.tile_id.as_str()),
++                            ("area_id", receipt.area_id.as_str()),
++                        ] {
++                            if binding.get(binding_key).and_then(serde_json::Value::as_str)
++                                != Some(receipt_value)
++                            {
++                                return Err(bad());
++                            }
++                        }
++                    }
++                    if let Some(day) = value.get("identity").and_then(serde_json::Value::as_object)
++                    {
++                        if day
++                            .get("utc_date")
++                            .and_then(serde_json::Value::as_str)
++                            .is_some_and(|date| date != receipt.utc_date)
++                            || day
++                                .get("day_ordinal")
++                                .and_then(serde_json::Value::as_u64)
++                                .is_some_and(|ordinal| ordinal != receipt.day_ordinal)
++                        {
++                            return Err(bad());
++                        }
++                    }
++                }
++                phase_count += 1;
++            }
++            _ => return Err(bad()),
++        }
++        previous_post_snow = body.get("post_snow");
++        previous_post_cover = body.get("post_cover");
++    }
++    if phase_count != ids.len() || ids != actual_phase_ids.as_slice() {
++        return Err(bad());
++    }
+     Ok(())
+ }
+ fn valid_date(s: &str) -> bool {
+@@ -1355,4 +2973,460 @@ mod tests {
+         );
+         fs::remove_dir_all(root).expect("remove");
+     }
++
++    fn v3_phase_fixture() -> serde_json::Value {
++        let pre_snow = serde_json::json!({"mass_kg_m2":2.0,"enthalpy_j_m2":-100.0,"temperature_k":272.15,"thickness_m":0.02,"density_kg_m3":100.0,"age_days":4.0});
++        let onset_snow = serde_json::json!({"mass_kg_m2":2.0,"enthalpy_j_m2":0.0,"temperature_k":273.15,"thickness_m":0.02,"density_kg_m3":100.0,"age_days":4.0});
++        let post_snow = serde_json::json!({"mass_kg_m2":2.0,"enthalpy_j_m2":0.0,"temperature_k":273.15,"thickness_m":0.02,"density_kg_m3":100.0,"age_days":4.0});
++        let integrals = serde_json::json!({"frost_kg_m2":0.2,"sublimation_kg_m2":0.0,"condensation_kg_m2":0.3,"evaporation_kg_m2":0.0,"melt_kg_m2":0.2,"drainage_kg_m2":0.5,"frost_vapor_in_j_m2":1.0,"sublimation_vapor_out_j_m2":0.0,"condensation_vapor_in_j_m2":2.0,"evaporation_vapor_out_j_m2":0.0,"drainage_enthalpy_j_m2":166800.0,"phase_heat_j_m2":66720.0,"snow_sw_j_m2":0.0,"snow_lw_j_m2":166897.0,"snow_sensible_j_m2":0.0,"litter_to_snow_j_m2":0.0});
++        let id = serde_json::json!({"tile":0,"provider":0,"ordinal":0,"exact_start_seconds":0,"exact_end_seconds":1800});
++        let history = serde_json::json!([
++            {"kind":"frost","run_id":20_240_501,"tile":0,"provider":0,"clock_ordinal":0,"mass_kg_m2":0.2,"receipt_id":"phase-history:20240501:0:0:0:frost"},
++            {"kind":"condensation","run_id":20_240_501,"tile":0,"provider":0,"clock_ordinal":0,"mass_kg_m2":0.3,"receipt_id":"phase-history:20240501:0:0:0:condensation"}
++        ]);
++        let litter = serde_json::json!({"total_water_kg_m2":0.0,"capacity_state":"Free","liquid_kg_m2":0.0,"ice_kg_m2":0.0,"enthalpy_j_m2":0.0,"temperature_k":273.15});
++        let soil = serde_json::json!({"total_water_kg_m2":0.0,"liquid_kg_m2":0.0,"ice_kg_m2":0.0,"enthalpy_j_m2":0.0,"temperature_k":273.15});
++        let state = serde_json::json!({"litter":litter,"soil":vec![soil;10]});
++        let ledger = serde_json::json!({"liquid_in_kg_m2":0.0,"liquid_out_kg_m2":0.0,"ice_in_kg_m2":0.0,"ice_out_kg_m2":0.0,"rain_mass_in_kg_m2":0.0,"drain_mass_out_kg_m2":0.0,"liquid_energy_in_j_m2":0.0,"liquid_energy_out_j_m2":0.0,"ice_energy_in_j_m2":0.0,"ice_energy_out_j_m2":0.0,"rain_energy_in_j_m2":0.0,"drain_energy_out_j_m2":0.0,"vapor_energy_in_j_m2":0.0,"vapor_energy_out_j_m2":0.0,"litter_melt_kg_m2":0.0,"litter_freeze_kg_m2":0.0,"q_sw_j_m2":0.0,"q_lw_j_m2":0.0,"sensible_j_m2":0.0});
++        let mut ground = serde_json::json!({"pre_state":state,"post_state":state,"ledger":ledger,"top_litter_debit_j_m2":0.0,"top_soil_credit_j_m2":0.0,"internal_owner_debits_j_m2":vec![0.0;9],"internal_receiver_credits_j_m2":vec![0.0;9],"soil_melt_kg_m2":vec![0.0;10],"soil_freeze_kg_m2":vec![0.0;10],"snow_contact_out_j_m2":0.0});
++        ground["post_state"]["litter"]["total_water_kg_m2"] = 0.5.into();
++        ground["post_state"]["litter"]["liquid_kg_m2"] = 0.5.into();
++        ground["post_state"]["litter"]["enthalpy_j_m2"] = 166800.0.into();
++        let pre_cover = serde_json::json!({"fraction":0.5,"history_kg_m2":0.0,"prior_drainage_kg_m2":0.0,"shape_exponent":1.0,"sigma_topo_m":0.0,"next_clock":{"tile":0,"provider":0,"ordinal":0,"exact_start_seconds":0,"exact_end_seconds":1800}});
++        let post_cover = serde_json::json!({"fraction":0.5,"history_kg_m2":0.0,"prior_drainage_kg_m2":0.5,"shape_exponent":1.0,"sigma_topo_m":0.0,"next_clock":{"tile":0,"provider":0,"ordinal":1,"exact_start_seconds":1800,"exact_end_seconds":3600}});
++        let radiation = serde_json::json!({"raw_basis_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","latitude_deg":45.0,"longitude_deg":240.0,"utc_year":2024,"utc_day_of_year":1,"hour_start_epoch_s":0,"daylight_clock_mask":[true,true],"effective_cosine":0.5,"hourly_sw_w_m2":[1.0,1.0,1.0,1.0],"clock_sw_w_m2":[1.0,1.0,1.0,1.0],"lw_down_w_m2":1.0,"carried_fraction":0.5});
++        let endpoint = serde_json::json!({"receipt_id":"endpoint:20240501:0","run_id":20240501,"source_id":"source","provider_id":"provider","tile_id":"tile","area_id":"area","utc_date":"2026-12-16","day_ordinal":0,"clock_ordinal":0,"start_epoch_s":0,"end_epoch_s":1800,"phase":"dry_snow_v1","producer_profile":"EXTERNAL_HP_CALORIC_V1","caloric_model_id":"EXTERNAL_DRY_SNOW_V1","mass_kg_m2":0.0,"enthalpy_j_m2":0.0,"temperature_k":null,"receiver_lineage":"receiver","provenance":{"humidity_convention":"specific_humidity","conversion_method":"canonical","conversion_reference":"SC-NATIVEPARAM-001","source_identity":"source","support":"point","units":"Pa"},"solver_witness":null});
++        let mut phase = serde_json::json!({"identity":id,"request_interval_id":1,"thermal_interval_id":2,"cover_proposal_id":3,"phase_onset_elapsed_s":0.0,"prefix_elapsed_s":0.0,"remainder_elapsed_s":1800.0,"pre_snow":pre_snow,"onset_snow":onset_snow,"post_snow":post_snow,"integrals":integrals,"litter_drainage":{"receiver_id":"litter","mass_kg_m2":0.5,"enthalpy_j_m2":166800.0},"age_history":{"pre_age_days":4.0,"onset_age_days":4.0,"post_age_days":4.0,"history_receipts":history,"prior_drainage_next_clock_kg_m2":0.0},"ground":ground,"radiation":radiation,"endpoint_receipt":endpoint,"pre_cover":pre_cover,"post_cover":post_cover});
++        phase["identity"] = serde_json::json!({"tile":0,"provider":0,"ordinal":47,"exact_start_seconds":84600,"exact_end_seconds":86400});
++        for receipt in phase["age_history"]["history_receipts"]
++            .as_array_mut()
++            .expect("history")
++        {
++            receipt["clock_ordinal"] = 47.into();
++            let kind = receipt["kind"].as_str().expect("kind");
++            receipt["receipt_id"] = format!("phase-history:20240501:0:0:47:{kind}").into();
++        }
++        phase["pre_cover"]["next_clock"] = phase["identity"].clone();
++        phase["post_cover"]["next_clock"] = serde_json::json!({"tile":0,"provider":0,"ordinal":48,"exact_start_seconds":86400,"exact_end_seconds":88200});
++        phase["radiation"]["hour_start_epoch_s"] = 82800.into();
++        phase["endpoint_receipt"]["clock_ordinal"] = 47.into();
++        phase["endpoint_receipt"]["start_epoch_s"] = 84600.into();
++        phase["endpoint_receipt"]["end_epoch_s"] = 86400.into();
++        let endpoint_arrival = serde_json::json!({"receipt_id":"endpoint:20240501:46","run_id":20240501,"source_id":"source","provider_id":"provider","tile_id":"tile","area_id":"area","utc_date":"2026-12-16","day_ordinal":0,"clock_ordinal":46,"start_epoch_s":82800,"end_epoch_s":84600,"phase":"dry_snow_v1","producer_profile":"EXTERNAL_HP_CALORIC_V1","caloric_model_id":"EXTERNAL_DRY_SNOW_V1","mass_kg_m2":2.0,"enthalpy_j_m2":-100.0,"temperature_k":272.0,"receiver_lineage":"receiver","provenance":{"humidity_convention":"specific_humidity","conversion_method":"canonical","conversion_reference":"SC-NATIVEPARAM-001","source_identity":"source","support":"point","units":"Pa"},"solver_witness":{"air_temperature_k":272.0,"actual_vapor_pressure_pa":500.0,"evaluations":2,"midpoint_evaluations":0,"half_width_k":11.575,"absolute_residual_kg_m3":0.0}});
++        let mut clocks: Vec<serde_json::Value> = (0..47).map(|ordinal| {
++            let start = ordinal * 1800;
++            let end = start + 1800;
++            serde_json::json!({"kind":"cold_v2","cold":{
++                "identity":{"tile":0,"provider":0,"ordinal":ordinal,"exact_start_seconds":start,"exact_end_seconds":end},
++                "request_interval_id":1,"thermal_interval_id":2,"cover_proposal_id":3,
++                "pre_snow":null,"post_snow":if ordinal == 46 { phase["pre_snow"].clone() } else { serde_json::Value::Null },
++                "pre_cover":{"fraction":0.5,"history_kg_m2":0.0,"prior_drainage_kg_m2":0.0,"shape_exponent":1.0,"sigma_topo_m":0.0,"next_clock":{"tile":0,"provider":0,"ordinal":ordinal,"exact_start_seconds":start,"exact_end_seconds":end}},
++                "post_cover":{"fraction":0.5,"history_kg_m2":0.0,"prior_drainage_kg_m2":0.0,"shape_exponent":1.0,"sigma_topo_m":0.0,"next_clock":{"tile":0,"provider":0,"ordinal":ordinal+1,"exact_start_seconds":end,"exact_end_seconds":end+1800}},
++                "endpoint_receipt":if ordinal == 46 { endpoint_arrival.clone() } else { serde_json::Value::Null },
++                "ground":phase["ground"].clone(),
++                "snow":{"frost_kg_m2":0.0,"sublimation_kg_m2":0.0,"vapor_in_j_m2":0.0,"vapor_out_j_m2":0.0,"sw_j_m2":0.0,"lw_j_m2":0.0,"sensible_in_j_m2":0.0,"contact_in_j_m2":0.0},
++                "radiation":null
++            }})
++        }).collect();
++        clocks.push(serde_json::json!({"kind":"phase_v3","phase":phase}));
++        let daily_keys = [
++            "frost_kg_m2",
++            "sublimation_kg_m2",
++            "condensation_kg_m2",
++            "evaporation_kg_m2",
++            "melt_kg_m2",
++            "drainage_kg_m2",
++            "drainage_enthalpy_j_m2",
++            "phase_heat_j_m2",
++            "mass_residual_kg_m2",
++            "mass_scale_kg_m2",
++            "frost_vapor_in_j_m2",
++            "sublimation_vapor_out_j_m2",
++            "condensation_vapor_in_j_m2",
++            "evaporation_vapor_out_j_m2",
++            "snow_sw_j_m2",
++            "snow_lw_j_m2",
++            "snow_sensible_j_m2",
++            "litter_to_snow_j_m2",
++            "snow_energy_residual_j_m2",
++            "snow_energy_scale_j_m2",
++        ];
++        let mut daily = serde_json::Map::new();
++        daily.insert("phase_clock_ids".into(),serde_json::json!([{"tile":0,"provider":0,"ordinal":47,"exact_start_seconds":84600,"exact_end_seconds":86400}]));
++        for k in daily_keys {
++            daily.insert(k.into(), serde_json::json!(0.0));
++        }
++        serde_json::json!({"sink_id":{"run_id":20240501},"binding":{"source_id":"source","provider_id":"provider","tile_id":"tile","area_id":"area"},"identity":{"utc_date":"2026-12-16","day_ordinal":0},"cold_snow":{"clocks":clocks},"phase_continuation":{"phase_clocks":[{"tile":0,"provider":0,"ordinal":47,"exact_start_seconds":84600,"exact_end_seconds":86400}],"daily":daily}})
++    }
++
++    #[test]
++    fn v3_phase_clock_integrals_and_times_are_closed() {
++        let valid = v3_phase_fixture();
++        assert!(validate_v3_phase_body(&valid).is_ok());
++        let mut missing = valid.clone();
++        missing["cold_snow"]["clocks"][47]["phase"]
++            .as_object_mut()
++            .expect("phase")
++            .remove("integrals");
++        assert!(validate_v3_phase_body(&missing).is_err());
++        let mut extra = valid.clone();
++        extra["cold_snow"]["clocks"][47]["phase"]["extra"] = true.into();
++        assert!(validate_v3_phase_body(&extra).is_err());
++        let mut negative = valid.clone();
++        negative["cold_snow"]["clocks"][47]["phase"]["integrals"]["melt_kg_m2"] = (-1.0).into();
++        assert!(validate_v3_phase_body(&negative).is_err());
++        let mut time = valid.clone();
++        time["cold_snow"]["clocks"][47]["phase"]["remainder_elapsed_s"] = 1.0.into();
++        assert!(validate_v3_phase_body(&time).is_err());
++        let mut exact_end = valid.clone();
++        let phase = &mut exact_end["cold_snow"]["clocks"][47]["phase"];
++        phase["phase_onset_elapsed_s"] = 1800.0.into();
++        phase["prefix_elapsed_s"] = 1800.0.into();
++        phase["remainder_elapsed_s"] = 0.0.into();
++        phase["integrals"]["drainage_kg_m2"] = 0.0.into();
++        phase["integrals"]["drainage_enthalpy_j_m2"] = 0.0.into();
++        phase["integrals"]["melt_kg_m2"] = 0.0.into();
++        phase["integrals"]["phase_heat_j_m2"] = 0.0.into();
++        phase["integrals"]["condensation_kg_m2"] = 0.0.into();
++        phase["integrals"]["condensation_vapor_in_j_m2"] = 0.0.into();
++        phase["age_history"]["history_receipts"]
++            .as_array_mut()
++            .expect("history")
++            .pop();
++        phase["litter_drainage"] = serde_json::Value::Null;
++        phase["post_cover"]["prior_drainage_kg_m2"] = 0.0.into();
++        phase["ground"]["post_state"]["litter"]["total_water_kg_m2"] = 0.0.into();
++        phase["ground"]["post_state"]["litter"]["liquid_kg_m2"] = 0.0.into();
++        phase["ground"]["post_state"]["litter"]["enthalpy_j_m2"] = 0.0.into();
++        assert!(validate_v3_phase_body(&exact_end).is_ok());
++        let mut exact_end_with_drain = exact_end;
++        exact_end_with_drain["cold_snow"]["clocks"][47]["phase"]["integrals"]["drainage_kg_m2"] =
++            0.1.into();
++        exact_end_with_drain["cold_snow"]["clocks"][47]["phase"]["integrals"]["drainage_enthalpy_j_m2"] =
++            33360.0.into();
++        assert!(validate_v3_phase_body(&exact_end_with_drain).is_err());
++    }
++
++    #[test]
++    fn v3_ground_clock_is_closed_cardinal_and_physical() {
++        let valid = v3_phase_fixture();
++        assert!(validate_v3_phase_body(&valid).is_ok());
++        macro_rules! ground {
++            ($value:expr) => {
++                &mut $value["cold_snow"]["clocks"][47]["phase"]["ground"]
++            };
++        }
++        let mut accepted = Vec::new();
++        let mut reject = |label: &'static str, mutated: serde_json::Value| {
++            if validate_v3_phase_body(&mutated).is_ok() {
++                accepted.push(label);
++            }
++        };
++        let mut missing = valid.clone();
++        ground!(&mut missing)
++            .as_object_mut()
++            .expect("ground")
++            .remove("ledger");
++        reject("missing ground field", missing);
++
++        let mut extra = valid.clone();
++        ground!(&mut extra)["extra"] = 0.into();
++        reject("extra ground field", extra);
++
++        let mut wrong_soil_cardinality = valid.clone();
++        ground!(&mut wrong_soil_cardinality)["pre_state"]["soil"]
++            .as_array_mut()
++            .expect("soil")
++            .pop();
++        reject("wrong soil cardinality", wrong_soil_cardinality);
++
++        let mut wrong_face_cardinality = valid.clone();
++        ground!(&mut wrong_face_cardinality)["internal_owner_debits_j_m2"]
++            .as_array_mut()
++            .expect("faces")
++            .pop();
++        reject("wrong internal face cardinality", wrong_face_cardinality);
++
++        let mut wrong_phase_cardinality = valid.clone();
++        ground!(&mut wrong_phase_cardinality)["soil_freeze_kg_m2"]
++            .as_array_mut()
++            .expect("phase vector")
++            .pop();
++        reject("wrong soil phase cardinality", wrong_phase_cardinality);
++
++        let mut extra_layer_field = valid.clone();
++        ground!(&mut extra_layer_field)["post_state"]["soil"][0]["extra"] = 0.into();
++        reject("extra soil field", extra_layer_field);
++
++        let mut negative_litter = valid.clone();
++        ground!(&mut negative_litter)["pre_state"]["litter"]["liquid_kg_m2"] = (-1.0).into();
++        reject("negative litter liquid", negative_litter);
++
++        let mut invalid_temperature = valid.clone();
++        ground!(&mut invalid_temperature)["post_state"]["soil"][0]["temperature_k"] = 0.0.into();
++        reject("nonpositive soil temperature", invalid_temperature);
++
++        let mut negative_phase = valid.clone();
++        ground!(&mut negative_phase)["soil_melt_kg_m2"][0] = (-1.0).into();
++        reject("negative soil melt", negative_phase);
++
++        let mut compensated_litter_phase = valid.clone();
++        ground!(&mut compensated_litter_phase)["ledger"]["litter_melt_kg_m2"] = (-1.0).into();
++        ground!(&mut compensated_litter_phase)["ledger"]["litter_freeze_kg_m2"] = (-1.0).into();
++        reject("compensating negative litter melt/freeze", compensated_litter_phase);
++
++        let mut compensated_soil_phase = valid.clone();
++        ground!(&mut compensated_soil_phase)["soil_melt_kg_m2"][0] = (-1.0).into();
++        ground!(&mut compensated_soil_phase)["soil_freeze_kg_m2"][0] = (-1.0).into();
++        reject("compensating negative soil melt/freeze", compensated_soil_phase);
++
++        let mut wrong_sensible_sign = valid.clone();
++        ground!(&mut wrong_sensible_sign)["ledger"]["sensible_j_m2"] = 1.0.into();
++        ground!(&mut wrong_sensible_sign)["post_state"]["litter"]["enthalpy_j_m2"] =
++            166801.0.into();
++        reject("outward sensible cannot be credited", wrong_sensible_sign);
++
++        let mut invalid_ledger = valid.clone();
++        ground!(&mut invalid_ledger)["ledger"]["rain_mass_in_kg_m2"] = (-1.0).into();
++        reject("negative ledger ingress", invalid_ledger);
++
++        let mut invalid_number = valid;
++        ground!(&mut invalid_number)["top_soil_credit_j_m2"] = "not-a-number".into();
++        reject("invalid paired top face", invalid_number);
++        assert!(accepted.is_empty(), "accepted mutations: {accepted:?}");
++    }
++
++    #[test]
++    fn v3_radiation_cover_and_endpoint_custody_are_closed_and_joined() {
++        let valid = v3_phase_fixture();
++        assert!(validate_v3_phase_body(&valid).is_ok());
++        macro_rules! phase {
++            ($value:expr) => {
++                &mut $value["cold_snow"]["clocks"][47]["phase"]
++            };
++        }
++        let mut accepted = Vec::new();
++        let mut reject = |label: &'static str, mutated: serde_json::Value| {
++            if validate_v3_phase_body(&mutated).is_ok() {
++                accepted.push(label);
++            }
++        };
++
++        let mut radiation_missing = valid.clone();
++        phase!(&mut radiation_missing)["radiation"]
++            .as_object_mut()
++            .expect("radiation")
++            .remove("clock_sw_w_m2");
++        reject("missing radiation", radiation_missing);
++        let mut radiation_extra = valid.clone();
++        phase!(&mut radiation_extra)["radiation"]["opaque_response"] = true.into();
++        reject("extra radiation", radiation_extra);
++        let mut radiation_foreign_clock = valid.clone();
++        phase!(&mut radiation_foreign_clock)["radiation"]["hour_start_epoch_s"] = 1800.into();
++        reject("foreign radiation clock", radiation_foreign_clock);
++
++        let mut cover_missing = valid.clone();
++        phase!(&mut cover_missing)["pre_cover"]
++            .as_object_mut()
++            .expect("cover")
++            .remove("next_clock");
++        reject("missing cover cursor", cover_missing);
++        let mut cover_extra = valid.clone();
++        phase!(&mut cover_extra)["post_cover"]["extra"] = 0.into();
++        reject("extra cover", cover_extra);
++        let mut cover_foreign = valid.clone();
++        phase!(&mut cover_foreign)["pre_cover"]["next_clock"]["provider"] = 1.into();
++        reject("foreign pre-cover cursor", cover_foreign);
++        let mut cover_bad_domain = valid.clone();
++        phase!(&mut cover_bad_domain)["post_cover"]["fraction"] = 2.0.into();
++        reject("cover fraction domain", cover_bad_domain);
++
++        let mut endpoint_extra = valid.clone();
++        phase!(&mut endpoint_extra)["endpoint_receipt"]["extra"] = 0.into();
++        reject("extra endpoint field", endpoint_extra);
++        let mut endpoint_foreign = valid.clone();
++        phase!(&mut endpoint_foreign)["endpoint_receipt"]["clock_ordinal"] = 1.into();
++        reject("foreign endpoint clock", endpoint_foreign);
++        let mut endpoint_time = valid.clone();
++        phase!(&mut endpoint_time)["endpoint_receipt"]["end_epoch_s"] = 3600.into();
++        reject("foreign endpoint end", endpoint_time);
++        let mut endpoint_foreign_run = valid.clone();
++        phase!(&mut endpoint_foreign_run)["endpoint_receipt"]["run_id"] = 7.into();
++        reject("foreign endpoint run", endpoint_foreign_run);
++        let mut endpoint_foreign_tile = valid.clone();
++        phase!(&mut endpoint_foreign_tile)["endpoint_receipt"]["tile_id"] = "other".into();
++        reject("foreign endpoint tile", endpoint_foreign_tile);
++        let mut endpoint_zero_domain = valid;
++        phase!(&mut endpoint_zero_domain)["endpoint_receipt"]["enthalpy_j_m2"] = 1.0.into();
++        reject("zero receipt enthalpy", endpoint_zero_domain);
++        assert!(accepted.is_empty(), "accepted mutations: {accepted:?}");
++    }
++
++    #[test]
++    fn v3_mixed_cold_clocks_are_closed_ordered_and_bare() {
++        let valid = v3_phase_fixture();
++        assert!(validate_v3_phase_body(&valid).is_ok());
++        macro_rules! cold {
++            ($value:expr, $index:expr) => {
++                &mut $value["cold_snow"]["clocks"][$index]["cold"]
++            };
++        }
++        let mut accepted = Vec::new();
++        let mut reject = |label: &'static str, mutated: serde_json::Value| {
++            if validate_v3_phase_body(&mutated).is_ok() {
++                accepted.push(label);
++            }
++        };
++        let mut missing = valid.clone();
++        cold!(&mut missing, 1)
++            .as_object_mut()
++            .expect("cold")
++            .remove("ground");
++        reject("missing cold field", missing);
++        let mut extra = valid.clone();
++        cold!(&mut extra, 1)["extra"] = 0.into();
++        reject("extra cold field", extra);
++        let mut crossed_identity = valid.clone();
++        cold!(&mut crossed_identity, 1)["identity"]["ordinal"] = 2.into();
++        reject("crossed ordinal", crossed_identity);
++        let mut reordered = valid.clone();
++        reordered["cold_snow"]["clocks"]
++            .as_array_mut()
++            .expect("clocks")
++            .swap(1, 2);
++        reject("reordered cold clocks", reordered);
++        let mut bad_bare = valid.clone();
++        cold!(&mut bad_bare, 1)["pre_snow"] = serde_json::json!({"mass_kg_m2":0.0,"enthalpy_j_m2":0.0,"temperature_k":273.15,"thickness_m":0.0,"density_kg_m3":0.0,"age_days":0.0});
++        reject("invalid non-null bare state", bad_bare);
++        let mut contact = valid;
++        cold!(&mut contact, 1)["snow"]["contact_in_j_m2"] = 1.0.into();
++        reject("unpaired cold contact", contact);
++        let mut discontinuous_snow = v3_phase_fixture();
++        discontinuous_snow["cold_snow"]["clocks"][47]["phase"]["pre_snow"]["enthalpy_j_m2"] =
++            (-99.0).into();
++        reject("snow discontinuity", discontinuous_snow);
++        let mut discontinuous_cover = v3_phase_fixture();
++        discontinuous_cover["cold_snow"]["clocks"][47]["phase"]["pre_cover"]["fraction"] =
++            0.4.into();
++        reject("cover discontinuity", discontinuous_cover);
++        let mut cold_cover_extra = v3_phase_fixture();
++        cold!(&mut cold_cover_extra, 1)["pre_cover"]["extra"] = 1.into();
++        reject("cold cover extra", cold_cover_extra);
++        let mut cold_cursor_foreign = v3_phase_fixture();
++        cold!(&mut cold_cursor_foreign, 1)["pre_cover"]["next_clock"]["provider"] = 1.into();
++        reject("cold foreign cursor", cold_cursor_foreign);
++        let mut cold_endpoint_foreign = v3_phase_fixture();
++        cold!(&mut cold_endpoint_foreign, 46)["endpoint_receipt"]["clock_ordinal"] = 45.into();
++        reject("cold foreign receipt", cold_endpoint_foreign);
++        for (label, field, value) in [
++            (
++                "cold radiation array",
++                "hourly_sw_w_m2",
++                serde_json::json!([0.0, -1.0, 0.0, 0.0]),
++            ),
++            (
++                "cold radiation calendar",
++                "utc_day_of_year",
++                serde_json::json!(0),
++            ),
++            (
++                "cold radiation raw hash",
++                "raw_basis_sha256",
++                serde_json::json!("bad"),
++            ),
++            (
++                "cold radiation fraction",
++                "carried_fraction",
++                serde_json::json!(2.0),
++            ),
++            (
++                "cold radiation hour",
++                "hour_start_epoch_s",
++                serde_json::json!(1800),
++            ),
++        ] {
++            let mut invalid = v3_phase_fixture();
++            cold!(&mut invalid, 1)["radiation"] =
++                invalid["cold_snow"]["clocks"][47]["phase"]["radiation"].clone();
++            cold!(&mut invalid, 1)["radiation"][field] = value;
++            reject(label, invalid);
++        }
++        assert!(accepted.is_empty(), "accepted mutations: {accepted:?}");
++    }
++
++    #[test]
++    fn duplicate_free_json_rejects_nested_duplicate_and_accepts_reordered_header() {
++        assert!(
++            duplicate_free_json(
++                br#"{"schema":"x","cold_snow":{"integrals":{"melt_kg_m2":0,"melt_kg_m2":1}}}"#
++            )
++            .is_err()
++        );
++        assert!(
++            duplicate_free_json(br#"{"version":3,"schema":"openwepp.native-daily-sink"}"#).is_ok()
++        );
++    }
++
++    #[test]
++    fn v3_phase_history_and_receipt_identity_mutations_reject() {
++        let valid = v3_phase_fixture();
++        assert!(validate_v3_phase_body(&valid).is_ok());
++        let mut accepted = Vec::new();
++        let mut reject = |label: &'static str, mutated: serde_json::Value| {
++            if validate_v3_phase_body(&mutated).is_ok() {
++                accepted.push(label);
++            }
++        };
++
++        let mut foreign_run = valid.clone();
++        foreign_run["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][0]["run_id"] =
++            99.into();
++        reject("foreign run", foreign_run);
++        let mut foreign_provider = valid.clone();
++        foreign_provider["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"]
++            [0]["provider"] = 7.into();
++        reject("foreign provider", foreign_provider);
++        let mut foreign_clock = valid.clone();
++        foreign_clock["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][0]["clock_ordinal"] =
++            1.into();
++        reject("foreign clock", foreign_clock);
++        let mut reversed = valid.clone();
++        reversed["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"] = serde_json::json!([
++            {"kind":"condensation","run_id":20240501,"tile":0,"provider":0,"clock_ordinal":0,"mass_kg_m2":0.3,"receipt_id":"phase-history:20240501:0:0:0:condensation"},
++            {"kind":"frost","run_id":20240501,"tile":0,"provider":0,"clock_ordinal":0,"mass_kg_m2":0.2,"receipt_id":"phase-history:20240501:0:0:0:frost"}
++        ]);
++        reject("reversed history", reversed);
++        let mut duplicate_kind = valid.clone();
++        duplicate_kind["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][1]
++            ["kind"] = "frost".into();
++        reject("duplicate kind", duplicate_kind);
++        let mut omitted = valid.clone();
++        omitted["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"]
++            .as_array_mut()
++            .expect("receipts")
++            .remove(0);
++        reject("omitted receipt", omitted);
++        let mut wrong_mass = valid.clone();
++        wrong_mass["cold_snow"]["clocks"][47]["phase"]["age_history"]["history_receipts"][0]["mass_kg_m2"] =
++            0.9.into();
++        reject("wrong receipt mass", wrong_mass);
++        for (field, value) in [("mass_kg_m2", 0.2), ("enthalpy_j_m2", 1.0)] {
++            let mut wrong_drainage = valid.clone();
++            wrong_drainage["cold_snow"]["clocks"][47]["phase"]["litter_drainage"][field] =
++                value.into();
++            reject(field, wrong_drainage);
++        }
++        let mut wrong_receiver = valid.clone();
++        wrong_receiver["cold_snow"]["clocks"][47]["phase"]["litter_drainage"]["receiver_id"] =
++            "ground".into();
++        reject("wrong receiver", wrong_receiver);
++        let mut null_drainage = valid.clone();
++        null_drainage["cold_snow"]["clocks"][47]["phase"]["litter_drainage"] =
++            serde_json::Value::Null;
++        reject("null drainage", null_drainage);
++        let mut crossed_ids = valid;
++        crossed_ids["phase_continuation"]["daily"]["phase_clock_ids"][0]["ordinal"] = 1.into();
++        reject("crossed clock ids", crossed_ids);
++        assert!(accepted.is_empty(), "accepted mutations: {accepted:?}");
++    }
+ }

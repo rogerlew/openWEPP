@@ -1,0 +1,32 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: variable does not need to be mutable
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2824:20
+     |
+2824 |                    mut owner: NativeGroundConsumer,
+     |                    ----^^^^^
+     |                    |
+     |                    help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2826:20
+     |
+2826 |                    mut snow: NativeGroundDrySnow,
+     |                    ----^^^^
+     |                    |
+     |                    help: remove this `mut`
+
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.74s
+────────────
+ Nextest run ID d2b1d1fe-5a07-41b1-b671-8e3c7cd32c2e with nextest profile: default
+    Starting 2 tests across 7 binaries (885 tests skipped)
+        PASS [   2.346s] (1/2) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+        PASS [   5.155s] (2/2) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ng40_physical_isothermal_vapor_arms_match_independent_oracle
+────────────
+     Summary [   5.157s] 2 tests run: 2 passed, 885 skipped

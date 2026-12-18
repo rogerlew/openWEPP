@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.08s
+────────────
+ Nextest run ID 8ddb635c-76f8-409f-bf10-15023c919477 with nextest profile: default
+    Starting 13 tests across 1 binary (27 tests skipped)
+        PASS [   0.004s] ( 1/13) openwepp-hillslope-output native_daily_sink::tests::wb14_accepts_balanced_snapshot_and_rejects_ingress_and_floor_drift
+        PASS [   0.004s] ( 2/13) openwepp-hillslope-output native_daily_sink::tests::v2_combined_residuals_reject_finite_operand_overflow
+        PASS [   0.004s] ( 3/13) openwepp-hillslope-output native_daily_sink::tests::v1_signed_zero_contact_is_not_accumulated_and_nonzero_rejects
+        PASS [   0.004s] ( 4/13) openwepp-hillslope-output native_daily_sink::tests::v2_ground_scale_retains_opposite_clock_contacts_without_a_third_term
+        PASS [   0.005s] ( 5/13) openwepp-hillslope-output native_daily_sink::tests::closure_accepts_balanced_snapshot_and_rejects_mass_energy_and_phase_drift
+        PASS [   0.005s] ( 6/13) openwepp-hillslope-output native_daily_sink::tests::closure_accounts_for_sealed_inward_snow_drain_before_validation
+        PASS [   0.006s] ( 7/13) openwepp-hillslope-output native_daily_sink::tests::helper_rejects_nonfinite_and_missing_endpoint
+        PASS [   0.006s] ( 8/13) openwepp-hillslope-output native_daily_sink::tests::v2_snow_daily_scale_counts_global_endpoints_once
+        PASS [   0.006s] ( 9/13) openwepp-hillslope-output native_daily_sink::tests::v2_hourly_contact_join_is_exact_and_retains_unsigned_scale
+        PASS [   0.004s] (10/13) openwepp-hillslope-output native_daily_sink::tests::v2_snow_rejects_a_cancelling_bad_clock_and_contact_mismatch
+        PASS [   0.005s] (11/13) openwepp-hillslope-output native_daily_sink::tests::v2_snow_rejects_prefix_drift_and_discontinuous_state_or_cover
+        PASS [   0.006s] (12/13) openwepp-hillslope-output native_daily_sink::tests::v3_snow_clock_and_prefix_closure_use_strict_absolute_limits
+        PASS [   0.005s] (13/13) openwepp-hillslope-output native_daily_sink::tests::v3_snow_reconstructs_48_clock_algebra_and_rejects_cancelled_corruption
+────────────
+     Summary [   0.016s] 13 tests run: 13 passed, 27 skipped

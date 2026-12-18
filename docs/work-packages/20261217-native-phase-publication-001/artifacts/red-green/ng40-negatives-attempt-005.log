@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.16s
+────────────
+ Nextest run ID 013a6e04-73e2-4cd6-aa81-80ab1f5f4f7d with nextest profile: default
+    Starting 1 test across 7 binaries (886 tests skipped)
+        FAIL [   6.106s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 859 filtered out; finished in 6.10s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically' (4157281) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2840:13:
+    assertion `left == right` failed: near capacity over trial
+      left: Ok((NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(2.3894076842853944), capacity_state: Free, liquid: AreaMass(2.3894076842853944), ice: AreaMass(0.0), enthalpy: AreaEnergy(810798.2142955514), temperature: TemperatureKelvin(274.2835667772439) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19607630.308441095), temperature: TemperatureKelvin(279.9442221128825) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631443.675157774), temperature: TemperatureKelvin(279.99948636611225) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631663.6326325), temperature: TemperatureKelvin(279.99999682671734) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631664.993644077), temperature: TemperatureKelvin(279.99999998524964) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631664.99997633), temperature: TemperatureKelvin(279.99999999994503) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631664.999999937), temperature: TemperatureKelvin(279.99999999999983) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631665.00000001), temperature: TemperatureKelvin(280.0) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631665.00000001), temperature: TemperatureKelvin(280.0) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631665.00000001), temperature: TemperatureKelvin(280.0) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631665.00000001), temperature: TemperatureKelvin(280.0) }] }, 0.15756357832131873, 0.0, Phase(NativeGroundPhaseReport { pre_mass_kg_m2: 0.16, pre_enthalpy_j_m2: 0.0, onset_mass_kg_m2: 0.16, post_phase_mass_kg_m2: 0.15756357832131873, onset_elapsed_s: 0.0, prefix_elapsed_s: 0.0, remainder_elapsed_s: 1800.0, frost_kg_m2: 0.0, sublimation_kg_m2: 0.0, condensation_kg_m2: 0.0, evaporation_kg_m2: 0.0, melt_kg_m2: 0.0024364216786812794, drainage_kg_m2: 0.0024364216786812794, drainage_enthalpy_j_m2: 812.7902720080748, phase_heat_j_m2: 812.7902720080748, frost_vapor_in_j_m2: 0.0, sublimation_vapor_out_j_m2: 0.0, condensation_vapor_in_j_m2: 0.0, evaporation_vapor_out_j_m2: 0.0, snow_sw_j_m2: 0.0, snow_lw_j_m2: 564.4132409131913, snow_sensible_j_m2: 18.87101711454557, litter_to_snow_j_m2: 229.50601398033612, litter_sw_j_m2: 0.0, litter_lw_j_m2: 14592.747099929002, litter_sensible_j_m2: -12317.62905311497, litter_condensation_kg_m2: 0.0, litter_evaporation_kg_m2: 0.01302873639328651, litter_condensation_energy_j_m2: 0.0, litter_evaporation_energy_j_m2: 36960.85781707851, soil_faces_j_m2: [-24257.390148347633, -222.6985894327844, -1.3737471972535795, -0.006379688154994045, -2.375446670330473e-5, -7.381099180546163e-8, -1.7493253906698742e-10, 0.0, 0.0, 0.0], accepted_pairs: 2048, rejected_pairs: 1029, pre_age_days: 0.0, onset_age_days: 0.0, post_age_days: 0.020833333333333568 })))
+     right: Err(Unsupported("resolved litter water"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   6.109s] 1 test run: 0 passed, 1 failed, 886 skipped
+        FAIL [   6.106s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 859 filtered out; finished in 6.10s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically' (4157281) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2840:13:
+    assertion `left == right` failed: near capacity over trial
+      left: Ok((NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(2.3894076842853944), capacity_state: Free, liquid: AreaMass(2.3894076842853944), ice: AreaMass(0.0), enthalpy: AreaEnergy(810798.2142955514), temperature: TemperatureKelvin(274.2835667772439) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19607630.308441095), temperature: TemperatureKelvin(279.9442221128825) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631443.675157774), temperature: TemperatureKelvin(279.99948636611225) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631663.6326325), temperature: TemperatureKelvin(279.99999682671734) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631664.993644077), temperature: TemperatureKelvin(279.99999998524964) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631664.99997633), temperature: TemperatureKelvin(279.99999999994503) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631664.999999937), temperature: TemperatureKelvin(279.99999999999983) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631665.00000001), temperature: TemperatureKelvin(280.0) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631665.00000001), temperature: TemperatureKelvin(280.0) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631665.00000001), temperature: TemperatureKelvin(280.0) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19631665.00000001), temperature: TemperatureKelvin(280.0) }] }, 0.15756357832131873, 0.0, Phase(NativeGroundPhaseReport { pre_mass_kg_m2: 0.16, pre_enthalpy_j_m2: 0.0, onset_mass_kg_m2: 0.16, post_phase_mass_kg_m2: 0.15756357832131873, onset_elapsed_s: 0.0, prefix_elapsed_s: 0.0, remainder_elapsed_s: 1800.0, frost_kg_m2: 0.0, sublimation_kg_m2: 0.0, condensation_kg_m2: 0.0, evaporation_kg_m2: 0.0, melt_kg_m2: 0.0024364216786812794, drainage_kg_m2: 0.0024364216786812794, drainage_enthalpy_j_m2: 812.7902720080748, phase_heat_j_m2: 812.7902720080748, frost_vapor_in_j_m2: 0.0, sublimation_vapor_out_j_m2: 0.0, condensation_vapor_in_j_m2: 0.0, evaporation_vapor_out_j_m2: 0.0, snow_sw_j_m2: 0.0, snow_lw_j_m2: 564.4132409131913, snow_sensible_j_m2: 18.87101711454557, litter_to_snow_j_m2: 229.50601398033612, litter_sw_j_m2: 0.0, litter_lw_j_m2: 14592.747099929002, litter_sensible_j_m2: -12317.62905311497, litter_condensation_kg_m2: 0.0, litter_evaporation_kg_m2: 0.01302873639328651, litter_condensation_energy_j_m2: 0.0, litter_evaporation_energy_j_m2: 36960.85781707851, soil_faces_j_m2: [-24257.390148347633, -222.6985894327844, -1.3737471972535795, -0.006379688154994045, -2.375446670330473e-5, -7.381099180546163e-8, -1.7493253906698742e-10, 0.0, 0.0, 0.0], accepted_pairs: 2048, rejected_pairs: 1029, pre_age_days: 0.0, onset_age_days: 0.0, post_age_days: 0.020833333333333568 })))
+     right: Err(Unsupported("resolved litter water"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

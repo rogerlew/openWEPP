@@ -1,0 +1,168 @@
+{
+  "inverse_evaluations": [
+    [
+      -2735.0399999999954,
+      2190.1521695020183
+    ],
+    [
+      -1.0,
+      1.963717136804208
+    ],
+    [
+      -2247.56295644266,
+      1957.9292204429048
+    ],
+    [
+      -1942.8093986570025,
+      1797.4052609670748
+    ],
+    [
+      -1947.7354916489232,
+      1800.1132476594082
+    ],
+    [
+      -1947.5294830658893,
+      1800.0000805173167
+    ],
+    [
+      -1947.5293364973418,
+      1800.0000000000064
+    ],
+    [
+      -1947.5293364972908,
+      1799.9999999999543
+    ]
+  ],
+  "initial_snow_mass": 0.16,
+  "initial_snow_enthalpy": -1947.5293364973418,
+  "initial_snow_temperature": 267.353781736615,
+  "onset_coarse": 1800.0000000000064,
+  "onset_fine": 1800.0000000000064,
+  "initial_column": {
+    "litter": {
+      "liquid_kg_m2": 0.0,
+      "ice_kg_m2": 0.0,
+      "enthalpy_j_m2": 3300.000000000068,
+      "temperature_k": 274.8,
+      "total_water_kg_m2": 0.0
+    },
+    "soil": [
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      },
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      },
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      },
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      },
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      },
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      },
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      },
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      },
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      },
+      {
+        "total_water_kg_m2": 50.0,
+        "liquid_kg_m2": 50.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 19631665.00000001,
+        "temperature_k": 280.0
+      }
+    ]
+  },
+  "cover": 0.015998634806462315,
+  "fixed_weather": {
+    "area_id": "area",
+    "boundary": {
+      "area_id": "area",
+      "canopy_provider_id": null,
+      "displacement_m": 0,
+      "emissivity_1": 0.96,
+      "ground_roughness_m": 0.01,
+      "momentum_roughness_m": 0.01,
+      "neutral": true,
+      "nir_albedo_1": 0.18,
+      "pai_1": 0,
+      "pressure_pa": 90000,
+      "provider_id": "provider",
+      "reference_height_m": 2,
+      "vis_albedo_1": 0.1,
+      "wind_m_s": 0.2
+    },
+    "duration_s": 3600,
+    "forcing": {
+      "boundary_temperature_k": 274.0,
+      "ground_snow_kg_m2": 0,
+      "lw_down_w_m2": 330,
+      "rain_kg_m2_s": 0,
+      "specific_humidity_kg_kg": 0.003809912007849243,
+      "sw_diffuse_nir_w_m2": 0,
+      "sw_diffuse_vis_w_m2": 0,
+      "sw_direct_nir_w_m2": 0,
+      "sw_direct_vis_w_m2": 0,
+      "terminal_packet": false
+    },
+    "interval_id": 48,
+    "provenance": {
+      "assumptions": [
+        "synthetic declared assumption"
+      ],
+      "method": "declared_assumption",
+      "producer_id": "synthetic",
+      "source_uri": "synthetic://native-a"
+    },
+    "provider_id": "provider",
+    "start_epoch_s": 169200,
+    "trace": false
+  },
+  "zero_vapor_q": 0.00423503058597626
+}

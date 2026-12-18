@@ -1,0 +1,18 @@
+{
+  "command": "OPENWEPP_TASK_ID=native-phase-security tools/dev/develop cargo deny --locked check",
+  "exit": 1,
+  "log_sha256": "b169fc365aedd890b194059b4d160a95825a85c50455674906bd6ec1c58dcc84",
+  "error_headers": [
+    "error[unmaintained]: chrono is unmaintained",
+    "error[vulnerability]: Exponential event growth with `ENABLE_WIKILINKS`",
+    "error[vulnerability]: Quadratic parsing of nested image wikilinks with `ENABLE_WIKILINKS`",
+    "error[vulnerability]: Unbounded memory allocation in `thrift` binary protocol `read_bytes`",
+    "error[unmaintained]: unsafe-libyaml is unmaintained",
+    "error[vulnerability]: Data from an abandoned stream leaks into the next stream on a reused context",
+    "error[vulnerability]: `Seekable::decompress` sets a `Vec` length beyond its capacity for offsets past the end",
+    "error[vulnerability]: Uninitialized memory exposed when streaming decompression of a legacy frame fails",
+    "error[vulnerability]: WebAssembly allocator shim corrupts memory on allocation failure",
+    "error[yanked]: detected yanked crate (try `cargo update -p pin-project-lite`)"
+  ],
+  "disposition": "FAIL; advisories remain unmet, licenses/bans/sources passed; no dependency changes or waiver"
+}

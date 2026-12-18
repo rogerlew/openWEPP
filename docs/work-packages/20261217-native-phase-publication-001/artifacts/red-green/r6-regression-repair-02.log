@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.15s
+────────────
+ Nextest run ID d8225d0f-d20b-4236-8a85-06a973c7d1c7 with nextest profile: default
+    Starting 4 tests across 7 binaries (881 tests skipped)
+        FAIL [   1.208s] (3/4) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 857 filtered out; finished in 1.20s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset' (3688102) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2908:14:
+    authoritative warming endpoint: Unsupported("resolved snow phase")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 1 test still running
+────────────
+     Summary [   3.001s] 4 tests run: 3 passed, 1 failed, 881 skipped
+        FAIL [   1.208s] (3/4) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 857 filtered out; finished in 1.20s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset' (3688102) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2908:14:
+    authoritative warming endpoint: Unsupported("resolved snow phase")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

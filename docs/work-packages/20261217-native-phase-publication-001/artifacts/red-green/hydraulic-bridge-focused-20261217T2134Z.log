@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.67s
+────────────
+ Nextest run ID a397170f-ac32-4134-a90f-2213f1646cbc with nextest profile: default
+    Starting 23 tests across 14 binaries (367 tests skipped)
+        PASS [   0.006s] ( 1/23) openwepp-runner hillslope::supplied_native_publication::tests::impossible_interval_or_calendar_identity_is_rejected_before_writing
+        PASS [   0.007s] ( 2/23) openwepp-runner hillslope::supplied_native_publication::tests::duplicate_free_json_rejects_nested_duplicate_and_accepts_reordered_header
+        PASS [   0.008s] ( 3/23) openwepp-runner hillslope::supplied_native_publication::tests::sparse_sink_header_rejects_each_nonmatching_identity_before_writing
+        PASS [   0.009s] ( 4/23) openwepp-runner hillslope::supplied_native_publication::tests::symlink_target_preserves_sentinel
+        PASS [   0.011s] ( 5/23) openwepp-runner hillslope::supplied_native_publication::tests::cleanup_failure_retains_primary_and_cleanup_context
+        PASS [   0.011s] ( 6/23) openwepp-runner hillslope::supplied_native_publication::tests::first_publish_and_identical_retry_leave_bytes_unchanged
+        PASS [   0.011s] ( 7/23) openwepp-runner hillslope::supplied_native_publication::tests::raced_result_replacement_is_preserved_during_rollback
+        PASS [   0.011s] ( 8/23) openwepp-runner hillslope::supplied_native_publication::tests::malformed_duplicate_and_nonregular_targets_preserve_sentinel
+        PASS [   0.011s] ( 9/23) openwepp-runner hillslope::supplied_native_publication::tests::unknown_manifest_field_rejects_without_touching_result
+        PASS [   0.012s] (10/23) openwepp-runner hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked
+        PASS [   0.013s] (11/23) openwepp-runner hillslope::supplied_native_publication::tests::conflicting_or_orphaned_targets_reject
+        PASS [   0.014s] (12/23) openwepp-runner hillslope::supplied_native_publication::tests::late_failure_cleans_only_new_result_and_keeps_earlier_day
+        PASS [   0.007s] (13/23) openwepp-runner hillslope::supplied_native_publication::tests::v2_sink_closed_grammar_rejects_malformed_variants_before_filesystem_mutation
+        PASS [   0.047s] (14/23) openwepp-runner hillslope::supplied_native_publication::tests::v3_raw_ground_rejects_hourly_vapor_and_wb14_aliases
+        PASS [   0.058s] (15/23) openwepp-runner hillslope::supplied_native_publication::tests::real_native_daily_serializer_sink_publishes_with_exact_identity
+        PASS [   0.086s] (16/23) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject
+        PASS [   0.103s] (17/23) openwepp-runner hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined
+        PASS [   0.116s] (18/23) openwepp-runner hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+        PASS [   0.121s] (19/23) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+        PASS [   0.184s] (20/23) openwepp-runner hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare
+        PASS [   2.542s] (21/23) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication
+        PASS [   4.265s] (22/23) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication
+        PASS [   4.329s] (23/23) openwepp-runner hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression
+────────────
+     Summary [   4.331s] 23 tests run: 23 passed, 367 skipped

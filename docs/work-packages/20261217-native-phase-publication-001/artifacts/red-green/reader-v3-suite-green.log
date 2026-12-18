@@ -1,0 +1,68 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID ff7a0a6e-5d64-4b64-b1b7-b5f9398b72a3 with nextest profile: default
+    Starting 19 tests across 14 binaries (368 tests skipped)
+        PASS [   0.007s] ( 1/19) openwepp-runner hillslope::supplied_native_publication::tests::impossible_interval_or_calendar_identity_is_rejected_before_writing
+        PASS [   0.008s] ( 2/19) openwepp-runner hillslope::supplied_native_publication::tests::symlink_target_preserves_sentinel
+        PASS [   0.008s] ( 3/19) openwepp-runner hillslope::supplied_native_publication::tests::v2_sink_closed_grammar_rejects_malformed_variants_before_filesystem_mutation
+        PASS [   0.009s] ( 4/19) openwepp-runner hillslope::supplied_native_publication::tests::sparse_sink_header_rejects_each_nonmatching_identity_before_writing
+        PASS [   0.009s] ( 5/19) openwepp-runner hillslope::supplied_native_publication::tests::cleanup_failure_retains_primary_and_cleanup_context
+        PASS [   0.009s] ( 6/19) openwepp-runner hillslope::supplied_native_publication::tests::unknown_manifest_field_rejects_without_touching_result
+        PASS [   0.010s] ( 7/19) openwepp-runner hillslope::supplied_native_publication::tests::raced_result_replacement_is_preserved_during_rollback
+        PASS [   0.010s] ( 8/19) openwepp-runner hillslope::supplied_native_publication::tests::malformed_duplicate_and_nonregular_targets_preserve_sentinel
+        PASS [   0.009s] ( 9/19) openwepp-runner hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked
+        PASS [   0.009s] (10/19) openwepp-runner hillslope::supplied_native_publication::tests::duplicate_free_json_rejects_nested_duplicate_and_accepts_reordered_header
+        PASS [   0.010s] (11/19) openwepp-runner hillslope::supplied_native_publication::tests::first_publish_and_identical_retry_leave_bytes_unchanged
+        PASS [   0.010s] (12/19) openwepp-runner hillslope::supplied_native_publication::tests::conflicting_or_orphaned_targets_reject
+        PASS [   0.012s] (13/19) openwepp-runner hillslope::supplied_native_publication::tests::late_failure_cleans_only_new_result_and_keeps_earlier_day
+        FAIL [   0.053s] (14/19) openwepp-runner hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 300 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical' (3812671) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:962:49:
+    index out of bounds: the len is 9 but the index is 9
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 5 tests still running
+        PASS [   0.055s] (15/19) openwepp-runner hillslope::supplied_native_publication::tests::real_native_daily_serializer_sink_publishes_with_exact_identity
+        PASS [   0.061s] (16/19) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+        PASS [   0.069s] (17/19) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject
+        PASS [   0.074s] (18/19) openwepp-runner hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined
+        PASS [   0.123s] (19/19) openwepp-runner hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare
+────────────
+     Summary [   0.125s] 19 tests run: 18 passed, 1 failed, 368 skipped
+        FAIL [   0.053s] (14/19) openwepp-runner hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 300 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical' (3812671) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:962:49:
+    index out of bounds: the len is 9 but the index is 9
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,8 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+baseline: PASS
+contact-energy-compensation: REJECT
+drain-melt-compensation: REJECT
+history-drain-compensation: REJECT

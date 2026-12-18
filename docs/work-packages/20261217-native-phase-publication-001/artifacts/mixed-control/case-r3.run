@@ -1,0 +1,9 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "ng40-late-arrival-control"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v2 = "ng40-late-arrival-v2-r3.json"
+
+[outputs]
+native_daily = "native-days"

@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.16s
+────────────
+ Nextest run ID f80fd82d-2a0a-4fc4-937d-efbfcfc3ebd9 with nextest profile: default
+    Starting 2 tests across 7 binaries (885 tests skipped)
+        PASS [   5.242s] (1/2) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ng40_physical_isothermal_vapor_arms_match_independent_oracle
+        PASS [   5.602s] (2/2) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+────────────
+     Summary [   5.605s] 2 tests run: 2 passed, 885 skipped

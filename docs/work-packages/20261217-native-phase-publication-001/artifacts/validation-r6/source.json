@@ -1,0 +1,22 @@
+{
+  "head": "c3c55c615f78c4477ed8cbe9621fdb7b881ab766",
+  "index_sha256": "2fca8deab3e99c8e326eb31ddf187e7b9310e9e0d94328477464801e9138ad15",
+  "patch_sha256": "95064b1584cd3f43fb36314a0c84379be3478c00c04421285701482ae2e44fe5",
+  "files_sha256": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "51bd238c45d7f77fc94511ef98e04807c578a3b32bc6085576ceffffe5cc1267",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "e0da4a3ac1b86c90cc893e5afa19dc6196807b486b2882743f72f34c7354da42",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "4ad7c1a5899ee0fa9fd669623e46b9a7f003865878a7d67cd3fa1bbc1db37c54",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "78eb876b051d4703430fedc27f8f48f4c5af4a85e425507e2928e8aa4660a343",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs": "ac1acafa1d97c422d4478ca3b179586f0a5dc8b68125860cbd6f658ef0646a56",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "b0afb001edd80745fdfd3189fc91762353028285856832c72a4a443b76c93107",
+    "crates/openwepp-hillslope-orchestrator/src/snow_cover.rs": "933dbccebcc4c0e043b3d10e60f1b1ee5e9b30c6ab383080ad510fcdc5aef49d",
+    "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "ed11f8510e68789e132608f5b9fed500006c005eb6b1786ecdb3ca8ce039298f",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "0580781c75b0a60c6f848436c67566a130492883e098ec94dd1faf9f3ef289e4",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "e6fe6a0530f12d0779865de8503f631b4653daa3b6628fb49822415dcc8cb20f",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "ad2079aef5e387bf047da7221ea3b9ff68ab3ad4360edc25a7a52006ac84398d",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "570e51bf28e594b05df201c9c26bf4caa198f55afbc1c765f31c7b0bc9730cf8",
+    "docs/work-packages/20261217-native-phase-publication-001/package.md": "9910e7f8533da92fc215981859c16d5acd09a5175435e86b41d9f1931d144e54"
+  },
+  "tmpdir": "/tmp/owphase-tce_u73e",
+  "command": "tools/dev/develop bash -eu -c export TMPDIR=<recorded>; tools/dev/heavy cargo nextest run --locked --workspace --profile full --status-level fail"
+}

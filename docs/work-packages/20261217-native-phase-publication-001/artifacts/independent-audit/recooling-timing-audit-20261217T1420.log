@@ -1,0 +1,12 @@
+command=LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu .venv/bin/python docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/run-recooling-timing-audit.py
+dc5e83be76bf3197d62077cfb50acacf52e10d7011be9643998044366064fbdc  docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/run-recooling-timing-audit.py
+471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14  docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py
+4f49086e750be2802692be29196eb12711f6b9150c0e91e21e0c1203eaa22457  docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_v3_audit.py
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/run-recooling-timing-audit.py", line 21, in <module>
+    daily=audit.reconstruct_v3_whole_daily(sink)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_v3_audit.py", line 304, in reconstruct_v3_whole_daily
+    if actual != value: raise PhaseUnsupported("raw combined scale "+key)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_phase_reference.PhaseUnsupported: raw combined scale energy_scale_j_m2

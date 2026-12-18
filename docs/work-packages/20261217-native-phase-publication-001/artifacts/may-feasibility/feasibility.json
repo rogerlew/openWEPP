@@ -1,0 +1,415 @@
+{
+  "status": "MAY_INDEPENDENT_TRAJECTORY_NOT_ESTABLISHED",
+  "input_path": "docs/work-packages/20261217-native-phase-publication-001/artifacts/baseline-may/run/full-may-control-v2.json",
+  "input_sha256": "9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75",
+  "parser_result": "PASS48inputclocks",
+  "bare_probe": {
+    "status": "REFERENCE_SCOPE_REJECTION",
+    "error": "cold RHS material/cover domain",
+    "physical_may_failure": false
+  },
+  "first_arrival_endpoint_ordinal": 9,
+  "first_occupied_ordinal": 10,
+  "bare_intervals_required": 10,
+  "bare_duration_s": 18000,
+  "input_only_arrival_mass_enthalpy_cover": [
+    0.0036,
+    -17.540609330314524,
+    {
+      "fraction": 0.0003599999844480008,
+      "history_kg_m2": 720279.3009522165,
+      "prior_drainage_kg_m2": 0.0,
+      "shape_exponent": 8.0,
+      "sigma_topo_m": 25.0
+    }
+  ],
+  "input_initial_ground_caloric_map": {
+    "litter": {
+      "total_water_kg_m2": 0.0,
+      "liquid_kg_m2": 0.0,
+      "ice_kg_m2": 0.0,
+      "temperature_k": 282.0,
+      "enthalpy_j_m2": 23010.885000000057
+    },
+    "soil": [
+      {
+        "total_water_kg_m2": 14.771471244819153,
+        "liquid_kg_m2": 14.771471244819153,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 280.23,
+        "enthalpy_j_m2": 5756666.267421877
+      },
+      {
+        "total_water_kg_m2": 15.99855055291679,
+        "liquid_kg_m2": 15.99855055291679,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 280.23,
+        "enthalpy_j_m2": 6170828.384145857
+      },
+      {
+        "total_water_kg_m2": 31.645661352127934,
+        "liquid_kg_m2": 31.645661352127934,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 279.06,
+        "enthalpy_j_m2": 11971248.069445826
+      },
+      {
+        "total_water_kg_m2": 30.280453775735015,
+        "liquid_kg_m2": 30.280453775735015,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 279.06,
+        "enthalpy_j_m2": 11519518.618931832
+      },
+      {
+        "total_water_kg_m2": 63.92206372980854,
+        "liquid_kg_m2": 63.92206372980854,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 278.425,
+        "enthalpy_j_m2": 23925973.450865157
+      },
+      {
+        "total_water_kg_m2": 55.393488127895985,
+        "liquid_kg_m2": 55.393488127895985,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 277.79,
+        "enthalpy_j_m2": 20751890.462340895
+      },
+      {
+        "total_water_kg_m2": 54.437615640797276,
+        "liquid_kg_m2": 54.437615640797276,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 277.79,
+        "enthalpy_j_m2": 20448938.74061601
+      },
+      {
+        "total_water_kg_m2": 30.91843826417368,
+        "liquid_kg_m2": 30.91843826417368,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 277.6066666666667,
+        "enthalpy_j_m2": 12080662.930003088
+      },
+      {
+        "total_water_kg_m2": 35.380993491330344,
+        "liquid_kg_m2": 35.380993491330344,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 277.24,
+        "enthalpy_j_m2": 13647616.975915242
+      },
+      {
+        "total_water_kg_m2": 36.213044096422365,
+        "liquid_kg_m2": 36.213044096422365,
+        "ice_kg_m2": 0.0,
+        "temperature_k": 277.24,
+        "enthalpy_j_m2": 14219643.249422736
+      }
+    ]
+  },
+  "input_weather": [
+    {
+      "hour": 0,
+      "Ta_k": 277.1,
+      "q_kg_kg": 0.00208983532409668,
+      "LW_w_m2": 247.7,
+      "SW_total_w_m2": 329.373946668604,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 9.971238639206266
+    },
+    {
+      "hour": 1,
+      "Ta_k": 276.3,
+      "q_kg_kg": 0.002139818750610352,
+      "LW_w_m2": 232.3,
+      "SW_total_w_m2": 150.59550856461408,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 8.509312545676062
+    },
+    {
+      "hour": 2,
+      "Ta_k": 274.7,
+      "q_kg_kg": 0.002079919771728516,
+      "LW_w_m2": 221.7,
+      "SW_total_w_m2": 22.973684970376635,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 7.853725230742415
+    },
+    {
+      "hour": 3,
+      "Ta_k": 273.5,
+      "q_kg_kg": 0.0025763040625000006,
+      "LW_w_m2": 223.1,
+      "SW_total_w_m2": 0.0,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 4.906179776567508
+    },
+    {
+      "hour": 4,
+      "Ta_k": 273.7,
+      "q_kg_kg": 0.0027493922210693363,
+      "LW_w_m2": 272.7,
+      "SW_total_w_m2": 0.0,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 4.366600508404679
+    },
+    {
+      "hour": 5,
+      "Ta_k": 271.8,
+      "q_kg_kg": 0.0027769600010000006,
+      "LW_w_m2": 213.7,
+      "SW_total_w_m2": 0.0,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 4.418257575108088
+    },
+    {
+      "hour": 6,
+      "Ta_k": 271.2,
+      "q_kg_kg": 0.0026643200010000004,
+      "LW_w_m2": 204.9,
+      "SW_total_w_m2": 0.0,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 5.421558816429091
+    },
+    {
+      "hour": 7,
+      "Ta_k": 270.90000000000003,
+      "q_kg_kg": 0.0026694400010000004,
+      "LW_w_m2": 210.3,
+      "SW_total_w_m2": 0.0,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 6.402507321354658
+    },
+    {
+      "hour": 8,
+      "Ta_k": 270.0,
+      "q_kg_kg": 0.0027238400010000004,
+      "LW_w_m2": 203.4,
+      "SW_total_w_m2": 0.0,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 6.855603547463929
+    },
+    {
+      "hour": 9,
+      "Ta_k": 269.5,
+      "q_kg_kg": 0.002744528613891602,
+      "LW_w_m2": 200.6,
+      "SW_total_w_m2": 0.0,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 6.942744414134802
+    },
+    {
+      "hour": 10,
+      "Ta_k": 269.3,
+      "q_kg_kg": 0.0027703370397949225,
+      "LW_w_m2": 199.8,
+      "SW_total_w_m2": 0.0,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 6.546823657316577
+    },
+    {
+      "hour": 11,
+      "Ta_k": 269.0,
+      "q_kg_kg": 0.0028630513995361335,
+      "LW_w_m2": 199.0,
+      "SW_total_w_m2": 0.0,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 6.846933620241984
+    },
+    {
+      "hour": 12,
+      "Ta_k": 269.0,
+      "q_kg_kg": 0.0028545660461425787,
+      "LW_w_m2": 200.0,
+      "SW_total_w_m2": 2.1502712992163966,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 5.743343973679445
+    },
+    {
+      "hour": 13,
+      "Ta_k": 269.90000000000003,
+      "q_kg_kg": 0.002703861794433594,
+      "LW_w_m2": 201.2,
+      "SW_total_w_m2": 93.38365878105594,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 4.403827880378615
+    },
+    {
+      "hour": 14,
+      "Ta_k": 271.3,
+      "q_kg_kg": 0.0025379063610839847,
+      "LW_w_m2": 203.3,
+      "SW_total_w_m2": 291.62775043896374,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 3.847037821493311
+    },
+    {
+      "hour": 15,
+      "Ta_k": 272.8,
+      "q_kg_kg": 0.0024826102362060553,
+      "LW_w_m2": 209.5,
+      "SW_total_w_m2": 491.44655082493495,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 5.059169892383532
+    },
+    {
+      "hour": 16,
+      "Ta_k": 274.40000000000003,
+      "q_kg_kg": 0.002370490092773438,
+      "LW_w_m2": 233.5,
+      "SW_total_w_m2": 629.6686996879231,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 7.00940083031353
+    },
+    {
+      "hour": 17,
+      "Ta_k": 275.6,
+      "q_kg_kg": 0.0023047869378662114,
+      "LW_w_m2": 229.9,
+      "SW_total_w_m2": 793.2997242862239,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 7.4570034196049555
+    },
+    {
+      "hour": 18,
+      "Ta_k": 276.5,
+      "q_kg_kg": 0.0022685700531005866,
+      "LW_w_m2": 225.8,
+      "SW_total_w_m2": 908.0891437399995,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 7.2897187874430385
+    },
+    {
+      "hour": 19,
+      "Ta_k": 277.40000000000003,
+      "q_kg_kg": 0.0021841291918945314,
+      "LW_w_m2": 221.6,
+      "SW_total_w_m2": 971.2048961405504,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 7.124731573891047
+    },
+    {
+      "hour": 20,
+      "Ta_k": 278.1,
+      "q_kg_kg": 0.0019466828106689457,
+      "LW_w_m2": 222.5,
+      "SW_total_w_m2": 958.8524254282562,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 7.2416641733789335
+    },
+    {
+      "hour": 21,
+      "Ta_k": 278.2,
+      "q_kg_kg": 0.0017911626727294926,
+      "LW_w_m2": 233.7,
+      "SW_total_w_m2": 855.5745655391562,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 7.261163818562421
+    },
+    {
+      "hour": 22,
+      "Ta_k": 278.2,
+      "q_kg_kg": 0.0017025803710937503,
+      "LW_w_m2": 245.4,
+      "SW_total_w_m2": 678.9929882896122,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 6.869505076786828
+    },
+    {
+      "hour": 23,
+      "Ta_k": 278.2,
+      "q_kg_kg": 0.0016647177532958988,
+      "LW_w_m2": 247.8,
+      "SW_total_w_m2": 514.0708327034241,
+      "rain_kg_m2_s": 0.0,
+      "wind_m_s": 5.963966800712425
+    }
+  ],
+  "endpoint_schedule": [
+    {
+      "ordinal": 9,
+      "mass_kg_m2": 0.0036,
+      "enthalpy_j_m2": -17.540609330314524
+    },
+    {
+      "ordinal": 11,
+      "mass_kg_m2": 0.0007199999999999999,
+      "enthalpy_j_m2": -5.0267116295411896
+    },
+    {
+      "ordinal": 25,
+      "mass_kg_m2": 0.0014399999999999999,
+      "enthalpy_j_m2": -14.557088809674324
+    },
+    {
+      "ordinal": 27,
+      "mass_kg_m2": 0.0014399999999999999,
+      "enthalpy_j_m2": -13.65576296022361
+    },
+    {
+      "ordinal": 29,
+      "mass_kg_m2": 0.0014399999999999999,
+      "enthalpy_j_m2": -11.964171531492223
+    },
+    {
+      "ordinal": 31,
+      "mass_kg_m2": 0.0072,
+      "enthalpy_j_m2": -48.2462825558352
+    },
+    {
+      "ordinal": 33,
+      "mass_kg_m2": 0.03168,
+      "enthalpy_j_m2": -164.63395693885315
+    },
+    {
+      "ordinal": 35,
+      "mass_kg_m2": 0.03456,
+      "enthalpy_j_m2": -139.651009103701
+    },
+    {
+      "ordinal": 37,
+      "mass_kg_m2": 0.06047999999999999,
+      "enthalpy_j_m2": -190.77100164076649
+    },
+    {
+      "ordinal": 39,
+      "mass_kg_m2": 0.07488,
+      "enthalpy_j_m2": -181.21004347874313
+    },
+    {
+      "ordinal": 41,
+      "mass_kg_m2": 0.0024000000000000002,
+      "enthalpy_j_m2": -5.6294710305021765
+    },
+    {
+      "ordinal": 47,
+      "mass_kg_m2": 0.00048,
+      "enthalpy_j_m2": -1.465084826560739
+    }
+  ],
+  "initial_hydraulic_theta_minus_FC_m": [
+    0.0,
+    -1.734723475976807e-18,
+    -3.469446951953614e-18,
+    -1.734723475976807e-18,
+    0.0,
+    -3.469446951953614e-18,
+    -3.469446951953614e-18,
+    -4.336808689942018e-19,
+    -3.0357660829594124e-18,
+    0.0
+  ],
+  "hydraulic_claim_limit": "initial theta<=FC is inventory evidence; no independent future zero-flux assertion",
+  "scope_gaps": [
+    "No bare numerical RHS/advance in current copied references; required clocks0through9 are not represented by positive-ice cold solver.",
+    "Prearrival/day0 helpers fold producer raw receipts and explicitly disclaim independent bare numerical trajectory.",
+    "run_phase_reference and occupied daylight entrypoint require producer output ground and radiation custody; no published May V3 exists after atomic failure.",
+    "Hourly hydraulic receiver transitions are audited from raw produced edges, not independently solved from input by current reference."
+  ],
+  "known_guard_operand_arithmetic": {
+    "evidence_class": "producer/GDB operand dependent arithmetic; not independent carried state",
+    "snow_after_endpoint_kg_m2": 0.08032922713858287,
+    "fraction": 0.027676284124843353,
+    "covered_mass_kg_m2": 2.902457092008103,
+    "lower_bound_kg_m2": 4.0,
+    "result": "below_supported_optical_mass"
+  },
+  "decision": "No coarse/fine full-May trace dispatched because available reference cannot independently advance initial bare state. No reference extension, output seed substitution, epsilon cover, forcing or tolerance change."
+}

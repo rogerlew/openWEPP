@@ -1,0 +1,90 @@
+[
+  {
+    "name": "diff",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "admission",
+    "command": [
+      "bash",
+      "tools/release/check_science_contract_admission.sh",
+      "--base-ref",
+      "c1d11f02b",
+      "--worktree"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "anti-evasion",
+    "command": [
+      "bash",
+      "tools/release/check_authority_suite_antievasion.sh"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "NATIVEGROUND-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "NATIVEGROUND-units",
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "NATIVEPARAM-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "NATIVEPARAM-units",
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "SNOWCOVER-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "SNOWCOVER-units",
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"
+    ],
+    "exit": 0
+  }
+]

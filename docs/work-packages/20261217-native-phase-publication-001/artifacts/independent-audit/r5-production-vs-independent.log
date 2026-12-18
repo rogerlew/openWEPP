@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+[{"delta": 4.884460463472351e-05, "field": "onset_s", "independent": 123.52496691828128, "limit": 1e-06, "production": 123.52501576288591, "status": "FAIL"}, {"delta": 9.716488875207568e-09, "field": "melt_kg_m2", "independent": 0.002513904915094905, "limit": 1e-09, "production": 0.0025139146315837804, "status": "FAIL"}, {"delta": 9.716743807133832e-09, "field": "drainage_kg_m2", "independent": 0.002505155065525154, "limit": 1e-09, "production": 0.0025051647822689612, "status": "FAIL"}]

@@ -1,0 +1,133 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 42.70s
+────────────
+ Nextest run ID efe934b4-851d-49d5-91b9-a16b44e7fb2f with nextest profile: full
+    Starting 2982 tests across 224 binaries (41 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   4.414s] (1711/2982) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_test_cap_captures_actual_accepted_and_rejected_support
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_test_cap_captures_actual_accepted_and_rejected_support ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_test_cap_captures_actual_accepted_and_rejected_support
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 857 filtered out; finished in 4.41s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_test_cap_captures_actual_accepted_and_rejected_support' (3677407) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2751:13:
+    cold fixture must retain cold outcome
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1713/2982) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_phase_report_keeps_authoritative_end_minus_event_support
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_phase_report_keeps_authoritative_end_minus_event_support ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_phase_report_keeps_authoritative_end_minus_event_support
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 857 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_phase_report_keeps_authoritative_end_minus_event_support' (3677422) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3029:9:
+    assertion `left != right` failed: rounded ledger cancellation is not authoritative clock support
+      left: 4655088030401729045
+     right: 4655088030401729045
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2177/2982) openwepp-hillslope-orchestrator::native_cold_raw_optics_contract physical_snow_temperature_rejects_melting_endpoint
+  stdout ───
+
+    running 1 test
+    test physical_snow_temperature_rejects_melting_endpoint ... FAILED
+
+    failures:
+
+    failures:
+        physical_snow_temperature_rejects_melting_endpoint
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'physical_snow_temperature_rejects_melting_endpoint' (3678417) panicked at crates/openwepp-hillslope-orchestrator/tests/native_cold_raw_optics_contract.rs:116:5:
+    assertion failed: ColdThermalForcing::new(7.5, 0.0125, 273.15, 265.0, 250.0).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 907.616s] 2982 tests run: 2979 passed (4 slow), 3 failed, 41 skipped
+        FAIL [   4.414s] (1711/2982) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_test_cap_captures_actual_accepted_and_rejected_support
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_test_cap_captures_actual_accepted_and_rejected_support ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_test_cap_captures_actual_accepted_and_rejected_support
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 857 filtered out; finished in 4.41s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_test_cap_captures_actual_accepted_and_rejected_support' (3677407) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2751:13:
+    cold fixture must retain cold outcome
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1713/2982) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_phase_report_keeps_authoritative_end_minus_event_support
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_phase_report_keeps_authoritative_end_minus_event_support ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_phase_report_keeps_authoritative_end_minus_event_support
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 857 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_phase_report_keeps_authoritative_end_minus_event_support' (3677422) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3029:9:
+    assertion `left != right` failed: rounded ledger cancellation is not authoritative clock support
+      left: 4655088030401729045
+     right: 4655088030401729045
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2177/2982) openwepp-hillslope-orchestrator::native_cold_raw_optics_contract physical_snow_temperature_rejects_melting_endpoint
+  stdout ───
+
+    running 1 test
+    test physical_snow_temperature_rejects_melting_endpoint ... FAILED
+
+    failures:
+
+    failures:
+        physical_snow_temperature_rejects_melting_endpoint
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'physical_snow_temperature_rejects_melting_endpoint' (3678417) panicked at crates/openwepp-hillslope-orchestrator/tests/native_cold_raw_optics_contract.rs:116:5:
+    assertion failed: ColdThermalForcing::new(7.5, 0.0125, 273.15, 265.0, 250.0).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

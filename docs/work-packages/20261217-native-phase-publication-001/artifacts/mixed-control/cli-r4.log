@@ -1,0 +1,5 @@
+CLIHILL-E-021 supplied-native Direct runtime failure: direct runtime day execution failed at lane 1 day 2: direct runtime field native_daily_inventory.independent_closure violates its direct-domain constraints
+real 0.34
+user 0.32
+sys 0.00
+EXIT=1

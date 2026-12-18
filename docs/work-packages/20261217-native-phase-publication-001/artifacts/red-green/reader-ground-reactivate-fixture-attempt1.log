@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+────────────
+ Nextest run ID 8196c250-45a9-4ea7-b3a5-c9fca66aafdb with nextest profile: default
+    Starting 1 test across 14 binaries (386 tests skipped)
+        FAIL [   0.021s] (1/1) openwepp-runner hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 300 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical' (3786106) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3547:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.023s] 1 test run: 0 passed, 1 failed, 386 skipped
+        FAIL [   0.021s] (1/1) openwepp-runner hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 300 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical' (3786106) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3547:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

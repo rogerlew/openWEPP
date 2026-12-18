@@ -1,0 +1,6 @@
+{
+  "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/binaries/openwepp-cli-hill-terminal-r11",
+  "sha256": "79ad6bd0fd84c0c1f6511810f9a06d507e5544f1be389f0fdc8c36358b6948a9",
+  "source_patch_sha256": "ac94e18dd7eec25c458c176456a08feb8b3e0b3db36a510b9903d14a114ce9a9",
+  "base": "c3c55c615f78c4477ed8cbe9621fdb7b881ab766"
+}

@@ -1,0 +1,96 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: 5 bindings with single-character names in scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3043:9
+     |
+3043 |     let n = |o: &serde_json::Map<String, serde_json::Value>, k: &str| {
+     |         ^
+...
+3263 |         let c = n(hour, "snow_contact_out_j_m2")?;
+     |             ^
+...
+3355 |                 let d = v3_raw_object(drain)?;
+     |                     ^
+3356 |                 let m = n(d, "mass_kg_m2")?;
+     |                     ^
+3357 |                 let e = n(d, "enthalpy_j_m2")?;
+     |                     ^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+     = note: `-D clippy::many-single-char-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::many_single_char_names)]`
+
+error: this function has too many lines (101/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:149:5
+    |
+149 | /     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+150 | |     where
+151 | |         D: Deserializer<'de>,
+    | |_____________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (206/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:707:1
+    |
+707 | fn validate_v3_wire_bindings(value: &serde_json::Value) -> Result<(), NativeDayPublicationError> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (180/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:997:1
+    |
+997 | fn valid_ground_clock_shape(ground: &serde_json::Map<String, serde_json::Value>) -> bool {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (133/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1185:1
+     |
+1185 | / fn valid_ground_clock_physical(
+1186 | |     ground: &serde_json::Map<String, serde_json::Value>,
+1187 | |     d: f64,
+1188 | |     hd: f64,
+1189 | | ) -> bool {
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (1449/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1406:1
+     |
+1406 | fn validate_v3_phase_body(value: &serde_json::Value) -> Result<(), NativeDayPublicationError> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (664/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3038:1
+     |
+3038 | / fn validate_v3_raw_ground_daily(
+3039 | |     value: &serde_json::Value,
+3040 | |     clocks: &[serde_json::Value],
+3041 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (153/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3714:1
+     |
+3714 | / fn validate_v3_all_clock_snow_closure(
+3715 | |     value: &serde_json::Value,
+3716 | |     clocks: &[serde_json::Value],
+3717 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-runner` (lib) due to 8 previous errors

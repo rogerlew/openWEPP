@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+[{'mass_residual': 2.47198095326695e-17, 'mass_scale': 0.32000000000000006, 'energy_residual': -5.826450433232822e-13, 'energy_scale': 1853.776395435153}]

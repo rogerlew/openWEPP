@@ -1,0 +1,506 @@
+{
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py": [
+    {
+      "name": "hv",
+      "line": 96
+    },
+    {
+      "name": "qsat_water",
+      "line": 102
+    },
+    {
+      "name": "wet_snow_litter_contact",
+      "line": 109
+    },
+    {
+      "name": "cold_one_sided_rhs",
+      "line": 118
+    },
+    {
+      "name": "liquid_rates",
+      "line": 131
+    },
+    {
+      "name": "wet_cold_rhs",
+      "line": 143
+    },
+    {
+      "name": "wet_daylight_rhs",
+      "line": 191
+    },
+    {
+      "name": "exact_tf_surface_rates",
+      "line": 206
+    },
+    {
+      "name": "exact_tf_endpoint_rhs",
+      "line": 261
+    },
+    {
+      "name": "_tf_endpoint_core",
+      "line": 270
+    },
+    {
+      "name": "wet_exact_tf_endpoint_rhs",
+      "line": 289
+    },
+    {
+      "name": "input_phase_day",
+      "line": 310
+    },
+    {
+      "name": "liquid_rhs",
+      "line": 320
+    },
+    {
+      "name": "phase_integrals",
+      "line": 355
+    },
+    {
+      "name": "phase_closure",
+      "line": 369
+    },
+    {
+      "name": "_snow_wire",
+      "line": 384
+    },
+    {
+      "name": "_mapped_ground_closure",
+      "line": 389
+    },
+    {
+      "name": "reference_phase_clock",
+      "line": 401
+    },
+    {
+      "name": "litter_receiver_state",
+      "line": 446
+    },
+    {
+      "name": "_endpoint_receipt",
+      "line": 505
+    },
+    {
+      "name": "phase_history",
+      "line": 513
+    },
+    {
+      "name": "clock_history",
+      "line": 525
+    },
+    {
+      "name": "phase_cover_complete",
+      "line": 533
+    },
+    {
+      "name": "advance_48_carry",
+      "line": 557
+    },
+    {
+      "name": "_integrate_liquid",
+      "line": 657
+    },
+    {
+      "name": "advance_phase_clock",
+      "line": 673
+    },
+    {
+      "name": "_cold_receiver_closure",
+      "line": 696
+    },
+    {
+      "name": "_wet_cold_receiver_closure",
+      "line": 721
+    },
+    {
+      "name": "_column_from_cold",
+      "line": 760
+    },
+    {
+      "name": "cold_or_phase_factory",
+      "line": 781
+    },
+    {
+      "name": "input_only_carry",
+      "line": 869
+    },
+    {
+      "name": "producer_v3_or_input_only",
+      "line": 878
+    },
+    {
+      "name": "first_occupied_seed",
+      "line": 888
+    },
+    {
+      "name": "first_occupied_control",
+      "line": 902
+    },
+    {
+      "name": "fold_input_bare_prefix",
+      "line": 923
+    },
+    {
+      "name": "run_phase_reference",
+      "line": 938
+    },
+    {
+      "name": "_package_custody",
+      "line": 987
+    },
+    {
+      "name": "validate_execution_manifest",
+      "line": 998
+    },
+    {
+      "name": "_comparison_tolerance",
+      "line": 1025
+    },
+    {
+      "name": "compare_carried_arms",
+      "line": 1046
+    },
+    {
+      "name": "compare_reference_to_v3",
+      "line": 1073
+    },
+    {
+      "name": "main",
+      "line": 1100
+    }
+  ],
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_daylight_oracle.py": [
+    {
+      "name": "sha256",
+      "line": 53
+    },
+    {
+      "name": "unique_object",
+      "line": 57
+    },
+    {
+      "name": "load_json",
+      "line": 67
+    },
+    {
+      "name": "finite_number",
+      "line": 74
+    },
+    {
+      "name": "finite_tree",
+      "line": 81
+    },
+    {
+      "name": "frozen_case",
+      "line": 92
+    },
+    {
+      "name": "planck_exitance_um",
+      "line": 135
+    },
+    {
+      "name": "qsat_ice",
+      "line": 240
+    },
+    {
+      "name": "snow_conductivity",
+      "line": 249
+    },
+    {
+      "name": "soil_temperature",
+      "line": 259
+    },
+    {
+      "name": "cold_rhs",
+      "line": 265
+    },
+    {
+      "name": "daylight_rhs",
+      "line": 335
+    },
+    {
+      "name": "_integrate_occupied_clock",
+      "line": 365
+    },
+    {
+      "name": "integrate_occupied_clock",
+      "line": 390
+    },
+    {
+      "name": "integrate_occupied_clock_diagnostics",
+      "line": 395
+    },
+    {
+      "name": "apply_right_endpoint",
+      "line": 401
+    },
+    {
+      "name": "snow_closure",
+      "line": 414
+    },
+    {
+      "name": "require_keys",
+      "line": 423
+    },
+    {
+      "name": "provenance",
+      "line": 436
+    },
+    {
+      "name": "caloric_provenance",
+      "line": 445
+    },
+    {
+      "name": "pc5_dry_residual",
+      "line": 454
+    },
+    {
+      "name": "validate_pc5_witness",
+      "line": 465
+    },
+    {
+      "name": "dry_receipt",
+      "line": 499
+    },
+    {
+      "name": "plant_free",
+      "line": 536
+    },
+    {
+      "name": "binding",
+      "line": 560
+    },
+    {
+      "name": "closed_v2_input_sections",
+      "line": 576
+    },
+    {
+      "name": "snow_state",
+      "line": 651
+    },
+    {
+      "name": "finite_closed",
+      "line": 671
+    },
+    {
+      "name": "column_state",
+      "line": 677
+    },
+    {
+      "name": "edge",
+      "line": 692
+    },
+    {
+      "name": "validate_v2_sink_wire",
+      "line": 714
+    },
+    {
+      "name": "check_v2_cold_sink",
+      "line": 800
+    },
+    {
+      "name": "extract_v2_control",
+      "line": 869
+    },
+    {
+      "name": "validate_v2_join",
+      "line": 1030
+    },
+    {
+      "name": "num",
+      "line": 1131
+    },
+    {
+      "name": "forcing_from_v2",
+      "line": 1135
+    },
+    {
+      "name": "advance_cover",
+      "line": 1168
+    },
+    {
+      "name": "v2_ground_fold",
+      "line": 1197
+    },
+    {
+      "name": "fold_v2_day",
+      "line": 1333
+    },
+    {
+      "name": "audit_v2_ground",
+      "line": 1391
+    },
+    {
+      "name": "ordered_f64_sum",
+      "line": 1610
+    },
+    {
+      "name": "fold_published_v2",
+      "line": 1618
+    },
+    {
+      "name": "assert_daylight_radiation",
+      "line": 1683
+    },
+    {
+      "name": "hard_delta",
+      "line": 1774
+    },
+    {
+      "name": "gross_comparison_predicate",
+      "line": 1780
+    },
+    {
+      "name": "litter_component_diagnostics",
+      "line": 1785
+    },
+    {
+      "name": "exact_wire_equal",
+      "line": 1797
+    },
+    {
+      "name": "require_sink_input_envelopes",
+      "line": 1813
+    },
+    {
+      "name": "run_v2",
+      "line": 1820
+    },
+    {
+      "name": "ground_posting_selfcheck",
+      "line": 1929
+    },
+    {
+      "name": "selfcheck",
+      "line": 1978
+    },
+    {
+      "name": "main",
+      "line": 2127
+    }
+  ],
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_phase_oracle.py": [
+    {
+      "name": "_array",
+      "line": 81
+    },
+    {
+      "name": "_scale",
+      "line": 87
+    },
+    {
+      "name": "_support",
+      "line": 91
+    },
+    {
+      "name": "guarded_advance",
+      "line": 100
+    },
+    {
+      "name": "endpoint_corrector",
+      "line": 153
+    },
+    {
+      "name": "find_endpoint",
+      "line": 195
+    },
+    {
+      "name": "guarded_endpoint",
+      "line": 219
+    }
+  ],
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_v3_audit.py": [
+    {
+      "name": "_two_sided",
+      "line": 38
+    },
+    {
+      "name": "_wire_operands",
+      "line": 45
+    },
+    {
+      "name": "reconstruct_independent_daily",
+      "line": 61
+    },
+    {
+      "name": "verify_prearrival_receipt_carry",
+      "line": 109
+    },
+    {
+      "name": "verify_v2_bare_receipt_day",
+      "line": 154
+    },
+    {
+      "name": "anchor_thawed_initial_ground_from_input",
+      "line": 175
+    },
+    {
+      "name": "reconstruct_v3_whole_daily",
+      "line": 226
+    },
+    {
+      "name": "_ordered_sum",
+      "line": 306
+    },
+    {
+      "name": "_renderer_inward_hour_fold",
+      "line": 311
+    },
+    {
+      "name": "_audit_hourly_wb14_ingress",
+      "line": 322
+    },
+    {
+      "name": "_canonical_v2_ground_daily",
+      "line": 346
+    },
+    {
+      "name": "ordered_binary64",
+      "line": 447
+    },
+    {
+      "name": "_finite",
+      "line": 454
+    },
+    {
+      "name": "_identity",
+      "line": 458
+    },
+    {
+      "name": "_snow",
+      "line": 465
+    },
+    {
+      "name": "_cover",
+      "line": 478
+    },
+    {
+      "name": "_phase_ground_closure",
+      "line": 492
+    },
+    {
+      "name": "_cold_ground_closure",
+      "line": 560
+    },
+    {
+      "name": "audit_phase_clock",
+      "line": 585
+    },
+    {
+      "name": "_v3_inherited_top",
+      "line": 657
+    },
+    {
+      "name": "_v3_input_joins",
+      "line": 685
+    },
+    {
+      "name": "_audit_cold_clock",
+      "line": 710
+    },
+    {
+      "name": "audit_v3_sink",
+      "line": 745
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/run-recooling-timing-audit.py", line 21, in <module>
+    daily=audit.reconstruct_v3_whole_daily(sink)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_v3_audit.py", line 306, in reconstruct_v3_whole_daily
+    if actual != value: raise PhaseUnsupported("raw combined scale %s actual=%r expected=%r"%(key,actual,value))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_phase_reference.PhaseUnsupported: raw combined scale energy_scale_j_m2 actual=394813479.2508138 expected=394813479.2508137

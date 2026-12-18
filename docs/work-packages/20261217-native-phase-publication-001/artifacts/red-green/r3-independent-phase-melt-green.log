@@ -1,0 +1,8 @@
+Command:
+tools/dev/develop bash -eu -c "cargo nextest run -p openwepp-runner --profile default -E 'test(hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication)'"
+
+Nextest run ID 2c1b949c-b518-4b5c-9546-59de099f0eab.
+
+Result: PASS. One focused frozen-r3 regression completed in 2.201 seconds
+(386 tests skipped by filter). It exercised the independent accepted-step
+phase-melt accumulator through day-two V3 render and strict reader/publication.

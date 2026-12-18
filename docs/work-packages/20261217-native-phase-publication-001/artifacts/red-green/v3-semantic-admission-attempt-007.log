@@ -1,0 +1,114 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.54s
+────────────
+ Nextest run ID dfb70fcf-9531-4061-98c2-4b1472471b63 with nextest profile: default
+    Starting 52 tests across 14 binaries (347 tests skipped)
+        PASS [   0.006s] ( 1/52) openwepp-runner hillslope::supplied_native::tests::admission_classes_are_closed_and_field_stable
+        PASS [   0.010s] ( 2/52) openwepp-runner hillslope::supplied_native::tests::canonical_caloric_receipt_tolerance_is_delegated_to_native_validator
+        PASS [   0.010s] ( 3/52) openwepp-runner hillslope::supplied_native::tests::qualified_plant_free_accepts_and_preserves_negative_zero
+        PASS [   0.013s] ( 4/52) openwepp-runner hillslope::supplied_native::tests::qualified_plant_free_constructor_rejects_all_contract_guards
+        PASS [   0.014s] ( 5/52) openwepp-runner hillslope::supplied_native::tests::decodes_complete_two_day_fixture
+        PASS [   0.017s] ( 6/52) openwepp-runner hillslope::supplied_native::tests::projects_two_supplied_days_without_reseeding_hydraulics
+        PASS [   0.006s] ( 7/52) openwepp-runner hillslope::supplied_native::tests::rejects_unknown_top_level_field
+        FAIL [   0.019s] ( 8/52) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner' (4133316) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3979:11:
+    matched late envelope: Invalid { field: "supplied_native_v1.envelope" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 15 tests still running
+        PASS [   0.014s] ( 9/52) openwepp-runner hillslope::supplied_native::tests::qualified_plant_free_rejects_every_zero_numeric_field
+        PASS [   0.010s] (10/52) openwepp-runner hillslope::supplied_native::tests::rejects_hydraulic_seed_mismatch_and_nonfinite_forcing
+        PASS [   0.006s] (11/52) openwepp-runner hillslope::supplied_native::tests::shared_cold_dto_requires_nullable_keys_but_accepts_explicit_null
+        PASS [   0.013s] (12/52) openwepp-runner hillslope::supplied_native::tests::rejects_nonzero_plant_free_declarations
+        FAIL [   0.007s] (13/52) openwepp-runner hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback' (4133328) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4524:52:
+    matched envelope: Invalid("supplied_native_v1.envelope")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        PASS [   0.028s] (14/52) openwepp-runner hillslope::supplied_native::tests::complete_preflight_rejects_reviewed_later_day_and_initial_guards
+        PASS [   0.038s] (15/52) openwepp-runner hillslope::supplied_native::tests::common_nullable_fields_remain_required_for_v2_wire
+        PASS [   0.027s] (16/52) openwepp-runner hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases
+        PASS [   0.063s] (17/52) openwepp-runner hillslope::supplied_native::tests::complete_preflight_keeps_plant_clock_and_vector_classes_distinct
+        PASS [   0.068s] (18/52) openwepp-runner hillslope::supplied_native::tests::dry_two_day_control_still_executes_and_renders_native_sinks
+        PASS [   1.238s] (19/52) openwepp-runner hillslope::supplied_native::tests::executes_valid_ten_layer_warm_null_v2_day_zero
+        PASS [   2.659s] (20/52) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication
+        PASS [   4.474s] (21/52) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication
+        PASS [   4.588s] (22/52) openwepp-runner hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression
+        SLOW [> 60.000s] (─────) openwepp-runner hillslope::supplied_native::tests::executes_v2_ten_layer_occupied_hydraulic_bridge_with_edges
+        PASS [  81.013s] (23/52) openwepp-runner hillslope::supplied_native::tests::executes_v2_ten_layer_occupied_hydraulic_bridge_with_edges
+────────────
+     Summary [  81.015s] 23/52 tests run: 21 passed (1 slow), 2 failed, 347 skipped
+        FAIL [   0.019s] ( 8/52) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner' (4133316) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3979:11:
+    matched late envelope: Invalid { field: "supplied_native_v1.envelope" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (13/52) openwepp-runner hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback' (4133328) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4524:52:
+    matched envelope: Invalid("supplied_native_v1.envelope")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 29/52 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

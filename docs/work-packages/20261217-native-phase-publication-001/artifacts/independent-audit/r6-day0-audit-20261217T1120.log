@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+{"claim": "input+raw bare receipts, caloric/closure and once-only hydraulic edges; not bare numerical trajectory", "clock_count": 48, "fold": {"contact_sumabs_j_m2": 0.0, "detailed_litter_residual_j_m2": -1.8189894035458565e-12, "signed_contact_j_m2": 0.0}, "hourly_hydraulic_receipt_count": 24}

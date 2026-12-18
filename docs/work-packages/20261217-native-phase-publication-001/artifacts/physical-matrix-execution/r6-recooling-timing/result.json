@@ -1,0 +1,32 @@
+{
+  "binary_sha256": "ecbf45e1b0a4e1b10d217fd245cc23cf86a31d86ed8b4663439dbf5f6703339f",
+  "case": "recooling-timing",
+  "exit": 0,
+  "input_sha256": "05e93a2a891f0fbc8abb75ca65331d893c387d5b8f215e952bbe265cb92a2a5f",
+  "outputs": {
+    "native-days/2026121701/lane-000/day-1.json": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215",
+    "native-days/2026121701/lane-000/day-1.manifest.json": "63efda9249d49a892f2567cb67786fc83c20cd91d6f14693371d929bb2afafdc",
+    "native-days/2026121701/lane-000/day-2.json": "a5e3fa6ae6764ab5cb8287a7493906c44167c473869f5d60699508cbe271c06d",
+    "native-days/2026121701/lane-000/day-2.manifest.json": "675b04465d857ba1997ce75dab4557147d68be247998bcc1d106de13c9d5995b",
+    "output/openwepp_hillslope_run_manifest.json": "1dbb946b79ad46573b005180c8d9fd1a2fb09b525181be443ec3f18a04e54486"
+  },
+  "phase_clocks": [
+    {
+      "drainage_kg_m2": 0.0025059971685939494,
+      "melt_kg_m2": 0.0025147470499183753,
+      "onset_s": 123.51888270781497,
+      "ordinal": 94,
+      "post_H_j_m2": -0.4042431623750147,
+      "pre_H_j_m2": -64.67890598000234
+    },
+    {
+      "drainage_kg_m2": 0.002710180745709673,
+      "melt_kg_m2": 0.002719628851227757,
+      "onset_s": 0.8048293554911401,
+      "ordinal": 95,
+      "post_H_j_m2": 0.0,
+      "pre_H_j_m2": -0.4042431623750147
+    }
+  ],
+  "wall_seconds": 0.5529427528381348
+}

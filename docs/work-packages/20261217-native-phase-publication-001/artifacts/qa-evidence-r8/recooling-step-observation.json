@@ -1,0 +1,18 @@
+{
+  "schema": "openwepp.qa-r8.recooling-step-observation.v1",
+  "source": "independent-audit/run-recooling-timing-audit.py",
+  "writes_to_frozen_manifest": false,
+  "coarse_10s": {
+    "phase94_cold_prefix": {"accepted_steps": 193, "accepted_dt_max_s": 10.0, "accepted_dt_at_or_above_3s": 9},
+    "phase94_liquid_remainder": {"accepted_steps": 1289, "accepted_dt_max_s": 4.537612080544932, "accepted_dt_at_or_above_3s": 62},
+    "phase95_cold_prefix": {"accepted_steps": 24, "accepted_dt_max_s": 0.2764367339841556, "accepted_dt_at_or_above_3s": 0},
+    "phase95_liquid_remainder": {"accepted_steps": 1750, "accepted_dt_max_s": 4.165320809610421, "accepted_dt_at_or_above_3s": 56}
+  },
+  "fine_3s": {
+    "phase94_cold_prefix": {"accepted_steps": 638, "accepted_dt_max_s": 0.5348823449457996, "accepted_dt_at_or_above_3s": 0},
+    "phase94_liquid_remainder": {"accepted_steps": 1332, "accepted_dt_max_s": 3.0, "accepted_dt_at_or_above_3s": 27},
+    "phase95_cold_prefix": {"accepted_steps": 24, "accepted_dt_max_s": 0.3119661646487657, "accepted_dt_at_or_above_3s": 0},
+    "phase95_liquid_remainder": {"accepted_steps": 1748, "accepted_dt_max_s": 3.0, "accepted_dt_at_or_above_3s": 48}
+  },
+  "interpretation": "The 3 s cap binds in each liquid remainder. Both cold prefixes are adaptive-tolerance limited, but phase94 samples differ because each arm starts with its declared cap."
+}

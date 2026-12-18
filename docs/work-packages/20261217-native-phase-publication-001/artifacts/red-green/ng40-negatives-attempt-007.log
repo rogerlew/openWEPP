@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.14s
+────────────
+ Nextest run ID 8508730a-f6e2-41c3-9277-6791cd4816aa with nextest profile: default
+    Starting 1 test across 7 binaries (886 tests skipped)
+        FAIL [   3.360s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 859 filtered out; finished in 3.35s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically' (4161427) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2840:13:
+    assertion `left == right` failed: reverse melt
+      left: Err(Unsupported("resolved reverse melt"))
+     right: Err(Unsupported("resolved snow phase"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   3.363s] 1 test run: 0 passed, 1 failed, 886 skipped
+        FAIL [   3.360s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 859 filtered out; finished in 3.35s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::ng40_physical_entry_negatives_reject_atomically' (4161427) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2840:13:
+    assertion `left == right` failed: reverse melt
+      left: Err(Unsupported("resolved reverse melt"))
+     right: Err(Unsupported("resolved snow phase"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

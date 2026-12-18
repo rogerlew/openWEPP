@@ -1,0 +1,271 @@
+{
+  "r3": {
+    "wire_sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9",
+    "audit_source_sha256": "76549f8b7d7742e6fe981e731167406986b2d93fe3c30cc9cc542fd6c0c13d96",
+    "raw_daily_reconstruction": {
+      "ground": {
+        "mass_kg_m2": -1.817903466649895e-14,
+        "liquid_kg_m2": -1.817903466649895e-14,
+        "ice_kg_m2": 0.0,
+        "energy_j_m2": 9.853647497948259e-08,
+        "mass_scale_kg_m2": 1000.0050103297103,
+        "liquid_scale_kg_m2": 1000.0050103297103,
+        "ice_scale_kg_m2": 0.0,
+        "energy_scale_j_m2": 394808577.213629
+      },
+      "snow": {
+        "mass_kg_m2": 0.0,
+        "liquid_kg_m2": 0.0,
+        "ice_kg_m2": 0.0,
+        "energy_j_m2": -4.547473508864641e-13,
+        "mass_scale_kg_m2": 0.32,
+        "liquid_scale_kg_m2": 0.0,
+        "ice_scale_kg_m2": 0.32,
+        "energy_scale_j_m2": 1853.7764440477374
+      },
+      "combined": {
+        "mass_kg_m2": -1.817903466649895e-14,
+        "liquid_kg_m2": -1.817903466649895e-14,
+        "ice_kg_m2": 0.0,
+        "energy_j_m2": 9.85360202321317e-08,
+        "mass_scale_kg_m2": 1000.3250103297104,
+        "liquid_scale_kg_m2": 1000.0050103297103,
+        "ice_scale_kg_m2": 0.32,
+        "energy_scale_j_m2": 394810430.9900731
+      },
+      "clock_hour_bridge": {
+        "signed_contact_j_m2": 293.98861128604767,
+        "contact_sumabs_j_m2": 293.98861128604767,
+        "detailed_litter_residual_j_m2": -1.5916157281026244e-11
+      },
+      "phase_drainage_kg_m2": 0.0025051648551266117,
+      "phase_drainage_enthalpy_j_m2": 835.7229956702377
+    },
+    "published_phase_daily": {
+      "condensation_kg_m2": 0.0,
+      "condensation_vapor_in_j_m2": 0.0,
+      "drainage_enthalpy_j_m2": 835.7229956702377,
+      "drainage_kg_m2": 0.0025051648551266117,
+      "evaporation_kg_m2": 8.749849569748804e-06,
+      "evaporation_vapor_out_j_m2": 24.802323590410666,
+      "frost_kg_m2": 0.0,
+      "frost_vapor_in_j_m2": 0.0,
+      "litter_to_snow_j_m2": 293.98861128604767,
+      "mass_residual_kg_m2": 3.469446951953614e-18,
+      "mass_scale_kg_m2": 0.31999999999999995,
+      "melt_kg_m2": 0.0025139147046963684,
+      "phase_clock_ids": [
+        {
+          "exact_end_seconds": 172800,
+          "exact_start_seconds": 171000,
+          "ordinal": 95,
+          "provider": 0,
+          "tile": 0
+        }
+      ],
+      "phase_heat_j_m2": 838.6419454867086,
+      "snow_energy_residual_j_m2": -4.689582056016661e-13,
+      "snow_energy_scale_j_m2": 1853.7764440477374,
+      "snow_lw_j_m2": 613.8843536544222,
+      "snow_sensible_j_m2": 19.01525708339913,
+      "snow_sw_j_m2": 0.0,
+      "sublimation_kg_m2": 5.941217865157807e-07,
+      "sublimation_vapor_out_j_m2": 1.6839967832178384
+    },
+    "published_combined_residuals": {
+      "energy_j_m2": 9.85360202321317e-08,
+      "energy_scale_j_m2": 394810430.9900731,
+      "ice_kg_m2": 0.0,
+      "ice_scale_kg_m2": 0.32,
+      "liquid_kg_m2": -1.817903466649895e-14,
+      "liquid_scale_kg_m2": 1000.0050103297103,
+      "mass_kg_m2": -1.817903466649895e-14,
+      "mass_scale_kg_m2": 1000.3250103297104
+    },
+    "evidence_limit": "Fresh raw-operand closure; previously accepted independent phase integrations reused because control and complete published bytes are identical. No independent whole bare trajectory claim."
+  },
+  "two-phase": {
+    "wire_sha256": "60dc22fc48fa65e57fd6158351ad3a976afe958ad92324bc9216649022e32bd5",
+    "audit_source_sha256": "76549f8b7d7742e6fe981e731167406986b2d93fe3c30cc9cc542fd6c0c13d96",
+    "raw_daily_reconstruction": {
+      "ground": {
+        "mass_kg_m2": 2.8244767635854373e-14,
+        "liquid_kg_m2": 2.8244767635854373e-14,
+        "ice_kg_m2": 0.0,
+        "energy_j_m2": 7.048151928756852e-08,
+        "mass_scale_kg_m2": 1000.0104018322338,
+        "liquid_scale_kg_m2": 1000.0104018322338,
+        "ice_scale_kg_m2": 0.0,
+        "energy_scale_j_m2": 394809756.01095766
+      },
+      "snow": {
+        "mass_kg_m2": -2.7755575615628914e-17,
+        "liquid_kg_m2": 0.0,
+        "ice_kg_m2": -2.7755575615628914e-17,
+        "energy_j_m2": 0.0,
+        "mass_scale_kg_m2": 0.31999999999999995,
+        "liquid_scale_kg_m2": 0.0,
+        "ice_scale_kg_m2": 0.31999999999999995,
+        "energy_scale_j_m2": 3705.641265289004
+      },
+      "combined": {
+        "mass_kg_m2": 2.8217012060238744e-14,
+        "liquid_kg_m2": 2.8244767635854373e-14,
+        "ice_kg_m2": -2.7755575615628914e-17,
+        "energy_j_m2": 7.048151928756852e-08,
+        "mass_scale_kg_m2": 1000.3304018322339,
+        "liquid_scale_kg_m2": 1000.0104018322338,
+        "ice_scale_kg_m2": 0.31999999999999995,
+        "energy_scale_j_m2": 394813461.65222293
+      },
+      "clock_hour_bridge": {
+        "signed_contact_j_m2": 588.7815865969342,
+        "contact_sumabs_j_m2": 588.7815865969342,
+        "detailed_litter_residual_j_m2": -1.546140993013978e-11
+      },
+      "phase_drainage_kg_m2": 0.005200916116877074,
+      "phase_drainage_enthalpy_j_m2": 1735.0256165901917
+    },
+    "published_phase_daily": {
+      "condensation_kg_m2": 0.0,
+      "condensation_vapor_in_j_m2": 0.0,
+      "drainage_enthalpy_j_m2": 1735.0256165901917,
+      "drainage_kg_m2": 0.005200916116877074,
+      "evaporation_kg_m2": 1.8144431744064092e-05,
+      "evaporation_vapor_out_j_m2": 51.43220622172403,
+      "frost_kg_m2": 0.0,
+      "frost_vapor_in_j_m2": 0.0,
+      "litter_to_snow_j_m2": 588.7815865969342,
+      "mass_residual_kg_m2": -3.0791341698588326e-17,
+      "mass_scale_kg_m2": 0.6349693177221578,
+      "melt_kg_m2": 0.005219060548621136,
+      "phase_clock_ids": [
+        {
+          "exact_end_seconds": 171000,
+          "exact_start_seconds": 169200,
+          "ordinal": 94,
+          "provider": 0,
+          "tile": 0
+        },
+        {
+          "exact_end_seconds": 172800,
+          "exact_start_seconds": 171000,
+          "ordinal": 95,
+          "provider": 0,
+          "tile": 0
+        }
+      ],
+      "phase_heat_j_m2": 1741.0785990200109,
+      "snow_energy_residual_j_m2": 9.947598300641403e-14,
+      "snow_energy_scale_j_m2": 3705.6412652890035,
+      "snow_lw_j_m2": 1226.1527687620955,
+      "snow_sensible_j_m2": 37.88627728547177,
+      "snow_sw_j_m2": 0.0,
+      "sublimation_kg_m2": 5.940890027218588e-07,
+      "sublimation_vapor_out_j_m2": 1.6839038525836
+    },
+    "published_combined_residuals": {
+      "energy_j_m2": 7.048151928756852e-08,
+      "energy_scale_j_m2": 394813461.65222293,
+      "ice_kg_m2": -2.7755575615628914e-17,
+      "ice_scale_kg_m2": 0.31999999999999995,
+      "liquid_kg_m2": 2.8244767635854373e-14,
+      "liquid_scale_kg_m2": 1000.0104018322338,
+      "mass_kg_m2": 2.8217012060238744e-14,
+      "mass_scale_kg_m2": 1000.3304018322339
+    },
+    "evidence_limit": "Fresh raw-operand closure; previously accepted independent phase integrations reused because control and complete published bytes are identical. No independent whole bare trajectory claim."
+  },
+  "recooling": {
+    "wire_sha256": "a5e3fa6ae6764ab5cb8287a7493906c44167c473869f5d60699508cbe271c06d",
+    "audit_source_sha256": "76549f8b7d7742e6fe981e731167406986b2d93fe3c30cc9cc542fd6c0c13d96",
+    "raw_daily_reconstruction": {
+      "ground": {
+        "mass_kg_m2": -1.1547186817839616e-14,
+        "liquid_kg_m2": -1.1547186817839616e-14,
+        "ice_kg_m2": 0.0,
+        "energy_j_m2": 7.899677711975528e-08,
+        "mass_scale_kg_m2": 1000.0104323558286,
+        "liquid_scale_kg_m2": 1000.0104323558286,
+        "ice_scale_kg_m2": 0.0,
+        "energy_scale_j_m2": 394809762.2908512
+      },
+      "snow": {
+        "mass_kg_m2": 0.0,
+        "liquid_kg_m2": 0.0,
+        "ice_kg_m2": 0.0,
+        "energy_j_m2": -2.7284841053187847e-12,
+        "mass_scale_kg_m2": 0.322,
+        "liquid_scale_kg_m2": 0.0,
+        "ice_scale_kg_m2": 0.322,
+        "energy_scale_j_m2": 3716.9599625928886
+      },
+      "combined": {
+        "mass_kg_m2": -1.1547186817839616e-14,
+        "liquid_kg_m2": -1.1547186817839616e-14,
+        "ice_kg_m2": 0.0,
+        "energy_j_m2": 7.899404863564996e-08,
+        "mass_scale_kg_m2": 1000.3324323558286,
+        "liquid_scale_kg_m2": 1000.0104323558286,
+        "ice_scale_kg_m2": 0.322,
+        "energy_scale_j_m2": 394813479.2508138
+      },
+      "clock_hour_bridge": {
+        "signed_contact_j_m2": 590.5646842798882,
+        "contact_sumabs_j_m2": 590.5646842798882,
+        "detailed_litter_residual_j_m2": -1.546140993013978e-11
+      },
+      "phase_drainage_kg_m2": 0.005216177914303622,
+      "phase_drainage_enthalpy_j_m2": 1740.1169522116884
+    },
+    "published_phase_daily": {
+      "condensation_kg_m2": 0.0,
+      "condensation_vapor_in_j_m2": 0.0,
+      "drainage_enthalpy_j_m2": 1740.1169522116884,
+      "drainage_kg_m2": 0.005216177914303622,
+      "evaporation_kg_m2": 1.819798684251406e-05,
+      "evaporation_vapor_out_j_m2": 51.584013503789315,
+      "frost_kg_m2": 0.0,
+      "frost_vapor_in_j_m2": 0.0,
+      "litter_to_snow_j_m2": 590.5646842798882,
+      "mass_residual_kg_m2": 6.938893903907228e-18,
+      "mass_scale_kg_m2": 0.6389693177221578,
+      "melt_kg_m2": 0.005234375901146133,
+      "phase_clock_ids": [
+        {
+          "exact_end_seconds": 171000,
+          "exact_start_seconds": 169200,
+          "ordinal": 94,
+          "provider": 0,
+          "tile": 0
+        },
+        {
+          "exact_end_seconds": 172800,
+          "exact_start_seconds": 171000,
+          "ordinal": 95,
+          "provider": 0,
+          "tile": 0
+        }
+      ],
+      "phase_heat_j_m2": 1746.1878006223496,
+      "snow_energy_residual_j_m2": -2.738476112540411e-12,
+      "snow_energy_scale_j_m2": 3717.768448917639,
+      "snow_lw_j_m2": 1229.9129468468507,
+      "snow_sensible_j_m2": 38.00235016970683,
+      "snow_sw_j_m2": 0.0,
+      "sublimation_kg_m2": 5.983092068897701e-07,
+      "sublimation_vapor_out_j_m2": 1.6958664385880537
+    },
+    "published_combined_residuals": {
+      "energy_j_m2": 7.899404863564996e-08,
+      "energy_scale_j_m2": 394813479.2508138,
+      "ice_kg_m2": 0.0,
+      "ice_scale_kg_m2": 0.322,
+      "liquid_kg_m2": -1.1547186817839616e-14,
+      "liquid_scale_kg_m2": 1000.0104323558286,
+      "mass_kg_m2": -1.1547186817839616e-14,
+      "mass_scale_kg_m2": 1000.3324323558286
+    },
+    "evidence_limit": "Fresh raw-operand closure; previously accepted independent phase integrations reused because control and complete published bytes are identical. No independent whole bare trajectory claim."
+  }
+}

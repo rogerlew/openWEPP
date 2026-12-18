@@ -1,0 +1,9 @@
+Command:
+tools/dev/develop bash -eu -c "cargo nextest run -p openwepp-hillslope-output --profile default -E 'test(native_daily_sink::tests::v3_snow_clock_and_prefix_closure_use_strict_absolute_limits)'"
+
+Nextest run ID 38f1538a-a689-4892-910a-530f1846fca6.
+
+Result: expected FAIL with the former scale-inflated V3 per-clock/prefix
+predicates. A 2e-6 J m^-2 individual clock drift was accepted instead of
+returning `native_daily_v3.clock`; the test therefore failed its required
+rejection assertion.

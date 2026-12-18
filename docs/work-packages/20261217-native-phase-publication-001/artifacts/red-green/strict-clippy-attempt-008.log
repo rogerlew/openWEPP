@@ -1,0 +1,101 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (153/100)
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:644:5
+    |
+644 | /     pub fn validate_published_parts(
+645 | |         binding: &Binding,
+646 | |         identity: &SuppliedNativeEnvelopeDayIdentity,
+647 | |         requests: &[SuppliedNativeEnvelopeRequest],
+648 | |         rain_receipts: &[SuppliedNativeEnvelopeRainReceipt],
+649 | |     ) -> Result<(), SuppliedNativeDayEnvelopeError> {
+    | |___________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (106/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:704:5
+    |
+704 | /     fn stage(
+705 | |         &self,
+706 | |         y: &Ledger,
+707 | |         segment: Segment,
+708 | |         x: f64,
+709 | |         rates: &mut Ledger,
+710 | |     ) -> Result<std::ops::ControlFlow<(), f64>, Error> {
+    | |______________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (116/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:831:5
+    |
+831 | /     fn finish_stage(
+832 | |         &self,
+833 | |         input: StageInput<'_>,
+834 | |         flux: StageFlux,
+835 | |         rates: &mut Ledger,
+836 | |     ) -> Result<std::ops::ControlFlow<(), f64>, Error> {
+    | |______________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (110/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1165:5
+     |
+1165 | /     fn integrate_outcome(
+1166 | |         &self,
+1167 | |         segment: Segment,
+1168 | |         start: &Ledger,
+1169 | |         counts: &mut Counts,
+1170 | |     ) -> Result<IntegrateOutcome, Error> {
+     | |________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (198/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1480:1
+     |
+1480 | / pub(super) fn generic_cold_clock(
+1481 | |     owner: &NativeGroundConsumer,
+1482 | |     interval: &NativeGroundRunRequest,
+1483 | |     deposit: &NativeGroundDrySnow,
+...    |
+1486 | |     solar_prepared: &ColdSolarPrepared,
+1487 | | ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), Error> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: this function has too many lines (350/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2585:5
+     |
+2585 |     fn ng40_physical_isothermal_vapor_arms_match_independent_oracle() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (126/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2943:5
+     |
+2943 |     fn ng40_physical_entry_negatives_reject_atomically() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (154/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3530:5
+     |
+3530 |     fn generic_cold_warming_stage_uses_subfreezing_radiation_until_onset() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 8 previous errors

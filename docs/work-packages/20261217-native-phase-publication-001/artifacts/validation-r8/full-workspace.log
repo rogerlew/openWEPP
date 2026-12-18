@@ -1,0 +1,205 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.93s
+────────────
+ Nextest run ID 75799e15-5fd5-4259-b86c-64dc6d1f6c53 with nextest profile: full
+    Starting 2984 tests across 224 binaries (41 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.026s] (2536/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical' (3976426) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3684:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (2537/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare' (3976428) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3845:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (2539/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject' (3976432) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3948:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.039s] (2540/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed' (3976431) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3601:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.030s] (2541/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined' (3976434) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3779:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 918.410s] 2984 tests run: 2979 passed (4 slow), 5 failed, 41 skipped
+        FAIL [   0.026s] (2536/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical' (3976426) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3684:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (2537/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare' (3976428) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3845:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (2539/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject' (3976432) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3948:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.039s] (2540/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed' (3976431) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3601:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.030s] (2541/2984) openwepp-runner hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 302 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined' (3976434) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3779:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

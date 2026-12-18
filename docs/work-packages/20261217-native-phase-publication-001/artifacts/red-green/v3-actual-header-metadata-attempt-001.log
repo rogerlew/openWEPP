@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.88s
+────────────
+ Nextest run ID 673fa3f9-e0a2-40ee-b196-9dfb0c6e639d with nextest profile: default
+    Starting 1 test across 14 binaries (393 tests skipped)
+        FAIL [   0.221s] (1/1) openwepp-runner hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.22s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar' (4102417) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4206:17:
+    identity wrong type: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.223s] 1 test run: 0 passed, 1 failed, 393 skipped
+        FAIL [   0.221s] (1/1) openwepp-runner hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 307 filtered out; finished in 0.22s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar' (4102417) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4206:17:
+    identity wrong type: Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

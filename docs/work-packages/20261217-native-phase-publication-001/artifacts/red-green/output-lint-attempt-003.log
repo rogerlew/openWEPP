@@ -1,0 +1,42 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:829:15
+    |
+829 |     identity: serde_json::Value,
+    |               ^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+829 |     identity: &serde_json::Value,
+    |               +
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:830:23
+    |
+830 |     history_receipts: Vec<serde_json::Value>,
+    |                       ^^^^^^^^^^^^^^^^^^^^^^ help: consider changing the type to: `&[serde_json::Value]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:831:18
+    |
+831 |     cold_record: serde_json::Value,
+    |                  ^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+help: consider taking a reference instead
+    |
+831 |     cold_record: &serde_json::Value,
+    |                  +
+
+error: could not compile `openwepp-hillslope-output` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-output` (lib test) due to 3 previous errors

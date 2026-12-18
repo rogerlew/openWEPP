@@ -1,0 +1,99 @@
+[
+  {
+    "name": "diff",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "wall_seconds": 0.053449392318725586
+  },
+  {
+    "name": "admission",
+    "command": [
+      "bash",
+      "tools/release/check_science_contract_admission.sh",
+      "--base-ref",
+      "c1d11f02b",
+      "--worktree"
+    ],
+    "exit": 0,
+    "wall_seconds": 0.26593875885009766
+  },
+  {
+    "name": "anti-evasion",
+    "command": [
+      "bash",
+      "tools/release/check_authority_suite_antievasion.sh"
+    ],
+    "exit": 0,
+    "wall_seconds": 0.034449100494384766
+  },
+  {
+    "name": "NATIVEGROUND-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+    ],
+    "exit": 0,
+    "wall_seconds": 0.02814316749572754
+  },
+  {
+    "name": "NATIVEGROUND-units",
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+    ],
+    "exit": 0,
+    "wall_seconds": 0.06445717811584473
+  },
+  {
+    "name": "NATIVEPARAM-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+    ],
+    "exit": 0,
+    "wall_seconds": 0.02639150619506836
+  },
+  {
+    "name": "NATIVEPARAM-units",
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+    ],
+    "exit": 0,
+    "wall_seconds": 0.06279611587524414
+  },
+  {
+    "name": "SNOWCOVER-exposure",
+    "command": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"
+    ],
+    "exit": 0,
+    "wall_seconds": 0.03839898109436035
+  },
+  {
+    "name": "SNOWCOVER-units",
+    "command": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"
+    ],
+    "exit": 0,
+    "wall_seconds": 0.0938100814819336
+  }
+]

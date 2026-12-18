@@ -1,0 +1,28 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:824:
+         &rain_typed,
+     )
+     .map_err(|_| bad())?;
+-    let plant = openwepp_hillslope_orchestrator::supplied_native_contract::QualifiedPlantFreeDay::try_new(plant)
++    let plant =
++        openwepp_hillslope_orchestrator::supplied_native_contract::QualifiedPlantFreeDay::try_new(
++            plant,
++        )
+         .map_err(|_| bad())?
+         .declaration();
+     if Some(binding.run_id) != value["sink_id"]["run_id"].as_u64()
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:824:
+         &rain_typed,
+     )
+     .map_err(|_| bad())?;
+-    let plant = openwepp_hillslope_orchestrator::supplied_native_contract::QualifiedPlantFreeDay::try_new(plant)
++    let plant =
++        openwepp_hillslope_orchestrator::supplied_native_contract::QualifiedPlantFreeDay::try_new(
++            plant,
++        )
+         .map_err(|_| bad())?
+         .declaration();
+     if Some(binding.run_id) != value["sink_id"]["run_id"].as_u64()

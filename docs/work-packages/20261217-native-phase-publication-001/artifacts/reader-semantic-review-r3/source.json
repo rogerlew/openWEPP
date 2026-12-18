@@ -1,0 +1,5 @@
+{
+  "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "9b62e628573516168322f6a2b2a0617133d45e94fb00d65256e09a3d5f42180e",
+  "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "695a012af8150441457de6f7c7c8618aa8cfbbea838013967629739f06b39f93",
+  "crates/openwepp-runner/src/hillslope/supplied_native.rs": "dc82370bc95f496ab121a9cfd4769f38c7b0cbb3f13cc5bfc15a3191802993fb"
+}

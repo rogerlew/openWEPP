@@ -1,0 +1,18 @@
+{
+  "schema": "openwepp.native-phase-may-boundary-protocol",
+  "version": 1,
+  "input": "native-b-full-may-control-r1/full-may-control-v2.json",
+  "rule": "May is immutable negative evidence. Do not alter weather, receipt, cover, hydraulic, or clock inputs to obtain acceptance.",
+  "known_attempt": {
+    "binary_sha256": "57671b06d3767ae155a4fca09ac8e69c5fe93f5f0a0a6fc2265c035e6500a79e",
+    "failure": "NG-E-003 generic endpoint snow support",
+    "first_reported_endpoint": 35,
+    "reported_covered_mass_kg_m2": 2.902483683
+  },
+  "qualification_for_separate_mixed_fixture": [
+    "predeclare a different supplied-input control and its source/provenance before execution",
+    "show every endpoint final_mass/f_pre_flux is within [4,11] using an independent carried reconstruction",
+    "retain all 48 clocks, actual Direct path, mixed cold/phase behavior, and no calibration claim",
+    "report that fixture separately; it cannot turn unchanged May PASS"
+  ]
+}

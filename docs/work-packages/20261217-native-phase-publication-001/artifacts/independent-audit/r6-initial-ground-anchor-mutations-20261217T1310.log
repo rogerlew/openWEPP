@@ -1,0 +1,5 @@
+baseline: PASS
+seed-temperature-divergence: REJECT
+output-enthalpy-divergence: REJECT
+caloric-h-t-compensation-wrong-seed: REJECT
+r6-initial-ground-anchor-mutations: PASS

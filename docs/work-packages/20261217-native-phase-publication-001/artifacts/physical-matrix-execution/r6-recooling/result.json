@@ -1,0 +1,8 @@
+{
+  "binary_sha256": "ecbf45e1b0a4e1b10d217fd245cc23cf86a31d86ed8b4663439dbf5f6703339f",
+  "case": "recooling",
+  "exit": 1,
+  "input_sha256": "18af4ad62437adb7503d020729461fd649026b3f9fec585f66749f5dd5492b76",
+  "outputs": {},
+  "wall_seconds": 0.0164639949798584
+}

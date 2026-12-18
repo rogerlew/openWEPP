@@ -1,0 +1,14 @@
+baseline: PASS
+paired-footer-plus-0.1J: REJECT
+paired-uncancelled-scale-alias: REJECT
+paired-owner-compensation: REJECT
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/r6-whole-daily-mutations.py", line 27, in <module>
+    reject("signed-Lin-Lout-cancellation",signed_liquid_in_cancellation)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/r6-whole-daily-mutations.py", line 11, in reject
+    v=copy.deepcopy(sink); mutate(v)
+                           ^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/r6-whole-daily-mutations.py", line 24, in signed_liquid_in_cancellation
+    h=v["diagnostics"][0]["ledger"]
+      ~~~~~~~~~~~~~~~~^^^
+KeyError: 0

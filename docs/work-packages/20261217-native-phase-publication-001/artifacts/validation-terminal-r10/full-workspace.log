@@ -1,0 +1,100 @@
+{"command": ["tools/dev/develop", "bash", "-eu", "-c", "export TMPDIR=\"$1\"; tools/dev/heavy cargo nextest run --locked --workspace --profile full --status-level fail", "terminal-regression", "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/validation-terminal-r10/scratch"], "started_unix": 1797554104.4261053}
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 50.46s
+────────────
+ Nextest run ID 89a56e89-6b60-422c-a45e-e2e28777f05d with nextest profile: full
+    Starting 3002 tests across 224 binaries (41 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.005s] (  31/3002) openwepp::assurance_dossier_build_contract public_output_and_snapshot_special_entries_are_rejected
+  stdout ───
+
+    running 1 test
+    test public_output_and_snapshot_special_entries_are_rejected ... FAILED
+
+    failures:
+
+    failures:
+        public_output_and_snapshot_special_entries_are_rejected
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'public_output_and_snapshot_special_entries_are_rejected' (78495) panicked at tests/integration/assurance_dossier_build_contract.rs:277:62:
+    bind public socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.074s] (  39/3002) openwepp::assurance_dossier_build_contract transition_preflight_rejects_symlink_evasions_before_release_directory
+  stdout ───
+
+    running 1 test
+    test transition_preflight_rejects_symlink_evasions_before_release_directory ... FAILED
+
+    failures:
+
+    failures:
+        transition_preflight_rejects_symlink_evasions_before_release_directory
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.07s
+
+  stderr ───
+    ERROR: release assembly is blocked by assurance/V1_PUBLICATION_TRANSITION.
+    ERROR: release assembly rejects nonempty retired v1 route: assurance/dossiers
+
+    thread 'transition_preflight_rejects_symlink_evasions_before_release_directory' (78507) panicked at tests/integration/assurance_dossier_build_contract.rs:461:56:
+    bind retired-root socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   6.180s] (  98/3002) openwepp::assurance_v2_source_contract paths_symlinks_and_special_entries_fail_closed
+  stdout ───
+
+    running 1 test
+    test paths_symlinks_and_special_entries_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        paths_symlinks_and_special_entries_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 6.17s
+
+  stderr ───
+
+    thread 'paths_symlinks_and_special_entries_fail_closed' (80946) panicked at tests/integration/assurance_v2_source_contract.rs:464:52:
+    bind result socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.387s] ( 200/3002) openwepp::assurance_v2_publication_contract draft_subject_root_is_stable_but_cannot_publish
+  stdout ───
+
+    running 1 test
+    test draft_subject_root_is_stable_but_cannot_publish ... FAILED
+
+    failures:
+
+    failures:
+        draft_subject_root_is_stable_but_cannot_publish
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.38s
+
+  stderr ───
+
+    thread 'draft_subject_root_is_stable_but_cannot_publish' (82110) panicked at tests/integration/assurance_v2_publication_contract.rs:546:45:
+    assertion `left == right` failed: DRAFT publication returned the wrong invalid-state error
+      left: "staging and repository roots must be unrelated"
+     right: "report 'linear-groundwater-reservoir-recurrence' is DRAFT; publication requires APPROVED"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to interrupt: 2 tests still running
+      SIGINT [   1.910s] ( 209/3002) openwepp::assurance_v2_publication_contract named_publication_preserves_receipted_peer_and_all_mode_converges
+      SIGINT [   1.063s] ( 210/3002) openwepp::assurance_v2_publication_contract named_publication_rejects_unreceipted_prior_catalog_entries
+────────────
+     Summary [ 304.052s] 210/3002 tests run: 204 passed (2 slow), 6 failed, 41 skipped
+warning: 2792/3002 tests were not run due to interrupt
+error: test run failed

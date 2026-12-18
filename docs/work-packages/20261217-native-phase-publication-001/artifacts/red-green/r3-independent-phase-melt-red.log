@@ -1,0 +1,16 @@
+Command:
+tools/dev/develop bash -eu -c "cargo nextest run -p openwepp-runner --profile default -E 'test(hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication)'"
+
+Nextest run ID 66f72d5d-136e-451a-a11d-5a213e9ffb50.
+
+Result: FAIL (expected red). The independent `phase_melt` ledger was made
+mandatory in the report before its accepted-step rate was wired:
+
+```text
+r3 late-arrival day two must close independently:
+DirectDayExecutionFailure { lane_index: 0, day_index: 1,
+detail: "native-ground initial-column admission failed: NG-E-002 generic cold phase mass" }
+```
+
+This proves the prior derived `D-C+E` publication could not satisfy the new
+independent phase-mass identity without the stage-level melt integration.

@@ -1,0 +1,9 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+paired-contact: REJECT
+drainage-alias: REJECT
+history-compensation: REJECT
+time-scale: REJECT
+r5-phase-mutations: PASS

@@ -1,0 +1,111 @@
+[
+  {
+    "case": "outward",
+    "coarse_fine_max_normalized_difference": 0.00024010660126805305,
+    "fine_integrals": {
+      "frost_kg_m2": 0.0,
+      "sublimation_kg_m2": 0.0,
+      "condensation_kg_m2": 0.0,
+      "evaporation_kg_m2": 9.394550419636444e-06,
+      "melt_kg_m2": 0.002873978163631044,
+      "drainage_kg_m2": 0.0028645836132114265,
+      "frost_vapor_in_j_m2": 0.0,
+      "sublimation_vapor_out_j_m2": 0.0,
+      "condensation_vapor_in_j_m2": 0.0,
+      "evaporation_vapor_out_j_m2": 26.629792619501554,
+      "drainage_enthalpy_j_m2": 955.6250933673318,
+      "phase_heat_j_m2": 958.7591153873163,
+      "snow_sw_j_m2": 0.0,
+      "snow_lw_j_m2": 636.1260490272424,
+      "snow_sensible_j_m2": 18.871017114545594,
+      "litter_to_snow_j_m2": 327.2578198450448
+    },
+    "max_receiver_normalized_closure": 0.0018461647766088163
+  },
+  {
+    "case": "zero",
+    "coarse_fine_max_normalized_difference": 0.0002000888343900442,
+    "fine_integrals": {
+      "frost_kg_m2": 0.0,
+      "sublimation_kg_m2": 0.0,
+      "condensation_kg_m2": 0.0,
+      "evaporation_kg_m2": 0.0,
+      "melt_kg_m2": 0.0029444762556067763,
+      "drainage_kg_m2": 0.0029444762556067763,
+      "frost_vapor_in_j_m2": 0.0,
+      "sublimation_vapor_out_j_m2": 0.0,
+      "condensation_vapor_in_j_m2": 0.0,
+      "evaporation_vapor_out_j_m2": 0.0,
+      "drainage_enthalpy_j_m2": 982.2772788704206,
+      "phase_heat_j_m2": 982.2772788704206,
+      "snow_sw_j_m2": 0.0,
+      "snow_lw_j_m2": 636.1243886679474,
+      "snow_sensible_j_m2": 18.871017114545644,
+      "litter_to_snow_j_m2": 327.28187308791775
+    },
+    "max_receiver_normalized_closure": 0.0016043486539274454
+  },
+  {
+    "case": "inward",
+    "coarse_fine_max_normalized_difference": 0.0001382431946694851,
+    "fine_integrals": {
+      "frost_kg_m2": 0.0,
+      "sublimation_kg_m2": 0.0,
+      "condensation_kg_m2": 9.358849604725873e-06,
+      "evaporation_kg_m2": 0.0,
+      "melt_kg_m2": 0.003014750521719293,
+      "drainage_kg_m2": 0.003024109371324036,
+      "frost_vapor_in_j_m2": 0.0,
+      "sublimation_vapor_out_j_m2": 0.0,
+      "condensation_vapor_in_j_m2": 26.543280060470664,
+      "evaporation_vapor_out_j_m2": 0.0,
+      "drainage_enthalpy_j_m2": 1008.8428862736984,
+      "phase_heat_j_m2": 1005.7207740455561,
+      "snow_sw_j_m2": 0.0,
+      "snow_lw_j_m2": 636.1227337095203,
+      "snow_sensible_j_m2": 18.871017114545676,
+      "litter_to_snow_j_m2": 327.3058553891607
+    },
+    "max_receiver_normalized_closure": 0.0014860530583860054
+  },
+  {
+    "case": "reverse_power",
+    "cap_s": 3.0,
+    "status": "REJECTED",
+    "last_accepted_s": 30.0,
+    "accepted_steps": 10,
+    "error": "nonpositive NG40 liquid rate"
+  },
+  {
+    "case": "optical_exit",
+    "cap_s": 3.0,
+    "status": "REJECTED",
+    "last_accepted_s": 0.0,
+    "accepted_steps": 0,
+    "error": "Tf stage material domain"
+  },
+  {
+    "case": "cold_receiver",
+    "cap_s": 3.0,
+    "status": "REJECTED",
+    "last_accepted_s": 0.0,
+    "accepted_steps": 0,
+    "error": "Tf stage material domain"
+  },
+  {
+    "case": "zero_ice_entry",
+    "cap_s": 3.0,
+    "status": "REJECTED",
+    "last_accepted_s": 0.0,
+    "accepted_steps": 0,
+    "error": "isothermal state"
+  },
+  {
+    "case": "over_capacity_entry",
+    "cap_s": 3.0,
+    "status": "REJECTED",
+    "last_accepted_s": 0.0,
+    "accepted_steps": 0,
+    "error": "wet litter capacity"
+  }
+]

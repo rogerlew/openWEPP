@@ -1,0 +1,19 @@
+{
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/protocol-amendment-1.json": "54887f694dd2195ceeb85930511af126678fcef4e44eeb66cfb41e0bc837bcbd",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/rate_vectors.py": "48262ee4cd5ea0c1258ae0f3691e5c58757eff30409727a6506736641f031925",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse-boundary-result.json": "66046ddaa0bd8dd3dda685ff59e9319ca80294b9856b3bc516c4e8bc84504ecb",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/physical_arms.py": "37a31e452eb5d1d36858035bb98eedad43afcbb9dbfe1d39df6e4a4ad6d1bbf4",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/protocol.json": "bca4365b61f13dc5a2acaa933d1fa548d2fd14696b6330b3f069ea074ba464b7",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/time_certification_translated.py": "2c7f5e42ebcffafdfe2def843fe722fe80eb26cca0b602af1f80437ee2c1c1d9",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/time-certification-translated.log": "76f071df7f65904247fd829b863284f1d9c6d4f96213b0d2615cbae7ca625843",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/time_certification.py": "b2afe70ad9f99612275bae1315db942b4d795e8f5cc1e518b1195b9f30920b79",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/time_certification_initial.py": "bce835751500edf710ffa34ca15ed9cce1e051edf741fe3fd933e22040b60e11",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse_boundary_initial.py": "421986489c3406cdee143c86abac437284c4474f4fbd5f1e7ee2c2a0f86e66bf",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/rate-vectors.log": "7ecb92b40986fe47438c8eb1c22d1466f66c9b6967f1a3f8550f37377228f42e",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/environment-amendment-1.json": "84e2015e98c62a97f8f0e23ee5bd1bb4f3834e37f9034ea60b50d8e6b4634633",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse_boundary.py": "889283bbc370ef7f5ea84f9223362300274bb268a557f9094101aa0c481c657d",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/time-certification-closure.log": "23fd9accca8de63cf81cecc0ef75cb88dcb40130d391b4ed8731c29124d91873",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse-boundary.log": "5ec5e760fd804af0af5f8c7d03dffa77860c8475b4b8d952577a22bd647dce2b",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/time-certification.log": "594ae3509ba17aad3b80fbb6715f5a97cf56f8ca6d857278cc060d5750a68646",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse-boundary-counted.log": "2e847b29fb21b22c28a5e5cee441c7c2dded2f0e3b0c51d44e6f47419a4da3c0"
+}

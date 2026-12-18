@@ -1,0 +1,63 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID e3f991e5-67d9-4d69-8576-5c2607c93942 with nextest profile: default
+    Starting 52 tests across 14 binaries (347 tests skipped)
+        PASS [   0.007s] ( 1/52) openwepp-runner hillslope::supplied_native::tests::admission_classes_are_closed_and_field_stable
+        PASS [   0.011s] ( 2/52) openwepp-runner hillslope::supplied_native::tests::canonical_caloric_receipt_tolerance_is_delegated_to_native_validator
+        PASS [   0.011s] ( 3/52) openwepp-runner hillslope::supplied_native::tests::projects_two_supplied_days_without_reseeding_hydraulics
+        PASS [   0.013s] ( 4/52) openwepp-runner hillslope::supplied_native::tests::decodes_complete_two_day_fixture
+        PASS [   0.013s] ( 5/52) openwepp-runner hillslope::supplied_native::tests::qualified_plant_free_constructor_rejects_all_contract_guards
+        PASS [   0.013s] ( 6/52) openwepp-runner hillslope::supplied_native::tests::qualified_plant_free_accepts_and_preserves_negative_zero
+        PASS [   0.005s] ( 7/52) openwepp-runner hillslope::supplied_native::tests::rejects_unknown_top_level_field
+        PASS [   0.005s] ( 8/52) openwepp-runner hillslope::supplied_native::tests::shared_cold_dto_requires_nullable_keys_but_accepts_explicit_null
+        PASS [   0.010s] ( 9/52) openwepp-runner hillslope::supplied_native::tests::rejects_hydraulic_seed_mismatch_and_nonfinite_forcing
+        PASS [   0.015s] (10/52) openwepp-runner hillslope::supplied_native::tests::qualified_plant_free_rejects_every_zero_numeric_field
+        PASS [   0.014s] (11/52) openwepp-runner hillslope::supplied_native::tests::rejects_nonzero_plant_free_declarations
+        PASS [   0.030s] (12/52) openwepp-runner hillslope::supplied_native::tests::complete_preflight_rejects_reviewed_later_day_and_initial_guards
+        PASS [   0.008s] (13/52) openwepp-runner hillslope::supplied_native_publication::tests::cleanup_failure_retains_primary_and_cleanup_context
+        PASS [   0.008s] (14/52) openwepp-runner hillslope::supplied_native_publication::tests::conflicting_or_orphaned_targets_reject
+        PASS [   0.006s] (15/52) openwepp-runner hillslope::supplied_native_publication::tests::duplicate_free_json_rejects_nested_duplicate_and_accepts_reordered_header
+        PASS [   0.027s] (16/52) openwepp-runner hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback
+        PASS [   0.008s] (17/52) openwepp-runner hillslope::supplied_native_publication::tests::first_publish_and_identical_retry_leave_bytes_unchanged
+        PASS [   0.007s] (18/52) openwepp-runner hillslope::supplied_native_publication::tests::impossible_interval_or_calendar_identity_is_rejected_before_writing
+        PASS [   0.050s] (19/52) openwepp-runner hillslope::supplied_native::tests::common_nullable_fields_remain_required_for_v2_wire
+        PASS [   0.009s] (20/52) openwepp-runner hillslope::supplied_native_publication::tests::malformed_duplicate_and_nonregular_targets_preserve_sentinel
+        PASS [   0.008s] (21/52) openwepp-runner hillslope::supplied_native_publication::tests::raced_result_replacement_is_preserved_during_rollback
+        PASS [   0.042s] (22/52) openwepp-runner hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases
+        PASS [   0.011s] (23/52) openwepp-runner hillslope::supplied_native_publication::tests::late_failure_cleans_only_new_result_and_keeps_earlier_day
+        PASS [   0.010s] (24/52) openwepp-runner hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked
+        PASS [   0.007s] (25/52) openwepp-runner hillslope::supplied_native_publication::tests::symlink_target_preserves_sentinel
+        PASS [   0.007s] (26/52) openwepp-runner hillslope::supplied_native_publication::tests::sparse_sink_header_rejects_each_nonmatching_identity_before_writing
+        PASS [   0.011s] (27/52) openwepp-runner hillslope::supplied_native_publication::tests::unknown_manifest_field_rejects_without_touching_result
+        PASS [   0.008s] (28/52) openwepp-runner hillslope::supplied_native_publication::tests::v2_sink_closed_grammar_rejects_malformed_variants_before_filesystem_mutation
+        PASS [   0.072s] (29/52) openwepp-runner hillslope::supplied_native::tests::complete_preflight_keeps_plant_clock_and_vector_classes_distinct
+        PASS [   0.006s] (30/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_owner_energy_scale_keeps_mixed_sign_owners_on_one_canonical_rhs
+        PASS [   0.110s] (31/52) openwepp-runner hillslope::supplied_native::tests::dry_two_day_control_still_executes_and_renders_native_sinks
+        PASS [   0.074s] (32/52) openwepp-runner hillslope::supplied_native_publication::tests::real_native_daily_serializer_sink_publishes_with_exact_identity
+        PASS [   0.066s] (33/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_raw_ground_admits_independent_internal_transfer_melt_fixture
+        PASS [   0.144s] (34/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined
+        PASS [   0.148s] (35/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject
+        PASS [   0.155s] (36/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+        PASS [   0.165s] (37/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical
+        PASS [   0.006s] (38/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_two_clock_receipt_pairing_does_not_regroup_two_layer_melt_freeze_terms
+        PASS [   0.006s] (39/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_wb14_partition_uses_uncancelled_three_term_ingress_scale
+        PASS [   0.050s] (40/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_raw_ground_rejects_hourly_vapor_and_wb14_aliases
+        PASS [   0.261s] (41/52) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+        PASS [   0.053s] (42/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_raw_ground_rejects_internal_edge_and_bridge_aliases
+        PASS [   0.097s] (43/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_raw_ground_plant_export_fixture_closes_tagged_egress_shape
+        PASS [   0.276s] (44/52) openwepp-runner hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare
+        PASS [   0.448s] (45/52) openwepp-runner hillslope::supplied_native_publication::tests::actual_v3_sink_header_binds_canonical_identity_domains_and_receipts
+        PASS [   0.926s] (46/52) openwepp-runner hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_public_accounting_object_grammar
+        PASS [   1.438s] (47/52) openwepp-runner hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar
+        PASS [   1.483s] (48/52) openwepp-runner hillslope::supplied_native::tests::executes_valid_ten_layer_warm_null_v2_day_zero
+        PASS [   2.895s] (49/52) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication
+        PASS [   4.813s] (50/52) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication
+        PASS [   5.085s] (51/52) openwepp-runner hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression
+        SLOW [> 60.000s] (─────) openwepp-runner hillslope::supplied_native::tests::executes_v2_ten_layer_occupied_hydraulic_bridge_with_edges
+        PASS [  81.340s] (52/52) openwepp-runner hillslope::supplied_native::tests::executes_v2_ten_layer_occupied_hydraulic_bridge_with_edges
+────────────
+     Summary [  81.341s] 52 tests run: 52 passed (1 slow), 347 skipped

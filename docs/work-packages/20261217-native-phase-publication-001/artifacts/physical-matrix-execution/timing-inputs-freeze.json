@@ -1,0 +1,25 @@
+{
+  "controls": {
+    "late-optical-timing": {
+      "arrival_global_clock": 92,
+      "expected": "typed late optical failure before day2 publication",
+      "path": "physical-matrix-execution/late-optical-timing.json",
+      "recooling_endpoint": null,
+      "sha256": "e051813217f5fc952cb7c7f07b5a6794c7a203bdda7fb4ce66b89c5a95366e68",
+      "sigma_topo_m": 25.0
+    },
+    "recooling-timing": {
+      "arrival_global_clock": 93,
+      "expected": "complete day2 V3 with multiple phase clocks",
+      "path": "physical-matrix-execution/recooling-timing.json",
+      "recooling_endpoint": 94,
+      "sha256": "05e93a2a891f0fbc8abb75ca65331d893c387d5b8f215e952bbe265cb92a2a5f",
+      "sigma_topo_m": 25.0
+    }
+  },
+  "generator_sha256": "90336b65d411ba68794d5cd7dfc5b2d63001336693b2f886575a9549d7821a56",
+  "intent": "NG1825-1836 carried-f correction before measurement: sigma25 arrival92 predicts failure95; arrival93 plus endpoint94 recooling predicts warming95. No forcing change.",
+  "protocol_sha256": "bca4365b61f13dc5a2acaa933d1fa548d2fd14696b6330b3f069ea074ba464b7",
+  "schema": "openwepp.phase-matrix-input-freeze",
+  "source_sha256": "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47"
+}

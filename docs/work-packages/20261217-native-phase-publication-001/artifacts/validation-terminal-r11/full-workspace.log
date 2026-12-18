@@ -1,0 +1,11 @@
+{"command": ["tools/dev/develop", "bash", "-eu", "-c", "export TMPDIR=\"$1\"; tools/dev/heavy cargo nextest run --locked --workspace --profile full --status-level fail", "terminal-regression", "/tmp/npbv3r4dry"], "started_unix": 1797554475.7733045}
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+────────────
+ Nextest run ID b4978cd0-b2f0-49d6-a76f-99c96aa74f56 with nextest profile: full
+    Starting 3002 tests across 224 binaries (41 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [ 903.288s] 3002 tests run: 3002 passed (3 slow), 41 skipped

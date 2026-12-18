@@ -1,0 +1,6 @@
+{
+  "file": "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs",
+  "sha256": "c522ea28e420c3d35b7ec22a5028c7a767294bf816fd437bcdfe647a065aed9b",
+  "evidence": "../red-green/v3-actual-header-focused-attempt-004.log",
+  "scope": "accounting-key and typed metadata closure; edges/remaining discriminators pending"
+}

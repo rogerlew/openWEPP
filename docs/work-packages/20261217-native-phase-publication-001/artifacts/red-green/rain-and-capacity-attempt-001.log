@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0282]: type annotations needed
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4428:13
+     |
+4428 |         let mut cold_rain = serde_json::from_slice(ACTUAL_V3_DAY_TWO).expect("actual JSON");
+     |             ^^^^^^^^^^^^^
+4429 |         cold_rain["rain_receipts"][0]["temperature_k"] = 200.0.into();
+     |         --------- type must be known at this point
+     |
+help: consider giving `cold_rain` an explicit type
+     |
+4428 |         let mut cold_rain: /* Type */ = serde_json::from_slice(ACTUAL_V3_DAY_TWO).expect("actual JSON");
+     |                          ++++++++++++
+
+For more information about this error, try `rustc --explain E0282`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

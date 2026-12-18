@@ -1,0 +1,12 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.36s
+────────────
+ Nextest run ID b86666a1-ad44-48c3-a404-d24cafaa5a65 with nextest profile: default
+    Starting 1 test across 14 binaries (387 tests skipped)
+        PASS [   3.844s] (1/1) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication
+────────────
+     Summary [   3.846s] 1 test run: 1 passed, 387 skipped

@@ -1,0 +1,6 @@
+{
+  "binary_sha256": "15ee9b1593686ab576b718f4599a43b463fbbcd57e7cfed89237f3ff6cb40a23",
+  "source_patch_sha256": "56360c8e88ddc92f9e71fc3a3f547735e82d1338118505e66301b109e75b42ea",
+  "source_hashes_rechecked": true,
+  "cargo_lock_sha256": "fd4eaefe8115f677ef1894eafe42250e9806c2a061974180e3a2cc459e0d9f61"
+}

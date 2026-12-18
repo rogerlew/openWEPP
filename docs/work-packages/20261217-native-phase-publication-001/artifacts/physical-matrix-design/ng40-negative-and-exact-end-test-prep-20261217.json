@@ -1,0 +1,64 @@
+{
+  "schema": "openwepp.ng40.negative-and-exact-end-test-preparation",
+  "status": "READ_ONLY_PREPARATION_NOT_EXECUTED",
+  "seam": "native_ground::resolved::solver::generic_cold_clock",
+  "shared_precondition": "Start from the physical isothermal fixture: I=0.16 kg m-2, H=0, f=tanh(.016), density=100 kg m-3, protocol parameter vector, warm/capable litter (274.8 K, W=0), ten thawed 50 kg m-2 soil layers, all SW/rain=0. Clone owner and dry-snow deposit before each call and assert equality after every Err.",
+  "negative_cases": [
+    {
+      "id": "reverse_power",
+      "construction": "Set litter T=320 K and H=2000*(320-Tf); set LW=0 and q=zero_vapor_q. Keep snow H=0, I=.16, f and all remaining base operands unchanged. Build prepared longwave from the same changed LW before calling the ordinary seam.",
+      "independent_record": { "status": "REJECTED", "last_accepted_s": 30.0, "accepted_steps": 10, "error": "nonpositive NG40 liquid rate" },
+      "rust_guard_path": "Clock::segment_rates(Segment::Draining): power/LF <= vapor -> Error::Unsupported(\"resolved reverse melt\")",
+      "assertion": "Require that typed exact Error and unchanged owner/deposit. Do not assert the Python accepted-step count: RK controllers differ. Initial stage validity is evidenced by the retained physical-matrix measured initial Q=4.045758082381191 W m-2; the error is a later stage/rate reversal."
+    },
+    {
+      "id": "optical_exit",
+      "construction": "Set snow I=f*4.0001, H=0; preserve base warm/capable receiver and zero-vapor forcing. This passes generic entrance I/f in [4,11] while a positive draining proposal drops below material support.",
+      "independent_record": { "status": "REJECTED", "last_accepted_s": 0.0, "accepted_steps": 0, "error": "Tf stage material domain" },
+      "rust_guard_path": "Entrance support remains valid; identify exact Error by a one-time focused run. The expected category is canonical optical/material support rejection during an unaccepted RK proposal, not an accepted phase crossing.",
+      "assertion": "Owner/deposit unchanged; no receipt/history inference. First support is valid by 4.0001>4, while retained reference confirms no accepted support."
+    },
+    {
+      "id": "cold_receiver",
+      "construction": "Set litter T=Tf, W=0, I=0, H=0 and capacity_state=Free; retain snow H=0 and base zero-vapor forcing.",
+      "independent_record": { "status": "REJECTED", "last_accepted_s": 0.0, "accepted_steps": 0, "error": "Tf stage material domain" },
+      "rust_guard_path": "Clock::ground(..., cold=false): t <= Tf -> Error::Unsupported(\"resolved litter phase\")",
+      "assertion": "Exact error plus unchanged owner/deposit. The rejection occurs before an accepted support and proves no cold receiver is admitted."
+    },
+    {
+      "id": "zero_ice_entry",
+      "construction": "Set snow I=0 and H=0; retain base warm receiver and forcing.",
+      "independent_record": { "status": "REJECTED", "last_accepted_s": 0.0, "accepted_steps": 0, "error": "isothermal state" },
+      "rust_guard_path": "generic_cold_clock entrance ratio I/f not in [4,11] -> Error::Unsupported(\"generic cold support\")",
+      "assertion": "Exact entrance error and unchanged owner/deposit; this is the Rust seam's earlier canonical guard, so do not assert the independent solver's text."
+    },
+    {
+      "id": "exact_capacity_with_positive_D",
+      "construction": "Capacity is 1000*.12*.02=2.4 kg m-2. A valid exact-capacity material state itself is W=liquid=2.4, I=0, capacity_state=CapacityActive, H=Lf*W+(2000+4218*W)*(274.8-Tf), T=274.8 K. Positive D is supplied only by the ordinary isothermal phase seam; do not use the protocol's invalid W=2.4+1e-8 vector.",
+      "current_source_observation": "Clock::ground rejects total water unless 0 <= total < capacity, before the inverse, even though NativeGroundState validation recognizes CapacityActive exactly at capacity. Therefore generic_cold_clock cannot currently make a valid phase call from an exact-capacity initial receiver, and any positive D increases total above capacity.",
+      "required_disposition": "This is a concrete source/authority conflict, not a fixture-builder gap. Do not write a passing GenericCold test without owner decision on whether the requested vector means (a) owner-state admission at exact capacity, or (b) a phase trajectory whose final state equals capacity. Either trajectory needs a separately solved initial W because wet litter changes D; no reference target is retained.",
+      "atomicity_if_tested": "If retained as the existing invalid over-capacity negative, expected Rust error is Error::Unsupported(\"resolved litter water\") with unchanged owner/deposit. It must not be relabeled as the requested valid vector."
+    },
+    {
+      "id": "negative_m_component",
+      "construction": "Construct Clock from the base fixture and directly call segment_rates(Segment::Draining{span:1800,optics:GenericCold}, power=0.1668, vapor=1e-6). D=power/Lf=5e-7 and m=D-C+E=-5e-7 kg m-2 s-1.",
+      "rust_guard_path": "power/Lf <= vapor -> Error::Unsupported(\"resolved reverse melt\")",
+      "assertion": "Exact component error. It is explicitly not a coupled trajectory, so no independent endpoint comparison or accepted-support claim."
+    }
+  ],
+  "exact_end": {
+    "initial_H_star_j_m2": -1947.5293364973418,
+    "search_domain_j_m2": [-1947.529338497342, -1947.5293344973417],
+    "limits": { "bisections": 48, "binary64_neighbors": 256 },
+    "algorithm": [
+      "Use the fixed physical cold fixture only: I=.16, f=tanh(.016), fixed protocol ground/weather/parameters, no forcing or producer search.",
+      "For each H candidate, create a new dry-snow fixture with only upper_enthalpy changed. Build actual forcing-prepared longwave/solar and invoke generic_cold_clock.",
+      "Classify Phase report onset_elapsed_s relative to exactly 1800 binary64; a Cold outcome is on the later/no-onset side. Retain only immutable candidates and no state from a failed trial.",
+      "Biselect within the stated H interval for at most 48 evaluations. Test each endpoint and at most 256 adjacent binary64 values total (alternating next_up/next_down) for onset_elapsed_s.to_bits()==1800_f64.to_bits().",
+      "For a found candidate require prefix_elapsed_s==1800 exactly, remainder_elapsed_s==0 exactly, C/E/m/D and their liquid-facing energies exactly zero, Hpost==0 exactly, and normal gross cold-prefix closure.",
+      "Independently recertify only the selected candidate with the retained inverse reference at fixed H; onset must agree within 1e-6 s. No H snapping, tolerance widening, or forcing/ground/producer adjustment.",
+      "If no candidate exists inside both bounds, record fixture gap and the bisection/neighbor trace; do not turn the test into a synthetic report test."
+    ],
+    "test_cap": "Use the existing GenericColdStageCapOverride only if its cap remains <= ordinary 225/256 s and report that it is a test scheduler bound, never a physical forcing selector. The exact-end qualification still requires the ordinary canonical clock result."
+  }
+}

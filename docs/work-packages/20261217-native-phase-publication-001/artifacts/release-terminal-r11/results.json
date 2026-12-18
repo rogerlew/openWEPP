@@ -1,0 +1,31 @@
+[
+  {
+    "name": "doctests",
+    "command": [
+      "tools/dev/heavy",
+      "cargo",
+      "test",
+      "--locked",
+      "--workspace",
+      "--doc"
+    ],
+    "exit": 0,
+    "wall_seconds": 2.6858320236206055
+  },
+  {
+    "name": "release-build",
+    "command": [
+      "tools/dev/heavy",
+      "cargo",
+      "build",
+      "--locked",
+      "--release",
+      "-p",
+      "openwepp-runner",
+      "--bin",
+      "openwepp-cli-hill"
+    ],
+    "exit": 0,
+    "wall_seconds": 64.20087265968323
+  }
+]

@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.15s
+────────────
+ Nextest run ID a387f44b-d3e2-452d-824c-ddf7d85202a2 with nextest profile: default
+    Starting 2 tests across 14 binaries (385 tests skipped)
+        PASS [   0.036s] (1/2) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+        PASS [   0.047s] (2/2) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject
+────────────
+     Summary [   0.049s] 2 tests run: 2 passed, 385 skipped

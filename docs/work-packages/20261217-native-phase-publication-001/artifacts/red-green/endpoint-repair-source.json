@@ -1,0 +1,9 @@
+{
+  "base": "c3c55c615f78c4477ed8cbe9621fdb7b881ab766",
+  "patch_sha256": "4cc29f3361d8a33e0c86ae3a73cd948c6d2fa180ca8bc4c8eff413eb8be389f7",
+  "files_sha256": {
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "4dda7586f928da59b34c794ed42874c0d0458b13cbb3fffd45bf3cb83cd54bae",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs": "98a1363630cfc4a13497449c1ab3ab6a46b57da58afed075a6e5cdf806f69b07"
+  },
+  "scope": "Bounded primary-reviewed endpoint correction; full recovered diff for two files, not a standalone integration approval"
+}

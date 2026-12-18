@@ -1,0 +1,100 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2243:65
+     |
+2243 |         clock_drift[34]["phase"]["integrals"]["snow_sw_j_m2"] = 133.360002.into();
+     |                                                                 ^^^^^^^^^^ help: consider: `133.360_002`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2254:55
+     |
+2254 |         prefix_drift[10]["cold"]["snow"]["sw_j_m2"] = 0.00000075.into();
+     |                                                       ^^^^^^^^^^ help: consider: `0.000_000_75`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2255:55
+     |
+2255 |         prefix_drift[11]["cold"]["snow"]["sw_j_m2"] = 0.00000075.into();
+     |                                                       ^^^^^^^^^^ help: consider: `0.000_000_75`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: this function has too many lines (206/100)
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:645:1
+    |
+645 | / pub fn render_native_daily_sink_v3(
+646 | |     joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
+647 | | ) -> Result<Vec<u8>, NativeDailySinkError> {
+    | |__________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (154/100)
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:862:1
+    |
+862 | / fn v3_phase_preflight(
+863 | |     result: &DirectSuppliedNativeDailyResult,
+864 | |     clocks: &[openwepp_hillslope_orchestrator::NativeGroundGenericColdClock],
+865 | | ) -> Result<(), NativeDailySinkError> {
+    | |_____________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (127/100)
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1195:1
+     |
+1195 | / fn v3_snow_residuals(
+1196 | |     records: &[serde_json::Value],
+1197 | | ) -> Result<serde_json::Value, NativeDailySinkError> {
+     | |____________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1216:5
+     |
+1216 | /     fn record_body(record: &serde_json::Value) -> Result<&serde_json::Value, NativeDailySinkError> {
+1217 | |         record
+1218 | |             .get("cold")
+1219 | |             .or_else(|| record.get("phase"))
+...    |
+1222 | |             })
+1223 | |     }
+     | |_____^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+     = note: `-D clippy::items-after-statements` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: this function has too many arguments (8/7)
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1728:1
+     |
+1728 | / fn closure(
+1729 | |     i: &State,
+1730 | |     f: &State,
+1731 | |     a: &Auth,
+...    |
+1736 | |     inward_snow: (f64, f64),
+1737 | | ) -> Result<Residuals, NativeDailySinkError> {
+     | |____________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+     = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `openwepp-hillslope-output` (lib) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-output` (lib test) due to 8 previous errors

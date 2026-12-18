@@ -1,0 +1,1043 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: 6 bindings with single-character names in scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1843:21
+     |
+1843 |                 let d = integrals["drainage_kg_m2"].as_f64().ok_or_else(bad)?;
+     |                     ^
+...
+1847 |                 let m = integrals["melt_kg_m2"].as_f64().ok_or_else(bad)?;
+     |                     ^
+1848 |                 let c = integrals["condensation_kg_m2"].as_f64().ok_or_else(bad)?;
+     |                     ^
+1849 |                 let e = integrals["evaporation_kg_m2"].as_f64().ok_or_else(bad)?;
+     |                     ^
+...
+1897 |                     let h = snow["enthalpy_j_m2"].as_f64().ok_or_else(bad)?;
+     |                         ^
+1898 |                     let t = snow["temperature_k"].as_f64().ok_or_else(bad)?;
+     |                         ^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+     = note: `-D clippy::many-single-char-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::many_single_char_names)]`
+
+error: 5 bindings with single-character names in scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3004:9
+     |
+3004 |     let n = |o: &serde_json::Map<String, serde_json::Value>, k: &str| {
+     |         ^
+...
+3218 |         let c = n(hour, "snow_contact_out_j_m2")?;
+     |             ^
+...
+3310 |                 let d = obj(drain)?;
+     |                     ^
+3311 |                 let m = n(d, "mass_kg_m2")?;
+     |                     ^
+3312 |                 let e = n(d, "enthalpy_j_m2")?;
+     |                     ^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4267:21
+     |
+4267 |             run_id: 2026121701,
+     |                     ^^^^^^^^^^ help: consider: `2_026_121_701`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4815:323
+     |
+4815 | ...vapor_out_j_m2":0.0,"drainage_enthalpy_j_m2":166800.0,"phase_heat_j_m2":66720.0,"snow_sw_j_m2":0.0,"snow_lw_j_m2":166897.0,"sno...
+     |                                                 ^^^^^^^^ help: consider: `166_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4815:392
+     |
+4815 | ...2":66720.0,"snow_sw_j_m2":0.0,"snow_lw_j_m2":166897.0,"snow_sensible_j_m2":0.0,"litter_to_snow_j_m2":0.0});
+     |                                                 ^^^^^^^^ help: consider: `166_897.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4828:59
+     |
+4828 |         ground["post_state"]["litter"]["enthalpy_j_m2"] = 166800.0.into();
+     |                                                           ^^^^^^^^ help: consider: `166_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4832:87
+     |
+4832 | ...   let endpoint = serde_json::json!({"receipt_id":"endpoint:20240501:0","run_id":20240501,"source_id":"source","provider_id":"p...
+     |                                                                                     ^^^^^^^^ help: consider: `20_240_501`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4833:371
+     |
+4833 | ...d":"litter","mass_kg_m2":0.5,"enthalpy_j_m2":166800.0},"age_history":{"pre_age_days":4.0,"onset_age_days":4.0,"post_age_days":4...
+     |                                                 ^^^^^^^^ help: consider: `166_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4849:96
+     |
+4849 | ..."receipt_id":"endpoint:20240501:46","run_id":20240501,"source_id":"source","provider_id":"provider","tile_id":"tile","area_id":...
+     |                                                 ^^^^^^^^ help: consider: `20_240_501`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4875:13
+     |
+4875 |             166800.0,
+     |             ^^^^^^^^ help: consider: `166_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4918:209
+     |
+4918 | ....0,"ice_scale_kg_m2":4.4,"energy_scale_j_m2":333800.0});
+     |                                                 ^^^^^^^^ help: consider: `333_800.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4938:66
+     |
+4938 | ...   let mut fixture = serde_json::json!({"sink_id":{"run_id":20240501},"binding":{"source_id":"source","provider_id":"provider",...
+     |                                                                ^^^^^^^^ help: consider: `20_240_501`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4938:615
+     |
+4938 | ....0,"ice_scale_kg_m2":0.0,"energy_scale_j_m2":333600.0},"cold_snow":{"clocks":clocks,"snow_residuals":snow_residuals,"combined_r...
+     |                                                 ^^^^^^^^ help: consider: `333_600.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4938:868
+     |
+4938 | ....0,"ice_scale_kg_m2":4.4,"energy_scale_j_m2":667400.0}},"phase_continuation":{"phase_clocks":[{"tile":0,"provider":0,"ordinal":...
+     |                                                 ^^^^^^^^ help: consider: `667_400.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5114:13
+     |
+5114 |             166801.0.into();
+     |             ^^^^^^^^ help: consider: `166_801.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5323:45
+     |
+5323 | ...   {"kind":"condensation","run_id":20240501,"tile":0,"provider":0,"clock_ordinal":0,"mass_kg_m2":0.3,"receipt_id":"phase-histor...
+     |                                       ^^^^^^^^ help: consider: `20_240_501`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5324:38
+     |
+5324 | ...   {"kind":"frost","run_id":20240501,"tile":0,"provider":0,"clock_ordinal":0,"mass_kg_m2":0.2,"receipt_id":"phase-history:20240...
+     |                                ^^^^^^^^ help: consider: `20_240_501`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: this function has too many lines (101/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:149:5
+    |
+149 | /     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+150 | |     where
+151 | |         D: Deserializer<'de>,
+    | |_____________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this OR pattern can be rewritten using a range
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:586:36
+    |
+586 |         || !matches!(sink.version, 1 | 2 | 3)
+    |                                    ^^^^^^^^^ help: try: `1..=3`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_range_patterns
+    = note: `-D clippy::manual-range-patterns` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_range_patterns)]`
+
+error: this function has too many lines (230/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:663:1
+    |
+663 | fn validate_v3_wire_bindings(value: &serde_json::Value) -> Result<(), NativeDayPublicationError> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:665:5
+    |
+665 | /     fn object(
+666 | |         v: Option<&serde_json::Value>,
+667 | |     ) -> Result<&serde_json::Map<String, serde_json::Value>, NativeDayPublicationError> {
+668 | |         v.and_then(serde_json::Value::as_object)
+...   |
+671 | |             ))
+672 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+    = note: `-D clippy::items-after-statements` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:673:5
+    |
+673 | /     fn array(
+674 | |         v: Option<&serde_json::Value>,
+675 | |     ) -> Result<&Vec<serde_json::Value>, NativeDayPublicationError> {
+676 | |         v.and_then(serde_json::Value::as_array)
+...   |
+679 | |             ))
+680 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:681:5
+    |
+681 | /     fn exact_object(
+682 | |         object: &serde_json::Map<String, serde_json::Value>,
+683 | |         expected: &[&str],
+684 | |     ) -> Result<(), NativeDayPublicationError> {
+...   |
+690 | |         Ok(())
+691 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:692:5
+    |
+692 | /     const DIAGNOSTICS: &[&str] = &[
+693 | |         "gross_freeze_kg_m2",
+694 | |         "gross_melt_kg_m2",
+695 | |         "hourly",
+...   |
+698 | |         "wb14_partitions",
+699 | |     ];
+    | |______^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:700:5
+    |
+700 | /     const HOUR: &[&str] = &[
+701 | |         "edges",
+702 | |         "hour_ordinal",
+703 | |         "internal_owner_debits_j_m2",
+...   |
+716 | |         "transport_soil_melt_kg_m2",
+717 | |     ];
+    | |______^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:718:5
+    |
+718 | /     const LEDGER: &[&str] = &[
+719 | |         "drain_energy_out_j_m2",
+720 | |         "drain_mass_out_kg_m2",
+721 | |         "ice_energy_in_j_m2",
+...   |
+737 | |         "vapor_energy_out_j_m2",
+738 | |     ];
+    | |______^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:739:5
+    |
+739 | /     const PARTITION: &[&str] = &[
+740 | |         "hour_ordinal",
+741 | |         "infiltration_j_m2",
+742 | |         "infiltration_kg_m2",
+...   |
+748 | |         "runoff_kg_m2",
+749 | |     ];
+    | |______^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:750:5
+    |
+750 | /     const AUTHORITATIVE: &[&str] = &[
+751 | |         "external_egress_energy_j_m2",
+752 | |         "external_egress_mass_kg_m2",
+753 | |         "external_ingress_energy_j_m2",
+...   |
+777 | |         "vapor_liquid_mass_out_kg_m2",
+778 | |     ];
+    | |______^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:779:5
+    |
+779 | /     const RESIDUALS: &[&str] = &[
+780 | |         "energy_j_m2",
+781 | |         "energy_scale_j_m2",
+782 | |         "ice_kg_m2",
+...   |
+787 | |         "mass_scale_kg_m2",
+788 | |     ];
+    | |______^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: this function has too many lines (180/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:977:1
+    |
+977 | fn valid_ground_clock_shape(ground: &serde_json::Map<String, serde_json::Value>) -> bool {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: unnecessary semicolon
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1036:10
+     |
+1036 |         };
+     |          ^ help: remove
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_semicolon
+     = note: `-D clippy::unnecessary-semicolon` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unnecessary_semicolon)]`
+
+error: unnecessary semicolon
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1050:10
+     |
+1050 |         };
+     |          ^ help: remove
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_semicolon
+
+error: unnecessary semicolon
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1066:10
+     |
+1066 |         };
+     |          ^ help: remove
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_semicolon
+
+error: unnecessary semicolon
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1072:10
+     |
+1072 |         };
+     |          ^ help: remove
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_semicolon
+
+error: item in documentation is missing backticks
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1163:21
+     |
+1163 | /// Reconstruct one GroundClock at its receiver supports.  ColdV2 uses the
+     |                     ^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#doc_markdown
+     = note: `-D clippy::doc-markdown` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::doc_markdown)]`
+help: try
+     |
+1163 - /// Reconstruct one GroundClock at its receiver supports.  ColdV2 uses the
+1163 + /// Reconstruct one `GroundClock` at its receiver supports.  ColdV2 uses the
+     |
+
+error: item in documentation is missing backticks
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1163:60
+     |
+1163 | /// Reconstruct one GroundClock at its receiver supports.  ColdV2 uses the
+     |                                                            ^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#doc_markdown
+help: try
+     |
+1163 - /// Reconstruct one GroundClock at its receiver supports.  ColdV2 uses the
+1163 + /// Reconstruct one GroundClock at its receiver supports.  `ColdV2` uses the
+     |
+
+error: this function has too many lines (133/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1165:1
+     |
+1165 | / fn valid_ground_clock_physical(
+1166 | |     ground: &serde_json::Map<String, serde_json::Value>,
+1167 | |     d: f64,
+1168 | |     hd: f64,
+1169 | | ) -> bool {
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (1421/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1386:1
+     |
+1386 | fn validate_v3_phase_body(value: &serde_json::Value) -> Result<(), NativeDayPublicationError> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1411:5
+     |
+1411 | /     const DAILY: &[&str] = &[
+1412 | |         "phase_clock_ids",
+1413 | |         "frost_kg_m2",
+1414 | |         "sublimation_kg_m2",
+...    |
+1432 | |         "snow_energy_scale_j_m2",
+1433 | |     ];
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1466:9
+     |
+1466 | /         const ID: &[&str] = &[
+1467 | |             "tile",
+1468 | |             "provider",
+1469 | |             "ordinal",
+1470 | |             "exact_start_seconds",
+1471 | |             "exact_end_seconds",
+1472 | |         ];
+     | |__________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1585:17
+     |
+1585 | /                 const SNOW_FLUX: &[&str] = &[
+1586 | |                     "frost_kg_m2",
+1587 | |                     "sublimation_kg_m2",
+1588 | |                     "vapor_in_j_m2",
+...    |
+1593 | |                     "contact_in_j_m2",
+1594 | |                 ];
+     | |__________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1551:25
+     |
+1551 | /                         const SNOW: &[&str] = &[
+1552 | |                             "mass_kg_m2",
+1553 | |                             "enthalpy_j_m2",
+1554 | |                             "temperature_k",
+...    |
+1557 | |                             "age_days",
+1558 | |                         ];
+     | |__________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1643:21
+     |
+1643 | /                     const COVER: &[&str] = &[
+1644 | |                         "fraction",
+1645 | |                         "history_kg_m2",
+1646 | |                         "prior_drainage_kg_m2",
+...    |
+1649 | |                         "next_clock",
+1650 | |                     ];
+     | |______________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1709:25
+     |
+1709 | /                         const RADIATION: &[&str] = &[
+1710 | |                             "raw_basis_sha256",
+1711 | |                             "latitude_deg",
+1712 | |                             "longitude_deg",
+...    |
+1721 | |                             "carried_fraction",
+1722 | |                         ];
+     | |__________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1759:17
+     |
+1759 | /                 const PHASE: &[&str] = &[
+1760 | |                     "identity",
+1761 | |                     "request_interval_id",
+1762 | |                     "thermal_interval_id",
+...    |
+1777 | |                     "post_cover",
+1778 | |                 ];
+     | |__________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1797:17
+     |
+1797 | /                 const INTEGRALS: &[&str] = &[
+1798 | |                     "frost_kg_m2",
+1799 | |                     "sublimation_kg_m2",
+1800 | |                     "condensation_kg_m2",
+...    |
+1813 | |                     "litter_to_snow_j_m2",
+1814 | |                 ];
+     | |__________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1922:17
+     |
+1922 | /                 const AGE: &[&str] = &[
+1923 | |                     "pre_age_days",
+1924 | |                     "onset_age_days",
+1925 | |                     "post_age_days",
+1926 | |                     "history_receipts",
+1927 | |                     "prior_drainage_next_clock_kg_m2",
+1928 | |                 ];
+     | |__________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2047:17
+     |
+2047 | /                 const GROUND: &[&str] = &[
+2048 | |                     "pre_state",
+2049 | |                     "post_state",
+2050 | |                     "ledger",
+...    |
+2057 | |                     "snow_contact_out_j_m2",
+2058 | |                 ];
+     | |__________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2156:17
+     |
+2156 | /                 const LEDGER: &[&str] = &[
+2157 | |                     "liquid_in_kg_m2",
+2158 | |                     "liquid_out_kg_m2",
+2159 | |                     "ice_in_kg_m2",
+...    |
+2175 | |                     "sensible_j_m2",
+2176 | |                 ];
+     | |__________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1885:21
+     |
+1885 | /                     const SNOW: &[&str] = &[
+1886 | |                         "mass_kg_m2",
+1887 | |                         "enthalpy_j_m2",
+1888 | |                         "temperature_k",
+...    |
+1891 | |                         "age_days",
+1892 | |                     ];
+     | |______________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1903:39
+     |
+1903 |                         if h != 0. || t != 273.15 {
+     |                                       ^^^^^^^^^^^ help: consider comparing them within some margin of error: `(t - 273.15).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1906:71
+     |
+1906 |                     } else if !((h < 0. && t < 273.15) || (h == 0. && t == 273.15)) {
+     |                                                                       ^^^^^^^^^^^ help: consider comparing them within some margin of error: `(t - 273.15).abs() < error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: comparison to empty slice
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1946:48
+     |
+1946 |                         || (kind == "frost" && prior_kind != "")
+     |                                                ^^^^^^^^^^^^^^^^ help: using `!is_empty` is clearer and more explicit: `!prior_kind.is_empty()`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#comparison_to_empty
+     = note: `-D clippy::comparison-to-empty` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::comparison_to_empty)]`
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2064:21
+     |
+2064 |                     const STATE: &[&str] = &["litter", "soil"];
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2072:21
+     |
+2072 | /                     const LITTER: &[&str] = &[
+2073 | |                         "total_water_kg_m2",
+2074 | |                         "capacity_state",
+2075 | |                         "liquid_kg_m2",
+...    |
+2078 | |                         "temperature_k",
+2079 | |                     ];
+     | |______________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2120:21
+     |
+2120 | /                     const SOIL: &[&str] = &[
+2121 | |                         "total_water_kg_m2",
+2122 | |                         "liquid_kg_m2",
+2123 | |                         "ice_kg_m2",
+2124 | |                         "enthalpy_j_m2",
+2125 | |                         "temperature_k",
+2126 | |                     ];
+     | |______________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2394:21
+     |
+2394 | /                     const COVER: &[&str] = &[
+2395 | |                         "fraction",
+2396 | |                         "history_kg_m2",
+2397 | |                         "prior_drainage_kg_m2",
+...    |
+2400 | |                         "next_clock",
+2401 | |                     ];
+     | |______________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2486:21
+     |
+2486 | /                     const RADIATION: &[&str] = &[
+2487 | |                         "raw_basis_sha256",
+2488 | |                         "latitude_deg",
+2489 | |                         "longitude_deg",
+...    |
+2498 | |                         "carried_fraction",
+2499 | |                     ];
+     | |______________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: this function has too many lines (665/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2990:1
+     |
+2990 | / fn validate_v3_raw_ground_daily(
+2991 | |     value: &serde_json::Value,
+2992 | |     clocks: &[serde_json::Value],
+2993 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2995:5
+     |
+2995 | /     fn obj(
+2996 | |         value: &serde_json::Value,
+2997 | |     ) -> Result<&serde_json::Map<String, serde_json::Value>, NativeDayPublicationError> {
+2998 | |         value
+...    |
+3002 | |             ))
+3003 | |     }
+     | |_____^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3024:5
+     |
+3024 | /     const MAP: &[(&str, &str, f64, u8)] = &[
+3025 | |         ("liquid_in_kg_m2", "vapor_liquid_mass_in_kg_m2", 1., 3),
+3026 | |         ("liquid_out_kg_m2", "vapor_liquid_mass_out_kg_m2", -1., 3),
+3027 | |         ("ice_in_kg_m2", "vapor_ice_mass_in_kg_m2", 1., 5),
+...    |
+3044 | |         ("sensible_j_m2", "sensible_j_m2", -1., 8),
+3045 | |     ];
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3064:9
+     |
+3064 | /         const HOUR: &[&str] = &[
+3065 | |             "hour_ordinal",
+3066 | |             "interval_id",
+3067 | |             "receipt_id",
+...    |
+3080 | |             "edges",
+3081 | |         ];
+     | |__________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3169:16
+     |
+3169 |             if x != v3_two_clock_receipt_sum(n(left, source)?, n(right, source)?) {
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(x - v3_two_clock_receipt_sum(n(left, source)?, n(right, source)?)).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3179:16
+     |
+3179 |             if n(hour, key)? != v3_two_clock_receipt_sum(n(fg, key)?, n(sg, key)?) {
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(n(hour, key)? - v3_two_clock_receipt_sum(n(fg, key)?, n(sg, key)?)).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3219:12
+     |
+3219 |         if c != v3_two_clock_receipt_sum(c0, c1) {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(c - v3_two_clock_receipt_sum(c0, c1)).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: casting `u64` to `usize` may truncate the value on targets with 32-bit wide pointers
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3436:29
+     |
+3436 |                   let layer = edge
+     |  _____________________________^
+3437 | |                     .get(*layer)
+3438 | |                     .and_then(serde_json::Value::as_u64)
+3439 | |                     .filter(|x| *x < 10)
+3440 | |                     .ok_or_else(bad)? as usize;
+     | |______________________________________________^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+     = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+help: ... or use `try_from` and handle the error accordingly
+     |
+3436 ~                 let layer = usize::try_from(edge
+3437 +                     .get(*layer)
+3438 +                     .and_then(serde_json::Value::as_u64)
+3439 +                     .filter(|x| *x < 10)
+3440 ~                     .ok_or_else(bad)?);
+     |
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3446:24
+     |
+3446 |                     if gross != n(edge, &format!("{side}_{field}_{unit}"))? {
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(gross - n(edge, &format!("{side}_{field}_{unit}"))?).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3461:12
+     |
+3461 |         if hourly_ingress[0] != n(partition, "ingress_kg_m2")?
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(hourly_ingress[0] - n(partition, "ingress_kg_m2")?).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3462:16
+     |
+3462 |             || hourly_ingress[1] != n(partition, "ingress_j_m2")?
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(hourly_ingress[1] - n(partition, "ingress_j_m2")?).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this function has too many lines (153/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3667:1
+     |
+3667 | / fn validate_v3_all_clock_snow_closure(
+3668 | |     value: &serde_json::Value,
+3669 | |     clocks: &[serde_json::Value],
+3670 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-runner` (lib) due to 55 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: this function has too many lines (109/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2083:5
+     |
+2083 |     fn write_ng40_late_arrival_control() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (123/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2376:5
+     |
+2376 |     fn ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (103/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2503:5
+     |
+2503 |     fn ng40_recooling_direct_renderer_reader_publication_regression() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (101/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:149:5
+    |
+149 | /     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+150 | |     where
+151 | |         D: Deserializer<'de>,
+    | |_____________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: redundant closure
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4177:54
+     |
+4177 |     day_ordinal == 1 && DAY_PUBLICATION_FAILURE.with(|value| value.get()) == Some(fault)
+     |                                                      ^^^^^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `std::cell::Cell::get`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+     = note: `-D clippy::redundant-closure-for-method-calls` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::redundant_closure_for_method_calls)]`
+
+error: redundant closure
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4184:52
+     |
+4184 |     let Some(fault) = DAY_PUBLICATION_FAILURE.with(|value| value.get()) else {
+     |                                                    ^^^^^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `std::cell::Cell::get`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+
+error: the following explicit lifetimes could be elided: 'a
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4264:26
+     |
+4264 |     fn actual_v3_request<'a>(bytes: &'a [u8]) -> NativeDayPublication<'a> {
+     |                          ^^          ^^                               ^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#elidable_lifetime_names
+     = note: `-D clippy::elidable-lifetime-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::elidable_lifetime_names)]`
+help: elide the lifetimes
+     |
+4264 -     fn actual_v3_request<'a>(bytes: &'a [u8]) -> NativeDayPublication<'a> {
+4264 +     fn actual_v3_request(bytes: &[u8]) -> NativeDayPublication<'_> {
+     |
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4496:9
+     |
+4496 | /         use openwepp_hillslope_orchestrator::supplied_native_contract::{
+4497 | |             Binding, SuppliedNativeDayEnvelope, SuppliedNativeEnvelopeDayIdentity,
+4498 | |             SuppliedNativeEnvelopeRainReceipt, SuppliedNativeEnvelopeRequest,
+4499 | |         };
+     | |__________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4497:13
+     |
+4497 |             Binding, SuppliedNativeDayEnvelope, SuppliedNativeEnvelopeDayIdentity,
+     |             ^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4497:22
+     |
+4497 |             Binding, SuppliedNativeDayEnvelope, SuppliedNativeEnvelopeDayIdentity,
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4497:49
+     |
+4497 |             Binding, SuppliedNativeDayEnvelope, SuppliedNativeEnvelopeDayIdentity,
+     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4498:13
+     |
+4498 |             SuppliedNativeEnvelopeRainReceipt, SuppliedNativeEnvelopeRequest,
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4498:48
+     |
+4498 |             SuppliedNativeEnvelopeRainReceipt, SuppliedNativeEnvelopeRequest,
+     |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: this function has too many lines (136/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4811:5
+     |
+4811 |     fn v3_phase_fixture() -> serde_json::Value {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: these match arms have identical bodies
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:4903:17
+     |
+4903 |                 "frost_kg_m2" => 0.2,
+     |                 ^^^^^^^^^^^^^^^^^^^^
+4904 |                 "condensation_kg_m2" => 0.3,
+4905 |                 "melt_kg_m2" => 0.2,
+     |                 ^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is unintentional make the arms return different values
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#match_same_arms
+     = note: `-D clippy::match-same-arms` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::match_same_arms)]`
+help: otherwise merge the patterns into a single arm
+     |
+4903 ~                 "condensation_kg_m2" => 0.3,
+4904 ~                 "frost_kg_m2" | "melt_kg_m2" => 0.2,
+     |
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5446:9
+     |
+5446 |         assert_eq!(canonical_one_rhs, 21.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5447:9
+     |
+5447 |         assert_eq!(wrong_endpoint_regrouping, 7.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5448:9
+     |
+5448 |         assert_ne!(canonical_one_rhs, wrong_endpoint_regrouping);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5455:9
+     |
+5455 |         assert_eq!(canonical, 1e16);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5456:9
+     |
+5456 |         assert_eq!(wrong_endpoint_regrouping, 10_000_000_000_000_002.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5463:9
+     |
+5463 |         assert_eq!(canonical, 10_000_000_000_000_002.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5464:9
+     |
+5464 |         assert_eq!(flat, 1e16);
+     |         ^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5503:9
+     |
+5503 |         assert_eq!(canonical, 1.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5504:9
+     |
+5504 |         assert_eq!(regrouped, 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5505:9
+     |
+5505 |         assert_ne!(canonical, regrouped);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-runner` (lib test) due to 94 previous errors

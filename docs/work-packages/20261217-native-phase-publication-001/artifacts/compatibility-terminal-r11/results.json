@@ -1,0 +1,74 @@
+[
+  {
+    "name": "v1",
+    "command": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/binaries/openwepp-cli-hill-terminal-r11",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/compatibility-terminal-r11/v1",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/compatibility-terminal-r11/v1/output",
+      "--policy",
+      "compat"
+    ],
+    "binary_sha256": "79ad6bd0fd84c0c1f6511810f9a06d507e5544f1be389f0fdc8c36358b6948a9",
+    "exit": 0,
+    "comparisons": [
+      {
+        "file": "native/42/lane-000/day-2.json",
+        "expected_sha256": "c97b57794cbf1a9968086b93943b208b28ad70dcd0e314a5336edc502bd69da0",
+        "actual_sha256": "c97b57794cbf1a9968086b93943b208b28ad70dcd0e314a5336edc502bd69da0",
+        "identical": true
+      }
+    ]
+  },
+  {
+    "name": "dark",
+    "command": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/binaries/openwepp-cli-hill-terminal-r11",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/compatibility-terminal-r11/dark",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/compatibility-terminal-r11/dark/output",
+      "--policy",
+      "compat"
+    ],
+    "binary_sha256": "79ad6bd0fd84c0c1f6511810f9a06d507e5544f1be389f0fdc8c36358b6948a9",
+    "exit": 0,
+    "comparisons": [
+      {
+        "file": "native-days/20240501/lane-000/day-1.json",
+        "expected_sha256": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422",
+        "actual_sha256": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422",
+        "identical": true
+      }
+    ]
+  },
+  {
+    "name": "daylight",
+    "command": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/binaries/openwepp-cli-hill-terminal-r11",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/compatibility-terminal-r11/daylight",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/compatibility-terminal-r11/daylight/output",
+      "--policy",
+      "compat"
+    ],
+    "binary_sha256": "79ad6bd0fd84c0c1f6511810f9a06d507e5544f1be389f0fdc8c36358b6948a9",
+    "exit": 0,
+    "comparisons": [
+      {
+        "file": "native-days/20240501/lane-000/day-1.json",
+        "expected_sha256": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca",
+        "actual_sha256": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca",
+        "identical": true
+      }
+    ]
+  }
+]

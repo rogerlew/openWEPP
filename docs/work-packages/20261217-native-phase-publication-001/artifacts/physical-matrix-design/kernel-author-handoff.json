@@ -1,0 +1,39 @@
+{
+  "schema": "openwepp.ng40.kernel-matrix-author-handoff",
+  "role": "adviser-designed; requires independent primary and QA review",
+  "rust_surface": "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs module tests; ordinary transactional controls remain runner-owned",
+  "shared_fixture": "Use exact protocol base parameters/initial_column from inverse-boundary-result.json. For vapor arms override only initial snowH=0 and fixedq from physical_arms.py. Physical clock duration1800; no production selectors/hooks. Keep sigma25 at ordinary qualified seam.",
+  "test_vectors": [
+    {
+      "name": "three_isothermal_vapor_arms",
+      "method": "Call actual generic_cold_clock from synthetic physical snow/ground state. Compare every carried owner store and independent gross C/E/m/D/contact/soil ledgers to physical-arms-results.json fine row within existing limits; verify C/E signs and m+C-E-D independently.",
+      "evidence": "physical-arms-summary.json"
+    },
+    {
+      "name": "exact_end_1800",
+      "method": "Use fixed initialH root and ground in inverse-boundary-result.json. Execute principal-authorized test-fixture-only bounded H search, require actual production event exactly1800, zero remainder, zero integrated C/E/m/D, closure, and independent recertification of final selected state. Save candidate search counts, errors, source/input hashes. If absent stop with fixture gap.",
+      "limits": "48bisections+256neighborstates withinHstar\u00b12e-6J; no ordinaryCLI claim from module-level seeded test."
+    },
+    {
+      "name": "physical_reverse_power",
+      "method": "LW0, initial litter320K, zero-vapor q, other base constants unchanged. Actual reference accepts30s then rejects attempted nonpositive liquid rate. Rust must fail typed and leave original immutable owner state unchanged; do not require matching last accepted time across different integrators."
+    },
+    {
+      "name": "physical_optical_exit",
+      "method": "Initial H0,I=f*4.0001, other base constants. Reference initial stage is valid, first3s trial exits material support; no accepted step. Rust must reject canonically; rejected trial is not an accepted crossing."
+    },
+    {
+      "name": "invalid_receiver_ice_capacity",
+      "method": "Use explicit cases in physical_arms.py. Cold receiverTf, I0, and watercap+1e-8 respectively. Require first typed guard and unchanged owner."
+    },
+    {
+      "name": "negative_m_rate_guard",
+      "method": "Call existing canonical segment_rates for draining withQ=.1668,v=1e-6; D5e-7,mnegative. Component guard only; do not call this a coupled trajectory."
+    },
+    {
+      "name": "carried_recooling_and_late_rollback",
+      "method": "Use actual qualifiedsigma25 root timing controls; positivearrival93+endpoint94 phases94/95; negativearrival92 phases93/94 then fails95 atthermalcoverpreparation. Valid positivecase supports separately injectedlatefailure and identicalretry."
+    }
+  ],
+  "ordinary_exact_end_status": "NOT_ESTABLISHED: arbitrary kernel initialH/ground must not bypass canonical external receipt generation or input-to-ground carry; no forcing/producer search authorized."
+}

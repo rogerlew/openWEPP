@@ -1,0 +1,17 @@
+baseline: PASS
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/r6-whole-daily-mutations.py", line 15, in <module>
+    reject("paired-ground-footer-combined-alias",lambda v:(v["residuals"].__setitem__("energy_j_m2",v["residuals"]["energy_j_m2"]+.1),v["cold_snow"]["combined_residuals"].__setitem__("energy_j_m2",v["cold_snow"]["combined_residuals"]["energy_j_m2"]+.1)))
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/r6-whole-daily-mutations.py", line 12, in reject
+    try: audit.reconstruct_v3_whole_daily(v)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_v3_audit.py", line 280, in reconstruct_v3_whole_daily
+    ground=daylight.audit_v2_ground(raw,candidates)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_daylight_oracle.py", line 1589, in audit_v2_ground
+    same(sink["residuals"][f"{axis}_{unit}"], residual, f"{axis} residual", roundoff=sum_roundoff(scale, len(values) + 2*n + 6))
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/reconstruct.py", line 67, in same
+    require(abs(value - expected) <= roundoff,
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/reconstruct.py", line 29, in require
+    raise InvalidEvidence(label)
+native_b_v1_primitives.InvalidEvidence: energy residual: reported=0.10000009853647499, rebuilt=6.8828740040771663e-08, roundoff=0.00017881393432617188

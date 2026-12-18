@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-phase-security
+  scratch: /tmp/openwepp-roger-native-phase-security
+  cache:   /workdir/.cache/openwepp

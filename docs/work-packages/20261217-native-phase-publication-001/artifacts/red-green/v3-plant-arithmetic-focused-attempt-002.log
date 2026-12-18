@@ -1,0 +1,81 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0689]: can't call method `abs` on ambiguous numeric type `{float}`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5253:81
+     |
+5253 |             ((ingress - infiltration - retention) + (drain - ingress - runoff)).abs()
+     |                                                                                 ^^^
+
+error[E0689]: can't call method `abs` on ambiguous numeric type `{float}`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5256:36
+     |
+5256 |                         * (ingress.abs()
+     |                                    ^^^
+     |
+help: you must specify a type for this binding, like `f32`
+     |
+5247 |         let ingress: f32 = 1.0;
+     |                    +++++
+
+error[E0689]: can't call method `abs` on ambiguous numeric type `{float}`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5257:44
+     |
+5257 | ...                   + infiltration.abs()
+     |                                      ^^^
+     |
+help: you must specify a type for this binding, like `f32`
+     |
+5248 |         let infiltration: f32 = 1.0 - 1e-5;
+     |                         +++++
+
+error[E0689]: can't call method `abs` on ambiguous numeric type `{float}`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5258:41
+     |
+5258 | ...                   + retention.abs()
+     |                                   ^^^
+     |
+help: you must specify a type for this binding, like `f32`
+     |
+5249 |         let retention: f32 = 0.0;
+     |                      +++++
+
+error[E0689]: can't call method `abs` on ambiguous numeric type `{float}`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5259:38
+     |
+5259 | ...                   + runoff.abs()
+     |                                ^^^
+     |
+help: you must specify a type for this binding, like `f32`
+     |
+5250 |         let runoff: f32 = 1e12;
+     |                   +++++
+
+error[E0689]: can't call method `abs` on ambiguous numeric type `{float}`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5260:37
+     |
+5260 | ...                   + drain.abs());
+     |                               ^^^
+     |
+help: you must specify a type for this binding, like `f32`
+     |
+5251 |         let drain: f32 = ingress + runoff;
+     |                  +++++
+
+warning: variable does not need to be mutable
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5191:13
+     |
+5191 |         let mut reject = |field: &str, value: serde_json::Value| {
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+For more information about this error, try `rustc --explain E0689`.
+warning: `openwepp-runner` (lib test) generated 1 warning
+error: could not compile `openwepp-runner` (lib test) due to 6 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

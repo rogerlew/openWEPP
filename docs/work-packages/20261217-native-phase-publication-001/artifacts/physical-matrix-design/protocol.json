@@ -1,0 +1,117 @@
+{
+  "schema": "openwepp.ng40.physical-matrix-fixture-design",
+  "status": "ADVISORY_NOT_ACCEPTANCE",
+  "authority": [
+    "SC-NATIVEGROUND-001 revision 40",
+    "SC-SNOWCOVER-001 revision 3",
+    "SC-NATIVEPARAM-001 revisions 16 and 18",
+    "SC-PRECIPCALORIC-001 revisions 4 and 5"
+  ],
+  "immutable_controls": "May and frozen r3 remain unchanged",
+  "base": {
+    "snow_mass_kg_m2": 0.16,
+    "cover_fraction_formula": "tanh(.016)",
+    "snow_density_kg_m3": 100,
+    "snow_grain_radius_um": 100,
+    "litter_temperature_k": 274.8,
+    "litter_water_kg_m2": 0,
+    "soil_temperature_k_each": 280,
+    "soil_water_kg_m2_each": 50,
+    "parameter_source": "ng40-late-arrival-v2-r3.json native_parameters",
+    "air_temperature_k": 274,
+    "pressure_pa": 90000,
+    "actual_vapor_pressure_pa": 550,
+    "longwave_w_m2": 330,
+    "shortwave_all_w_m2": 0,
+    "wind_m_s": 0.2
+  },
+  "exact_end": {
+    "target_seconds": 1800,
+    "independent_initial_H_inverse_evaluation_limit": 48,
+    "initial_H_bracket_j_m2": [
+      -2735.0399999999954,
+      -1
+    ],
+    "production_fixture_search_halfwidth_j_m2": 2e-06,
+    "production_bisection_limit": 48,
+    "production_neighbor_limit": 256,
+    "qualification": "production onset exactly 1800 in binary64; independent final candidate onset within 1e-6 s; no snapping; explicit fixture gap if absent",
+    "independent_root_alone_is_not_exact_production_fixture": true,
+    "physical_clock_duration_s": 1800
+  },
+  "isothermal_vapor_arms": {
+    "snow_H_j_m2": 0,
+    "specific_humidity_kg_kg": {
+      "outward": 0.003809912007849243,
+      "zero": 0.00423503058597626,
+      "inward": 0.004658533644573886
+    },
+    "required_execution": "full physical 1800-s integration for each arm plus separate C/E/m/D and heat closures"
+  },
+  "carried_success": {
+    "sigma_topo_m": 100,
+    "N": 2,
+    "history_from_canonical_arrival_kg_m2_approx": 1005.4753686213818,
+    "requirement": "carry actual first poststate and D to next begin; no manual H=0 replacement of original prestate",
+    "fresh_arrival_global_ordinal": 92,
+    "following_physical_clocks": [
+      93,
+      94,
+      95
+    ],
+    "history_units": "canonical inverse-cover history mass parameter in kg/m\u00b2, distinct from actual snow inventory"
+  },
+  "endpoint_recooling": {
+    "base": "carried_success",
+    "fresh_external_receipt_mass_kg_m2": 0.001,
+    "producer_air_k": 274,
+    "producer_vapor_pa": 550,
+    "requirement": "fresh canonical producer receipt and identities; preserve resulting negative H after endpoint and physically execute next warming clock"
+  },
+  "late_second_clock_failure": {
+    "sigma_topo_m": 25,
+    "N": 8,
+    "initial_history_kg_m2": 15987.503501537758,
+    "requirement": "actual hour proposal first clock phases; next begin uses actual prior drainage, fails cover/optical support; all owner/cursor/history unchanged after failed proposal",
+    "predicted_next_cover_at_r3_postmass": 0.04431046431482033,
+    "predicted_next_covered_mass_kg_m2": 3.554137886732243,
+    "fresh_arrival_global_ordinal": 93,
+    "same_hour_phase_then_failure": [
+      94,
+      95
+    ]
+  },
+  "negative_entry_vectors": {
+    "cold_recipient": "encode Tl=Tf with warm-phase snow H=0",
+    "capacity": "encode W=1000*.12*dz_l, H=Lf*W+(Cd+cw*W)*(274.8-Tf)",
+    "exhaustion": "I=0 invalid immutable entry; continuous ice exhaustion cannot be reached while I/f>=4 with fixed positive f",
+    "optical_exit": "H=0; I/f=4.0001 with positive m; reject attempted below-support stage atomically"
+  },
+  "attempted_second_crossing": {
+    "initial_litter_k": 320,
+    "longwave_w_m2": 0,
+    "humidity": "zero-vapor arm",
+    "requirement": "start with positive Q; retain first typed guard and independent rate trace; no successful second crossing is possible under mandatory Q>0",
+    "measured_initial_Q_w_m2": 4.045758082381191,
+    "measured_Q_at_same_thermal_state_except_litter_300K_w_m2": -0.055992974160181674,
+    "full_trajectory_status": "NOT_RUN"
+  },
+  "wrong_m_component": {
+    "C_kg_m2_s": 1e-06,
+    "E_kg_m2_s": 0,
+    "Q_w_m2": 0.1668,
+    "D_kg_m2_s": 5e-07,
+    "m_kg_m2_s": -5e-07,
+    "claim_limit": "canonical rate/guard component vector only; not a coupled physical trajectory"
+  },
+  "transient_rollback_retry": {
+    "base": "valid sigma100 multi-clock control",
+    "failure": "test-only late-second-clock injected failure after real physical advance",
+    "requirement": "identical inputs/prestate on retry; no forcing/site change; exactly one successful commit",
+    "distinct_from": "physical optical-exit rejection fixture",
+    "valid_two_clock_hour": [
+      94,
+      95
+    ]
+  }
+}

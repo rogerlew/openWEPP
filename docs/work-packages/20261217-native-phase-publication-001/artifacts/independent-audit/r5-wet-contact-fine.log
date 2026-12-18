@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+{"drain": 0.0025051648551266273, "melt": 0.0025139147046963736, "onset": 123.52496691828128}

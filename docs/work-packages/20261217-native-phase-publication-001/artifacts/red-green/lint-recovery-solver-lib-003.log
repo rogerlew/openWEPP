@@ -1,0 +1,45 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (153/100)
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:644:5
+    |
+644 | /     pub fn validate_published_parts(
+645 | |         binding: &Binding,
+646 | |         identity: &SuppliedNativeEnvelopeDayIdentity,
+647 | |         requests: &[SuppliedNativeEnvelopeRequest],
+648 | |         rain_receipts: &[SuppliedNativeEnvelopeRainReceipt],
+649 | |     ) -> Result<(), SuppliedNativeDayEnvelopeError> {
+    | |___________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1562:8
+     |
+1562 |     y: Ledger,
+     |        ^^^^^^ help: consider passing by reference instead: `&Ledger`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+     = note: `-D clippy::large-types-passed-by-value` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::large_types_passed_by_value)]`
+
+error: this function has too many lines (134/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1609:1
+     |
+1609 | / pub(super) fn generic_cold_clock(
+1610 | |     owner: &NativeGroundConsumer,
+1611 | |     interval: &NativeGroundRunRequest,
+1612 | |     deposit: &NativeGroundDrySnow,
+...    |
+1615 | |     solar_prepared: &ColdSolarPrepared,
+1616 | | ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), Error> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 3 previous errors

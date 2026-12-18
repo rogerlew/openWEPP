@@ -1,0 +1,47 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error: this function has too many lines (193/100)
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:654:1
+    |
+654 | / pub fn render_native_daily_sink_v3(
+655 | |     joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
+656 | | ) -> Result<Vec<u8>, NativeDailySinkError> {
+    | |__________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (115/100)
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:879:1
+    |
+879 | / fn v3_phase_preflight(
+880 | |     result: &DirectSuppliedNativeDailyResult,
+881 | |     clocks: &[openwepp_hillslope_orchestrator::NativeGroundGenericColdClock],
+882 | | ) -> Result<(), NativeDailySinkError> {
+    | |_____________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many arguments (8/7)
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1000:1
+     |
+1000 | / fn v3_phase_scalars_preflight(
+1001 | |     gross: [f64; 12],
+1002 | |     values: [f64; 14],
+1003 | |     melt: f64,
+...    |
+1008 | |     phase_heat: f64,
+1009 | | ) -> Result<(), NativeDailySinkError> {
+     | |_____________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+     = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `openwepp-hillslope-output` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-output` (lib test) due to 3 previous errors

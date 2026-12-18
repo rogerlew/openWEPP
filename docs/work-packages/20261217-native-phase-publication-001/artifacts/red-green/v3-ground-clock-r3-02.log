@@ -1,0 +1,52 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.56s
+────────────
+ Nextest run ID ce5b8486-5366-4af0-a4d9-d9cc5769befa with nextest profile: default
+    Starting 2 tests across 14 binaries (385 tests skipped)
+        PASS [   0.033s] (1/2) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+        FAIL [   2.159s] (2/2) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 300 filtered out; finished in 2.15s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication' (3718188) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:2298:14:
+    r3 reader/publication admission: InvalidRequest("sink V3 phase grammar")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   2.161s] 2 tests run: 1 passed, 1 failed, 385 skipped
+        FAIL [   2.159s] (2/2) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 300 filtered out; finished in 2.15s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication' (3718188) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:2298:14:
+    r3 reader/publication admission: InvalidRequest("sink V3 phase grammar")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

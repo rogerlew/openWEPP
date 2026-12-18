@@ -1,0 +1,94 @@
+{
+  "negative_input_sha256": "e051813217f5fc952cb7c7f07b5a6794c7a203bdda7fb4ce66b89c5a95366e68",
+  "seed_source": "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-execution/r6-recooling-timing/native-days/2026121701/lane-000/day-2.json",
+  "seed_source_sha256": "a5e3fa6ae6764ab5cb8287a7493906c44167c473869f5d60699508cbe271c06d",
+  "seed_scope": "actual bare postground92 from positive control, common forcing/parameters through92; endpoint arrival affects snow only after bare advance; no independent bare numerical trajectory claim",
+  "onset93_s": 123.4890648291024,
+  "post93_mass": 0.15748377289337168,
+  "post94_mass": 0.15477855539807336,
+  "post93_cover": {
+    "fraction": 0.015998634806462315,
+    "history_kg_m2": 15987.503501537758,
+    "prior_drainage_kg_m2": 0.0025068831253379623,
+    "shape_exponent": 8.0,
+    "sigma_topo_m": 25.0
+  },
+  "post94_cover": {
+    "fraction": 0.04431022612699698,
+    "history_kg_m2": 15987.503501537758,
+    "prior_drainage_kg_m2": 0.0026958229448786376,
+    "shape_exponent": 8.0,
+    "sigma_topo_m": 25.0
+  },
+  "clock95_used_fraction": 0.04431022612699698,
+  "clock95_covered_mass": 3.4930662496387295,
+  "clock95_first_expected_failure": "ColdThermalPrepared::from_actual_longwave cover fraction > .04, mapped NG-E-001 generic cold clock custody before solar/mass stages",
+  "closure93": {
+    "residuals": [
+      4.744468706796567e-16,
+      -1.5916157281026244e-12,
+      3.0468072509393096e-11,
+      2.9831426218152046e-10,
+      -4.129105946049094e-10,
+      1.2623786460608244e-09,
+      -1.7696493159746751e-09,
+      1.477133082516957e-09,
+      -2.220588157797465e-10,
+      -4.143458909311448e-10,
+      -1.7370158644780531e-09,
+      -1.2593213138956116e-09,
+      1.1478936134956541e-09,
+      0.0
+    ],
+    "tolerances": [
+      1e-09,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-09
+    ]
+  },
+  "closure94": {
+    "residuals": [
+      -3.729655473350135e-17,
+      2.2737367544323206e-13,
+      6.252776074688882e-12,
+      1.4551915228366852e-11,
+      -3.1650415621697903e-10,
+      -1.39925759867765e-09,
+      -6.871232471894473e-10,
+      9.14610609470401e-10,
+      -1.2556142792163882e-09,
+      2.3275248395293602e-10,
+      -1.4398224834621942e-09,
+      -4.6462167446748026e-10,
+      -9.869247641347556e-10,
+      -9.974659986866641e-18
+    ],
+    "tolerances": [
+      1e-09,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-06,
+      1e-09
+    ]
+  }
+}

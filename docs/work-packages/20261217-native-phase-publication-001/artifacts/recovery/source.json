@@ -1,0 +1,21 @@
+{
+  "base": "c3c55c615f78c4477ed8cbe9621fdb7b881ab766",
+  "patch_sha256": "ac94e18dd7eec25c458c176456a08feb8b3e0b3db36a510b9903d14a114ce9a9",
+  "files_sha256": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "51bd238c45d7f77fc94511ef98e04807c578a3b32bc6085576ceffffe5cc1267",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "e0da4a3ac1b86c90cc893e5afa19dc6196807b486b2882743f72f34c7354da42",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "4ad7c1a5899ee0fa9fd669623e46b9a7f003865878a7d67cd3fa1bbc1db37c54",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "cae60687c23a57ca26db7aa46783375d1f739c41dca0a3dd97c2266d0b6bd614",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs": "98a1363630cfc4a13497449c1ab3ab6a46b57da58afed075a6e5cdf806f69b07",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "f6f422066016f1f7a9c6d277e195317f111d845bb013dcd3addaa7fe20f895db",
+    "crates/openwepp-hillslope-orchestrator/src/snow_cover.rs": "933dbccebcc4c0e043b3d10e60f1b1ee5e9b30c6ab383080ad510fcdc5aef49d",
+    "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "af1435c8276e2f710c953074a160ed120328a83ee1f84bfc0ac19d02be8406b3",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "e0acde8b934ff51f9ad762533eb279cfa60049d743e6adec07c21ab1ff50e6b4",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "7268df3fc9a714db3548b6cd8ad7dbe1f6d2e9ab01c48ad650434a4a066da7a0",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "dcca5fda6ac044bc8c8a783b524d524013a56fd609104c5ab5a8a1290b8e47c0",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "8fec761d995dc48039328ea63e25592525e3347a64962368439597ed9407dd00"
+  },
+  "apply_check": true,
+  "recovered_hashes_equal": true,
+  "clean_clone_build_claim": false
+}

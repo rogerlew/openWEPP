@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: unused variable: `day_ordinal`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3979:5
+     |
+3979 |     day_ordinal: Option<u64>,
+     |     ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_day_ordinal`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib) generated 1 warning (run `cargo fix --lib -p openwepp-runner` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.83s
+────────────
+ Nextest run ID da97167e-133a-4caa-994f-75aad3bc721a with nextest profile: default
+    Starting 1 test across 14 binaries (404 tests skipped)
+        PASS [  49.667s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_day_publication_faults_rollback_day_one_and_retry_exactly
+────────────
+     Summary [  49.669s] 1 test run: 1 passed, 404 skipped

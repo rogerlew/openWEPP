@@ -1,0 +1,11 @@
+{
+  "binary_sha256": "ecbf45e1b0a4e1b10d217fd245cc23cf86a31d86ed8b4663439dbf5f6703339f",
+  "case": "late-optical-timing",
+  "exit": 1,
+  "input_sha256": "e051813217f5fc952cb7c7f07b5a6794c7a203bdda7fb4ce66b89c5a95366e68",
+  "outputs": {
+    "native-days/2026121701/lane-000/day-1.json": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215",
+    "native-days/2026121701/lane-000/day-1.manifest.json": "18d220a3f5fb093168f9da7bcd65493c20c566f5d4c362fd126f96c9868f1e62"
+  },
+  "wall_seconds": 0.511345624923706
+}

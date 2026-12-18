@@ -1,0 +1,89 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/phase-format
+  scratch: /tmp/openwepp-roger-phase-format
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3053:
+             phase_melt: 0.9,
+             ..tail
+         };
+-        assert!(generic_phase_report(
+-            prefix,
+-            warm,
+-            corrupt,
+-            2.,
+-            -1.,
+-            2.,
+-            remainder,
+-            0.,
+-            Counts::default(),
+-        )
+-        .is_err());
++        assert!(
++            generic_phase_report(
++                prefix,
++                warm,
++                corrupt,
++                2.,
++                -1.,
++                2.,
++                remainder,
++                0.,
++                Counts::default(),
++            )
++            .is_err()
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output/src/native_daily_sink.rs:1132:
+         };
+         let mass_residual = post_s - pre_s + mt.iter().sum::<f64>();
+         let energy_residual = post_h - pre_h + et.iter().sum::<f64>();
+-        if mass_residual.abs() > 1e-9 || energy_residual.abs() > 1e-6
+-        {
++        if mass_residual.abs() > 1e-9 || energy_residual.abs() > 1e-6 {
+             return Err(NativeDailySinkError::Closure {
+                 field: "native_daily_v3.clock",
+             });
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output/src/native_daily_sink.rs:1144:
+         prefix_energy.extend(&et);
+         let prefix_mass_residual = post_s - s0 + prefix_mass.iter().sum::<f64>();
+         let prefix_energy_residual = post_h - h0 + prefix_energy.iter().sum::<f64>();
+-        if prefix_mass_residual.abs() > 1e-9 || prefix_energy_residual.abs() > 1e-6
+-        {
++        if prefix_mass_residual.abs() > 1e-9 || prefix_energy_residual.abs() > 1e-6 {
+             return Err(NativeDailySinkError::Closure {
+                 field: "native_daily_v3.prefix",
+             });
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2156:
+                 .expect("vapor pressure"),
+             vapor_pressure_provenance: provenance,
+         })
+-        .expect("canonical caloric receipt")
+-        else {
++        .expect("canonical caloric receipt") else {
+             panic!("positive dry-snow receipt")
+         };
+         value["days"][DAY]["cold_snow"]["clocks"][CLOCK]["right_endpoint_dry_snow"] = serde_json::json!({
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2192:
+             &envelopes,
+         )
+         .expect("generic cold admission");
+-        std::fs::write(&path, bytes)
+-            .expect("write control");
++        std::fs::write(&path, bytes).expect("write control");
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:2265:
+             }
+         };
+         assert!(second.has_phase_continuation());
+-        let sink = openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v3(&second)
+-            .expect("r3 V3 renderer");
++        let sink =
++            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v3(&second)
++                .expect("r3 V3 renderer");
+         if let Some(dir) = std::env::var_os("OPENWEPP_NG40_V3_UNCOMMITTED_EVIDENCE_DIR") {
+             std::fs::create_dir_all(&dir).expect("create requested V3 evidence directory");
+             let path = std::path::Path::new(&dir).join("r3-day-two-v3-uncommitted.json");

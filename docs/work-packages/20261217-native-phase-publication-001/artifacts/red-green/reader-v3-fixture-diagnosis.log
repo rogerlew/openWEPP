@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.65s
+────────────
+ Nextest run ID 000efb85-fef9-44d2-bc29-84a4728645fa with nextest profile: default
+    Starting 1 test across 14 binaries (386 tests skipped)
+        FAIL [   0.017s] (1/1) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 300 filtered out; finished in 0.01s
+
+  stderr ───
+    v3 fixture diagnostic: reached phase summary reconstruction
+    v3 fixture diagnostic: summary mismatch for initial_snow
+
+    thread 'hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed' (3803851) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3488:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.019s] 1 test run: 0 passed, 1 failed, 386 skipped
+        FAIL [   0.017s] (1/1) openwepp-runner hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 300 filtered out; finished in 0.01s
+
+  stderr ───
+    v3 fixture diagnostic: reached phase summary reconstruction
+    v3 fixture diagnostic: summary mismatch for initial_snow
+
+    thread 'hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed' (3803851) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3488:9:
+    assertion failed: validate_v3_phase_body(&valid).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

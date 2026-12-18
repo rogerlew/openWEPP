@@ -1,0 +1,8 @@
+{
+  "binary_sha256": "ecbf45e1b0a4e1b10d217fd245cc23cf86a31d86ed8b4663439dbf5f6703339f",
+  "case": "multi",
+  "exit": 1,
+  "input_sha256": "4371d601ff1fc447ffc5fbb714c2e164f59972f73de46d63a711760fda836544",
+  "outputs": {},
+  "wall_seconds": 0.01610851287841797
+}

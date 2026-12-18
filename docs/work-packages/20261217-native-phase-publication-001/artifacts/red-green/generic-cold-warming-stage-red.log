@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.31s
+────────────
+ Nextest run ID c24a6ca7-03d4-4abd-b2ce-dd146730575b with nextest profile: default
+    Starting 2 tests across 7 binaries (882 tests skipped)
+        FAIL [   1.198s] (2/2) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 856 filtered out; finished in 1.19s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset' (3537463) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2867:9:
+    assertion `left == right` failed: emitted=-1.2022563449401575 cold=-0.350959186047428 isothermal=-1.2022563449401575 stage_seconds=1907.0783030863095 m=8 ts=268.27889093615096 tl=282
+      left: 13831465337254499028
+     right: 13823365975410703525
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   1.201s] 2 tests run: 1 passed, 1 failed, 882 skipped
+        FAIL [   1.198s] (2/2) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 856 filtered out; finished in 1.19s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_warming_stage_uses_subfreezing_radiation_until_onset' (3537463) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2867:9:
+    assertion `left == right` failed: emitted=-1.2022563449401575 cold=-0.350959186047428 isothermal=-1.2022563449401575 stage_seconds=1907.0783030863095 m=8 ts=268.27889093615096 tl=282
+      left: 13831465337254499028
+     right: 13823365975410703525
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,10 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+positive: PASS
+content-hash: REJECT
+reference-source: REJECT
+dependency-source: REJECT
+import-binding: REJECT
+r6-manifest-selftest: PASS

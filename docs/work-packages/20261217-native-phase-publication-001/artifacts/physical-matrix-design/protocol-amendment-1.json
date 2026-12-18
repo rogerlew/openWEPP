@@ -1,0 +1,63 @@
+{
+  "schema": "openwepp.ng40.physical-matrix-design-amendment",
+  "supersedes_instruction_fields_in": "protocol.json",
+  "preserved_original_sha256": "bca4365b61f13dc5a2acaa933d1fa548d2fd14696b6330b3f069ea074ba464b7",
+  "reason": "Adviser confused schema/static sigma support with qualified runtime support, and applied RightEndpoint cover proposal one interval too early.",
+  "qualified_sigma_topo_m": 25,
+  "withdrawn": [
+    "sigma100 ordinary success fixture",
+    "arrival93 as late-second-clock failure fixture",
+    "arrival92 necessarily fails at clock94",
+    "claim that r3 cannot physically advance the immediate next isothermal clock"
+  ],
+  "correct_timing": "Positive-duration exchange uses carried old event.cover.fraction, not begin proposal.f_pre_flux. Completion carries proposal for the following clock.",
+  "authority": [
+    "SC-NATIVEGROUND-001 lines1825-1836",
+    "SC-SNOWCOVER-001 RightEndpoint clarification lines152 onward",
+    "runtime qualified sigma25 guards in native_ground/resolved.rs"
+  ],
+  "ordinary_positive_fixture": {
+    "source": "../physical-matrix-execution/recooling-timing.json",
+    "sha256": "05e93a2a891f0fbc8abb75ca65331d893c387d5b8f215e952bbe265cb92a2a5f",
+    "arrival": 93,
+    "fresh_recooling_endpoint": 94,
+    "phase_clocks": [
+      94,
+      95
+    ],
+    "sigma_topo_m": 25,
+    "observed": "root CLI r6 publishes two days; first phase post-H negative; second phase warms from recooling"
+  },
+  "ordinary_negative_fixture": {
+    "source": "../physical-matrix-execution/late-optical-timing.json",
+    "sha256": "e051813217f5fc952cb7c7f07b5a6794c7a203bdda7fb4ce66b89c5a95366e68",
+    "arrival": 92,
+    "sigma_topo_m": 25,
+    "predicted_clock_sequence": "phase93 and94 use old fraction; completed94 carries enlarged fraction into95",
+    "ran_failure": "NG-E-001 generic cold clock custody; day1 only",
+    "static_failure_chain": "GenericColdClock::with_shortwave invokes thermal preparation first. Thermal from_actual_longwave rejects cover>0.04 before solar preparation or covered-mass stage guard; caller maps error to NG-E-001.",
+    "evidence_limit": "CLI code alone does not expose failing operands. Independent actual-case receipt/carry reconstruction or captured accepted-prefix operands still required to claim exact first physical predicate.",
+    "independent_carry_evidence": "negative-carry-trace.json: post94 carriedfraction=.04431022612699698, physicalclock95 first thermal-preparation cover bound >.04; common barepost92 seed from committed positivecase, input differences independently enumerated"
+  },
+  "transient_rollback_retry": {
+    "base": "qualified sigma25 ordinary_positive_fixture",
+    "valid_two_clock_hour": [
+      94,
+      95
+    ],
+    "failure": "test-only late-second-clock injected failure",
+    "requirement": "same inputs and prestate on retry; no site or forcing changes; exactly one successful commit"
+  },
+  "exact_end_kernel": {
+    "initial_H_j_m2": -1947.5293364973418,
+    "initial_snow_M_kg_m2": 0.16,
+    "target_s": 1800,
+    "scope": "manufactured module-level canonical kernel fixture",
+    "production_search_pending": true,
+    "bounds": "at most48bisections plus256neighborf64 values within independentH\u00b12e-6J; require exact event1800 and independent onset within1e-6s"
+  },
+  "exact_end_ordinary_limit": "Kernel synthetic initial ground/snow stores are not automatically reachable ordinary input. Existing frozen external Ta274/e550 producer fixes H=-64.67890598000234. Canonical PC4/5 receipt H=P*(2106*(Tproducer-Tf)) restricts representable H more tightly than arbitrary native-H neighbors, and pre-arrival bare ground must also be independently carried. No ordinary exact-end success or acceptance waiver follows from kernel test. No search of meteorological or producer forcing is authorized here.",
+  "kernel_vapor_arms": "Run physical_arms.py: full1800s coupled native constitutive equations, same fixed synthetic initial ground and snow as protocol; sigma not a solver coordinate, ordinary admission not claimed. q outward/zero/inward frozen in original protocol. Both10s and3s maximum-support arms; actual accepted support may be smaller.",
+  "negative_scope": "physical_arms.py executes reverse-power and optical-exit trajectories plus typed invalid cold-receiver, zero-ice, over-capacity entry cases. Outer guards preempt actual exhaustion/second crossing. Wrong-m scalar guard remains component-only. Rust negative assertions must preserve exact first canonical failure, not fabricate unreachable accepted states.",
+  "physical_execution_evidence": "physical-arms-results.json + physical-arms-summary.json; three1800s coarse/fine vapor arms, explicit negative trials/entry guards"
+}

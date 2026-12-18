@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.79s
+────────────
+ Nextest run ID c6522d81-c37a-4971-aeb8-9bee9519b74b with nextest profile: default
+    Starting 2 tests across 14 binaries (399 tests skipped)
+        PASS [   0.004s] (1/2) openwepp-runner hillslope::supplied_native_publication::tests::v3_endpoint_energy_scale_keeps_owner_endpoints_on_one_rhs
+        PASS [   0.005s] (2/2) openwepp-runner hillslope::supplied_native_publication::tests::v3_gross_phase_total_groups_nonnegative_soil_before_litter
+────────────
+     Summary [   0.006s] 2 tests run: 2 passed, 399 skipped

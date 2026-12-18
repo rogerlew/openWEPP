@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/time_certification.py", line 4, in <module>
+    result=r.endpoint.guarded_endpoint(rhs,0.,y0,1801.,3.,r._cold_receiver_closure(y0,mass),r.endpoint.NATIVE_B_PHASE_SCHEMA)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_phase_oracle.py", line 223, in guarded_endpoint
+    return find_endpoint(rhs, t0, y0, clock_end, max_step, closure, schema)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_phase_oracle.py", line 207, in find_endpoint
+    first = endpoint_corrector(rhs, ta, ya, qa, clock_end, closure, schema)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_phase_oracle.py", line 192, in endpoint_corrector
+    raise ValueError("endpoint corrector nonconvergence")
+ValueError: endpoint corrector nonconvergence

@@ -1,0 +1,17 @@
+{
+  "schema": "openwepp.native-phase-audit-final-source-snapshot",
+  "native_b_phase_reference.py": "471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14",
+  "native_b_phase_v3_audit.py": "76549f8b7d7742e6fe981e731167406986b2d93fe3c30cc9cc542fd6c0c13d96",
+  "native_b_daylight_oracle.py": "f2f609876c1f52a15cf87dc3c2c7cb81560550914cb3539e675bf7b1bc1f230a",
+  "native_b_daylight_optics.py": "dc5bf5e69469b2c43c8e73c71e87202bf329d4daa6d15254dd79e167355c8e74",
+  "native_b_phase_oracle.py": "75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0",
+  "solar_reference.py": "f2f6dd7c952b63db0423cb6db9edcc92666748e8fac1266d5673bdfc462ee9e2",
+  "reconstruct.py": "3dd459a364cb45d4643237aedf11b83d6b5b16c9178a75c1d3159357f489faa0",
+  "run-r6-global95-prearrival.py": "4e171e38ae2db96a01763f5201ae25f206cfd2ef87595bdaa9f9192d9aea8452",
+  "run-r6-whole-daily-audit.py": "699c9a1863c86f9358ae41e7dcf2f884e8bdaef8c1e210d75d7c4827d05b7717",
+  "r6-whole-daily-mutations.py": "7014e7ec8e59d047940e69c09eeabea6572a95f885e318b52af7a0a5e462eab8",
+  "run-r7-two-phase-audit.py": "7d4af59a360a748c22592de68cb1dfa82c9d4d49a63ae99c46bea87ceae21997",
+  "r7-scale-order-mutation.py": "5cd3ee27fbe344bb8772919ac284eb6fd66a708f39f3e2c81021b5248a94d688",
+  "inward-hour-fold-arithmetic.py": "6e4983302901a7bbb119f84982893c97586e1f6558a3eb5861bc46c54917ad41",
+  "wb14-ingress-tie-component.py": "2fb079853b3eaa4a3b7e8e5826cffdc20e8bf82b2510f822b41643b00cdc330c"
+}

@@ -1,0 +1,10 @@
+{
+  "source": "docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/run-r6/native-days/2026121701/lane-000/day-2.json",
+  "sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9",
+  "unit": "J m^-2",
+  "litter_delta": 833.1273405960396,
+  "sensible_out": 24757.793393118798,
+  "other_net_in": 25590.92073371484,
+  "wrong_plus_sensible_residual": -49515.5867862376,
+  "canonical_minus_sensible_residual": -2.2737367544323206e-12
+}

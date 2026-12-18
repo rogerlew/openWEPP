@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/run-recooling-timing-audit.py", line 14, in <module>
+    manifest={"control":str(control),"producer_v3":str(producer),"thermal":str(thermal),"sha256":{"control":sha(control),"producer_v3":sha(producer),"thermal":sha(thermal)},"reference_sha256":sha(A/"native_b_phase_reference.py"),"adapter_sha256":sha(dep/"native_b_phase_oracle.py"),"dependency_sha256":{k:sha(v) for k,v in paths.items()},"numerical_environment":{"python_executable":sys.executable,"python_version":sys.version,"python_executable_sha256":sha(exe),"numpy":np.__version__,"scipy":scipy.__version__,"mpmath":mpmath.__version__,"ld_library_path":os.environ.get("LD_LIBRARY_PATH","")},"numerical_packages":{n:ref._package_custody(m) for n,m in (("numpy",np),("scipy",scipy),("mpmath",mpmath))},"python_abi":{"implementation":sys.implementation.name,"cache_tag":sys.implementation.cache_tag,"abiflags":sys.abiflags},"import_path":{"sys_path":sys.path,"pythonpath":os.environ.get("PYTHONPATH","")}}
+                                                                                                                                                               ^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/run-recooling-timing-audit.py", line 12, in <lambda>
+    sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest(); dep=A/"fixtures/dependencies"; exe=Path(sys.executable).resolve()
+                                ^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz'

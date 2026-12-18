@@ -1,0 +1,8 @@
+Command:
+tools/dev/develop bash -eu -c "cargo nextest run -p openwepp-hillslope-output --profile default -E 'test(native_daily_sink::tests::v3_snow_clock_and_prefix_closure_use_strict_absolute_limits)'"
+
+Nextest run ID 9478429a-8e76-4713-aaa8-75a73a5dcf69.
+
+Result: PASS. The strict absolute 1e-9 kg m^-2 / 1e-6 J m^-2 clock and
+prefix limits reject both the individual 2e-6 J m^-2 drift and an accumulated
+prefix of two individually sub-limit 0.75e-6 J m^-2 drifts.

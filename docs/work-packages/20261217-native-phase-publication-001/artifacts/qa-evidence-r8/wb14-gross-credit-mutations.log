@@ -1,0 +1,7 @@
+nonzero-valid: PASS
+wrong-lineage: REJECT
+partition-amount-compensation: REJECT
+wb14-ingress-tie-component: PASS (not a physical trajectory)
+gross-receiver_credit_mass_kg_m2: REJECT
+gross-receiver_credit_enthalpy_j_m2: REJECT
+{"audit_sha256": "76549f8b7d7742e6fe981e731167406986b2d93fe3c30cc9cc542fd6c0c13d96", "base_component_sha256": "2fb079853b3eaa4a3b7e8e5826cffdc20e8bf82b2510f822b41643b00cdc330c", "mutation_script_sha256": "642cd753bbce612d8937a8a1b12f2be22adf24b847fbf8c39e2504cc192e884e", "classification": "component controls, not physical trajectory"}

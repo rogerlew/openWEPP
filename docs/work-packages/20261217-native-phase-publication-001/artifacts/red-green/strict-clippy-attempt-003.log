@@ -1,0 +1,315 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0432]: unresolved import `super::StageOutcome`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1756:34
+     |
+1756 |         Ledger, Optics, Segment, StageOutcome, TF, capped_stage_support, generic_cold_fixed_floor,
+     |                                  ^^^^^^^^^^^^ no `StageOutcome` in `native_ground::resolved::solver`
+
+error[E0433]: cannot find `StageOutcome` in `super`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2931:20
+     |
+2931 |         let super::StageOutcome::Rates(initial_rates, _) = clock
+     |                    ^^^^^^^^^^^^ could not find `StageOutcome` in `super`
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2450:43
+     |
+2450 |             enthalpy: AreaEnergy::try_new(3300.000000000068).expect("litter H"),
+     |                                           ^^^^^^^^^^^^^^^^^ help: consider: `3_300.000_000_000_068`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2456:47
+     |
+2456 |                 enthalpy: AreaEnergy::try_new(19_631_665.00000001).expect("soil H"),
+     |                                               ^^^^^^^^^^^^^^^^^^^ help: consider: `19_631_665.000_000_01`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: digits grouped inconsistently by underscores
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2482:21
+     |
+2482 |                     4534.606_412_235_903,
+     |                     ^^^^^^^^^^^^^^^^^^^^ help: consider: `4_534.606_412_235_903`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#inconsistent_digit_grouping
+     = note: `-D clippy::inconsistent-digit-grouping` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::inconsistent_digit_grouping)]`
+
+error: digits grouped inconsistently by underscores
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2534:21
+     |
+2534 |                     4561.830_127_981_811,
+     |                     ^^^^^^^^^^^^^^^^^^^^ help: consider: `4_561.830_127_981_811`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#inconsistent_digit_grouping
+
+error: digits grouped inconsistently by underscores
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2586:21
+     |
+2586 |                     4588.965_399_361_989,
+     |                     ^^^^^^^^^^^^^^^^^^^^ help: consider: `4_588.965_399_361_989`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#inconsistent_digit_grouping
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1446:19
+     |
+1446 |             clock.stage(&y, segment, 1.)?;
+     |                   ^^^^^----------------- argument #4 of type `&mut native_ground::resolved::solver::Ledger` is missing
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+     |
+ 664 |     fn stage(
+     |        ^^^^^
+...
+ 669 |         rates: &mut Ledger,
+     |         ------------------
+help: provide the argument
+     |
+1446 |             clock.stage(&y, segment, 1., /* &mut native_ground::resolved::solver::Ledger */)?;
+     |                                        ++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1617:11
+     |
+1617 |     clock.stage(&y, segment, 1.)?;
+     |           ^^^^^----------------- argument #4 of type `&mut native_ground::resolved::solver::Ledger` is missing
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+     |
+ 664 |     fn stage(
+     |        ^^^^^
+...
+ 669 |         rates: &mut Ledger,
+     |         ------------------
+help: provide the argument
+     |
+1617 |     clock.stage(&y, segment, 1., /* &mut native_ground::resolved::solver::Ledger */)?;
+     |                                ++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2932:14
+     |
+2932 |               .stage(
+     |  ______________^^^^^-
+2933 | |                 &super::Ledger::default(),
+2934 | |                 super::Segment::Draining {
+2935 | |                     span: 1800.,
+...    |
+2938 | |                 0.,
+2939 | |             )
+     | |_____________- argument #4 of type `&mut native_ground::resolved::solver::Ledger` is missing
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+     |
+ 664 |     fn stage(
+     |        ^^^^^
+...
+ 669 |         rates: &mut Ledger,
+     |         ------------------
+help: provide the argument
+     |
+2932 |             .stage(
+ ...
+2938 |                 0.,
+2939 ~                 /* &mut native_ground::resolved::solver::Ledger */,
+2940 ~             )
+     |
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3468:14
+     |
+3468 |               .stage(
+     |  ______________^^^^^-
+3469 | |                 &Ledger::default(),
+3470 | |                 Segment::Warming {
+3471 | |                     optics: Optics::GenericCold,
+3472 | |                 },
+3473 | |                 x,
+3474 | |             )
+     | |_____________- argument #4 of type `&mut native_ground::resolved::solver::Ledger` is missing
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+     |
+ 664 |     fn stage(
+     |        ^^^^^
+...
+ 669 |         rates: &mut Ledger,
+     |         ------------------
+help: provide the argument
+     |
+3468 |             .stage(
+ ...
+3473 |                 x,
+3474 ~                 /* &mut native_ground::resolved::solver::Ledger */,
+3475 ~             )
+     |
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3510:14
+     |
+3510 |               .stage(
+     |  ______________^^^^^-
+3511 | |                 &Ledger::default(),
+3512 | |                 Segment::Warming {
+3513 | |                     optics: Optics::GenericCold,
+3514 | |                 },
+3515 | |                 near_endpoint_x,
+3516 | |             )
+     | |_____________- argument #4 of type `&mut native_ground::resolved::solver::Ledger` is missing
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+     |
+ 664 |     fn stage(
+     |        ^^^^^
+...
+ 669 |         rates: &mut Ledger,
+     |         ------------------
+help: provide the argument
+     |
+3510 |             .stage(
+ ...
+3515 |                 near_endpoint_x,
+3516 ~                 /* &mut native_ground::resolved::solver::Ledger */,
+3517 ~             )
+     |
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3531:19
+     |
+3531 |               clock.stage(
+     |  ___________________^^^^^-
+3532 | |                 &Ledger::default(),
+3533 | |                 Segment::Warming {
+3534 | |                     optics: Optics::GenericCold,
+3535 | |                 },
+3536 | |                 just_before_endpoint,
+3537 | |             ),
+     | |_____________- argument #4 of type `&mut native_ground::resolved::solver::Ledger` is missing
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+     |
+ 664 |     fn stage(
+     |        ^^^^^
+...
+ 669 |         rates: &mut Ledger,
+     |         ------------------
+help: provide the argument
+     |
+3531 |             clock.stage(
+ ...
+3536 |                 just_before_endpoint,
+3537 ~                 /* &mut native_ground::resolved::solver::Ledger */,
+3538 ~             ),
+     |
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3542:14
+     |
+3542 |               .stage(
+     |  ______________^^^^^-
+3543 | |                 &Ledger::default(),
+3544 | |                 Segment::Warming {
+3545 | |                     optics: Optics::GenericCold,
+3546 | |                 },
+3547 | |                 1.,
+3548 | |             )
+     | |_____________- argument #4 of type `&mut native_ground::resolved::solver::Ledger` is missing
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+     |
+ 664 |     fn stage(
+     |        ^^^^^
+...
+ 669 |         rates: &mut Ledger,
+     |         ------------------
+help: provide the argument
+     |
+3542 |             .stage(
+ ...
+3547 |                 1.,
+3548 ~                 /* &mut native_ground::resolved::solver::Ledger */,
+3549 ~             )
+     |
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3599:18
+     |
+3599 |                   .stage(
+     |  __________________^^^^^-
+3600 | |                     &trial,
+3601 | |                     Segment::Cold {
+3602 | |                         optics: Optics::GenericCold,
+...    |
+3605 | |                     0.,
+3606 | |                 )
+     | |_________________- argument #4 of type `&mut native_ground::resolved::solver::Ledger` is missing
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+     |
+ 664 |     fn stage(
+     |        ^^^^^
+...
+ 669 |         rates: &mut Ledger,
+     |         ------------------
+help: provide the argument
+     |
+3599 |                 .stage(
+ ...
+3605 |                     0.,
+3606 ~                     /* &mut native_ground::resolved::solver::Ledger */,
+3607 ~                 )
+     |
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3921:22
+     |
+3921 |                       .stage(
+     |  ______________________^^^^^-
+3922 | |                         &Ledger::default(),
+3923 | |                         Segment::Cold {
+3924 | |                             optics: Optics::GenericCold,
+...    |
+3927 | |                         1.0,
+3928 | |                     )
+     | |_____________________- argument #4 of type `&mut native_ground::resolved::solver::Ledger` is missing
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+     |
+ 664 |     fn stage(
+     |        ^^^^^
+...
+ 669 |         rates: &mut Ledger,
+     |         ------------------
+help: provide the argument
+     |
+3921 |                     .stage(
+ ...
+3927 |                         1.0,
+3928 ~                         /* &mut native_ground::resolved::solver::Ledger */,
+3929 ~                     )
+     |
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0061, E0432, E0433.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 16 previous errors

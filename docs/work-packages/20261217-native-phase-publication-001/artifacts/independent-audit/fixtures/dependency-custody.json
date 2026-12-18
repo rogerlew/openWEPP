@@ -1,0 +1,41 @@
+{
+  "schema": "openwepp.native-phase-independent-audit-dependency-custody",
+  "version": 1,
+  "source": "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery",
+  "files": {
+    "native_b_phase_reference.py": "081cfcafaeb2bef3e01c0a5bff18ca694fcbda7dc8b53f5299ca06f0f3d612ed",
+    "native_b_phase_v3_audit.py": "3c36fb224bd9080b291377776221b509da0958cf650c5767a30a96078f20c8f9",
+    "dependencies/native_b_phase_oracle.py": "75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0",
+    "dependencies/native_b_daylight_oracle.py": "3ac73ecc83a5f2cde833454bb663d5273b11bd8daff7fd771851f0bc0de72f09",
+    "dependencies/native_b_daylight_optics.py": "a84e3ecf5d5659f6099d5c99953d151d222f2c426a82652431082a6b83341005",
+    "dependencies/solar_reference.py": "f2f6dd7c952b63db0423cb6db9edcc92666748e8fac1266d5673bdfc462ee9e2"
+  },
+  "local_relocations": {
+    "dependencies/native_b_daylight_optics.py": "Only HERE/ROOT/REFERENCE paths changed to locate this audit fixture and the immutable repository raw-basis asset; the retained numerical source hash above is the pre-relocation custody identity."
+  },
+  "audited_local_copies_sha256": {
+    "../native_b_phase_reference.py": "471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14",
+    "../native_b_phase_v3_audit.py": "4f49086e750be2802692be29196eb12711f6b9150c0e91e21e0c1203eaa22457",
+    "dependencies/native_b_daylight_oracle.py": "f2f609876c1f52a15cf87dc3c2c7cb81560550914cb3539e675bf7b1bc1f230a",
+    "dependencies/native_b_daylight_optics.py": "dc5bf5e69469b2c43c8e73c71e87202bf329d4daa6d15254dd79e167355c8e74",
+    "dependencies/reconstruct.py": "3dd459a364cb45d4643237aedf11b83d6b5b16c9178a75c1d3159357f489faa0"
+  },
+  "audit_helpers_sha256": {
+    "fixtures/operand-audit-selfcheck.py": "df7e2fb1a7631f195994317764df08a089c02e48a29f5005fd9dff2a7808980b",
+    "fixtures/r5-phase-mutations.py": "334b571c9bdd69cafa80b4f82ff71d37bbaebe116930579185ad4fa46300d898",
+    "fixtures/r6-phase-mutations.py": "4085d5965c4b9e7b3f20bf21eaa05a0b386e9c0814ed57bd2ff9fa69a3a1d2e9",
+    "fixtures/r6-phase-compensation-mutations.py": "c99bf829a89a01c5711fd652b25c93b1e6778b9bd155db16431671893d996c32",
+    "fixtures/r6-initial-ground-anchor-mutations.py": "6925f9e9bd02cb28bba5f5da97bfe7d37c84ab004b19535bcda72a3dff303781",
+    "fixtures/r6-whole-daily-mutations.py": "cf634b69bbfb8631227a4077cc9c267bca1257f6fd3b5ec3e5ea8916d02c2460",
+    "fixtures/two-day-local-hour-ordinal-selfcheck.py": "2f4f9ff7b19a4c73e15dedc4d0f1db142c912c8d5bd61811f0903027ba47b218",
+    "fixtures/wet-contact-latent-selfcheck.py": "bea1bb24753bbcc59e2730ca570eb163e765dada1c4feb061d776a718158647a",
+    "run-r6-day0-audit.py": "e37673d78b7b1c47f632eb9b593a019df80babf3d2b2a56c8e6ee89396820303",
+    "run-day0-v2-audit-r4.sh": "aa22fc338ddf4a51da91d2f9aa5f5a8fd2d5a4dfb1db05d2b4ca174f13dfef3d",
+    "run-r6-manifest-selftest.py": "d9aeaa0fb2d3cbcc3c4d4db098d897d4bb675e653a6e36c4230e7ddd7d72fdc1",
+    "run-r6-saved-comparison.py": "d2417d2ed7dc529cdf75ffeba398e2f1e848446eb3fb1d57195b436a0a2f8fe5",
+    "run-r6-receipt-daily-audit.py": "3802c92ebfb7cdd7a1b6d02273861f325afccd5deccb55e57bb36eb3236f22bd",
+    "run-r6-global95-prearrival.py": "4e171e38ae2db96a01763f5201ae25f206cfd2ef87595bdaa9f9192d9aea8452",
+    "run-r6-whole-daily-audit.py": "699c9a1863c86f9358ae41e7dcf2f884e8bdaef8c1e210d75d7c4827d05b7717"
+  },
+  "audited_copy_amendments": "Local audit-only amendments: SC-NATIVEPARAM-001 local rain hour ordinal, global clock ordering by day, input-derived thawed/dry day-zero ground caloric anchor, raw receipt/hydraulic fold (including V3 phase GroundClock callback for the shared final-hour posting), cursor reconstruction, input-driven V3 operand checks, canonical nonnegative gross melt/freeze admission, and wet-contact/latent carry corrections. Historical retained sources remain unmodified."
+}

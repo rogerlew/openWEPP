@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+────────────
+ Nextest run ID 7ee4cdb6-466f-4d8b-95ea-fb91800370c0 with nextest profile: default
+    Starting 40 tests across 1 binary
+        PASS [   0.006s] ( 1/40) openwepp-hillslope-output contracts::tests::output_contract_rejects_missing_required_pass_path
+        PASS [   0.006s] ( 2/40) openwepp-hillslope-output contracts::tests::output_contract_rejects_optional_output_extension_mismatch
+        PASS [   0.006s] ( 3/40) openwepp-hillslope-output contracts::tests::output_contract_reports_only_configured_optional_outputs
+        PASS [   0.006s] ( 4/40) openwepp-hillslope-output contracts::tests::output_contract_rejects_lexical_parent_component_aliases
+        PASS [   0.007s] ( 5/40) openwepp-hillslope-output contracts::tests::output_contract_accepts_required_and_optional_output_extensions
+        PASS [   0.007s] ( 6/40) openwepp-hillslope-output contracts::tests::output_contract_rejects_required_output_extension_mismatch
+        PASS [   0.007s] ( 7/40) openwepp-hillslope-output hillslope_wat_subhourly::tests::wat5_publication_errors_have_stable_codes_and_contract_binding
+        PASS [   0.009s] ( 8/40) openwepp-hillslope-output contracts::tests::output_contract_rejects_wat5_aliases_before_any_writer_opens
+        PASS [   0.006s] ( 9/40) openwepp-hillslope-output manifest::tests::manifest_checksum_assembly_rejects_empty_checksum
+        PASS [   0.008s] (10/40) openwepp-hillslope-output manifest::tests::manifest_checksum_assembly_rejects_duplicate_paths
+        PASS [   0.004s] (11/40) openwepp-hillslope-output manifest::tests::manifest_checksum_assembly_sorts_paths_deterministically
+        PASS [   0.009s] (12/40) openwepp-hillslope-output manifest::tests::manifest_checksum_assembly_rejects_empty_output_path
+        PASS [   0.005s] (13/40) openwepp-hillslope-output native_daily_sink::tests::closure_accepts_balanced_snapshot_and_rejects_mass_energy_and_phase_drift
+        PASS [   0.004s] (14/40) openwepp-hillslope-output native_daily_sink::tests::closure_accounts_for_sealed_inward_snow_drain_before_validation
+        PASS [   0.005s] (15/40) openwepp-hillslope-output native_daily_sink::tests::helper_rejects_nonfinite_and_missing_endpoint
+        PASS [   0.005s] (16/40) openwepp-hillslope-output native_daily_sink::tests::v1_signed_zero_contact_is_not_accumulated_and_nonzero_rejects
+        PASS [   0.005s] (17/40) openwepp-hillslope-output native_daily_sink::tests::v2_combined_residuals_reject_finite_operand_overflow
+        PASS [   0.005s] (18/40) openwepp-hillslope-output native_daily_sink::tests::v2_ground_scale_retains_opposite_clock_contacts_without_a_third_term
+        PASS [   0.005s] (19/40) openwepp-hillslope-output native_daily_sink::tests::v2_hourly_contact_join_is_exact_and_retains_unsigned_scale
+        PASS [   0.004s] (20/40) openwepp-hillslope-output native_daily_sink::tests::v2_snow_daily_scale_counts_global_endpoints_once
+        PASS [   0.004s] (21/40) openwepp-hillslope-output native_daily_sink::tests::v2_snow_rejects_a_cancelling_bad_clock_and_contact_mismatch
+        PASS [   0.005s] (22/40) openwepp-hillslope-output native_daily_sink::tests::v2_snow_rejects_prefix_drift_and_discontinuous_state_or_cover
+        PASS [   0.046s] (23/40) openwepp-hillslope-output hillslope_wat_subhourly::tests::writer_preserves_an_existing_target
+        PASS [   0.040s] (24/40) openwepp-hillslope-output hillslope_wat_subhourly::tests::writer_rejects_invalid_public_rows_before_publication
+        PASS [   0.007s] (25/40) openwepp-hillslope-output native_daily_sink::tests::v3_snow_clock_and_prefix_closure_use_strict_absolute_limits
+        PASS [   0.005s] (26/40) openwepp-hillslope-output native_daily_sink::tests::wb14_accepts_balanced_snapshot_and_rejects_ingress_and_floor_drift
+        PASS [   0.006s] (27/40) openwepp-hillslope-output native_daily_sink::tests::v3_snow_reconstructs_48_clock_algebra_and_rejects_cancelled_corruption
+        PASS [   0.005s] (28/40) openwepp-hillslope-output writers::tests::writer_paths_include_only_configured_optional_outputs
+        PASS [   0.005s] (29/40) openwepp-hillslope-output writers::tests::writer_paths_include_required_outputs
+        PASS [   0.049s] (30/40) openwepp-hillslope-output hillslope_wat_subhourly::tests::writer_rejects_aggregate_hour_closure_before_publication
+        PASS [   0.059s] (31/40) openwepp-hillslope-output hillslope_wat_subhourly::tests::writer_atomically_emits_schema_rows_and_null_candidate_columns
+        PASS [   0.060s] (32/40) openwepp-hillslope-output hillslope_pass::tests::writer_emits_valid_parquet_file_with_schema_metadata
+        PASS [   0.068s] (33/40) openwepp-hillslope-output hillslope_wat::tests::schema_includes_required_dataset_metadata_keys
+        PASS [   0.068s] (34/40) openwepp-hillslope-output hillslope_wat::tests::schema_includes_units_and_description_field_metadata
+        PASS [   0.070s] (35/40) openwepp-hillslope-output hillslope_wat::tests::writer_emits_valid_parquet_file_with_schema_metadata
+        PASS [   0.074s] (36/40) openwepp-hillslope-output hillslope_pass::tests::writer_emits_byte_stable_parquet_for_identical_rows
+        PASS [   0.071s] (37/40) openwepp-hillslope-output hillslope_wat_subhourly::tests::writer_validates_completed_row_count_before_publication
+        PASS [   0.118s] (38/40) openwepp-hillslope-output hillslope_wat::tests::writer_emits_byte_stable_parquet_for_identical_rows
+        PASS [   0.143s] (39/40) openwepp-hillslope-output hillslope_wat_subhourly::tests::writer_rejects_sparse_gaps_calendar_drift_and_hour_reentry
+        PASS [   0.272s] (40/40) openwepp-hillslope-output hillslope_wat_subhourly::tests::writer_rejects_every_public_contract_violation_class
+────────────
+     Summary [   0.279s] 40 tests run: 40 passed, 0 skipped

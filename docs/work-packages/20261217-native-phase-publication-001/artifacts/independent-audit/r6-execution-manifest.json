@@ -1,0 +1,59 @@
+{
+  "adapter_sha256": "75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0",
+  "control": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/run-r6/ng40-late-arrival-v2-r3.json",
+  "dependency_sha256": {
+    "adapter": "75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0",
+    "daylight_optics": "dc5bf5e69469b2c43c8e73c71e87202bf329d4daa6d15254dd79e167355c8e74",
+    "daylight_oracle": "f2f609876c1f52a15cf87dc3c2c7cb81560550914cb3539e675bf7b1bc1f230a",
+    "raw_basis_asset": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+    "solar_reference": "f2f6dd7c952b63db0423cb6db9edcc92666748e8fac1266d5673bdfc462ee9e2",
+    "v3_audit": "4f49086e750be2802692be29196eb12711f6b9150c0e91e21e0c1203eaa22457"
+  },
+  "import_path": {
+    "pythonpath": "",
+    "sys_path": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit",
+      "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python312.zip",
+      "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12",
+      "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/lib-dynload",
+      "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages"
+    ]
+  },
+  "numerical_environment": {
+    "ld_library_path": "/usr/lib/x86_64-linux-gnu",
+    "mpmath": "1.4.1",
+    "numpy": "2.5.2",
+    "python_executable": "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "python_executable_sha256": "59234be299f9d095852500c6a82abb68a718a65768e9a5b109e996c3fc2878ce",
+    "python_version": "3.12.14 (main, Aug 12 2026, 13:57:54) [GCC 15.2.0]",
+    "scipy": "1.16.3"
+  },
+  "numerical_packages": {
+    "mpmath": {
+      "aggregate_sha256": "ee028ee2e60928a3587ae19901db47ca55265522d63cf456d50930a3975b2141",
+      "origin": "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/mpmath/__init__.py"
+    },
+    "numpy": {
+      "aggregate_sha256": "a04df69688286e7e74b2e2e4e0e54f9c841787c262d23ef223d549d8634465f4",
+      "origin": "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/__init__.py"
+    },
+    "scipy": {
+      "aggregate_sha256": "3f7189d48ddccc2459e86ad07e9adafda2fdf7e259a889a12cd741295ad7cbb1",
+      "origin": "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/__init__.py"
+    }
+  },
+  "producer_v3": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/run-r6/native-days/2026121701/lane-000/day-2.json",
+  "python_abi": {
+    "abiflags": "",
+    "cache_tag": "cpython-312",
+    "implementation": "cpython"
+  },
+  "reference_sha256": "471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14",
+  "sha256": {
+    "control": "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47",
+    "producer_v3": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9",
+    "thermal": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712"
+  },
+  "thermal": "docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz"
+}

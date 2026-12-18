@@ -1,0 +1,130 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0308]: mismatched types
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:827:62
+     |
+ 827 |     let plant = super::supplied_native::qualified_plant_free(&plant)
+     |                 -------------------------------------------- ^^^^^^ expected `supplied_native::PlantFreeDay`, found `PlantFreeDay`
+     |                 |
+     |                 arguments to this function are incorrect
+     |
+     = note: `PlantFreeDay` and `supplied_native::PlantFreeDay` have similar names, but are actually distinct types
+note: `PlantFreeDay` is defined in crate `openwepp_hillslope_orchestrator`
+    --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:1070:1
+     |
+1070 | pub struct PlantFreeDay {
+     | ^^^^^^^^^^^^^^^^^^^^^^^
+note: `supplied_native::PlantFreeDay` is defined in the current crate
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1189:1
+     |
+1189 | pub(crate) struct PlantFreeDay {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: function defined here
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:595:15
+     |
+ 595 | pub(crate) fn qualified_plant_free(
+     |               ^^^^^^^^^^^^^^^^^^^^
+ 596 |     day: &PlantFreeDay,
+     |     ------------------
+
+error[E0277]: can't compare `u64` with `std::option::Option<u64>`
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:830:23
+    |
+830 |     if binding.run_id != value["sink_id"]["run_id"].as_u64()
+    |                       ^^ no implementation for `u64 == std::option::Option<u64>`
+    |
+    = help: the trait `PartialEq<std::option::Option<u64>>` is not implemented for `u64`
+help: the following other types implement trait `PartialEq<Rhs>`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1876:12
+    |
+    = note: `u64` implements `PartialEq`
+   ::: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1900:5
+    |
+    = note: in this macro invocation
+    |
+   ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.157/src/value/partial_eq.rs:76:13
+    |
+ 76 |               impl PartialEq<Value> for $ty {
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `u64` implements `PartialEq<serde_json::Value>`
+...
+ 97 | / partialeq_numeric! {
+ 98 | |     eq_i64[i8 i16 i32 i64 isize]
+ 99 | |     eq_u64[u8 u16 u32 u64 usize]
+100 | |     eq_f32[f32]
+101 | |     eq_f64[f64]
+102 | |     eq_bool[bool]
+103 | | }
+    | |_- in this macro invocation
+    = note: this error originates in the macro `partial_eq_impl` which comes from the expansion of the macro `partialeq_numeric` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: can't compare `u64` with `std::option::Option<u64>`
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:831:33
+    |
+831 |         || identity.day_ordinal != value["sink_id"]["day_ordinal"].as_u64()
+    |                                 ^^ no implementation for `u64 == std::option::Option<u64>`
+    |
+    = help: the trait `PartialEq<std::option::Option<u64>>` is not implemented for `u64`
+help: the following other types implement trait `PartialEq<Rhs>`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1876:12
+    |
+    = note: `u64` implements `PartialEq`
+   ::: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1900:5
+    |
+    = note: in this macro invocation
+    |
+   ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.157/src/value/partial_eq.rs:76:13
+    |
+ 76 |               impl PartialEq<Value> for $ty {
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `u64` implements `PartialEq<serde_json::Value>`
+...
+ 97 | / partialeq_numeric! {
+ 98 | |     eq_i64[i8 i16 i32 i64 isize]
+ 99 | |     eq_u64[u8 u16 u32 u64 usize]
+100 | |     eq_f32[f32]
+101 | |     eq_f64[f64]
+102 | |     eq_bool[bool]
+103 | | }
+    | |_- in this macro invocation
+    = note: this error originates in the macro `partial_eq_impl` which comes from the expansion of the macro `partialeq_numeric` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: can't compare `u64` with `std::option::Option<u64>`
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:832:37
+    |
+832 |         || identity.day_interval_id != value["sink_id"]["day_interval_id"].as_u64()
+    |                                     ^^ no implementation for `u64 == std::option::Option<u64>`
+    |
+    = help: the trait `PartialEq<std::option::Option<u64>>` is not implemented for `u64`
+help: the following other types implement trait `PartialEq<Rhs>`
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1876:12
+    |
+    = note: `u64` implements `PartialEq`
+   ::: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1900:5
+    |
+    = note: in this macro invocation
+    |
+   ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.157/src/value/partial_eq.rs:76:13
+    |
+ 76 |               impl PartialEq<Value> for $ty {
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `u64` implements `PartialEq<serde_json::Value>`
+...
+ 97 | / partialeq_numeric! {
+ 98 | |     eq_i64[i8 i16 i32 i64 isize]
+ 99 | |     eq_u64[u8 u16 u32 u64 usize]
+100 | |     eq_f32[f32]
+101 | |     eq_f64[f64]
+102 | |     eq_bool[bool]
+103 | | }
+    | |_- in this macro invocation
+    = note: this error originates in the macro `partial_eq_impl` which comes from the expansion of the macro `partialeq_numeric` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `openwepp-runner` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 4 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

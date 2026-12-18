@@ -1,0 +1,12 @@
+{
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/protocol.json": "bca4365b61f13dc5a2acaa933d1fa548d2fd14696b6330b3f069ea074ba464b7",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse_boundary.py": "889283bbc370ef7f5ea84f9223362300274bb268a557f9094101aa0c481c657d",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse-boundary-result.json": "66046ddaa0bd8dd3dda685ff59e9319ca80294b9856b3bc516c4e8bc84504ecb",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/rate_vectors.py": "48262ee4cd5ea0c1258ae0f3691e5c58757eff30409727a6506736641f031925",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/time_certification_translated.py": "2c7f5e42ebcffafdfe2def843fe722fe80eb26cca0b602af1f80437ee2c1c1d9",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py": "471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_phase_oracle.py": "75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_daylight_oracle.py": "f2f609876c1f52a15cf87dc3c2c7cb81560550914cb3539e675bf7b1bc1f230a",
+  "docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/ng40-late-arrival-v2-r3.json": "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47",
+  "docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz": "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712"
+}

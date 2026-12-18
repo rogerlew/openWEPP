@@ -1,0 +1,10 @@
+{
+  "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [GCC 15.2.0]",
+  "executable": "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+  "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "numpy": "2.5.2",
+  "scipy": "1.16.3",
+  "mpmath": "1.4.1",
+  "LD_LIBRARY_PATH": "/usr/lib/x86_64-linux-gnu",
+  "command": "LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu .venv/bin/python docs/work-packages/20261217-native-phase-publication-001/artifacts/may-feasibility/probe.py"
+}

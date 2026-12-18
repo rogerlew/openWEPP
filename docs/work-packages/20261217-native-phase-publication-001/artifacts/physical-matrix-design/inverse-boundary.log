@@ -1,0 +1,69 @@
+bracket -2735.0399999999954 2190.1521695020183 -1.0 1.963717136804208
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse_boundary.py", line 35, in <module>
+    h=brentq(lambda h:onset(h)-1800,a,b,xtol=1e-10,maxiter=48)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/optimize/_zeros_py.py", line 846, in brentq
+    r = _zeros._brentq(f, a, b, xtol, rtol, maxiter, args, full_output, disp)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/optimize/_zeros_py.py", line 94, in f_raise
+    fx = f(x, *args)
+         ^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse_boundary.py", line 35, in <lambda>
+    h=brentq(lambda h:onset(h)-1800,a,b,xtol=1e-10,maxiter=48)
+                      ^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse_boundary.py", line 27, in onset
+    sol=solve_ivp(func,(0,1),y0,method='DOP853',rtol=3e-13,atol=1e-14,max_step=max_step)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/integrate/_ivp/ivp.py", line 655, in solve_ivp
+    message = solver.step()
+              ^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/integrate/_ivp/base.py", line 197, in step
+    success, message = self._step_impl()
+                       ^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/integrate/_ivp/rk.py", line 144, in _step_impl
+    y_new, f_new = rk_step(self.fun, t, y, self.f, h, self.A,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/integrate/_ivp/rk.py", line 64, in rk_step
+    K[s] = fun(t + c * h, y + dy)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/integrate/_ivp/base.py", line 154, in fun
+    return self.fun_single(t, y)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/integrate/_ivp/base.py", line 23, in fun_wrapped
+    return np.asarray(fun(t, y), dtype=dtype)
+                      ^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse_boundary.py", line 24, in func
+    y=z[:-1].copy();y[1]=h*(1-x);v=rhs(z[-1],y);dt=-h/v[1]
+                                   ^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py", line 124, in rhs
+    return cold_rhs(t, y)
+           ^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/physical-matrix-design/inverse_boundary.py", line 17, in cold
+    def cold(t,y): return np.r_[cold0(t,y[:33]),0.,0.]
+                                ^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_daylight_oracle.py", line 318, in rhs
+    snow_lw, litter_lw = basis.fluxes(covered_mass, forcing.cover, snow_k, litter_k, forcing.lw_down_w_m2)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_daylight_oracle.py", line 209, in fluxes
+    litter = self.material_integral(litter_k, covered_mass)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/dependencies/native_b_daylight_oracle.py", line 184, in material_integral
+    return np.einsum("mc,m->c", self.material_integrals(temperature_k), self.mass_interpolator(mass))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/interpolate/_polyint.py", line 839, in __call__
+    return _Interpolator1D.__call__(self, x)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/interpolate/_polyint.py", line 81, in __call__
+    x, x_shape = self._prepare_x(x)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/interpolate/_polyint.py", line 93, in _prepare_x
+    x = _asarray_validated(x, check_finite=False, as_inexact=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/scipy/_lib/_util.py", line 460, in _asarray_validated
+    if not np.issubdtype(a.dtype, np.inexact):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/_core/numerictypes.py", line 481, in issubdtype
+    return issubclass(arg1, arg2)
+           ^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

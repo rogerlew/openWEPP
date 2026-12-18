@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/independent-audit
+  scratch: /tmp/openwepp-roger-independent-audit
+  cache:   /workdir/.cache/openwepp
+coarse PRODUCTION_ALL_PHASE_FIELDS PASS
+fine PRODUCTION_ALL_PHASE_FIELDS PASS

@@ -1,0 +1,27 @@
+import sys,pathlib,json,hashlib,ast,platform,os
+root=pathlib.Path('docs/work-packages/20261217-native-phase-publication-001/artifacts');out=root/'may-feasibility';inp=root/'baseline-may/run/full-may-control-v2.json';audit=root/'independent-audit'
+sys.path.insert(0,str(audit))
+import native_b_phase_reference as r
+wire=json.loads(inp.read_text());sha=hashlib.sha256(inp.read_bytes()).hexdigest();assert sha=='9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75'
+initial,support,controls=r.input_phase_day(inp,0)
+p=initial['native_parameters'];s=initial['mass_temperature_seed'];tf=r.TF
+column={'litter':{'total_water_kg_m2':s['litter_total_water_kg_m2'],'liquid_kg_m2':0.,'ice_kg_m2':0.,'temperature_k':s['litter_temperature_k'],'enthalpy_j_m2':p['litter_depth_m']*p['litter_dry_density_kg_m3']*p['litter_specific_heat_j_kg_k']*(s['litter_temperature_k']-tf)},'soil':[]}
+for i,(m,t) in enumerate(zip(s['soil_total_water_kg_m2'],s['soil_temperature_k'])):
+ cap=p['soil_depth_m'][i]*(1-p['soil_porosity'][i])*p['soil_solid_heat_capacity_j_m3_k'][i]+4218*m
+ column['soil'].append({'total_water_kg_m2':m,'liquid_kg_m2':m,'ice_kg_m2':0.,'temperature_k':t,'enthalpy_j_m2':r.LF*m+cap*(t-tf)})
+try:
+ r.daylight.forcing_from_v2(initial,controls[0]['request'],0.,0.,column)
+ bare_probe={'status':'unexpectedly_admitted'}
+except ValueError as e:bare_probe={'status':'REFERENCE_SCOPE_REJECTION','error':str(e),'physical_may_failure':False}
+first=next(i for i,c in enumerate(controls) if c['clock']['right_endpoint_dry_snow'] and c['clock']['right_endpoint_dry_snow']['mass_kg_m2']>0)
+snow=r.fold_input_bare_prefix(controls,first+1,support)
+files=[pathlib.Path(r.__file__),pathlib.Path(r.daylight.__file__),pathlib.Path(r.endpoint.__file__),audit/'native_b_phase_v3_audit.py']
+functions={str(f):[{'name':x.name,'line':x.lineno} for x in ast.parse(f.read_text()).body if isinstance(x,(ast.FunctionDef,ast.AsyncFunctionDef))] for f in files}
+receipt_schedule=[{'ordinal':c['clock']['clock_ordinal'],'mass_kg_m2':c['clock']['right_endpoint_dry_snow']['mass_kg_m2'],'enthalpy_j_m2':c['clock']['right_endpoint_dry_snow']['enthalpy_j_m2']} for c in controls if c['clock']['right_endpoint_dry_snow']]
+weather=[{'hour':i,'Ta_k':c['forcing']['boundary_temperature_k'],'q_kg_kg':c['forcing']['specific_humidity_kg_kg'],'LW_w_m2':c['forcing']['lw_down_w_m2'],'SW_total_w_m2':sum(v for k,v in c['forcing'].items() if k.startswith('sw_')),'rain_kg_m2_s':c['forcing']['rain_kg_m2_s'],'wind_m_s':c['boundary']['wind_m_s']} for i,c in enumerate(wire['days'][0]['requests'])]
+result={'status':'MAY_INDEPENDENT_TRAJECTORY_NOT_ESTABLISHED','input_path':str(inp),'input_sha256':sha,'parser_result':'PASS48inputclocks','bare_probe':bare_probe,'first_arrival_endpoint_ordinal':first,'first_occupied_ordinal':first+1,'bare_intervals_required':first+1,'bare_duration_s':1800*(first+1),'input_only_arrival_mass_enthalpy_cover':snow,'input_initial_ground_caloric_map':column,'input_weather':weather,'endpoint_schedule':receipt_schedule,'initial_hydraulic_theta_minus_FC_m':[x['theta_m']-x['field_capacity_m'] for x in wire['hydraulics']['layers']],'hydraulic_claim_limit':'initial theta<=FC is inventory evidence; no independent future zero-flux assertion','scope_gaps':['No bare numerical RHS/advance in current copied references; required clocks0through9 are not represented by positive-ice cold solver.','Prearrival/day0 helpers fold producer raw receipts and explicitly disclaim independent bare numerical trajectory.','run_phase_reference and occupied daylight entrypoint require producer output ground and radiation custody; no published May V3 exists after atomic failure.','Hourly hydraulic receiver transitions are audited from raw produced edges, not independently solved from input by current reference.'],'known_guard_operand_arithmetic':{'evidence_class':'producer/GDB operand dependent arithmetic; not independent carried state','snow_after_endpoint_kg_m2':0.08032922713858287,'fraction':0.027676284124843353,'covered_mass_kg_m2':0.08032922713858287/0.027676284124843353,'lower_bound_kg_m2':4.,'result':'below_supported_optical_mass'},'decision':'No coarse/fine full-May trace dispatched because available reference cannot independently advance initial bare state. No reference extension, output seed substitution, epsilon cover, forcing or tolerance change.'}
+(out/'feasibility.json').write_text(json.dumps(result,indent=2)+'\n');(out/'reference-functions.json').write_text(json.dumps(functions,indent=2)+'\n')
+thermal=pathlib.Path('docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz');files += [inp,thermal,pathlib.Path(__file__)];(out/'source-custody.json').write_text(json.dumps({str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in files},indent=2)+'\n')
+import numpy,scipy,mpmath
+(out/'environment.json').write_text(json.dumps({'python':sys.version,'executable':sys.executable,'platform':platform.platform(),'numpy':numpy.__version__,'scipy':scipy.__version__,'mpmath':mpmath.__version__,'LD_LIBRARY_PATH':os.environ.get('LD_LIBRARY_PATH'),'command':'LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu .venv/bin/python '+str(out/'probe.py')},indent=2)+'\n')
+print(json.dumps({k:result[k] for k in ['status','input_sha256','parser_result','bare_probe','first_arrival_endpoint_ordinal','first_occupied_ordinal','bare_intervals_required','bare_duration_s','input_only_arrival_mass_enthalpy_cover','known_guard_operand_arithmetic']}),flush=True)

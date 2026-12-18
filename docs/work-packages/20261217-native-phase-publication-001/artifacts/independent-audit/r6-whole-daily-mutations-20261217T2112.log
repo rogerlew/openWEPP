@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/r6-whole-daily-mutations.py", line 9, in <module>
+    audit.reconstruct_v3_whole_daily(sink); print("baseline: PASS")
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_v3_audit.py", line 278, in reconstruct_v3_whole_daily
+    ground=_canonical_v2_ground_daily(sink, clocks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_v3_audit.py", line 414, in _canonical_v2_ground_daily
+    if actual != value: raise PhaseUnsupported("canonical ground footer %s actual=%r expected=%r"%(key,actual,value))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_phase_reference.PhaseUnsupported: canonical ground footer energy_scale_j_m2 actual=394809762.2908512 expected=394809762.2908511

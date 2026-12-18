@@ -1,0 +1,3 @@
+baseline: PASS
+alternate-tree-footer: REJECT
+r7-scale-order-mutation: PASS

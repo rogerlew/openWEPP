@@ -1,0 +1,7 @@
+{
+  "base": "c3c55c615f78c4477ed8cbe9621fdb7b881ab766",
+  "file": "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs",
+  "sha256": "5600285861755b44cda2cb9fdd3c4a44340ae22df4ecc3df651f8a89ff1f2486",
+  "patch_sha256": "4c1b6c8f1abc4fd049dfeff29aa41d78e023b9d40546b24a257727bb0bb3ebfc",
+  "scope": "GroundClock + PhaseDaily + all48 snow/combined reader reconstruction; sink/matrix/lint unfinished"
+}

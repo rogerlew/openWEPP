@@ -1,0 +1,27 @@
+{
+  "dark": [
+    {
+      "file": "native-days/20240501/lane-000/day-1.json",
+      "expected_sha256": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422",
+      "actual_sha256": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422",
+      "identical": true
+    }
+  ],
+  "daylight": [
+    {
+      "file": "native-days/20240501/lane-000/day-1.json",
+      "expected_sha256": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca",
+      "actual_sha256": "55fe76be14b1176d38f78c8711b6872565467587d7f9794c3df2d4d8b7a8deca",
+      "identical": true
+    }
+  ],
+  "v1": [
+    {
+      "file": "native/42/lane-000/day-2.json",
+      "expected_sha256": "c97b57794cbf1a9968086b93943b208b28ad70dcd0e314a5336edc502bd69da0",
+      "actual_sha256": "c97b57794cbf1a9968086b93943b208b28ad70dcd0e314a5336edc502bd69da0",
+      "identical": true
+    }
+  ],
+  "v1_evidence_limit": "Historical day-1.json path is a directory retained by prior failure injection, not a usable golden; only retained day2 bytes compared. Both actual candidate V1 days completed."
+}

@@ -1,0 +1,485 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:883:36
+    |
+876 |         start: impl std::borrow::Borrow<Ledger>,
+    |                -------------------------------- found this type parameter
+...
+883 |         let cap = match self.stage(start, segment, x, &mut a)? {
+    |                              ----- ^^^^^ expected `&Ledger`, found type parameter `impl std::borrow::Borrow<Ledger>`
+    |                              |
+    |                              arguments to this method are incorrect
+    |
+    = note:   expected reference `&native_ground::resolved::solver::Ledger`
+            found type parameter `impl std::borrow::Borrow<Ledger>`
+note: method defined here
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:664:8
+    |
+664 |     fn stage(
+    |        ^^^^^
+665 |         &self,
+666 |         y: &Ledger,
+    |         ----------
+
+error[E0599]: no method named `add` found for type parameter `impl std::borrow::Borrow<Ledger>` in the current scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:891:43
+    |
+876 |         start: impl std::borrow::Borrow<Ledger>,
+    |                -------------------------------- method `add` not found for this type parameter
+...
+891 |         let cap = match self.stage(&start.add(a, dx / 2.), segment, x + dx / 2., &mut b)? {
+    |                                           ^^^ method not found in `impl std::borrow::Borrow<Ledger>`
+    |
+    = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `add`, perhaps you need to restrict type parameter `impl std::borrow::Borrow<Ledger>` with it:
+    |
+876 |         start: impl std::borrow::Borrow<Ledger> + std::ops::Add,
+    |                                                 +++++++++++++++
+
+error[E0599]: no method named `add` found for type parameter `impl std::borrow::Borrow<Ledger>` in the current scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:899:43
+    |
+876 |         start: impl std::borrow::Borrow<Ledger>,
+    |                -------------------------------- method `add` not found for this type parameter
+...
+899 |         let cap = match self.stage(&start.add(b, dx / 2.), segment, x + dx / 2., &mut c)? {
+    |                                           ^^^ method not found in `impl std::borrow::Borrow<Ledger>`
+    |
+    = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `add`, perhaps you need to restrict type parameter `impl std::borrow::Borrow<Ledger>` with it:
+    |
+876 |         start: impl std::borrow::Borrow<Ledger> + std::ops::Add,
+    |                                                 +++++++++++++++
+
+error[E0599]: no method named `add` found for type parameter `impl std::borrow::Borrow<Ledger>` in the current scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:907:43
+    |
+876 |         start: impl std::borrow::Borrow<Ledger>,
+    |                -------------------------------- method `add` not found for this type parameter
+...
+907 |         let cap = match self.stage(&start.add(c, dx), segment, x + dx, &mut d)? {
+    |                                           ^^^ method not found in `impl std::borrow::Borrow<Ledger>`
+    |
+    = help: items from traits can only be used if the type parameter is bounded by the trait
+help: the following trait defines an item `add`, perhaps you need to restrict type parameter `impl std::borrow::Borrow<Ledger>` with it:
+    |
+876 |         start: impl std::borrow::Borrow<Ledger> + std::ops::Add,
+    |                                                 +++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1023:24
+     |
+1023 |     let y = prefix.add(tail, 1.);
+     |                    --- ^^^^ expected `Ledger`, found `&Ledger`
+     |                    |
+     |                    arguments to this method are incorrect
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:450:8
+     |
+ 450 |     fn add(mut self, other: Self, factor: f64) -> Self {
+     |        ^^^           -----------
+help: consider dereferencing the borrow
+     |
+1023 |     let y = prefix.add(*tail, 1.);
+     |                        +
+
+error[E0599]: no method named `borrow` found for reference `&native_ground::resolved::solver::Ledger` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1086:32
+     |
+1086 |         let mut start = *start.borrow();
+     |                                ^^^^^^
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: trait `Borrow` which provides `borrow` is implemented but not in scope; perhaps you want to import it
+     |
+   2 + use std::borrow::Borrow;
+     |
+help: there is a method `borrow_mut` with a similar name
+     |
+1086 |         let mut start = *start.borrow_mut();
+     |                                      ++++
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1233:9
+     |
+1229 |     let warm = clock.integrate(
+     |                      --------- arguments to this method are incorrect
+...
+1233 |         Ledger::default(),
+     |         ^^^^^^^^^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1233 |         &Ledger::default(),
+     |         +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1247:9
+     |
+1242 |     let y = clock.integrate(
+     |                   --------- arguments to this method are incorrect
+...
+1247 |         warm,
+     |         ^^^^ expected `&Ledger`, found `Ledger`
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1247 |         &warm,
+     |         +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1306:9
+     |
+1301 |     let prefix = clock.integrate(
+     |                        --------- arguments to this method are incorrect
+...
+1306 |         Ledger::default(),
+     |         ^^^^^^^^^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1306 |         &Ledger::default(),
+     |         +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1329:9
+     |
+1324 |     let y = clock.integrate(
+     |                   --------- arguments to this method are incorrect
+...
+1329 |         prefix,
+     |         ^^^^^^ expected `&Ledger`, found `Ledger`
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1329 |         &prefix,
+     |         +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1376:9
+     |
+1371 |     let y = clock.integrate(
+     |                   --------- arguments to this method are incorrect
+...
+1376 |         Ledger::default(),
+     |         ^^^^^^^^^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1376 |         &Ledger::default(),
+     |         +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1456:48
+     |
+1456 |         match clock.integrate_outcome(segment, Ledger::default(), &mut counts)? {
+     |                     -----------------          ^^^^^^^^^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |                     |
+     |                     arguments to this method are incorrect
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1080:8
+     |
+1080 |     fn integrate_outcome(
+     |        ^^^^^^^^^^^^^^^^^
+...
+1083 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1456 |         match clock.integrate_outcome(segment, &Ledger::default(), &mut counts)? {
+     |                                                +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1522:17
+     |
+1518 |             let warm = continuation.integrate(
+     |                                     --------- arguments to this method are incorrect
+...
+1522 |                 Ledger::default(),
+     |                 ^^^^^^^^^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1522 |                 &Ledger::default(),
+     |                 +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1539:21
+     |
+1534 |                 continuation.integrate(
+     |                              --------- arguments to this method are incorrect
+...
+1539 |                     warm,
+     |                     ^^^^ expected `&Ledger`, found `Ledger`
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1539 |                     &warm,
+     |                     +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1570:17
+     |
+1565 |             let tail = clock.integrate(
+     |                              --------- arguments to this method are incorrect
+...
+1570 |                 Ledger::default(),
+     |                 ^^^^^^^^^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1570 |                 &Ledger::default(),
+     |                 +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1642:38
+     |
+1642 |     let y = clock.integrate(segment, Ledger::default(), &mut counts)?;
+     |                   ---------          ^^^^^^^^^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |                   |
+     |                   arguments to this method are incorrect
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+1642 |     let y = clock.integrate(segment, &Ledger::default(), &mut counts)?;
+     |                                      +
+
+error[E0061]: this function takes 3 arguments but 9 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3700:22
+     |
+3700 |         let report = generic_phase_report(
+     |                      ^^^^^^^^^^^^^^^^^^^^
+3701 |             prefix,
+     |             ------ expected `GenericPhaseLedgers<'_>`, found `Ledger`
+3702 |             Ledger::default(),
+     |             ----------------- expected `GenericPhaseInitial`, found `Ledger`
+3703 |             Ledger::default(),
+     |             ----------------- expected `&Counts`, found `Ledger`
+     |
+note: function defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1010:4
+     |
+1010 | fn generic_phase_report(
+     |    ^^^^^^^^^^^^^^^^^^^^
+1011 |     ledgers: GenericPhaseLedgers<'_>,
+     |     --------------------------------
+1012 |     initial: GenericPhaseInitial,
+     |     ----------------------------
+1013 |     counts: &Counts,
+     |     ---------------
+help: remove the extra arguments
+     |
+3701 ~             /* native_ground::resolved::solver::GenericPhaseLedgers<'_> */,
+3702 ~             /* native_ground::resolved::solver::GenericPhaseInitial */,
+3703 ~             /* &native_ground::resolved::solver::Counts */,
+     |
+
+error[E0061]: this function takes 3 arguments but 9 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3756:22
+     |
+3756 |         let report = generic_phase_report(
+     |                      ^^^^^^^^^^^^^^^^^^^^
+3757 |             prefix,
+     |             ------ expected `GenericPhaseLedgers<'_>`, found `Ledger`
+3758 |             warm,
+     |             ---- expected `GenericPhaseInitial`, found `Ledger`
+3759 |             tail,
+     |             ---- expected `&Counts`, found `Ledger`
+     |
+note: function defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1010:4
+     |
+1010 | fn generic_phase_report(
+     |    ^^^^^^^^^^^^^^^^^^^^
+1011 |     ledgers: GenericPhaseLedgers<'_>,
+     |     --------------------------------
+1012 |     initial: GenericPhaseInitial,
+     |     ----------------------------
+1013 |     counts: &Counts,
+     |     ---------------
+help: remove the extra arguments
+     |
+3757 ~             /* native_ground::resolved::solver::GenericPhaseLedgers<'_> */,
+3758 ~             /* native_ground::resolved::solver::GenericPhaseInitial */,
+3759 ~             /* &native_ground::resolved::solver::Counts */,
+     |
+
+error[E0061]: this function takes 3 arguments but 9 arguments were supplied
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:3779:13
+     |
+3779 |             generic_phase_report(
+     |             ^^^^^^^^^^^^^^^^^^^^
+3780 |                 prefix,
+     |                 ------ expected `GenericPhaseLedgers<'_>`, found `Ledger`
+3781 |                 warm,
+     |                 ---- expected `GenericPhaseInitial`, found `Ledger`
+3782 |                 corrupt,
+     |                 ------- expected `&Counts`, found `Ledger`
+     |
+note: function defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1010:4
+     |
+1010 | fn generic_phase_report(
+     |    ^^^^^^^^^^^^^^^^^^^^
+1011 |     ledgers: GenericPhaseLedgers<'_>,
+     |     --------------------------------
+1012 |     initial: GenericPhaseInitial,
+     |     ----------------------------
+1013 |     counts: &Counts,
+     |     ---------------
+help: remove the extra arguments
+     |
+3780 ~                 /* native_ground::resolved::solver::GenericPhaseLedgers<'_> */,
+3781 ~                 /* native_ground::resolved::solver::GenericPhaseInitial */,
+3782 ~                 /* &native_ground::resolved::solver::Counts */,
+     |
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4014:25
+     |
+4009 |                     .integrate(
+     |                      --------- arguments to this method are incorrect
+...
+4014 |                         Ledger::default(),
+     |                         ^^^^^^^^^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:922:8
+     |
+ 922 |     fn integrate(
+     |        ^^^^^^^^^
+...
+ 925 |         start: &Ledger,
+     |         --------------
+help: consider borrowing here
+     |
+4014 |                         &Ledger::default(),
+     |                         +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4078:28
+     |
+4078 |                     .close(integrated, &final_state, final_ice, final_heat)
+     |                      ----- ^^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |                      |
+     |                      arguments to this method are incorrect
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:936:8
+     |
+ 936 |     fn close(
+     |        ^^^^^
+ 937 |         &self,
+ 938 |         y: &Ledger,
+     |         ----------
+help: consider borrowing here
+     |
+4078 |                     .close(&integrated, &final_state, final_ice, final_heat)
+     |                            +
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4094:36
+     |
+4094 | ...                   .close(corrupted, &final_state, final_ice, final_heat)
+     |                        ----- ^^^^^^^^^ expected `&Ledger`, found `Ledger`
+     |                        |
+     |                        arguments to this method are incorrect
+     |
+note: method defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:936:8
+     |
+ 936 |     fn close(
+     |        ^^^^^
+ 937 |         &self,
+ 938 |         y: &Ledger,
+     |         ----------
+help: consider borrowing here
+     |
+4094 |                             .close(&corrupted, &final_state, final_ice, final_heat)
+     |                                    +
+
+Some errors have detailed explanations: E0308, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 16 previous errors
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0061, E0308, E0599.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 22 previous errors

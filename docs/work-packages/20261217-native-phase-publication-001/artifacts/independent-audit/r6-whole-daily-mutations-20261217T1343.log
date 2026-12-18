@@ -1,0 +1,13 @@
+baseline: PASS
+paired-ground-footer-combined-alias: REJECT
+paired-uncancelled-scale-alias: REJECT
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/r6-whole-daily-mutations.py", line 19, in <module>
+    reject("paired-owner-compensation",owner)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/r6-whole-daily-mutations.py", line 11, in reject
+    v=copy.deepcopy(sink); mutate(v)
+                           ^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/fixtures/r6-whole-daily-mutations.py", line 18, in owner
+    h=v["diagnostics"][23]; h["internal_owner_debits_j_m2"][0]+=1.; h["internal_receiver_credits_j_m2"][0]-=1.
+      ~~~~~~~~~~~~~~~~^^^^
+KeyError: 23

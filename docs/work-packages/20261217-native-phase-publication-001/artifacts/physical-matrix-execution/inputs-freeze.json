@@ -1,0 +1,33 @@
+{
+  "controls": {
+    "late-optical": {
+      "arrival_global_clock": 93,
+      "expected": "typed late optical failure before day2 publication",
+      "path": "physical-matrix-execution/late-optical.json",
+      "recooling_endpoint": null,
+      "sha256": "eb663c769a27664d8ff6304dfaaea9c098c35e2fabe848aa79879b0468feb3e4",
+      "sigma_topo_m": 25.0
+    },
+    "multi": {
+      "arrival_global_clock": 92,
+      "expected": "complete day2 V3 with multiple phase clocks",
+      "path": "physical-matrix-execution/multi.json",
+      "recooling_endpoint": null,
+      "sha256": "4371d601ff1fc447ffc5fbb714c2e164f59972f73de46d63a711760fda836544",
+      "sigma_topo_m": 100.0
+    },
+    "recooling": {
+      "arrival_global_clock": 92,
+      "expected": "complete day2 V3 with multiple phase clocks",
+      "path": "physical-matrix-execution/recooling.json",
+      "recooling_endpoint": 94,
+      "sha256": "18af4ad62437adb7503d020729461fd649026b3f9fec585f66749f5dd5492b76",
+      "sigma_topo_m": 100.0
+    }
+  },
+  "generator_sha256": "86db0b25d9f8641cc455bf547f51d9aaaff59e8006057aff97e9df41ebd74799",
+  "intent": "Fixed predeclared sigma/arrival controls, before measurement; same forcing as r3.",
+  "protocol_sha256": "bca4365b61f13dc5a2acaa933d1fa548d2fd14696b6330b3f069ea074ba464b7",
+  "schema": "openwepp.phase-matrix-input-freeze",
+  "source_sha256": "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47"
+}

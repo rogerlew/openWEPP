@@ -1,0 +1,77 @@
+{
+  "source": "docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/run-r6/native-days/2026121701/lane-000/day-2.json",
+  "sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9",
+  "identity": "delta_H = -incoming_receiver_credit - outgoing_owner_debit",
+  "layers": [
+    {
+      "soil_layer": 0,
+      "delta_H_j_m2": -4459.273705210537,
+      "incoming_credit_j_m2": 13471.469704595032,
+      "outgoing_debit_j_m2": -9012.195999386115,
+      "canonical_residual_j_m2": -1.6189005691558123e-09
+    },
+    {
+      "soil_layer": 1,
+      "delta_H_j_m2": -4215.323298752308,
+      "incoming_credit_j_m2": 9012.195999386115,
+      "outgoing_debit_j_m2": -4796.872700634148,
+      "canonical_residual_j_m2": -3.410605131648481e-10
+    },
+    {
+      "soil_layer": 2,
+      "delta_H_j_m2": -2723.140210490674,
+      "incoming_credit_j_m2": 4796.872700634148,
+      "outgoing_debit_j_m2": -2073.732490144056,
+      "canonical_residual_j_m2": -5.820766091346741e-10
+    },
+    {
+      "soil_layer": 3,
+      "delta_H_j_m2": -1327.955797843635,
+      "incoming_credit_j_m2": 2073.732490144056,
+      "outgoing_debit_j_m2": -745.7766923000713,
+      "canonical_residual_j_m2": 3.497007128316909e-10
+    },
+    {
+      "soil_layer": 4,
+      "delta_H_j_m2": -517.7984152138233,
+      "incoming_credit_j_m2": 745.7766923000713,
+      "outgoing_debit_j_m2": -227.9782770834454,
+      "canonical_residual_j_m2": 2.8026079235132784e-09
+    },
+    {
+      "soil_layer": 5,
+      "delta_H_j_m2": -167.6433393843472,
+      "incoming_credit_j_m2": 227.9782770834454,
+      "outgoing_debit_j_m2": -60.33493770116215,
+      "canonical_residual_j_m2": -2.0639561171265086e-09
+    },
+    {
+      "soil_layer": 6,
+      "delta_H_j_m2": -46.29786705225706,
+      "incoming_credit_j_m2": 60.33493770116215,
+      "outgoing_debit_j_m2": -14.03707065049231,
+      "canonical_residual_j_m2": -1.587224573995627e-09
+    },
+    {
+      "soil_layer": 7,
+      "delta_H_j_m2": -11.13117165490985,
+      "incoming_credit_j_m2": 14.03707065049231,
+      "outgoing_debit_j_m2": -2.905898995913252,
+      "canonical_residual_j_m2": -3.3079050609785554e-10
+    },
+    {
+      "soil_layer": 8,
+      "delta_H_j_m2": -2.3779812566936016,
+      "incoming_credit_j_m2": 2.905898995913252,
+      "outgoing_debit_j_m2": -0.5279177372211916,
+      "canonical_residual_j_m2": 1.9984587318333524e-09
+    },
+    {
+      "soil_layer": 9,
+      "delta_H_j_m2": -0.5279177390038967,
+      "incoming_credit_j_m2": 0.5279177372211916,
+      "outgoing_debit_j_m2": 0.0,
+      "canonical_residual_j_m2": -1.7827050946550571e-09
+    }
+  ]
+}

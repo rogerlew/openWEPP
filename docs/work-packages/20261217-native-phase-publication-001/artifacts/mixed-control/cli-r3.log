@@ -1,0 +1,5 @@
+CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: native daily publication conflict: result bytes differ from candidate
+real 0.09
+user 0.08
+sys 0.00
+EXIT=1

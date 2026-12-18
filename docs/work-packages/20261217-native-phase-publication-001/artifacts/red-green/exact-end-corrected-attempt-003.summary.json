@@ -1,0 +1,9 @@
+{
+  "trace_sha256": "709c967e8d843220dd997c497b4c79b33802ce79b0adf00669b92cefc2319b07",
+  "candidate_rows": 48,
+  "observed_onsets": 42,
+  "nearest_below_s": 1799.9999999999998,
+  "nearest_above_s": 1800.0000000000002,
+  "exact_observation_count": 0,
+  "selected": null
+}
