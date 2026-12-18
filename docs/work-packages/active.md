@@ -3,14 +3,15 @@
 Status authority for new or resumed work is the named package record. This
 reset-era locator overrides older queue text in the historical catalog; it does
 not rewrite historical outcomes. Start with the
-[mixed snow day ExecPlan](20261217-native-phase-publication-001/package.md)
+[snow depletion ExecPlan](20261217-native-snow-depletion-001/package.md)
 and [revised roadmap](../ROADMAP.md#functional-model-recovery).
-The preceding [effort ledger](20261210-native-ground-default-adoption-001/package.md#recovery-effort-ledger)
-is preserved at 23.9806 active hours.
+The [last ledger](20261217-native-phase-publication-001/package.md#final-independent-qa-and-publication-ledger)
+records 30.5974 cumulative active hours.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Mixed cold and melting snow day | [next ExecPlan](20261217-native-phase-publication-001/package.md) | Planned. Verify the recovered candidate, run unchanged May and qualify V3 publication within the proposed eight active hours. |
+| Ordinary snow depletion | [next ExecPlan](20261217-native-snow-depletion-001/package.md) | Planned. Verify the twelve-file candidate and qualify unchanged May within the proposed eight active hours. |
+| Mixed cold and melting snow day | [prior delivery](20261217-native-phase-publication-001/package.md) | HOLD. Three mixed V3 controls work. May, exact-end, strict lint and security remain open. Preserve the candidate patch. |
 | Retained native-ground default adoption | [adoption record](20261210-native-ground-default-adoption-001/package.md) | HOLD. Cold daylight control accepted. Phase publication, broader hillslope, security and release gates remain open. Legacy default unchanged. |
 | Qualified native inputs and zero-snow thermal composition | [execution](20261212-native-inputs-snow-composition-001/package.md) | Retain input and composition evidence. Use the ordinary runner. No hourly packages or diagnostic selectors. |
 | Final native solver/controller optimization before adoption | [final optimization attempt](20261210-native-ground-final-optimization-001/package.md) | Final attempt concluded: four seven-day evaluations pass, adaptive runtime regresses, prior implementation retained. Workspace correctness passes; inherited dependency advisories prevent unconditional broader closure. Adoption handoff recorded; no further optimization round. |

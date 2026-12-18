@@ -17,27 +17,32 @@ worker agree. Watershed routing still requires a PASS file and rejects
 this case at the inventory check.
 The [two-hour snow tests](work-packages/20261212-native-inputs-snow-composition-001/package.md#two-volume-results)
 use a separately prescribed deposit. They demonstrate specific melt and
-remapping cases. The prescribed cold daylight job now completes. A mixed
-cold and melting day remains unproven.
+remapping cases. The prescribed cold daylight job now completes. Three prescribed
+mixed cold and melting controls now publish V3. The unchanged May job fails.
 
 ## Functional model recovery
 
-**Principal review, 2026-12-17.** The first recovery interval ended on
-[HOLD](work-packages/20261210-native-ground-default-adoption-001/package.md#terminal-disposition-and-continuation-boundary-173325z)
-at 23.9806 active hours. The original dates below are superseded. Legacy
-Direct remains the default. No release date is supported by current evidence.
+**Principal review, 2026-12-17 Pacific.** The
+[mixed-day package](work-packages/20261217-native-phase-publication-001/package.md#terminal-executed-result-and-bounded-disposition)
+ended on HOLD after three successful mixed controls and 3,002 passing
+tests. Cumulative recorded effort reached 30.5974 active hours. The ordinary
+May job rejected 2.902 kg/m² of snow per covered area against the current
+4 kg/m² lower bound. The independent trajectory is still missing.
+Legacy Direct remains default. Earlier dates are superseded.
 
-1. Execute the [mixed snow day ExecPlan](work-packages/20261217-native-phase-publication-001/package.md)
-   under its proposed eight-hour ceiling when commissioned. First run the
-   unchanged May input. Require conserved V3 output through the public reader.
-2. Use the first verified physical boundary to scope remaining refreeze,
-   exhaustion and bare return. Demonstrate a continuous snow lifecycle and
-   snowy midnight restart, rollback and retry. Reforecast after the May result.
+1. Execute the [snow depletion ExecPlan](work-packages/20261217-native-snow-depletion-001/package.md)
+   under its proposed eight-hour ceiling. Check snow and cover evolution
+   before extending thermal support. Deliver the unchanged May day through
+   the public reader with independent water and energy evidence.
+2. Close remaining physical boundaries including refreeze, exact-end,
+   disappearance and bare return. Require a continuous sequence across
+   snowy midnight with restart, rollback and retry. Reforecast from the
+   first verified remaining boundary.
 3. Complete vegetation, management, hydraulic exchange and connected
-   multi-OFE daily output. Verify the same job through the supervised worker.
-4. Resolve outstanding admission and security failures before adoption,
-   produce and route real watershed PASS, run release qualification and
-   switch only the proven domain. Preserve the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
+   multi-OFE output through the CLI and supervised worker. Resolve open
+   admission, strict lint and dependency-security failures before adoption.
+4. Produce and route actual watershed PASS. Run release qualification
+   and switch only the proven domain. Retain the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
 
 ### Original recovery decision
 
