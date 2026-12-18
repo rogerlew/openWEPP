@@ -24,32 +24,26 @@ also completes and has bounded scientific/workflow qualification.
 ## Functional model recovery
 
 **Principal review, 2026-12-17 Pacific.** The
-[mixed-day package](work-packages/20261217-native-phase-publication-001/package.md#terminal-executed-result-and-bounded-disposition)
-ended on HOLD after three successful mixed controls and 3,002 passing
-tests. Cumulative recorded effort reached 30.5974 active hours. The ordinary
-May job previously rejected 2.902 kg/m² of snow per covered area against the
-4 kg/m² lower bound. The
-[snow-depletion package](work-packages/20261217-native-snow-depletion-001/package.md#final-bounded-disposition)
-now qualifies the unchanged May job through Direct, ordinary CLI, V3 readback
-and exact retry: one day,48 clocks, positive final snow. The final CLI costs
-16.75 s wall/16.71 s user CPU. Independent trajectory, component, transport,
-source-custody and raw-operand conservation checks pass. Both reviewers accept
-the bounded result; full regression passes3,012 tests with41 profile skips, and
-strict workspace lint/doctests/metadata checks pass. This does not qualify
-adoption or release. Legacy Direct remains default.
+[May delivery](work-packages/20261217-native-snow-depletion-001/package.md#final-bounded-disposition)
+passed both reviews, strict lint and 3,012 tests with 41 skips.
+The last package used 5.0794 active hours, bringing recorded effort to
+35.6768 hours. The CLI completed one OFE-day in 16.75 s wall and 16.71 s
+user CPU. It ended with 0.02942 kg/m² of snow. This gives us a qualified
+state for testing continuity across midnight. Legacy Direct remains default.
 
-1. Preserve the qualified ordinary May result and its exact source/evidence.
-   Runtime remains non-blocking under the recorded cutover direction.
-2. Resolve remaining physical boundaries including refreeze, exact-end,
-   disappearance and bare return, following actual supported trajectories.
-   Require an ordinary continuous snowy-midnight sequence with restart,
-   rollback and retry; do not repeat the arbitrary exact-end search.
+1. Execute the [snowy midnight restart ExecPlan](work-packages/20261217-native-snow-restart-001/package.md)
+   within its proposed eight active hours. Require a two-day uninterrupted
+   result, equivalent fresh-process resume, zero replay and recovery after a
+   late failure. Keep modeled second-day forcing distinct from observed data.
+2. Use consecutive supported forcing to demonstrate refreeze, disappearance
+   and bare return. Close outstanding exact-end coverage without repeating
+   the failed arbitrary search. Preserve the current cover and forcing
+   limits until independently qualified. Reforecast after the restart run.
 3. Complete vegetation, management, hydraulic exchange and connected
-   multi-OFE output through CLI and supervised worker. Resolve remaining
-   admission and dependency-security holds before adoption; inherited strict
-   runner lint is now cleared. Full-cover/general forcing remain unqualified.
-4. Produce and route actual watershed PASS. Run release qualification
-   and switch only the proven domain. Retain the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
+   multi-OFE output through CLI and supervised worker. Resolve admission
+   and the ten inherited dependency findings before adoption.
+4. Produce and route watershed PASS. Require independent release validation
+   before switching the proven domain. Retain the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
 
 ### Original recovery decision
 
