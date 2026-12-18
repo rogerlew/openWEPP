@@ -37,11 +37,12 @@ qualification remain open. Ten inherited dependency advisories remain unwaived
 adoption/release holds. This is numerical/workflow acceptance, not empirical
 calibration or a general native-default readiness claim.
 
-At 06:11:06 UTC, conservative package charge is5.0351 h of8 h;
-cumulative project35.6325 h, remaining2.9649 h. All concurrent work
-and waits are charged once from01:09. The hard ceiling remains09:09 UTC.
-Qualified work is ready for the owner's authorized scoped commit and push;
-publication actions remain inside that ceiling.
+At 06:13:45 UTC, conservative package charge is5.0794 h of8 h;
+cumulative project35.6768 h, remaining2.9206 h. All concurrent work
+and waits are charged once from01:09. Qualified implementation/evidence commit
+`023a64b1e9bc29d375a819aa16d178fde9575af8` is pushed to `origin/main` and its
+remote SHA is verified. The hard ceiling09:09 UTC was respected. This final
+publication-record update changes documentation only.
 
 ### Review and choice of scope
 
@@ -242,9 +243,9 @@ acceptance. Preserve unqualified source as a verified recoverable patch
 with fixtures and environment. Commit and push scoped evidence and only
 qualified production changes. Leave legacy default intact.
 
-**Next action** is the authorized scoped commit/push of this qualified increment.
-Further model recovery must address the remaining physical and multi-day boundaries
-without treating this bounded May result as default or release qualification.
+**No execution action remains in this package.** Further model recovery must
+address the remaining physical and multi-day boundaries without treating this
+bounded May result as default or release qualification.
 Update the [roadmap](../../ROADMAP.md#functional-model-recovery) from the
 first verified remaining boundary and remaining effort.
 
@@ -1323,3 +1324,20 @@ until the published source/evidence is reproduced from a fresh checkout or
 superseded by the next native qualification package. No cache deletion is part
 of this closure. Subsequent work starts from the actual remaining physical and
 multi-day boundaries, not another arbitrary exact-end search.
+
+
+### Published result — 06:13:45 UTC
+
+Committed and pushed qualified source and scoped evidence as
+`023a64b1e9bc29d375a819aa16d178fde9575af8` to `origin/main`. A read-only remote
+lookup independently confirms that SHA. Staged frozen-source paths matched the
+passing full-r2 snapshot with zero mismatches, and final staged whitespace check
+passed. All unrelated untracked work and the inventoried local-only traces and
+executables remain preserved. Tracked worktree was clean after publication.
+
+This documentation-only closure records publication and the conservative
+5.0794 h package charge (35.6768 h project cumulative). No production,
+authority, test, asset, numerical evidence or acceptance predicate changed after
+the qualified commit; no further validation run is triggered by this record.
+The owner's eight-active-hour limit is not renewed. Remaining adoption/release
+and physical-boundary holds are unchanged.
