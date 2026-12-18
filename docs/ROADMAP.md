@@ -33,17 +33,22 @@ the same clock-52 covered-mass support failure; full snowy completion remains
 HOLD. Default and ten inherited dependency holds are unchanged. The restart execution
 used 3.8899 active hours, bringing the shared recovery total to 39.5667 hours.
 
-1. Preserve qualified restart mechanics and address the existing strict
-   covered-snow mass >1 kg/m² support boundary through a separate authority-led
-   physical qualification. Do not tune the frozen failed forcing or claim a
-   completed snowy two-day trajectory from restart equivalence.
-2. Use consecutive supported forcing to demonstrate refreeze, disappearance
-   and bare return. Close outstanding exact-end coverage without repeating
-   the failed arbitrary search. Preserve the current cover and forcing
-   limits until independently qualified. Reforecast after the restart run.
-3. Complete vegetation, management, hydraulic exchange and connected
-   multi-OFE output through CLI and supervised worker. Resolve admission
-   and the ten inherited dependency findings before adoption.
+**Principal direction, 2026-12-18.** Both independent integrations
+reach the lower covered-mass limit with snow still cold near 269.70 K.
+The existing draining calculation assumes zero cold content. The next
+decision depends on how much heat the litter can transfer at contact.
+
+1. Execute the [cold snow depletion ExecPlan](work-packages/20261218-native-snow-bare-return-001/package.md)
+   within the proposed eight active hours. Complete the frozen modeled
+   96-clock job through uninterrupted and fresh-process execution. Require
+   independent closure whether residual ice survives or melts completely.
+2. Use the resulting trajectory to identify remaining lifecycle gaps.
+   Demonstrate bare return, refreeze and exact-boundary behavior where
+   still unproven. Preserve qualified forcing and cover limits. Avoid
+   repeating the prior arbitrary exact-end search.
+3. Deliver supported vegetation, management, hydraulic exchange and
+   connected multi-OFE output through CLI and supervised worker. Resolve
+   admission and the ten inherited dependency findings before adoption.
 4. Produce and route watershed PASS. Require independent release validation
    before switching the proven domain. Retain the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
 
