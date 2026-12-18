@@ -30,7 +30,8 @@ seven-boundary process-loss recovery and a completing dry two-day CLI control.
 The final regression passes 3,025 tests with 41 inherited skips and strict
 workspace lint. The snowy job preserves May day one exactly and resumes to
 the same clock-52 covered-mass support failure; full snowy completion remains
-HOLD. Default and ten inherited dependency holds are unchanged.
+HOLD. Default and ten inherited dependency holds are unchanged. The restart execution
+used 3.8899 active hours, bringing the shared recovery total to 39.5667 hours.
 
 1. Preserve qualified restart mechanics and address the existing strict
    covered-snow mass >1 kg/m² support boundary through a separate authority-led

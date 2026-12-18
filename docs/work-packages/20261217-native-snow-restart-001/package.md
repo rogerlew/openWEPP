@@ -532,6 +532,32 @@ re-review remain orchestrator work.
 **2026-12-18T06:24Z–10:16:19Z: 3.8720 active hours; cumulative 39.5488; 4.1280 hours remaining.**
 Conservatively charged elapsed wall time once, including parallel agents and all waits; no excluded pure wait is claimed. Implementer assignments were sequential sole-writer blocks; independent numerical extraction and the two distinct reviewers ran in parallel where useful. Root retained integration, validation and publication authority.
 
-Final full correctness is 3,025/3,025 PASS with 41 inherited skips (1,294.566 s). All terminal source-quality/contract checks pass; ten inherited dependency advisory/yank findings remain adoption/release holds. Both reviewers verified the same frozen source and final one-binary CLI/checksum evidence. Subsequent package/roadmap prose only records these outcomes and reproduction instructions; no executable, authority, test, input or numerical predicate changed after the validated cut. Scoped commit/push is authorized and pending the final staged-diff check.
+Final full correctness is 3,025/3,025 PASS with 41 inherited skips (1,294.566 s). All terminal source-quality/contract checks pass; ten inherited dependency advisory/yank findings remain adoption/release holds. Both reviewers verified the same frozen source and final one-binary CLI/checksum evidence. Subsequent package/roadmap prose only records these outcomes and reproduction instructions; no executable, authority, test, input or numerical predicate changed after the validated cut. Scoped publication completed as recorded below.
 
 The final source/document staged whitespace check excludes raw `artifacts/` bytes: preserved command output and patch context intentionally contain trailing whitespace or blank EOF lines. No raw evidence was normalized to make a formatting check pass; implementation/document whitespace checks pass. The scoped staged set excludes all unrelated pre-existing untracked work.
+
+### Published result — 10:17:23 UTC
+
+Implementation and required compact evidence are committed as
+`23c19f5c410a45078394778eb726c66551828c20` and pushed to `origin/main`.
+`git ls-remote origin refs/heads/main` independently returned that exact commit.
+All package inputs, legacy V1 wire fixture, independent references, raw failure
+and passing validation records, final CLI arms and checksum receipts are in
+the published commit. No LFS objects are required by this package. The tracked
+worktree was clean after that push; unrelated pre-existing untracked files were
+not staged or removed.
+
+The substantive source/authority/test diff remains identical to the validated
+cut; only outcome/roadmap/reproduction/ledger prose was added afterward, checked
+by the same independent reviewers. See
+[terminal diff reconciliation](artifacts/validation-final/terminal-diff-reconciliation.json).
+This publication record changes no executable or acceptance predicate and
+requires no repeat of unchanged runtime evidence.
+
+Conservative total through 2026-12-18T10:17:23Z: **3.8899 active hours**
+from 06:24Z, **39.5667 cumulative recovery hours**,
+**4.1101 hours unused** under the owner's eight-hour ceiling. The allowance
+is not renewed. Restart mechanics is qualified and published; the original
+snowy two-day scientific objective remains HOLD at the existing covered-mass
+support boundary. Subsequent physics work must preserve that failure and use
+its own authority-led qualification, without retuning this frozen experiment.
