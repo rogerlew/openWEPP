@@ -43,7 +43,9 @@ qualification. The corrected CLI passes31/31 admission negatives; full regressio
 passes3,135 tests with42 existing skips. Strict V5 readback, trusted V3 restart/
 failure recovery, source findings and red A0/format/lint gates remain unmet.
 The eight-hour attempt preserves evidence and a complete unqualified source patch;
-no vegetated runtime implementation is activated by the evidence-only publication.
+no vegetated runtime implementation is activated. Evidence/recovery commit
+`d3df21212` is pushed and independently verified; publication receipts are retained
+in the package.
 
 **Principal decision, 2026-12-19 UTC.** Recovery entered this attempt at53.2167
 active hours; the package records final charged effort. Qualified snow delivery

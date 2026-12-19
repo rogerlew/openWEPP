@@ -1,0 +1,11 @@
+{
+  "status": "PASS_EVIDENCE_SCOPE_AND_RECOVERY_OVERLAY",
+  "evidence_commit": "d3df2121235b268b77e6edc2a6ff2bf25205cbf5",
+  "implementation_base": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "implementation_patch_sha256": "a1ec788b44d6ca16d61f5f014d5e3304022c4906ce9652c4fee11b52354f3125",
+  "combined_tree": "398966ee7eeb796ebc3761d47e7a25439a776d7c",
+  "changed_evidence_files": 1077,
+  "source_inventory_files_verified_in_commit": 1076,
+  "package_status_before_verification": "clean, including all nonignored untracked files",
+  "qualification": "Recovery verification only; unfinished implementation remains unqualified."
+}

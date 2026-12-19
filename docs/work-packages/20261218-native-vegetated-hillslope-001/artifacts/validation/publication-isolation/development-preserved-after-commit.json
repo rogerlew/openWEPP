@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-19T12:18:42.309705+00:00",
+  "head": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "staged_fixture_entries": [
+    "100644 4b85895171f16185a07a0e15db5cd22c732e0c1d 0\ttests/fixtures/native_supplied/README.md",
+    "100644 b2aed55399768dbbeac9ee2c8b691bbb71d7d8db 0\ttests/fixtures/native_supplied/v3_engineering_forcing.json"
+  ],
+  "patch_sha256": "a1ec788b44d6ca16d61f5f014d5e3304022c4906ce9652c4fee11b52354f3125",
+  "pass": true
+}

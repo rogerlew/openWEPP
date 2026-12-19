@@ -24,7 +24,9 @@ checkpoint all pass focused checks. The current full profile passes all 3,135 te
 reports a missing binding for a mechanically touched test file; formatting has
 two differences. Strict V5 readback and trusted V3 restart/fault remain HIGH HOLD.
 No qualified implementation commit/push. Source recovery is verified from the
-recorded base plus patch; an isolated evidence-only publication is being prepared.
+recorded base plus patch. Evidence-only commit `d3df21212` is pushed and remote
+availability verified; no vegetated runtime is activated. Publication receipts
+are being finalized in an evidence-only follow-up.
 Hard stop 12:28 UTC remains unchanged.
 
 ### Why this is next
@@ -2213,3 +2215,33 @@ Release cache/binary/source copies only after their exact recovery obligations a
 live users are reviewed under the storage standard; no unrelated scratch was
 removed. The evidence-only checkout may be retired once its clean committed tree
 and remote availability are verified and retained receipts are copied durably.
+
+### Evidence publication and recoverable pause — 2026-12-19T12:19:37Z
+
+Ran: evidence-only commit `d3df2121235b268b77e6edc2a6ff2bf25205cbf5`
+was independently approved, pushed non-force to origin/main and verified by
+remote ref readback. Parent was44f07f194 immediately before push. All1,077 changed
+paths are restricted to `.gitattributes`, `docs/ROADMAP.md` and this package.
+All1,076 inventory blobs match the actual commit, the publication checkout was
+clean, and old-base-plus-patch with the committed evidence overlay reconstructs
+`398966ee7eeb796ebc3761d47e7a25439a776d7c` with all implementation/dependency
+hashes intact. Raw copy, scope, commit, verifier and push receipts plus the
+original independent verdict are retained in `artifacts/publication-custody/`.
+No new LFS-backed artifact is introduced by this evidence scope. Exact candidate
+binaries remain explicitly local custody; no remote binary claim is made.
+
+Local development HEAD remains44f07f194, source patcha1ec788 is unchanged, and
+both staged test-fixture blob/mode identities remain exactly preserved. This
+intentional local/remote distinction avoids staging or activating unfinished
+implementation. The detached publication checkout owns only documentary commits.
+A fresh recovery uses base44f07f194 plus `terminal-source-capture/recovery/implementation.patch`,
+then overlays the evidence paths from d3df21212; this exact combination was tested
+in an isolated index. Do not apply the overlapping patch directly atop the new
+remote evidence commit. Local continuation already has the recovered source.
+
+At first remote publication: 7.8603 active attempt hours, 61.0770 cumulative
+recovery hours, 0.1397 h remaining under the original ceiling. No implementation
+qualification, scope waiver or new execution window. A final evidence-only
+follow-up preserves these publication receipts and repeats allowlist, clean-tree,
+committed-blob, overlay and remote checks; its final receipt is retained locally
+to avoid an endless chain of self-recording commits. The package remains HOLD.
