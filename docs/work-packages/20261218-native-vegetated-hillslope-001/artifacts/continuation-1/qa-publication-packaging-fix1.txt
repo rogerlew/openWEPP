@@ -1,0 +1,45 @@
+QA/evidence same-review — publication whitespace packaging correction
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence reviewer).
+Scope: .gitattributes packaging correction and first copy attempt only. No
+simulation/runtime predicate change, Cargo command, commit, push, or full
+evidence-commit verifier invocation was performed by this reviewer.
+
+Findings
+
+- No concrete scope-expansion defect found. The two new exemptions are limited
+  to `cli-custody-r*/*-input-bytes/input.json` and
+  `cli-custody-r*/*-runfile-bytes/case.run` beneath this package's continuation
+  artifact directory. They cover exactly the deliberately EOF-mutated
+  input/runfile byte-custody fixtures, not general JSON/runfile evidence.
+- The prior staged whitespace failure is a valid raw witness, not a runtime
+  failure: it reports exactly eight extra-EOF-newline fixtures (limited and
+  sufficient, r2 and r3, input-bytes and runfile-bytes). Those bytes are the
+  intentional mutation subject of custody rejection, so preserving them is more
+  important than normalizing trailing whitespace.
+
+Accepted bounded evidence
+
+- publication-attempt-r1 records copy_evidence.py exit 0 before staging; its
+  `git diff --cached --check` then exits 2 solely on the eight named EOF-byte
+  fixtures above. It did not commit or push.
+- publication-copy-r1/result.json records a complete byte/mode inventory copy
+  under the established three-path allowlist after the narrow attribute update.
+  That copy receipt is evidence preparation only; it is not an evidence commit
+  verification or publication disposition.
+
+Non-blocking debt/follow-ups
+
+- The `r*` wildcard appropriately spans the retained r2/r3 evidence but also
+  applies to a future custody revision with the same deliberately byte-mutated
+  case naming. Any new matching case should remain explicitly documented as a
+  byte-preservation fixture.
+- Obtain and review the actual committed detached evidence-commit verifier
+  receipt (including corrected mode and exact-path controls) before claiming
+  publication custody. Keep evidence-only publication separate from production.
+
+Static: inspected .gitattributes and the attempt/copy receipts including exact
+whitespace paths. Ran: no command by this reviewer.
+
+QA pass: narrow whitespace handling is accepted for evidence packaging only.
+Final evidence-commit custody remains PENDING.

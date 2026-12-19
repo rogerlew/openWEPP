@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "git",
+    "add",
+    "--",
+    ".gitattributes",
+    "docs/ROADMAP.md",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "start_utc": "2026-12-19T21:11:48.671638+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-19T21:11:49.082872+00:00"
+}

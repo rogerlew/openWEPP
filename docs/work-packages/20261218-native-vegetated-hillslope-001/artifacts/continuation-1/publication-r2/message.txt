@@ -1,0 +1,5 @@
+docs: preserve vegetated restart validation and exact recovery
+
+Retain the reviewed continuation, 3152-test regression, fresh CLI and restart
+evidence, and complete unqualified source patch. Scientific custody and
+ordinary retry obligations remain HOLD; no runtime implementation is activated.

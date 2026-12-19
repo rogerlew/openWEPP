@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T21:11:47.790148+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-19T21:11:47.791855+00:00"
+}

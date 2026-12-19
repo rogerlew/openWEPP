@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "git",
+    "commit",
+    "--file",
+    "/workdir/tmp-c1/publication-c1-r2/message.txt"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "start_utc": "2026-12-19T21:11:49.268410+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-19T21:11:49.599773+00:00"
+}

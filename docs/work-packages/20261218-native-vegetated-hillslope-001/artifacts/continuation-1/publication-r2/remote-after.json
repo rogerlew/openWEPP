@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "git",
+    "ls-remote",
+    "origin",
+    "refs/heads/main"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "start_utc": "2026-12-19T21:12:08.251216+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-19T21:12:08.458712+00:00"
+}

@@ -1,0 +1,22 @@
+Primary correctness review — final evidence-only publication custody
+UTC: 2026-12-19
+
+Static: inspected publication-r2 command/stream/exit/UTC receipts, publication-copy-r2 inventory, actual verifier result, commit/remote/source identities, clean-checkout result, the retained failed whitespace attempt, the two scoped .gitattributes exemptions, complementary QA review, package disposition, and clarified ROADMAP wording. Ran: no reviewer command and no publication mutation.
+
+Findings
+
+No blocker found for evidence-only publication completion. This acceptance does not extend to runtime implementation, scientific qualification, activation, or deployment.
+
+Accepted custody
+
+- Evidence commit 08369090a7e82cadaaeac6aab8af8022afe106f4 was created from parent/base 823d7442ced6ee59328038b9a86593a600109a6f, pushed successfully, and read back as the exact origin/main tip. The isolated publication checkout is clean. The development source HEAD remains 823d7442ced6ee59328038b9a86593a600109a6f, preserving its dirty/staged unqualified implementation rather than committing it as runtime source.
+- The actual verifier exits zero with `PASS_EVIDENCE_SCOPE_AND_RECOVERY_OVERLAY`. It checks all 2,755 copy-inventory paths at exact committed bytes and Git modes, exact allowed scope/copy-receipt identity, implementation patch SHA-256 cee85518abb1250c231cf67d7589760c93fee36061d7865543c7b821a475f545, and isolated base + patch + evidence-overlay reconstruction of changed and literal build inputs. It records combined tree 1774f11f5e1c801418263bfd8b0b291bea4e10ad and explicitly classifies the result as recovery verification with unfinished implementation unqualified.
+- The commit changes 1,669 evidence paths under the established allowlist; committed scope and whitespace checks exit zero. No runtime Rust implementation is activated by this evidence commit.
+- The initial whitespace failure is retained and correctly identifies eight deliberate EOF-byte mutation fixtures. The two `.gitattributes` additions apply only to continuation custody paths matching `cli-custody-r*/*-input-bytes/input.json` and `cli-custody-r*/*-runfile-bytes/case.run`. Preserving those tested mutation bytes is correct; the exemptions do not cover general JSON/runfile evidence or change a scientific/runtime predicate. Complementary QA accepted this bounded packaging correction.
+- ROADMAP now explicitly distinguishes accepted private material replay/typed history comparison from missing standalone public reconstruction. Package and commit message consistently state HOLD, unqualified recovery, and no runtime activation.
+
+Residual risk
+
+The four terminal blockers remain unchanged: strict standalone public material reconstruction; exact original demand-stage Ar and representation-preserving pre-SWU custody; ordinary no-resume final-publication retry without completed-day solver replay; and substantial V2/V3 transaction/final-manifest duplication. The evidence commit preserves the implementation and review record; it does not cure or waive those findings.
+
+Bounded verdict: ACCEPT evidence-only publication as complete and remotely verified at commit 08369090a7e82cadaaeac6aab8af8022afe106f4. Overall runtime/package disposition remains HOLD / NOT QUALIFIED, with no activation or default promotion.

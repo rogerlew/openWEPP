@@ -1,0 +1,25 @@
+QA/evidence final acceptance — detached evidence publication custody
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence reviewer).
+
+Accepted: detached evidence commit
+`08369090a7e82cadaaeac6aab8af8022afe106f4` is committed and pushed; retained
+remote `main` resolves to the identical SHA. The active source HEAD is preserved
+at `823d7442ced6ee59328038b9a86593a600109a6f`.
+
+The actual verifier exited 0 against that commit. It verifies 2,755 copied
+files' exact bytes and Git modes, the complete allowlisted path set, clean
+evidence working tree, recovery patch SHA-256
+`cee85518abb1250c231cf67d7589760c93fee36061d7865543c7b821a475f545`,
+and the base-plus-patch-plus-evidence-overlay build inputs (combined tree
+`1774f11f5e1c801418263bfd8b0b291bea4e10ad`). The corrected mode and exact-path
+controls are therefore exercised on the real detached commit, not only the
+isolated helper fixture.
+
+Static: inspected publication-r2 command receipts, copy inventory, verifier
+result, remote identity, and current detached HEAD. Ran: no command by this
+reviewer.
+
+QA pass: evidence-publication/recovery custody is accepted. This is evidence-only
+publication; it makes no production, runtime, scientific, or package-acceptance
+claim. Existing runtime/semantic HOLDs remain unchanged.

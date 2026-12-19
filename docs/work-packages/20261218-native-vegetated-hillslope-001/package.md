@@ -52,8 +52,9 @@ and source/index/driver freezes. The r3 release workflows use that fresh build.
 This is executed regression evidence, not full scientific, deployment-runtime
 or package qualification. The exact unqualified source is recoverable from
 base 823d7442c and `artifacts/continuation-1/terminal-recovery-r1/implementation.patch`.
-Evidence-only publication is being finalized; runtime implementation is not
-activated. Commit/push permission carries forward.
+Evidence/recovery commit **08369090a** is verified and pushed; final publication
+receipts are retained in `artifacts/continuation-1/publication-r2`. Runtime
+implementation is not activated. Commit/push permission carries forward.
 
 ### Why this is next
 
@@ -3481,3 +3482,50 @@ bytes. Add two narrow `.gitattributes` whitespace exemptions for only these
 custody source-mutation paths, then recopy and verify the entire committed evidence
 inventory. No scientific predicate, runtime source, input control or negative test
 was modified. This changes evidence packaging only.
+
+### Verified evidence publication — 21:12 UTC
+
+Ran: [publication-r2](artifacts/continuation-1/publication-r2/result.json) records
+evidence commit `08369090a7e82cadaaeac6aab8af8022afe106f4`, successful push to
+origin/main and an exact remote-tip readback. Its parent is the recorded base
+823d7442c. The development working-tree HEAD remains at that base; source and staged
+implementation entries are preserved. The isolated publication checkout is clean.
+
+The [actual committed evidence verifier](artifacts/continuation-1/publication-r2/verification/result.json)
+passes scope, complete file set, all 2,755 source-inventory blobs and Git modes,
+copy-receipt bytes/mode, recovery patch identity, and isolated old-base patch plus
+evidence-overlay reconstruction of all changed and literal build inputs. Combined
+tree is 1774f11f5e1c801418263bfd8b0b291bea4e10ad. The commit changes 1,669 evidence
+paths relative to base; no active Rust, contract or fixture path was committed.
+The final whitespace check passes with deliberate negative-fixture bytes retained.
+
+This publishes recoverable unqualified source as an evidence patch, not an active
+runtime change. Overall HOLD and all four acceptance blockers remain. The follow-up
+publication contains these completed receipts and independent custody confirmation;
+it does not rerun or reinterpret the frozen scientific/regression evidence.
+
+### Publication acceptance and closing reserve — 21:14:34 UTC
+
+Static: both original independent reviewers accept actual committed publication
+custody in [primary confirmation](artifacts/continuation-1/correctness-publication-final.txt)
+and [QA confirmation](artifacts/continuation-1/qa-publication-final.txt). The real
+commit verifier and remote readback discharge the previously pending publication
+condition. This closes evidence publication only; the four runtime/scientific
+blockers remain HOLD. Narrow deliberate-fixture whitespace preservation is accepted.
+
+At 2026-12-19T21:14:34.501613+00:00, charged continuation effort is 5.1429 hours, with
+0.8571 hours remaining in the six-hour ceiling and cumulative recovery effort
+66.3596 hours. Charge overlapping delegated work once and all elapsed
+waiting; no deduction or carryover. Only the final documentary copy, commit,
+verification and push follow this snapshot, under the same 22:06 UTC hard stop.
+No further runtime implementation is undertaken in the qualification reserve.
+The final publication command receipts record the actual end time.
+
+Principal retains the working source, terminal recovery patch, r3 release binary
+under `runs/native-continuation-c1-r3/openwepp-cli-hill`, required target cache and
+Nix pin `native-vegetated-hillslope-20261218` until a successor verifies replacement
+custody and closes the acceptance gaps. The binary remains local and intentionally
+excluded from Git; its identity and all executed outputs are retained in evidence.
+No cache cleanup, branch switch, default promotion or dependency adoption occurred.
+A subsequent source recovery must use the documented old-base patch plus evidence
+overlay route and preserve unrelated dirty/staged work.
