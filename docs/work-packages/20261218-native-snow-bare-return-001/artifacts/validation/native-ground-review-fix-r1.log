@@ -1,0 +1,89 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 4d774735-e852-49c9-95aa-8ed6ecd9e1d0 with nextest profile: default
+    Starting 925 tests across 7 binaries (4 tests skipped)
+        FAIL [   0.009s] ( 26/925) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 901 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws' (1657251) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5953:10:
+    native day one: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 7 tests still running
+        FAIL [   0.009s] ( 29/925) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 901 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour' (1657254) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:7134:18:
+    thermal: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.052s] 33/925 tests run: 31 passed, 2 failed, 4 skipped
+        FAIL [   0.009s] ( 26/925) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 901 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws' (1657251) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5953:10:
+    native day one: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.009s] ( 29/925) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 901 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour' (1657254) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:7134:18:
+    thermal: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 892/925 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

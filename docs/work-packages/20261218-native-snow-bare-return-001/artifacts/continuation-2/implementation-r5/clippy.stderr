@@ -1,0 +1,20 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (101/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4150:1
+     |
+4150 | / fn wet_thermal_candidate_certificate(
+4151 | |     start: &NativeGroundState,
+4152 | |     end: &NativeGroundState,
+4153 | |     p: &NativeGroundParameters,
+...    |
+4157 | |     step_s: f64,
+4158 | | ) -> Result<bool, TrialFailure> {
+     | |_______________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error

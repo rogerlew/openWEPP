@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID ad36c879-2a61-45c8-9ae2-69e82ccdce05 with nextest profile: default
+    Starting 9 tests across 14 binaries (412 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay
+────────────
+     Summary [ 110.387s] 9 tests run: 9 passed (1 slow), 412 skipped

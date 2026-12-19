@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{"arms": {"10": {"bare52_external_energy_j_m2": -2519.538403994382, "bare_rows": 44, "common_external_energy_j_m2": 2961.302885982332, "joint_h_j_m2": 54505.15933031813, "joint_rows": 1, "pre_contact_rows": 53, "s0_handoff_rows": 1}, "3": {"bare52_external_energy_j_m2": -2519.5384039930177, "bare_rows": 44, "common_external_energy_j_m2": 2961.3028859823507, "joint_h_j_m2": 54505.15933031783, "joint_rows": 1, "pre_contact_rows": 53, "s0_handoff_rows": 1}}, "duplicate_contact_poison": {"reason": "duplicate/missing zero-duration contact", "status": "REJECTED"}, "source_sha256": "27e6f68d5755cf3b0147bb2f03c1a2057f6f43fe872166ad20aa44e13b3db9d4", "status": "PASS_OWNER_EPOCH_52_ONLY"}

@@ -1,0 +1,1 @@
+1f8a72b08b57a329311b2672aeab6b3587bb3e160c4d3dbc0e1549edbf97644f  docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-cold-support-candidate-r5/openwepp-cli-hill.json

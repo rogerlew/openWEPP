@@ -1,0 +1,8 @@
+error (ignored): SQLite database '/home/roger/.cache/nix/eval-cache-v6/ade7c833c604761158a8e7d6531cacb36120425b00ea212adbd956973ad03158.sqlite' is busy
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.31s
+────────────
+ Nextest run ID b4458495-8a77-4898-8e8c-be25592a0f54 with nextest profile: default
+    Starting 6 tests across 7 binaries (928 tests skipped)
+────────────
+     Summary [   0.024s] 6 tests run: 6 passed, 928 skipped

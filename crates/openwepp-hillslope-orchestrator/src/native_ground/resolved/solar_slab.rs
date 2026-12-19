@@ -287,6 +287,46 @@ pub(super) fn boundary_response(
     direct: f64,
     diffuse: f64,
 ) -> Result<SlabResponse, SolarSlabError> {
+    boundary_response_in_regime(
+        layers,
+        mu,
+        albedo,
+        direct,
+        diffuse,
+        1. ..=11.,
+        "ordinary layer",
+    )
+}
+
+/// r45 finite-slab entrance.  It shares the same transfer transport as the
+/// resolved response but owns its distinct closed [0,1] mass support.
+pub(super) fn unresolved_boundary_response(
+    layers: &[RawLayer],
+    mu: f64,
+    albedo: f64,
+    direct: f64,
+    diffuse: f64,
+) -> Result<SlabResponse, SolarSlabError> {
+    boundary_response_in_regime(
+        layers,
+        mu,
+        albedo,
+        direct,
+        diffuse,
+        0. ..=1.,
+        "unresolved layer",
+    )
+}
+
+fn boundary_response_in_regime(
+    layers: &[RawLayer],
+    mu: f64,
+    albedo: f64,
+    direct: f64,
+    diffuse: f64,
+    mass_domain: std::ops::RangeInclusive<f64>,
+    layer_domain: &'static str,
+) -> Result<SlabResponse, SolarSlabError> {
     if layers.len() != 1
         || !mu.is_finite()
         || !(0. < mu && mu <= 1.)
@@ -308,9 +348,9 @@ pub(super) fn boundary_response(
     for layer in layers {
         if !layer.cover_fraction.is_finite()
             || e(f(layer.cover_fraction)?.cmp(&cover))? != Ordering::Equal
-            || !(1.0..=11.0).contains(&layer.covered_mass_kg_m2)
+            || !mass_domain.contains(&layer.covered_mass_kg_m2)
         {
-            return Err(SolarSlabError::Domain("ordinary layer"));
+            return Err(SolarSlabError::Domain(layer_domain));
         }
     }
     let z = zero()?;

@@ -43,3 +43,23 @@ docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolve
 docs/work-packages/20261217-native-snow-depletion-001/artifacts/**/*.patch -whitespace
 docs/work-packages/20261217-native-snow-depletion-001/artifacts/**/*.log -whitespace
 docs/work-packages/20261217-native-snow-depletion-001/artifacts/root-lint-fixes/ground-validators.before.rs -whitespace
+
+# Frozen optical qualification inputs and verbatim evidence for the bare-return package.
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/*.npz filter=lfs diff=lfs merge=lfs -text
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/**/*.log -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/**/*.patch -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/**/*.diff -whitespace
+
+# Preserve verbatim frozen commands, streams, source snapshots and original review notes.
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/**/*.command -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/**/*.stderr -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/**/*.stdout -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/**/*.patch.* -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/checkpoint-tests-r1/commands.md -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/clock52_common_node_diagnostic-r7-pre-run.py -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/clock52_common_node_diagnostic-r8-pre-run.py -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/clock52_common_node_diagnostic.py -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/review-correctness/continuation-2-cold-authority-review.md -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/review-correctness/continuation-2-cold-implementation-review.md -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/review-correctness/continuation-2-common-node-owner-review.md -whitespace
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/changed-compile-input-inventory.txt -whitespace

@@ -1,0 +1,11 @@
+--- controlled-current/native_ground.rs
++++ final/native_ground.rs
+@@ -10220,7 +10220,7 @@
+         assert_eq!(cover, old_cover);
+         assert!(request.is_some());
+     }
+-    // Artifact-only draft. Insert inside native_ground.rs::tests after source lease.
++    // Physical SC46 fixtures exercise the production elementary, fine, and event paths.
+     mod sc46_physical {
+         use super::*;
+ 

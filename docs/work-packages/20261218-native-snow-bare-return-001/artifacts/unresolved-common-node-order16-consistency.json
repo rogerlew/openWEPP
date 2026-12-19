@@ -1,0 +1,17 @@
+{
+  "diagnostic_and_corrected_factors_exact": true,
+  "spectral_nodes_exact": true,
+  "mass_nodes_exact": true,
+  "primitive_shape": [
+    4336,
+    2,
+    33,
+    5
+  ],
+  "max_transport_residual": 2.99749114418546e-12,
+  "sha256": {
+    "unresolved-common-node-thermal-order16.npz": "070e6f7b97009fecf9afd243a640d1de53fa6c791b7831e3d61195148c6ba6da",
+    "unresolved-common-node-thermal-order16-raw.npz": "6216b6610314ac106d4baea7c9ffbb0edc237a32951e12f889cf5066e3901fb8"
+  },
+  "scope": "capture consistency only; spectral/angular/interpolation/trajectory qualification pending"
+}

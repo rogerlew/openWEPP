@@ -1,0 +1,36 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+    Checking num-traits v0.2.19
+    Checking zerocopy v0.8.48
+    Checking libc v0.2.186
+    Checking serde v1.0.228
+    Checking serde_yaml v0.9.34+deprecated
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking num-integer v0.1.46
+    Checking num-complex v0.4.6
+    Checking chrono v0.4.44
+    Checking ordered-float v2.10.1
+    Checking num-bigint v0.4.6
+    Checking num-iter v0.1.45
+    Checking getrandom v0.3.4
+    Checking atoi v2.0.0
+    Checking thrift v0.17.0
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking num-rational v0.4.2
+    Checking num v0.4.3
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking half v2.7.1
+    Checking ahash v0.8.12
+    Checking arrow-buffer v54.3.1
+    Checking arrow-data v54.3.1
+    Checking arrow-array v54.3.1
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking arrow-select v54.3.1
+    Checking arrow-ipc v54.3.1
+    Checking arrow-cast v54.3.1
+    Checking parquet v54.3.1
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.53s

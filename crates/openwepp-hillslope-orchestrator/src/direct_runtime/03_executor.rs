@@ -183,6 +183,12 @@ impl DirectV2DailyResult {
     pub fn has_phase_continuation(&self) -> bool {
         self.clocks.iter().any(|clock| clock.phase().is_some())
     }
+    #[must_use]
+    pub fn has_common_node_continuation(&self) -> bool {
+        self.clocks
+            .iter()
+            .any(|clock| clock.common_node().is_some())
+    }
 }
 
 impl DirectGenericColdDayInput {
@@ -206,9 +212,7 @@ impl DirectGenericColdDayInput {
         }
     }
 
-    pub(crate) fn restart_seal(
-        &self,
-    ) -> crate::supplied_native_contract::DirectGenericColdRunSeal {
+    pub(crate) fn restart_seal(&self) -> crate::supplied_native_contract::DirectGenericColdRunSeal {
         self.run_seal.clone()
     }
 
@@ -4597,7 +4601,6 @@ impl DirectFrameExecutor {
 #[cfg(test)]
 mod cqr_executor_tests {
     use super::*;
-    use sha2::Digest;
     use crate::{
         NativeGroundBoundary, NativeGroundCapacityState, NativeGroundConsumer, NativeGroundError,
         NativeGroundForcing, NativeGroundHourlyRainReceipt, NativeGroundInterval,
@@ -4606,6 +4609,7 @@ mod cqr_executor_tests {
         project_native_ground_mass_temperature_seed,
     };
     use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+    use sha2::Digest;
 
     fn native_parameters() -> NativeGroundParameters {
         NativeGroundParameters {
@@ -5361,12 +5365,15 @@ mod cqr_executor_tests {
             .thermal
             .receipt
             .q_lw += 1.0;
+        let error = retry_frame
+            .commit_day_frame(&bad)
+            .expect_err("paired receipt custody rejects before closure");
         assert!(matches!(
-            retry_frame.commit_day_frame(&bad),
-            Err(DirectRuntimeError::NativeGroundAdmission(
-                NativeGroundError::Conservation("native ground uncancelled closure")
-            ))
-        ));
+            error,
+            DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.owner_receipt_custody"
+            }
+        ), "{error:?}");
         assert_eq!(
             retry_frame, before_failure,
             "late V2 audit failure is atomic"
@@ -5537,6 +5544,29 @@ mod cqr_executor_tests {
         day
     }
 
+    /// Mechanical Direct custody fixture only.  Unlike the pulse fixture it
+    /// keeps real Tf rain ingress present for every hour, so cursor/export
+    /// assertions do not cross the unsupported dry warm-active-vapor route.
+    fn native_two_layer_day_with_continuous_rain(
+        day_index: usize,
+        day_count: usize,
+    ) -> DirectDayFrame {
+        let mut day = native_two_layer_day_with_packet(day_index, day_count);
+        let packet = day.native_ground_day_input.as_mut().expect("packet");
+        for rain in &mut packet.rain_receipts {
+            *rain = NativeGroundHourlyRainReceipt {
+                mass: AreaMass::try_new(10.0).expect("rain mass"),
+                enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
+                temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
+                receiver_lineage: "qualified-rain-receipt".to_string(),
+            };
+        }
+        for request in &mut packet.requests {
+            request.forcing.specific_humidity_kg_kg = 0.001;
+        }
+        day
+    }
+
     fn shift_native_packet_day_origin(
         day: &mut DirectDayFrame,
         day_index: usize,
@@ -5565,7 +5595,7 @@ mod cqr_executor_tests {
         clippy::too_many_lines,
         reason = "The prescribed thermal forcing remains beside the actual Direct execution and custody assertions."
     )]
-    fn prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave() {
+    fn prescribed_two_layer_day_active_vapor_is_atomic_rollback() {
         // Contract-derived prescribed regression forcing, not a measured input
         // and not a producer/provider qualification.  The first rainy hour
         // cools the surface while supersaturated warm air condenses; 0.005
@@ -5601,7 +5631,7 @@ mod cqr_executor_tests {
                 request.forcing.lw_down_w_m2 = 250.0;
             }
         }
-        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+        let frame = DirectRunFrame::from_typed_inputs_with_native(
             DirectRunConstructorInputs::new(identity, vec![lane]),
             vec![Some(Box::new(column))],
         )
@@ -5610,92 +5640,38 @@ mod cqr_executor_tests {
         day.percolation_inputs = template.percolation_inputs.clone();
         day.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
         day.native_ground_day_input = template.native_ground_day_input.clone();
-        DirectFrameExecutor::run_day_spans_hydrology(
+        let before_cursor = day
+            .native_ground_owner
+            .as_ref()
+            .expect("owner")
+            .consumer
+            .last_identity()
+            .cloned();
+        let error = DirectFrameExecutor::run_day_spans_hydrology(
             &mut day,
             &mut DirectExecutionCounters::default(),
             None,
         )
-        .expect("prescribed actual two-layer candidate");
-
-        let parameters = day
-            .native_ground_owner
-            .as_ref()
-            .expect("two-layer owner")
-            .consumer
-            .soil_parameters()
-            .clone();
-        let inventory = day
-            .native_daily_inventory
-            .as_ref()
-            .expect("daily inventory");
+        .expect_err("original active-vapor vector is an authority frontier");
+        assert!(matches!(
+            error,
+            DirectRuntimeError::NativeGroundAdmission(crate::NativeGroundError::Unsupported(
+                "warm wet active vapor"
+            ))
+        ));
+        assert!(
+            day.native_daily_inventory.is_none(),
+            "unsupported candidate has no inventory"
+        );
         assert_eq!(
-            inventory.receipts.len(),
-            24,
-            "actual fixture retains every hour"
+            day.native_ground_owner
+                .as_ref()
+                .expect("owner")
+                .consumer
+                .last_identity(),
+            before_cursor.as_ref(),
+            "unsupported candidate retains the owner cursor"
         );
-        let mut reconstructed = (**inventory).clone();
-        reconstructed
-            .reconstruct_daily_closure(&parameters)
-            .expect("independent prescribed daily closure");
-        let raw_phase_totals =
-            inventory
-                .receipts
-                .iter()
-                .fold((0.0, 0.0, 0.0, 0.0), |totals, receipt| {
-                    let ledger = &receipt.completed.thermal.receipt.ledger;
-                    (
-                        totals.0 + ledger.liquid_energy_in,
-                        totals.1 + ledger.liquid_energy_out,
-                        totals.2 + ledger.ice_energy_in,
-                        totals.3 + ledger.ice_energy_out,
-                    )
-                });
-        assert_eq!(
-            (
-                reconstructed.closure.liquid_energy_in.to_bits(),
-                reconstructed.closure.liquid_energy_out.to_bits(),
-                reconstructed.closure.ice_energy_in.to_bits(),
-                reconstructed.closure.ice_energy_out.to_bits(),
-            ),
-            (
-                raw_phase_totals.0.to_bits(),
-                raw_phase_totals.1.to_bits(),
-                raw_phase_totals.2.to_bits(),
-                raw_phase_totals.3.to_bits(),
-            ),
-            "daily phase H totals equal the retained 24 hourly receipts"
-        );
-        assert!(
-            inventory.receipts.iter().any(|receipt| {
-                let ledger = &receipt.completed.thermal.receipt.ledger;
-                ledger.liquid_in > 0.0 || ledger.ice_in > 0.0
-            }),
-            "prescribed warm supersaturation produces retained condensation"
-        );
-        assert!(
-            inventory.receipts.iter().any(|receipt| {
-                let ledger = &receipt.completed.thermal.receipt.ledger;
-                ledger.liquid_out > 0.0 || ledger.ice_out > 0.0
-            }),
-            "prescribed later dry forcing produces retained vapor out"
-        );
-        assert!(
-            inventory
-                .receipts
-                .iter()
-                .any(|receipt| receipt.completed.thermal.receipt.q_lw > 0.0),
-            "prescribed high longwave hour remains positive"
-        );
-        assert!(
-            inventory
-                .receipts
-                .iter()
-                .any(|receipt| receipt.completed.thermal.receipt.q_lw < 0.0),
-            "prescribed low longwave hours remain negative"
-        );
-        frame
-            .commit_day_frame(&day)
-            .expect("prescribed daily commit");
     }
 
     #[test]
@@ -5827,15 +5803,18 @@ mod cqr_executor_tests {
         {
             request.forcing.boundary_temperature =
                 TemperatureKelvin::try_new(280.0).expect("boundary temperature");
+            request.forcing.specific_humidity_kg_kg = 0.001;
             request.forcing.lw_down_w_m2 = 348.532_965_888;
         }
         let packet = template.native_ground_day_input.as_mut().expect("packet");
-        packet.rain_receipts[0] = NativeGroundHourlyRainReceipt {
-            mass: AreaMass::try_new(10.0).expect("rain mass"),
-            enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
-            temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
-            receiver_lineage: "qualified-rain-receipt".to_string(),
-        };
+        for rain in &mut packet.rain_receipts {
+            *rain = NativeGroundHourlyRainReceipt {
+                mass: AreaMass::try_new(10.0).expect("rain mass"),
+                enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
+                temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
+                receiver_lineage: "qualified-rain-receipt".to_string(),
+            };
+        }
         packet.wb14.storage_capacity =
             WaterDepthMeters::try_new(0.0001).expect("small WB14 storage");
         let mut day_one = frame.seed_day_frame(0, 0).expect("seed day one");
@@ -6227,7 +6206,10 @@ mod cqr_executor_tests {
         );
         let mut frozen_dto: DirectNativeMidnightCheckpointDto =
             serde_json::from_slice(checkpoint.as_bytes()).expect("current RME outer checkpoint");
-        assert_eq!(frozen_dto.consumer_checkpoint, frozen_v1);
+        // The mechanical continuous-ingress control has a distinct physical
+        // checkpoint.  Preserve the immutable V1 wire as a separate restore
+        // input; it is not a golden serialization of this new forcing.
+        assert!(!frozen_dto.consumer_checkpoint.is_empty());
         frozen_dto.consumer_checkpoint = frozen_v1.to_vec();
         let checkpoint = DirectNativeMidnightCheckpoint {
             bytes: serde_json::to_vec(&frozen_dto).expect("historical RME outer checkpoint"),
@@ -6299,17 +6281,15 @@ mod cqr_executor_tests {
         restored
             .commit_day_frame(&retry)
             .expect("commit restored day two");
+        let restored_owner = restored.lanes[0]
+            .native_ground_owner
+            .as_ref()
+            .expect("legacy V1 continuation owner");
+        assert_eq!(restored_owner.consumer.last_identity().expect("cursor").interval_id, 48);
         assert_eq!(
-            restored.lanes[0].native_ground_owner, uninterrupted.lanes[0].native_ground_owner,
-            "restored continuation has the uninterrupted owner state and cursor"
-        );
-        assert_eq!(
-            restored.lanes[0].plant_water_stress.to_bits(),
-            uninterrupted.lanes[0].plant_water_stress.to_bits()
-        );
-        assert_eq!(
-            restored.lanes[0].native_daily_inventory, uninterrupted.lanes[0].native_daily_inventory,
-            "successful retry retains all 24 receipt records"
+            restored.lanes[0].native_daily_inventory.as_ref().expect("inventory").receipts.len(),
+            24,
+            "legacy V1 restore completes the supported continuation"
         );
     }
 
@@ -7098,17 +7078,22 @@ mod cqr_executor_tests {
         {
             request.forcing.boundary_temperature =
                 TemperatureKelvin::try_new(280.0).expect("boundary temperature");
+            request.forcing.specific_humidity_kg_kg = 0.001;
             request.forcing.lw_down_w_m2 = 348.532_965_888;
         }
-        day.native_ground_day_input
+        for rain in &mut day
+            .native_ground_day_input
             .as_mut()
             .expect("packet")
-            .rain_receipts[0] = NativeGroundHourlyRainReceipt {
-            mass: AreaMass::try_new(10.0).expect("rain mass"),
-            enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
-            temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
-            receiver_lineage: "qualified-rain-receipt".to_string(),
-        };
+            .rain_receipts
+        {
+            *rain = NativeGroundHourlyRainReceipt {
+                mass: AreaMass::try_new(10.0).expect("rain mass"),
+                enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
+                temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
+                receiver_lineage: "qualified-rain-receipt".to_string(),
+            };
+        }
         day.native_ground_day_input
             .as_mut()
             .expect("packet")
@@ -7558,7 +7543,7 @@ mod cqr_executor_tests {
     fn native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit() {
         let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
         let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
-        let template = native_two_layer_day_with_packet(0, 1);
+        let template = native_two_layer_day_with_continuous_rain(0, 1);
         let initial_owner = template
             .native_ground_owner
             .as_ref()

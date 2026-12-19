@@ -1,0 +1,22 @@
+{
+  "source_sha256": "58935bf1a9f4971ad0cec401a0b5e0d0ab59f5ebbc977d9a169f0f5c53272911",
+  "evidence": "Diagnostic unequal-cap trajectories only; source restored from author edits and exact SHA verified before custody",
+  "results": [
+    {
+      "cap_s": 10,
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r2-cap10.json",
+      "sha256": "d9a08651dee6ca264c8229353d2f716fecfa19cbdfc736def08ea66cc1d19866",
+      "source_sha256": "58935bf1a9f4971ad0cec401a0b5e0d0ab59f5ebbc977d9a169f0f5c53272911",
+      "exit": "author-reported 0; no separate original exit file",
+      "status": "DIAGNOSTIC_EXECUTED_52_THROUGH_95"
+    },
+    {
+      "cap_s": 3,
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r2-cap3.json",
+      "sha256": "8548ce5be1dec015cef3fccebd72967de0d6a801e675e5e6e72dacd4f99b7947",
+      "source_sha256": "58935bf1a9f4971ad0cec401a0b5e0d0ab59f5ebbc977d9a169f0f5c53272911",
+      "exit": "author-reported 0; no separate original exit file",
+      "status": "DIAGNOSTIC_EXECUTED_52_THROUGH_95"
+    }
+  ]
+}

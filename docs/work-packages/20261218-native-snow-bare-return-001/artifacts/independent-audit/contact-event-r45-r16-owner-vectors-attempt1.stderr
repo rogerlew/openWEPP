@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r16-owner-vectors.source.py", line 68, in <module>
+    main(*sys.argv[1:])
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r16-owner-vectors.source.py", line 62, in main
+    r11.main(control, thermal, bare)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r11.source.py", line 272, in main
+    namespace["main"](control, thermal, bare)
+  File "<string>", line 32, in main
+AttributeError: module 'may_low_reference' has no attribute 'CompositeThermal'

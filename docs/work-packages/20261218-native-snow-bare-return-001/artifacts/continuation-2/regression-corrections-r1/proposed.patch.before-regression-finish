@@ -1,0 +1,157 @@
+--- crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs.proposed
+@@ -5541,6 +5541,26 @@
+         day
+     }
+ 
++    /// Mechanical Direct custody fixture only.  Unlike the pulse fixture it
++    /// keeps real Tf rain ingress present for every hour, so cursor/export
++    /// assertions do not cross the unsupported dry warm-active-vapor route.
++    fn native_two_layer_day_with_continuous_rain(
++        day_index: usize,
++        day_count: usize,
++    ) -> DirectDayFrame {
++        let mut day = native_two_layer_day_with_packet(day_index, day_count);
++        let packet = day.native_ground_day_input.as_mut().expect("packet");
++        for rain in &mut packet.rain_receipts {
++            *rain = NativeGroundHourlyRainReceipt {
++                mass: AreaMass::try_new(10.0).expect("rain mass"),
++                enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
++                temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
++                receiver_lineage: "qualified-rain-receipt".to_string(),
++            };
++        }
++        day
++    }
++
+     fn shift_native_packet_day_origin(
+         day: &mut DirectDayFrame,
+         day_index: usize,
+@@ -5569,7 +5589,7 @@
+         clippy::too_many_lines,
+         reason = "The prescribed thermal forcing remains beside the actual Direct execution and custody assertions."
+     )]
+-    fn prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave() {
++    fn prescribed_two_layer_day_active_vapor_is_atomic_rollback() {
+         // Contract-derived prescribed regression forcing, not a measured input
+         // and not a producer/provider qualification.  The first rainy hour
+         // cools the surface while supersaturated warm air condenses; 0.005
+@@ -5614,92 +5634,28 @@
+         day.percolation_inputs = template.percolation_inputs.clone();
+         day.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+         day.native_ground_day_input = template.native_ground_day_input.clone();
+-        DirectFrameExecutor::run_day_spans_hydrology(
++        let before_cursor = day
++            .native_ground_owner
++            .as_ref()
++            .expect("owner")
++            .consumer
++            .last_identity()
++            .cloned();
++        let error = DirectFrameExecutor::run_day_spans_hydrology(
+             &mut day,
+             &mut DirectExecutionCounters::default(),
+             None,
+         )
+-        .expect("prescribed actual two-layer candidate");
+-
+-        let parameters = day
+-            .native_ground_owner
+-            .as_ref()
+-            .expect("two-layer owner")
+-            .consumer
+-            .soil_parameters()
+-            .clone();
+-        let inventory = day
+-            .native_daily_inventory
+-            .as_ref()
+-            .expect("daily inventory");
+-        assert_eq!(
+-            inventory.receipts.len(),
+-            24,
+-            "actual fixture retains every hour"
+-        );
+-        let mut reconstructed = (**inventory).clone();
+-        reconstructed
+-            .reconstruct_daily_closure(&parameters)
+-            .expect("independent prescribed daily closure");
+-        let raw_phase_totals =
+-            inventory
+-                .receipts
+-                .iter()
+-                .fold((0.0, 0.0, 0.0, 0.0), |totals, receipt| {
+-                    let ledger = &receipt.completed.thermal.receipt.ledger;
+-                    (
+-                        totals.0 + ledger.liquid_energy_in,
+-                        totals.1 + ledger.liquid_energy_out,
+-                        totals.2 + ledger.ice_energy_in,
+-                        totals.3 + ledger.ice_energy_out,
+-                    )
+-                });
+-        assert_eq!(
+-            (
+-                reconstructed.closure.liquid_energy_in.to_bits(),
+-                reconstructed.closure.liquid_energy_out.to_bits(),
+-                reconstructed.closure.ice_energy_in.to_bits(),
+-                reconstructed.closure.ice_energy_out.to_bits(),
+-            ),
+-            (
+-                raw_phase_totals.0.to_bits(),
+-                raw_phase_totals.1.to_bits(),
+-                raw_phase_totals.2.to_bits(),
+-                raw_phase_totals.3.to_bits(),
+-            ),
+-            "daily phase H totals equal the retained 24 hourly receipts"
+-        );
+-        assert!(
+-            inventory.receipts.iter().any(|receipt| {
+-                let ledger = &receipt.completed.thermal.receipt.ledger;
+-                ledger.liquid_in > 0.0 || ledger.ice_in > 0.0
+-            }),
+-            "prescribed warm supersaturation produces retained condensation"
+-        );
+-        assert!(
+-            inventory.receipts.iter().any(|receipt| {
+-                let ledger = &receipt.completed.thermal.receipt.ledger;
+-                ledger.liquid_out > 0.0 || ledger.ice_out > 0.0
+-            }),
+-            "prescribed later dry forcing produces retained vapor out"
++        .expect_err("original active-vapor vector is an authority frontier");
++        assert!(matches!(error, DirectRuntimeError::NativeGroundAdmission(
++            crate::NativeGroundError::Unsupported("warm wet active vapor")
++        )));
++        assert!(day.native_daily_inventory.is_none(), "unsupported candidate has no inventory");
++        assert_eq!(
++            day.native_ground_owner.as_ref().expect("owner").consumer.last_identity(),
++            before_cursor.as_ref(),
++            "unsupported candidate retains the owner cursor"
+         );
+-        assert!(
+-            inventory
+-                .receipts
+-                .iter()
+-                .any(|receipt| receipt.completed.thermal.receipt.q_lw > 0.0),
+-            "prescribed high longwave hour remains positive"
+-        );
+-        assert!(
+-            inventory
+-                .receipts
+-                .iter()
+-                .any(|receipt| receipt.completed.thermal.receipt.q_lw < 0.0),
+-            "prescribed low longwave hours remain negative"
+-        );
+-        frame
+-            .commit_day_frame(&day)
+-            .expect("prescribed daily commit");
+     }
+ 
+     #[test]
+@@ -7562,7 +7518,7 @@
+     fn native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit() {
+         let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+         let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+-        let template = native_two_layer_day_with_packet(0, 1);
++        let template = native_two_layer_day_with_continuous_rain(0, 1);
+         let initial_owner = template
+             .native_ground_owner
+             .as_ref()

@@ -1,0 +1,272 @@
+{
+  "status": "DIAGNOSTIC_PRE_WARM_CANDIDATE_COMPARISON",
+  "acceptance": "FAIL",
+  "reference": "wet-bare-r9-arm10.json",
+  "candidate": "v4-shared-ground-candidate-r1",
+  "rows": [
+    {
+      "ordinal": 52,
+      "litter_energy_delta_j_m2": -0.00914717128034681,
+      "litter_mass_delta_kg_m2": 5.53665446823004e-11,
+      "max_soil_energy_delta_j_m2": 13.008234799839556
+    },
+    {
+      "ordinal": 53,
+      "litter_energy_delta_j_m2": -0.13109752508898964,
+      "litter_mass_delta_kg_m2": 5.53665446823004e-11,
+      "max_soil_energy_delta_j_m2": 159.62568396423012
+    },
+    {
+      "ordinal": 54,
+      "litter_energy_delta_j_m2": -0.14068600486325522,
+      "litter_mass_delta_kg_m2": 5.53665446823004e-11,
+      "max_soil_energy_delta_j_m2": 176.10031724348664
+    },
+    {
+      "ordinal": 55,
+      "litter_energy_delta_j_m2": 0.07190953046711002,
+      "litter_mass_delta_kg_m2": 5.53665446823004e-11,
+      "max_soil_energy_delta_j_m2": 234.71110416669399
+    },
+    {
+      "ordinal": 56,
+      "litter_energy_delta_j_m2": 3.253986445492046,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 201.70802468433976
+    },
+    {
+      "ordinal": 57,
+      "litter_energy_delta_j_m2": -0.16703573160339147,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 193.22928316425532
+    },
+    {
+      "ordinal": 58,
+      "litter_energy_delta_j_m2": -0.21289486966543336,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 254.31128868926316
+    },
+    {
+      "ordinal": 59,
+      "litter_energy_delta_j_m2": -0.22276427397991938,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 266.10995312873274
+    },
+    {
+      "ordinal": 60,
+      "litter_energy_delta_j_m2": -0.255085342782877,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 234.4449554560706
+    },
+    {
+      "ordinal": 61,
+      "litter_energy_delta_j_m2": 0.3762210128334118,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 222.44117007870227
+    },
+    {
+      "ordinal": 62,
+      "litter_energy_delta_j_m2": 50.238527796007475,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 202.3414693493396
+    },
+    {
+      "ordinal": 63,
+      "litter_energy_delta_j_m2": -0.5975109820228681,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 193.3169493181631
+    },
+    {
+      "ordinal": 64,
+      "litter_energy_delta_j_m2": -38.05172521867826,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 175.47234964743257
+    },
+    {
+      "ordinal": 65,
+      "litter_energy_delta_j_m2": -0.13126437629034626,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 180.82906297873706
+    },
+    {
+      "ordinal": 66,
+      "litter_energy_delta_j_m2": -22.31150078767132,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 173.9845971725881
+    },
+    {
+      "ordinal": 67,
+      "litter_energy_delta_j_m2": 3.2059254530704493,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 166.80227063409984
+    },
+    {
+      "ordinal": 68,
+      "litter_energy_delta_j_m2": 1.2446306852980342,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 150.42254378274083
+    },
+    {
+      "ordinal": 69,
+      "litter_energy_delta_j_m2": -4.688504076684694,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 141.34828523173928
+    },
+    {
+      "ordinal": 70,
+      "litter_energy_delta_j_m2": -0.07577918909737491,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 123.53053174167871
+    },
+    {
+      "ordinal": 71,
+      "litter_energy_delta_j_m2": 39.469431341834934,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 108.94238768517971
+    },
+    {
+      "ordinal": 72,
+      "litter_energy_delta_j_m2": -1.337276646421742,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 94.62626156583428
+    },
+    {
+      "ordinal": 73,
+      "litter_energy_delta_j_m2": -0.09951820990499982,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 85.51792660541832
+    },
+    {
+      "ordinal": 74,
+      "litter_energy_delta_j_m2": -2.8100173142065614,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 77.29312206059694
+    },
+    {
+      "ordinal": 75,
+      "litter_energy_delta_j_m2": -0.06457920100001502,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 73.93922444805503
+    },
+    {
+      "ordinal": 76,
+      "litter_energy_delta_j_m2": -7.670490574284486,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 90.60523145738989
+    },
+    {
+      "ordinal": 77,
+      "litter_energy_delta_j_m2": -8.81076157280404,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 85.69484040886164
+    },
+    {
+      "ordinal": 78,
+      "litter_energy_delta_j_m2": 0.026961712552292738,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 111.45622933655977
+    },
+    {
+      "ordinal": 79,
+      "litter_energy_delta_j_m2": 0.03548949072137475,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 132.0208349879831
+    },
+    {
+      "ordinal": 80,
+      "litter_energy_delta_j_m2": -75.90792197226256,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 182.80287102796137
+    },
+    {
+      "ordinal": 81,
+      "litter_energy_delta_j_m2": -0.28650720066798385,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 214.24053216166794
+    },
+    {
+      "ordinal": 82,
+      "litter_energy_delta_j_m2": -409.33465224639804,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 272.6582994684577
+    },
+    {
+      "ordinal": 83,
+      "litter_energy_delta_j_m2": -14.84733377971861,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 272.0863454909995
+    },
+    {
+      "ordinal": 84,
+      "litter_energy_delta_j_m2": -238.5540638793318,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 342.2401245692745
+    },
+    {
+      "ordinal": 85,
+      "litter_energy_delta_j_m2": 0.08121302648214623,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 312.2439928734675
+    },
+    {
+      "ordinal": 86,
+      "litter_energy_delta_j_m2": -0.252462186064804,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 330.6615898218006
+    },
+    {
+      "ordinal": 87,
+      "litter_energy_delta_j_m2": -5.343087431596359,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 320.1634432571009
+    },
+    {
+      "ordinal": 88,
+      "litter_energy_delta_j_m2": -30.059531744307606,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 326.7384858718142
+    },
+    {
+      "ordinal": 89,
+      "litter_energy_delta_j_m2": -415.37289350542414,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 319.64098863862455
+    },
+    {
+      "ordinal": 90,
+      "litter_energy_delta_j_m2": 1.2633741017489228,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 268.54629101697356
+    },
+    {
+      "ordinal": 91,
+      "litter_energy_delta_j_m2": 1.3468768329039449,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 256.7460364382714
+    },
+    {
+      "ordinal": 92,
+      "litter_energy_delta_j_m2": 4.616357355291257,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 226.4991041086614
+    },
+    {
+      "ordinal": 93,
+      "litter_energy_delta_j_m2": 21.912322938078432,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 213.25012138672173
+    },
+    {
+      "ordinal": 94,
+      "litter_energy_delta_j_m2": 25.12152010630234,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 201.02902547828853
+    },
+    {
+      "ordinal": 95,
+      "litter_energy_delta_j_m2": 125.76155514240963,
+      "litter_mass_delta_kg_m2": 5.5366516926724785e-11,
+      "max_soil_energy_delta_j_m2": 193.61574713513255
+    }
+  ]
+}

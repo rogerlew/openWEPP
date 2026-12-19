@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96-r3.source.py", line 22, in <module>
+    if __name__=='__main__':r1.main()
+                            ^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 68, in main
+    out={'status':'PASS_COMPOSED_OWNERWISE_RAW_FOLDS','arms':{a:compose(a) for a in ('10','3')},'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+                                                                ^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 60, in compose
+    if [x[0] for x in rows if x[1] not in ('joint-common','bare52')]!=list(range(96)): raise ValueError('clock composition')
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: clock composition

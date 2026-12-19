@@ -1,0 +1,44 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.66s
+────────────
+ Nextest run ID 2bcdbb2b-f57c-4247-86c5-bf4090253e17 with nextest profile: default
+    Starting 1 test across 7 binaries (930 tests skipped)
+       START [         ] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+
+running 1 test
+COMMON_NODE_MASS_RETRY coarse x=9.84375000000000000e-1 dx=1.56250000000000000e-2
+COMMON_NODE_MASS_RETRY replay-second x=9.92187500000000000e-1 dx=7.81250000000000000e-3
+COMMON_NODE_MASS_RETRY coarse x=9.96093750000000000e-1 dx=3.90625000000000000e-3
+COMMON_NODE_MASS_RETRY coarse x=9.98046875000000000e-1 dx=1.95312500000000000e-3
+COMMON_NODE_MASS_RETRY coarse x=9.99023437500000000e-1 dx=9.76562500000000000e-4
+COMMON_NODE_MASS_RETRY coarse x=9.99511718750000000e-1 dx=4.88281250000000000e-4
+COMMON_NODE_MASS_RETRY coarse x=9.99755859375000000e-1 dx=2.44140625000000000e-4
+COMMON_NODE_MASS_RETRY coarse x=9.99877929687500000e-1 dx=1.22070312500000000e-4
+COMMON_NODE_MASS_RETRY coarse x=9.99938964843750000e-1 dx=6.10351562500000000e-5
+COMMON_NODE_MASS_RETRY coarse x=9.99984741210937500e-1 dx=1.52587890625000000e-5
+COMMON_NODE_MASS_RETRY coarse x=9.99998092651367188e-1 dx=1.90734863281250000e-6
+COMMON_NODE_MASS_RETRY coarse x=9.99999046325683594e-1 dx=9.53674316406250000e-7
+
+thread 'native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary' (1798843) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4250:47:
+NG45 common-node outcome: Numerical("common-node mass refinement")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary ... FAILED
+
+failures:
+
+failures:
+    native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 903 filtered out; finished in 8.59s
+
+        FAIL [   8.595s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+  Cancelling due to test failure: 
+────────────
+     Summary [   8.598s] 1 test run: 0 passed, 1 failed, 930 skipped
+        FAIL [   8.595s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+error: test run failed

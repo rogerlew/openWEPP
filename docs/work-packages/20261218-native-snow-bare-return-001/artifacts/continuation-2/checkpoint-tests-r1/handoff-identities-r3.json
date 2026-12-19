@@ -1,0 +1,41 @@
+{
+  "utc": "2026-12-19T02:13:37.062126+00:00",
+  "base": "510eb850d44e3694bed57118e6d108fea2239f74",
+  "scope": "Root captured checkpoint-source identities at writer handoff; SC46 writer changes native_ground only. Final full regression still required.",
+  "sources": [
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs",
+      "sha256": "4f37161d026a965c6ed60328e3ac5a9eb59d9b85376ad9f4122813033fb512a3"
+    },
+    {
+      "path": "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs",
+      "sha256": "5cdb9addc04173147ffab27eb6ac48f26b0ec7608ec37779e0302f619581edb8"
+    },
+    {
+      "path": "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs",
+      "sha256": "c80d65925e75bd1af7db1bdfb59fd8badc1535c3acad28fbac2287661d7bc6f1"
+    }
+  ],
+  "logs": [
+    {
+      "path": "focused-final-r3.log",
+      "sha256": "c29d00e15c6de9f54b70174fb210f14c6bd0731648b28423718a49ac315d5ed7"
+    },
+    {
+      "path": "reader-final-r3.log",
+      "sha256": "da0cd8b83418336eb4c8d8beb3b5c1708dff6063e59a593f46c82fbd1eb193bc"
+    },
+    {
+      "path": "existing-final-r3.log",
+      "sha256": "11a60569affaa48a37e89278b694ec97983b4abbea4dab778e1b1873f19db026"
+    },
+    {
+      "path": "fmt-final-r3.log",
+      "sha256": "840ff8f669bbfc739999e5091d47879b6e37984d5bc2ecc31e6bc703f7b507b0"
+    },
+    {
+      "path": "clippy-final-r3.log",
+      "sha256": "9ea00a41fac21c761388a01998a57c37040926726e6b93649d229cbd8763c1e5"
+    }
+  ]
+}

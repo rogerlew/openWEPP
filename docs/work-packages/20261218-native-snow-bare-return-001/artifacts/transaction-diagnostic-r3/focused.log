@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.26s
+────────────
+ Nextest run ID 30d2ee96-260b-4c3f-89c3-0768222136d9 with nextest profile: quick
+    Starting 42 tests across 7 binaries (879 tests skipped)
+        FAIL [  59.888s] (42/42) openwepp-hillslope-orchestrator native_ground::resolved::raw_optics::qualification_tests::unresolved_prepared_thermal_matches_frozen_reference_rows
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::raw_optics::qualification_tests::unresolved_prepared_thermal_matches_frozen_reference_rows ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::raw_optics::qualification_tests::unresolved_prepared_thermal_matches_frozen_reference_rows
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 893 filtered out; finished in 59.88s
+
+  stderr ───
+
+    thread 'native_ground::resolved::raw_optics::qualification_tests::unresolved_prepared_thermal_matches_frozen_reference_rows' (1525618) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1521:134:
+    thermal support: Domain("thermal evaluation")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  59.900s] 42 tests run: 41 passed, 1 failed, 879 skipped
+        FAIL [  59.888s] (42/42) openwepp-hillslope-orchestrator native_ground::resolved::raw_optics::qualification_tests::unresolved_prepared_thermal_matches_frozen_reference_rows
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::raw_optics::qualification_tests::unresolved_prepared_thermal_matches_frozen_reference_rows ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::raw_optics::qualification_tests::unresolved_prepared_thermal_matches_frozen_reference_rows
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 893 filtered out; finished in 59.88s
+
+  stderr ───
+
+    thread 'native_ground::resolved::raw_optics::qualification_tests::unresolved_prepared_thermal_matches_frozen_reference_rows' (1525618) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1521:134:
+    thermal support: Domain("thermal evaluation")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

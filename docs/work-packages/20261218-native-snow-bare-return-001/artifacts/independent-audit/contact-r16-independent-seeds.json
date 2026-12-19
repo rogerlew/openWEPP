@@ -1,0 +1,30 @@
+{
+  "10": {
+    "contact_heat_litter_to_snow_j_m2": 3155.5643791251264,
+    "elapsed_s": 1304.2598467511707,
+    "evidence": "input-derived R16 zero-duration snow-first projector; no production state or trajectory seed",
+    "full_snow_melt_threshold_j_m2": 54519.22207484902,
+    "joint_h_j_m2": 51073.304621965144,
+    "litter_enthalpy_after_j_m2": 51073.304621965144,
+    "litter_water_after_kg_m2": 0.1530974359171617,
+    "melt_kg_m2": 0.009038402184641359,
+    "meltwater_enthalpy_to_litter_j_m2": 3015.210968796357,
+    "remaining_s": 495.7401532488293,
+    "snow_after_kg_m2": 0.010329488767637507,
+    "snow_enthalpy_after_j_m2": 0.0
+  },
+  "3": {
+    "contact_heat_litter_to_snow_j_m2": 3155.564379125109,
+    "elapsed_s": 1304.2598467512726,
+    "evidence": "input-derived R16 zero-duration snow-first projector; no production state or trajectory seed",
+    "full_snow_melt_threshold_j_m2": 54519.222074848694,
+    "joint_h_j_m2": 51073.3046219648,
+    "litter_enthalpy_after_j_m2": 51073.3046219648,
+    "litter_water_after_kg_m2": 0.15309743591716068,
+    "melt_kg_m2": 0.009038402184641303,
+    "meltwater_enthalpy_to_litter_j_m2": 3015.210968796339,
+    "remaining_s": 495.74015324872744,
+    "snow_after_kg_m2": 0.010329488767637562,
+    "snow_enthalpy_after_j_m2": 0.0
+  }
+}

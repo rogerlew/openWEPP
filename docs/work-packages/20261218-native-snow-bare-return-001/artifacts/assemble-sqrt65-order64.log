@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-assemble64
+  scratch: /tmp/openwepp-roger-bare-return-assemble64
+  cache:   /workdir/.cache/openwepp
+wrote /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/candidate-sqrt65-order64-v3.bin bytes=72429395 sha256=620907c850a6f374c59727c9fc144eefd6a4c12e7cd48c5f0aed057205fa8dfa

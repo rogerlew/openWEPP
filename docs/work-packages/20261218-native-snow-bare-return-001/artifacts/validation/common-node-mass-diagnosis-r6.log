@@ -1,0 +1,32 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.70s
+────────────
+ Nextest run ID b4d2eadd-36ed-48f4-9044-b2cbf030ef11 with nextest profile: default
+    Starting 1 test across 7 binaries (930 tests skipped)
+       START [         ] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+
+running 1 test
+
+thread 'native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary' (1810633) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4250:47:
+NG45 common-node outcome: Numerical("common-node mass refinement")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary ... FAILED
+
+failures:
+
+failures:
+    native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 903 filtered out; finished in 8.42s
+
+        FAIL [   8.428s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+  Cancelling due to test failure: 
+────────────
+     Summary [   8.430s] 1 test run: 0 passed, 1 failed, 930 skipped
+        FAIL [   8.428s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+error: test run failed

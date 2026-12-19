@@ -2204,6 +2204,7 @@ pub(crate) mod tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)] // The fixture retains a complete late-arrival publication transaction.
     fn ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication() {
         const CONTROL: &[u8] = include_bytes!(
             "../../../../docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/ng40-late-arrival-v2-r3.json"
@@ -2301,6 +2302,7 @@ pub(crate) mod tests {
             runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             supplied_pointer: "ng40-late-arrival-v2-r3.json",
             sink_bytes: &sink,
+            v4_parameters: None,
         };
         crate::hillslope::supplied_native_publication::publish_native_day(&publication)
             .expect("r3 reader/publication admission");
@@ -2474,6 +2476,7 @@ pub(crate) mod tests {
             runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             supplied_pointer: pointer,
             sink_bytes: sink,
+            v4_parameters: None,
         };
         crate::hillslope::supplied_native_publication::publish_native_day(&request)
             .expect("reader/publication admission");
@@ -4084,10 +4087,36 @@ pub(crate) mod tests {
         reason = "This atomic transaction witness intentionally retains exact binary64 custody checks in one ordered scenario."
     )]
     fn executes_two_supplied_packets_through_the_native_owner() {
-        let input = decode(include_bytes!(
+        let mut input = decode(include_bytes!(
             "../../../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/positive-rain-input.json"
         ))
         .expect("fixture decodes");
+        // Mechanical owner/cursor custody only: preserve this test's unique
+        // supplied identities and provenance while using the prospectively
+        // selected continuous positive-ingress thermal regime.
+        for day in &mut input.days {
+            day.wb14.storage_capacity_m = 0.0001;
+            day.wb14.provenance.assumptions.push(
+                "test-only continuous positive ingress: 0.0001 m daily WB14 storage cap; historical JSON unchanged"
+                    .to_string(),
+            );
+            for request in &mut day.requests {
+                request.forcing.boundary_temperature_k = 280.0;
+                request.forcing.specific_humidity_kg_kg = 0.001;
+                request.forcing.sw_direct_vis_w_m2 = 0.0;
+                request.forcing.sw_diffuse_vis_w_m2 = 0.0;
+                request.forcing.sw_direct_nir_w_m2 = 0.0;
+                request.forcing.sw_diffuse_nir_w_m2 = 0.0;
+                request.forcing.lw_down_w_m2 = 348.532_965_888;
+                request.forcing.rain_kg_m2_s = 0.0;
+            }
+            for receipt in &mut day.rain_receipts {
+                receipt.rain_rate_kg_m2_s = 10.0 / 3600.0;
+                receipt.mass_kg_m2 = 10.0;
+                receipt.enthalpy_j_m2 = 10.0 * 333_600.0;
+                receipt.temperature_k = 273.15;
+            }
+        }
         let canonical_parameters = initial_column(&input).expect("canonical column").parameters;
         let mut frame = initial_frame(&input).expect("frame");
         let packets = (0..2)
@@ -4490,6 +4519,25 @@ pub(crate) mod tests {
         }
         let hourly = first.receipt_snapshots().collect::<Vec<_>>();
         assert!(
+            packets[0]
+                .native_ground_day_input
+                .as_ref()
+                .expect("packet")
+                .rain_receipts
+                .iter()
+                .all(|rain| rain.mass.as_kg_m2() > 0.0)
+        );
+        let daily_infiltration = hourly
+            .iter()
+            .map(|receipt| receipt.wb14_partition().infiltration_mass.as_kg_m2())
+            .sum::<f64>();
+        assert!(daily_infiltration > 0.0 && daily_infiltration <= 0.1 + 1e-12);
+        assert!(
+            hourly
+                .iter()
+                .any(|receipt| receipt.wb14_partition().runoff_mass.as_kg_m2() > 0.0)
+        );
+        assert!(
             hourly
                 .iter()
                 .any(|receipt| receipt.transport_poststate() != receipt.thermal_poststate())
@@ -4597,6 +4645,25 @@ pub(crate) mod tests {
             "../../../../tests/fixtures/native_supplied/two_days.json"
         ))
         .expect("changed fixture");
+        for day in &mut changed_input.days {
+            day.wb14.storage_capacity_m = 0.0001;
+            for request in &mut day.requests {
+                request.forcing.boundary_temperature_k = 280.0;
+                request.forcing.specific_humidity_kg_kg = 0.001;
+                request.forcing.sw_direct_vis_w_m2 = 0.0;
+                request.forcing.sw_diffuse_vis_w_m2 = 0.0;
+                request.forcing.sw_direct_nir_w_m2 = 0.0;
+                request.forcing.sw_diffuse_nir_w_m2 = 0.0;
+                request.forcing.lw_down_w_m2 = 348.532_965_888;
+                request.forcing.rain_kg_m2_s = 0.0;
+            }
+            for receipt in &mut day.rain_receipts {
+                receipt.rain_rate_kg_m2_s = 10.0 / 3600.0;
+                receipt.mass_kg_m2 = 10.0;
+                receipt.enthalpy_j_m2 = 10.0 * 333_600.0;
+                receipt.temperature_k = 273.15;
+            }
+        }
         changed_input.days[1].requests[0].forcing.lw_down_w_m2 += 10.0;
         let changed_packet = day_packet(&changed_input, 1).expect("changed packet");
         let changed_envelope = day_envelope(&changed_input, 1).expect("changed envelope");

@@ -1,0 +1,11 @@
+[
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-terminal-candidate-r4/openwepp-cli-hill",
+  "--run-dir",
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-terminal-candidate-r4/run",
+  "--run-file",
+  "case.run",
+  "--output-dir",
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-terminal-candidate-r4/run/output",
+  "--policy",
+  "compat"
+]

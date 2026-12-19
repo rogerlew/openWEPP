@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/extract_r11_owner_operands.py", line 158, in <module>
+    if __name__ == "__main__": main()
+                               ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/extract_r11_owner_operands.py", line 150, in main
+    raw=json.loads(RAW.read_text()); prefix=json.load(gzip.open(PREFIX,"rt")); result=extract(raw,prefix,a.arm)
+                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/extract_r11_owner_operands.py", line 128, in extract
+    for row in rows: item,carry=one_row(row,carry); output.append(item)
+                                ^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/extract_r11_owner_operands.py", line 68, in one_row
+    require(max(abs(a-b) for a,b in zip(final[1:],state[1:],strict=True)) <= ENERGY_TOL, "phase final/post mismatch")
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/extract_r11_owner_operands.py", line 34, in require
+    if not ok: raise ValueError(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: phase final/post mismatch

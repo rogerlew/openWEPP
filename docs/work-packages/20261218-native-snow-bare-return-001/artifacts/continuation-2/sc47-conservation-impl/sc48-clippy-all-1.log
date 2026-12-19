@@ -1,0 +1,113 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: long literal lacking separators
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:919:31
+    |
+919 |             serde_json::json!(999999.);
+    |                               ^^^^^^^ help: consider: `999_999.`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+    = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: float has excessive precision
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7170:20
+     |
+7170 |         let end = -6_456_473.032_468_286_3;
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#excessive_precision
+     = note: `-D clippy::excessive-precision` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::excessive_precision)]`
+help: consider changing the type or truncating it to
+     |
+7170 -         let end = -6_456_473.032_468_286_3;
+7170 +         let end = -6_456_473.032_468_286;
+     |
+
+error: float has excessive precision
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7187:37
+     |
+7187 |         assert_eq!(end.to_bits(), (-6_456_473.032_468_286_3_f64).to_bits());
+     |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#excessive_precision
+help: consider changing the type or truncating it to
+     |
+7187 -         assert_eq!(end.to_bits(), (-6_456_473.032_468_286_3_f64).to_bits());
+7187 +         assert_eq!(end.to_bits(), (-6_456_473.032_468_286_f64).to_bits());
+     |
+
+error: this function has too many lines (229/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:6145:5
+     |
+6145 |     fn sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: items after a test module
+    --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:874:1
+     |
+ 874 |   mod tests {
+     |   ^^^^^^^^^
+...
+1130 |   pub(crate) fn validate_thermal_record(record: &Value) -> Result<()> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+1170 |   fn common_material(body: &Value) -> Result<()> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+1277 | / fn validate_common_receipt_wire(
+1278 | |     ground: &Value,
+1279 | |     expected: &crate::NativeGroundReceipt,
+1280 | | ) -> Result<()> {
+     | |_______________^
+...
+1331 |   pub(crate) fn validate_sensible_components(total: f64, snow: f64, litter: f64) -> Result<()> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+1338 |   fn common_receipt_aliases(body: &Value) -> Result<()> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_test_module
+     = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+     = help: move the items to before the test module was defined
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:1113:13
+     |
+1113 |             assert_eq!(before.residual_j_m2, after.residual_j_m2);
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:1125:9
+     |
+1125 |         assert_eq!(f.scale_j_m2, 6.);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:1126:9
+     |
+1126 |         assert_eq!(f.residual_j_m2, 0.);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r16-capture.source.py", line 18, in <module>
+    if __name__ == "__main__": base.main()
+                               ^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r15-capture.source.py", line 662, in main
+    print(json.dumps(run(args.cap, args.contact_arm), indent=2, sort_keys=True))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r15-capture.source.py", line 581, in run
+    contact = json.loads(CONTACT.read_text())[contact_arm]
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: '3'

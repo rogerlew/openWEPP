@@ -1,0 +1,70 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: variable does not need to be mutable
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5634:13
+     |
+5634 |         let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+     |             ----^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10062:28
+      |
+10062 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            ----^^^^^
+      |                            |
+      |                            help: remove this `mut`
+
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.23s
+────────────
+ Nextest run ID 129622bb-5853-4110-93f3-95c188bcb25d with nextest profile: default
+    Starting 1 test across 7 binaries (948 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 921 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time' (2397500) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9404:13:
+    original exhaustion outcome: Err(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.008s] 1 test run: 0 passed, 1 failed, 948 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 921 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time' (2397500) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9404:13:
+    original exhaustion outcome: Err(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

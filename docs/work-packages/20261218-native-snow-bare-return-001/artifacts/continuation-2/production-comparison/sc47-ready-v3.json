@@ -1,0 +1,16 @@
+{
+  "status": "READY_FOR_ACTUAL_R6_NOT_RUN",
+  "change": "QA source closure fix only; bind protocol v1 retained by comparison module",
+  "sources": {
+    "run_sc47_v3.py": "a19f0e1621d6e56905b61efd81a7e7645d983125b6a857991fd6e45ec7864bb1",
+    "audit_sc47_v2.py": "779829e2574681407288754272cdb9b952e07a26ac6484543aaab80457e00226",
+    "material_sc47_v1.py": "a9775d4d03a221f13ccf646f77c1eb89fa1869e6d47eb33387da50d2b5732556",
+    "schema_sc47_v2.py": "cd124234af58cafd1692de2257f72459347841de122a4a790bd0783270114434",
+    "compare_sc47_v1.py": "ea566ebb9b4582dd7b881effef88b291b79b7bfcca989b845c6a3f8f4e1b677e",
+    "sc47-protocol-v2.md": "7092471dd37c959dc39f02f1df2c4541302d25601bc27921aabc68a7eb3ace35",
+    "sc47-protocol-v1.md": "2f5b1b7c6712b89e28b9a91fa6f4e34f3615495b76a6bbdbc4aa09a563c7eef5"
+  },
+  "syntax": "ast.parse PASS",
+  "actual_R6": "NOT RUN",
+  "actual_wire_poisons": "NOT RUN"
+}

@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{"status": "SYSTEM_FOLD_AND_HISTORY_PASS_MUTATION_COMPARISON_PENDING", "rows": 98, "output": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/full96-r20-r2-arm10.json"}

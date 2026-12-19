@@ -1,0 +1,50 @@
+{
+  "finding": "Root prospective fixture calculations used capacities one tenth of canonical 1000*0.12*depth. Previous listed lower humidity bounds were overly restrictive and still contain selected humidity; source explanation was wrong. Corrected canonical bounds below. No input, forcing, temperature envelope, scientific tolerance or measured result changed; frozen prior protocols retained.",
+  "scope": "Fixture planning explanation, not production physics or independent R6 owner audit",
+  "rows": [
+    {
+      "name": "restart",
+      "depth_m": 0.03,
+      "capacity_kg_m2": 3.5999999999999996,
+      "availability": 0.005073667899157808,
+      "zero_vapor_band": [
+        4.406529594103228e-05,
+        0.006141125390050245
+      ],
+      "selected_humidity": 0.005
+    },
+    {
+      "name": "exhaustion",
+      "depth_m": 0.02,
+      "capacity_kg_m2": 2.4,
+      "availability": 0.004277569313094809,
+      "zero_vapor_band": [
+        1.609092940672085e-05,
+        0.0037606034230973635
+      ],
+      "selected_humidity": 0.003
+    },
+    {
+      "name": "contact_deficit",
+      "depth_m": 0.02,
+      "capacity_kg_m2": 2.4,
+      "availability": 0.0010705383806982605,
+      "zero_vapor_band": [
+        4.032032766481537e-06,
+        0.0037606034230973635
+      ],
+      "selected_humidity": 0.003
+    },
+    {
+      "name": "wet_contact",
+      "depth_m": 0.02,
+      "capacity_kg_m2": 2.4,
+      "availability": 0.013061510361333184,
+      "zero_vapor_band": [
+        6.117360178155122e-05,
+        0.004455545474438371
+      ],
+      "selected_humidity": 0.0043
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: function `state` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:4:4
+  |
+4 | fn state(s:&NativeGroundState)->Value {json!({"litter":{"enthalpy_j_m2":s.litter.enthalpy.as_j_m2()},"soil":s.soil.iter().map(|s|json...
+  |    ^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `snow` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:5:4
+  |
+5 | fn snow(s:Option<&NativeGroundDrySnow>)->Value {s.map_or(Value::Null,|s|json!({"mass_kg_m2":s.upper_mass().as_kg_m2(),"enthalpy_j_m2"...
+  |    ^^^^
+
+warning: function `ground` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:6:4
+  |
+6 | fn ground(a:&NativeGroundState,b:&NativeGroundState,r:&NativeGroundReceipt)->Value {let l=&r.ledger;json!({"pre_state":state(a),"post...
+  |    ^^^^^^
+
+warning: function `clock` is never used
+ --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:7:4
+  |
+7 | fn clock(c:&NativeGroundGenericColdClock)->Value {
+  |    ^^^^^
+
+warning: function `reduce` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:19:15
+   |
+19 | pub(crate) fn reduce(inventory:&crate::direct_runtime::DirectNativeDailyInventory)->Result<crate::native_energy_v4::EnergyAccounting...
+   |               ^^^^^^
+
+warning: function `common_node_state` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:28:4
+   |
+28 | fn common_node_state(
+   |    ^^^^^^^^^^^^^^^^^
+
+warning: function `common_node_integrals` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:35:4
+   |
+35 | fn common_node_integrals(
+   |    ^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `night_report` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:42:4
+   |
+42 | fn night_report(
+   |    ^^^^^^^^^^^^
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 8 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.15s

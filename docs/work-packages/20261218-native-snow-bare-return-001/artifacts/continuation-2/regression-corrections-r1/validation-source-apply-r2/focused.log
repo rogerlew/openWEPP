@@ -1,0 +1,153 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0422]: cannot find struct, variant or union type `NativeGroundInterval` in module `super`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs:514:30
+    |
+514 |             interval: super::NativeGroundInterval {
+    |                              ^^^^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this struct through its public re-export
+    |
+500 +     use crate::NativeGroundInterval;
+    |
+help: if you import `NativeGroundInterval`, refer to it directly
+    |
+514 -             interval: super::NativeGroundInterval {
+514 +             interval: NativeGroundInterval {
+    |
+
+error[E0422]: cannot find struct, variant or union type `NativeGroundForcing` in module `super`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs:521:29
+     |
+ 521 |             forcing: super::NativeGroundForcing {
+     |                             ^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground.rs:1292:1
+     |
+1292 | struct NativeGroundBinding {
+     | -------------------------- similarly named struct `NativeGroundBinding` defined here
+     |
+help: a struct with a similar name exists
+     |
+ 521 -             forcing: super::NativeGroundForcing {
+ 521 +             forcing: super::NativeGroundBinding {
+     |
+help: consider importing this struct through its public re-export
+     |
+ 500 +     use crate::NativeGroundForcing;
+     |
+help: if you import `NativeGroundForcing`, refer to it directly
+     |
+ 521 -             forcing: super::NativeGroundForcing {
+ 521 +             forcing: NativeGroundForcing {
+     |
+
+error[E0422]: cannot find struct, variant or union type `NativeGroundBoundary` in module `super`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs:534:30
+     |
+ 534 |             boundary: super::NativeGroundBoundary {
+     |                              ^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground.rs:1292:1
+     |
+1292 | struct NativeGroundBinding {
+     | -------------------------- similarly named struct `NativeGroundBinding` defined here
+     |
+help: a struct with a similar name exists
+     |
+ 534 -             boundary: super::NativeGroundBoundary {
+ 534 +             boundary: super::NativeGroundBinding {
+     |
+help: consider importing this struct through its public re-export
+     |
+ 500 +     use crate::NativeGroundBoundary;
+     |
+help: if you import `NativeGroundBoundary`, refer to it directly
+     |
+ 534 -             boundary: super::NativeGroundBoundary {
+ 534 +             boundary: NativeGroundBoundary {
+     |
+
+error[E0422]: cannot find struct, variant or union type `SnowCoverClockIdentity` in module `super`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs:557:35
+    |
+557 |                     clock: super::SnowCoverClockIdentity {
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this struct
+    |
+500 +     use crate::snow_cover::SnowCoverClockIdentity;
+    |
+help: if you import `SnowCoverClockIdentity`, refer to it directly
+    |
+557 -                     clock: super::SnowCoverClockIdentity {
+557 +                     clock: SnowCoverClockIdentity {
+    |
+
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0433]: cannot find type `TemperatureKelvin` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs:509:36
+    |
+509 |         state.litter.temperature = TemperatureKelvin::try_new(TF).expect("Tf litter");
+    |                                    ^^^^^^^^^^^^^^^^^ use of undeclared type `TemperatureKelvin`
+
+error[E0433]: cannot find type `TemperatureKelvin` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs:522:39
+    |
+522 |                 boundary_temperature: TemperatureKelvin::try_new(298.900_000_000_000_03)
+    |                                       ^^^^^^^^^^^^^^^^^ use of undeclared type `TemperatureKelvin`
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7601:17
+     |
+7600 |             fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0),
+     |             ------------------------------------------------------------ this expression has type `std::result::Result<native_ground::FineOutcome, native_ground::NativeGroundError>`
+7601 |             Err(TrialFailure::Guard(NativeGroundError::Unsupported("warm wet active vapor")))
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `NativeGroundError`, found `TrialFailure`
+
+error[E0599]: no method named `clone` found for struct `native_ground::NativeGroundSnowExhaustionRequest` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9399:43
+     |
+ 572 | pub struct NativeGroundSnowExhaustionRequest {
+     | -------------------------------------------- method `clone` not found for this struct
+...
+9399 |             let mut original = Some(input.clone());
+     |                                           ^^^^^ method not found in `native_ground::NativeGroundSnowExhaustionRequest`
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `clone`, perhaps you need to implement it:
+             candidate #1: `Clone`
+
+error[E0599]: no method named `clone` found for struct `native_ground::NativeGroundSnowContactRequest` in the current scope
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10109:39
+      |
+  593 | pub struct NativeGroundSnowContactRequest {
+      | ----------------------------------------- method `clone` not found for this struct
+...
+10109 |         let mut original = Some(input.clone());
+      |                                       ^^^^^ method not found in `native_ground::NativeGroundSnowContactRequest`
+      |
+      = help: items from traits can only be used if the trait is implemented and in scope
+      = note: the following trait defines an item `clone`, perhaps you need to implement it:
+              candidate #1: `Clone`
+
+warning: variable does not need to be mutable
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5634:13
+     |
+5634 |         let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+     |             ----^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+Some errors have detailed explanations: E0308, E0422, E0433, E0599.
+For more information about an error, try `rustc --explain E0308`.
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 1 warning
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 9 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator --package openwepp-runner` exited with code 101

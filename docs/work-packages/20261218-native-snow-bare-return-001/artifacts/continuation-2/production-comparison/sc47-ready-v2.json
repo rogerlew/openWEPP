@@ -1,0 +1,23 @@
+{
+  "status": "READY_NOT_RUN_ON_R6",
+  "source_and_authority": {
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/run_sc47_v2.py": "d6747e009c9d422b63a053cd25015fe3e80d34609a30debb484da1cc0ea268ca",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/audit_sc47_v2.py": "779829e2574681407288754272cdb9b952e07a26ac6484543aaab80457e00226",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/material_sc47_v1.py": "a9775d4d03a221f13ccf646f77c1eb89fa1869e6d47eb33387da50d2b5732556",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/schema_sc47_v2.py": "cd124234af58cafd1692de2257f72459347841de122a4a790bd0783270114434",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/compare_sc47_v1.py": "ea566ebb9b4582dd7b881effef88b291b79b7bfcca989b845c6a3f8f4e1b677e",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/sc47-protocol-v2.md": "7092471dd37c959dc39f02f1df2c4541302d25601bc27921aabc68a7eb3ace35",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "9d1e7c617ac0a42f03ca3a695d0acd5a55e35bd4b5c96153ee0a8749fb86533e",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/sc47-reducer-implementation-map.md": "41c719d6543cb5ade9e56ec7d3c943839c1ee761e26853a2566c77b9c43dd7f0"
+  },
+  "ran": [
+    "py_compile of final modules",
+    "unmodified historical R5 rejection (exit1 root fields; actual poisons NOT RUN)",
+    "independent material footer diagnostic on unmodified R5 both days (PASS material-only; not production qualification)"
+  ],
+  "not_run": [
+    "actual R6 energy accounting, owner/scales and trajectory comparison",
+    "17 actual R6 wire poison executions"
+  ],
+  "dependencies": "Python standard library plus the adjacent modules listed; immutable v5/R16/original-model references are the exact existing CUSTODY.md dependency closure. No numerical provider/cache imports."
+}

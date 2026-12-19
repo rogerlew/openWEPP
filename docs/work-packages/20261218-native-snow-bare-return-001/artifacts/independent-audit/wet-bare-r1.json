@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-wet-ref-r1
+  scratch: /tmp/openwepp-roger-bare-return-wet-ref-r1
+  cache:   /workdir/.cache/openwepp
+{
+  "exception": "Failure",
+  "message": "ordinal 54 elapsed 1255.625000000s: unlocalized wet/bare physical event liquid-to-ice; pre=(B=0.16338477011944799,W=0.00050487179504244697,I=0.16287989832440555,H=168.42523082616032) fine=(B=0.16338477011944799,W=0,I=0.16338477011944799,H=-270.31193877753958)",
+  "schema": "openwepp.independent-wet-bare-continuation",
+  "source_sha256": "3be40828754183232bc91ab2837b0d35322d0dea5157c905787bb4ea0b5c9c1e",
+  "status": "FIRST_FAILURE"
+}

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/wet-bare-r18-rev46.source.py", line 193, in <module>
+    base.main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r15-capture.source.py", line 658, in main
+    synthetic_self_check()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/wet-bare-r18-rev46.source.py", line 187, in synthetic_self_check
+    synthetic_rev46_check()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/wet-bare-r18-rev46.source.py", line 175, in synthetic_rev46_check
+    assert earliest_directed_tau(5., -2., np.asarray((280.,)), np.asarray((0.,)), np.asarray((1.,)), 1., "warm", 3.) == 2.5
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

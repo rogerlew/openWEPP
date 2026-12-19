@@ -1,0 +1,13 @@
+{
+  "schema": "openwepp.wet-bare-canonical-arm-comparison",
+  "status": "PASS",
+  "first_failure": null,
+  "failure_count": 0,
+  "physical_delta_count": 0,
+  "protocol_failure_count": 0,
+  "physical_deltas": [],
+  "protocol_failures": [],
+  "mass_tolerance_kg_m2": 1e-09,
+  "energy_tolerance_j_m2": 1e-06,
+  "event_time_tolerance_s": 1e-06
+}

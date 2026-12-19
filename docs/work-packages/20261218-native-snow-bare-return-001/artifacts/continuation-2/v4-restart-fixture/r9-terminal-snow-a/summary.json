@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "scope": "authentic positive-terminal-snow V4 A; authenticated final-only stop rejects without mutation; no day3 execution",
+  "binary_sha256": "1049f6d7f07f72ceffff99ccc2bd71dc54674c064de0272b75530ed5b3066901"
+}

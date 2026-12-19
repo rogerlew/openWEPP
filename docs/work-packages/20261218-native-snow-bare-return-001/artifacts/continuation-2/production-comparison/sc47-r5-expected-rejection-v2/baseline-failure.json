@@ -1,0 +1,6 @@
+{
+  "status": "FAIL",
+  "first_failure": "root fields",
+  "type": "SchemaFailure",
+  "poisons": "NOT RUN: baseline must pass"
+}

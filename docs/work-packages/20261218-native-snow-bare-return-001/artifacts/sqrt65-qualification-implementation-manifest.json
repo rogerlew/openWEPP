@@ -1,0 +1,10 @@
+{
+  "status": "frozen before physical qualification execution; mechanical polynomial check passed",
+  "sha256": {
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/qualify_unresolved_sqrt65.py": "150c16afef87a300987dbf91dd551415835f34aa5a54d1b33143b5041dca84ea",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-protocol-r1.json": "7e0189a6faae4951263166537edab7f05a9806357a55c198891e17495dc59511"
+  },
+  "algorithm": "independent barycentric tensor reconstruction; axis-isolated and combined comparisons; direct raw dense powers; full temperature fit support and actual LW inventory",
+  "limits": "as frozen protocol; no continuous sign/outside-band certificate claimed by this script",
+  "mechanical_check": "sqrt65-qualifier-mechanical-check-r2.log, max polynomial error8.881784197001252e-16; first attempt did not execute because tasktarget was busy; distinct bare-return-qualifier task corrected infrastructure"
+}

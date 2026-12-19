@@ -5,12 +5,12 @@ reset-era locator overrides older queue text in the historical catalog; it does
 not rewrite historical outcomes. Start with the
 [cold snow depletion ExecPlan](20261218-native-snow-bare-return-001/package.md)
 and [revised roadmap](../ROADMAP.md#functional-model-recovery).
-The [latest ledger](20261217-native-snow-restart-001/package.md#published-result--101723-utc)
-records 39.5667 cumulative active hours.
+The [execution ledger](20261218-native-snow-bare-return-001/package.md)
+reopens from47.0334 cumulative hours under an additional eight-hour ceiling ending05:39 UTC Dec19.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Cold snow depletion and continuation | [next ExecPlan](20261218-native-snow-bare-return-001/package.md) | Planned. Resolve cold suspension and complete the frozen two-day job under the proposed eight-hour ceiling. |
+| Cold snow depletion and continuation | [current record](20261218-native-snow-bare-return-001/package.md) | Frozen96-clock functional/scientific checks and full critical regression pass. Final commit qualification and publication pending; defaults and inherited adoption/release holds unchanged. |
 | Snowy midnight restart | [published restart](20261217-native-snow-restart-001/package.md) | PASS for restart mechanics. Snowy completion remains on HOLD at clock 52. Preserve the inputs and trusted restart procedure. |
 | Ordinary snow depletion | [qualified May delivery](20261217-native-snow-depletion-001/package.md) | PASS for unchanged May through V3 and public readback. Positive snow survives. Start from committed source. |
 | Mixed cold and melting snow day | [historical delivery](20261217-native-phase-publication-001/package.md) | The subsequent May delivery incorporated the candidate and cleared strict lint. Do not reapply recovery patches. |

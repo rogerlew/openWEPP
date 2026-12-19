@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "scope": "authentic three-day V4 A; final-only stop rejects without mutation; ordinary final resume succeeds",
+  "binary_sha256": "622ed58590e4296f4523bb82ac9be6bf637f859db146c81e16d9162da45c13ed"
+}

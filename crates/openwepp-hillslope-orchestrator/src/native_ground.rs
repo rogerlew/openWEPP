@@ -6,6 +6,7 @@
 // Canonical equations retain their published one-letter symbols (H, W, I, T, k).
 #![allow(clippy::many_single_char_names)]
 
+mod common_node;
 #[allow(
     dead_code,
     clippy::wildcard_imports,
@@ -17,12 +18,68 @@ mod resolved;
 pub use resolved::{
     ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
     ColdThermalPrepared, GenericColdClock, NativeGroundCollapseReport,
-    NativeGroundGenericColdClock, NativeGroundGenericColdClockIdentity,
-    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal, NativeGroundMayClock,
-    NativeGroundNightReport, NativeGroundRadiationCustody, NativeGroundRadiationInput,
-    NativeGroundRemapReport, NativeGroundResolvedReport, prepare_cold_radiation_geometry,
-    prepare_cold_thermal_optics,
+    NativeGroundCommonNodeContactProjection, NativeGroundCommonNodeIntegralsReport,
+    NativeGroundCommonNodeReport, NativeGroundCommonNodeStateReport, NativeGroundGenericColdClock,
+    NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
+    NativeGroundGenericColdEndpointSeal, NativeGroundMayClock, NativeGroundNightReport,
+    NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundRemapReport,
+    NativeGroundResolvedReport, prepare_cold_radiation_geometry, prepare_cold_thermal_optics,
 };
+pub(crate) use resolved::{common_node_receipt_from_integrals, validate_common_node_owner_epoch};
+
+/// Read-only validation of a V4 published joint common-node report against the
+/// same finite projector admitted by the native-ground runtime.
+pub fn validate_native_ground_common_node_state_report(
+    report: &NativeGroundCommonNodeStateReport,
+    parameters: &NativeGroundParameters,
+) -> Result<(), NativeGroundError> {
+    common_node::validate_reported_state(
+        report.snow_ice_kg_m2,
+        report.litter_total_kg_m2,
+        report.litter_liquid_kg_m2,
+        report.litter_ice_kg_m2,
+        report.enthalpy_j_m2,
+        report.temperature_k,
+        parameters,
+    )
+}
+
+/// Separate stores supplied to the canonical zero-duration contact projector.
+#[derive(Debug, Clone, Copy)]
+pub struct NativeGroundCommonNodeContactOperands {
+    pub snow_mass_kg_m2: f64,
+    pub snow_enthalpy_j_m2: f64,
+    pub litter_total_kg_m2: f64,
+    pub litter_liquid_kg_m2: f64,
+    pub litter_enthalpy_j_m2: f64,
+}
+/// Verify contact custody against the parameter-bound canonical projector.
+///
+/// # Errors
+/// Rejects invalid inputs, exhaustion, or any changed projected state.
+pub fn validate_native_ground_common_node_contact_report(
+    report: &NativeGroundCommonNodeStateReport,
+    operands: NativeGroundCommonNodeContactOperands,
+    parameters: &NativeGroundParameters,
+) -> Result<(), NativeGroundError> {
+    let projected = common_node::project_contact(
+        operands.snow_mass_kg_m2,
+        operands.litter_total_kg_m2,
+        operands.litter_liquid_kg_m2,
+        operands.litter_enthalpy_j_m2,
+        operands.snow_enthalpy_j_m2,
+        parameters,
+    )?;
+    let common_node::CommonNodeProjection::Surviving(projected) = projected else {
+        return Err(NativeGroundError::Conservation("SC47 contact projector"));
+    };
+    if NativeGroundCommonNodeStateReport::from(projected) != *report {
+        return Err(NativeGroundError::Conservation(
+            "SC47 contact projector custody",
+        ));
+    }
+    Ok(())
+}
 
 #[cfg(test)]
 use std::cell::Cell;
@@ -43,7 +100,7 @@ use openwepp_meteorology::precipitation_caloric::{
 use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
 
 const TF: f64 = 273.15;
-const LF: f64 = 333_600.0;
+pub(crate) const LF: f64 = 333_600.0;
 const CI: f64 = 2106.0;
 const CW: f64 = 4218.0;
 const CPV: f64 = 1846.0;
@@ -687,8 +744,20 @@ fn snow_litter_contact_equilibrium(
         });
     }
     if joint_h < LF * (litter_liquid + snow_ice) {
-        let liquid = joint_h / LF;
-        let snow_remaining = snow_ice - (liquid - litter_liquid).max(0.0);
+        // The full-melt threshold above owns phase identity.  Below the
+        // pre-existing litter-liquid threshold, freeze litter only; once
+        // litter is liquid, reconstruct the positive surviving snow from its
+        // latent-energy gap instead of subtracting nearly equal phase masses.
+        if joint_h <= LF * litter_liquid {
+            return Ok(SnowContactEquilibrium::Surviving {
+                snow_ice,
+                total_liquid: joint_h / LF,
+                temperature: TF,
+            });
+        }
+        let snow_remaining = (LF * (litter_liquid + snow_ice) - joint_h) / LF;
+        let melt = snow_ice - snow_remaining;
+        let liquid = litter_liquid + melt;
         return Ok(SnowContactEquilibrium::Surviving {
             snow_ice: snow_remaining,
             total_liquid: liquid,
@@ -1237,6 +1306,12 @@ impl NativeGroundConsumer {
         self.generic_cold_cover
             .as_ref()
             .map(|cover| cover.next_clock().ordinal)
+    }
+    pub(crate) fn generic_cold_cover(&self) -> Option<&SnowCoverState> {
+        self.generic_cold_cover.as_ref()
+    }
+    pub(crate) fn generic_cold_terminal_snow(&self) -> Option<&NativeGroundDrySnow> {
+        self.occupied_snow_event.as_deref().map(|event| &event.snow)
     }
     pub(crate) fn generic_cold_endpoint_ids(&self) -> &BTreeSet<String> {
         &self.generic_cold_endpoint_ids
@@ -3272,8 +3347,15 @@ pub struct NativeGroundLedger {
     pub inward_snow_drain_mass: f64,
     pub inward_snow_drain_energy: f64,
 }
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NativeGroundEnergyOwnership {
+    SeparateLitter,
+    JointSurface,
+    CompositeSurfaceEpochs,
+}
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundReceipt {
+    pub energy_ownership: NativeGroundEnergyOwnership,
     /// Signed contact energy from litter to separately owned snow (J m^-2).
     pub snow_contact_out: f64,
     pub q_sw: f64,
@@ -4012,7 +4094,228 @@ fn elementary(
     h: f64,
 ) -> Result<(NativeGroundState, NativeGroundReceipt), TrialFailure> {
     let rates = stage_rates(s, p, b, f, rain)?;
-    elementary_with_rates(s, p, h, rates)
+    match wet_thermal_step_limit(s, p, b, f, rain, &rates)? {
+        WetThermalSupport::NotApplicable => {}
+        WetThermalSupport::Limited(limit) if h <= limit => {}
+        WetThermalSupport::Limited(_) | WetThermalSupport::Rejected => {
+            return Err(TrialFailure::NumericalSupportLimited);
+        }
+    }
+    let result = elementary_with_rates(s, p, h, rates)?;
+    if !wet_thermal_candidate_certificate(s, &result.0, p, b, f, rain, h)? {
+        return Err(TrialFailure::NumericalSupportLimited);
+    }
+    Ok(result)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum WetThermalSupport {
+    NotApplicable,
+    Limited(f64),
+    Rejected,
+}
+
+/// Revision-45 support for the single snow-free Euler controller.  It is kept
+/// outside `stage_rates`: common-node RK4 also obtains those physical rates,
+/// but it is not an ordinary snow-free Euler piece.
+#[allow(clippy::float_cmp)] // Warm support applies only to exact no-vapor/no-ice phase identities.
+fn wet_thermal_step_limit(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    forcing: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    rates: &StageRates,
+) -> Result<WetThermalSupport, NativeGroundError> {
+    let cap = rates.cap;
+    let h = s.litter.enthalpy.as_j_m2();
+    let warm = h - LF * rates.m > 0.0 || (h - LF * rates.m == 0.0 && rates.hdot > 0.0);
+    let frozen =
+        rates.w == 0.0 && rates.ice == rates.m && (h < 0.0 || (h == 0.0 && rates.hdot < 0.0));
+    if rain
+        .is_some_and(|receipt| receipt.mass.as_kg_m2() != 0.0 || receipt.enthalpy.as_j_m2() != 0.0)
+        || s.litter.capacity_state != NativeGroundCapacityState::Free
+        || !(rates.m > 0.0 && rates.m < cap)
+        || !(warm && rates.w == rates.m && rates.ice == 0.0
+            || frozen && rates.w == 0.0 && rates.ice == rates.m)
+    {
+        return Ok(WetThermalSupport::NotApplicable);
+    }
+    if rates.el != 0.0 || rates.ei != 0.0 {
+        return if warm {
+            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+        } else {
+            Ok(WetThermalSupport::NotApplicable)
+        };
+    }
+    if !(250.0..=320.0).contains(&rates.lt) || warm && rates.lt < TF || frozen && rates.lt > TF {
+        return Ok(WetThermalSupport::Rejected);
+    }
+    for (index, soil) in s.soil.iter().enumerate() {
+        let temperature = soil.temperature.as_kelvin();
+        let (_, ice, _) = soil_phase(temperature, soil.total_water.as_kg_m2(), p, index)?;
+        let outgoing = rates.faces[index] - rates.faces.get(index + 1).copied().unwrap_or(0.0);
+        if temperature < TF || ice != 0.0 || temperature > 320.0 {
+            return Ok(if frozen {
+                WetThermalSupport::NotApplicable
+            } else {
+                WetThermalSupport::Rejected
+            });
+        }
+        if temperature == TF && outgoing < 0.0 {
+            return Ok(if frozen {
+                WetThermalSupport::NotApplicable
+            } else {
+                WetThermalSupport::Rejected
+            });
+        }
+    }
+    let kl = 0.1 + 0.03 * rates.w / (1000.0 * p.litter_depth_m);
+    let (_, ice, _) = soil_phase(
+        s.soil[0].temperature.as_kelvin(),
+        s.soil[0].total_water.as_kg_m2(),
+        p,
+        0,
+    )?;
+    let ksoil = k_soil(
+        s.soil[0].temperature.as_kelvin(),
+        s.soil[0].total_water.as_kg_m2(),
+        ice,
+        p,
+        0,
+    )?;
+    let top = 1.0 / (p.litter_depth_m / kl + p.soil_depth_m[0] / ksoil);
+    let rho = b.pressure_pa / (287.05 * forcing.boundary_temperature.as_kelvin());
+    let atmospheric = rho * 1004.64 * conductance(b)?;
+    let radiation = 4.0 * b.emissivity * SIGMA * 320.0_f64.powi(3);
+    let dry_capacity =
+        p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+    let limit = 0.5 * dry_capacity / (top + atmospheric + radiation);
+    if !limit.is_finite() || limit <= 0.0 {
+        return Err(NativeGroundError::Numerical("warm wet support"));
+    }
+    Ok(WetThermalSupport::Limited(limit.min(900.0)))
+}
+
+#[allow(clippy::float_cmp)] // The certificate rejects any exact mass or phase change in the warm Euler regime.
+#[allow(clippy::too_many_lines)] // The shared litter/soil prefix must remain one auditable certificate transaction.
+fn wet_thermal_candidate_certificate(
+    start: &NativeGroundState,
+    end: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    step_s: f64,
+) -> Result<bool, TrialFailure> {
+    let rates = stage_rates(start, p, b, f, rain)?;
+    match wet_thermal_step_limit(start, p, b, f, rain, &rates)? {
+        WetThermalSupport::NotApplicable => return Ok(true),
+        WetThermalSupport::Rejected => return Ok(false),
+        WetThermalSupport::Limited(_) => {}
+    }
+    let start_mass = start.litter.total_water.as_kg_m2();
+    let end_mass = end.litter.total_water.as_kg_m2();
+    if end_mass != start_mass {
+        return Ok(false);
+    }
+    let frozen = start.litter.liquid.as_kg_m2() == 0.0 && start.litter.ice.as_kg_m2() == start_mass;
+    if !(step_s.is_finite() && step_s > 0.0) {
+        return Ok(false);
+    }
+    let g_start = start.litter.enthalpy.as_j_m2() - LF * start_mass;
+    let g_end = end.litter.enthalpy.as_j_m2() - LF * end_mass;
+    let start_temperature = start.litter.temperature.as_kelvin();
+    let litter_crossing = if frozen {
+        start.litter.enthalpy.as_j_m2() < 0.0 && end.litter.enthalpy.as_j_m2() >= 0.0
+    } else {
+        g_start > 0.0 && g_end <= 0.0
+    };
+    let mut tau = step_s;
+    if litter_crossing {
+        let boundary = if frozen { 0.0 } else { LF * start_mass };
+        let denominator = end.litter.enthalpy.as_j_m2() - start.litter.enthalpy.as_j_m2();
+        let crossing_time = step_s * (boundary - start.litter.enthalpy.as_j_m2()) / denominator;
+        if crossing_time > 0.0 && crossing_time <= step_s {
+            tau = tau.min(crossing_time);
+        }
+    }
+    for (index, (before, after)) in start.soil.iter().zip(&end.soil).enumerate() {
+        let boundary = LF * before.total_water.as_kg_m2();
+        let denominator = after.enthalpy.as_j_m2() - before.enthalpy.as_j_m2();
+        if before.enthalpy.as_j_m2() > boundary && after.enthalpy.as_j_m2() <= boundary {
+            let crossing_time = step_s * (boundary - before.enthalpy.as_j_m2()) / denominator;
+            if crossing_time > 0.0 && crossing_time <= step_s {
+                tau = tau.min(crossing_time);
+            }
+        }
+        let _ = index;
+    }
+    let fraction = tau / step_s;
+    let litter_boundary = if frozen { 0.0 } else { LF * start_mass };
+    let litter_crossing_time = if litter_crossing {
+        let denominator = end.litter.enthalpy.as_j_m2() - start.litter.enthalpy.as_j_m2();
+        Some(step_s * (litter_boundary - start.litter.enthalpy.as_j_m2()) / denominator)
+    } else {
+        None
+    };
+    // `tau` is certificate-only.  When litter owns its exact affine boundary,
+    // use that mathematical boundary rather than a rounded reconstruct-and-
+    // invert value; soil-first prefixes deliberately retain their own litter
+    // affine value and never force litter to Tf.
+    let litter_enthalpy =
+        if litter_crossing_time.is_some_and(|time| time.to_bits() == tau.to_bits()) {
+            litter_boundary
+        } else {
+            start.litter.enthalpy.as_j_m2()
+                + fraction * (end.litter.enthalpy.as_j_m2() - start.litter.enthalpy.as_j_m2())
+        };
+    let (prefix_temperature, _, _) = litter_inverse(litter_enthalpy, start_mass, 0.0, p)?;
+    let (low, high) = (
+        start_temperature.min(prefix_temperature),
+        start_temperature.max(prefix_temperature),
+    );
+    if !(if frozen { 250.0 } else { TF }..=if frozen { TF } else { 320.0 }).contains(&low)
+        || !(if frozen { 250.0 } else { TF }..=if frozen { TF } else { 320.0 }).contains(&high)
+    {
+        return Ok(false);
+    }
+    for (index, (before, after)) in start.soil.iter().zip(&end.soil).enumerate() {
+        let (before_w, before_i, _) = soil_phase(
+            before.temperature.as_kelvin(),
+            before.total_water.as_kg_m2(),
+            p,
+            index,
+        )?;
+        let boundary = LF * before.total_water.as_kg_m2();
+        let denominator = after.enthalpy.as_j_m2() - before.enthalpy.as_j_m2();
+        let crossing_time = (before.enthalpy.as_j_m2() > boundary
+            && after.enthalpy.as_j_m2() <= boundary)
+            .then(|| step_s * (boundary - before.enthalpy.as_j_m2()) / denominator);
+        // Exactly as for litter, this changes only certificate arithmetic for
+        // the owner of tau.  The physical Euler endpoint/receipt remains the
+        // original candidate and the fine localizer owns event time.
+        let prefix_enthalpy = if crossing_time.is_some_and(|time| time.to_bits() == tau.to_bits()) {
+            boundary
+        } else {
+            before.enthalpy.as_j_m2()
+                + fraction * (after.enthalpy.as_j_m2() - before.enthalpy.as_j_m2())
+        };
+        let (prefix_temperature, after_w, after_i) =
+            soil_inverse(prefix_enthalpy, before.total_water.as_kg_m2(), p, index)?;
+        if before_i != 0.0
+            || after_i != 0.0
+            || before_w != after_w
+            || !(TF..=320.0).contains(&before.temperature.as_kelvin())
+            || !(TF..=320.0).contains(&prefix_temperature)
+        {
+            return Ok(false);
+        }
+    }
+    let availability = 0.5 * (1.0 - (std::f64::consts::PI * start_mass / rates.cap).cos());
+    let lower = availability * qsat(high, b.pressure_pa, frozen)?;
+    let upper = qsat(low, b.pressure_pa, frozen)?;
+    Ok(lower <= f.specific_humidity_kg_kg && f.specific_humidity_kg_kg <= upper)
 }
 
 #[allow(clippy::too_many_lines)]
@@ -4213,6 +4516,7 @@ fn elementary_with_rates_capacity(
         inward_snow_drain_energy: 0.0,
     };
     let rec = NativeGroundReceipt {
+        energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
         snow_contact_out: 0.,
         q_sw: qsw * h,
         q_lw: qlw * h,
@@ -4248,7 +4552,10 @@ fn elementary_with_rates_capacity(
         rec,
     ))
 }
-fn add(a: &mut NativeGroundReceipt, b: &NativeGroundReceipt) {
+pub(crate) fn add(a: &mut NativeGroundReceipt, b: &NativeGroundReceipt) {
+    if a.energy_ownership != b.energy_ownership {
+        a.energy_ownership = NativeGroundEnergyOwnership::CompositeSurfaceEpochs;
+    }
     a.q_sw += b.q_sw;
     a.q_lw += b.q_lw;
     a.sensible += b.sensible;
@@ -4455,9 +4762,12 @@ fn event_resolved_piece(
     piece_count: &mut u8,
     record_trace: bool,
 ) -> Result<TrialResult, EventFailure> {
-    // V10 is restricted to received-capacity work; public rain-free evolution
-    // retains the established elementary path and its prior classifications.
-    if rain.is_none() {
+    // A canonical zero receipt is physically no ingress.  It therefore follows
+    // the same checked Euler operation as the rain-free route, so every coarse,
+    // fine, and localization replay refreshes revision-45 warm support.
+    if rain
+        .is_none_or(|receipt| receipt.mass.as_kg_m2() == 0.0 && receipt.enthalpy.as_j_m2() == 0.0)
+    {
         let (state, receipt) = elementary(s, p, b, f, rain, h)?;
         closure(s, &state, p, &receipt)?;
         let pieces = if record_trace {
@@ -5225,6 +5535,11 @@ pub(crate) fn thermal_closure(
     p: &NativeGroundParameters,
     r: &NativeGroundReceipt,
 ) -> Result<(), NativeGroundError> {
+    if r.energy_ownership != NativeGroundEnergyOwnership::SeparateLitter {
+        return Err(NativeGroundError::Conservation(
+            "ordinary closure energy ownership",
+        ));
+    }
     let mass_ok = |residual: f64, operands: &[f64]| {
         residual.abs() <= 1e-9 + 1e-8 * operands.iter().map(|x| x.abs()).sum::<f64>()
     };
@@ -5895,6 +6210,7 @@ fn advance_native_ground_with_profile_and_rain(
     let mut working = original.clone();
     let mut remaining = duration_s;
     let mut total = NativeGroundReceipt {
+        energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
         snow_contact_out: 0.,
         q_sw: 0.0,
         q_lw: 0.0,
@@ -5917,10 +6233,23 @@ fn advance_native_ground_with_profile_and_rain(
     let mut rejections = 0_u8;
     let mut elapsed = 0.0;
     while remaining > 0.0 {
+        // Select this support from actual immutable-start rates before either
+        // coarse or fine Euler candidate is constructed.
+        let rates = stage_rates(&working, p, b, f, rain).map_err(|failure| match failure {
+            TrialFailure::Guard(error) => error,
+            _ => NativeGroundError::Numerical("warm wet stage rates"),
+        })?;
+        let warm_limit = match wet_thermal_step_limit(&working, p, b, f, rain, &rates)? {
+            WetThermalSupport::Limited(limit) => limit,
+            // The fine path owns the shared rejection/halve transaction for a
+            // selected but uncertified start; only a certified ceiling clamps.
+            WetThermalSupport::NotApplicable | WetThermalSupport::Rejected => f64::INFINITY,
+        };
         h = h
             .min(remaining)
             .min(profile.proposal_cap_s)
-            .min(cfl_limit(&working, p)?);
+            .min(cfl_limit(&working, p)?)
+            .min(warm_limit);
         if h < 1e-9 || elapsed + h <= elapsed {
             return Err(NativeGroundError::Numerical("nonadvancing support"));
         }
@@ -6232,7 +6561,7 @@ mod tests {
     use super::*;
     use sha2::Digest;
 
-    fn parameters() -> NativeGroundParameters {
+    pub(super) fn parameters() -> NativeGroundParameters {
         NativeGroundParameters {
             litter_depth_m: 0.02,
             litter_dry_density_kg_m3: 100.0,
@@ -6318,6 +6647,7 @@ mod tests {
     }
     fn zero_receipt() -> NativeGroundReceipt {
         NativeGroundReceipt {
+            energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
             snow_contact_out: 0.,
             q_sw: 0.0,
             q_lw: 0.0,
@@ -6334,6 +6664,39 @@ mod tests {
             capacity_contacts: Vec::new(),
             accepted_steps: 1,
         }
+    }
+
+    #[test]
+    fn sc47_ordinary_closure_rejects_joint_and_composite_ownership() {
+        let pre = state(0., 0.);
+        let params = parameters();
+        let mut receipt = zero_receipt();
+        thermal_closure(&pre, &pre, &params, &receipt).unwrap();
+        for scope in [
+            NativeGroundEnergyOwnership::JointSurface,
+            NativeGroundEnergyOwnership::CompositeSurfaceEpochs,
+        ] {
+            receipt.energy_ownership = scope;
+            assert_eq!(
+                thermal_closure(&pre, &pre, &params, &receipt),
+                Err(NativeGroundError::Conservation(
+                    "ordinary closure energy ownership"
+                ))
+            );
+        }
+        let mut combined = zero_receipt();
+        let mut joint = zero_receipt();
+        joint.energy_ownership = NativeGroundEnergyOwnership::JointSurface;
+        add(&mut combined, &joint);
+        assert_eq!(
+            combined.energy_ownership,
+            NativeGroundEnergyOwnership::CompositeSurfaceEpochs
+        );
+        add(&mut combined, &zero_receipt());
+        assert_eq!(
+            combined.energy_ownership,
+            NativeGroundEnergyOwnership::CompositeSurfaceEpochs
+        );
     }
 
     #[test]
@@ -6668,6 +7031,500 @@ mod tests {
         assert!(all < single);
     }
 
+    fn warm_wet_state() -> NativeGroundState {
+        let p = parameters();
+        let m = 0.2;
+        let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+        let mut value = state(0.0, 0.0);
+        value.litter = NativeGroundLitter {
+            total_water: mass(m).expect("warm water"),
+            capacity_state: NativeGroundCapacityState::Free,
+            liquid: mass(m).expect("warm liquid"),
+            ice: mass(0.0).expect("no warm ice"),
+            enthalpy: energy(LF * m + (cd + CW * m) * (280.0 - TF)).expect("warm enthalpy"),
+            temperature: temp(280.0).expect("warm temperature"),
+        };
+        value
+    }
+
+    fn frozen_wet_state() -> NativeGroundState {
+        let p = parameters();
+        let m = 0.2;
+        let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+        let mut value = state(0.0, 0.0);
+        value.litter = NativeGroundLitter {
+            total_water: mass(m).expect("frozen water"),
+            capacity_state: NativeGroundCapacityState::Free,
+            liquid: mass(0.0).expect("no frozen liquid"),
+            ice: mass(m).expect("frozen ice"),
+            enthalpy: energy((cd + CI * m) * (272.0 - TF)).expect("frozen enthalpy"),
+            temperature: temp(272.0).expect("frozen temperature"),
+        };
+        value
+    }
+
+    #[test]
+    fn revision46_frozen_wet_controller_selects_zero_vapor_support_and_refreshes_halves() {
+        let p = parameters();
+        let b = boundary();
+        let mut start = frozen_wet_state();
+        start.soil[0].enthalpy = energy(110_000.0 * (280.0 - TF)).expect("warm soil enthalpy");
+        start.soil[0].temperature = temp(280.0).expect("warm soil temperature");
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / cap).cos());
+        let ice_saturation = qsat(272.0, b.pressure_pa, true).expect("ice saturation");
+        let q = 0.5 * (a * ice_saturation + ice_saturation);
+        let mut f = forcing(272.0, q);
+        // Freeze the physical vector prospectively: the litter's radiative
+        // loss balances its initial top-conduction gain, so the exact
+        // zero-vapor certificate is tested without an incidental endpoint
+        // humidity shift.
+        f.lw_down_w_m2 =
+            SIGMA * 272.0_f64.powi(4) + 2.964_604_580_553_614 * (272.0 - 280.0) / b.emissivity;
+        let rates = stage_rates(&start, &p, &b, &f, None).expect("frozen rates");
+        assert_eq!(rates.el.to_bits(), 0_f64.to_bits());
+        assert_eq!(rates.ei.to_bits(), 0_f64.to_bits());
+        let WetThermalSupport::Limited(first) =
+            wet_thermal_step_limit(&start, &p, &b, &f, None, &rates).expect("frozen support")
+        else {
+            panic!("revision46 frozen branch was not selected");
+        };
+        let raw = elementary_with_rates(&start, &p, first.min(0.25), rates)
+            .expect("raw frozen candidate");
+        assert!(
+            wet_thermal_candidate_certificate(&start, &raw.0, &p, &b, &f, None, first.min(0.25))
+                .expect("frozen candidate certificate"),
+            "raw candidate: {:?}",
+            raw.0.litter
+        );
+        let half = elementary(&start, &p, &b, &f, None, first.min(0.25))
+            .expect("first frozen half")
+            .0;
+        let second_rates = stage_rates(&half, &p, &b, &f, None).expect("fresh second rates");
+        let WetThermalSupport::Limited(second) =
+            wet_thermal_step_limit(&half, &p, &b, &f, None, &second_rates)
+                .expect("fresh frozen support")
+        else {
+            panic!("revision46 frozen branch was not refreshed");
+        };
+        assert!(first.is_finite() && second.is_finite() && first > 0.25 && second > 0.25);
+        assert!(
+            wet_thermal_candidate_certificate(&start, &half, &p, &b, &f, None, first.min(0.25))
+                .expect("frozen prefix certificate")
+        );
+    }
+
+    #[test]
+    fn revision46_frozen_cold_soil_preserves_existing_route_while_warm_rejects() {
+        let p = parameters();
+        let b = boundary();
+        let mut frozen = frozen_wet_state();
+        let mut warm = warm_wet_state();
+        for state in [&mut frozen, &mut warm] {
+            state.soil[0].temperature = temp(TF - 1.0).expect("cold soil temperature");
+            state.soil[0].enthalpy = energy(-110_000.0).expect("cold soil enthalpy");
+        }
+        let frozen_rates = stage_rates(&frozen, &p, &b, &forcing(272.0, 0.0), None)
+            .expect("frozen cold-soil rates");
+        assert_eq!(
+            wet_thermal_step_limit(&frozen, &p, &b, &forcing(272.0, 0.0), None, &frozen_rates)
+                .expect("frozen cold-soil dispatch"),
+            WetThermalSupport::NotApplicable
+        );
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / cap).cos());
+        let warm_q = a * qsat(280.0, b.pressure_pa, false).expect("warm saturation");
+        let warm_forcing = forcing(280.0, warm_q);
+        let warm_rates =
+            stage_rates(&warm, &p, &b, &warm_forcing, None).expect("warm cold-soil rates");
+        assert_eq!(
+            wet_thermal_step_limit(&warm, &p, &b, &warm_forcing, None, &warm_rates)
+                .expect("warm cold-soil dispatch"),
+            WetThermalSupport::Rejected
+        );
+    }
+
+    #[test]
+    fn revision46_frozen_production_step_rejects_above_ceiling() {
+        let p = parameters();
+        let b = boundary();
+        let mut start = frozen_wet_state();
+        start.soil[0].enthalpy = energy(110_000.0 * (280.0 - TF)).expect("warm soil enthalpy");
+        start.soil[0].temperature = temp(280.0).expect("warm soil temperature");
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / cap).cos());
+        let qi = qsat(272.0, b.pressure_pa, true).expect("ice saturation");
+        let mut f = forcing(272.0, 0.5 * (a * qi + qi));
+        let ktop = 1.0 / (p.litter_depth_m / 0.1 + p.soil_depth_m[0] / 0.2);
+        f.lw_down_w_m2 = SIGMA * 272.0_f64.powi(4) + ktop * (272.0 - 280.0) / b.emissivity;
+        let rates = stage_rates(&start, &p, &b, &f, None).expect("rates");
+        assert_eq!(rates.el.to_bits(), 0_f64.to_bits());
+        assert_eq!(rates.ei.to_bits(), 0_f64.to_bits());
+        let WetThermalSupport::Limited(limit) =
+            wet_thermal_step_limit(&start, &p, &b, &f, None, &rates).expect("support")
+        else {
+            panic!("frozen support")
+        };
+        assert!(elementary(&start, &p, &b, &f, None, limit.min(0.25)).is_ok());
+        assert!(matches!(
+            elementary(&start, &p, &b, &f, None, next_up_nonnegative(limit)),
+            Err(TrialFailure::NumericalSupportLimited)
+        ));
+    }
+
+    #[test]
+    fn revision46_frozen_production_fixed_step_is_both_sign_nonexpansive() {
+        let p = parameters();
+        let b = boundary();
+        let mut origin = frozen_wet_state();
+        origin.soil[0].enthalpy = energy(110_000.0 * (280.0 - TF)).expect("warm soil enthalpy");
+        origin.soil[0].temperature = temp(280.0).expect("warm soil temperature");
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / cap).cos());
+        let qi = qsat(272.0, b.pressure_pa, true).expect("ice saturation");
+        let mut f = forcing(272.0, 0.5 * (a * qi + qi));
+        let ktop = 1.0 / (p.litter_depth_m / 0.1 + p.soil_depth_m[0] / 0.2);
+        f.lw_down_w_m2 = SIGMA * 272.0_f64.powi(4) + ktop * (272.0 - 280.0) / b.emissivity;
+        let mut low = origin.clone();
+        let mut high = origin.clone();
+        let cf = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k
+            + CI * 0.2;
+        for (state, delta) in [(&mut low, -1e-6), (&mut high, 1e-6)] {
+            state.litter.temperature = temp(272.0 + delta).expect("perturbed temperature");
+            state.litter.enthalpy =
+                energy(origin.litter.enthalpy.as_j_m2() + cf * delta).expect("perturbed enthalpy");
+        }
+        let limits = [&origin, &low, &high]
+            .into_iter()
+            .map(|state| {
+                let rates = stage_rates(state, &p, &b, &f, None).expect("perturbed rates");
+                assert_eq!(rates.el.to_bits(), 0_f64.to_bits());
+                assert_eq!(rates.ei.to_bits(), 0_f64.to_bits());
+                let WetThermalSupport::Limited(limit) =
+                    wet_thermal_step_limit(state, &p, &b, &f, None, &rates)
+                        .expect("perturbed support")
+                else {
+                    panic!("perturbed frozen support")
+                };
+                limit
+            })
+            .fold(f64::INFINITY, f64::min);
+        let step = limits.min(0.25);
+        let low_end = elementary(&low, &p, &b, &f, None, step)
+            .expect("low production step")
+            .0;
+        let high_end = elementary(&high, &p, &b, &f, None, step)
+            .expect("high production step")
+            .0;
+        let norm = (high_end.litter.temperature.as_kelvin()
+            - low_end.litter.temperature.as_kelvin())
+        .abs()
+        .max(
+            high_end
+                .soil
+                .iter()
+                .zip(&low_end.soil)
+                .map(|(high, low)| {
+                    (high.temperature.as_kelvin() - low.temperature.as_kelvin()).abs()
+                })
+                .fold(0.0, f64::max),
+        );
+        assert!(norm <= 2e-6 + 1e-12, "{norm}");
+    }
+
+    #[test]
+    fn warm_wet_support_requires_exact_zero_vapor_deadband() {
+        let p = parameters();
+        let b = boundary();
+        let s = warm_wet_state();
+        let capacity = 1000.0 * 0.12 * p.litter_depth_m;
+        let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / capacity).cos());
+        let qsat_l = qsat(280.0, b.pressure_pa, false).expect("liquid saturation");
+        let lower = a * qsat_l;
+        for q in [lower, qsat_l] {
+            let f = forcing(280.0, q);
+            assert!(
+                wet_thermal_candidate_certificate(&s, &s, &p, &b, &f, None, 1.0)
+                    .expect("deadband certificate")
+            );
+        }
+        let outside = forcing(280.0, next_down_nonnegative(lower));
+        assert!(matches!(
+            elementary(&s, &p, &b, &outside, None, 1.0),
+            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
+                "warm wet active vapor"
+            )))
+        ));
+        let outside = forcing(280.0, next_up_nonnegative(qsat_l));
+        assert!(matches!(
+            elementary(&s, &p, &b, &outside, None, 1.0),
+            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
+                "warm wet active vapor"
+            )))
+        ));
+    }
+
+    #[test]
+    fn warm_wet_support_retains_warm_to_plateau_as_localizer_evidence() {
+        let p = parameters();
+        let b = boundary();
+        let mut start = warm_wet_state();
+        let m = start.litter.total_water.as_kg_m2();
+        let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+        start.litter.temperature = temp(TF + 0.05).expect("near-plateau warm temperature");
+        start.litter.enthalpy =
+            energy(LF * m + (cd + CW * m) * 0.05).expect("near-plateau warm enthalpy");
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let a = 0.5 * (1.0 - (std::f64::consts::PI * m / cap).cos());
+        let q = a * qsat(TF + 0.05, b.pressure_pa, false).expect("warm qsat");
+        let mut f = forcing(TF, q);
+        f.lw_down_w_m2 = 0.0;
+        let rates = stage_rates(&start, &p, &b, &f, None).expect("crossing rates");
+        let WetThermalSupport::Limited(support) =
+            wet_thermal_step_limit(&start, &p, &b, &f, None, &rates).expect("crossing support")
+        else {
+            panic!("warm support");
+        };
+        match localize_boundary(&start, &p, &b, &f, None, support) {
+            Ok(Localized::Complete(h, _)) => assert!(h > 0.0 && h < support),
+            Ok(Localized::WithdrawalSupportLimited) => panic!("withdrawal support"),
+            Ok(Localized::ThermalSupportLimited) => panic!("thermal support"),
+            Ok(Localized::NumericalSupportLimited) => panic!("numerical support"),
+            Err(error) => panic!("{error:?}"),
+        }
+    }
+
+    #[test]
+    fn warm_wet_support_routes_caloric_g0_by_outgoing_direction_and_refreshes_fine_halves() {
+        let p = parameters();
+        let b = boundary();
+        let mut warm = warm_wet_state();
+        let m = warm.litter.total_water.as_kg_m2();
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let a = 0.5 * (1.0 - (std::f64::consts::PI * m / cap).cos());
+        warm.litter.enthalpy = energy(LF * m).expect("g0 enthalpy");
+        warm.litter.temperature = temp(TF).expect("g0 temperature");
+        let q = 0.5
+            * (a * qsat(TF, b.pressure_pa, false).expect("lower liquid saturation")
+                + qsat(TF, b.pressure_pa, false).expect("upper liquid saturation"));
+
+        let mut warming = forcing(TF, q);
+        warming.lw_down_w_m2 += 100.0;
+        let warming_rates = stage_rates(&warm, &p, &b, &warming, None).expect("warming rates");
+        assert!(warming_rates.hdot > 0.0);
+        let WetThermalSupport::Limited(first) =
+            wet_thermal_step_limit(&warm, &p, &b, &warming, None, &warming_rates)
+                .expect("warm support")
+        else {
+            panic!("warm branch");
+        };
+
+        let first_half = elementary(&warm, &p, &b, &warming, None, 0.25)
+            .expect("first warm elementary half")
+            .0;
+        let second_rates =
+            stage_rates(&first_half, &p, &b, &warming, None).expect("fresh second-half rates");
+        let WetThermalSupport::Limited(second) =
+            wet_thermal_step_limit(&first_half, &p, &b, &warming, None, &second_rates)
+                .expect("fresh second-half support")
+        else {
+            panic!("second warm branch");
+        };
+        let second_half = elementary(&first_half, &p, &b, &warming, None, 0.25)
+            .expect("second warm elementary half")
+            .0;
+        assert!(first.is_finite() && second.is_finite() && first > 0.25 && second > 0.25);
+        assert!(second_half.litter.temperature.as_kelvin() > TF);
+
+        let mut cooling = forcing(TF, q);
+        cooling.lw_down_w_m2 = 0.0;
+        let cooling_rates = stage_rates(&warm, &p, &b, &cooling, None).expect("cooling rates");
+        assert!(cooling_rates.hdot < 0.0);
+        assert_eq!(
+            wet_thermal_step_limit(&warm, &p, &b, &cooling, None, &cooling_rates)
+                .expect("cooling g0 support"),
+            WetThermalSupport::NotApplicable
+        );
+        let cooled = elementary(&warm, &p, &b, &cooling, None, 0.25)
+            .expect("cooling plateau entry")
+            .0;
+        assert_eq!(cooled.litter.temperature.as_kelvin(), TF);
+        assert!(cooled.litter.ice.as_kg_m2() > 0.0);
+    }
+
+    #[test]
+    fn warm_wet_support_bounds_perturbation_and_rolls_back_active_vapor() {
+        let p = parameters();
+        let b = boundary();
+        let mut start = warm_wet_state();
+        start.soil[0].enthalpy = energy(110_000.0 * (280.0 - TF)).expect("warm soil enthalpy");
+        start.soil[0].temperature = temp(280.0).expect("warm soil temperature");
+        let m = start.litter.total_water.as_kg_m2();
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let a = 0.5 * (1.0 - (std::f64::consts::PI * m / cap).cos());
+        let qsat_l = qsat(280.0, b.pressure_pa, false).expect("liquid saturation");
+        let lower = a * qsat_l;
+        let q = 0.5 * (lower + qsat_l);
+        let mut perturbed = forcing(280.01, q);
+        perturbed.lw_down_w_m2 = SIGMA * 280.01_f64.powi(4);
+        let mut evolved = start.clone();
+        advance_native_ground(&mut evolved, &p, &b, &perturbed, &interval(), 1.0, None)
+            .expect("bounded near-equilibrium continuation");
+        assert!(evolved.litter.temperature.as_kelvin() > 280.0);
+        assert!(evolved.litter.temperature.as_kelvin() < 280.01);
+        assert!(evolved.soil[0].temperature.as_kelvin() > 279.999);
+
+        let mut rejected = start.clone();
+        let active_vapor = forcing(280.01, next_down_nonnegative(lower));
+        assert!(matches!(
+            advance_native_ground(&mut rejected, &p, &b, &active_vapor, &interval(), 1.0, None),
+            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+        ));
+        assert_eq!(rejected, start);
+    }
+
+    #[test]
+    fn warm_wet_support_treats_none_and_canonical_zero_rain_equivalently() {
+        let p = parameters();
+        let b = boundary();
+        let start = warm_wet_state();
+        let m = start.litter.total_water.as_kg_m2();
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let a = 0.5 * (1.0 - (std::f64::consts::PI * m / cap).cos());
+        let qsat_l = qsat(280.0, b.pressure_pa, false).expect("liquid saturation");
+        let f = forcing(280.0, 0.5 * (a * qsat_l + qsat_l));
+        let zero = hourly_rain(0.0, TF);
+        let rates_none = stage_rates(&start, &p, &b, &f, None).expect("no-receipt rates");
+        let rates_zero = stage_rates(&start, &p, &b, &f, Some(&zero)).expect("zero-receipt rates");
+        assert_eq!(
+            wet_thermal_step_limit(&start, &p, &b, &f, None, &rates_none)
+                .expect("no-receipt support"),
+            wet_thermal_step_limit(&start, &p, &b, &f, Some(&zero), &rates_zero)
+                .expect("zero-receipt support")
+        );
+        assert_eq!(
+            elementary(&start, &p, &b, &f, None, 0.25).expect("no-receipt step"),
+            elementary(&start, &p, &b, &f, Some(&zero), 0.25).expect("zero-receipt step")
+        );
+
+        let mut no_receipt = start.clone();
+        let mut zero_receipt = start;
+        for state in [&mut no_receipt, &mut zero_receipt] {
+            state.soil[0].enthalpy = energy(110_000.0 * (280.0 - TF)).expect("warm soil enthalpy");
+            state.soil[0].temperature = temp(280.0).expect("warm soil temperature");
+        }
+        let mut trace = Vec::new();
+        let none_receipt = advance_native_ground(
+            &mut no_receipt,
+            &p,
+            &b,
+            &f,
+            &interval(),
+            NATIVE_HOURLY_SUPPORT_S,
+            Some(&mut trace),
+        )
+        .expect("rain-free controller");
+        let zero_receipt_result = advance_native_ground_with_profile_and_rain(
+            &mut zero_receipt,
+            &p,
+            &b,
+            &f,
+            &interval(),
+            NATIVE_HOURLY_SUPPORT_S,
+            NativeGroundNumericalProfile::practical(),
+            Some(&zero),
+            None,
+        )
+        .expect("zero-receipt controller");
+        assert!(!trace.is_empty());
+        assert_eq!(no_receipt, zero_receipt);
+        assert_eq!(none_receipt, zero_receipt_result);
+
+        let mut rollback = warm_wet_state();
+        let active = forcing(280.0, next_down_nonnegative(a * qsat_l));
+        assert!(matches!(
+            advance_native_ground_with_profile_and_rain(
+                &mut rollback,
+                &p,
+                &b,
+                &active,
+                &interval(),
+                NATIVE_HOURLY_SUPPORT_S,
+                NativeGroundNumericalProfile::practical(),
+                Some(&zero),
+                None,
+            ),
+            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+        ));
+        assert_eq!(rollback, warm_wet_state());
+    }
+
+    #[test]
+    fn warm_wet_selected_temperature_and_soil_envelope_reject_without_old_controller() {
+        let p = parameters();
+        let b = boundary();
+        let mut start = warm_wet_state();
+        let m = start.litter.total_water.as_kg_m2();
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+        let q_for = |temperature| {
+            let a = 0.5 * (1.0 - (std::f64::consts::PI * m / cap).cos());
+            let saturation = qsat(temperature, b.pressure_pa, false).expect("liquid saturation");
+            forcing(temperature, 0.5 * (a * saturation + saturation))
+        };
+
+        // `TemperatureKelvin` rejects an initial value above 320 K.  Start at
+        // the exact admitted endpoint and drive its Euler candidate outward.
+        start.litter.temperature = temp(320.0).expect("upper litter temperature");
+        start.litter.enthalpy =
+            energy(LF * m + (cd + CW * m) * (320.0 - TF)).expect("upper litter enthalpy");
+        let mut outward = q_for(320.0);
+        outward.lw_down_w_m2 += 1_000.0;
+        let outward_result = elementary(&start, &p, &b, &outward, None, 1.0);
+        assert!(
+            matches!(
+                outward_result,
+                Err(TrialFailure::NumericalSupportLimited
+                    | TrialFailure::Guard(NativeGroundError::Numerical(
+                        "litter thermal boundary outward"
+                    )))
+            ),
+            "{outward_result:?}"
+        );
+
+        let mut cold_soil = warm_wet_state();
+        cold_soil.soil[0].temperature = temp(TF - 1.0).expect("cold soil temperature");
+        cold_soil.soil[0].enthalpy = energy(-110_000.0).expect("cold soil enthalpy");
+        assert!(matches!(
+            elementary(&cold_soil, &p, &b, &q_for(280.0), None, 1.0),
+            Err(TrialFailure::NumericalSupportLimited)
+        ));
+
+        let mut icy_soil = warm_wet_state();
+        icy_soil.soil[0].total_water = mass(1.0).expect("soil water");
+        icy_soil.soil[0].temperature = temp(TF - 1.0).expect("cold soil temperature");
+        icy_soil.soil[0].enthalpy = energy(-LF - 110_000.0).expect("cold soil enthalpy");
+        assert!(matches!(
+            elementary(&icy_soil, &p, &b, &q_for(280.0), None, 1.0),
+            Err(TrialFailure::NumericalSupportLimited)
+        ));
+
+        let before = cold_soil.clone();
+        assert!(matches!(
+            advance_native_ground(
+                &mut cold_soil,
+                &p,
+                &b,
+                &q_for(280.0),
+                &interval(),
+                1.0,
+                None
+            ),
+            Err(NativeGroundError::Numerical(_))
+        ));
+        assert_eq!(cold_soil, before);
+    }
+
     #[test]
     fn localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries() {
         let p = parameters();
@@ -6698,8 +7555,22 @@ mod tests {
         };
         assert!(matches!(
             fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0),
+            Ok(FineOutcome::GuardFailure {
+                error: NativeGroundError::Unsupported("warm wet active vapor"),
+                ..
+            })
+        ));
+        let mut cold_ice = dry;
+        cold_ice.litter.liquid = mass(0.0).expect("liquid");
+        cold_ice.litter.ice = mass(0.0001).expect("ice");
+        cold_ice.litter.temperature = temp(272.0).expect("cold temperature");
+        cold_ice.litter.enthalpy =
+            energy((0.15 + CI * 0.0001) * (272.0 - TF)).expect("cold enthalpy");
+        let cold_forcing = forcing(272.0, 0.0);
+        assert!(matches!(
+            fine_probe(&cold_ice, &thin, &b, &cold_forcing, None, 1.0),
             Ok(FineOutcome::WithdrawalSupportLimited {
-                phase: Phase::Liquid,
+                phase: Phase::Ice,
                 ..
             })
         ));
@@ -8486,6 +9357,33 @@ mod tests {
             input.receipt.mass = mass(liquid).expect("liquid");
             input.receipt.enthalpy = energy(333_600.0 * liquid).expect("material heat");
             input.receipt.pre_event_sublimation = mass(0.1 - liquid).expect("loss");
+            let original_owner = owner.clone();
+            let original_cover = cover.clone();
+            let mut original = Some(input);
+            if liquid == 0.0 {
+                owner
+                    .consume_snow_exhaustion(&mut cover, &mut original)
+                    .expect("original dry-zero control");
+                assert!(original.is_none());
+                assert_eq!(cover.next_clock().exact_start_seconds, 1800);
+            } else {
+                assert!(matches!(
+                    owner.consume_snow_exhaustion(&mut cover, &mut original),
+                    Err(NativeGroundError::Unsupported("warm wet active vapor"))
+                ));
+            }
+            if liquid != 0.0 {
+                assert_eq!(owner, original_owner);
+                assert_eq!(cover, original_cover);
+                assert!(original.is_some());
+            }
+            let (mut owner, mut cover, mut input) = exhaustion_fixture(0.1);
+            input.receipt.mass = mass(liquid).expect("liquid");
+            input.receipt.enthalpy = energy(333_600.0 * liquid).expect("material heat");
+            input.receipt.pre_event_sublimation = mass(0.1 - liquid).expect("loss");
+            input.remainder.forcing.specific_humidity_kg_kg = 0.003;
+            input.remainder.forcing.boundary_temperature = temp(TF).expect("supported air");
+            input.remainder.forcing.lw_down_w_m2 = 315.657_822_311_071_4;
             let mut request = Some(input);
             let report = owner
                 .consume_snow_exhaustion(&mut cover, &mut request)
@@ -8522,6 +9420,9 @@ mod tests {
             let mut restored =
                 NativeGroundConsumer::restore_checkpoint(parameters(), &bytes).expect("restore");
             let mut next = exhaustion_fixture(0.1).2.remainder;
+            next.forcing.specific_humidity_kg_kg = 0.003;
+            next.forcing.boundary_temperature = temp(TF).expect("supported air");
+            next.forcing.lw_down_w_m2 = 315.657_822_311_071_4;
             next.start_time_s = 1800.0;
             for id in [17, 18] {
                 next.interval.interval_id = id;
@@ -8535,7 +9436,7 @@ mod tests {
 
     #[test]
     fn snow_exhaustion_rolls_back_every_owner() {
-        for case in 0..13 {
+        for case in 0..14 {
             let (mut owner, mut cover, mut input) =
                 exhaustion_fixture(if case == 0 { 4.0 } else { 0.1 });
             match case {
@@ -8554,7 +9455,13 @@ mod tests {
                 9 => cover = exhaustion_fixture(0.2).1,
                 10 => input.remainder.interval.interval_id = 16,
                 11 => input.remainder.forcing.specific_humidity_kg_kg = -1.0,
-                _ => input.remainder.forcing.sw_direct_vis_w_m2 = 1.0e6,
+                12 => input.remainder.forcing.sw_direct_vis_w_m2 = 1.0e6,
+                _ => {
+                    input.receipt.mass = mass(0.0).expect("zero terminal mass");
+                    input.receipt.enthalpy = energy(0.0).expect("zero terminal heat");
+                    input.receipt.pre_event_sublimation = mass(0.1).expect("all sublimated");
+                    input.remainder.forcing.sw_direct_vis_w_m2 = 1.0e6;
+                }
             }
             let before = owner.clone();
             let old_cover = cover.clone();
@@ -8570,6 +9477,8 @@ mod tests {
             } else if case == 11 {
                 assert_eq!(err, NativeGroundError::Invalid("pretrial forcing domain"));
             } else if case == 12 {
+                assert_eq!(err, NativeGroundError::Unsupported("warm wet active vapor"));
+            } else if case == 13 {
                 assert!(matches!(err, NativeGroundError::Numerical(_)), "{err:?}");
             }
             assert_eq!(owner, before);
@@ -9104,6 +10013,24 @@ mod tests {
             Ok(SnowContactEquilibrium::Surviving { snow_ice, total_liquid, temperature })
                 if (snow_ice - 0.02).abs() < 1e-12 && (total_liquid - 0.03).abs() < 1e-12 && temperature == TF
         ));
+        let snow = 0.05;
+        let liquid = 0.02;
+        let threshold = LF * (liquid + snow);
+        let below = f64::from_bits(threshold.to_bits() - 1);
+        let above = f64::from_bits(threshold.to_bits() + 1);
+        assert!(matches!(
+            snow_litter_contact_equilibrium(snow, 0.04, liquid, below, &p),
+            Ok(SnowContactEquilibrium::Surviving { snow_ice, total_liquid, temperature })
+                if snow_ice > 0. && total_liquid < liquid + snow && temperature == TF
+        ));
+        assert!(matches!(
+            snow_litter_contact_equilibrium(snow, 0.04, liquid, threshold, &p),
+            Ok(SnowContactEquilibrium::Exhausted { .. })
+        ));
+        assert!(matches!(
+            snow_litter_contact_equilibrium(snow, 0.04, liquid, above, &p),
+            Ok(SnowContactEquilibrium::Exhausted { .. })
+        ));
         let (_, mut cover, input) = contact_fixture();
         let mut owner =
             NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("cold owner");
@@ -9145,7 +10072,7 @@ mod tests {
         }
 
         // A physical wet start needs sensible heat to melt the incoming ice.
-        let (_, mut cover, input) = contact_fixture();
+        let (_, mut cover, mut input) = contact_fixture();
         let mut initial = state(0., 0.);
         let water = mass(0.125).expect("water");
         let heat = 0.125 * 333_600. + (3000. + 4218. * 0.125) * 8.;
@@ -9153,7 +10080,25 @@ mod tests {
         initial.litter.liquid = water;
         initial.litter.enthalpy = energy(heat).expect("heat");
         initial.litter.temperature = temp(TF + 8.).expect("temperature");
-        let mut owner = NativeGroundConsumer::new(parameters(), initial).expect("wet owner");
+        let mut owner =
+            NativeGroundConsumer::new(parameters(), initial.clone()).expect("wet owner");
+        let original_owner = owner.clone();
+        let original_cover = cover.clone();
+        let mut original = Some(input);
+        assert!(matches!(
+            owner.consume_snow_contact(&mut cover, &mut original),
+            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+        ));
+        assert_eq!(owner, original_owner);
+        assert_eq!(cover, original_cover);
+        assert!(original.is_some());
+        let (_, replacement_cover, replacement_input) = contact_fixture();
+        cover = replacement_cover;
+        input = replacement_input;
+        owner = NativeGroundConsumer::new(parameters(), initial).expect("wet owner");
+        input.bare.forcing.specific_humidity_kg_kg = 0.0043;
+        input.bare.forcing.boundary_temperature = temp(276.0).expect("supported air");
+        input.bare.forcing.lw_down_w_m2 = 329.039_521_471_892_95;
         let result = owner
             .consume_snow_contact(&mut cover, &mut Some(input))
             .expect("wet contact");
@@ -9250,6 +10195,9 @@ mod tests {
         input.layers[1].density_kg_m3 = 111.;
         input.layers[1].thickness_m = m / 111.;
         assert_ne!(input.layers[1].thickness_m * 111., m);
+        input.bare.forcing.specific_humidity_kg_kg = 0.003;
+        input.bare.forcing.boundary_temperature = temp(TF).expect("supported air");
+        input.bare.forcing.lw_down_w_m2 = 315.657_822_311_071_4;
         let result = owner
             .consume_snow_contact(&mut cover, &mut Some(input))
             .expect("Direct quotients");
@@ -9271,5 +10219,793 @@ mod tests {
         assert_eq!(owner, before);
         assert_eq!(cover, old_cover);
         assert!(request.is_some());
+    }
+    // Physical SC46 fixtures exercise the production elementary, fine, and event paths.
+    mod sc46_physical {
+        use super::*;
+
+        fn column(
+            tl: f64,
+            ml: f64,
+            soil: &[(f64, f64)],
+        ) -> (NativeGroundParameters, NativeGroundState) {
+            let mut p = parameters();
+            let n = soil.len();
+            p.soil_depth_m = vec![0.1; n];
+            p.soil_porosity = vec![0.45; n];
+            p.soil_solid_heat_capacity_j_m3_k = vec![2e6; n];
+            p.soil_suction_m = vec![0.2; n];
+            p.soil_b = vec![4.; n];
+            p.soil_solid_k_w_m_k = vec![2.5; n];
+            p.soil_dry_k_w_m_k = vec![0.2; n];
+            let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+            let (w, i, h) = if tl < TF {
+                (0., ml, (cd + CI * ml) * (tl - TF))
+            } else {
+                (ml, 0., cd * (tl - TF) + ml * (LF + CW * (tl - TF)))
+            };
+            let s = NativeGroundState {
+                litter: NativeGroundLitter {
+                    total_water: mass(ml).unwrap(),
+                    capacity_state: NativeGroundCapacityState::Free,
+                    liquid: mass(w).unwrap(),
+                    ice: mass(i).unwrap(),
+                    enthalpy: energy(h).unwrap(),
+                    temperature: temp(tl).unwrap(),
+                },
+                soil: soil
+                    .iter()
+                    .enumerate()
+                    .map(|(j, &(t, m))| NativeGroundSoilLayer {
+                        total_water: mass(m).unwrap(),
+                        temperature: temp(t).unwrap(),
+                        enthalpy: energy(soil_phase(t, m, &p, j).unwrap().2).unwrap(),
+                    })
+                    .collect(),
+            };
+            (p, s)
+        }
+        fn interior(s: &NativeGroundState, p: &NativeGroundParameters) -> NativeGroundForcing {
+            let t = s.litter.temperature.as_kelvin();
+            let a = 0.5
+                * (1.
+                    - (std::f64::consts::PI * s.litter.total_water.as_kg_m2()
+                        / (120. * p.litter_depth_m))
+                        .cos());
+            let q = qsat(
+                t,
+                boundary().pressure_pa,
+                t < TF || s.litter.ice.as_kg_m2() > 0.,
+            )
+            .unwrap();
+            forcing(t, (a * q + q) * 0.5)
+        }
+        fn support(
+            s: &NativeGroundState,
+            p: &NativeGroundParameters,
+            f: &NativeGroundForcing,
+            h: f64,
+        ) {
+            let r = stage_rates(s, p, &boundary(), f, None).unwrap();
+            assert_eq!(r.el, 0.);
+            assert_eq!(r.ei, 0.);
+            match wet_thermal_step_limit(s, p, &boundary(), f, None, &r).unwrap() {
+                WetThermalSupport::Limited(limit) => assert!(h <= limit, "h={h}, limit={limit}"),
+                WetThermalSupport::NotApplicable => {}
+                WetThermalSupport::Rejected => {
+                    panic!("prospective fixture outside selected support")
+                }
+            }
+            assert!(h <= cfl_limit(s, p).unwrap());
+            assert!(h <= NativeGroundNumericalProfile::practical().proposal_cap_s);
+        }
+        fn no_material(
+            pre: &NativeGroundState,
+            post: &NativeGroundState,
+            p: &NativeGroundParameters,
+            r: &NativeGroundReceipt,
+        ) {
+            assert_eq!(pre.litter.total_water, post.litter.total_water);
+            for (a, b) in pre.soil.iter().zip(&post.soil) {
+                assert_eq!(a.total_water, b.total_water);
+            }
+            let l = &r.ledger;
+            for x in [
+                l.liquid_in,
+                l.liquid_out,
+                l.ice_in,
+                l.ice_out,
+                l.rain_mass_in,
+                l.rain_energy_in,
+                l.drain_mass_out,
+                l.drain_energy_out,
+                l.vapor_energy_in,
+                l.vapor_energy_out,
+                l.liquid_energy_in,
+                l.liquid_energy_out,
+                l.ice_energy_in,
+                l.ice_energy_out,
+                l.inward_snow_drain_mass,
+                l.inward_snow_drain_energy,
+            ] {
+                assert_eq!(x, 0.);
+            }
+            let (t, w, i) = litter_inverse(
+                post.litter.enthalpy.as_j_m2(),
+                post.litter.liquid.as_kg_m2(),
+                post.litter.ice.as_kg_m2(),
+                p,
+            )
+            .unwrap();
+            assert_eq!(post.litter.temperature.as_kelvin(), t);
+            assert_eq!(post.litter.liquid.as_kg_m2(), w);
+            assert_eq!(post.litter.ice.as_kg_m2(), i);
+            closure(pre, post, p, r).unwrap();
+        }
+        fn checked_step(
+            s: &NativeGroundState,
+            p: &NativeGroundParameters,
+            f: &NativeGroundForcing,
+            h: f64,
+        ) -> (NativeGroundState, NativeGroundReceipt) {
+            support(s, p, f, h);
+            let before = s.clone();
+            let raw =
+                elementary_with_rates(s, p, h, stage_rates(s, p, &boundary(), f, None).unwrap())
+                    .unwrap();
+            let saved = raw.clone();
+            assert!(
+                wet_thermal_candidate_certificate(s, &raw.0, p, &boundary(), f, None, h).unwrap()
+            );
+            assert_eq!(raw, saved);
+            assert_eq!(*s, before);
+            let actual = elementary(s, p, &boundary(), f, None, h).unwrap();
+            let zero = hourly_rain(0., TF);
+            assert_eq!(
+                actual,
+                elementary(s, p, &boundary(), f, Some(&zero), h).unwrap()
+            );
+            assert_eq!(actual, raw);
+            no_material(s, &actual.0, p, &actual.1);
+            actual
+        }
+        fn fine(
+            s: &NativeGroundState,
+            p: &NativeGroundParameters,
+            f: &NativeGroundForcing,
+            h: f64,
+        ) -> FineTrial {
+            let first = checked_step(s, p, f, h * 0.5);
+            let second = checked_step(&first.0, p, f, h * 0.5);
+            let FineOutcome::Complete(result) = fine_probe(s, p, &boundary(), f, None, h).unwrap()
+            else {
+                panic!("physical fine pair not complete")
+            };
+            assert_eq!(result.half.state, first.0);
+            assert_eq!(result.half.receipt, first.1);
+            assert_eq!(result.end.state, second.0);
+            assert_eq!(result.end.receipt, second.1);
+            let zero = hourly_rain(0., TF);
+            let FineOutcome::Complete(parity) =
+                fine_probe(s, p, &boundary(), f, Some(&zero), h).unwrap()
+            else {
+                panic!("zero-rain fine pair")
+            };
+            assert_eq!(result.events, parity.events);
+            assert_eq!(result.half.pieces, parity.half.pieces);
+            assert_eq!(result.end.pieces, parity.end.pieces);
+            let mut combined = result.half.receipt.clone();
+            add(&mut combined, &result.end.receipt);
+            no_material(s, &result.end.state, p, &combined);
+            *result
+        }
+        fn localized(
+            s: &NativeGroundState,
+            p: &NativeGroundParameters,
+            f: &NativeGroundForcing,
+            h: f64,
+            keys: &[NativeGroundEventKey],
+        ) -> (f64, Box<FineTrial>) {
+            let saved = s.clone();
+            let Localized::Complete(t, result) =
+                localize_boundary(s, p, &boundary(), f, None, h).unwrap()
+            else {
+                panic!("physical localization not complete")
+            };
+            assert!(t > 0. && t <= h);
+            assert_eq!(*s, saved);
+            let replay = fine(s, p, f, t);
+            assert_eq!(result.events, replay.events);
+            assert_eq!(result.half.pieces, replay.half.pieces);
+            assert_eq!(result.end.pieces, replay.end.pieces);
+            for key in keys {
+                assert!(
+                    result.events.contains(key),
+                    "missing {key:?}; actual_events={:?}; localized_t={t:?}; upper={h:?}; litter_H={:?}; soil_T={:?}",
+                    result.events,
+                    result.end.state.litter.enthalpy,
+                    result
+                        .end
+                        .state
+                        .soil
+                        .iter()
+                        .map(|v| v.temperature.as_kelvin())
+                        .collect::<Vec<_>>()
+                );
+            }
+            if t > 1e-6 {
+                let lower = fine(s, p, f, t - 1e-6);
+                assert!(lower.events.is_empty(), "lower bracket contains event");
+            }
+            let zero = hourly_rain(0., TF);
+            let Localized::Complete(zt, z) =
+                localize_boundary(s, p, &boundary(), f, Some(&zero), h).unwrap()
+            else {
+                panic!("zero-rain localization")
+            };
+            assert_eq!(t, zt);
+            assert_eq!(result.events, z.events);
+            assert_eq!(result.half.pieces, z.half.pieces);
+            assert_eq!(result.end.pieces, z.end.pieces);
+            (t, result)
+        }
+        fn crossing(
+            s: &NativeGroundState,
+            p: &NativeGroundParameters,
+            f: &NativeGroundForcing,
+            j: usize,
+        ) -> f64 {
+            let r = stage_rates(s, p, &boundary(), f, None).unwrap();
+            let rate = r.faces[j] - r.faces.get(j + 1).copied().unwrap_or(0.);
+            assert!(rate < 0.);
+            let t = (LF * s.soil[j].total_water.as_kg_m2() - s.soil[j].enthalpy.as_j_m2()) / rate;
+            assert!(t > 0.);
+            t
+        }
+        #[test]
+        fn sc46_physical_top_crossing_both_halves_and_next_cold_route() {
+            let (p, s) = column(272., 0.2, &[(TF + 1e-6, 20.), (TF, 20.)]);
+            let f = interior(&s, &p);
+            let tc = crossing(&s, &p, &f, 0);
+            let key = NativeGroundEventKey::SoilFreezeTransition { layer: 0 };
+            for (factor, first) in [(1.5, false), (2.5, true)] {
+                let h = factor * tc;
+                let pair = fine(&s, &p, &f, h);
+                assert_eq!(pair.half.state.soil[0].temperature.as_kelvin() <= TF, first);
+                assert!(pair.end.state.soil[0].temperature.as_kelvin() < TF);
+                let journal = if first {
+                    &pair.half.journal
+                } else {
+                    &pair.end.journal
+                };
+                assert!(journal.iter().any(|x| x.event_keys.contains(&key)));
+                let (_, event) = localized(&s, &p, &f, h, std::slice::from_ref(&key));
+                let end = &event.end.state;
+                let rates = stage_rates(end, &p, &boundary(), &f, None).unwrap();
+                assert_eq!(
+                    wet_thermal_step_limit(end, &p, &boundary(), &f, None, &rates).unwrap(),
+                    WetThermalSupport::NotApplicable
+                );
+                let after = checked_step(end, &p, &f, 0.25 * tc);
+                assert!(!event_keys(end, &after.0, &p).contains(&key));
+            }
+        }
+        #[test]
+        fn sc46_physical_rounding_witnesses_preserve_candidate_and_receipt() {
+            let (p, s) = column(272., 0.2, &[(TF + 1e-5, 1e-8)]);
+            let f = interior(&s, &p);
+            let tc = crossing(&s, &p, &f, 0);
+            let upper = 1.5 * tc;
+            let lower = next_up_nonnegative(next_up_nonnegative(next_up_nonnegative(upper)));
+            for (h, negative) in [(upper, false), (lower, true)] {
+                let raw = elementary_with_rates(
+                    &s,
+                    &p,
+                    h,
+                    stage_rates(&s, &p, &boundary(), &f, None).unwrap(),
+                )
+                .unwrap();
+                let a = s.soil[0].enthalpy.as_j_m2();
+                let b = raw.0.soil[0].enthalpy.as_j_m2();
+                let boundary = LF * s.soil[0].total_water.as_kg_m2();
+                let tau = h * (boundary - a) / (b - a);
+                let rounded = a + (tau / h) * (b - a);
+                assert_eq!(
+                    rounded < boundary,
+                    negative,
+                    "h={h:?}, rounded={rounded:?}, boundary={boundary:?}"
+                );
+                assert_ne!(rounded, boundary);
+                let capacity = p.soil_depth_m[0]
+                    * (1. - p.soil_porosity[0])
+                    * p.soil_solid_heat_capacity_j_m3_k[0]
+                    + CW * s.soil[0].total_water.as_kg_m2();
+                let inverse_t = soil_inverse(rounded, s.soil[0].total_water.as_kg_m2(), &p, 0)
+                    .unwrap()
+                    .0;
+                eprintln!(
+                    "SC46 physical roundoff: h={h:.17e}, negative={negative}, Hdeficit={:.17e}, C={capacity:.17e}, quotient={:.17e}, inverse_T={inverse_t:.17e}",
+                    rounded - boundary,
+                    (rounded - boundary) / capacity
+                );
+                assert_eq!(checked_step(&s, &p, &f, h), raw);
+                fine(&s, &p, &f, h);
+                localized(
+                    &s,
+                    &p,
+                    &f,
+                    h,
+                    &[NativeGroundEventKey::SoilFreezeTransition { layer: 0 }],
+                );
+            }
+        }
+        #[test]
+        fn sc46_physical_litter_first_refreshes_remainder_without_false_soil_event() {
+            let (p, s) = column(TF - 0.01, 0.2, &[(TF + 1e-8, 20.)]);
+            let mut f = interior(&s, &p);
+            let tc = crossing(&s, &p, &f, 0);
+            let r = stage_rates(&s, &p, &boundary(), &f, None).unwrap();
+            let fl = -2. * s.litter.enthalpy.as_j_m2() / tc;
+            f.lw_down_w_m2 = SIGMA * s.litter.temperature.as_kelvin().powi(4)
+                + (fl + r.faces[0]) / boundary().emissivity;
+            let raw = checked_step(&s, &p, &f, 1.5 * tc);
+            assert!(raw.0.litter.enthalpy.as_j_m2() > 0.);
+            assert!(raw.0.soil[0].temperature.as_kelvin() < TF);
+            let (event_time, event) = localized(
+                &s,
+                &p,
+                &f,
+                1.5 * tc,
+                &[NativeGroundEventKey::LitterFreezeTransition],
+            );
+            assert!(
+                !event
+                    .events
+                    .contains(&NativeGroundEventKey::SoilFreezeTransition { layer: 0 })
+            );
+            let remaining = 1.5 * tc - event_time;
+            assert!(remaining > 0.);
+            let refreshed = stage_rates(&event.end.state, &p, &boundary(), &f, None).unwrap();
+            assert_eq!(
+                wet_thermal_step_limit(&event.end.state, &p, &boundary(), &f, None, &refreshed)
+                    .unwrap(),
+                WetThermalSupport::NotApplicable
+            );
+            let tail = fine(&event.end.state, &p, &f, remaining);
+            assert!(
+                tail.events.is_empty(),
+                "plateau remainder must not commit the discarded cold-soil forecast"
+            );
+            assert!(tail.end.state.soil[0].temperature.as_kelvin() > TF);
+            assert!(
+                tail.half
+                    .pieces
+                    .iter()
+                    .chain(&tail.end.pieces)
+                    .all(|piece| piece.dt_s > 0. && piece.event_keys.is_empty())
+            );
+            let mut combined = event.half.receipt.clone();
+            add(&mut combined, &event.end.receipt);
+            add(&mut combined, &tail.half.receipt);
+            add(&mut combined, &tail.end.receipt);
+            no_material(&s, &tail.end.state, &p, &combined);
+            eprintln!(
+                "SC46 litter-first remainder: localized={event_time:.17e}, remainder={remaining:.17e}, soil_after_event={:.17e}, soil_after_remainder={:.17e}, later_events={:?}",
+                event.end.state.soil[0].temperature.as_kelvin(),
+                tail.end.state.soil[0].temperature.as_kelvin(),
+                tail.events
+            );
+        }
+        #[test]
+        fn sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic() {
+            let (p, s) = column(TF - 0.01, 0.2, &[(TF + 1e-8, 20.)]);
+            let mut f = interior(&s, &p);
+            let tc = crossing(&s, &p, &f, 0);
+            let r = stage_rates(&s, &p, &boundary(), &f, None).unwrap();
+            f.lw_down_w_m2 = SIGMA * s.litter.temperature.as_kelvin().powi(4)
+                + (-s.litter.enthalpy.as_j_m2() / tc + r.faces[0]) / boundary().emissivity;
+            let pair = fine(&s, &p, &f, tc);
+            assert!(pair.events.is_empty());
+            eprintln!(
+                "R1 fixed coarse tie: tc={tc:?} LW={:?} fine_litter_H={:?} fine_soil_T={:?}",
+                f.lw_down_w_m2, pair.end.state.litter.enthalpy, pair.end.state.soil[0].temperature
+            );
+        }
+        #[test]
+        #[ignore = "Retained original prospective tie premise; execute explicitly as diagnostic expected failure, never acceptance"]
+        fn sc46_physical_r1_original_tie_premise_expected_failure() {
+            let (p, s) = column(TF - 0.01, 0.2, &[(TF + 1e-8, 20.)]);
+            let mut f = interior(&s, &p);
+            let tc = crossing(&s, &p, &f, 0);
+            let r = stage_rates(&s, &p, &boundary(), &f, None).unwrap();
+            f.lw_down_w_m2 = SIGMA * s.litter.temperature.as_kelvin().powi(4)
+                + (-s.litter.enthalpy.as_j_m2() / tc + r.faces[0]) / boundary().emissivity;
+            eprintln!(
+                "Original R1 tie premise: tc={tc:?}, LW={:?}",
+                f.lw_down_w_m2
+            );
+            localized(
+                &s,
+                &p,
+                &f,
+                1.5 * tc,
+                &[
+                    NativeGroundEventKey::LitterFreezeTransition,
+                    NativeGroundEventKey::SoilFreezeTransition { layer: 0 },
+                ],
+            );
+        }
+        #[test]
+        fn sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil() {
+            let (p, s) = column(TF - 0.01, 0.2, &[(TF + 1.238_471_889_443_802e-7, 20.)]);
+            let mut f = interior(&s, &p);
+            f.lw_down_w_m2 = 351.507_682_272_435_83;
+            let keys = [
+                NativeGroundEventKey::LitterFreezeTransition,
+                NativeGroundEventKey::SoilFreezeTransition { layer: 0 },
+            ];
+            let pair = fine(&s, &p, &f, 1.);
+            assert!(pair.half.state.litter.enthalpy.as_j_m2() < 0.);
+            assert!(pair.half.state.soil[0].temperature.as_kelvin() > TF);
+            assert_eq!(pair.events, keys);
+            let (_, result) = localized(&s, &p, &f, 1., &keys);
+            assert_eq!(result.events, keys);
+            let coarse = checked_step(&s, &p, &f, 1.);
+            let mut combined = pair.half.receipt.clone();
+            add(&mut combined, &pair.end.receipt);
+            assert!(
+                lte(
+                    &coarse.0,
+                    &pair.end.state,
+                    &p,
+                    &coarse.1,
+                    &combined,
+                    NativeGroundNumericalProfile::practical()
+                )
+                .unwrap()
+                    <= 1.
+            );
+        }
+        #[test]
+        fn sc46_physical_deeper_existing_route_and_boundary_row_exclusion() {
+            let (p, s) = column(272., 0.2, &[(TF + 1e-6, 20.), (TF, 20.), (TF, 20.)]);
+            let f = interior(&s, &p);
+            let h = 1.5 * crossing(&s, &p, &f, 0);
+            let mut conductances = Vec::new();
+            for (j, soil) in s.soil.iter().enumerate() {
+                let (w, i, _) = soil_phase(
+                    soil.temperature.as_kelvin(),
+                    soil.total_water.as_kg_m2(),
+                    &p,
+                    j,
+                )
+                .unwrap();
+                conductances.push(k_soil(soil.temperature.as_kelvin(), w, i, &p, j).unwrap());
+            }
+            let top = 1. / (p.litter_depth_m / 0.1 + p.soil_depth_m[0] / conductances[0]);
+            let internal = (0..2)
+                .map(|j| {
+                    1. / (p.soil_depth_m[j] / (2. * conductances[j])
+                        + p.soil_depth_m[j + 1] / (2. * conductances[j + 1]))
+                })
+                .collect::<Vec<_>>();
+            for j in 0..3 {
+                let left = if j == 0 { top } else { internal[j - 1] };
+                let right = internal.get(j).copied().unwrap_or(0.);
+                let c = p.soil_depth_m[j]
+                    * (1. - p.soil_porosity[j])
+                    * p.soil_solid_heat_capacity_j_m3_k[j]
+                    + CW * 20.;
+                let weights = [1. - h * (left + right) / c, h * left / c, h * right / c];
+                assert!(weights[0] >= 0.5);
+                assert!(weights.iter().all(|w| *w >= 0.));
+                assert!((weights.iter().sum::<f64>() - 1.).abs() < 1e-15);
+            }
+            let raw = checked_step(&s, &p, &f, h);
+            assert!(raw.0.soil[0].temperature.as_kelvin() < TF);
+            assert!(
+                raw.0.soil[1..]
+                    .iter()
+                    .all(|v| v.temperature.as_kelvin() >= TF)
+            );
+            let (p, s) = column(272., 0.2, &[(TF - 1., 20.), (TF + 1e-6, 20.), (TF, 20.)]);
+            let f = interior(&s, &p);
+            let r = stage_rates(&s, &p, &boundary(), &f, None).unwrap();
+            assert_eq!(
+                wet_thermal_step_limit(&s, &p, &boundary(), &f, None, &r).unwrap(),
+                WetThermalSupport::NotApplicable
+            );
+            let h = 1.5 * crossing(&s, &p, &f, 1);
+            fine(&s, &p, &f, h);
+            localized(
+                &s,
+                &p,
+                &f,
+                h,
+                &[NativeGroundEventKey::SoilFreezeTransition { layer: 1 }],
+            );
+        }
+        #[test]
+        fn sc46_physical_soil_soil_grouped_tie_existing_route() {
+            let (p, seed) = column(272., 0.2, &[(TF + 1e-6, 20.), (272., 20.), (TF, 20.)]);
+            let f = interior(&seed, &p);
+            let rates = stage_rates(&seed, &p, &boundary(), &f, None).unwrap();
+            let kt = rates.faces[0] / (272. - seed.soil[0].temperature.as_kelvin());
+            let ki = rates.faces[1] / (seed.soil[0].temperature.as_kelvin() - 272.);
+            let a = ki * (TF - 272.);
+            let b = kt * (TF - 272.) + a;
+            let delta = 1e-6 * a / (kt * 1e-6 + b);
+            let (p, s) = column(
+                272.,
+                0.2,
+                &[(TF + 1e-6, 20.), (272., 20.), (TF + delta, 20.)],
+            );
+            let f = interior(&s, &p);
+            let h = 1.5 * crossing(&s, &p, &f, 0);
+            let (_, event) = localized(
+                &s,
+                &p,
+                &f,
+                h,
+                &[
+                    NativeGroundEventKey::SoilFreezeTransition { layer: 0 },
+                    NativeGroundEventKey::SoilFreezeTransition { layer: 2 },
+                ],
+            );
+            assert_eq!(
+                event.events,
+                vec![
+                    NativeGroundEventKey::SoilFreezeTransition { layer: 0 },
+                    NativeGroundEventKey::SoilFreezeTransition { layer: 2 }
+                ]
+            );
+        }
+        #[test]
+        fn sc46_physical_exact_tf_direction_matrix_and_fresh_start() {
+            for (frozen, direction) in [
+                (true, -1),
+                (true, 0),
+                (true, 1),
+                (false, -1),
+                (false, 0),
+                (false, 1),
+            ] {
+                let tl = if direction == 0 {
+                    TF
+                } else if frozen {
+                    272.
+                } else {
+                    280.
+                };
+                let layers = if direction < 0 && !frozen {
+                    vec![(TF, 20.), (250., 20.)]
+                } else if direction > 0 && frozen {
+                    vec![(TF, 20.), (280., 20.)]
+                } else {
+                    vec![(TF, 20.)]
+                };
+                let (p, mut s) = column(tl, 0.2, &layers);
+                if frozen && direction == 0 {
+                    s.litter.enthalpy = energy(0.).unwrap();
+                    s.litter.liquid = mass(0.).unwrap();
+                    s.litter.ice = mass(0.2).unwrap();
+                }
+                let mut f = interior(&s, &p);
+                if direction == 0 {
+                    let ta = TF + if frozen { -1. } else { 1. };
+                    f.boundary_temperature = temp(ta).unwrap();
+                    f.lw_down_w_m2 = SIGMA * ta.powi(4);
+                }
+                let r = stage_rates(&s, &p, &boundary(), &f, None).unwrap();
+                let flux = r.faces[0] - r.faces.get(1).copied().unwrap_or(0.);
+                assert_eq!(
+                    flux.total_cmp(&0.),
+                    match direction {
+                        -1 => std::cmp::Ordering::Less,
+                        0 => std::cmp::Ordering::Equal,
+                        _ => std::cmp::Ordering::Greater,
+                    }
+                );
+                let selected = wet_thermal_step_limit(&s, &p, &boundary(), &f, None, &r).unwrap();
+                if direction < 0 {
+                    assert_eq!(
+                        selected,
+                        if frozen {
+                            WetThermalSupport::NotApplicable
+                        } else {
+                            WetThermalSupport::Rejected
+                        }
+                    );
+                } else {
+                    assert!(matches!(selected, WetThermalSupport::Limited(_)));
+                    let next = checked_step(&s, &p, &f, 1e-4);
+                    let next_rates = stage_rates(&next.0, &p, &boundary(), &f, None).unwrap();
+                    let refreshed =
+                        wet_thermal_step_limit(&next.0, &p, &boundary(), &f, None, &next_rates)
+                            .unwrap();
+                    if frozen && direction == 0 {
+                        assert_eq!(refreshed, WetThermalSupport::NotApplicable);
+                    }
+                }
+            }
+        }
+        fn norm(a: &NativeGroundState, b: &NativeGroundState) -> f64 {
+            (a.litter.temperature.as_kelvin() - b.litter.temperature.as_kelvin())
+                .abs()
+                .max(
+                    a.soil
+                        .iter()
+                        .zip(&b.soil)
+                        .map(|(a, b)| (a.temperature.as_kelvin() - b.temperature.as_kelvin()).abs())
+                        .fold(0., f64::max),
+                )
+        }
+        #[test]
+        fn sc46_physical_two_fresh_halves_both_sign_maxnorm() {
+            let (p, origin) = column(272., 0.2, &[(280., 20.), (280., 20.)]);
+            let f = interior(&origin, &p);
+            let half = 0.125;
+            for coordinate in 0..3 {
+                let mut ends = Vec::new();
+                let mut starts = Vec::new();
+                let mut mids = Vec::new();
+                for sign in [-1., 1.] {
+                    let mut tl = 272.;
+                    let mut ts = [280., 280.];
+                    if coordinate == 0 {
+                        tl += sign * 1e-6;
+                    } else {
+                        ts[coordinate - 1] += sign * 1e-6;
+                    }
+                    let (_, s) = column(tl, 0.2, &[(ts[0], 20.), (ts[1], 20.)]);
+                    let first = checked_step(&s, &p, &f, half);
+                    let second = checked_step(&first.0, &p, &f, half);
+                    starts.push(s);
+                    mids.push(first.0);
+                    ends.push(second.0);
+                }
+                let initial = norm(&starts[0], &starts[1]);
+                let first = norm(&mids[0], &mids[1]);
+                let second = norm(&ends[0], &ends[1]);
+                assert!(
+                    first <= initial + 1e-12,
+                    "coordinate={coordinate} first={first} initial={initial}"
+                );
+                assert!(
+                    second <= initial + 1e-12,
+                    "coordinate={coordinate} composed={second} initial={initial}"
+                );
+            }
+        }
+        #[test]
+        fn sc46_physical_ice_deadband_endpoints_outside_and_exclusions() {
+            let (p, s) = column(272., 0.2, &[(280., 20.)]);
+            let qi = qsat(272., boundary().pressure_pa, true).unwrap();
+            let a = 0.5 * (1. - (std::f64::consts::PI * 0.2 / (120. * p.litter_depth_m)).cos());
+            let lower = a * qi;
+            for q in [lower, qi] {
+                let f = forcing(272., q);
+                let r = stage_rates(&s, &p, &boundary(), &f, None).unwrap();
+                assert_eq!(r.el, 0.);
+                assert_eq!(r.ei, 0.);
+                assert!(matches!(
+                    wet_thermal_step_limit(&s, &p, &boundary(), &f, None, &r).unwrap(),
+                    WetThermalSupport::Limited(_)
+                ));
+            }
+            for q in [next_down_nonnegative(lower), next_up_nonnegative(qi)] {
+                let f = forcing(272., q);
+                let r = stage_rates(&s, &p, &boundary(), &f, None).unwrap();
+                assert_ne!(r.ei, 0.);
+                assert_eq!(
+                    wet_thermal_step_limit(&s, &p, &boundary(), &f, None, &r).unwrap(),
+                    WetThermalSupport::NotApplicable
+                );
+                let end = elementary(&s, &p, &boundary(), &f, None, 1e-6).unwrap();
+                closure(&s, &end.0, &p, &end.1).unwrap();
+            }
+            for capacity in [false, true] {
+                let m = if capacity {
+                    120. * p.litter_depth_m
+                } else {
+                    0.
+                };
+                let (_, mut value) = column(272., m, &[(280., 20.)]);
+                if capacity {
+                    value.litter.capacity_state = NativeGroundCapacityState::CapacityActive;
+                }
+                let f = forcing(272., if capacity { qi } else { qi * 0.5 });
+                let r = stage_rates(&value, &p, &boundary(), &f, None).unwrap();
+                assert_eq!(
+                    wet_thermal_step_limit(&value, &p, &boundary(), &f, None, &r).unwrap(),
+                    WetThermalSupport::NotApplicable
+                );
+            }
+        }
+        #[test]
+        fn sc46_physical_selected_failure_no_fallback_and_public_rollback() {
+            let (p, s) = column(272., 0.2, &[(280., 20.)]);
+            let upper = qsat(272., boundary().pressure_pa, true).unwrap();
+            let mut f = forcing(250., next_down_nonnegative(upper));
+            let h = 0.1;
+            support(&s, &p, &f, h);
+            let raw = elementary_with_rates(
+                &s,
+                &p,
+                h,
+                stage_rates(&s, &p, &boundary(), &f, None).unwrap(),
+            )
+            .unwrap();
+            let saved = raw.clone();
+            assert!(
+                !wet_thermal_candidate_certificate(&s, &raw.0, &p, &boundary(), &f, None, h)
+                    .unwrap()
+            );
+            assert_eq!(raw, saved);
+            assert!(matches!(
+                elementary(&s, &p, &boundary(), &f, None, h),
+                Err(TrialFailure::NumericalSupportLimited)
+            ));
+            assert!(matches!(
+                fine_probe(&s, &p, &boundary(), &f, None, h).unwrap(),
+                FineOutcome::NumericalSupportLimited { .. }
+            ));
+            let mut state = s.clone();
+            let mut trace = Vec::new();
+            let result = advance_native_ground(
+                &mut state,
+                &p,
+                &boundary(),
+                &f,
+                &interval(),
+                h,
+                Some(&mut trace),
+            );
+            assert!(
+                matches!(result, Err(NativeGroundError::Numerical(_))),
+                "{result:?}"
+            );
+            assert_eq!(state, s);
+            assert!(trace.is_empty());
+            f.lw_down_w_m2 = f64::NAN;
+            assert!(matches!(
+                elementary(&s, &p, &boundary(), &f, None, h),
+                Err(TrialFailure::Guard(NativeGroundError::Numerical(
+                    "surface flux domain"
+                )))
+            ));
+            let before = state.clone();
+            assert!(
+                advance_native_ground(
+                    &mut state,
+                    &p,
+                    &boundary(),
+                    &f,
+                    &interval(),
+                    h,
+                    Some(&mut trace)
+                )
+                .is_err()
+            );
+            assert_eq!(state, before);
+            assert!(trace.is_empty());
+        }
+        #[test]
+        fn sc46_physical_above_selected_ceiling_rejects_unchanged() {
+            let (p, s) = column(272., 0.2, &[(280., 20.)]);
+            let f = interior(&s, &p);
+            let r = stage_rates(&s, &p, &boundary(), &f, None).unwrap();
+            let WetThermalSupport::Limited(limit) =
+                wet_thermal_step_limit(&s, &p, &boundary(), &f, None, &r).unwrap()
+            else {
+                panic!("selected fixture")
+            };
+            let original = s.clone();
+            assert!(matches!(
+                elementary(&s, &p, &boundary(), &f, None, next_up_nonnegative(limit)),
+                Err(TrialFailure::NumericalSupportLimited)
+            ));
+            assert_eq!(s, original);
+        }
     }
 }

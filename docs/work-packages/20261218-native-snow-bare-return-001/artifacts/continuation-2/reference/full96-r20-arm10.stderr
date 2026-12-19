@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/assemble-full96-r20.source.py", line 52, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/assemble-full96-r20.source.py", line 43, in main
+    result = base.assemble(args.arm)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/assemble_full96_r12_reference.py", line 198, in assemble
+    pr=prefix_rows(p,arm); ow=owner_rows(own,arm,pr[-1]['post']);
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/assemble_full96_r12_reference.py", line 151, in owner_rows
+    if o.get('authenticated_sentinel')!='REFERENCE_FAILURE + ContactCandidate on both retained arms': fail('owner sentinel')
+                                                                                                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/assemble_full96_r12_reference.py", line 26, in fail
+    def fail(m): raise ValueError(m)
+                 ^^^^^^^^^^^^^^^^^^^
+ValueError: owner sentinel

@@ -1,0 +1,52 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.84s
+────────────
+ Nextest run ID 0efe4e0c-4e13-40ba-a962-a05f6ea5e7b2 with nextest profile: default
+    Starting 41 tests across 8 binaries (943 tests skipped)
+        FAIL [   0.003s] (39/41) openwepp-hillslope-output native_daily_sink::tests::v4_common_snow_telescope_rejects_heat_melt_and_join_poison
+  stdout ───
+
+    running 1 test
+    test native_daily_sink::tests::v4_common_snow_telescope_rejects_heat_melt_and_join_poison ... FAILED
+
+    failures:
+
+    failures:
+        native_daily_sink::tests::v4_common_snow_telescope_rejects_heat_melt_and_join_poison
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_daily_sink::tests::v4_common_snow_telescope_rejects_heat_melt_and_join_poison' (2171135) panicked at crates/openwepp-hillslope-output/src/native_daily_sink.rs:2497:9:
+    assertion failed: super::v4_snow_residuals(&heat).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 2 tests still running
+────────────
+     Summary [   8.558s] 41 tests run: 40 passed, 1 failed, 943 skipped
+        FAIL [   0.003s] (39/41) openwepp-hillslope-output native_daily_sink::tests::v4_common_snow_telescope_rejects_heat_melt_and_join_poison
+  stdout ───
+
+    running 1 test
+    test native_daily_sink::tests::v4_common_snow_telescope_rejects_heat_melt_and_join_poison ... FAILED
+
+    failures:
+
+    failures:
+        native_daily_sink::tests::v4_common_snow_telescope_rejects_heat_melt_and_join_poison
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_daily_sink::tests::v4_common_snow_telescope_rejects_heat_melt_and_join_poison' (2171135) panicked at crates/openwepp-hillslope-output/src/native_daily_sink.rs:2497:9:
+    assertion failed: super::v4_snow_residuals(&heat).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,81 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0425]: cannot find value `x` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:403:52
+    |
+403 | ...   eprintln!("COMMON_NODE_MASS_COMPARE x={x:.17e} dx={dx:.17e} state={coarse_fine_state}/{fine_replay_state} integrals={coarse_f...
+    |                                              ^ not found in this scope
+
+error[E0425]: cannot find value `dx` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:403:64
+    |
+403 | ...   eprintln!("COMMON_NODE_MASS_COMPARE x={x:.17e} dx={dx:.17e} state={coarse_fine_state}/{fine_replay_state} integrals={coarse_f...
+    |                                                          ^^ not found in this scope
+
+error[E0425]: cannot find value `coarse_fine_state` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:403:80
+    |
+403 | ...   eprintln!("COMMON_NODE_MASS_COMPARE x={x:.17e} dx={dx:.17e} state={coarse_fine_state}/{fine_replay_state} integrals={coarse_f...
+    |                                                                          ^^^^^^^^^^^^^^^^^
+    |
+help: a local variable with a similar name exists
+    |
+403 -             eprintln!("COMMON_NODE_MASS_COMPARE x={x:.17e} dx={dx:.17e} state={coarse_fine_state}/{fine_replay_state} integrals={coarse_fine_integrals}/{fine_replay_integrals} time={coarse_fine_time}/{fine_replay_time} progress={progress}");
+403 +             eprintln!("COMMON_NODE_MASS_COMPARE x={x:.17e} dx={dx:.17e} state={coarse_state}/{fine_replay_state} integrals={coarse_fine_integrals}/{fine_replay_integrals} time={coarse_fine_time}/{fine_replay_time} progress={progress}");
+    |
+
+error[E0425]: cannot find value `fine_replay_state` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:403:100
+    |
+403 | ...e} dx={dx:.17e} state={coarse_fine_state}/{fine_replay_state} integrals={coarse_fine_integrals}/{fine_replay_integrals} time={co...
+    |                                               ^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `coarse_fine_integrals` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:403:130
+    |
+403 | ...e={coarse_fine_state}/{fine_replay_state} integrals={coarse_fine_integrals}/{fine_replay_integrals} time={coarse_fine_time}/{fin...
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: a local variable with a similar name exists
+    |
+403 -             eprintln!("COMMON_NODE_MASS_COMPARE x={x:.17e} dx={dx:.17e} state={coarse_fine_state}/{fine_replay_state} integrals={coarse_fine_integrals}/{fine_replay_integrals} time={coarse_fine_time}/{fine_replay_time} progress={progress}");
+403 +             eprintln!("COMMON_NODE_MASS_COMPARE x={x:.17e} dx={dx:.17e} state={coarse_fine_state}/{fine_replay_state} integrals={coarse_integrals}/{fine_replay_integrals} time={coarse_fine_time}/{fine_replay_time} progress={progress}");
+    |
+
+error[E0425]: cannot find value `fine_replay_integrals` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:403:154
+    |
+403 | ...ine_replay_state} integrals={coarse_fine_integrals}/{fine_replay_integrals} time={coarse_fine_time}/{fine_replay_time} progress=...
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^
+    |
+help: a local variable with a similar name exists
+    |
+403 -             eprintln!("COMMON_NODE_MASS_COMPARE x={x:.17e} dx={dx:.17e} state={coarse_fine_state}/{fine_replay_state} integrals={coarse_fine_integrals}/{fine_replay_integrals} time={coarse_fine_time}/{fine_replay_time} progress={progress}");
+403 +             eprintln!("COMMON_NODE_MASS_COMPARE x={x:.17e} dx={dx:.17e} state={coarse_fine_state}/{fine_replay_state} integrals={coarse_fine_integrals}/{fine_integrals} time={coarse_fine_time}/{fine_replay_time} progress={progress}");
+    |
+
+error[E0425]: cannot find value `coarse_fine_time` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:403:183
+    |
+403 | ...ne_integrals}/{fine_replay_integrals} time={coarse_fine_time}/{fine_replay_time} progress={progress}");
+    |                                                ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `fine_replay_time` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:403:202
+    |
+403 | ..._replay_integrals} time={coarse_fine_time}/{fine_replay_time} progress={progress}");
+    |                                                ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `progress` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:403:230
+    |
+403 | ...{coarse_fine_time}/{fine_replay_time} progress={progress}");
+    |                                                    ^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 9 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

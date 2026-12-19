@@ -1,0 +1,70 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0599]: no method named `expect` found for enum `WarmWetSupport` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6882:14
+     |
+4045 |   enum WarmWetSupport {
+     |   ------------------- method `expect` not found for this enum
+...
+6880 |           let support = warm_wet_step_limit(&start, &p, &b, &f, None, &rates)
+     |                         -----------------------------------------------------
+     |                         |
+     |  _______________________method `expect` is available on `Result<WarmWetSupport, native_ground::NativeGroundError>`
+     | |
+6881 | |             .expect("crossing support")
+6882 | |             .expect("warm support");
+     | |             -^^^^^^ method not found in `WarmWetSupport`
+     | |_____________|
+     |
+
+error[E0599]: no method named `expect` found for enum `WarmWetSupport` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6912:14
+     |
+4045 |   enum WarmWetSupport {
+     |   ------------------- method `expect` not found for this enum
+...
+6910 |           let first = warm_wet_step_limit(&warm, &p, &b, &warming, None, &warming_rates)
+     |                       ------------------------------------------------------------------
+     |                       |
+     |  _____________________method `expect` is available on `Result<WarmWetSupport, native_ground::NativeGroundError>`
+     | |
+6911 | |             .expect("warm support")
+6912 | |             .expect("warm branch");
+     | |             -^^^^^^ method not found in `WarmWetSupport`
+     | |_____________|
+     |
+
+error[E0599]: no method named `expect` found for enum `WarmWetSupport` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6921:14
+     |
+4045 |   enum WarmWetSupport {
+     |   ------------------- method `expect` not found for this enum
+...
+6919 |           let second = warm_wet_step_limit(&first_half, &p, &b, &warming, None, &second_rates)
+     |                        -----------------------------------------------------------------------
+     |                        |
+     |  ______________________method `expect` is available on `Result<WarmWetSupport, native_ground::NativeGroundError>`
+     | |
+6920 | |             .expect("fresh second-half support")
+6921 | |             .expect("second warm branch");
+     | |             -^^^^^^ method not found in `WarmWetSupport`
+     | |_____________|
+     |
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6935:13
+     |
+6935 |             None
+     |             ^^^^ expected `WarmWetSupport`, found `Option<_>`
+     |
+     = note: expected enum `WarmWetSupport`
+                found enum `std::option::Option<_>`
+
+Some errors have detailed explanations: E0308, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

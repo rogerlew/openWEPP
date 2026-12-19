@@ -1,0 +1,107 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: variable does not need to be mutable
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5634:13
+     |
+5634 |         let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+     |             ----^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10061:28
+      |
+10061 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            ----^^^^^
+      |                            |
+      |                            help: remove this `mut`
+
+error[E0384]: cannot assign twice to immutable variable `input`
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10123:9
+      |
+10102 |         let (_, mut cover, input) = contact_fixture();
+      |                            ----- first assignment to `input`
+...
+10123 |         input = replacement_input;
+      |         ^^^^^ cannot assign twice to immutable variable
+      |
+help: consider making this binding mutable
+      |
+10102 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            +++
+help: to modify the original value, take a borrow instead
+      |
+10102 |         let (_, mut cover, ref mut input) = contact_fixture();
+      |                            +++++++
+
+error[E0382]: use of moved value: `initial`
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10124:57
+      |
+10103 |         let mut initial = state(0., 0.);
+      |             ----------- move occurs because `initial` has type `native_ground::NativeGroundState`, which does not implement the `Copy` trait
+...
+10110 |         let mut owner = NativeGroundConsumer::new(parameters(), initial).expect("wet owner");
+      |                                                                 ------- value moved here
+...
+10124 |         owner = NativeGroundConsumer::new(parameters(), initial).expect("wet owner");
+      |                                                         ^^^^^^^ value used here after move
+      |
+note: consider changing this parameter type in method `new` to borrow instead if owning the value isn't necessary
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:1893:16
+      |
+ 1891 |     pub fn new(
+      |            --- in this method
+ 1892 |         parameters: NativeGroundParameters,
+ 1893 |         state: NativeGroundState,
+      |                ^^^^^^^^^^^^^^^^^ this parameter takes ownership of the value
+help: consider cloning the value if the performance cost is acceptable
+      |
+10110 |         let mut owner = NativeGroundConsumer::new(parameters(), initial.clone()).expect("wet owner");
+      |                                                                        ++++++++
+
+error[E0594]: cannot assign to `input.bare.forcing.specific_humidity_kg_kg`, as `input` is not declared as mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10125:9
+      |
+10125 |         input.bare.forcing.specific_humidity_kg_kg = 0.0043;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ cannot assign
+      |
+help: consider changing this to be mutable
+      |
+10102 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            +++
+
+error[E0594]: cannot assign to `input.bare.forcing.boundary_temperature`, as `input` is not declared as mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10126:9
+      |
+10126 |         input.bare.forcing.boundary_temperature = temp(276.0).expect("supported air");
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ cannot assign
+      |
+help: consider changing this to be mutable
+      |
+10102 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            +++
+
+error[E0594]: cannot assign to `input.bare.forcing.lw_down_w_m2`, as `input` is not declared as mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10127:9
+      |
+10127 |         input.bare.forcing.lw_down_w_m2 = 329.039_521_471_892_95;
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ cannot assign
+      |
+help: consider changing this to be mutable
+      |
+10102 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            +++
+
+Some errors have detailed explanations: E0382, E0384, E0594.
+For more information about an error, try `rustc --explain E0382`.
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 5 previous errors; 2 warnings emitted
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator --package openwepp-runner` exited with code 101

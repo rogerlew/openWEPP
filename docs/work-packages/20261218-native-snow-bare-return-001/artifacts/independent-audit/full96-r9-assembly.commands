@@ -1,0 +1,2 @@
+tools/dev/develop bash -lc '.venv/bin/python artifacts/independent-audit/assemble_full96_reference.py --arm 10 --tail artifacts/independent-audit/wet-bare-r9-arm10.json --output artifacts/independent-audit/full96-r9-arm10.json'
+tools/dev/develop bash -lc '.venv/bin/python artifacts/independent-audit/assemble_full96_reference.py --arm 3 --tail artifacts/independent-audit/wet-bare-r9-arm3.json --output artifacts/independent-audit/full96-r9-arm3.json'

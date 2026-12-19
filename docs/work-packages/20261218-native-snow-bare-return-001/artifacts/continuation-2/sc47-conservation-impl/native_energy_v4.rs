@@ -1,0 +1,1097 @@
+//! Raw SC47 owner epochs. No advertised balance is an input.
+#![allow(clippy::many_single_char_names)] // H/Q and signed leaf operands follow the contract notation.
+use serde::{Deserialize, Serialize};
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnergyClockIdentityV4 {
+    pub tile: u64,
+    pub provider: u64,
+    pub ordinal: u64,
+    pub exact_start_seconds: u64,
+    pub exact_end_seconds: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnergyBalanceV4 {
+    pub residual_j_m2: f64,
+    pub scale_j_m2: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OwnerEnergyBalancesV4 {
+    pub snow: Option<EnergyBalanceV4>,
+    pub litter: Option<EnergyBalanceV4>,
+    pub joint_surface: Option<EnergyBalanceV4>,
+    pub soil: [EnergyBalanceV4; 10],
+    pub system: EnergyBalanceV4,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClockEnergyBalancesV4 {
+    pub identity: EnergyClockIdentityV4,
+    pub balances: OwnerEnergyBalancesV4,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EnergyOwnershipTransferKindV4 {
+    MergeSurface,
+    RetireJoint,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnergyOwnershipTransferV4 {
+    pub identity: EnergyClockIdentityV4,
+    pub kind: EnergyOwnershipTransferKindV4,
+    pub elapsed_s: f64,
+    pub balance: EnergyBalanceV4,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnergyAccountingV4 {
+    pub scope: EnergyAccountingScopeV4,
+    pub clocks: Vec<ClockEnergyBalancesV4>,
+    pub ownership_transfers: Vec<EnergyOwnershipTransferV4>,
+    pub daily: OwnerEnergyBalancesV4,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EnergyAccountingScopeV4 {
+    #[serde(rename = "snow_litter_soil_owner_epochs")]
+    SnowLitterSoilOwnerEpochs,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MaterialResidualsV4 {
+    pub mass_kg_m2: f64,
+    pub liquid_kg_m2: f64,
+    pub ice_kg_m2: f64,
+    pub mass_scale_kg_m2: f64,
+    pub liquid_scale_kg_m2: f64,
+    pub ice_scale_kg_m2: f64,
+}
+
+#[derive(Debug)]
+pub enum NativeEnergyError {
+    Invalid { field: &'static str },
+    Serialize,
+}
+use serde_json::Value;
+type Result<T> = std::result::Result<T, NativeEnergyError>;
+fn invalid<T>() -> Result<T> {
+    Err(NativeEnergyError::Invalid {
+        field: "native_daily_v4.owner_energy",
+    })
+}
+fn get<'a>(v: &'a Value, key: &str) -> Result<&'a Value> {
+    v.get(key).ok_or(NativeEnergyError::Invalid {
+        field: "native_daily_v4.owner_operand",
+    })
+}
+fn n(v: &Value, key: &str) -> Result<f64> {
+    num(get(v, key)?)
+}
+fn num(v: &Value) -> Result<f64> {
+    v.as_f64()
+        .filter(|x| x.is_finite())
+        .ok_or(NativeEnergyError::Invalid {
+            field: "native_daily_v4.owner_operand",
+        })
+}
+fn arr<'a>(v: &'a Value, key: &str, len: usize) -> Result<&'a Vec<Value>> {
+    let a = get(v, key)?
+        .as_array()
+        .ok_or(NativeEnergyError::Serialize)?;
+    if a.len() != len {
+        return invalid();
+    }
+    Ok(a)
+}
+fn eq(a: f64, b: f64) -> Result<()> {
+    if a != b {
+        return invalid();
+    }
+    Ok(())
+}
+fn checked(r: f64, s: f64) -> Result<EnergyBalanceV4> {
+    if !r.is_finite() || !s.is_finite() || s < 0. || r.abs() > 1e-6 + 1e-8 * s {
+        return invalid();
+    }
+    Ok(EnergyBalanceV4 {
+        residual_j_m2: r,
+        scale_j_m2: s,
+    })
+}
+#[derive(Clone, Default)]
+struct Epoch {
+    start: f64,
+    end: f64,
+    terms: Vec<f64>,
+}
+#[derive(Clone, Default)]
+struct Book {
+    epochs: Vec<Epoch>,
+    active: bool,
+}
+impl Book {
+    fn leaf(&mut self, start: f64, end: f64, terms: &[f64]) -> Result<()> {
+        checked(
+            end - start + terms.iter().sum::<f64>(),
+            start.abs() + end.abs() + terms.iter().map(|x| x.abs()).sum::<f64>(),
+        )?;
+        if self.active {
+            let e = self.epochs.last_mut().ok_or(NativeEnergyError::Serialize)?;
+            eq(e.end, start)?;
+            e.end = end;
+            e.terms.extend_from_slice(terms);
+        } else {
+            self.epochs.push(Epoch {
+                start,
+                end,
+                terms: terms.to_vec(),
+            });
+            self.active = true;
+        }
+        Ok(())
+    }
+    fn finish(&self) -> Result<Option<EnergyBalanceV4>> {
+        if self.epochs.is_empty() {
+            return Ok(None);
+        }
+        let mut r = 0.;
+        let mut s = 0.;
+        for e in &self.epochs {
+            r += e.end - e.start;
+            s += e.start.abs() + e.end.abs();
+            for t in &e.terms {
+                r += t;
+                s += t.abs();
+            }
+        }
+        Ok(Some(checked(r, s)?))
+    }
+}
+#[derive(Clone, Default)]
+struct SystemBook {
+    start: Option<Vec<f64>>,
+    end: Vec<f64>,
+    terms: Vec<f64>,
+    faces: Vec<f64>,
+}
+impl SystemBook {
+    fn balance(pre: &[f64], post: &[f64], terms: &[f64], faces: &[f64]) -> Result<EnergyBalanceV4> {
+        checked(
+            post.iter().sum::<f64>() - pre.iter().sum::<f64>() + terms.iter().sum::<f64>(),
+            pre.iter()
+                .chain(post)
+                .chain(terms)
+                .chain(faces)
+                .map(|x| x.abs())
+                .sum(),
+        )
+    }
+    fn append(&mut self, pre: &[f64], post: &[f64], terms: &[f64], faces: &[f64]) -> Result<()> {
+        Self::balance(pre, post, terms, faces)?;
+        if self.start.is_some() {
+            if self.end != pre {
+                return invalid();
+            }
+        } else {
+            self.start = Some(pre.to_vec());
+        }
+        self.end = post.to_vec();
+        self.terms.extend_from_slice(terms);
+        self.faces.extend_from_slice(faces);
+        Ok(())
+    }
+    fn finish(&self) -> Result<EnergyBalanceV4> {
+        Self::balance(
+            self.start.as_ref().ok_or(NativeEnergyError::Serialize)?,
+            &self.end,
+            &self.terms,
+            &self.faces,
+        )
+    }
+}
+#[derive(Clone, Default)]
+struct Books {
+    owners: [Book; 13],
+    system: SystemBook,
+}
+impl Books {
+    fn leaf(&mut self, owner: usize, start: f64, end: f64, terms: &[f64]) -> Result<()> {
+        self.owners[owner].leaf(start, end, terms)
+    }
+    fn close(&mut self, owner: usize) {
+        self.owners[owner].active = false;
+    }
+    fn system(&mut self, pre: &[f64], post: &[f64], terms: &[f64], faces: &[f64]) -> Result<()> {
+        self.system.append(pre, post, terms, faces)
+    }
+    fn finish(&self, final_stores: &[f64]) -> Result<OwnerEnergyBalancesV4> {
+        if self.system.end != final_stores {
+            return invalid();
+        }
+        let mut soils = Vec::new();
+        for b in &self.owners[3..] {
+            soils.push(b.finish()?.ok_or(NativeEnergyError::Serialize)?);
+        }
+        Ok(OwnerEnergyBalancesV4 {
+            snow: self.owners[0].finish()?,
+            litter: self.owners[1].finish()?,
+            joint_surface: self.owners[2].finish()?,
+            soil: soils.try_into().map_err(|_| NativeEnergyError::Serialize)?,
+            system: self.system.finish()?,
+        })
+    }
+}
+#[derive(Clone)]
+enum Action {
+    Leaf(usize, f64, f64, Vec<f64>),
+    Close(usize),
+}
+#[derive(Default)]
+struct RawClock {
+    actions: Vec<Action>,
+    external: Vec<f64>,
+    faces: Vec<f64>,
+}
+impl RawClock {
+    fn leaf(&mut self, i: usize, a: f64, b: f64, t: Vec<f64>) {
+        self.actions.push(Action::Leaf(i, a, b, t));
+    }
+    fn close(&mut self, i: usize) {
+        self.actions.push(Action::Close(i));
+    }
+    fn apply(&self, b: &mut Books, pre: &[f64], post: &[f64]) -> Result<()> {
+        for a in &self.actions {
+            match a {
+                Action::Leaf(i, x, y, t) => b.leaf(*i, *x, *y, t)?,
+                Action::Close(i) => b.close(*i),
+            }
+        }
+        b.system(pre, post, &self.external, &self.faces)
+    }
+}
+fn stores(state: &Value, snow: Option<f64>) -> Result<Vec<f64>> {
+    let mut out = vec![n(get(state, "litter")?, "enthalpy_j_m2")?];
+    for s in arr(state, "soil", 10)? {
+        out.push(n(s, "enthalpy_j_m2")?);
+    }
+    if let Some(h) = snow {
+        out.push(h);
+    }
+    Ok(out)
+}
+fn snow(v: &Value) -> Result<Option<f64>> {
+    if v.is_null() {
+        Ok(None)
+    } else {
+        let m = n(v, "mass_kg_m2")?;
+        if m < 0. {
+            return invalid();
+        }
+        let h = n(v, "enthalpy_j_m2")?;
+        if m == 0. {
+            eq(h, 0.)?;
+            Ok(None)
+        } else {
+            Ok(Some(h))
+        }
+    }
+}
+fn soil(g: &Value, r: &mut RawClock) -> Result<()> {
+    let pre = arr(get(g, "pre_state")?, "soil", 10)?;
+    let post = arr(get(g, "post_state")?, "soil", 10)?;
+    let debit = arr(g, "internal_owner_debits_j_m2", 9)?;
+    let credit = arr(g, "internal_receiver_credits_j_m2", 9)?;
+    let top = n(g, "top_litter_debit_j_m2")?;
+    let recv = n(g, "top_soil_credit_j_m2")?;
+    eq(top, -recv)?;
+    r.faces.extend([top, recv]);
+    for i in 0..9 {
+        let d = num(&debit[i])?;
+        let c = num(&credit[i])?;
+        eq(d, -c)?;
+        r.faces.extend([d, c]);
+    }
+    for i in 0..10 {
+        r.leaf(
+            i + 3,
+            n(&pre[i], "enthalpy_j_m2")?,
+            n(&post[i], "enthalpy_j_m2")?,
+            vec![
+                if i == 0 { recv } else { num(&credit[i - 1])? },
+                if i == 9 { 0. } else { num(&debit[i])? },
+            ],
+        );
+    }
+    Ok(())
+}
+fn ordinary(g: &Value, drain: f64, r: &mut RawClock) -> Result<()> {
+    let l = get(g, "ledger")?;
+    let t = vec![
+        -n(l, "q_sw_j_m2")?,
+        -n(l, "q_lw_j_m2")?,
+        n(l, "sensible_j_m2")?,
+        n(g, "snow_contact_out_j_m2")?,
+        n(g, "top_litter_debit_j_m2")?,
+        -n(l, "liquid_energy_in_j_m2")?,
+        n(l, "liquid_energy_out_j_m2")?,
+        -n(l, "ice_energy_in_j_m2")?,
+        n(l, "ice_energy_out_j_m2")?,
+        -n(l, "rain_energy_in_j_m2")?,
+        n(l, "drain_energy_out_j_m2")?,
+        -drain,
+    ];
+    checked(
+        n(l, "vapor_energy_in_j_m2")?
+            - n(l, "liquid_energy_in_j_m2")?
+            - n(l, "ice_energy_in_j_m2")?,
+        n(l, "vapor_energy_in_j_m2")?.abs()
+            + n(l, "liquid_energy_in_j_m2")?.abs()
+            + n(l, "ice_energy_in_j_m2")?.abs(),
+    )?;
+    checked(
+        n(l, "vapor_energy_out_j_m2")?
+            - n(l, "liquid_energy_out_j_m2")?
+            - n(l, "ice_energy_out_j_m2")?,
+        n(l, "vapor_energy_out_j_m2")?.abs()
+            + n(l, "liquid_energy_out_j_m2")?.abs()
+            + n(l, "ice_energy_out_j_m2")?.abs(),
+    )?;
+    r.external.extend(
+        t.iter()
+            .enumerate()
+            .filter_map(|(i, x)| (![3, 4, 11].contains(&i)).then_some(*x)),
+    );
+    r.faces.extend([t[3], -t[3], drain, -drain]);
+    r.leaf(
+        1,
+        n(get(get(g, "pre_state")?, "litter")?, "enthalpy_j_m2")?,
+        n(get(get(g, "post_state")?, "litter")?, "enthalpy_j_m2")?,
+        t,
+    );
+    soil(g, r)
+}
+fn cold_terms(f: &Value) -> Result<Vec<f64>> {
+    Ok(vec![
+        -n(f, "vapor_in_j_m2")?,
+        n(f, "vapor_out_j_m2")?,
+        -n(f, "sw_j_m2")?,
+        -n(f, "lw_j_m2")?,
+        -n(f, "sensible_in_j_m2")?,
+        -n(f, "contact_in_j_m2")?,
+    ])
+}
+fn snow_leaf(r: &mut RawClock, pre: Option<f64>, post: Option<f64>, terms: Vec<f64>) -> Result<()> {
+    if pre.is_some() || post.is_some() {
+        r.leaf(0, pre.unwrap_or(0.), post.unwrap_or(0.), terms);
+        if post.is_none() {
+            r.close(0);
+        }
+    } else if terms.iter().any(|x| *x != 0.) {
+        return invalid();
+    }
+    Ok(())
+}
+fn separate(body: &Value, phase: bool) -> Result<RawClock> {
+    if snow(get(body, "endpoint_receipt")?)?.is_some() && snow(get(body, "post_snow")?)?.is_none() {
+        return invalid();
+    }
+    let mass = |value: &Value| -> Result<f64> {
+        if value.is_null() {
+            Ok(0.)
+        } else {
+            n(value, "mass_kg_m2")
+        }
+    };
+    let flux = get(body, if phase { "integrals" } else { "snow" })?;
+    let pre_mass = mass(get(body, "pre_snow")?)?;
+    let post_mass = mass(get(body, "post_snow")?)?;
+    let endpoint_mass = mass(get(body, "endpoint_receipt")?)?;
+    let mass_residual = post_mass - pre_mass - endpoint_mass - n(flux, "frost_kg_m2")?
+        + n(flux, "sublimation_kg_m2")?
+        + if phase { n(flux, "melt_kg_m2")? } else { 0. };
+    if !mass_residual.is_finite() || mass_residual.abs() > 1e-9 {
+        return invalid();
+    }
+    let mut r = RawClock::default();
+    let g = get(body, "ground")?;
+    let hp = snow(get(body, "endpoint_receipt")?)?.unwrap_or(0.);
+    let mut t;
+    if phase {
+        let f = get(body, "integrals")?;
+        let d = n(f, "drainage_enthalpy_j_m2")?;
+        let actual = get(body, "litter_drainage")?;
+        eq(
+            d,
+            if actual.is_null() {
+                0.
+            } else {
+                n(actual, "enthalpy_j_m2")?
+            },
+        )?;
+        eq(n(f, "litter_to_snow_j_m2")?, n(g, "snow_contact_out_j_m2")?)?;
+        ordinary(g, d, &mut r)?;
+        t = vec![
+            -n(f, "frost_vapor_in_j_m2")?,
+            n(f, "sublimation_vapor_out_j_m2")?,
+            -n(f, "condensation_vapor_in_j_m2")?,
+            n(f, "evaporation_vapor_out_j_m2")?,
+            -n(f, "snow_sw_j_m2")?,
+            -n(f, "snow_lw_j_m2")?,
+            -n(f, "snow_sensible_j_m2")?,
+            -n(f, "litter_to_snow_j_m2")?,
+            d,
+        ];
+        r.external.extend_from_slice(&t[..7]);
+    } else {
+        let f = get(body, "snow")?;
+        eq(n(f, "contact_in_j_m2")?, n(g, "snow_contact_out_j_m2")?)?;
+        ordinary(g, 0., &mut r)?;
+        t = cold_terms(f)?;
+        r.external.extend_from_slice(&t[..5]);
+    }
+    t.push(-hp);
+    r.external.push(-hp);
+    snow_leaf(
+        &mut r,
+        snow(get(body, "pre_snow")?)?,
+        snow(get(body, "post_snow")?)?,
+        t,
+    )?;
+    Ok(r)
+}
+#[allow(clippy::too_many_lines)] // One ordered ownership transaction retains all transforms and raw terms.
+fn common(
+    body: &Value,
+    id: &EnergyClockIdentityV4,
+    transfers: &mut Vec<EnergyOwnershipTransferV4>,
+) -> Result<RawClock> {
+    common_material(body)?;
+    let mut r = RawClock::default();
+    let prefix = get(body, "prefix_ground")?;
+    ordinary(prefix, 0., &mut r)?;
+    let f = get(body, "prefix_snow")?;
+    eq(
+        n(f, "contact_in_j_m2")?,
+        n(prefix, "snow_contact_out_j_m2")?,
+    )?;
+    let t = cold_terms(f)?;
+    r.external.extend_from_slice(&t[..5]);
+    let hs = n(get(body, "contact_snow")?, "enthalpy_j_m2")?;
+    snow_leaf(&mut r, snow(get(get(body, "pre")?, "snow")?)?, Some(hs), t)?;
+    let hl = n(get(get(prefix, "post_state")?, "litter")?, "enthalpy_j_m2")?;
+    let p = get(body, "contact_projection")?;
+    let q = n(p, "litter_to_snow_heat_j_m2")?;
+    let d = n(p, "meltwater_enthalpy_to_litter_j_m2")?;
+    let event_ground = get(body, "event_ground")?;
+    if get(prefix, "pre_state")? != get(get(body, "ground")?, "pre_state")?
+        || get(get(prefix, "post_state")?, "soil")? != get(event_ground, "soil")?
+        || event_ground != get(get(body, "common_ground")?, "pre_state")?
+    {
+        return invalid();
+    }
+    let sp = hs + q - d;
+    let lp = hl - q + d;
+    let actual_lp = n(get(event_ground, "litter")?, "enthalpy_j_m2")?;
+    checked(actual_lp - lp, actual_lp.abs() + lp.abs())?;
+    let durations = [
+        n(body, "prefix_elapsed_s")?,
+        n(body, "common_elapsed_s")?,
+        n(body, "remainder_elapsed_s")?,
+    ];
+    if durations.iter().any(|x| *x < 0.)
+        || durations[1] <= 0.
+        || (durations.iter().sum::<f64>() - 1800.).abs() > 1e-6
+    {
+        return invalid();
+    }
+    r.leaf(0, hs, sp, vec![-q, d]);
+    r.leaf(1, hl, lp, vec![q, -d]);
+    r.faces.extend([-q, d, q, -d]);
+    r.close(0);
+    r.close(1);
+    let event = get(body, "event")?;
+    let post = get(body, "post")?;
+    let h0 = n(event, "enthalpy_j_m2")?;
+    let h1 = n(post, "enthalpy_j_m2")?;
+    let elapsed = n(body, "prefix_elapsed_s")?;
+    transfers.push(EnergyOwnershipTransferV4 {
+        identity: id.clone(),
+        kind: EnergyOwnershipTransferKindV4::MergeSurface,
+        elapsed_s: elapsed,
+        balance: checked(h0 - sp - lp, h0.abs() + sp.abs() + lp.abs())?,
+    });
+    let g = get(body, "common_ground")?;
+    if get(g, "energy_owner")?.as_str() != Some("joint_surface")
+        || get(get(body, "ground")?, "energy_owner")?.as_str() != Some("composite_surface_epochs")
+    {
+        return invalid();
+    }
+    eq(n(g, "snow_contact_out_j_m2")?, 0.)?;
+    let i = get(body, "integrals")?;
+    let t = vec![
+        -n(i, "snow_sw_j_m2")?,
+        -n(i, "snow_lw_j_m2")?,
+        -n(i, "litter_sw_j_m2")?,
+        -n(i, "litter_lw_j_m2")?,
+        -n(i, "sensible_j_m2")?,
+        n(i, "soil_top_debit_j_m2")?,
+        -n(i, "ice_vapor_in_j_m2")?,
+        n(i, "ice_vapor_out_j_m2")?,
+        -n(i, "liquid_vapor_in_j_m2")?,
+        n(i, "liquid_vapor_out_j_m2")?,
+        -n(i, "litter_ice_vapor_in_j_m2")?,
+        n(i, "litter_ice_vapor_out_j_m2")?,
+    ];
+    eq(t[5], n(g, "top_litter_debit_j_m2")?)?;
+    eq(n(i,"soil_top_credit_j_m2")?,n(g,"top_soil_credit_j_m2")?)?;
+    r.external.extend(
+        t.iter()
+            .enumerate()
+            .filter_map(|(i, x)| (i != 5).then_some(*x)),
+    );
+    r.leaf(2, h0, h1, t);
+    soil(g, &mut r)?;
+    eq(n(post, "snow_ice_kg_m2")?, 0.)?;
+    let receiver = n(get(get(g, "post_state")?, "litter")?, "enthalpy_j_m2")?;
+    transfers.push(EnergyOwnershipTransferV4 {
+        identity: id.clone(),
+        kind: EnergyOwnershipTransferKindV4::RetireJoint,
+        elapsed_s: elapsed + n(body, "common_elapsed_s")?,
+        balance: checked(receiver - h1, receiver.abs() + h1.abs())?,
+    });
+    r.close(2);
+    r.leaf(1, receiver, receiver, vec![]);
+    let bare = get(body, "bare_remainder")?;
+    if bare.is_null() {
+        eq(n(body, "remainder_elapsed_s")?, 0.)?;
+        if get(g, "post_state")? != get(get(body, "ground")?, "post_state")? {
+            return invalid();
+        }
+    } else {
+        let bg = get(bare, "ground")?;
+        if get(bg, "pre_state")? != get(g, "post_state")?
+            || get(bg, "post_state")? != get(get(body, "ground")?, "post_state")?
+        {
+            return invalid();
+        }
+        eq(n(bare, "elapsed_s")?, n(body, "remainder_elapsed_s")?)?;
+        ordinary(bg, 0., &mut r)?;
+    }
+    if let Some(h) = snow(get(body, "endpoint_receipt")?)? {
+        r.leaf(0, 0., h, vec![-h]);
+        r.external.push(-h);
+    }
+    Ok(r)
+}
+fn bridge(hour: &Value, thermal: &Value, wb: &Value) -> Result<RawClock> {
+    let mut r = RawClock::default();
+    let mut terms: [Vec<f64>; 10] = std::array::from_fn(|_| Vec::new());
+    let mut ingress = 0.;
+    for e in get(hour, "edges")?
+        .as_array()
+        .ok_or(NativeEnergyError::Serialize)?
+    {
+        let kind = get(e, "kind")?
+            .as_str()
+            .ok_or(NativeEnergyError::Serialize)?;
+        let gross = n(e, "enthalpy_j_m2")?;
+        let sides: &[(&str, &str, f64)] = match kind {
+            "external_ingress" => &[("receiver_layer", "receiver_credit_enthalpy_j_m2", -1.)],
+            "external_egress" => &[("donor_layer", "donor_debit_enthalpy_j_m2", 1.)],
+            "internal" => &[
+                ("donor_layer", "donor_debit_enthalpy_j_m2", 1.),
+                ("receiver_layer", "receiver_credit_enthalpy_j_m2", -1.),
+            ],
+            _ => return invalid(),
+        };
+        for (layer, key, sign) in sides {
+            let idx = usize::try_from(
+                get(e, layer)?
+                    .as_u64()
+                    .filter(|i| *i < 10)
+                    .ok_or(NativeEnergyError::Serialize)?,
+            )
+            .map_err(|_| NativeEnergyError::Serialize)?;
+            let h = n(e, key)?;
+            eq(h, gross)?;
+            terms[idx].push(sign * h);
+            if kind == "internal" {
+                r.faces.push(h);
+            } else {
+                r.external.push(sign * h);
+            }
+        }
+        if kind == "external_ingress" {
+            ingress += gross;
+        }
+        if kind == "external_egress"
+            && e.get("receiver_credit_enthalpy_j_m2")
+                .is_some_and(|v| !v.is_null())
+        {
+            return invalid();
+        }
+    }
+    checked(
+        ingress - n(wb, "ingress_j_m2")?,
+        ingress.abs() + n(wb, "ingress_j_m2")?.abs(),
+    )?;
+    let post = get(hour, "post_state")?;
+    eq(
+        n(get(thermal, "litter")?, "enthalpy_j_m2")?,
+        n(get(post, "litter")?, "enthalpy_j_m2")?,
+    )?;
+    for (i, (a, b)) in arr(thermal, "soil", 10)?
+        .iter()
+        .zip(arr(post, "soil", 10)?)
+        .enumerate()
+    {
+        r.leaf(
+            i + 3,
+            n(a, "enthalpy_j_m2")?,
+            n(b, "enthalpy_j_m2")?,
+            std::mem::take(&mut terms[i]),
+        );
+    }
+    Ok(r)
+}
+/// Reconstruct all 48 thermal clocks and 24 subsequent hydraulic/plant bridges.
+///
+/// # Errors
+/// Rejects missing, nonfinite, discontinuous, or nonconserving raw custody.
+#[allow(clippy::too_many_lines)] // All clocks and hourly bridges form one chronological admission.
+pub fn reduce_native_daily_energy_v4(document: &Value) -> Result<EnergyAccountingV4> {
+    let day_ordinal = get(get(document, "identity")?, "day_ordinal")?
+        .as_u64()
+        .ok_or(NativeEnergyError::Serialize)?;
+    let first_ordinal = day_ordinal
+        .checked_mul(48)
+        .ok_or(NativeEnergyError::Serialize)?;
+    let cold = get(document, "cold_snow")?;
+    let clocks = arr(cold, "clocks", 48)?;
+    let diagnostics = get(document, "diagnostics")?;
+    let hours = arr(diagnostics, "hourly", 24)?;
+    let partitions = arr(diagnostics, "wb14_partitions", 24)?;
+    let mut day = Books::default();
+    let mut hourbook = Books::default();
+    let mut reduced = Vec::new();
+    let mut transfers = Vec::new();
+    let mut prior_ground = get(document, "initial_state")?;
+    let mut prior_snow = snow(get(cold, "initial_snow")?)?;
+    let mut final_stores = Vec::new();
+    let mut prior_id: Option<EnergyClockIdentityV4> = None;
+    for (k, record) in clocks.iter().enumerate() {
+        let kind = get(record, "kind")?
+            .as_str()
+            .ok_or(NativeEnergyError::Serialize)?;
+        let body = get(
+            record,
+            match kind {
+                "cold_v2" => "cold",
+                "phase_v3" => "phase",
+                "common_node_v4" => "common_node",
+                _ => return invalid(),
+            },
+        )?;
+        let identity: EnergyClockIdentityV4 =
+            serde_json::from_value(get(body, "identity")?.clone())
+                .map_err(|_| NativeEnergyError::Serialize)?;
+        if first_ordinal.checked_add(k as u64) != Some(identity.ordinal) {
+            return invalid();
+        }
+        if identity
+            .exact_end_seconds
+            .checked_sub(identity.exact_start_seconds)
+            != Some(1800)
+        {
+            return invalid();
+        }
+        if let Some(p) = prior_id {
+            if p.tile != identity.tile
+                || p.provider != identity.provider
+                || p.ordinal.checked_add(1) != Some(identity.ordinal)
+                || p.exact_end_seconds != identity.exact_start_seconds
+            {
+                return invalid();
+            }
+        }
+        prior_id = Some(identity.clone());
+        let g = get(body, "ground")?;
+        let pre = get(g, "pre_state")?;
+        let post = get(g, "post_state")?;
+        if pre != prior_ground {
+            return invalid();
+        }
+        let pre_snow = if kind == "common_node_v4" {
+            snow(get(get(body, "pre")?, "snow")?)?
+        } else {
+            snow(get(body, "pre_snow")?)?
+        };
+        if pre_snow != prior_snow {
+            return invalid();
+        }
+        let post_snow = if kind == "common_node_v4" {
+            snow(get(body, "endpoint_receipt")?)?
+        } else {
+            snow(get(body, "post_snow")?)?
+        };
+        let raw = if kind == "common_node_v4" {
+            common(body, &identity, &mut transfers)?
+        } else {
+            separate(body, kind == "phase_v3")?
+        };
+        let a = stores(pre, pre_snow)?;
+        let b = stores(post, post_snow)?;
+        let mut clockbook = Books::default();
+        raw.apply(&mut clockbook, &a, &b)?;
+        raw.apply(&mut day, &a, &b)?;
+        raw.apply(&mut hourbook, &a, &b)?;
+        reduced.push(ClockEnergyBalancesV4 {
+            identity,
+            balances: clockbook.finish(&b)?,
+        });
+        prior_ground = post;
+        prior_snow = post_snow;
+        final_stores = b;
+        if k % 2 == 1 {
+            let h = k / 2;
+            let hour = &hours[h];
+            let first = &clocks[k - 1];
+            let composite = kind == "common_node_v4" || first.get("common_node").is_some();
+            if get(hour, "energy_scope")?.as_str()
+                != Some(if composite {
+                    "composite_surface_epochs"
+                } else {
+                    "separate_litter"
+                })
+            {
+                return invalid();
+            }
+            let firstbody = first
+                .get("common_node")
+                .or_else(|| first.get("cold"))
+                .or_else(|| first.get("phase"))
+                .ok_or(NativeEnergyError::Serialize)?;
+            if get(hour, "pre_state")? != get(get(firstbody, "ground")?, "pre_state")? {
+                return invalid();
+            }
+            let raw = bridge(hour, post, &partitions[h])?;
+            let b = stores(get(hour, "post_state")?, post_snow)?;
+            raw.apply(&mut day, &final_stores, &b)?;
+            raw.apply(&mut hourbook, &final_stores, &b)?;
+            hourbook.finish(&b)?;
+            hourbook = Books::default();
+            prior_ground = get(hour, "post_state")?;
+            final_stores = b;
+        }
+    }
+    if prior_ground != get(document, "final_state")?
+        || prior_snow != snow(get(cold, "final_snow")?)?
+        || transfers.is_empty()
+    {
+        return invalid();
+    }
+    Ok(EnergyAccountingV4 {
+        scope: EnergyAccountingScopeV4::SnowLitterSoilOwnerEpochs,
+        clocks: reduced,
+        ownership_transfers: transfers,
+        daily: day.finish(&final_stores)?,
+    })
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn candidate() -> Value {
+        let path=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-cold-support-candidate-r5/run/native-days/20240501/lane-000/day-2.json");
+        let mut raw: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        for k in 0..48 {
+            let common = raw["cold_snow"]["clocks"][k].get_mut("common_node");
+            if let Some(c) = common {
+                c["common_ground"]["snow_contact_out_j_m2"] = serde_json::json!(0.);
+                c["common_ground"]["energy_owner"] = serde_json::json!("joint_surface");
+                c["ground"]["energy_owner"] = serde_json::json!("composite_surface_epochs");
+            }
+        }
+        for h in 0..24 {
+            let composite = (h * 2..h * 2 + 2)
+                .any(|k| raw["cold_snow"]["clocks"][k].get("common_node").is_some());
+            raw["diagnostics"]["hourly"][h]["energy_scope"] = serde_json::json!(if composite {
+                "composite_surface_epochs"
+            } else {
+                "separate_litter"
+            });
+        }
+        raw
+    }
+    #[test]
+    fn sc47_raw_epoch_actual_r5_corrected_receipt_reconstruction() {
+        let raw = candidate();
+        let result = reduce_native_daily_energy_v4(&raw).unwrap();
+        assert_eq!(result.clocks.len(), 48);
+        assert!(!result.ownership_transfers.is_empty());
+    }
+    #[test]
+    fn sc47_raw_epoch_poison_ignores_advertised_assertions() {
+        let mut raw = candidate();
+        let baseline = reduce_native_daily_energy_v4(&raw).unwrap();
+        raw["energy_accounting"] = serde_json::json!({"fabricated":true});
+        assert_eq!(reduce_native_daily_energy_v4(&raw).unwrap(), baseline);
+        raw["cold_snow"]["clocks"][0]["cold"]["snow"]["vapor_out_j_m2"] =
+            serde_json::json!(999999.);
+        assert!(reduce_native_daily_energy_v4(&raw).is_err());
+    }
+    #[test]
+    fn sc47_projection_joint_scope_and_transport_poison() {
+        let baseline = candidate();
+        reduce_native_daily_energy_v4(&baseline).unwrap();
+        let k = baseline["cold_snow"]["clocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|c| c.get("common_node").is_some())
+            .unwrap();
+        for (path, delta) in [
+            ("/contact_projection/litter_to_snow_heat_j_m2", 10.),
+            ("/integrals/ice_vapor_out_j_m2", 10.),
+            ("/post/enthalpy_j_m2", 10.),
+            ("/common_ground/snow_contact_out_j_m2", 10.),
+        ] {
+            let mut raw = baseline.clone();
+            let v = raw["cold_snow"]["clocks"][k]["common_node"]
+                .pointer_mut(path)
+                .unwrap();
+            *v = serde_json::json!(v.as_f64().unwrap() + delta);
+            assert!(reduce_native_daily_energy_v4(&raw).is_err(), "{path}");
+        }
+        let mut raw = baseline.clone();
+        raw["diagnostics"]["hourly"][k / 2]["energy_scope"] = serde_json::json!("separate_litter");
+        assert!(reduce_native_daily_energy_v4(&raw).is_err());
+        let mut raw = baseline;
+        raw["diagnostics"]["hourly"][23]["post_state"]["soil"][0]["enthalpy_j_m2"] =
+            serde_json::json!(1.);
+        assert!(reduce_native_daily_energy_v4(&raw).is_err());
+    }
+
+    #[test]
+    fn sc47_material_comutations_and_zero_energy_birth() {
+        let baseline = candidate();
+        reduce_native_daily_energy_v4(&baseline).unwrap();
+        let k = baseline["cold_snow"]["clocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|c| c.get("common_node").is_some())
+            .unwrap();
+        for (node, ground) in [("event", "event_ground"), ("post", "common_ground")] {
+            let mut raw = baseline.clone();
+            let c = &mut raw["cold_snow"]["clocks"][k]["common_node"];
+            let amount = c[node]["litter_total_kg_m2"].as_f64().unwrap() + 0.01;
+            c[node]["litter_total_kg_m2"] = serde_json::json!(amount);
+            if node == "event" {
+                c[ground]["litter"]["total_water_kg_m2"] = serde_json::json!(amount);
+                c["common_ground"]["pre_state"] = c[ground].clone();
+            } else {
+                c[ground]["post_state"]["litter"]["total_water_kg_m2"] = serde_json::json!(amount);
+            }
+            assert!(reduce_native_daily_energy_v4(&raw).is_err(), "{node}");
+        }
+        let mut raw = baseline.clone();
+        assert!(raw["cold_snow"]["clocks"][47]["cold"]["post_snow"].is_null());
+        raw["cold_snow"]["clocks"][47]["cold"]["endpoint_receipt"] =
+            serde_json::json!({"mass_kg_m2":0.,"enthalpy_j_m2":0.});
+        assert!(
+            reduce_native_daily_energy_v4(&raw).unwrap().clocks[47]
+                .balances
+                .snow
+                .is_none()
+        );
+        raw["cold_snow"]["clocks"][47]["cold"]["endpoint_receipt"]["mass_kg_m2"] =
+            serde_json::json!(1.);
+        assert!(reduce_native_daily_energy_v4(&raw).is_err());
+        let arrival = serde_json::json!({"mass_kg_m2":1.,"enthalpy_j_m2":0.});
+        raw["cold_snow"]["clocks"][47]["cold"]["post_snow"] = arrival.clone();
+        raw["cold_snow"]["final_snow"] = arrival;
+        assert!(
+            reduce_native_daily_energy_v4(&raw).unwrap().clocks[47]
+                .balances
+                .snow
+                .is_some()
+        );
+    }
+    #[test]
+    fn sc47_actual_phase_record_preserves_four_vapor_operands() {
+        let path=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/work-packages/20261217-native-phase-publication-001/artifacts/functional-r7/r3/native-days/2026121701/lane-000/day-2.json");
+        let raw:Value=serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let phase=raw["cold_snow"]["clocks"].as_array().unwrap().iter().find(|c|c.get("phase").is_some()).unwrap();
+        validate_thermal_record(phase).unwrap();
+        for key in ["frost_vapor_in_j_m2","sublimation_vapor_out_j_m2","condensation_vapor_in_j_m2","evaporation_vapor_out_j_m2"] {
+            let mut poison=phase.clone();let value=poison["phase"]["integrals"][key].as_f64().unwrap();poison["phase"]["integrals"][key]=serde_json::json!(value+100.);assert!(validate_thermal_record(&poison).is_err(),"{key}");
+        }
+    }
+    #[test]
+    fn sc47_raw_epoch_no_cancelling_leaves() {
+        let mut b = Book::default();
+        assert!(b.leaf(1., 3., &[]).is_err());
+        assert!(b.epochs.is_empty());
+        b.leaf(1., 3., &[-2.]).unwrap();
+        b.leaf(3., 2., &[1.]).unwrap();
+        let f = b.finish().unwrap().unwrap();
+        assert_eq!(f.scale_j_m2, 6.);
+        assert_eq!(f.residual_j_m2, 0.);
+    }
+}
+/// Pre-commit thermal admission uses the identical raw leaf and epoch equations.
+pub(crate) fn validate_thermal_record(record: &Value) -> Result<()> {
+    let kind = get(record, "kind")?
+        .as_str()
+        .ok_or(NativeEnergyError::Serialize)?;
+    let body = get(
+        record,
+        match kind {
+            "cold_v2" => "cold",
+            "phase_v3" => "phase",
+            "common_node_v4" => "common_node",
+            _ => return invalid(),
+        },
+    )?;
+    let id: EnergyClockIdentityV4 = serde_json::from_value(get(body, "identity")?.clone())
+        .map_err(|_| NativeEnergyError::Serialize)?;
+    let mut transfers = Vec::new();
+    let raw = if kind == "common_node_v4" {
+        common(body, &id, &mut transfers)?
+    } else {
+        separate(body, kind == "phase_v3")?
+    };
+    let pre_snow = if kind == "common_node_v4" {
+        snow(get(get(body, "pre")?, "snow")?)?
+    } else {
+        snow(get(body, "pre_snow")?)?
+    };
+    let post_snow = if kind == "common_node_v4" {
+        snow(get(body, "endpoint_receipt")?)?
+    } else {
+        snow(get(body, "post_snow")?)?
+    };
+    let g = get(body, "ground")?;
+    let a = stores(get(g, "pre_state")?, pre_snow)?;
+    let b = stores(get(g, "post_state")?, post_snow)?;
+    let mut book = Books::default();
+    raw.apply(&mut book, &a, &b)?;
+    book.finish(&b)?;
+    Ok(())
+}
+#[allow(clippy::too_many_lines)] // Projection, joint material, and retirement are one custody transaction.
+fn common_material(body: &Value) -> Result<()> {
+    let prefix = get(body, "prefix_ground")?;
+    let before = get(get(prefix, "post_state")?, "litter")?;
+    let p = get(body, "contact_projection")?;
+    let event = get(body, "event")?;
+    let post = get(body, "post")?;
+    let i = get(body, "integrals")?;
+    let snow_start = get(get(body, "pre")?, "snow")?;
+    let prefix_snow = get(body, "prefix_snow")?;
+    let prefix_mass = n(get(body, "contact_snow")?, "mass_kg_m2")?
+        - n(snow_start, "mass_kg_m2")?
+        - n(prefix_snow, "frost_kg_m2")?
+        + n(prefix_snow, "sublimation_kg_m2")?;
+    if !prefix_mass.is_finite() || prefix_mass.abs() > 1e-9 {
+        return invalid();
+    }
+    let melt = n(p, "snow_to_litter_melt_kg_m2")?;
+    let freeze = n(p, "litter_freeze_kg_m2")?;
+    if melt < 0. || freeze < 0. {
+        return invalid();
+    }
+    checked(
+        n(p, "meltwater_enthalpy_to_litter_j_m2")? - 333_600. * melt,
+        n(p, "meltwater_enthalpy_to_litter_j_m2")?.abs() + (333_600. * melt).abs(),
+    )?;
+    let close = |a: f64, b: f64| -> Result<()> {
+        if !a.is_finite() || !b.is_finite() || (a - b).abs() > 1e-9 {
+            return invalid();
+        }
+        Ok(())
+    };
+    close(
+        n(event, "snow_ice_kg_m2")?,
+        n(get(body, "contact_snow")?, "mass_kg_m2")? - melt,
+    )?;
+    close(
+        n(event, "litter_total_kg_m2")?,
+        n(before, "total_water_kg_m2")? + melt,
+    )?;
+    close(
+        n(event, "litter_liquid_kg_m2")?,
+        n(before, "liquid_kg_m2")? + melt - freeze,
+    )?;
+    close(
+        n(event, "litter_ice_kg_m2")?,
+        n(before, "ice_kg_m2")? + freeze,
+    )?;
+    let phase_melt = n(i, "melt_kg_m2")?;
+    let phase_freeze = n(i, "freeze_kg_m2")?;
+    if phase_melt < 0. || phase_freeze < 0. {
+        return invalid();
+    }
+    let liquid_in = n(i, "litter_liquid_vapor_in_kg_m2")?;
+    let liquid_out = n(i, "litter_liquid_vapor_out_kg_m2")?;
+    let ice_in = n(i, "litter_ice_vapor_in_kg_m2")?;
+    let ice_out = n(i, "litter_ice_vapor_out_kg_m2")?;
+    close(
+        n(post, "snow_ice_kg_m2")?,
+        n(event, "snow_ice_kg_m2")? + n(i, "snow_ice_vapor_in_kg_m2")?
+            - n(i, "snow_ice_vapor_out_kg_m2")?
+            - phase_melt,
+    )?;
+    close(
+        n(post, "litter_total_kg_m2")?,
+        n(event, "litter_total_kg_m2")? + liquid_in - liquid_out + ice_in - ice_out + phase_melt,
+    )?;
+    close(
+        n(post, "litter_liquid_kg_m2")?,
+        n(event, "litter_liquid_kg_m2")? + liquid_in - liquid_out + phase_melt - phase_freeze,
+    )?;
+    close(
+        n(post, "litter_ice_kg_m2")?,
+        n(event, "litter_ice_kg_m2")? + ice_in - ice_out + phase_freeze,
+    )?;
+    for (node, state) in [
+        (event, get(body, "event_ground")?),
+        (post, get(get(body, "common_ground")?, "post_state")?),
+    ] {
+        let litter = get(state, "litter")?;
+        for (node_key, state_key) in [
+            ("litter_total_kg_m2", "total_water_kg_m2"),
+            ("litter_liquid_kg_m2", "liquid_kg_m2"),
+            ("litter_ice_kg_m2", "ice_kg_m2"),
+            ("enthalpy_j_m2", "enthalpy_j_m2"),
+            ("temperature_k", "temperature_k"),
+        ] {
+            eq(n(node, node_key)?, n(litter, state_key)?)?;
+        }
+        for key in [
+            "snow_ice_kg_m2",
+            "litter_total_kg_m2",
+            "litter_liquid_kg_m2",
+            "litter_ice_kg_m2",
+        ] {
+            if n(node, key)? < 0. {
+                return invalid();
+            }
+        }
+        close(
+            n(node, "litter_total_kg_m2")?,
+            n(node, "litter_liquid_kg_m2")? + n(node, "litter_ice_kg_m2")?,
+        )?;
+    }
+    Ok(())
+}

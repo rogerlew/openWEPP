@@ -27,6 +27,9 @@ pub(crate) struct NativeDayPublication<'a> {
     pub(crate) runfile_sha256: &'a str,
     pub(crate) supplied_pointer: &'a str,
     pub(crate) sink_bytes: &'a [u8],
+    /// Internal admitted context for the V4 joint common-node inverse.  It is
+    /// never serialized and V1--V3 readers remain byte-only.
+    pub(crate) v4_parameters: Option<&'a openwepp_hillslope_orchestrator::NativeGroundParameters>,
 }
 
 #[derive(Debug)]
@@ -125,6 +128,7 @@ struct SinkHeader {
     utc_date: String,
     has_cold_snow: bool,
     has_phase_continuation: bool,
+    has_common_node_continuation: bool,
 }
 
 const SINK_FIELDS: &[&str] = &[
@@ -143,6 +147,8 @@ const SINK_FIELDS: &[&str] = &[
     "plant_free",
     "cold_snow",
     "phase_continuation",
+    "common_node_continuation",
+    "energy_accounting",
 ];
 
 #[allow(
@@ -184,6 +190,7 @@ impl<'de> Deserialize<'de> for SinkHeader {
                 let mut identity = None;
                 let mut cold_snow = None;
                 let mut phase_continuation = None;
+                let mut common_node_continuation = None;
                 let mut seen = std::collections::BTreeSet::new();
                 while let Some(key) = map.next_key::<String>()? {
                     if !seen.insert(key.clone()) {
@@ -216,7 +223,7 @@ impl<'de> Deserialize<'de> for SinkHeader {
                         }
                         "binding" | "requests" | "rain_receipts" | "initial_state"
                         | "final_state" | "authoritative" | "diagnostics" | "residuals"
-                        | "plant_free" => {
+                        | "plant_free" | "energy_accounting" => {
                             let _: de::IgnoredAny = map.next_value()?;
                         }
                         "cold_snow" => {
@@ -235,6 +242,13 @@ impl<'de> Deserialize<'de> for SinkHeader {
                             let _: de::IgnoredAny = map.next_value()?;
                             phase_continuation = Some(());
                         }
+                        "common_node_continuation" => {
+                            if common_node_continuation.is_some() {
+                                return Err(de::Error::duplicate_field("common_node_continuation"));
+                            }
+                            let _: de::IgnoredAny = map.next_value()?;
+                            common_node_continuation = Some(());
+                        }
                         _ => return Err(de::Error::unknown_field(&key, SINK_FIELDS)),
                     }
                 }
@@ -250,6 +264,7 @@ impl<'de> Deserialize<'de> for SinkHeader {
                     utc_date: identity.utc_date,
                     has_cold_snow: cold_snow.is_some(),
                     has_phase_continuation: phase_continuation.is_some(),
+                    has_common_node_continuation: common_node_continuation.is_some(),
                 })
             }
         }
@@ -629,6 +644,7 @@ fn validate_request(request: &NativeDayPublication<'_>) -> Result<(), NativeDayP
     clippy::items_after_statements,
     reason = "V2 key-order constants are intentionally local to the version-gated grammar branch."
 )]
+#[allow(clippy::too_many_lines)] // Header identity and version-gated field custody remain one fail-closed grammar transaction.
 fn validate_sink_header(
     request: &NativeDayPublication<'_>,
 ) -> Result<(), NativeDayPublicationError> {
@@ -637,11 +653,13 @@ fn validate_sink_header(
     let sink: SinkHeader = serde_json::from_value(checked.clone())
         .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
     if sink.schema != "openwepp.native-daily-sink"
-        || !matches!(sink.version, 1..=3)
+        || !matches!(sink.version, 1..=4)
         || (sink.version == 1 && sink.has_cold_snow)
         || (sink.version == 2 && !sink.has_cold_snow)
         || (sink.version == 3 && (!sink.has_cold_snow || !sink.has_phase_continuation))
+        || (sink.version == 4 && (!sink.has_cold_snow || !sink.has_common_node_continuation))
         || (matches!(sink.version, 1..=2) && sink.has_phase_continuation)
+        || (sink.version != 4 && sink.has_common_node_continuation)
         || sink.run_id != request.run_id
         || sink.lane_id != 0
         || sink.day_ordinal != request.day_ordinal
@@ -650,7 +668,7 @@ fn validate_sink_header(
     {
         return Err(NativeDayPublicationError::InvalidRequest("sink identity"));
     }
-    if matches!(sink.version, 2 | 3) {
+    if matches!(sink.version, 2..=4) {
         let value = checked.clone();
         let top = value
             .as_object()
@@ -673,11 +691,32 @@ fn validate_sink_header(
             "plant_free",
             "cold_snow",
             "phase_continuation",
+            "common_node_continuation",
         ];
-        let expected = if sink.version == 2 {
-            &V2_TOP[..V2_TOP.len() - 1]
-        } else {
-            V2_TOP
+        const V2_LEN: usize = 14;
+        const V4_TOP: &[&str] = &[
+            "schema",
+            "version",
+            "sink_id",
+            "binding",
+            "identity",
+            "requests",
+            "rain_receipts",
+            "initial_state",
+            "final_state",
+            "authoritative",
+            "diagnostics",
+            "residuals",
+            "plant_free",
+            "cold_snow",
+            "common_node_continuation",
+            "energy_accounting",
+        ];
+        let expected = match sink.version {
+            2 => &V2_TOP[..V2_LEN],
+            3 => &V2_TOP[..15],
+            4 => V4_TOP,
+            _ => unreachable!(),
         };
         if top.len() != expected.len() || expected.iter().any(|key| !top.contains_key(*key)) {
             return Err(NativeDayPublicationError::InvalidRequest(
@@ -711,7 +750,131 @@ fn validate_sink_header(
         validate_v3_phase_body(&checked)?;
         validate_v3_wire_bindings(&checked)?;
     }
+    if sink.version == 4 {
+        validate_v4_common_node_body(
+            &checked,
+            request
+                .v4_parameters
+                .ok_or(NativeDayPublicationError::InvalidRequest(
+                    "sink V4 admitted parameters",
+                ))?,
+        )?;
+    }
     Ok(())
+}
+
+/// Re-admit an already authenticated V4 sink and extract only the immutable
+/// retired-event custody Direct needs for its pre-mutation restore check.
+/// The caller supplies freshly qualified parameters; checkpoint bytes never
+/// select them.
+pub(crate) fn authenticated_v4_checkpoint_witness(
+    sink_bytes: &[u8],
+    expected_sha256: &str,
+    parameters: &openwepp_hillslope_orchestrator::NativeGroundParameters,
+    clock_cursor: u64,
+) -> Result<
+    Option<openwepp_hillslope_orchestrator::DirectSuppliedNativeV2ExpectedV4>,
+    NativeDayPublicationError,
+> {
+    if sha256_hex(sink_bytes) != expected_sha256 {
+        return Err(NativeDayPublicationError::InvalidRequest(
+            "sink checkpoint digest",
+        ));
+    }
+    let value = duplicate_free_json(sink_bytes)
+        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
+    let header: SinkHeader = serde_json::from_value(value.clone())
+        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
+    if header.version != 4 {
+        return Ok(None);
+    }
+    validate_v4_common_node_body(&value, parameters)?;
+    let continuation = value
+        .get("common_node_continuation")
+        .and_then(serde_json::Value::as_object)
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ))?;
+    let basis =
+        continuation
+            .get("basis")
+            .cloned()
+            .ok_or(NativeDayPublicationError::InvalidRequest(
+                "sink V4 common-node grammar",
+            ))?;
+    let ids =
+        continuation
+            .get("clock_ids")
+            .cloned()
+            .ok_or(NativeDayPublicationError::InvalidRequest(
+                "sink V4 common-node grammar",
+            ))?;
+    let clocks = value
+        .get("cold_snow")
+        .and_then(|cold| cold.get("clocks"))
+        .and_then(serde_json::Value::as_array)
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ))?;
+    let last = clocks
+        .iter()
+        .rev()
+        .find_map(|clock| clock.get("common_node"))
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ))?;
+    let common_node =
+        last.get("post")
+            .cloned()
+            .ok_or(NativeDayPublicationError::InvalidRequest(
+                "sink V4 common-node grammar",
+            ))?;
+    if common_node
+        .get("snow_ice_kg_m2")
+        .and_then(serde_json::Value::as_f64)
+        != Some(0.0)
+    {
+        return Err(NativeDayPublicationError::InvalidRequest(
+            "sink V4 retirement",
+        ));
+    }
+    let cold = value
+        .get("cold_snow")
+        .and_then(serde_json::Value::as_object)
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ))?;
+    let terminal_ground =
+        value
+            .get("final_state")
+            .cloned()
+            .ok_or(NativeDayPublicationError::InvalidRequest(
+                "sink V4 terminal ground",
+            ))?;
+    let terminal_snow =
+        cold.get("final_snow")
+            .cloned()
+            .ok_or(NativeDayPublicationError::InvalidRequest(
+                "sink V4 terminal snow",
+            ))?;
+    let terminal_cover =
+        cold.get("final_cover")
+            .cloned()
+            .ok_or(NativeDayPublicationError::InvalidRequest(
+                "sink V4 terminal cover",
+            ))?;
+    Ok(Some(
+        openwepp_hillslope_orchestrator::DirectSuppliedNativeV2ExpectedV4 {
+            sink_sha256: expected_sha256.into(),
+            v4_basis: basis,
+            common_node,
+            event_clock_ids: ids,
+            clock_cursor,
+            terminal_ground,
+            terminal_snow,
+            terminal_cover,
+        },
+    ))
 }
 
 fn v3_wire_object(
@@ -721,6 +884,960 @@ fn v3_wire_object(
         .ok_or(NativeDayPublicationError::InvalidRequest(
             "sink V3 wire bindings",
         ))
+}
+
+#[allow(clippy::too_many_lines)] // V4 body admission keeps clock chronology and common-node custody together.
+#[allow(clippy::items_after_statements)] // Version-gated wire-field constants remain beside the admitting branch.
+#[allow(clippy::float_cmp)] // Published material assertions retain exact source arithmetic.
+fn validate_v4_common_node_body(
+    value: &serde_json::Value,
+    parameters: &openwepp_hillslope_orchestrator::NativeGroundParameters,
+) -> Result<(), NativeDayPublicationError> {
+    let bad = || NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar");
+    let cold = value
+        .get("cold_snow")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let clocks = cold
+        .get("clocks")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    if clocks.len() != 48 {
+        return Err(bad());
+    }
+    // Do not let the V4 wrapper bypass the established cold-clock grammar:
+    // the common-node record replaces only its own clock, not the remaining
+    // raw cold custody.  Validate every non-common clock before selecting the
+    // common-node subset below.
+    v4_validate_non_common_clocks(value, clocks)?;
+    let continuation = value
+        .get("common_node_continuation")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    const CONTINUATION: &[&str] = &[
+        "clock_ids",
+        "basis",
+        "mass_residual_kg_m2",
+        "mass_scale_kg_m2",
+        "energy_residual_j_m2",
+        "energy_scale_j_m2",
+    ];
+    v3_wire_exact_object(continuation, CONTINUATION)?;
+    let ids = continuation
+        .get("clock_ids")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    if ids.is_empty() || ids.len() > 48 {
+        return Err(bad());
+    }
+    let basis = continuation.get("basis").ok_or_else(bad)?;
+    v4_basis(basis)?;
+    if basis
+        != &serde_json::json!({
+            "id":"OPENWEPP_COLD_RAW_BASIS_V3",
+            "sha256":"620907c850a6f374c59727c9fc144eefd6a4c12e7cd48c5f0aed057205fa8dfa",
+            "primitive_sha256":"e13171a0aca3034e624acd28f860cd41c92d015cc86e5e932ffe64e7c4021464",
+            "factor_sha256":"b7d2058a677ea46d7b83276ff590bc36db767ed9f0500c9c100ea1118e6571fb",
+            "source_sha256":"03e2d0957ce3212c8f46b0325c28386ed92ce13d998059cef9ee767526b547a1"
+        })
+    {
+        return Err(bad());
+    }
+    let mass_residual = v4_number(continuation, "mass_residual_kg_m2")?;
+    let mass_scale = v4_number(continuation, "mass_scale_kg_m2")?;
+    let energy_residual = v4_number(continuation, "energy_residual_j_m2")?;
+    let energy_scale = v4_number(continuation, "energy_scale_j_m2")?;
+    if mass_scale < 0.
+        || energy_scale < 0.
+        || mass_residual.abs() > 1e-9 + 1e-8 * mass_scale
+        || energy_residual.abs() > 1e-6 + 1e-8 * energy_scale
+    {
+        return Err(bad());
+    }
+    let common = clocks
+        .iter()
+        .filter(|clock| {
+            clock.get("kind") == Some(&serde_json::Value::String("common_node_v4".into()))
+        })
+        .collect::<Vec<_>>();
+    if common.len() != ids.len() {
+        return Err(bad());
+    }
+    let mut prior_ordinal = None;
+    for (clock, id) in common.into_iter().zip(ids) {
+        let ordinal = v4_clock_id(id)?;
+        if prior_ordinal.is_some_and(|previous| ordinal <= previous) {
+            return Err(bad());
+        }
+        prior_ordinal = Some(ordinal);
+        let node = clock
+            .get("common_node")
+            .and_then(serde_json::Value::as_object)
+            .ok_or_else(bad)?;
+        const NODE: &[&str] = &[
+            "identity",
+            "request_interval_id",
+            "thermal_interval_id",
+            "cover_proposal_id",
+            "prefix_elapsed_s",
+            "common_elapsed_s",
+            "remainder_elapsed_s",
+            "pre",
+            "event",
+            "post",
+            "basis",
+            "integrals",
+            "litter_drainage",
+            "ground",
+            "prefix_ground",
+            "prefix_snow",
+            "contact_snow",
+            "event_ground",
+            "contact_projection",
+            "common_ground",
+            "bare_remainder",
+            "radiation",
+            "endpoint_receipt",
+            "pre_cover",
+            "post_cover",
+        ];
+        v3_wire_exact_object(node, NODE)?;
+        let elapsed = [
+            "prefix_elapsed_s",
+            "common_elapsed_s",
+            "remainder_elapsed_s",
+        ]
+        .iter()
+        .map(|key| v4_number(node, key))
+        .collect::<Result<Vec<_>, _>>()?;
+        if !elapsed.iter().all(|v| v.is_finite() && *v >= 0.0)
+            || (elapsed.iter().sum::<f64>() - 1800.0).abs() > 1e-6
+        {
+            return Err(bad());
+        }
+        if node.get("identity") != Some(id) || node.get("basis") != Some(basis) {
+            return Err(bad());
+        }
+        v4_common_node_state(node.get("event"), parameters)?;
+        v4_common_node_state(node.get("post"), parameters)?;
+        let event = v3_raw_object(node.get("event").ok_or_else(bad)?)?;
+        let prefix = v3_raw_object(
+            node.get("prefix_ground")
+                .and_then(|g| g.get("post_state"))
+                .and_then(|s| s.get("litter"))
+                .ok_or_else(bad)?,
+        )?;
+        let snow = v3_raw_object(node.get("contact_snow").ok_or_else(bad)?)?;
+        openwepp_hillslope_orchestrator::validate_native_ground_common_node_contact_report(
+            &openwepp_hillslope_orchestrator::NativeGroundCommonNodeStateReport {
+                snow_ice_kg_m2: v4_number(event, "snow_ice_kg_m2")?,
+                litter_total_kg_m2: v4_number(event, "litter_total_kg_m2")?,
+                litter_liquid_kg_m2: v4_number(event, "litter_liquid_kg_m2")?,
+                litter_ice_kg_m2: v4_number(event, "litter_ice_kg_m2")?,
+                enthalpy_j_m2: v4_number(event, "enthalpy_j_m2")?,
+                temperature_k: v4_number(event, "temperature_k")?,
+            },
+            openwepp_hillslope_orchestrator::NativeGroundCommonNodeContactOperands {
+                snow_mass_kg_m2: v4_number(snow, "mass_kg_m2")?,
+                snow_enthalpy_j_m2: v4_number(snow, "enthalpy_j_m2")?,
+                litter_total_kg_m2: v4_number(prefix, "total_water_kg_m2")?,
+                litter_liquid_kg_m2: v4_number(prefix, "liquid_kg_m2")?,
+                litter_enthalpy_j_m2: v4_number(prefix, "enthalpy_j_m2")?,
+            },
+            parameters,
+        )
+        .map_err(|_| bad())?;
+
+        v4_integrals(node.get("integrals"))?;
+        v4_common_gross_closure(node)?;
+        v4_segment_physical(node)?;
+        v4_segment_joins(node)?;
+    }
+    let accounting =
+        openwepp_hillslope_output::native_daily_sink::reduce_native_daily_energy_v4(value)
+            .map_err(|_| bad())?;
+    let advertised: openwepp_hillslope_output::native_daily_sink::EnergyAccountingV4 =
+        serde_json::from_value(value.get("energy_accounting").ok_or_else(bad)?.clone())
+            .map_err(|_| bad())?;
+    if advertised != accounting {
+        return Err(bad());
+    }
+    for residual in [
+        value.get("residuals"),
+        cold.get("snow_residuals"),
+        cold.get("combined_residuals"),
+    ] {
+        let _: openwepp_hillslope_output::native_daily_sink::MaterialResidualsV4 =
+            serde_json::from_value(residual.ok_or_else(bad)?.clone()).map_err(|_| bad())?;
+    }
+    let material =
+        openwepp_hillslope_output::native_daily_sink::reduce_native_daily_snow_material_v4(clocks)
+            .map_err(|_| bad())?;
+    let advertised: openwepp_hillslope_output::native_daily_sink::MaterialResidualsV4 =
+        serde_json::from_value(cold.get("snow_residuals").ok_or_else(bad)?.clone())
+            .map_err(|_| bad())?;
+    if material != advertised {
+        return Err(bad());
+    }
+    for key in [
+        "mass_kg_m2",
+        "liquid_kg_m2",
+        "ice_kg_m2",
+        "mass_scale_kg_m2",
+        "liquid_scale_kg_m2",
+        "ice_scale_kg_m2",
+    ] {
+        let operand = |v: &serde_json::Value| {
+            v.get(key)
+                .and_then(serde_json::Value::as_f64)
+                .filter(|x| x.is_finite())
+                .ok_or_else(bad)
+        };
+        if operand(cold.get("combined_residuals").ok_or_else(bad)?)?
+            != operand(value.get("residuals").ok_or_else(bad)?)?
+                + operand(cold.get("snow_residuals").ok_or_else(bad)?)?
+        {
+            return Err(bad());
+        }
+    }
+    validate_native_raw_ground_daily(value, clocks, RawGroundEnergyScope::OwnerEpochs)?;
+    Ok(())
+}
+
+/// Reconstruct the three positive-duration ledgers and the one zero-duration
+/// contact transformation.  In particular, `common_ground` is deliberately
+/// not passed through the ordinary ground-clock closure: its litter enthalpy
+/// belongs to the joint snow/litter owner for this segment.
+#[allow(clippy::too_many_lines)]
+#[allow(clippy::items_after_statements)] // Closed grammar constants remain adjacent to their checks.
+fn v4_segment_physical(
+    node: &serde_json::Map<String, serde_json::Value>,
+) -> Result<(), NativeDayPublicationError> {
+    let bad = || NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar");
+    let ground = node
+        .get("ground")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let prefix = node
+        .get("prefix_ground")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let common = node
+        .get("common_ground")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let integrals = node
+        .get("integrals")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let projection = node
+        .get("contact_projection")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    if !v4_ground_shape(ground, Some("composite_surface_epochs"))
+        || !v4_ground_shape(prefix, None)
+        || !v4_ground_shape(common, Some("joint_surface"))
+        || !valid_ground_clock_physical(prefix, 0., 0.)
+    {
+        return Err(bad());
+    }
+    let bare = match node.get("bare_remainder") {
+        Some(serde_json::Value::Null) => None,
+        Some(serde_json::Value::Object(value)) => {
+            let segment = value
+                .get("ground")
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            if !v4_ground_shape(segment, None) || !valid_ground_clock_physical(segment, 0., 0.) {
+                return Err(bad());
+            }
+            Some(segment)
+        }
+        _ => return Err(bad()),
+    };
+    const PROJECTION: &[&str] = [
+        "snow_to_litter_melt_kg_m2",
+        "litter_freeze_kg_m2",
+        "litter_to_snow_heat_j_m2",
+        "meltwater_enthalpy_to_litter_j_m2",
+    ]
+    .as_slice();
+    v3_wire_exact_object(projection, PROJECTION)?;
+    let melt = v4_number(projection, "snow_to_litter_melt_kg_m2")?;
+    let freeze = v4_number(projection, "litter_freeze_kg_m2")?;
+    let contact_heat = v4_number(projection, "litter_to_snow_heat_j_m2")?;
+    let melt_enthalpy = v4_number(projection, "meltwater_enthalpy_to_litter_j_m2")?;
+    if melt < 0. || freeze < 0. || (melt_enthalpy - 333_600. * melt).abs() > 1e-6 {
+        return Err(bad());
+    }
+    let pre = node
+        .get("pre")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let contact_snow = node
+        .get("contact_snow")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let prefix_snow = node
+        .get("prefix_snow")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    const SNOW: &[&str] = [
+        "mass_kg_m2",
+        "enthalpy_j_m2",
+        "temperature_k",
+        "thickness_m",
+        "density_kg_m3",
+        "age_days",
+    ]
+    .as_slice();
+    v3_wire_exact_object(contact_snow, SNOW)?;
+    const PREFIX_SNOW: &[&str] = [
+        "frost_kg_m2",
+        "sublimation_kg_m2",
+        "vapor_in_j_m2",
+        "vapor_out_j_m2",
+        "sw_j_m2",
+        "lw_j_m2",
+        "sensible_in_j_m2",
+        "contact_in_j_m2",
+    ]
+    .as_slice();
+    v3_wire_exact_object(prefix_snow, PREFIX_SNOW)?;
+    for key in PREFIX_SNOW {
+        let _ = v4_number(prefix_snow, key)?;
+    }
+    for key in [
+        "mass_kg_m2",
+        "enthalpy_j_m2",
+        "temperature_k",
+        "thickness_m",
+        "density_kg_m3",
+        "age_days",
+    ] {
+        let _ = v4_number(contact_snow, key)?;
+    }
+    if v4_number(contact_snow, "mass_kg_m2")? < 0.
+        || v4_number(contact_snow, "temperature_k")? <= 0.
+        || v4_number(contact_snow, "density_kg_m3")? <= 0.
+    {
+        return Err(bad());
+    }
+    let pre_snow = pre
+        .get("snow")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    if (v4_number(contact_snow, "mass_kg_m2")?
+        - (v4_number(pre_snow, "mass_kg_m2")? + v4_number(prefix_snow, "frost_kg_m2")?
+            - v4_number(prefix_snow, "sublimation_kg_m2")?))
+    .abs()
+        > 1e-9
+    {
+        return Err(bad());
+    }
+    let event = node
+        .get("event")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let post = node
+        .get("post")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    // Complete literal receipt aliases are admitted by the shared SC48 reducer.
+    let event_ground = node
+        .get("event_ground")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    if event_ground
+        .get("litter")
+        .and_then(serde_json::Value::as_object)
+        .is_none_or(|l| {
+            [
+                "total_water_kg_m2",
+                "liquid_kg_m2",
+                "ice_kg_m2",
+                "enthalpy_j_m2",
+                "temperature_k",
+            ]
+            .iter()
+            .any(|k| v4_number(l, k).is_err())
+                || (v4_number(l, "total_water_kg_m2").ok()
+                    != v4_number(event, "litter_total_kg_m2").ok())
+                || (v4_number(l, "liquid_kg_m2").ok()
+                    != v4_number(event, "litter_liquid_kg_m2").ok())
+                || (v4_number(l, "ice_kg_m2").ok() != v4_number(event, "litter_ice_kg_m2").ok())
+                || (v4_number(l, "enthalpy_j_m2").ok() != v4_number(event, "enthalpy_j_m2").ok())
+        })
+    {
+        return Err(bad());
+    }
+    // Keep the mass fold explicit; the split avoids trusting the aggregate melt.
+    let expected_post = v4_number(pre_snow, "mass_kg_m2")?
+        + v4_number(prefix_snow, "frost_kg_m2")?
+        + v4_number(integrals, "snow_ice_vapor_in_kg_m2")?
+        - v4_number(prefix_snow, "sublimation_kg_m2")?
+        - v4_number(integrals, "snow_ice_vapor_out_kg_m2")?
+        - melt
+        - v4_number(integrals, "melt_kg_m2")?;
+    if (expected_post - v4_number(post, "snow_ice_kg_m2")?).abs() > 1e-9 {
+        return Err(bad());
+    }
+    v4_sum_ground_segments(ground, prefix, common, bare, contact_heat, freeze)?;
+    Ok(())
+}
+
+fn v4_ground_shape(
+    ground: &serde_json::Map<String, serde_json::Value>,
+    owner: Option<&str>,
+) -> bool {
+    match (owner, ground.get("energy_owner")) {
+        (Some(expected), Some(serde_json::Value::String(actual))) if actual == expected => {
+            let mut ordinary = ground.clone();
+            ordinary.remove("energy_owner");
+            valid_ground_clock_shape(&ordinary)
+        }
+        (None, None) => valid_ground_clock_shape(ground),
+        _ => false,
+    }
+}
+
+fn v4_sum_ground_segments(
+    whole: &serde_json::Map<String, serde_json::Value>,
+    prefix: &serde_json::Map<String, serde_json::Value>,
+    common: &serde_json::Map<String, serde_json::Value>,
+    bare: Option<&serde_json::Map<String, serde_json::Value>>,
+    projection_heat: f64,
+    projection_freeze: f64,
+) -> Result<(), NativeDayPublicationError> {
+    let bad = || NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar");
+    let segments = [Some(prefix), Some(common), bare];
+    for key in ["top_litter_debit_j_m2", "top_soil_credit_j_m2"] {
+        let sum = segments
+            .iter()
+            .flatten()
+            .map(|s| ground_clock_number(s, key).ok_or_else(bad))
+            .collect::<Result<Vec<_>, _>>()?
+            .iter()
+            .sum::<f64>();
+        if (ground_clock_number(whole, key).ok_or_else(bad)? - sum).abs() > 1e-6 {
+            return Err(bad());
+        }
+    }
+    if (ground_clock_number(whole, "snow_contact_out_j_m2").ok_or_else(bad)?
+        - (segments
+            .iter()
+            .flatten()
+            .map(|s| ground_clock_number(s, "snow_contact_out_j_m2").unwrap_or(f64::NAN))
+            .sum::<f64>()
+            + projection_heat))
+        .abs()
+        > 1e-6
+    {
+        return Err(bad());
+    }
+    for key in V3_LEDGER_FIELDS {
+        let sum = segments
+            .iter()
+            .flatten()
+            .map(|s| {
+                ground_clock_number(
+                    s.get("ledger")
+                        .and_then(serde_json::Value::as_object)
+                        .unwrap_or(&serde_json::Map::new()),
+                    key,
+                )
+                .unwrap_or(f64::NAN)
+            })
+            .sum::<f64>();
+        if (ground_clock_number(
+            whole
+                .get("ledger")
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?,
+            key,
+        )
+        .ok_or_else(bad)?
+            - (sum
+                + if *key == "litter_freeze_kg_m2" {
+                    projection_freeze
+                } else {
+                    0.
+                }))
+        .abs()
+            > 1e-6
+        {
+            return Err(bad());
+        }
+    }
+    for key in [
+        "internal_owner_debits_j_m2",
+        "internal_receiver_credits_j_m2",
+        "soil_melt_kg_m2",
+        "soil_freeze_kg_m2",
+    ] {
+        let total = whole
+            .get(key)
+            .and_then(serde_json::Value::as_array)
+            .ok_or_else(bad)?;
+        for (index, item) in total.iter().enumerate() {
+            let sum = segments
+                .iter()
+                .flatten()
+                .map(|s| {
+                    s.get(key)
+                        .and_then(serde_json::Value::as_array)
+                        .and_then(|v| v.get(index))
+                        .and_then(serde_json::Value::as_f64)
+                        .unwrap_or(f64::NAN)
+                })
+                .sum::<f64>();
+            if (item.as_f64().unwrap_or(f64::NAN) - sum).abs() > 1e-6 {
+                return Err(bad());
+            }
+        }
+    }
+    Ok(())
+}
+
+#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
+#[allow(clippy::float_cmp)] // V4 gross receipt equality is an exact serialized custody predicate.
+fn v4_common_gross_closure(
+    node: &serde_json::Map<String, serde_json::Value>,
+) -> Result<(), NativeDayPublicationError> {
+    let bad = || NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar");
+    let event = node
+        .get("event")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let post = node
+        .get("post")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let integrals = node
+        .get("integrals")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let drainage = node.get("litter_drainage").ok_or_else(bad)?;
+    let mass = v4_number(integrals, "drainage_kg_m2")?;
+    let energy = v4_number(integrals, "drainage_enthalpy_j_m2")?;
+    if mass != v4_number(integrals, "melt_kg_m2")?
+        || energy != v4_number(integrals, "melt_kg_m2")? * 333_600.0
+    {
+        return Err(bad());
+    }
+    if drainage.is_null() {
+        if mass != 0. || energy != 0. {
+            return Err(bad());
+        }
+    } else {
+        let drainage = drainage.as_object().ok_or_else(bad)?;
+        if drainage
+            .get("receiver_id")
+            .and_then(serde_json::Value::as_str)
+            != Some("litter")
+            || v4_number(drainage, "mass_kg_m2")? != mass
+            || v4_number(drainage, "enthalpy_j_m2")? != energy
+        {
+            return Err(bad());
+        }
+    }
+    let snow_residual = v4_number(post, "snow_ice_kg_m2")?
+        - v4_number(event, "snow_ice_kg_m2")?
+        - (v4_number(integrals, "snow_ice_vapor_in_kg_m2")?
+            - v4_number(integrals, "snow_ice_vapor_out_kg_m2")?
+            - v4_number(integrals, "melt_kg_m2")?);
+    let scale = v4_number(event, "snow_ice_kg_m2")?.abs()
+        + v4_number(post, "snow_ice_kg_m2")?.abs()
+        + v4_number(integrals, "snow_ice_vapor_in_kg_m2")?.abs()
+        + v4_number(integrals, "snow_ice_vapor_out_kg_m2")?.abs()
+        + v4_number(integrals, "melt_kg_m2")?.abs();
+    if snow_residual.abs() > 1e-9 + 1e-8 * scale {
+        return Err(bad());
+    }
+    Ok(())
+}
+
+#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // Exact JSON clock seconds are range-checked by the enclosing V4 grammar.
+#[allow(clippy::too_many_lines)] // Existing cold and phase admission remain together in chronological order.
+fn v4_validate_non_common_clocks(
+    value: &serde_json::Value,
+    clocks: &[serde_json::Value],
+) -> Result<(), NativeDayPublicationError> {
+    let bad = || NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar");
+    let mut previous_end = None;
+    let mut previous_post_snow: Option<&serde_json::Value> = None;
+    let mut previous_post_cover: Option<&serde_json::Value> = None;
+    for (index, clock) in clocks.iter().enumerate() {
+        let object = clock.as_object().ok_or_else(bad)?;
+        let kind = object
+            .get("kind")
+            .and_then(serde_json::Value::as_str)
+            .ok_or_else(bad)?;
+        if kind == "common_node_v4" {
+            v3_wire_exact_object(object, &["kind", "common_node"])?;
+            // The common record has its own joined-clock checks below.  It
+            // still participates in chronology, so retain its endpoint.
+            let node = object
+                .get("common_node")
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            let identity = node
+                .get("identity")
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            let start = v4_number(identity, "exact_start_seconds")? as u64;
+            let end = v4_number(identity, "exact_end_seconds")? as u64;
+            if end.checked_sub(start) != Some(1800)
+                || previous_end.is_some_and(|prior| prior != start)
+            {
+                return Err(bad());
+            }
+            previous_end = Some(end);
+            previous_post_snow = None;
+            previous_post_cover = None;
+            continue;
+        }
+        if kind == "phase_v3" {
+            let header = validate_v3_phase_clock_header(
+                value,
+                clock,
+                index,
+                &mut previous_end,
+                previous_post_snow,
+                previous_post_cover,
+            )?;
+            let ordinal = header.ordinal;
+            let identity_fields = V3_CLOCK_IDENTITY_FIELDS;
+
+            let phase = object
+                .get("phase")
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            let remainder = validate_v3_phase_timing(phase)?;
+            let integrals = phase
+                .get("integrals")
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            validate_v3_phase_integral_fields(integrals)?;
+            let (drainage_mass, drainage_enthalpy) =
+                validate_v3_phase_integral_physics(integrals, remainder)?;
+            validate_v3_phase_snow_states(phase)?;
+            let identity = phase
+                .get("identity")
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            if identity.len() != identity_fields.len()
+                || identity_fields.iter().any(|k| !identity.contains_key(*k))
+            {
+                return Err(bad());
+            }
+
+            validate_v3_phase_age_history(value, phase, identity, ordinal, integrals)?;
+            validate_v3_phase_drainage(phase, drainage_mass, drainage_enthalpy)?;
+            let ground = phase
+                .get("ground")
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            if !valid_ground_clock_physical(ground, drainage_mass, drainage_enthalpy) {
+                return Err(bad());
+            }
+            validate_v3_phase_ground_states(ground)?;
+            let ledger = ground["ledger"].as_object().ok_or_else(bad)?;
+            validate_v3_phase_ground_ledger(ground, ledger)?;
+            validate_v3_phase_ground_receivers(ground, ledger, drainage_mass, drainage_enthalpy)?;
+            validate_v3_phase_cover(phase, identity, ordinal, identity_fields)?;
+            if phase["post_cover"]["prior_drainage_kg_m2"].as_f64() != Some(drainage_mass) {
+                return Err(bad());
+            }
+            validate_v3_phase_radiation(value, phase, identity, ordinal)?;
+            validate_v3_phase_endpoint(value, phase, identity, ordinal)?;
+
+            previous_post_snow = header.body.get("post_snow");
+            previous_post_cover = header.body.get("post_cover");
+            continue;
+        }
+        if kind != "cold_v2" {
+            return Err(bad());
+        }
+        let header = validate_v3_phase_clock_header(
+            value,
+            clock,
+            index,
+            &mut previous_end,
+            previous_post_snow,
+            previous_post_cover,
+        )
+        .map_err(|_| bad())?;
+        let fields = V3_COLD_CLOCK_FIELDS;
+        if header.body.len() != fields.len()
+            || fields.iter().any(|key| !header.body.contains_key(*key))
+        {
+            return Err(bad());
+        }
+        validate_v3_cold_snow_states(header.body).map_err(|_| bad())?;
+        validate_v3_cold_fluxes(header.body).map_err(|_| bad())?;
+        validate_v3_cold_cover(
+            header.body,
+            header.identity,
+            header.ordinal,
+            header.end,
+            V3_CLOCK_IDENTITY_FIELDS,
+        )
+        .map_err(|_| bad())?;
+        validate_v3_cold_radiation_endpoint(
+            value,
+            header.body,
+            header.identity,
+            header.ordinal,
+            header.start,
+            header.end,
+        )
+        .map_err(|_| bad())?;
+        previous_post_snow = header.body.get("post_snow");
+        previous_post_cover = header.body.get("post_cover");
+    }
+    Ok(())
+}
+
+fn v4_number(
+    object: &serde_json::Map<String, serde_json::Value>,
+    key: &str,
+) -> Result<f64, NativeDayPublicationError> {
+    object
+        .get(key)
+        .and_then(serde_json::Value::as_f64)
+        .filter(|value| value.is_finite())
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ))
+}
+
+#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
+fn v4_basis(value: &serde_json::Value) -> Result<(), NativeDayPublicationError> {
+    let object = value
+        .as_object()
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ))?;
+    const FIELDS: &[&str] = &[
+        "id",
+        "sha256",
+        "primitive_sha256",
+        "factor_sha256",
+        "source_sha256",
+    ];
+    v3_wire_exact_object(object, FIELDS)?;
+    if object
+        .get("id")
+        .and_then(serde_json::Value::as_str)
+        .is_none_or(str::is_empty)
+        || [
+            "sha256",
+            "primitive_sha256",
+            "factor_sha256",
+            "source_sha256",
+        ]
+        .iter()
+        .any(|key| {
+            !object
+                .get(*key)
+                .and_then(serde_json::Value::as_str)
+                .is_some_and(is_digest)
+        })
+    {
+        return Err(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ));
+    }
+    Ok(())
+}
+
+#[allow(clippy::float_cmp)] // Exact 1800-s duration is a serialized clock-custody identity.
+fn v4_clock_id(value: &serde_json::Value) -> Result<u64, NativeDayPublicationError> {
+    let object = value
+        .as_object()
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ))?;
+    v3_wire_exact_object(
+        object,
+        &[
+            "tile",
+            "provider",
+            "ordinal",
+            "exact_start_seconds",
+            "exact_end_seconds",
+        ],
+    )?;
+    if object
+        .get("tile")
+        .and_then(serde_json::Value::as_u64)
+        .is_none()
+        || object
+            .get("provider")
+            .and_then(serde_json::Value::as_u64)
+            .is_none()
+    {
+        return Err(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ));
+    }
+    let start = v4_number(object, "exact_start_seconds")?;
+    let end = v4_number(object, "exact_end_seconds")?;
+    if end - start != 1800. {
+        return Err(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ));
+    }
+    object
+        .get("ordinal")
+        .and_then(serde_json::Value::as_u64)
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "sink V4 common-node grammar",
+        ))
+}
+
+#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
+fn v4_common_node_state(
+    value: Option<&serde_json::Value>,
+    parameters: &openwepp_hillslope_orchestrator::NativeGroundParameters,
+) -> Result<(), NativeDayPublicationError> {
+    let object = value.and_then(serde_json::Value::as_object).ok_or(
+        NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar"),
+    )?;
+    const FIELDS: &[&str] = &[
+        "snow_ice_kg_m2",
+        "litter_total_kg_m2",
+        "litter_liquid_kg_m2",
+        "litter_ice_kg_m2",
+        "enthalpy_j_m2",
+        "temperature_k",
+    ];
+    v3_wire_exact_object(object, FIELDS)?;
+    let report = openwepp_hillslope_orchestrator::NativeGroundCommonNodeStateReport {
+        snow_ice_kg_m2: v4_number(object, "snow_ice_kg_m2")?,
+        litter_total_kg_m2: v4_number(object, "litter_total_kg_m2")?,
+        litter_liquid_kg_m2: v4_number(object, "litter_liquid_kg_m2")?,
+        litter_ice_kg_m2: v4_number(object, "litter_ice_kg_m2")?,
+        enthalpy_j_m2: v4_number(object, "enthalpy_j_m2")?,
+        temperature_k: v4_number(object, "temperature_k")?,
+    };
+    openwepp_hillslope_orchestrator::validate_native_ground_common_node_state_report(
+        &report, parameters,
+    )
+    .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar"))
+}
+
+#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
+fn v4_integrals(value: Option<&serde_json::Value>) -> Result<(), NativeDayPublicationError> {
+    let object = value.and_then(serde_json::Value::as_object).ok_or(
+        NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar"),
+    )?;
+    const FIELDS: &[&str] = &[
+        "snow_ice_vapor_in_kg_m2",
+        "snow_ice_vapor_out_kg_m2",
+        "litter_liquid_vapor_in_kg_m2",
+        "litter_liquid_vapor_out_kg_m2",
+        "litter_ice_vapor_in_kg_m2",
+        "litter_ice_vapor_out_kg_m2",
+        "melt_kg_m2",
+        "freeze_kg_m2",
+        "drainage_kg_m2",
+        "drainage_enthalpy_j_m2",
+        "snow_sw_j_m2",
+        "snow_lw_j_m2",
+        "litter_sw_j_m2",
+        "litter_lw_j_m2",
+        "sensible_j_m2",
+        "snow_sensible_j_m2",
+        "litter_sensible_j_m2",
+        "soil_top_debit_j_m2",
+        "soil_top_credit_j_m2",
+        "ice_vapor_in_j_m2",
+        "ice_vapor_out_j_m2",
+        "liquid_vapor_in_j_m2",
+        "liquid_vapor_out_j_m2",
+        "litter_ice_vapor_in_j_m2",
+        "litter_ice_vapor_out_j_m2",
+    ];
+    v3_wire_exact_object(object, FIELDS)?;
+    for key in FIELDS {
+        let _ = v4_number(object, key)?;
+    }
+    for key in [
+        "snow_ice_vapor_in_kg_m2",
+        "snow_ice_vapor_out_kg_m2",
+        "litter_liquid_vapor_in_kg_m2",
+        "litter_liquid_vapor_out_kg_m2",
+        "litter_ice_vapor_in_kg_m2",
+        "litter_ice_vapor_out_kg_m2",
+        "melt_kg_m2",
+        "freeze_kg_m2",
+        "drainage_kg_m2",
+        "ice_vapor_in_j_m2",
+        "ice_vapor_out_j_m2",
+        "liquid_vapor_in_j_m2",
+        "liquid_vapor_out_j_m2",
+        "litter_ice_vapor_in_j_m2",
+        "litter_ice_vapor_out_j_m2",
+    ] {
+        if v4_number(object, key)? < 0. {
+            return Err(NativeDayPublicationError::InvalidRequest(
+                "sink V4 common-node grammar",
+            ));
+        }
+    }
+    Ok(())
+}
+
+#[allow(clippy::float_cmp)] // Serialized remainder duration is an exact V4 clock-custody identity.
+fn v4_segment_joins(
+    node: &serde_json::Map<String, serde_json::Value>,
+) -> Result<(), NativeDayPublicationError> {
+    let bad = || NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar");
+    let ground = node
+        .get("ground")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let prefix = node
+        .get("prefix_ground")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let common = node
+        .get("common_ground")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    if prefix.get("pre_state") != ground.get("pre_state")
+        || common.get("pre_state") != node.get("event_ground")
+    {
+        return Err(bad());
+    }
+    match node.get("bare_remainder") {
+        Some(serde_json::Value::Null) => {
+            if common.get("post_state") != ground.get("post_state") {
+                return Err(bad());
+            }
+        }
+        Some(serde_json::Value::Object(bare)) => {
+            const BARE: &[&str] = &["elapsed_s", "ground"];
+            v3_wire_exact_object(bare, BARE)?;
+            if v4_number(bare, "elapsed_s")? != v4_number(node, "remainder_elapsed_s")? {
+                return Err(bad());
+            }
+            let bare_ground = bare
+                .get("ground")
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            if bare_ground.get("pre_state") != common.get("post_state")
+                || bare_ground.get("post_state") != ground.get("post_state")
+            {
+                return Err(bad());
+            }
+        }
+        _ => return Err(bad()),
+    }
+    Ok(())
 }
 
 fn v3_wire_array(
@@ -3695,6 +4812,24 @@ where
             inward[hour_index].1 += energy;
         }
     }
+    for common in [
+        clocks[hour_index * 2].get("common_node"),
+        clocks[hour_index * 2 + 1].get("common_node"),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        let integrals = v3_raw_object(common.get("integrals").ok_or(
+            NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure"),
+        )?)?;
+        let projection = v3_raw_object(common.get("contact_projection").ok_or(
+            NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure"),
+        )?)?;
+        inward[hour_index].0 +=
+            number(projection, "snow_to_litter_melt_kg_m2")? + number(integrals, "melt_kg_m2")?;
+        inward[hour_index].1 += number(projection, "meltwater_enthalpy_to_litter_j_m2")?
+            + 333_600. * number(integrals, "melt_kg_m2")?;
+    }
     Ok(())
 }
 
@@ -3772,9 +4907,21 @@ fn v3_raw_ground_number(
         ))
 }
 
+#[derive(Clone, Copy)]
+enum RawGroundEnergyScope {
+    Separate,
+    OwnerEpochs,
+}
 fn validate_v3_raw_ground_daily(
     value: &serde_json::Value,
     clocks: &[serde_json::Value],
+) -> Result<(), NativeDayPublicationError> {
+    validate_native_raw_ground_daily(value, clocks, RawGroundEnergyScope::Separate)
+}
+fn validate_native_raw_ground_daily(
+    value: &serde_json::Value,
+    clocks: &[serde_json::Value],
+    scope: RawGroundEnergyScope,
 ) -> Result<(), NativeDayPublicationError> {
     let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
     let diagnostics = v3_raw_object(value.get("diagnostics").ok_or_else(bad)?)?;
@@ -3795,9 +4942,11 @@ fn validate_v3_raw_ground_daily(
     for hour_index in 0..24 {
         let hour = v3_raw_object(&hours[hour_index])?;
         let partition = v3_raw_object(&partitions[hour_index])?;
-        fold_v3_raw_ground_hour(value, clocks, hour, partition, hour_index, &mut accum)?;
+        fold_v3_raw_ground_hour(
+            value, clocks, hour, partition, hour_index, &mut accum, scope,
+        )?;
     }
-    validate_v3_raw_ground_footer(value, diagnostics, auth, footer, &accum)?;
+    validate_v3_raw_ground_footer(value, diagnostics, auth, footer, &accum, scope)?;
     Ok(())
 }
 
@@ -3808,10 +4957,18 @@ fn fold_v3_raw_ground_hour(
     partition: &serde_json::Map<String, serde_json::Value>,
     hour_index: usize,
     accum: &mut V3RawGroundTotals<'_>,
+    scope: RawGroundEnergyScope,
 ) -> Result<(), NativeDayPublicationError> {
     let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
     let number = v3_raw_ground_number;
-    validate_v3_raw_ground_hour_shape(hour)?;
+    match scope {
+        RawGroundEnergyScope::Separate => validate_v3_raw_ground_hour_shape(hour)?,
+        RawGroundEnergyScope::OwnerEpochs => {
+            let mut ordinary = hour.clone();
+            ordinary.remove("energy_scope");
+            validate_v3_raw_ground_hour_shape(&ordinary)?;
+        }
+    }
     if partition
         .get("hour_ordinal")
         .and_then(serde_json::Value::as_u64)
@@ -3866,6 +5023,7 @@ fn validate_v3_raw_ground_footer(
     auth: &serde_json::Map<String, serde_json::Value>,
     footer: &serde_json::Map<String, serde_json::Value>,
     accum: &V3RawGroundTotals<'_>,
+    scope: RawGroundEnergyScope,
 ) -> Result<(), NativeDayPublicationError> {
     let bad = || NativeDayPublicationError::InvalidRequest("sink V3 raw ground daily closure");
     let totals = &accum.totals;
@@ -3905,6 +5063,9 @@ fn validate_v3_raw_ground_footer(
         (2, "ice", "ice_kg_m2", "kg_m2"),
         (3, "energy", "enthalpy_j_m2", "j_m2"),
     ] {
+        if i == 3 && matches!(scope, RawGroundEnergyScope::OwnerEpochs) {
+            continue;
+        }
         let start = v3_raw_ground_state_total(value.get("initial_state").ok_or_else(bad)?, field)?;
         let end = v3_raw_ground_state_total(value.get("final_state").ok_or_else(bad)?, field)?;
         let (r, scale) = v3_raw_ground_axis(value, accum, inward, start, end, i)?;
@@ -4577,6 +5738,7 @@ fn v3_clock_body(
     clock
         .get("cold")
         .or_else(|| clock.get("phase"))
+        .or_else(|| clock.get("common_node"))
         .and_then(serde_json::Value::as_object)
         .ok_or(NativeDayPublicationError::InvalidRequest(
             "sink V3 all-clock closure",
@@ -4982,6 +6144,15 @@ mod tests {
     const ACTUAL_V3_DAY_TWO: &[u8] = include_bytes!(
         "../../../../docs/work-packages/20261217-native-phase-publication-001/artifacts/functional-r7/r3/native-days/2026121701/lane-000/day-2.json"
     );
+    const ACTUAL_V4_R3_DAY_TWO: &[u8] = include_bytes!(
+        "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/v4-r3-day-2-golden.json"
+    );
+    const ACTUAL_V4_R6_DAY_TWO: &[u8] = include_bytes!(
+        "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/run/native-days/20240501/lane-000/day-2.json"
+    );
+    const ACTUAL_V4_R8_DAY_TWO: &[u8] = include_bytes!(
+        "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-2.json"
+    );
     fn v2_sink() -> Vec<u8> {
         serde_json::json!({"schema":"openwepp.native-daily-sink","version":2,"sink_id":{"run_id":42,"lane_id":0,"day_ordinal":7,"day_interval_id":8},"identity":{"utc_date":"2026-12-16"},"binding":null,"requests":[],"rain_receipts":[],"initial_state":{},"final_state":{},"authoritative":{},"diagnostics":{},"residuals":{},"plant_free":{},"cold_snow":{"control":"ASSUMED_FOR_EXECUTION","raw_basis_sha256":"x","initial_snow":{},"final_snow":{},"initial_cover":{},"final_cover":{},"clocks":[],"snow_residuals":{},"combined_residuals":{}}}).to_string().into_bytes()
     }
@@ -5011,6 +6182,7 @@ mod tests {
             runfile_sha256: "b4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
             supplied_pointer: "supplied.json",
             sink_bytes: bytes,
+            v4_parameters: None,
         }
     }
     fn actual_v3_request(bytes: &[u8]) -> NativeDayPublication<'_> {
@@ -5024,7 +6196,500 @@ mod tests {
             runfile_sha256: "b4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
             supplied_pointer: "supplied.json",
             sink_bytes: bytes,
+            v4_parameters: None,
         }
+    }
+
+    fn sc47_r5_candidate() -> serde_json::Value {
+        let mut raw:serde_json::Value=serde_json::from_slice(include_bytes!("../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-cold-support-candidate-r5/run/native-days/20240501/lane-000/day-2.json")).unwrap();
+        for k in 0..48 {
+            if let Some(c) = raw["cold_snow"]["clocks"][k].get_mut("common_node") {
+                // TEST FIXTURE ONLY: algebraic enrichment; R6 must publish original quadrature.
+                let litter = -c["common_ground"]["ledger"]["sensible_j_m2"]
+                    .as_f64()
+                    .unwrap();
+                let total = c["integrals"]["sensible_j_m2"].as_f64().unwrap();
+                c["integrals"]["litter_sensible_j_m2"] = serde_json::json!(litter);
+                c["integrals"]["snow_sensible_j_m2"] = serde_json::json!(total - litter);
+                c["common_ground"]["snow_contact_out_j_m2"] = serde_json::json!(0.);
+                c["common_ground"]["energy_owner"] = serde_json::json!("joint_surface");
+                c["ground"]["energy_owner"] = serde_json::json!("composite_surface_epochs");
+                c["ground"]["snow_contact_out_j_m2"] = serde_json::json!(
+                    c["prefix_ground"]["snow_contact_out_j_m2"]
+                        .as_f64()
+                        .unwrap()
+                        + c["contact_projection"]["litter_to_snow_heat_j_m2"]
+                            .as_f64()
+                            .unwrap()
+                );
+            }
+        }
+        for h in 0..24 {
+            let pair = &raw["cold_snow"]["clocks"].as_array().unwrap()[h * 2..h * 2 + 2];
+            let composite = pair.iter().any(|c| c.get("common_node").is_some());
+            let contact = pair
+                .iter()
+                .map(|c| {
+                    c.get("common_node")
+                        .or_else(|| c.get("cold"))
+                        .or_else(|| c.get("phase"))
+                        .unwrap()["ground"]["snow_contact_out_j_m2"]
+                        .as_f64()
+                        .unwrap()
+                })
+                .sum::<f64>();
+            raw["diagnostics"]["hourly"][h]["energy_scope"] = serde_json::json!(if composite {
+                "composite_surface_epochs"
+            } else {
+                "separate_litter"
+            });
+            raw["diagnostics"]["hourly"][h]["snow_contact_out_j_m2"] = serde_json::json!(contact);
+        }
+        for path in [
+            "/residuals",
+            "/cold_snow/snow_residuals",
+            "/cold_snow/combined_residuals",
+        ] {
+            let r = raw.pointer_mut(path).unwrap().as_object_mut().unwrap();
+            r.remove("energy_j_m2");
+            r.remove("energy_scale_j_m2");
+        }
+        raw["energy_accounting"] = serde_json::to_value(
+            openwepp_hillslope_output::native_daily_sink::reduce_native_daily_energy_v4(&raw)
+                .unwrap(),
+        )
+        .unwrap();
+        raw
+    }
+
+    #[test]
+    fn actual_r8_v4_sink_rejects_missing_fresh_parameters_before_publication() {
+        let request = NativeDayPublication {
+            native_daily: Path::new("unused"),
+            run_id: 20_240_501,
+            day_ordinal: 1,
+            day_interval_id: 2,
+            utc_date: "2024-05-02",
+            supplied_json_sha256: "a4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+            runfile_sha256: "b4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+            supplied_pointer: "four-day-dry-restart-v2.json",
+            sink_bytes: ACTUAL_V4_R8_DAY_TWO,
+            v4_parameters: None,
+        };
+        assert!(matches!(
+            preview_native_day_manifest(&request),
+            Err(NativeDayPublicationError::InvalidRequest(
+                "sink V4 admitted parameters"
+            ))
+        ));
+    }
+
+    #[test]
+    fn actual_r8_v4_sink_rejects_absent_retirement_before_checkpoint_witness() {
+        let input = super::super::supplied_native::decode_v2(include_bytes!(
+            "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/four-day-dry-restart-v2.json"
+        ))
+        .expect("R8 input");
+        let projection = input.into_v1_projection();
+        let column = super::super::supplied_native::initial_column(&projection.common)
+            .expect("R8 parameters");
+        let mut sink: serde_json::Value =
+            serde_json::from_slice(ACTUAL_V4_R8_DAY_TWO).expect("R8 sink");
+        let transfers = sink["energy_accounting"]["ownership_transfers"]
+            .as_array_mut()
+            .expect("ownership transfers");
+        let retirement = transfers
+            .iter()
+            .position(|entry| entry["kind"] == "retire_joint")
+            .expect("retirement entry");
+        transfers.remove(retirement);
+        let bytes = serde_json::to_vec(&sink).expect("poisoned sink");
+        assert!(matches!(
+            authenticated_v4_checkpoint_witness(
+                &bytes,
+                &sha256_hex(&bytes),
+                &column.parameters,
+                96,
+            ),
+            Err(NativeDayPublicationError::InvalidRequest(_))
+        ));
+    }
+
+    #[test]
+    fn actual_r6_v4_sink_yields_authenticated_checkpoint_witness() {
+        let modeled = include_bytes!(
+            "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/run/two-day-modeled-v2.json"
+        );
+        let input = super::super::supplied_native::decode_v2(modeled).expect("R6 input");
+        let projection = input.into_v1_projection();
+        let column = super::super::supplied_native::initial_column(&projection.common)
+            .expect("R6 parameters");
+        let digest = sha256_hex(ACTUAL_V4_R6_DAY_TWO);
+        let witness = authenticated_v4_checkpoint_witness(
+            ACTUAL_V4_R6_DAY_TWO,
+            &digest,
+            &column.parameters,
+            96,
+        )
+        .expect("actual R6 reader admission")
+        .expect("V4 witness");
+        assert_eq!(witness.sink_sha256, digest);
+        assert_eq!(witness.clock_cursor, 96);
+        assert!(!witness.event_clock_ids.as_array().expect("IDs").is_empty());
+        assert_eq!(
+            witness.terminal_ground,
+            serde_json::from_slice::<serde_json::Value>(ACTUAL_V4_R6_DAY_TWO).expect("R6 JSON")["final_state"],
+            "current ground custody is independent of the retired node"
+        );
+        assert!(witness.terminal_snow.is_null());
+        assert!(witness.terminal_cover.is_object());
+        assert_eq!(
+            witness.common_node["snow_ice_kg_m2"].as_f64(),
+            Some(0.0),
+            "retired historical state, not midnight state"
+        );
+        let mut terminal_poison: serde_json::Value =
+            serde_json::from_slice(ACTUAL_V4_R6_DAY_TWO).expect("R6 JSON");
+        terminal_poison["final_state"]["litter"]["enthalpy_j_m2"] = serde_json::json!(1.0);
+        let terminal_poison = serde_json::to_vec(&terminal_poison).expect("poison JSON");
+        assert!(
+            authenticated_v4_checkpoint_witness(
+                &terminal_poison,
+                &sha256_hex(&terminal_poison),
+                &column.parameters,
+                96,
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn actual_r6_v4_reader_rejects_all_frozen_sc48_poison_recipes() {
+        let modeled = include_bytes!(
+            "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/run/two-day-modeled-v2.json"
+        );
+        let input = super::super::supplied_native::decode_v2(modeled).expect("R6 input");
+        let projection = input.into_v1_projection();
+        let column = super::super::supplied_native::initial_column(&projection.common)
+            .expect("R6 parameters");
+        let recipes: Vec<serde_json::Value> = serde_json::from_slice(include_bytes!(
+            "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/r6-sc48-v1/poison-protocol.json"
+        ))
+        .expect("frozen poison protocol");
+        assert_eq!(recipes.len(), 45, "actual R6 protocol identity");
+        for recipe in recipes {
+            let mut poisoned: serde_json::Value =
+                serde_json::from_slice(ACTUAL_V4_R6_DAY_TWO).expect("R6 JSON");
+            for change in recipe["changes"].as_array().expect("recipe changes") {
+                apply_r6_poison(&mut poisoned, change);
+            }
+            let bytes = serde_json::to_vec(&poisoned).expect("poison bytes");
+            assert!(
+                authenticated_v4_checkpoint_witness(
+                    &bytes,
+                    &sha256_hex(&bytes),
+                    &column.parameters,
+                    96,
+                )
+                .is_err(),
+                "{}",
+                recipe["name"].as_str().unwrap_or("unnamed poison")
+            );
+        }
+    }
+
+    fn apply_r6_poison(root: &mut serde_json::Value, change: &serde_json::Value) {
+        let path = change["path"].as_array().expect("path");
+        assert_eq!(path.first().and_then(serde_json::Value::as_u64), Some(1));
+        let leaf = path.last().expect("leaf");
+        let mut parent = root;
+        for step in &path[1..path.len() - 1] {
+            parent = match step {
+                serde_json::Value::String(key) => parent.get_mut(key).expect("object path"),
+                serde_json::Value::Number(index) => parent
+                    .as_array_mut()
+                    .expect("array path")
+                    .get_mut(usize::try_from(index.as_u64().expect("index")).expect("usize index"))
+                    .expect("array element"),
+                _ => panic!("invalid frozen recipe path"),
+            };
+        }
+        let value = change["value"].clone();
+        match change["operation"].as_str().expect("operation") {
+            "add" => match leaf {
+                serde_json::Value::String(key) => {
+                    let prior = parent[key].as_f64().expect("numeric add target");
+                    parent[key] = serde_json::json!(prior + value.as_f64().expect("add value"));
+                }
+                _ => panic!("add requires object key"),
+            },
+            "set" => match leaf {
+                serde_json::Value::String(key) => parent[key] = value,
+                serde_json::Value::Number(index) => {
+                    parent.as_array_mut().expect("set array")
+                        [usize::try_from(index.as_u64().expect("index")).expect("usize index")] =
+                        value;
+                }
+                _ => panic!("invalid set leaf"),
+            },
+            "delete" => match leaf {
+                serde_json::Value::String(key) => {
+                    parent.as_object_mut().expect("delete object").remove(key);
+                }
+                serde_json::Value::Number(index) => {
+                    parent.as_array_mut().expect("delete array").remove(
+                        usize::try_from(index.as_u64().expect("index")).expect("usize index"),
+                    );
+                }
+                _ => panic!("invalid delete leaf"),
+            },
+            "insert" => match leaf {
+                serde_json::Value::Number(index) => {
+                    parent.as_array_mut().expect("insert array").insert(
+                        usize::try_from(index.as_u64().expect("index")).expect("usize index"),
+                        value,
+                    );
+                }
+                _ => panic!("insert requires array index"),
+            },
+            _ => panic!("unsupported frozen recipe operation"),
+        }
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)] // One admitted reader fixture anchors all coordinated mutation assertions.
+    fn sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison() {
+        let modeled = include_bytes!(
+            "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/v4-r3-modeled-input-golden.json"
+        );
+        super::super::supplied_native::validate_v2_required_nullable_presence(modeled)
+            .expect("qualified V2 nullable grammar");
+        let input =
+            super::super::supplied_native::decode_v2(modeled).expect("qualified V2 modeled input");
+        super::super::supplied_native::validate_v2_header(&input).expect("qualified V2 header");
+        let projection = input.into_v1_projection();
+        let column = super::super::supplied_native::initial_column(&projection.common)
+            .expect("admitted V2 native parameters");
+        let candidate = sc47_r5_candidate();
+        let candidate_bytes = serde_json::to_vec(&candidate).unwrap();
+        let request = NativeDayPublication {
+            native_daily: Path::new("unused"),
+            run_id: 20_240_501,
+            day_ordinal: 1,
+            day_interval_id: 2,
+            utc_date: "2024-05-02",
+            supplied_json_sha256: "a4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+            runfile_sha256: "b4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
+            supplied_pointer: "supplied.json",
+            sink_bytes: &candidate_bytes,
+            v4_parameters: Some(&column.parameters),
+        };
+        let raw_clocks = candidate["cold_snow"]["clocks"].as_array().unwrap();
+        v4_validate_non_common_clocks(&candidate, raw_clocks).expect("SC47 noncommon");
+        for clock in raw_clocks {
+            if let Some(node) = clock
+                .get("common_node")
+                .and_then(serde_json::Value::as_object)
+            {
+                v4_common_gross_closure(node).expect("SC47 gross");
+                v4_segment_physical(node).expect("SC47 physical");
+                v4_segment_joins(node).expect("SC47 joins");
+            }
+        }
+        validate_native_raw_ground_daily(&candidate, raw_clocks, RawGroundEnergyScope::OwnerEpochs)
+            .expect("SC47 material daily");
+        validate_sink_header(&request).expect("SC47 corrected-receipt R5 candidate");
+        assert!(
+            validate_sink_header(&NativeDayPublication {
+                sink_bytes: ACTUAL_V4_R3_DAY_TWO,
+                ..request
+            })
+            .is_err(),
+            "historical V4 without SC47 is rejected"
+        );
+        let duplicate = String::from_utf8(candidate_bytes.clone())
+            .expect("fixture UTF-8")
+            .replacen("\"melt_kg_m2\":", "\"melt_kg_m2\":0,\"melt_kg_m2\":", 1);
+        let duplicate_request = NativeDayPublication {
+            sink_bytes: duplicate.as_bytes(),
+            ..request
+        };
+        assert!(validate_sink_header(&duplicate_request).is_err());
+        let reject = |poisoned: serde_json::Value| {
+            let bytes = serde_json::to_vec(&poisoned).expect("poison JSON");
+            let poison_request = NativeDayPublication {
+                sink_bytes: &bytes,
+                ..request
+            };
+            assert!(validate_sink_header(&poison_request).is_err());
+        };
+        // Coordinated alias poison: all literal aggregate copies agree while
+        // the primary joint integral is unchanged. The alias guard must reject.
+        let mut alias = candidate.clone();
+        let common_index = alias["cold_snow"]["clocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|c| c.get("common_node").is_some())
+            .unwrap();
+        let c = &mut alias["cold_snow"]["clocks"][common_index]["common_node"];
+        let changed = c["common_ground"]["ledger"]["q_sw_j_m2"].as_f64().unwrap() + 100.;
+        c["common_ground"]["ledger"]["q_sw_j_m2"] = serde_json::json!(changed);
+        let bare = c["bare_remainder"]
+            .get("ground")
+            .map_or(0., |g| g["ledger"]["q_sw_j_m2"].as_f64().unwrap());
+        c["ground"]["ledger"]["q_sw_j_m2"] = serde_json::json!(
+            c["prefix_ground"]["ledger"]["q_sw_j_m2"].as_f64().unwrap() + changed + bare
+        );
+        let hour = common_index / 2;
+        let total = alias["cold_snow"]["clocks"].as_array().unwrap()[hour * 2..hour * 2 + 2]
+            .iter()
+            .map(|c| {
+                c.get("common_node")
+                    .or_else(|| c.get("cold"))
+                    .or_else(|| c.get("phase"))
+                    .unwrap()["ground"]["ledger"]["q_sw_j_m2"]
+                    .as_f64()
+                    .unwrap()
+            })
+            .sum::<f64>();
+        alias["diagnostics"]["hourly"][hour]["ledger"]["q_sw_j_m2"] = serde_json::json!(total);
+        let total = alias["diagnostics"]["hourly"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .fold(0., |sum, h| {
+                sum + h["ledger"]["q_sw_j_m2"].as_f64().unwrap()
+            });
+        alias["authoritative"]["q_sw_j_m2"] = serde_json::json!(total);
+        reject(alias);
+        for mutation in 0..5 {
+            let mut poison = candidate.clone();
+            match mutation {
+                0 => {
+                    poison["energy_accounting"]["ownership_transfers"]
+                        .as_array_mut()
+                        .unwrap()
+                        .reverse();
+                }
+                1 => {
+                    poison["energy_accounting"]["ownership_transfers"]
+                        .as_array_mut()
+                        .unwrap()
+                        .remove(0);
+                }
+                2 => {
+                    poison["energy_accounting"]["ownership_transfers"][0]["elapsed_s"] =
+                        serde_json::json!(-1.);
+                }
+                3 => {
+                    poison["energy_accounting"]["clocks"][0]["balances"]["snow"] =
+                        serde_json::Value::Null;
+                }
+                _ => {
+                    poison["energy_accounting"]["daily"]["system"]["scale_j_m2"] =
+                        serde_json::json!(0.);
+                }
+            }
+            reject(poison);
+        }
+        let mut missing_integral: serde_json::Value =
+            serde_json::from_slice(&candidate_bytes).expect("fixture JSON");
+        missing_integral["cold_snow"]["clocks"]
+            .as_array_mut()
+            .expect("clocks")
+            .iter_mut()
+            .find(|clock| clock["kind"] == "common_node_v4")
+            .expect("common clock")["common_node"]["integrals"]
+            .as_object_mut()
+            .expect("integrals")
+            .remove("melt_kg_m2");
+        reject(missing_integral);
+        let mut bad_basis: serde_json::Value =
+            serde_json::from_slice(&candidate_bytes).expect("fixture JSON");
+        bad_basis["cold_snow"]["clocks"]
+            .as_array_mut()
+            .expect("clocks")
+            .iter_mut()
+            .find(|clock| clock["kind"] == "common_node_v4")
+            .expect("common clock")["common_node"]["basis"]["sha256"] = "bad".into();
+        reject(bad_basis);
+        let mut gross_melt: serde_json::Value =
+            serde_json::from_slice(&candidate_bytes).expect("fixture JSON");
+        gross_melt["cold_snow"]["clocks"]
+            .as_array_mut()
+            .expect("clocks")
+            .iter_mut()
+            .find(|clock| clock["kind"] == "common_node_v4")
+            .expect("common clock")["common_node"]["integrals"]["melt_kg_m2"] = 0.25.into();
+        reject(gross_melt);
+        let mut paired_drainage: serde_json::Value =
+            serde_json::from_slice(&candidate_bytes).expect("fixture JSON");
+        let paired_node = paired_drainage["cold_snow"]["clocks"]
+            .as_array_mut()
+            .expect("clocks")
+            .iter_mut()
+            .find(|clock| clock["kind"] == "common_node_v4")
+            .expect("common clock");
+        paired_node["common_node"]["integrals"]["drainage_kg_m2"] = 0.25.into();
+        paired_node["common_node"]["litter_drainage"]["mass_kg_m2"] = 0.25.into();
+        paired_node["common_node"]["integrals"]["drainage_enthalpy_j_m2"] = 83_400.0.into();
+        paired_node["common_node"]["litter_drainage"]["enthalpy_j_m2"] = 83_400.0.into();
+        reject(paired_drainage);
+        let mut altered_prefix: serde_json::Value =
+            serde_json::from_slice(&candidate_bytes).expect("fixture JSON");
+        altered_prefix["cold_snow"]["clocks"]
+            .as_array_mut()
+            .expect("clocks")
+            .iter_mut()
+            .find(|clock| clock["kind"] == "common_node_v4")
+            .expect("common clock")["common_node"]["prefix_ground"]["ledger"]["q_sw_j_m2"] =
+            0.0.into();
+        reject(altered_prefix);
+        let mut altered_face: serde_json::Value =
+            serde_json::from_slice(&candidate_bytes).expect("fixture JSON");
+        let altered_node = altered_face["cold_snow"]["clocks"]
+            .as_array_mut()
+            .expect("clocks")
+            .iter_mut()
+            .find(|clock| clock["kind"] == "common_node_v4")
+            .expect("common clock");
+        altered_node["common_node"]["bare_remainder"]["ground"]["internal_owner_debits_j_m2"][0] =
+            0.0.into();
+        altered_node["common_node"]["bare_remainder"]["ground"]["internal_receiver_credits_j_m2"]
+            [0] = 0.0.into();
+        reject(altered_face);
+        let mut altered_soil: serde_json::Value =
+            serde_json::from_slice(&candidate_bytes).expect("fixture JSON");
+        altered_soil["cold_snow"]["clocks"]
+            .as_array_mut()
+            .expect("clocks")
+            .iter_mut()
+            .find(|clock| clock["kind"] == "common_node_v4")
+            .expect("common clock")["common_node"]["common_ground"]["post_state"]["soil"][0]["enthalpy_j_m2"] =
+            0.0.into();
+        reject(altered_soil);
+        let mut duplicate_projection: serde_json::Value =
+            serde_json::from_slice(&candidate_bytes).expect("fixture JSON");
+        duplicate_projection["cold_snow"]["clocks"]
+            .as_array_mut()
+            .expect("clocks")
+            .iter_mut()
+            .find(|clock| clock["kind"] == "common_node_v4")
+            .expect("common clock")["common_node"]["contact_projection"]["litter_to_snow_heat_j_m2"] =
+            0.0.into();
+        reject(duplicate_projection);
+        let mut foreign_basis: serde_json::Value =
+            serde_json::from_slice(&candidate_bytes).expect("fixture JSON");
+        let foreign = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        foreign_basis["common_node_continuation"]["basis"]["sha256"] = foreign.into();
+        foreign_basis["cold_snow"]["clocks"]
+            .as_array_mut()
+            .expect("clocks")
+            .iter_mut()
+            .find(|clock| clock["kind"] == "common_node_v4")
+            .expect("common clock")["common_node"]["basis"]["sha256"] = foreign.into();
+        reject(foreign_basis);
     }
     fn paths(root: &Path) -> (PathBuf, PathBuf) {
         let dir = root.join("42/lane-000");
@@ -5342,6 +7007,7 @@ mod tests {
             runfile_sha256: "b4b34c7d3f202d7b306ae1f29a08f218c9f4fdb53268a8be4eef7c37df123456",
             supplied_pointer: "supplied.json",
             sink_bytes: &sink,
+            v4_parameters: None,
         };
         publish_native_day(&request).expect("publish real serializer sink");
         assert_eq!(

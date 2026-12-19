@@ -1,0 +1,26 @@
+{
+  "sources": {
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/run_sc48_v1.py": "38b16f31e36ac6c3fb75329237903026b904d84c6876e7b74943c21eec008174",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/audit_sc48_v1.py": "f1ea90fd0ece7908295102c0ff0d6c49b137fe03a564a7aaf12c395459a983e4",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/aliases_sc48_v1.py": "71dc55c8a9ba6102be98a4985eb134ab57022f0f6b9da6814447f64ad8af95c5",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/material_sc47_v1.py": "a9775d4d03a221f13ccf646f77c1eb89fa1869e6d47eb33387da50d2b5732556",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/schema_sc48_v1.py": "4e0f8e82e5246740b8a2009b57f691392c057d4a1781ff91e05391ae0c4aa591",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/compare_sc48_v1.py": "14d2ece70b3d2976047df8dd8db14ab0b2bd1c5a9abe584247358b8c8387f3d8",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/poisons_sc48_v1.py": "ae568dd1c5a0cbdf681663adaacbe1c5fa66683410421170c9fe7a99d43a84b6",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/sc48-protocol-v1.md": "826afbf38fb41da6e10785f7396f19a48cadf3f5de44aff39cce7fa876d59d49",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/sc47-protocol-v2.md": "7092471dd37c959dc39f02f1df2c4541302d25601bc27921aabc68a7eb3ace35",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/sc47-protocol-v1.md": "2f5b1b7c6712b89e28b9a91fa6f4e34f3615495b76a6bbdbc4aa09a563c7eef5"
+  },
+  "inputs": {
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-candidate-r9/run/native-days/20240501/lane-000/day-1.json": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-candidate-r9/run/native-days/20240501/lane-000/day-2.json": "3a3e255fb6f12d6849ff2811b495091e5fa2d4fad2e3951571a2dfc3cb49090c",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/v5.arm10.json": "604bb537e706f4110414f85f00c27ea16cadaab7c61b158aec3df9b876eb9944",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/v5.arm3.json": "7027bfe6566712818e1e06d82609e387472c13e49216fc82beb299f12aad50cd",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r16-owner-vectors.raw.json": "1e24aa4fdf91467c8d02c4fed81599663395a3d8527155811cb5b12d01abc4e5",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py": "471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-restart-001/inputs/two-day-modeled-v2.json": "d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r16-owner-vectors.json": "5ca8ab225634172ca0b2b91c1508d46c69a796f645c19c5bd50f769be69a0bda",
+    "/workdir/openWEPP-ecohydrology-reset/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "d663fd230358004c531dc435162c4888bd700e5a9d251ea9991656352dbe715e"
+  },
+  "protocol": "SC48 raw energy/material reconstruction then unchanged independent trajectory predicates; actual-input mutation execution"
+}

@@ -1,0 +1,70 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: unused import: `common_node_receipt_from_integrals`
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:28:60
+   |
+28 | pub(crate) use resolved::{validate_common_node_owner_epoch,common_node_receipt_from_integrals};
+   |                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `validate_common_receipt_wire` is never used
+    --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:1100:4
+     |
+1100 | fn validate_common_receipt_wire(ground:&Value,expected:&crate::NativeGroundReceipt)->Result<()> {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: `openwepp-hillslope-orchestrator` (lib) generated 2 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.50s
+────────────
+ Nextest run ID 1e7c8b5c-dffd-46a5-8796-9b8251611b36 with nextest profile: default
+    Starting 1 test across 14 binaries (417 tests skipped)
+        FAIL [   0.131s] (1/1) openwepp-runner hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison' (2212235) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:6092:13:
+    assertion failed: validate_sink_header(&poison_request).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.133s] 1 test run: 0 passed, 1 failed, 417 skipped
+        FAIL [   0.131s] (1/1) openwepp-runner hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison' (2212235) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:6092:13:
+    assertion failed: validate_sink_header(&poison_request).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

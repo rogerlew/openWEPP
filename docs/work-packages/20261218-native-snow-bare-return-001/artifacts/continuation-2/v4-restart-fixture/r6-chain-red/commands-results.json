@@ -1,0 +1,62 @@
+[
+  {
+    "label": "uninterrupted",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r6-chain-red/uninterrupted",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r6-chain-red/uninterrupted/output",
+      "--policy",
+      "compat"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "expected_exit": 0,
+    "wall_s": 21.291887706000125
+  },
+  {
+    "label": "stop-day1",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r6-chain-red/chain",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r6-chain-red/chain/output",
+      "--policy",
+      "compat",
+      "--supplied-native-stop-after-commit"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "expected_exit": 0,
+    "wall_s": 16.917362499021692
+  },
+  {
+    "label": "resume-stop-A-day2",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r6-chain-red/chain",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r6-chain-red/chain/output",
+      "--policy",
+      "compat",
+      "--supplied-native-resume",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r6-chain-red/chain/native-days/20240501/lane-000/day-1.restart.json",
+      "--supplied-native-checkpoint-sha256",
+      "a64e8d2d45ebd9cc89e63adca4c0ef180a061eedcb8cef4b78d81ad278656d27",
+      "--supplied-native-stop-after-commit"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 1,
+    "expected_exit": 0,
+    "wall_s": 0.006422564008971676
+  }
+]

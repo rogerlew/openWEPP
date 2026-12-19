@@ -1,0 +1,58 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.00s
+────────────
+ Nextest run ID dd999d9f-eab8-42ff-8236-03a053b110c5 with nextest profile: default
+    Starting 1 test across 14 binaries (429 tests skipped)
+        FAIL [   2.523s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay
+  stdout ───
+
+    running 1 test
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 343 filtered out; finished in 2.52s
+
+  stderr ───
+    {"checkpoint_sha256":"56864ecaa41a86c4593fa267af5e6b05d9ec64bbbe78473940bc5993c5a0c9fd","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"56864ecaa41a86c4593fa267af5e6b05d9ec64bbbe78473940bc5993c5a0c9fd","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay' (2529257) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3463:10:
+    fresh process recovers successor B: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v2.restart_existing" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   2.525s] 1 test run: 0 passed, 1 failed, 429 skipped
+        FAIL [   2.523s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay
+  stdout ───
+
+    running 1 test
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 343 filtered out; finished in 2.52s
+
+  stderr ───
+    {"checkpoint_sha256":"56864ecaa41a86c4593fa267af5e6b05d9ec64bbbe78473940bc5993c5a0c9fd","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"56864ecaa41a86c4593fa267af5e6b05d9ec64bbbe78473940bc5993c5a0c9fd","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay' (2529257) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3463:10:
+    fresh process recovers successor B: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v2.restart_existing" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

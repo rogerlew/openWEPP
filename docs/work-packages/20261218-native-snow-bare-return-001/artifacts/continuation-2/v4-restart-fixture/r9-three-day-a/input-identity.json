@@ -1,0 +1,8 @@
+{
+  "binary_sha256": "1049f6d7f07f72ceffff99ccc2bd71dc54674c064de0272b75530ed5b3066901",
+  "script_sha256": "3362107638a7bd3e8b720772dc1a249f970e88fb66b92102688a41e83347f845",
+  "inputs": {
+    "case.run": "a25f92437e835c358acc25b7f5b1b1b3833bed2d8bb75fbf57d8b44b93ee298f",
+    "three-day-dry-restart-v2.json": "8c678a2daca2c4962a27ca59a9a6f32ebaf5445dc60e77f9721e0cdc23d1e3f8"
+  }
+}

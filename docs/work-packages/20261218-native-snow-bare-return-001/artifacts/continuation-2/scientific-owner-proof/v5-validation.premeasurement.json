@@ -1,0 +1,1398 @@
+{
+  "runner_sha256": "806b091cd01c21471229aaf5ed7ccbeb1ecb2b781862dc6f3d2041d5730a3112",
+  "reconstructor_sha256": "15ac46bc90551b762ffdf3e1dd2b9760e8d8e2e06b16dc4e2b8ea5cc4f42df42",
+  "inputs": {
+    "prefix": "c1ad5876bf12f30ce9ac7edfac76eb59b46a1d507f5d08014d8bc7fdde98dd24",
+    "r16": "1e24aa4fdf91467c8d02c4fed81599663395a3d8527155811cb5b12d01abc4e5",
+    "event": "5ca8ab225634172ca0b2b91c1508d46c69a796f645c19c5bd50f769be69a0bda",
+    "projection": "08a20c008e6beddb358c10b8c372ccb8cb57d99031b17e47d83d4cd6d588c6a1",
+    "input": "d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012",
+    "tail10": "8a34401ad0b26b1e15ec0f18fdd003a3194da9ac872db0a76879129d8297c5aa",
+    "tail3": "f3c2a4960fb78e1ec4ce4c65af29213ec3bc39549c2c66756d6244174f606ce3"
+  },
+  "cases": [
+    {
+      "name": "prefix rate",
+      "changes": [
+        [
+          [
+            "prefix",
+            "rows_by_producer_profile_arm",
+            "10",
+            0,
+            "accepted_step_trace",
+            0,
+            "fine_first_operands",
+            "shortwave_w_m2"
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "prefix duration",
+      "changes": [
+        [
+          [
+            "prefix",
+            "rows_by_producer_profile_arm",
+            "10",
+            0,
+            "accepted_step_trace",
+            0,
+            "duration_s"
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "prefix missing vector",
+      "changes": [
+        [
+          [
+            "prefix",
+            "rows_by_producer_profile_arm",
+            "10",
+            0,
+            "accepted_step_trace",
+            0,
+            "state_mid_j_m2"
+          ],
+          "delete",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "prefix wrong area",
+      "changes": [
+        [
+          [
+            "input",
+            "initial",
+            "binding",
+            "area_m2"
+          ],
+          "set",
+          2.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "prefix missing face",
+      "changes": [
+        [
+          [
+            "prefix",
+            "rows_by_producer_profile_arm",
+            "10",
+            0,
+            "accepted_step_trace",
+            0,
+            "fine_first_operands",
+            "interfaces_downward_w_m2",
+            4
+          ],
+          "delete",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "prefix clock order",
+      "changes": [
+        [
+          [
+            "prefix",
+            "rows_by_producer_profile_arm",
+            "10",
+            1,
+            "clock"
+          ],
+          "set",
+          2
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "R16 missing wet vector",
+      "changes": [
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            38,
+            "owner_wet_vectors"
+          ],
+          "delete",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "R16 missing vapor",
+      "changes": [
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            38,
+            "owner_wet_vectors",
+            "final_wet",
+            38
+          ],
+          "delete",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "R16 raw drainage H",
+      "changes": [
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            24,
+            "integrals",
+            "drainage_enthalpy_j_m2"
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "R16 phase vapor",
+      "changes": [
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            24,
+            "owner_wet_vectors",
+            "prefix_wet",
+            36
+          ],
+          "add",
+          0.001
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "R16 wrong area",
+      "changes": [
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            1,
+            "endpoint_receipt",
+            "area_id"
+          ],
+          "set",
+          "covered-snow"
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "R16 duration",
+      "changes": [
+        [
+          [
+            "input",
+            "days",
+            0,
+            "cold_snow",
+            "clocks",
+            10,
+            "end_epoch_s"
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "R16 stale history",
+      "changes": [
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            30,
+            "post",
+            "cover",
+            "prior_drainage_kg_m2"
+          ],
+          "add",
+          0.001
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "R16 missing face",
+      "changes": [
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            0,
+            "full_clock_closure",
+            "post_state",
+            26
+          ],
+          "delete",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "event contact",
+      "changes": [
+        [
+          [
+            "event",
+            "10",
+            "event_state",
+            21
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "event face",
+      "changes": [
+        [
+          [
+            "event",
+            "10",
+            "event_state",
+            26
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "event missing face",
+      "changes": [
+        [
+          [
+            "event",
+            "10",
+            "event_state",
+            26
+          ],
+          "delete",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "event duration",
+      "changes": [
+        [
+          [
+            "event",
+            "10",
+            "event_elapsed_s"
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "event projection melt",
+      "changes": [
+        [
+          [
+            "projection",
+            "10",
+            "melt_kg_m2"
+          ],
+          "add",
+          0.001
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "event projection heat",
+      "changes": [
+        [
+          [
+            "projection",
+            "10",
+            "contact_heat_litter_to_snow_j_m2"
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "tail missing S0",
+      "changes": [
+        [
+          [
+            "tail10",
+            "rows",
+            0,
+            "s0_state"
+          ],
+          "delete",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "tail S0 join",
+      "changes": [
+        [
+          [
+            "tail10",
+            "rows",
+            0,
+            "s0_state",
+            "h"
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "tail duration",
+      "changes": [
+        [
+          [
+            "tail10",
+            "rows",
+            0,
+            "bare_duration_s"
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "tail missing face",
+      "changes": [
+        [
+          [
+            "tail10",
+            "rows",
+            2,
+            "ledger",
+            "soil_faces",
+            3
+          ],
+          "delete",
+          1.0
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "tail incoming vapor",
+      "changes": [
+        [
+          [
+            "tail10",
+            "rows",
+            2,
+            "ledger",
+            "liquid_in"
+          ],
+          "add",
+          0.001
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "tail chronology",
+      "changes": [
+        [
+          [
+            "tail10",
+            "rows",
+            2,
+            "ordinal"
+          ],
+          "set",
+          55
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "tail duplicate clock",
+      "changes": [
+        [
+          [
+            "tail10",
+            "rows",
+            1
+          ],
+          "set",
+          {
+            "bare_closure": {
+              "energy_residual_j_m2": 1.8189894035458565e-11,
+              "energy_scale_j_m2": 184949.71315537608,
+              "ice_phase_residual_kg_m2": 0.0,
+              "liquid_phase_residual_kg_m2": 0.0,
+              "mass_residual_kg_m2": 0.0,
+              "mass_scale_kg_m2": 0.3267695403496291,
+              "radiation_component_residual_j_m2": -2.9103830456733704e-11,
+              "sensible_component_residual_j_m2": 0.0,
+              "soil_receiver_max_residual_j_m2": 1.0542066775087733e-08
+            },
+            "bare_duration_s": 464.8396866684383,
+            "bare_ledger": {
+              "bare_sensible": 32202.59326309515,
+              "covered_sensible": 0.0,
+              "drainage": 0.0,
+              "drainage_h": 0.0,
+              "freeze": 0.0,
+              "ice_in": 0.0,
+              "ice_in_h": 0.0,
+              "ice_out": 0.0,
+              "ice_out_h": 0.0,
+              "liquid_in": 0.0,
+              "liquid_in_h": 0.0,
+              "liquid_out": 0.0,
+              "liquid_out_h": 0.0,
+              "litter_ice_in": 0.0,
+              "litter_ice_in_h": 0.0,
+              "litter_ice_out": 0.0,
+              "litter_ice_out_h": 0.0,
+              "litter_lw": -43854.80109969241,
+              "litter_sw": 9132.669432602906,
+              "melt": 0.0,
+              "rl": -34722.13166708953,
+              "rs": 0.0,
+              "sensible": 32202.59326309515,
+              "snow_lw": 0.0,
+              "snow_sw": 0.0,
+              "soil_credit": 5767.103984274738,
+              "soil_debit": -5767.103984274738,
+              "soil_faces": [
+                -5767.103984274738,
+                -1212.087348881123,
+                831.170937498958,
+                665.2401046946084,
+                68.7272736622023,
+                559.7223167553806,
+                897.4348302689723,
+                866.739729712547,
+                695.9578742842641,
+                404.81889138483007
+              ]
+            },
+            "common_closure": {
+              "energy_residual_j_m2": -1.3505996321327984e-10,
+              "energy_scale_j_m2": 113619.96219643888,
+              "mass_residual_kg_m2": -3.7873892390349884e-16,
+              "mass_scale_kg_m2": 0.32685384936959805,
+              "radiation_component_residual_j_m2": -1.3642420526593924e-12,
+              "sensible_component_residual_j_m2": 1.8189894035458565e-12,
+              "soil_receiver_max_residual_j_m2": 1.1968673874207525e-07
+            },
+            "common_ledger": {
+              "bare_sensible": 5239.954967518664,
+              "covered_sensible": 25.484643151520277,
+              "drainage": 0.010287334257653201,
+              "drainage_h": 3431.8547083531066,
+              "freeze": 0.0,
+              "ice_in": 0.0,
+              "ice_in_h": 0.0,
+              "ice_out": 4.2154509984303326e-05,
+              "ice_out_h": 119.49117400150624,
+              "liquid_in": 0.0,
+              "liquid_in_h": 0.0,
+              "liquid_out": 0.0,
+              "liquid_out_h": 0.0,
+              "litter_ice_in": 0.0,
+              "litter_ice_in_h": 0.0,
+              "litter_ice_out": 0.0,
+              "litter_ice_out_h": 0.0,
+              "litter_lw": -2741.0605645403352,
+              "litter_sw": 603.4558301509262,
+              "melt": 0.010287334257653201,
+              "rl": -2185.3305938997355,
+              "rs": 0.6850432133876945,
+              "sensible": 5265.439610670186,
+              "snow_lw": -47.725859510324895,
+              "snow_sw": 0.6850432133876945,
+              "soil_credit": 470.55182237078776,
+              "soil_debit": -470.55182237078776,
+              "soil_faces": [
+                -470.55182237078776,
+                -70.69641220700011,
+                60.19864573182652,
+                44.59832138761183,
+                4.020047104834193,
+                37.248635269358914,
+                59.77312785640353,
+                57.68459248748355,
+                46.30597219378804,
+                26.933082604290632
+              ]
+            },
+            "common_pre_state": {
+              "b": 0.1530974359171617,
+              "h": 51073.304621965144,
+              "i": 0.0,
+              "s": 0.010329488767637507,
+              "soil_h": [
+                5528494.245759838,
+                5951664.2119201245,
+                11778081.641829161,
+                11300137.568916965,
+                23781550.92293134,
+                20845869.564097486,
+                20442191.135607783,
+                12082082.556046294,
+                13757987.369590677,
+                14305203.289321378
+              ],
+              "w": 0.1530974359171617
+            },
+            "contact_elapsed_s": 1304.2598467511707,
+            "ordinal": 52,
+            "s0_elapsed_s": 30.900466580391033,
+            "s0_state": {
+              "b": 0.16338477017481454,
+              "h": 54505.15933031813,
+              "i": 0.0,
+              "s": 0.0,
+              "soil_h": [
+                5528094.3903496815,
+                5951533.316862179,
+                11778097.242153488,
+                11300178.147191245,
+                23781517.694343254,
+                20845847.039604943,
+                20442193.224143032,
+                12082093.934666568,
+                13758006.74248028,
+                14305230.222403977
+              ],
+              "w": 0.16338477017481454
+            },
+            "state": {
+              "b": 0.16338477017481454,
+              "h": 57752.7249105985,
+              "i": 0.0,
+              "s": 0.0,
+              "soil_h": [
+                5523539.373714292,
+                5949490.058575798,
+                11778263.172986293,
+                11300774.660022281,
+                23781026.699300166,
+                20845509.327091437,
+                20442223.919243578,
+                12082264.716521997,
+                13758297.881463189,
+                14305635.04129536
+              ],
+              "w": 0.16338477017481454
+            },
+            "trace": {
+              "accepted_steps": 64,
+              "localized_events": [],
+              "max_scaled_lte": 0.9754344887679751,
+              "rejected_steps": 0
+            }
+          }
+        ]
+      ],
+      "layer": "raw"
+    },
+    {
+      "name": "R16 opposite owner energy",
+      "layer": "raw",
+      "changes": [
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            0,
+            "post",
+            "snow_enthalpy_j_m2"
+          ],
+          "add",
+          1.0
+        ],
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            0,
+            "full_clock_closure",
+            "post_state",
+            2
+          ],
+          "add",
+          -1.0
+        ]
+      ]
+    },
+    {
+      "name": "tail swapped faces",
+      "layer": "raw",
+      "changes": [
+        [
+          [
+            "tail10",
+            "rows",
+            2,
+            "ledger",
+            "soil_faces",
+            3
+          ],
+          "set",
+          585.8381598369207
+        ],
+        [
+          [
+            "tail10",
+            "rows",
+            2,
+            "ledger",
+            "soil_faces",
+            4
+          ],
+          "set",
+          2117.1764112348706
+        ]
+      ]
+    },
+    {
+      "name": "tail directional net cancellation",
+      "layer": "raw",
+      "changes": [
+        [
+          [
+            "tail10",
+            "rows",
+            2,
+            "ledger",
+            "liquid_in"
+          ],
+          "add",
+          0.001
+        ],
+        [
+          [
+            "tail10",
+            "rows",
+            2,
+            "ledger",
+            "liquid_out"
+          ],
+          "add",
+          0.001
+        ],
+        [
+          [
+            "tail10",
+            "rows",
+            2,
+            "ledger",
+            "liquid_in_h"
+          ],
+          "add",
+          3000.0
+        ],
+        [
+          [
+            "tail10",
+            "rows",
+            2,
+            "ledger",
+            "liquid_out_h"
+          ],
+          "add",
+          3000.0
+        ]
+      ]
+    },
+    {
+      "name": "R16 directional net cancellation",
+      "layer": "raw",
+      "changes": [
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            38,
+            "owner_wet_vectors",
+            "final_wet",
+            36
+          ],
+          "add",
+          0.001
+        ],
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            38,
+            "owner_wet_vectors",
+            "final_wet",
+            37
+          ],
+          "add",
+          0.001
+        ],
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            38,
+            "owner_wet_vectors",
+            "final_wet",
+            38
+          ],
+          "add",
+          3000.0
+        ],
+        [
+          [
+            "r16",
+            "arms",
+            "10",
+            "rows",
+            38,
+            "owner_wet_vectors",
+            "final_wet",
+            39
+          ],
+          "add",
+          3000.0
+        ]
+      ]
+    },
+    {
+      "name": "duplicate projection",
+      "changes": [
+        [
+          [
+            "rows",
+            879
+          ],
+          "insert",
+          {
+            "clock": 52,
+            "segment": "projection",
+            "start_s": 94904.25984675117,
+            "end_s": 94904.25984675117,
+            "source": "projection/10",
+            "area": "kg/m2 and J/m2 OFE-ground; no area multiplier",
+            "pre": {
+              "snow.I": 0.019367890952281468,
+              "snow.W": 0.0,
+              "snow.M": 0.019367890952281468,
+              "snow.H": -140.35341032876946,
+              "litter.W": 0.14405903373252035,
+              "litter.I": 0.0,
+              "litter.M": 0.14405903373252035,
+              "litter.H": 51213.65803229391,
+              "joint.H": 0.0,
+              "soil0.M": 14.771471244819153,
+              "soil0.W": 14.771471244819153,
+              "soil0.I": 0.0,
+              "soil0.H": 5528494.245759838,
+              "soil1.M": 15.99855055291679,
+              "soil1.W": 15.99855055291679,
+              "soil1.I": 0.0,
+              "soil1.H": 5951664.2119201245,
+              "soil2.M": 31.645661352127934,
+              "soil2.W": 31.645661352127934,
+              "soil2.I": 0.0,
+              "soil2.H": 11778081.641829161,
+              "soil3.M": 30.280453775735015,
+              "soil3.W": 30.280453775735015,
+              "soil3.I": 0.0,
+              "soil3.H": 11300137.568916965,
+              "soil4.M": 63.92206372980854,
+              "soil4.W": 63.92206372980854,
+              "soil4.I": 0.0,
+              "soil4.H": 23781550.92293134,
+              "soil5.M": 55.393488127895985,
+              "soil5.W": 55.393488127895985,
+              "soil5.I": 0.0,
+              "soil5.H": 20845869.564097486,
+              "soil6.M": 54.437615640797276,
+              "soil6.W": 54.437615640797276,
+              "soil6.I": 0.0,
+              "soil6.H": 20442191.135607783,
+              "soil7.M": 30.91843826417368,
+              "soil7.W": 30.91843826417368,
+              "soil7.I": 0.0,
+              "soil7.H": 12082082.556046294,
+              "soil8.M": 35.380993491330344,
+              "soil8.W": 35.380993491330344,
+              "soil8.I": 0.0,
+              "soil8.H": 13757987.369590677,
+              "soil9.M": 36.213044096422365,
+              "soil9.W": 36.213044096422365,
+              "soil9.I": 0.0,
+              "soil9.H": 14305203.289321378
+            },
+            "post": {
+              "snow.I": 0.010329488767637507,
+              "snow.W": 0.0,
+              "snow.M": 0.010329488767637507,
+              "snow.H": 0.0,
+              "litter.W": 0.1530974359171617,
+              "litter.I": 0.0,
+              "litter.M": 0.1530974359171617,
+              "litter.H": 51073.304621965144,
+              "joint.H": 0.0,
+              "soil0.M": 14.771471244819153,
+              "soil0.W": 14.771471244819153,
+              "soil0.I": 0.0,
+              "soil0.H": 5528494.245759838,
+              "soil1.M": 15.99855055291679,
+              "soil1.W": 15.99855055291679,
+              "soil1.I": 0.0,
+              "soil1.H": 5951664.2119201245,
+              "soil2.M": 31.645661352127934,
+              "soil2.W": 31.645661352127934,
+              "soil2.I": 0.0,
+              "soil2.H": 11778081.641829161,
+              "soil3.M": 30.280453775735015,
+              "soil3.W": 30.280453775735015,
+              "soil3.I": 0.0,
+              "soil3.H": 11300137.568916965,
+              "soil4.M": 63.92206372980854,
+              "soil4.W": 63.92206372980854,
+              "soil4.I": 0.0,
+              "soil4.H": 23781550.92293134,
+              "soil5.M": 55.393488127895985,
+              "soil5.W": 55.393488127895985,
+              "soil5.I": 0.0,
+              "soil5.H": 20845869.564097486,
+              "soil6.M": 54.437615640797276,
+              "soil6.W": 54.437615640797276,
+              "soil6.I": 0.0,
+              "soil6.H": 20442191.135607783,
+              "soil7.M": 30.91843826417368,
+              "soil7.W": 30.91843826417368,
+              "soil7.I": 0.0,
+              "soil7.H": 12082082.556046294,
+              "soil8.M": 35.380993491330344,
+              "soil8.W": 35.380993491330344,
+              "soil8.I": 0.0,
+              "soil8.H": 13757987.369590677,
+              "soil9.M": 36.213044096422365,
+              "soil9.W": 36.213044096422365,
+              "soil9.I": 0.0,
+              "soil9.H": 14305203.289321378
+            },
+            "terms": {
+              "snow.I": [
+                [
+                  "projection melt",
+                  -0.009038402184641359,
+                  "projection melt"
+                ]
+              ],
+              "litter.W": [
+                [
+                  "projection melt",
+                  0.009038402184641359,
+                  "projection melt"
+                ]
+              ],
+              "litter.H": [
+                [
+                  "projection contact",
+                  -3155.5643791251264,
+                  "projection contact"
+                ],
+                [
+                  "projection meltwaterH",
+                  3015.210968796357,
+                  "projection meltwaterH"
+                ]
+              ],
+              "snow.H": [
+                [
+                  "projection contact",
+                  3155.5643791251264,
+                  "projection contact"
+                ],
+                [
+                  "projection meltwaterH",
+                  -3015.210968796357,
+                  "projection meltwaterH"
+                ]
+              ],
+              "snow.M": [
+                [
+                  "projection melt",
+                  -0.009038402184641359,
+                  "projection melt"
+                ]
+              ],
+              "litter.M": [
+                [
+                  "projection melt",
+                  0.009038402184641359,
+                  "projection melt"
+                ]
+              ],
+              "soil0.M": [],
+              "soil1.M": [],
+              "soil2.M": [],
+              "soil3.M": [],
+              "soil4.M": [],
+              "soil5.M": [],
+              "soil6.M": [],
+              "soil7.M": [],
+              "soil8.M": [],
+              "soil9.M": []
+            },
+            "residuals": {
+              "snow.I": -2.6020852139652106e-15,
+              "snow.W": 0.0,
+              "snow.M": -2.6020852139652106e-15,
+              "snow.H": 1.4210854715202004e-13,
+              "litter.W": 0.0,
+              "litter.I": 0.0,
+              "litter.M": 0.0,
+              "litter.H": 1.8189894035458565e-12,
+              "joint.H": 0.0,
+              "soil0.M": 0.0,
+              "soil0.W": 0.0,
+              "soil0.I": 0.0,
+              "soil0.H": 0.0,
+              "soil1.M": 0.0,
+              "soil1.W": 0.0,
+              "soil1.I": 0.0,
+              "soil1.H": 0.0,
+              "soil2.M": 0.0,
+              "soil2.W": 0.0,
+              "soil2.I": 0.0,
+              "soil2.H": 0.0,
+              "soil3.M": 0.0,
+              "soil3.W": 0.0,
+              "soil3.I": 0.0,
+              "soil3.H": 0.0,
+              "soil4.M": 0.0,
+              "soil4.W": 0.0,
+              "soil4.I": 0.0,
+              "soil4.H": 0.0,
+              "soil5.M": 0.0,
+              "soil5.W": 0.0,
+              "soil5.I": 0.0,
+              "soil5.H": 0.0,
+              "soil6.M": 0.0,
+              "soil6.W": 0.0,
+              "soil6.I": 0.0,
+              "soil6.H": 0.0,
+              "soil7.M": 0.0,
+              "soil7.W": 0.0,
+              "soil7.I": 0.0,
+              "soil7.H": 0.0,
+              "soil8.M": 0.0,
+              "soil8.W": 0.0,
+              "soil8.I": 0.0,
+              "soil8.H": 0.0,
+              "soil9.M": 0.0,
+              "soil9.W": 0.0,
+              "soil9.I": 0.0,
+              "soil9.H": 0.0
+            },
+            "gross_scales": {
+              "snow.I": 0.03873578190456033,
+              "snow.W": 0.0,
+              "snow.M": 0.03873578190456033,
+              "snow.H": 6311.128758250253,
+              "litter.W": 0.3061948718343234,
+              "litter.I": 0.0,
+              "litter.M": 0.3061948718343234,
+              "litter.H": 108457.73800218054,
+              "joint.H": 0.0,
+              "soil0.M": 29.542942489638307,
+              "soil0.W": 29.542942489638307,
+              "soil0.I": 0.0,
+              "soil0.H": 11056988.491519677,
+              "soil1.M": 31.99710110583358,
+              "soil1.W": 31.99710110583358,
+              "soil1.I": 0.0,
+              "soil1.H": 11903328.423840249,
+              "soil2.M": 63.29132270425587,
+              "soil2.W": 63.29132270425587,
+              "soil2.I": 0.0,
+              "soil2.H": 23556163.283658322,
+              "soil3.M": 60.56090755147003,
+              "soil3.W": 60.56090755147003,
+              "soil3.I": 0.0,
+              "soil3.H": 22600275.13783393,
+              "soil4.M": 127.84412745961708,
+              "soil4.W": 127.84412745961708,
+              "soil4.I": 0.0,
+              "soil4.H": 47563101.84586268,
+              "soil5.M": 110.78697625579197,
+              "soil5.W": 110.78697625579197,
+              "soil5.I": 0.0,
+              "soil5.H": 41691739.12819497,
+              "soil6.M": 108.87523128159455,
+              "soil6.W": 108.87523128159455,
+              "soil6.I": 0.0,
+              "soil6.H": 40884382.271215566,
+              "soil7.M": 61.83687652834736,
+              "soil7.W": 61.83687652834736,
+              "soil7.I": 0.0,
+              "soil7.H": 24164165.112092588,
+              "soil8.M": 70.76198698266069,
+              "soil8.W": 70.76198698266069,
+              "soil8.I": 0.0,
+              "soil8.H": 27515974.739181355,
+              "soil9.M": 72.42608819284473,
+              "soil9.W": 72.42608819284473,
+              "soil9.I": 0.0,
+              "soil9.H": 28610406.578642756
+            }
+          }
+        ]
+      ],
+      "layer": "normalized"
+    },
+    {
+      "name": "missing retirement",
+      "changes": [
+        [
+          [
+            "rows",
+            882
+          ],
+          "delete",
+          {
+            "clock": 52,
+            "segment": "retirement",
+            "start_s": 94935.16031333157,
+            "end_s": 94935.16031333157,
+            "source": "derived exact S0 ownership copy",
+            "area": "kg/m2 and J/m2 OFE-ground; no area multiplier",
+            "pre": {
+              "snow.I": 0.0,
+              "snow.W": 0.0,
+              "snow.M": 0.0,
+              "snow.H": 0.0,
+              "litter.W": 0.16338477017481454,
+              "litter.I": 0.0,
+              "litter.M": 0.16338477017481454,
+              "litter.H": 0.0,
+              "joint.H": 54505.15933031813,
+              "soil0.M": 14.771471244819153,
+              "soil0.W": 14.771471244819153,
+              "soil0.I": 0.0,
+              "soil0.H": 5528094.3903496815,
+              "soil1.M": 15.99855055291679,
+              "soil1.W": 15.99855055291679,
+              "soil1.I": 0.0,
+              "soil1.H": 5951533.316862179,
+              "soil2.M": 31.645661352127934,
+              "soil2.W": 31.645661352127934,
+              "soil2.I": 0.0,
+              "soil2.H": 11778097.242153488,
+              "soil3.M": 30.280453775735015,
+              "soil3.W": 30.280453775735015,
+              "soil3.I": 0.0,
+              "soil3.H": 11300178.147191245,
+              "soil4.M": 63.92206372980854,
+              "soil4.W": 63.92206372980854,
+              "soil4.I": 0.0,
+              "soil4.H": 23781517.694343254,
+              "soil5.M": 55.393488127895985,
+              "soil5.W": 55.393488127895985,
+              "soil5.I": 0.0,
+              "soil5.H": 20845847.039604943,
+              "soil6.M": 54.437615640797276,
+              "soil6.W": 54.437615640797276,
+              "soil6.I": 0.0,
+              "soil6.H": 20442193.224143032,
+              "soil7.M": 30.91843826417368,
+              "soil7.W": 30.91843826417368,
+              "soil7.I": 0.0,
+              "soil7.H": 12082093.934666568,
+              "soil8.M": 35.380993491330344,
+              "soil8.W": 35.380993491330344,
+              "soil8.I": 0.0,
+              "soil8.H": 13758006.74248028,
+              "soil9.M": 36.213044096422365,
+              "soil9.W": 36.213044096422365,
+              "soil9.I": 0.0,
+              "soil9.H": 14305230.222403977
+            },
+            "post": {
+              "snow.I": 0.0,
+              "snow.W": 0.0,
+              "snow.M": 0.0,
+              "snow.H": 0.0,
+              "litter.W": 0.16338477017481454,
+              "litter.I": 0.0,
+              "litter.M": 0.16338477017481454,
+              "litter.H": 54505.15933031813,
+              "joint.H": 0.0,
+              "soil0.M": 14.771471244819153,
+              "soil0.W": 14.771471244819153,
+              "soil0.I": 0.0,
+              "soil0.H": 5528094.3903496815,
+              "soil1.M": 15.99855055291679,
+              "soil1.W": 15.99855055291679,
+              "soil1.I": 0.0,
+              "soil1.H": 5951533.316862179,
+              "soil2.M": 31.645661352127934,
+              "soil2.W": 31.645661352127934,
+              "soil2.I": 0.0,
+              "soil2.H": 11778097.242153488,
+              "soil3.M": 30.280453775735015,
+              "soil3.W": 30.280453775735015,
+              "soil3.I": 0.0,
+              "soil3.H": 11300178.147191245,
+              "soil4.M": 63.92206372980854,
+              "soil4.W": 63.92206372980854,
+              "soil4.I": 0.0,
+              "soil4.H": 23781517.694343254,
+              "soil5.M": 55.393488127895985,
+              "soil5.W": 55.393488127895985,
+              "soil5.I": 0.0,
+              "soil5.H": 20845847.039604943,
+              "soil6.M": 54.437615640797276,
+              "soil6.W": 54.437615640797276,
+              "soil6.I": 0.0,
+              "soil6.H": 20442193.224143032,
+              "soil7.M": 30.91843826417368,
+              "soil7.W": 30.91843826417368,
+              "soil7.I": 0.0,
+              "soil7.H": 12082093.934666568,
+              "soil8.M": 35.380993491330344,
+              "soil8.W": 35.380993491330344,
+              "soil8.I": 0.0,
+              "soil8.H": 13758006.74248028,
+              "soil9.M": 36.213044096422365,
+              "soil9.W": 36.213044096422365,
+              "soil9.I": 0.0,
+              "soil9.H": 14305230.222403977
+            },
+            "terms": {
+              "joint.H": [
+                [
+                  "retirement",
+                  -54505.15933031813,
+                  "retirement"
+                ]
+              ],
+              "litter.H": [
+                [
+                  "retirement",
+                  54505.15933031813,
+                  "retirement"
+                ]
+              ],
+              "snow.M": [],
+              "litter.M": [],
+              "soil0.M": [],
+              "soil1.M": [],
+              "soil2.M": [],
+              "soil3.M": [],
+              "soil4.M": [],
+              "soil5.M": [],
+              "soil6.M": [],
+              "soil7.M": [],
+              "soil8.M": [],
+              "soil9.M": []
+            },
+            "residuals": {
+              "snow.I": 0.0,
+              "snow.W": 0.0,
+              "snow.M": 0.0,
+              "snow.H": 0.0,
+              "litter.W": 0.0,
+              "litter.I": 0.0,
+              "litter.M": 0.0,
+              "litter.H": 0.0,
+              "joint.H": 0.0,
+              "soil0.M": 0.0,
+              "soil0.W": 0.0,
+              "soil0.I": 0.0,
+              "soil0.H": 0.0,
+              "soil1.M": 0.0,
+              "soil1.W": 0.0,
+              "soil1.I": 0.0,
+              "soil1.H": 0.0,
+              "soil2.M": 0.0,
+              "soil2.W": 0.0,
+              "soil2.I": 0.0,
+              "soil2.H": 0.0,
+              "soil3.M": 0.0,
+              "soil3.W": 0.0,
+              "soil3.I": 0.0,
+              "soil3.H": 0.0,
+              "soil4.M": 0.0,
+              "soil4.W": 0.0,
+              "soil4.I": 0.0,
+              "soil4.H": 0.0,
+              "soil5.M": 0.0,
+              "soil5.W": 0.0,
+              "soil5.I": 0.0,
+              "soil5.H": 0.0,
+              "soil6.M": 0.0,
+              "soil6.W": 0.0,
+              "soil6.I": 0.0,
+              "soil6.H": 0.0,
+              "soil7.M": 0.0,
+              "soil7.W": 0.0,
+              "soil7.I": 0.0,
+              "soil7.H": 0.0,
+              "soil8.M": 0.0,
+              "soil8.W": 0.0,
+              "soil8.I": 0.0,
+              "soil8.H": 0.0,
+              "soil9.M": 0.0,
+              "soil9.W": 0.0,
+              "soil9.I": 0.0,
+              "soil9.H": 0.0
+            },
+            "gross_scales": {
+              "snow.I": 0.0,
+              "snow.W": 0.0,
+              "snow.M": 0.0,
+              "snow.H": 0.0,
+              "litter.W": 0.3267695403496291,
+              "litter.I": 0.0,
+              "litter.M": 0.3267695403496291,
+              "litter.H": 109010.31866063626,
+              "joint.H": 109010.31866063626,
+              "soil0.M": 29.542942489638307,
+              "soil0.W": 29.542942489638307,
+              "soil0.I": 0.0,
+              "soil0.H": 11056188.780699363,
+              "soil1.M": 31.99710110583358,
+              "soil1.W": 31.99710110583358,
+              "soil1.I": 0.0,
+              "soil1.H": 11903066.633724358,
+              "soil2.M": 63.29132270425587,
+              "soil2.W": 63.29132270425587,
+              "soil2.I": 0.0,
+              "soil2.H": 23556194.484306976,
+              "soil3.M": 60.56090755147003,
+              "soil3.W": 60.56090755147003,
+              "soil3.I": 0.0,
+              "soil3.H": 22600356.29438249,
+              "soil4.M": 127.84412745961708,
+              "soil4.W": 127.84412745961708,
+              "soil4.I": 0.0,
+              "soil4.H": 47563035.38868651,
+              "soil5.M": 110.78697625579197,
+              "soil5.W": 110.78697625579197,
+              "soil5.I": 0.0,
+              "soil5.H": 41691694.07920989,
+              "soil6.M": 108.87523128159455,
+              "soil6.W": 108.87523128159455,
+              "soil6.I": 0.0,
+              "soil6.H": 40884386.448286064,
+              "soil7.M": 61.83687652834736,
+              "soil7.W": 61.83687652834736,
+              "soil7.I": 0.0,
+              "soil7.H": 24164187.869333137,
+              "soil8.M": 70.76198698266069,
+              "soil8.W": 70.76198698266069,
+              "soil8.I": 0.0,
+              "soil8.H": 27516013.48496056,
+              "soil9.M": 72.42608819284473,
+              "soil9.W": 72.42608819284473,
+              "soil9.I": 0.0,
+              "soil9.H": 28610460.444807954
+            }
+          }
+        ]
+      ],
+      "layer": "normalized"
+    },
+    {
+      "name": "day boundary mismatch",
+      "changes": [
+        [
+          [
+            "rows",
+            870,
+            "pre",
+            "litter.H"
+          ],
+          "add",
+          1.0
+        ]
+      ],
+      "layer": "normalized"
+    }
+  ],
+  "tolerances": {
+    "mass": 1e-09,
+    "energy": 1e-06,
+    "time": 1e-06
+  }
+}

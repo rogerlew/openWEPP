@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/tmp/openwepp-sc46-certificate-revert-r1/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.89s
+────────────
+ Nextest run ID 4bbd65d8-ba29-442d-8ed2-283aa530c854 with nextest profile: default
+    Starting 1 test across 7 binaries (959 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 932 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route' (2585315) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10308:13:
+    assertion failed: wet_thermal_candidate_certificate(s, &raw.0, p, &boundary(), f, None,
+            h).unwrap()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.007s] 1 test run: 0 passed, 1 failed, 959 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route
+error: test run failed

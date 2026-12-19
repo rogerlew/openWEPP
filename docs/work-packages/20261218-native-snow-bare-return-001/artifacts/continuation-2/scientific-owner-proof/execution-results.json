@@ -1,0 +1,73 @@
+{
+  "evidence": "Ran",
+  "disposition": "Calculation complete; independent correctness and QA review pending",
+  "commands": [
+    {
+      "command": ".venv/bin/python docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/reconstruct_v5.py",
+      "exit_code": 0,
+      "source_sha256": "15ac46bc90551b762ffdf3e1dd2b9760e8d8e2e06b16dc4e2b8ea5cc4f42df42"
+    },
+    {
+      "command": ".venv/bin/python docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/validate_v5.py",
+      "exit_code": 0,
+      "source_sha256": "806b091cd01c21471229aaf5ed7ccbeb1ecb2b781862dc6f3d2041d5730a3112"
+    },
+    {
+      "command": ".venv/bin/python docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/epoch_folds_v1.py",
+      "exit_code": 0,
+      "source_sha256": "cbf69f4013918572c1b5c3a614fca65805f655f846bb5aace862e65b1587878b"
+    }
+  ],
+  "arms": {
+    "10": {
+      "records": 927,
+      "history_rows": 96,
+      "periods": {
+        "day1": {
+          "max_owner_energy_abs_residual_j_m2": 1.595113852115304e-07,
+          "system_energy_residual_j_m2": 2.118773522186146e-07,
+          "system_mass_residual_kg_m2": -3.6503096620160887e-17
+        },
+        "day2": {
+          "max_owner_energy_abs_residual_j_m2": 2.3389753067704078e-07,
+          "system_energy_residual_j_m2": -1.5904269812239136e-07,
+          "system_mass_residual_kg_m2": -3.217098896307613e-16
+        },
+        "two_day": {
+          "max_owner_energy_abs_residual_j_m2": 2.5307263029628047e-07,
+          "system_energy_residual_j_m2": 5.283465409622323e-08,
+          "system_mass_residual_kg_m2": -3.582129862509222e-16
+        }
+      }
+    },
+    "3": {
+      "records": 927,
+      "history_rows": 96,
+      "periods": {
+        "day1": {
+          "max_owner_energy_abs_residual_j_m2": 1.0513337801854982e-07,
+          "system_energy_residual_j_m2": -3.031784021056971e-08,
+          "system_mass_residual_kg_m2": -8.784773645901115e-16
+        },
+        "day2": {
+          "max_owner_energy_abs_residual_j_m2": 2.396203271359809e-07,
+          "system_energy_residual_j_m2": -1.7879373992446546e-07,
+          "system_mass_residual_kg_m2": -3.1395784409748995e-16
+        },
+        "two_day": {
+          "max_owner_energy_abs_residual_j_m2": 2.848556331924712e-07,
+          "system_energy_residual_j_m2": -2.0911158013503517e-07,
+          "system_mass_residual_kg_m2": -1.1924352086876015e-15
+        }
+      }
+    }
+  },
+  "poisons": {
+    "executed": 34,
+    "rejected": 34,
+    "reconstruction_rejections": 32,
+    "gross_reference_comparison_rejections": 2
+  },
+  "epoch_period_folds_per_arm": 11,
+  "replay_wrapper": "Not executed by calculation author; reviewer command provided for fresh output custody"
+}

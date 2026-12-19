@@ -1,0 +1,44 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0277]: `native_ground::FineOutcome` doesn't implement `Debug`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7600:44
+     |
+7600 |         assert!(false, "warm thin outcome: {warm_thin:?}");
+     |                                            ^^^^^^^^^^^^^ `native_ground::FineOutcome` cannot be formatted using `{:?}` because it doesn't implement `Debug`
+     |
+help: the trait `Debug` is not implemented for `native_ground::FineOutcome`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:385:1
+     |
+ 385 | enum FineOutcome {
+     | ^^^^^^^^^^^^^^^^
+     = note: add `#[derive(Debug)]` to `native_ground::FineOutcome` or manually `impl Debug for native_ground::FineOutcome`
+help: the trait `Debug` is implemented for `std::result::Result<T, E>`
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:552:15
+     = note: required for `std::result::Result<native_ground::FineOutcome, native_ground::NativeGroundError>` to implement `Debug`
+
+warning: variable does not need to be mutable
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5634:13
+     |
+5634 |         let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+     |             ----^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10057:28
+      |
+10057 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            ----^^^^^
+      |                            |
+      |                            help: remove this `mut`
+
+For more information about this error, try `rustc --explain E0277`.
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error; 2 warnings emitted
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

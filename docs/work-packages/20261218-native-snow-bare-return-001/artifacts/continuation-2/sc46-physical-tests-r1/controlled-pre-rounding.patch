@@ -1,0 +1,52 @@
+--- current/native_ground.rs
++++ pre-rounding/native_ground.rs
+@@ -4252,24 +4252,8 @@
+         let _ = index;
+     }
+     let fraction = tau / step_s;
+-    let litter_boundary = if frozen { 0.0 } else { LF * start_mass };
+-    let litter_crossing_time = if litter_crossing {
+-        let denominator = end.litter.enthalpy.as_j_m2() - start.litter.enthalpy.as_j_m2();
+-        Some(step_s * (litter_boundary - start.litter.enthalpy.as_j_m2()) / denominator)
+-    } else {
+-        None
+-    };
+-    // `tau` is certificate-only.  When litter owns its exact affine boundary,
+-    // use that mathematical boundary rather than a rounded reconstruct-and-
+-    // invert value; soil-first prefixes deliberately retain their own litter
+-    // affine value and never force litter to Tf.
+-    let litter_enthalpy =
+-        if litter_crossing_time.is_some_and(|time| time.to_bits() == tau.to_bits()) {
+-            litter_boundary
+-        } else {
+-            start.litter.enthalpy.as_j_m2()
+-                + fraction * (end.litter.enthalpy.as_j_m2() - start.litter.enthalpy.as_j_m2())
+-        };
++    let litter_enthalpy = start.litter.enthalpy.as_j_m2()
++        + fraction * (end.litter.enthalpy.as_j_m2() - start.litter.enthalpy.as_j_m2());
+     let (prefix_temperature, _, _) = litter_inverse(litter_enthalpy, start_mass, 0.0, p)?;
+     let (low, high) = (
+         start_temperature.min(prefix_temperature),
+@@ -4287,20 +4271,8 @@
+             p,
+             index,
+         )?;
+-        let boundary = LF * before.total_water.as_kg_m2();
+-        let denominator = after.enthalpy.as_j_m2() - before.enthalpy.as_j_m2();
+-        let crossing_time = (before.enthalpy.as_j_m2() > boundary
+-            && after.enthalpy.as_j_m2() <= boundary)
+-            .then(|| step_s * (boundary - before.enthalpy.as_j_m2()) / denominator);
+-        // Exactly as for litter, this changes only certificate arithmetic for
+-        // the owner of tau.  The physical Euler endpoint/receipt remains the
+-        // original candidate and the fine localizer owns event time.
+-        let prefix_enthalpy = if crossing_time.is_some_and(|time| time.to_bits() == tau.to_bits()) {
+-            boundary
+-        } else {
+-            before.enthalpy.as_j_m2()
+-                + fraction * (after.enthalpy.as_j_m2() - before.enthalpy.as_j_m2())
+-        };
++        let prefix_enthalpy = before.enthalpy.as_j_m2()
++            + fraction * (after.enthalpy.as_j_m2() - before.enthalpy.as_j_m2());
+         let (prefix_temperature, after_w, after_i) =
+             soil_inverse(prefix_enthalpy, before.total_water.as_kg_m2(), p, index)?;
+         if before_i != 0.0

@@ -1,0 +1,12 @@
+{
+  "scope": "Only final day2 endpoint material; no day3 execution or new frozen96 scientific claim",
+  "base_sha256": "8c678a2daca2c4962a27ca59a9a6f32ebaf5445dc60e77f9721e0cdc23d1e3f8",
+  "protocol_sha256": "e62dd4f67839117c0d6c5b2b399b15241d50ed08f5812d285b370fec3634a1a1",
+  "script_sha256": "480c37a4feb1586c7d6668ba223b3ea6db40334e0ea002d907598bc130a5ec67",
+  "changed_json_pointer": "/days/1/cold_snow/clocks/47/right_endpoint_dry_snow",
+  "all_other_parsed_coordinates_unchanged": true,
+  "inputs": {
+    "case.run": "955ce75f54f6da8225a353786b7a4a01799b6515d4519b7d6d99eb0b2d43d73d",
+    "three-day-midnight-snow-custody-v2.json": "9f603a455744d1530e8da655698a137db305a2f2419aedc930c26fbc414f03b6"
+  }
+}

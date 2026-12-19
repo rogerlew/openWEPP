@@ -1,0 +1,22 @@
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: consider adding a `;` to the last statement for consistent formatting
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:6392:21
+     |
+6392 | /                     parent.as_array_mut().expect("insert array").insert(
+6393 | |                         usize::try_from(index.as_u64().expect("index")).expect("usize index"),
+6394 | |                         value,
+6395 | |                     )
+     | |_____________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+     = note: `-D clippy::semicolon-if-nothing-returned` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::semicolon_if_nothing_returned)]`
+help: add a `;` here
+     |
+6392 |                     parent.as_array_mut().expect("insert array").insert(
+6393 |                         usize::try_from(index.as_u64().expect("index")).expect("usize index"),
+6394 |                         value,
+6395 ~                     );
+     |
+
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error

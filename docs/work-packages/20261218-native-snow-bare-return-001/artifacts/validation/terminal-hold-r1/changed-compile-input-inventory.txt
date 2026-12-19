@@ -1,0 +1,64 @@
+3940-@@ -41,18 +69,21 @@ pub(crate) const fn embedded_asset_identities() -> (
+3941- }
+3942- 
+3943: static EMBEDDED_V1: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v1.bin");
+3944: static EMBEDDED_V2: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v2.bin");
+3945:+static EMBEDDED_V3: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v3.bin");
+3946- static VALIDATED_V1: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
+3947- static VALIDATED_V2: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
+3948-+static VALIDATED_V3: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
+3949- 
+3950- #[derive(Debug, Clone, PartialEq, Eq)]
+--
+4751-+
+4752-+    #[test]
+4753-+    fn unresolved_prepared_thermal_matches_frozen_reference_rows() {
+4754:+        let fixture: serde_json::Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-sqrt65-spectral64-prepared-golden.json"))).expect("thermal fixture JSON");
+4755-+        let mut prepared = Vec::new();
+4756-+        for row in fixture["rows"].as_array().expect("thermal rows") {
+4757-+            let number = |name| row[name].as_f64().expect("thermal number");
+4758-+            let key = (
+4759-+                number("cover_fraction").to_bits(),
+--
+4805-+
+4806-+    #[test]
+4807-+    fn unresolved_prepared_nonzero_shortwave_matches_frozen_reference_rows() {
+4808:+        let fixture: serde_json::Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-solar-prepared-golden.json"))).expect("solar fixture JSON");
+4809-+        for row in fixture["rows"].as_array().expect("solar rows") {
+4810-+            let number = |name| row[name].as_f64().expect("solar number");
+4811-+            let input = row["groups_w_m2"].as_array().expect("solar groups");
+4812-+            let groups = std::array::from_fn(|index| input[index].as_f64().expect("group"));
+4813-+            let prepared = ColdSolarPrepared::unresolved_actual_shortwave(
+--
+7148-     v.and_then(serde_json::Value::as_array)
+7149-@@ -4981,8 +5527,11 @@ mod tests {
+7150-     const SINK_NEXT: &[u8] = br#"{"schema":"openwepp.native-daily-sink","version":1,"sink_id":{"run_id":42,"lane_id":0,"day_ordinal":8,"day_interval_id":9},"identity":{"utc_date":"2026-12-16"},"binding":null}"#;
+7151:     const ACTUAL_V3_DAY_TWO: &[u8] = include_bytes!(
+7152-         "../../../../docs/work-packages/20261217-native-phase-publication-001/artifacts/functional-r7/r3/native-days/2026121701/lane-000/day-2.json"
+7153-     );
+7154:+    const ACTUAL_V4_R3_DAY_TWO: &[u8] = include_bytes!(
+7155-+        "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/v4-r3-day-2-golden.json"
+7156-+    );
+7157-     fn v2_sink() -> Vec<u8> {
+7158-         serde_json::json!({"schema":"openwepp.native-daily-sink","version":2,"sink_id":{"run_id":42,"lane_id":0,"day_ordinal":7,"day_interval_id":8},"identity":{"utc_date":"2026-12-16"},"binding":null,"requests":[],"rain_receipts":[],"initial_state":{},"final_state":{},"authoritative":{},"diagnostics":{},"residuals":{},"plant_free":{},"cold_snow":{"control":"ASSUMED_FOR_EXECUTION","raw_basis_sha256":"x","initial_snow":{},"final_snow":{},"initial_cover":{},"final_cover":{},"clocks":[],"snow_residuals":{},"combined_residuals":{}}}).to_string().into_bytes()
+7159-     }
+--
+7179-+
+7180-+    #[test]
+7181-+    fn actual_r3_v4_sink_rejects_nested_duplicate_and_accepts_admitted_parameters() {
+7182:+        let modeled = include_bytes!(
+7183-+            "../../../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/v4-r3-modeled-input-golden.json"
+7184-+        );
+7185-+        super::super::supplied_native::validate_v2_required_nullable_presence(modeled)
+7186-+            .expect("qualified V2 nullable grammar");
+7187-+        let input =
+--
+7356--    fn frozen_d8_checkpoint_resume_repeats_late_typed_failure_without_day_two_mutation() {
+7357-+    fn frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay() {
+7358-         const RUN_ID: u64 = 20_240_501;
+7359:         const D8: &[u8] = include_bytes!(
+7360-             "../../../../docs/work-packages/20261217-native-snow-restart-001/inputs/two-day-modeled-v2.json"
+7361-         );
+7362-@@ -2927,20 +2936,17 @@ mod tests {
+7363-             checkpoint.display().to_string(),
+7364-             "--supplied-native-checkpoint-sha256".into(),

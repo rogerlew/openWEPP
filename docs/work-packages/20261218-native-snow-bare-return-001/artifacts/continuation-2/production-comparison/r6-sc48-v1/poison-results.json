@@ -1,0 +1,272 @@
+[
+  {
+    "name": "nonzero common contact",
+    "status": "REJECTED",
+    "first_failure": "Failure: common required zero contact exact custody",
+    "elapsed_s": 0.04106233298080042
+  },
+  {
+    "name": "altered projection heat",
+    "status": "REJECTED",
+    "first_failure": "Failure: clock52 projected litter H: delta=0.99999999999272404 limit=1e-06",
+    "elapsed_s": 0.041440995992161334
+  },
+  {
+    "name": "dropped directional vapor",
+    "status": "REJECTED",
+    "first_failure": "Failure: clock52/joint: delta=-119.49117400147588 limit=1e-06",
+    "elapsed_s": 0.04221086500911042
+  },
+  {
+    "name": "missing transfer",
+    "status": "REJECTED",
+    "first_failure": "Failure: two transfers per common",
+    "elapsed_s": 0.039129206008510664
+  },
+  {
+    "name": "duplicate transfer",
+    "status": "REJECTED",
+    "first_failure": "Failure: two transfers per common",
+    "elapsed_s": 0.04505448101554066
+  },
+  {
+    "name": "reordered transforms",
+    "status": "REJECTED",
+    "first_failure": "Failure: transfer order exact custody",
+    "elapsed_s": 0.07806431700009853
+  },
+  {
+    "name": "bad owner null",
+    "status": "REJECTED",
+    "first_failure": "Failure: clock assertion/joint_surface active",
+    "elapsed_s": 0.044397682999260724
+  },
+  {
+    "name": "bad owner tag",
+    "status": "REJECTED",
+    "first_failure": "Failure: clock52 joint owner exact custody",
+    "elapsed_s": 0.04300060699461028
+  },
+  {
+    "name": "bad hourly scope",
+    "status": "REJECTED",
+    "first_failure": "Failure: hour scope exact custody",
+    "elapsed_s": 0.043961614021100104
+  },
+  {
+    "name": "bad transfer ID",
+    "status": "REJECTED",
+    "first_failure": "Failure: transfer identity exact custody",
+    "elapsed_s": 0.07015365199185908
+  },
+  {
+    "name": "bad transfer time",
+    "status": "REJECTED",
+    "first_failure": "Failure: transfer timestamp exact custody",
+    "elapsed_s": 0.06633428198983893
+  },
+  {
+    "name": "missing soil owner",
+    "status": "REJECTED",
+    "first_failure": "Failure: clock assertion ten balances",
+    "elapsed_s": 0.03925695500220172
+  },
+  {
+    "name": "opposite owner cancellation",
+    "status": "REJECTED",
+    "first_failure": "Failure: clock52/prefix/litter: delta=-1.0000000000001137 limit=1e-06",
+    "elapsed_s": 0.038670281996019185
+  },
+  {
+    "name": "opposite segment cancellation",
+    "status": "REJECTED",
+    "first_failure": "Failure: clock52/prefix/litter: delta=-1.0000000000001137 limit=1e-06",
+    "elapsed_s": 0.03867159801302478
+  },
+  {
+    "name": "bad root literal assertion",
+    "status": "REJECTED",
+    "first_failure": "Failure: literal root authoritative/q_sw_j_m2: delta=1.0000000037252903 limit=1e-06",
+    "elapsed_s": 0.06497111901990138
+  },
+  {
+    "name": "unknown energy field",
+    "status": "REJECTED",
+    "first_failure": "Failure: energy_accounting closed schema",
+    "elapsed_s": 0.03652481798781082
+  },
+  {
+    "name": "joint melt external",
+    "status": "REJECTED",
+    "first_failure": "Failure: clock52 joint internal drainage H: delta=3431.8547083531503 limit=1e-06",
+    "elapsed_s": 0.039679901994531974
+  },
+  {
+    "name": "masked common literal liquid_in_kg_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/liquid_in_kg_m2 exact custody",
+    "elapsed_s": 0.03849318600259721
+  },
+  {
+    "name": "masked common literal liquid_out_kg_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/liquid_out_kg_m2 exact custody",
+    "elapsed_s": 0.038951730995904654
+  },
+  {
+    "name": "masked common literal ice_in_kg_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/ice_in_kg_m2 exact custody",
+    "elapsed_s": 0.0385868750163354
+  },
+  {
+    "name": "masked common literal ice_out_kg_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/ice_out_kg_m2 exact custody",
+    "elapsed_s": 0.039135827973950654
+  },
+  {
+    "name": "masked common literal liquid_energy_in_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/liquid_energy_in_j_m2 exact custody",
+    "elapsed_s": 0.03836346400203183
+  },
+  {
+    "name": "masked common literal liquid_energy_out_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/liquid_energy_out_j_m2 exact custody",
+    "elapsed_s": 0.037693682010285556
+  },
+  {
+    "name": "masked common literal ice_energy_in_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/ice_energy_in_j_m2 exact custody",
+    "elapsed_s": 0.06941121802083217
+  },
+  {
+    "name": "masked common literal ice_energy_out_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/ice_energy_out_j_m2 exact custody",
+    "elapsed_s": 0.04104863200336695
+  },
+  {
+    "name": "masked common literal litter_freeze_kg_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/litter_freeze_kg_m2 exact custody",
+    "elapsed_s": 0.041227048001019284
+  },
+  {
+    "name": "masked common literal q_sw_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/q_sw_j_m2 exact custody",
+    "elapsed_s": 0.03944227600004524
+  },
+  {
+    "name": "masked common literal q_lw_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/q_lw_j_m2 exact custody",
+    "elapsed_s": 0.03913796300184913
+  },
+  {
+    "name": "masked common literal sensible_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/sensible_j_m2 exact custody",
+    "elapsed_s": 0.04107478598598391
+  },
+  {
+    "name": "masked common literal rain_mass_in_kg_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/rain_mass_in_kg_m2 exact custody",
+    "elapsed_s": 0.04362843598937616
+  },
+  {
+    "name": "masked common literal drain_mass_out_kg_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/drain_mass_out_kg_m2 exact custody",
+    "elapsed_s": 0.040788051002891734
+  },
+  {
+    "name": "masked common literal rain_energy_in_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/rain_energy_in_j_m2 exact custody",
+    "elapsed_s": 0.04320644601830281
+  },
+  {
+    "name": "masked common literal drain_energy_out_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/drain_energy_out_j_m2 exact custody",
+    "elapsed_s": 0.03966910901363008
+  },
+  {
+    "name": "masked common literal litter_melt_kg_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/litter_melt_kg_m2 exact custody",
+    "elapsed_s": 0.039413029997376725
+  },
+  {
+    "name": "masked common literal vapor_energy_in_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/vapor_energy_in_j_m2 exact custody",
+    "elapsed_s": 0.038583529996685684
+  },
+  {
+    "name": "masked common literal vapor_energy_out_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias ledger/vapor_energy_out_j_m2 exact custody",
+    "elapsed_s": 0.039066588011337444
+  },
+  {
+    "name": "masked common paired face top_litter_debit_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias top_litter_debit_j_m2 exact custody",
+    "elapsed_s": 0.03862852300517261
+  },
+  {
+    "name": "masked common paired face top_soil_credit_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common literal alias top_litter_debit_j_m2 exact custody",
+    "elapsed_s": 0.03825548500753939
+  },
+  {
+    "name": "masked common contact",
+    "status": "REJECTED",
+    "first_failure": "Failure: common required zero contact exact custody",
+    "elapsed_s": 0.03984155098441988
+  },
+  {
+    "name": "missing receiver snow_sensible_j_m2",
+    "status": "REJECTED",
+    "first_failure": "SchemaFailure: joint integrals fields",
+    "elapsed_s": 0.03520355297951028
+  },
+  {
+    "name": "nonfinite receiver snow_sensible_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common integral finite snow_sensible_j_m2",
+    "elapsed_s": 0.037639546004356816
+  },
+  {
+    "name": "missing receiver litter_sensible_j_m2",
+    "status": "REJECTED",
+    "first_failure": "SchemaFailure: joint integrals fields",
+    "elapsed_s": 0.03529524398618378
+  },
+  {
+    "name": "nonfinite receiver litter_sensible_j_m2",
+    "status": "REJECTED",
+    "first_failure": "Failure: common integral finite litter_sensible_j_m2",
+    "elapsed_s": 0.03792943200096488
+  },
+  {
+    "name": "conflicting sensible aggregate",
+    "status": "REJECTED",
+    "first_failure": "Failure: common sensible receiver sum: delta=1.0000000000090949 limit=0.00010631879221337493",
+    "elapsed_s": 0.038473641994642094
+  },
+  {
+    "name": "opposing sensible receivers stale uncancelled scales",
+    "status": "REJECTED",
+    "first_failure": "Failure: clock assertion/joint_surface/scale_j_m2: delta=-1989520.0900649659 limit=1e-06",
+    "elapsed_s": 0.03930745698744431
+  }
+]

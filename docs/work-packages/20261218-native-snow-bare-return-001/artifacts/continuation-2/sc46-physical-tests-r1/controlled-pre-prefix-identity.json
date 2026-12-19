@@ -1,0 +1,6 @@
+{
+  "variant": "pre-prefix",
+  "source_sha256": "5f7a193581ba6f8ab4eb39ecea6c89db3be9d18b416926a9b0011dcf2aab1687",
+  "tests_sha256": "829256a9a388f72f19af7722a14710c6b9e74b07e5e2e59da98475ac6dc67038",
+  "scope": "Actual production function controlled revert on identical dependency copy and byte-identical tests"
+}

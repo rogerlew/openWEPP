@@ -1,0 +1,101 @@
+"""Frozen all96 physical-coordinate comparison; missing mappings fail closed."""
+import argparse,collections,hashlib,json,math,pathlib,sys
+HERE=pathlib.Path(__file__).resolve().parent;ART=HERE.parents[1];ROOT=HERE.parents[5]
+REF=HERE.parent/'scientific-owner-proof';RAW=ART/'independent-audit/contact-event-r45-r16-owner-vectors.raw.json'
+AUTH=ROOT/'docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py'
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def read(p):return json.load(open(p))
+def write(p,x):p.write_text(json.dumps(x,indent=2,allow_nan=False)+'\n')
+class Compare:
+ def __init__(self):self.rows=[];self.missing=[];self.schema=[];self.channels=[]
+ def ck(self,path,actual,expected,unit):
+  tol={'H':1e-6,'M':1e-9,'f':1e-12,'t':1e-6,'id':0}[unit]
+  if not isinstance(actual,(int,float)) or not isinstance(expected,(int,float)) or not math.isfinite(actual) or not math.isfinite(expected):self.missing.append({'path':path,'reason':'missing/nonfinite scalar','actual':actual});return
+  d=actual-expected;self.rows.append({'path':path,'actual':actual,'reference':expected,'delta':d,'limit':tol,'unit':unit,'pass':abs(d)<=tol})
+ def field(self,obj,key,path,expected,unit,sign=1.):
+  if key not in obj:self.missing.append({'path':path+'/'+key,'reason':'missing required producer field'});return
+  self.ck(path+'/'+key,sign*obj[key],expected,unit)
+ def ground(self,g,refs,path,clock,segment):
+  for side in ('pre','post'):
+   st=refs[0]['pre'] if side=='pre' else refs[-1]['post'];wire=g[side+'_state']
+   for owner,w in [('litter',wire['litter'])]+[(f'soil{i}',z) for i,z in enumerate(wire['soil'])]:
+    for q,k in [('M','total_water_kg_m2'),('W','liquid_kg_m2'),('I','ice_kg_m2'),('H','enthalpy_j_m2')]:self.field(w,k,path+'/'+side+'/'+owner,st[owner+'.'+q], 'H' if q=='H' else 'M')
+  def total(owner,names):return math.fsum(v for r in refs for n,v,_ in r['terms'].get(owner,[]) if n in names)
+  aliases={'q_sw_j_m2':('litter.H',('SW','litter_sw','shortwave_w_m2'),1),'q_lw_j_m2':('litter.H',('LW','litter_lw','longwave_w_m2'),1),'sensible_j_m2':('litter.H',('sensible','bare_sensible','sensible_out_w_m2'),-1),'vapor_energy_in_j_m2':('litter.H',('condensationH','liquid_in_h','litter_ice_in_h','vapor_energy_in_w_m2'),1),'vapor_energy_out_j_m2':('litter.H',('evaporationH','liquid_out_h','litter_ice_out_h','vapor_energy_out_w_m2'),-1),'liquid_in_kg_m2':('litter.W',('condensation','liquid_in','vapor_mass_in_kg_m2_s'),1),'liquid_out_kg_m2':('litter.W',('evaporation','liquid_out','vapor_mass_out_kg_m2_s'),-1),'ice_in_kg_m2':('litter.I',('litter_ice_in',),1),'ice_out_kg_m2':('litter.I',('litter_ice_out',),-1),'litter_melt_kg_m2':('litter.W',('litter melt',),1),'litter_freeze_kg_m2':('litter.I',('litter freeze',),1),'rain_mass_in_kg_m2':('litter.W',('rain_mass_in_kg_m2_s',),1),'rain_energy_in_j_m2':('litter.H',('rain_energy_in_w_m2',),1),'drain_mass_out_kg_m2':('litter.W',('drain_mass_out_kg_m2_s',),-1),'drain_energy_out_j_m2':('litter.H',('drain_energy_out_w_m2',),-1)}
+  for key,(owner,names,sgn) in aliases.items():
+   value=total(owner,names)*sgn;unit='H' if owner.endswith('.H') else 'M';self.field(g['ledger'],key,path+'/gross',value,unit)
+   if key in g['ledger']:self.channels.append({'clock':clock,'segment':segment,'channel':key,'actual':g['ledger'][key],'reference':value,'unit':unit})
+  for i in range(10):
+   f=total(f'soil{i}.H',('face'+str(i),));a=g['top_soil_credit_j_m2'] if i==0 else g['internal_owner_debits_j_m2'][i-1]
+   self.ck(path+'/face'+str(i),a,f,'H');self.channels.append({'clock':clock,'segment':segment,'channel':'face'+str(i),'actual':a,'reference':f,'unit':'H'})
+   if i:self.ck(path+'/paired_face'+str(i),g['internal_receiver_credits_j_m2'][i-1],-f,'H')
+   self.ck(path+'/soil_melt'+str(i),g['soil_melt_kg_m2'][i],0.,'M');self.ck(path+'/soil_freeze'+str(i),g['soil_freeze_kg_m2'][i],0.,'M')
+  self.ck(path+'/top_litter_debit',g['top_litter_debit_j_m2'],total('soil0.H',('face0',)),'H')
+  self.ck(path+'/snow_contact',g['snow_contact_out_j_m2'],-total('litter.H',('contact',)),'H')
+ def snow(self,wire,state,path):
+  for q,key in [('M','mass_kg_m2'),('H','enthalpy_j_m2')]:self.ck(path+'/'+key,0. if wire is None else wire[key],state['snow.'+q],q)
+ def finish(self):
+  periods={}
+  for name,lo,hi in [('day1',0,48),('day2',48,96),('two_day',0,96)]:
+   selected=[r for r in self.channels if lo<=r['clock']<hi];folds={}
+   for channel in sorted(set(r['channel'] for r in selected)):
+    rs=[r for r in selected if r['channel']==channel];a=math.fsum(r['actual'] for r in rs);b=math.fsum(r['reference'] for r in rs);folds[channel]={'actual':a,'reference':b,'delta':a-b,'actual_gross_scale':math.fsum(abs(r['actual']) for r in rs),'reference_gross_scale':math.fsum(abs(r['reference']) for r in rs),'original_terms':rs};self.ck('period/'+name+'/'+channel,a,b,rs[0]['unit'])
+   periods[name]=folds
+  bad=[r for r in self.rows if not r['pass']];worst={u:max((r for r in self.rows if r['unit']==u),key=lambda r:abs(r['delta']),default=None) for u in ('H','M','f','t')}
+  return {'status':'FAIL' if bad or self.schema else 'BLOCKED' if self.missing else 'PASS','checked_coordinates':len(self.rows),'numerical_failures':len(bad),'first_failures':bad[:30],'worst':worst,'missing':self.missing,'schema_failures':self.schema,'all_coordinates':self.rows,'channel_period_folds':periods}
+def run(days,reference,raw,arm):
+ c=Compare();rs=reference['rows'];history={r['clock']:r['post_f_A_D'] for r in reference['history']};clocks=[r for day in days for r in day['cold_snow']['clocks']]
+ c.ck('clock_count',len(clocks),96,'id')
+ for n,wr in enumerate(clocks):
+  if n>=96:break
+  rows=[r for r in rs if r['clock']==n];path=f'clock{n}';kind=wr['kind'];r=wr['common_node'] if kind=='common_node_v4' else wr['phase'] if kind=='phase_v3' else wr['cold']
+  ident=r['identity']
+  for k,v in [('ordinal',n),('exact_start_seconds',1800*n),('exact_end_seconds',1800*(n+1)),('tile',0),('provider',0)]:c.field(ident,k,path+'/identity',v,'id')
+  for k,v,u in zip(('fraction','history_kg_m2','prior_drainage_kg_m2'),history[n],('f','M','M')):c.field(r['post_cover'],k,path+'/post_cover',v,u)
+  before=(0.,0.,0.) if n==0 else history[n-1]
+  for k,v,u in zip(('fraction','history_kg_m2','prior_drainage_kg_m2'),before,('f','M','M')):c.field(r['pre_cover'],k,path+'/pre_cover',v,u)
+  ep=r['endpoint_receipt'];er=[z for z in rows if z['segment']=='right_endpoint'];am=math.fsum(v for z in er for key,items in z['terms'].items() if key=='snow.I' for _,v,_ in items);ah=math.fsum(v for z in er for key,items in z['terms'].items() if key=='snow.H' for _,v,_ in items)
+  c.ck(path+'/endpoint_mass',0. if ep is None else ep['mass_kg_m2'],am,'M');c.ck(path+'/endpoint_H',0. if ep is None else ep['enthalpy_j_m2'],ah,'H')
+  if kind!='common_node_v4':
+   c.ground(r['ground'],rows,path,n,'clock');c.snow(r['pre_snow'],rows[0]['pre'],path+'/pre_snow');c.snow(r['post_snow'],rows[-1]['post'],path+'/post_snow')
+   if kind=='phase_v3':
+    rr=raw['arms'][arm]['rows'][n-10]
+    for k,value in rr['integrals'].items():c.field(r['integrals'],k,path+'/phase',value,'H' if k.endswith('j_m2') else 'M')
+    for k in ('phase_onset_elapsed_s','remainder_elapsed_s'):c.field(r,k,path,value if False else rr[k],'t')
+   else:
+    mapping={'contact_in_j_m2':('snow.H','contact',1),'frost_kg_m2':('snow.I','frost',1),'sublimation_kg_m2':('snow.I','sublimation',-1),'sw_j_m2':('snow.H','SW',1),'lw_j_m2':('snow.H','LW',1),'sensible_in_j_m2':('snow.H','sensible',1),'vapor_in_j_m2':('snow.H','frostH',1),'vapor_out_j_m2':('snow.H','sublimationH',-1)}
+    for k,(owner,name,sgn) in mapping.items():value=sgn*math.fsum(v for z in rows for nm,v,_ in z['terms'].get(owner,[]) if nm==name);c.field(r['snow'],k,path+'/snow_gross',value,'H' if k.endswith('j_m2') else 'M')
+  else:
+   by={z['segment']:z for z in rows};c.ground(r['prefix_ground'],[by['resolved']],path+'/resolved',n,'resolved');c.ground(r['bare_remainder']['ground'],[by['bare']],path+'/bare',n,'bare')
+   c.snow(r['contact_snow'],by['resolved']['post'],path+'/contact_snow')
+   for key,seg in [('prefix_elapsed_s','resolved'),('common_elapsed_s','joint'),('remainder_elapsed_s','bare')]:c.field(r,key,path,by[seg]['end_s']-by[seg]['start_s'],'t')
+   p=by['projection'];maps={'snow_to_litter_melt_kg_m2':('snow.I','projection melt',-1),'litter_to_snow_heat_j_m2':('snow.H','projection contact',1),'meltwater_enthalpy_to_litter_j_m2':('litter.H','projection meltwaterH',1)}
+   for key,(owner,name,sgn) in maps.items():c.field(r['contact_projection'],key,path+'/projection',sgn*math.fsum(v for nm,v,_ in p['terms'][owner] if nm==name),'H' if key.endswith('j_m2') else 'M')
+   for key,seg,side in [('event','joint','pre'),('post','joint','post')]:
+    s=by[seg][side]
+    for field,q in [('snow_ice_kg_m2','snow.I'),('litter_total_kg_m2','litter.M'),('litter_liquid_kg_m2','litter.W'),('litter_ice_kg_m2','litter.I'),('enthalpy_j_m2','joint.H')]:c.field(r[key],field,path+'/'+key,s[q],'H' if q.endswith('.H') else 'M')
+   j=by['joint'];maps={'snow_ice_vapor_in_kg_m2':('snow.I','ice_in',1),'snow_ice_vapor_out_kg_m2':('snow.I','ice_out',-1),'litter_liquid_vapor_in_kg_m2':('litter.W','liquid_in',1),'litter_liquid_vapor_out_kg_m2':('litter.W','liquid_out',-1),'litter_ice_vapor_in_kg_m2':('litter.I','litter_ice_in',1),'litter_ice_vapor_out_kg_m2':('litter.I','litter_ice_out',-1),'melt_kg_m2':('snow.I','common melt',-1),'freeze_kg_m2':('litter.I','litter freeze',1)}
+   for phase in ('ice','liquid','litter_ice'):
+    for direction,sgn in [('in',1),('out',-1)]:maps[phase+'_vapor_'+direction+'_j_m2']=('joint.H',phase+'_'+direction+'_h',sgn)
+   for key in ('snow_sw','snow_lw','litter_sw','litter_lw'):maps[key+'_j_m2']=('joint.H',key,1)
+   for field,(owner,name,sgn) in maps.items():c.field(r['integrals'],field,path+'/joint',sgn*math.fsum(v for nm,v,_ in j['terms'].get(owner,[]) if nm==name),'H' if field.endswith('j_m2') else 'M')
+   contact=r['common_ground']['snow_contact_out_j_m2'];c.ck(path+'/forbidden_common_contact',contact,0.,'H')
+   c.schema.append({'path':path,'reason':'Historical V4 lacks explicit joint merge/retirement energy-owner receipts; common_ground falsely assigns joint H to ordinary litter','synthetic_contact_j_m2':contact})
+   c.missing.extend({'path':path+'/'+k,'reason':'SC47 owner receipt absent; never synthesized'} for k in ('merge','retirement'))
+ for day,wire in enumerate(days):
+  for k,v in [('area_m2',1.)]:c.field(wire['binding'],k,f'day{day+1}/binding',v,'id')
+  for k,v in [('area_id','OFE-ground')]:
+   if wire['binding'].get(k)!=v:c.schema.append({'path':f'day{day+1}/binding/{k}','reason':'wrong area identity'})
+ c.missing.append({'path':'period/system_external_and_owner_folds','reason':'SC47 joint owner mapping required before full published daily balance reconstruction; mapped ground channels are folded separately'})
+ return c.finish()
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('--days',type=pathlib.Path,required=True);ap.add_argument('--out',type=pathlib.Path,required=True);a=ap.parse_args();a.out.mkdir(parents=True,exist_ok=False)
+ paths=[a.days/f'day-{i}.json' for i in (1,2)]+[REF/f'v5.arm{x}.json' for x in ('10','3')]+[RAW,AUTH,HERE/'protocol-v1.md',pathlib.Path(__file__)]
+ raw=read(RAW)
+ if sha(AUTH)!=raw['manifest']['sha256']['phase_reference']:raise ValueError('inherited tolerance source lineage drift')
+ write(a.out/'frozen-input-source-identity.json',{'files':{str(p):sha(p) for p in paths},'trajectory_predicates':'native_b_phase_reference._comparison_tolerance; no relative comparison allowance','protocol':'protocol-v1.md'})
+ days=[read(a.days/f'day-{i}.json') for i in (1,2)];summary={}
+ for arm in ('10','3'):
+  result=run(days,read(REF/f'v5.arm{arm}.json'),raw,arm);write(a.out/f'arm{arm}.json',result);summary[arm]={k:result[k] for k in ('status','checked_coordinates','numerical_failures','worst','missing','schema_failures')}
+ write(a.out/'summary.json',summary);print(json.dumps({a:{k:v[k] for k in ('status','checked_coordinates','numerical_failures')} for a,v in summary.items()}));sys.exit(1 if any(v['status']!='PASS' for v in summary.values()) else 0)
+if __name__=='__main__':main()

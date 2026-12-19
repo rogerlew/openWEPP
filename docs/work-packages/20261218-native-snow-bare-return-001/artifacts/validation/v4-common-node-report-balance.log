@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+────────────
+ Nextest run ID 8bbdd26f-7170-45c2-8ec4-d1a58f678250 with nextest profile: default
+    Starting 1 test across 1 binary (41 tests skipped)
+────────────
+     Summary [   0.005s] 1 test run: 1 passed, 41 skipped

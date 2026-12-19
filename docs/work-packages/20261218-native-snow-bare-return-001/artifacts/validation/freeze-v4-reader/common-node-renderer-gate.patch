@@ -1,0 +1,36 @@
+diff --git a/crates/openwepp-hillslope-output/src/native_daily_sink.rs b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+--- a/crates/openwepp-hillslope-output/src/native_daily_sink.rs
++++ b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+@@ -827,12 +827,13 @@ pub fn render_native_daily_sink_v4(
+     let mut continuation = [0.0_f64; 4];
+     for (index, record) in clocks.iter().enumerate() {
+         if let Some(common) = record.common_node() {
+-            let balance = common_node_balance(
++            let balance = common_node_balance(
+                 &common.contact,
+                 &common.common,
+                 &common.contact_ground,
+                 &common.common_ground,
+                 &common.integrals,
+             )?;
++            common_node_require_balance(balance)?;
+             for (total, value) in continuation.iter_mut().zip(balance) {
+                 *total += value;
+             }
+@@ -995,6 +996,18 @@ fn common_balance_terms(
+     ]
+ }
+ 
++fn common_node_require_balance(balance: [f64; 4]) -> Result<(), NativeDailySinkError> {
++    let [mass_residual, mass_scale, energy_residual, energy_scale] = balance;
++    if mass_scale < 0.0
++        || energy_scale < 0.0
++        || mass_residual.abs() > 1e-9 + 1e-8 * mass_scale
++        || energy_residual.abs() > 1e-6 + 1e-8 * energy_scale
++    {
++        return bad("native_daily_v4.common_node_closure");
++    }
++    Ok(())
++}
++
+ fn state_mass(state: &NativeGroundState) -> f64 {

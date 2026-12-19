@@ -1,0 +1,72 @@
+[
+  {
+    "log": "r1-tie-expected-failure.log",
+    "exit": 101,
+    "result": "EXPECTED PREMISE FAILURE",
+    "command": "OPENWEPP_TASK_ID=bare-return-build-r2 tools/dev/develop tools/dev/heavy cargo test -p openwepp-hillslope-orchestrator --lib native_ground::tests::sc46_physical::sc46_physical_r1_original_tie_premise_expected_failure -- --ignored --exact --nocapture",
+    "cwd": "/workdir/openWEPP-ecohydrology-reset"
+  },
+  {
+    "log": "final-pre-prefix-red.log",
+    "exit": 100,
+    "result": "RED: certificate assertion",
+    "command": "OPENWEPP_TASK_ID=bare-return-build-r2 /workdir/openWEPP-ecohydrology-reset/tools/dev/develop /workdir/openWEPP-ecohydrology-reset/tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -E 'test(sc46_physical_top_crossing_both_halves_and_next_cold_route)' --no-fail-fast",
+    "cwd": "/tmp/openwepp-sc46-certificate-revert-r1"
+  },
+  {
+    "log": "final-pre-rounding-non-red.log",
+    "exit": 0,
+    "result": "NON-RED: historical certificate passes",
+    "command": "OPENWEPP_TASK_ID=bare-return-build-r2 /workdir/openWEPP-ecohydrology-reset/tools/dev/develop /workdir/openWEPP-ecohydrology-reset/tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -E 'test(sc46_physical_rounding_witnesses_preserve_candidate_and_receipt)' --no-fail-fast",
+    "cwd": "/tmp/openwepp-sc46-certificate-revert-r1"
+  },
+  {
+    "log": "final-controlled-current-green.log",
+    "exit": 0,
+    "result": "GREEN: 12 passed",
+    "command": "OPENWEPP_TASK_ID=bare-return-build-r2 /workdir/openWEPP-ecohydrology-reset/tools/dev/develop /workdir/openWEPP-ecohydrology-reset/tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -E 'test(sc46_physical)' --no-fail-fast",
+    "cwd": "/tmp/openwepp-sc46-certificate-revert-r1"
+  },
+  {
+    "log": "physical-operands-and-remainder.log",
+    "exit": 0,
+    "result": "12 passed, 1 ignored; actual numeric operands",
+    "command": "OPENWEPP_TASK_ID=bare-return-build-r2 tools/dev/develop tools/dev/heavy cargo test -p openwepp-hillslope-orchestrator --lib native_ground::tests::sc46_physical -- --nocapture",
+    "cwd": "/workdir/openWEPP-ecohydrology-reset"
+  },
+  {
+    "log": "final-26-focused.log",
+    "exit": 0,
+    "result": "26 passed: 12 physical + 11 authentic R8 (including child helper) + 2 reader + 1 schema precedence",
+    "command": "OPENWEPP_TASK_ID=bare-return-build-r2 tools/dev/develop tools/dev/heavy cargo nextest run -p openwepp-runner -p openwepp-hillslope-orchestrator -E 'test(sc46_physical) | test(authentic_r8) | test(actual_r8_v4_sink_) | test(supplied_v2_canonical_checkpoint_semantic_mutations_reject_before_day_two_mutation)' --no-fail-fast",
+    "cwd": "/workdir/openWEPP-ecohydrology-reset"
+  },
+  {
+    "log": "final-26-comment-corrected.log",
+    "exit": 0,
+    "result": "26 passed: 12 physical + 11 authentic R8 (including child helper) + 2 reader + 1 schema precedence",
+    "command": "OPENWEPP_TASK_ID=bare-return-build-r2 tools/dev/develop tools/dev/heavy cargo nextest run -p openwepp-runner -p openwepp-hillslope-orchestrator -E 'test(sc46_physical) | test(authentic_r8) | test(actual_r8_v4_sink_) | test(supplied_v2_canonical_checkpoint_semantic_mutations_reject_before_day_two_mutation)' --no-fail-fast",
+    "cwd": "/workdir/openWEPP-ecohydrology-reset"
+  },
+  {
+    "log": "final-clippy-three.log",
+    "command": "OPENWEPP_TASK_ID=bare-return-build-r2 tools/dev/develop tools/dev/heavy cargo clippy -p openwepp-hillslope-orchestrator -p openwepp-hillslope-output -p openwepp-runner --all-targets -- -D warnings",
+    "result": "PASS: strict three-crate all-target lint",
+    "exit": 0,
+    "cwd": "/workdir/openWEPP-ecohydrology-reset"
+  },
+  {
+    "log": "final-fmt-comment-corrected.log",
+    "command": "OPENWEPP_TASK_ID=bare-return-build-r2 tools/dev/develop tools/dev/heavy cargo fmt --all -- --check",
+    "result": "PASS",
+    "exit": 0,
+    "cwd": "/workdir/openWEPP-ecohydrology-reset"
+  },
+  {
+    "log": "final-diff-check.log",
+    "command": "git diff --check",
+    "result": "PASS",
+    "exit": 0,
+    "cwd": "/workdir/openWEPP-ecohydrology-reset"
+  }
+]

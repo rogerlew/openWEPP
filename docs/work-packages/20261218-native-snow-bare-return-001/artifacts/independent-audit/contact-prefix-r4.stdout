@@ -1,0 +1,272 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-reference
+  scratch: /tmp/openwepp-roger-bare-return-reference
+  cache:   /workdir/.cache/openwepp
+{
+  "10": {
+    "arm_cap_s": 10.0,
+    "base_ice_mass_kg_m2": 0.028941908169881656,
+    "cold": [
+      -0.008591022458549227,
+      -85.06466249097059,
+      59225.20550239955,
+      5542933.34972562,
+      5956374.022425798,
+      11776924.846912496,
+      11298329.313876739,
+      23783024.885777984,
+      20846828.442535315,
+      20442097.279070042,
+      12081599.328709455,
+      13757167.477564292,
+      14304063.90001552,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.00584991218319597,
+      0.0,
+      0.0,
+      0.14405903373252035,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "column": {
+      "litter": {
+        "enthalpy_j_m2": 59225.20550239955,
+        "ice_kg_m2": 0.0,
+        "liquid_kg_m2": 0.14405903373252035,
+        "temperature_k": 276.631300963612,
+        "total_water_kg_m2": 0.14405903373252035
+      },
+      "soil": [
+        {
+          "enthalpy_j_m2": 5542933.34972562,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.4044206291342,
+          "total_water_kg_m2": 14.771471244819153
+        },
+        {
+          "enthalpy_j_m2": 5956374.022425798,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.40882311010085,
+          "total_water_kg_m2": 15.99855055291679
+        },
+        {
+          "enthalpy_j_m2": 11776924.846912496,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.24794709162114,
+          "total_water_kg_m2": 31.645661352127934
+        },
+        {
+          "enthalpy_j_m2": 11298329.313876739,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.1380914171567,
+          "total_water_kg_m2": 30.280453775735015
+        },
+        {
+          "enthalpy_j_m2": 23783024.885777984,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.1351547088784,
+          "total_water_kg_m2": 63.92206372980854
+        },
+        {
+          "enthalpy_j_m2": 20846828.442535315,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.9838342885886,
+          "total_water_kg_m2": 55.393488127895985
+        },
+        {
+          "enthalpy_j_m2": 20442097.279070042,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.7761290427063,
+          "total_water_kg_m2": 54.437615640797276
+        },
+        {
+          "enthalpy_j_m2": 12081599.328709455,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.60902939283704,
+          "total_water_kg_m2": 30.91843826417368
+        },
+        {
+          "enthalpy_j_m2": 13757167.477564292,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.4829153099806,
+          "total_water_kg_m2": 35.380993491330344
+        },
+        {
+          "enthalpy_j_m2": 14304063.90001552,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.40142357313664,
+          "total_water_kg_m2": 36.213044096422365
+        }
+      ]
+    },
+    "cover": {
+      "fraction": 0.019367890952278866,
+      "history_kg_m2": 2020.5122183825958,
+      "next_clock": {
+        "exact_end_seconds": 95400,
+        "exact_start_seconds": 93600,
+        "ordinal": 52,
+        "provider": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+        "tile": "RME-DouglasFir-NRP1-native-ground"
+      },
+      "prior_drainage_kg_m2": 0.0,
+      "shape_exponent": 8.0,
+      "sigma_topo_m": 25.0
+    },
+    "litter_water_kg_m2": 0.14405903373252035,
+    "ordinal": 52
+  },
+  "3": {
+    "arm_cap_s": 3.0,
+    "base_ice_mass_kg_m2": 0.028941908169881774,
+    "cold": [
+      -0.00859102245854922,
+      -85.06466249097089,
+      59225.205502399105,
+      5542933.349725608,
+      5956374.022425776,
+      11776924.846912442,
+      11298329.313876651,
+      23783024.885777775,
+      20846828.442535266,
+      20442097.279070035,
+      12081599.328709451,
+      13757167.477564324,
+      14304063.900015566,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.005849912183195963,
+      0.0,
+      0.0,
+      0.14405903373251938,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "column": {
+      "litter": {
+        "enthalpy_j_m2": 59225.205502399105,
+        "ice_kg_m2": 0.0,
+        "liquid_kg_m2": 0.14405903373251938,
+        "temperature_k": 276.6313009636119,
+        "total_water_kg_m2": 0.14405903373251938
+      },
+      "soil": [
+        {
+          "enthalpy_j_m2": 5542933.349725608,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.4044206291341,
+          "total_water_kg_m2": 14.771471244819153
+        },
+        {
+          "enthalpy_j_m2": 5956374.022425776,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.4088231101007,
+          "total_water_kg_m2": 15.99855055291679
+        },
+        {
+          "enthalpy_j_m2": 11776924.846912442,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.2479470916209,
+          "total_water_kg_m2": 31.645661352127934
+        },
+        {
+          "enthalpy_j_m2": 11298329.313876651,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.1380914171563,
+          "total_water_kg_m2": 30.280453775735015
+        },
+        {
+          "enthalpy_j_m2": 23783024.885777775,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 278.13515470887796,
+          "total_water_kg_m2": 63.92206372980854
+        },
+        {
+          "enthalpy_j_m2": 20846828.442535266,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.9838342885885,
+          "total_water_kg_m2": 55.393488127895985
+        },
+        {
+          "enthalpy_j_m2": 20442097.279070035,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.7761290427063,
+          "total_water_kg_m2": 54.437615640797276
+        },
+        {
+          "enthalpy_j_m2": 12081599.328709451,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.60902939283704,
+          "total_water_kg_m2": 30.91843826417368
+        },
+        {
+          "enthalpy_j_m2": 13757167.477564324,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.48291530998074,
+          "total_water_kg_m2": 35.380993491330344
+        },
+        {
+          "enthalpy_j_m2": 14304063.900015566,
+          "ice_kg_m2": 0.0,
+          "temperature_k": 277.40142357313675,
+          "total_water_kg_m2": 36.213044096422365
+        }
+      ]
+    },
+    "cover": {
+      "fraction": 0.019367890952278866,
+      "history_kg_m2": 2020.5122183826027,
+      "next_clock": {
+        "exact_end_seconds": 95400,
+        "exact_start_seconds": 93600,
+        "ordinal": 52,
+        "provider": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+        "tile": "RME-DouglasFir-NRP1-native-ground"
+      },
+      "prior_drainage_kg_m2": 0.0,
+      "shape_exponent": 8.0,
+      "sigma_topo_m": 25.0
+    },
+    "litter_water_kg_m2": 0.14405903373251938,
+    "ordinal": 52
+  }
+}

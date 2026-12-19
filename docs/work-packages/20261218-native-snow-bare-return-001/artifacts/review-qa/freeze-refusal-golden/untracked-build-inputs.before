@@ -1,0 +1,5 @@
+crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v3.bin
+crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-solar-prepared-golden.json
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-sqrt65-prepared-golden.json
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-sqrt65-spectral64-prepared-golden.json

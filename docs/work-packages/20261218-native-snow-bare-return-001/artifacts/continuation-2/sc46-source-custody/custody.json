@@ -1,0 +1,14 @@
+{
+  "scope": "Exact source recovery only; no Rust execution or RED/GREEN claim",
+  "pre_prefix": {
+    "base_blob": "e0f56af2be5230b80f8450f25296b0bea4fdf5b8",
+    "patch_source": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/implementation-r1/source.diff",
+    "selected_patch_sha256": "31dc381317b72a23dcd83e6b0e4325d954b4b7d53c9b218b3e46b423e9bf44f2",
+    "reconstructed_blob": "6617c14dbc907926305824660726b1b467c55923",
+    "source_sha256": "7e4744219b207d37ad6acbce1bbc2a427df9f645a279d3b74c4ba71fa27de9d5"
+  },
+  "pre_rounding": {
+    "blob": "b646e5f00e6d4c66424a8cb6f4809e96069985a5",
+    "source_sha256": "ad93d6f6aacd583ba5fa46fc112a47bd7a90789a1c3b938e91afb6df5035c62b"
+  }
+}

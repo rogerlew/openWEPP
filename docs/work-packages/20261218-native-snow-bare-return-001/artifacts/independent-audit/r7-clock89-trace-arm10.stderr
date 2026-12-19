@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/trace_r7_clock89.py", line 31, in <module>
+    assert row==oldrow,'observation changed canonical result'
+           ^^^^^^^^^^^
+AssertionError: observation changed canonical result

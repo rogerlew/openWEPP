@@ -1,0 +1,47 @@
+{
+  "first_two_days": {
+    "1": {
+      "version": 3,
+      "raw_clocks_equal": true,
+      "initial_equal": true,
+      "final_equal": true
+    },
+    "2": {
+      "version": 4,
+      "raw_clocks_equal": true,
+      "initial_equal": true,
+      "final_equal": true
+    }
+  },
+  "third_day_version": 2,
+  "third_day_clocks": 48,
+  "third_day_authoritative": {
+    "external_egress_energy_j_m2": 0.0,
+    "external_egress_mass_kg_m2": 0.0,
+    "external_ingress_energy_j_m2": 0.0,
+    "external_ingress_mass_kg_m2": 0.0,
+    "floor_drain_energy_out_j_m2": 0.0,
+    "floor_drain_mass_out_kg_m2": 0.0,
+    "ice_energy_in_j_m2": 0.0,
+    "ice_energy_out_j_m2": 0.0,
+    "internal_credit_energy_j_m2": 0.0,
+    "internal_credit_mass_kg_m2": 0.0,
+    "internal_debit_energy_j_m2": 0.0,
+    "internal_debit_mass_kg_m2": 0.0,
+    "liquid_energy_in_j_m2": 0.0,
+    "liquid_energy_out_j_m2": 0.0,
+    "plant_export_energy_credit_j_m2": 0.0,
+    "plant_export_energy_debit_j_m2": 0.0,
+    "plant_export_mass_credit_kg_m2": 0.0,
+    "plant_export_mass_debit_kg_m2": 0.0,
+    "q_lw_j_m2": 32935.239746621846,
+    "q_sw_j_m2": 0.0,
+    "rain_energy_in_j_m2": 0.0,
+    "rain_mass_in_kg_m2": 0.0,
+    "sensible_j_m2": -355421.7715293053,
+    "vapor_ice_mass_in_kg_m2": 0.0,
+    "vapor_ice_mass_out_kg_m2": 0.0,
+    "vapor_liquid_mass_in_kg_m2": 0.0,
+    "vapor_liquid_mass_out_kg_m2": 0.0
+  }
+}

@@ -1,0 +1,9 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "native-snow-restart-two-day-modeled"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v2 = "two-day-modeled-v2.json"
+
+[outputs]
+native_daily = "native-days"

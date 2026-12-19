@@ -1,0 +1,15 @@
+{
+  "status": "VERIFIED_LOCAL_RECOVERY_NOT_QUALIFIED",
+  "base": "510eb850d44e3694bed57118e6d108fea2239f74",
+  "reconstructed_tree": "3a50330f93f54aef7ed330a0bf325e9da5ba3b34",
+  "source_patch_sha256": "9dfd518437af92ac2770e726d51fdbbde0ca545eca77cbac6206101be7945313",
+  "tested_source_tree": "45f1a2846b6fb5d7b455aef427df0a033d511ff3",
+  "post_validation_changes": [
+    "docs/ROADMAP.md",
+    "docs/work-packages/20261218-native-snow-bare-return-001/package.md",
+    "docs/work-packages/active.md"
+  ],
+  "committed": false,
+  "pushed": false,
+  "utc": "2026-12-18T21:35:08.491515+00:00"
+}

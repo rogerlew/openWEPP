@@ -1,0 +1,66 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0424]: expected value, found module `self`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:351:12
+    |
+329 |     pub fn new(
+    |            --- this function doesn't have a `self` parameter
+...
+351 |         if self.sqrt_mass_coordinate && covered_mass_kg_m2 == 0. {
+    |            ^^^^ `self` value is a keyword only available in methods with a `self` parameter
+    |
+help: add a `self` receiver parameter to make the associated `fn` a method
+    |
+330 |         &self, covered_mass_kg_m2: f64,
+    |         ++++++
+
+error[E0424]: expected value, found module `self`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:354:41
+    |
+329 |     pub fn new(
+    |            --- this function doesn't have a `self` parameter
+...
+354 |                 litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4)),
+    |                                         ^^^^ `self` value is a keyword only available in methods with a `self` parameter
+    |
+help: add a `self` receiver parameter to make the associated `fn` a method
+    |
+330 |         &self, covered_mass_kg_m2: f64,
+    |         ++++++
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:352:23
+    |
+352 |               return Ok(ColdThermalOptics {
+    |  ____________________--_^
+    | |                    |
+    | |                    arguments to this enum variant are incorrect
+353 | |                 snow_lw_w_m2: 0.,
+354 | |                 litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4)),
+355 | |             });
+    | |_____________^ expected `ColdThermalForcing`, found `ColdThermalOptics`
+    |
+help: the type constructed contains `ColdThermalOptics` due to the type of the argument passed
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:352:20
+    |
+352 |                return Ok(ColdThermalOptics {
+    |   ____________________^  -
+    |  |_______________________|
+353 | ||                 snow_lw_w_m2: 0.,
+354 | ||                 litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4)),
+355 | ||             });
+    | ||_____________-^
+    | |______________|
+    |                this argument influences the type of `Ok`
+note: tuple variant defined here
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:561:4
+
+Some errors have detailed explanations: E0308, E0424.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 3 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

@@ -1,0 +1,8 @@
+Working directory: /workdir/openWEPP-ecohydrology-reset
+
+tools/dev/develop bash -c 'export PYTHONPATH=/workdir/.cache/openwepp/reference-python/native-snow-depletion-20261217-py312 LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1; audit=docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit; run_arm() { arm="$1"; .venv/bin/python "$audit/extract_r11_owner_operands.py" --arm "$arm" --output "$audit/r11-owner-operands-v3-arm$arm.json" >"$audit/r11-owner-operands-v3-arm$arm.stdout" 2>"$audit/r11-owner-operands-v3-arm$arm.stderr"; rc=$?; printf "%s\n" "$rc" >"$audit/r11-owner-operands-v3-arm$arm.exit"; return "$rc"; }; run_arm 10 && run_arm 3'
+
+Both arm commands exited 0. Their extracted balance status is FAIL, deliberately:
+the retained raw omits required wet-state/gross-operand lineage, as named in each
+row's missing_required_lineage field. The extractor execution and its in-memory
+nonzero sensible-heat mutation check both PASS.

@@ -1,0 +1,12 @@
+{
+  "1": {
+    "bytes_equal": true,
+    "r3_sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+    "r4_sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc"
+  },
+  "2": {
+    "bytes_equal": true,
+    "r3_sha256": "3b880cadc93799bbe68b7a423efabbcc6566cd4f11f6da37219c3454cca12cd8",
+    "r4_sha256": "3b880cadc93799bbe68b7a423efabbcc6566cd4f11f6da37219c3454cca12cd8"
+  }
+}

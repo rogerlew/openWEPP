@@ -1,0 +1,144 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1795:
+         copy_fixture_tree(Path::new(source), &destination);
+         // Test execution convention uses `native.run.toml`; preserve the
+         // captured runfile bytes (and therefore its authenticated digest).
+-        fs::copy(destination.join("case.run"), destination.join("native.run.toml"))
+-            .expect("captured runfile alias");
++        fs::copy(
++            destination.join("case.run"),
++            destination.join("native.run.toml"),
++        )
++        .expect("captured runfile alias");
+         destination
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1829:
+         mutate: impl FnOnce(&mut serde_json::Value),
+     ) -> PathBuf {
+         let checkpoint = r8_checkpoint(dir, interval);
+-        let mut value: serde_json::Value = serde_json::from_slice(
+-            &fs::read(&checkpoint).expect("captured checkpoint"),
+-        )
+-        .expect("captured checkpoint JSON");
++        let mut value: serde_json::Value =
++            serde_json::from_slice(&fs::read(&checkpoint).expect("captured checkpoint"))
++                .expect("captured checkpoint JSON");
+         mutate(&mut value);
+         let checkpoint_bytes = serde_json::to_vec(&value).expect("canonical poison checkpoint");
+         rebind_r8_checkpoint_bytes(dir, interval, checkpoint_bytes)
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1843:
+         fs::write(&checkpoint, &checkpoint_bytes).expect("poison checkpoint");
+         let digest = format!("{:x}", sha2::Sha256::digest(&checkpoint_bytes));
+         let transaction_path = checkpoint.with_extension("transaction.json");
+-        let mut transaction: serde_json::Value = serde_json::from_slice(
+-            &fs::read(&transaction_path).expect("captured transaction"),
+-        )
+-        .expect("captured transaction JSON");
++        let mut transaction: serde_json::Value =
++            serde_json::from_slice(&fs::read(&transaction_path).expect("captured transaction"))
++                .expect("captured transaction JSON");
+         transaction["checkpoint_sha256"] = serde_json::json!(digest);
+         let transaction_bytes = serde_json::to_vec(&transaction).expect("rebound transaction");
+         fs::write(&transaction_path, &transaction_bytes).expect("write transaction");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1853:
+         let envelope_path = checkpoint.with_extension("envelope.json");
+-        let mut envelope: serde_json::Value = serde_json::from_slice(
+-            &fs::read(&envelope_path).expect("captured envelope"),
+-        )
+-        .expect("captured envelope JSON");
++        let mut envelope: serde_json::Value =
++            serde_json::from_slice(&fs::read(&envelope_path).expect("captured envelope"))
++                .expect("captured envelope JSON");
+         envelope["checkpoint"] = serde_json::json!(checkpoint_bytes);
+         envelope["transaction"] = transaction;
+         fs::write(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1863:
+         )
+         .expect("write envelope");
+         let marker_path = checkpoint.with_extension("marker.json");
+-        let mut marker: serde_json::Value = serde_json::from_slice(
+-            &fs::read(&marker_path).expect("captured marker"),
+-        )
+-        .expect("captured marker JSON");
++        let mut marker: serde_json::Value =
++            serde_json::from_slice(&fs::read(&marker_path).expect("captured marker"))
++                .expect("captured marker JSON");
+         marker["checkpoint_sha256"] = serde_json::json!(digest);
+-        fs::write(&marker_path, serde_json::to_vec(&marker).expect("rebound marker"))
+-            .expect("write marker");
++        fs::write(
++            &marker_path,
++            serde_json::to_vec(&marker).expect("rebound marker"),
++        )
++        .expect("write marker");
+         checkpoint
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1887:
+             r8_resume_argv(dir, checkpoint, final_only),
+         )
+         .expect_err("semantic V4 poison must reject");
+-        assert!(matches!(
+-            error,
+-            HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+-                source: openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
+-                    field,
+-                }
+-            } if field == expected_field
+-        ), "expected Direct typed {expected_field}, got {error:?}");
+-        assert_eq!(day_pair_bytes_for(dir, 20_240_501), before, "no day/output mutation");
++        assert!(
++            matches!(
++                error,
++                HillslopeCliError::SuppliedNativeGroundDirectRuntime {
++                    source: openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
++                        field,
++                    }
++                } if field == expected_field
++            ),
++            "expected Direct typed {expected_field}, got {error:?}"
++        );
++        assert_eq!(
++            day_pair_bytes_for(dir, 20_240_501),
++            before,
++            "no day/output mutation"
++        );
+         assert!(!manifest.exists(), "no final publication");
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3156:
+         .expect("authentic V4 A fresh-process restore");
+         let completed = day_pair_bytes_for(&dir, 20_240_501);
+         for (name, bytes) in prefix {
+-            assert_eq!(completed.get(&name), Some(&bytes), "A prefix is not reexecuted: {name}");
++            assert_eq!(
++                completed.get(&name),
++                Some(&bytes),
++                "A prefix is not reexecuted: {name}"
++            );
+         }
+         assert!(completed.contains_key("day-3.json"));
+         assert!(completed.contains_key("day-4.json"));
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3163:
+-        assert!(manifest.is_file(), "successor completion publishes final manifest");
++        assert!(
++            manifest.is_file(),
++            "successor completion publishes final manifest"
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3215:
+             1,
+         );
+         assert_ne!(poisoned, source, "terminal-state token exists exactly once");
+-        let terminal_checkpoint = rebind_r8_checkpoint_bytes(&terminal_dir, 2, poisoned.into_bytes());
++        let terminal_checkpoint =
++            rebind_r8_checkpoint_bytes(&terminal_dir, 2, poisoned.into_bytes());
+         assert_r8_atomic_direct_rejection(
+             &terminal_dir,
+             &terminal_checkpoint,

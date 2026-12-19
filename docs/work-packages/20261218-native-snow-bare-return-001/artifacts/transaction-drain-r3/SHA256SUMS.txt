@@ -1,0 +1,2 @@
+82c991a0101558cbbb42cedcc3686b7becda00fcbf4e935fba412148dcd2737f  docs/work-packages/20261218-native-snow-bare-return-001/artifacts/transaction-drain-r3/openwepp-cli-hill
+28388d6861c1f4c036ecadecef4b8afaf69d5c6f3b9c3f41084dd66da7320270  docs/work-packages/20261218-native-snow-bare-return-001/artifacts/transaction-drain-r3/common_node.rs

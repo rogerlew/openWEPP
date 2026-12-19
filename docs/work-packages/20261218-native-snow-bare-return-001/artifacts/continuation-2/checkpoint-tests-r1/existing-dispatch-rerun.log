@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.44s
+────────────
+ Nextest run ID 74f7c11c-3eb9-4206-b939-fb329c4894a2 with nextest profile: default
+    Starting 1 test across 14 binaries (431 tests skipped)
+────────────
+     Summary [   4.873s] 1 test run: 1 passed, 431 skipped

@@ -1,0 +1,3430 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+index c7b1ebf6c..71446ff0e 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+@@ -1059,9 +1059,21 @@ impl DirectNativeDailyInventory {
+             // a bad detailed transaction through aggregate cancellation.
+             for record in pair {
+                 let ledger = &record.ground_receipt().ledger;
+-                let paired = record.phase().map_or((0., 0.), |phase| {
+-                    (phase.drainage_kg_m2, phase.drainage_enthalpy_j_m2)
+-                });
++                let paired = record.phase().map_or_else(
++                    || {
++                        record.common_node().map_or((0., 0.), |common| {
++                            let melt = common.integrals.melt_kg_m2;
++                            (
++                                common.contact_projection.snow_to_litter_melt_kg_m2 + melt,
++                                common
++                                    .contact_projection
++                                    .meltwater_enthalpy_to_litter_j_m2
++                                    + crate::native_ground::LF * melt,
++                            )
++                        })
++                    },
++                    |phase| (phase.drainage_kg_m2, phase.drainage_enthalpy_j_m2),
++                );
+                 if ledger.inward_snow_drain_mass.to_bits() != paired.0.to_bits()
+                     || ledger.inward_snow_drain_energy.to_bits() != paired.1.to_bits()
+                 {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index e0f56af2b..976ea6b22 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -6,6 +6,7 @@
+ // Canonical equations retain their published one-letter symbols (H, W, I, T, k).
+ #![allow(clippy::many_single_char_names)]
+ 
++mod common_node;
+ #[allow(
+     dead_code,
+     clippy::wildcard_imports,
+@@ -17,11 +18,13 @@ mod resolved;
+ pub use resolved::{
+     ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
+     ColdThermalPrepared, GenericColdClock, NativeGroundCollapseReport,
+-    NativeGroundGenericColdClock, NativeGroundGenericColdClockIdentity,
+-    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal, NativeGroundMayClock,
+-    NativeGroundNightReport, NativeGroundRadiationCustody, NativeGroundRadiationInput,
+-    NativeGroundRemapReport, NativeGroundResolvedReport, prepare_cold_radiation_geometry,
+-    prepare_cold_thermal_optics,
++    NativeGroundCommonNodeContactProjection, NativeGroundCommonNodeIntegralsReport,
++    NativeGroundCommonNodeReport,
++    NativeGroundCommonNodeStateReport, NativeGroundGenericColdClock,
++    NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
++    NativeGroundGenericColdEndpointSeal, NativeGroundMayClock, NativeGroundNightReport,
++    NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundRemapReport,
++    NativeGroundResolvedReport, prepare_cold_radiation_geometry, prepare_cold_thermal_optics,
+ };
+ 
+ #[cfg(test)]
+@@ -43,7 +46,7 @@ use openwepp_meteorology::precipitation_caloric::{
+ use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+ 
+ const TF: f64 = 273.15;
+-const LF: f64 = 333_600.0;
++pub(crate) const LF: f64 = 333_600.0;
+ const CI: f64 = 2106.0;
+ const CW: f64 = 4218.0;
+ const CPV: f64 = 1846.0;
+@@ -687,8 +690,20 @@ fn snow_litter_contact_equilibrium(
+         });
+     }
+     if joint_h < LF * (litter_liquid + snow_ice) {
+-        let liquid = joint_h / LF;
+-        let snow_remaining = snow_ice - (liquid - litter_liquid).max(0.0);
++        // The full-melt threshold above owns phase identity.  Below the
++        // pre-existing litter-liquid threshold, freeze litter only; once
++        // litter is liquid, reconstruct the positive surviving snow from its
++        // latent-energy gap instead of subtracting nearly equal phase masses.
++        if joint_h <= LF * litter_liquid {
++            return Ok(SnowContactEquilibrium::Surviving {
++                snow_ice,
++                total_liquid: joint_h / LF,
++                temperature: TF,
++            });
++        }
++        let snow_remaining = (LF * (litter_liquid + snow_ice) - joint_h) / LF;
++        let melt = snow_ice - snow_remaining;
++        let liquid = litter_liquid + melt;
+         return Ok(SnowContactEquilibrium::Surviving {
+             snow_ice: snow_remaining,
+             total_liquid: liquid,
+@@ -6232,7 +6247,7 @@ mod tests {
+     use super::*;
+     use sha2::Digest;
+ 
+-    fn parameters() -> NativeGroundParameters {
++    pub(super) fn parameters() -> NativeGroundParameters {
+         NativeGroundParameters {
+             litter_depth_m: 0.02,
+             litter_dry_density_kg_m3: 100.0,
+@@ -9104,6 +9119,24 @@ mod tests {
+             Ok(SnowContactEquilibrium::Surviving { snow_ice, total_liquid, temperature })
+                 if (snow_ice - 0.02).abs() < 1e-12 && (total_liquid - 0.03).abs() < 1e-12 && temperature == TF
+         ));
++        let snow = 0.05;
++        let liquid = 0.02;
++        let threshold = LF * (liquid + snow);
++        let below = f64::from_bits(threshold.to_bits() - 1);
++        let above = f64::from_bits(threshold.to_bits() + 1);
++        assert!(matches!(
++            snow_litter_contact_equilibrium(snow, 0.04, liquid, below, &p),
++            Ok(SnowContactEquilibrium::Surviving { snow_ice, total_liquid, temperature })
++                if snow_ice > 0. && total_liquid < liquid + snow && temperature == TF
++        ));
++        assert!(matches!(
++            snow_litter_contact_equilibrium(snow, 0.04, liquid, threshold, &p),
++            Ok(SnowContactEquilibrium::Exhausted { .. })
++        ));
++        assert!(matches!(
++            snow_litter_contact_equilibrium(snow, 0.04, liquid, above, &p),
++            Ok(SnowContactEquilibrium::Exhausted { .. })
++        ));
+         let (_, mut cover, input) = contact_fixture();
+         let mut owner =
+             NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("cold owner");
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs
+new file mode 100644
+index 000000000..5e12ca091
+--- /dev/null
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs
+@@ -0,0 +1,1961 @@
++//! Revision-45 finite common-node inventory projection.
++//!
++//! This module deliberately owns only the conservative raw-label update and
++//! revision-19 projection. Radiation, vapor constitutive laws, RK control and
++//! publication remain with their respective owners.
++
++use super::{
++    litter_inverse, snow_litter_contact_equilibrium, NativeGroundError, NativeGroundParameters,
++    SnowContactEquilibrium,
++};
++
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub struct CommonNodeState {
++    pub(super) snow_ice: f64,
++    pub(super) litter_total: f64,
++    pub(super) litter_liquid: f64,
++    pub(super) litter_ice: f64,
++    /// Combined snow/litter enthalpy relative to the r19 phase reference.
++    pub(super) enthalpy: f64,
++    pub(super) temperature_k: f64,
++}
++
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub(super) enum CommonNodeProjection {
++    Surviving(CommonNodeState),
++    Exhausted(CommonNodeState),
++}
++
++/// Signed, tile-area rates supplied by the selected common-node surface law.
++/// Mass is positive inward and `power_w_m2` is the complete external receiver
++/// power; phase allocation is intentionally delegated to r19 projection.
++#[derive(Clone, Copy, Debug, Default, PartialEq)]
++pub struct CommonNodeIntegrals {
++    /// Signed native conductive receipt into each soil layer; index zero is
++    /// the litter/soil face and the insulated bottom remains zero.
++    pub(super) soil_faces: [f64; 10],
++    pub(super) snow_ice_vapor_in: f64,
++    pub(super) snow_ice_vapor_out: f64,
++    pub(super) litter_liquid_vapor_in: f64,
++    pub(super) litter_liquid_vapor_out: f64,
++    pub(super) litter_ice_vapor_in: f64,
++    pub(super) litter_ice_vapor_out: f64,
++    pub(super) melt: f64,
++    pub(super) freeze: f64,
++    pub(super) snow_shortwave: f64,
++    pub(super) snow_longwave: f64,
++    pub(super) litter_shortwave: f64,
++    pub(super) litter_longwave: f64,
++    pub(super) snow_sensible: f64,
++    pub(super) litter_sensible: f64,
++    pub(super) sensible: f64,
++    pub(super) soil_top_debit: f64,
++    pub(super) soil_top_credit: f64,
++    pub(super) ice_vapor_in_energy: f64,
++    pub(super) ice_vapor_out_energy: f64,
++    pub(super) liquid_vapor_in_energy: f64,
++    pub(super) liquid_vapor_out_energy: f64,
++    pub(super) litter_ice_vapor_in_energy: f64,
++    pub(super) litter_ice_vapor_out_energy: f64,
++}
++
++impl CommonNodeIntegrals {
++    fn finite(self) -> bool {
++        [
++            self.snow_ice_vapor_in,
++            self.snow_ice_vapor_out,
++            self.litter_liquid_vapor_in,
++            self.litter_liquid_vapor_out,
++            self.litter_ice_vapor_in,
++            self.litter_ice_vapor_out,
++            self.melt,
++            self.freeze,
++            self.snow_shortwave,
++            self.snow_longwave,
++            self.litter_shortwave,
++            self.litter_longwave,
++            self.snow_sensible,
++            self.litter_sensible,
++            self.sensible,
++            self.soil_top_debit,
++            self.soil_top_credit,
++            self.ice_vapor_in_energy,
++            self.ice_vapor_out_energy,
++            self.liquid_vapor_in_energy,
++            self.liquid_vapor_out_energy,
++            self.litter_ice_vapor_in_energy,
++            self.litter_ice_vapor_out_energy,
++        ]
++        .iter()
++        .all(|value| value.is_finite())
++            && self.soil_faces.iter().all(|value| value.is_finite())
++    }
++    fn add_scaled(mut self, other: Self, factor: f64) -> Self {
++        for (value, increment) in std::iter::zip(
++            [
++                &mut self.snow_ice_vapor_in,
++                &mut self.snow_ice_vapor_out,
++                &mut self.litter_liquid_vapor_in,
++                &mut self.litter_liquid_vapor_out,
++                &mut self.litter_ice_vapor_in,
++                &mut self.litter_ice_vapor_out,
++                &mut self.melt,
++                &mut self.freeze,
++                &mut self.snow_shortwave,
++                &mut self.snow_longwave,
++                &mut self.litter_shortwave,
++                &mut self.litter_longwave,
++                &mut self.snow_sensible,
++                &mut self.litter_sensible,
++                &mut self.sensible,
++                &mut self.soil_top_debit,
++                &mut self.soil_top_credit,
++                &mut self.ice_vapor_in_energy,
++                &mut self.ice_vapor_out_energy,
++                &mut self.liquid_vapor_in_energy,
++                &mut self.liquid_vapor_out_energy,
++                &mut self.litter_ice_vapor_in_energy,
++                &mut self.litter_ice_vapor_out_energy,
++            ],
++            [
++                other.snow_ice_vapor_in,
++                other.snow_ice_vapor_out,
++                other.litter_liquid_vapor_in,
++                other.litter_liquid_vapor_out,
++                other.litter_ice_vapor_in,
++                other.litter_ice_vapor_out,
++                other.melt,
++                other.freeze,
++                other.snow_shortwave,
++                other.snow_longwave,
++                other.litter_shortwave,
++                other.litter_longwave,
++                other.snow_sensible,
++                other.litter_sensible,
++                other.sensible,
++                other.soil_top_debit,
++                other.soil_top_credit,
++                other.ice_vapor_in_energy,
++                other.ice_vapor_out_energy,
++                other.liquid_vapor_in_energy,
++                other.liquid_vapor_out_energy,
++                other.litter_ice_vapor_in_energy,
++                other.litter_ice_vapor_out_energy,
++            ],
++        ) {
++            *value += factor * increment;
++        }
++        for (value, increment) in self.soil_faces.iter_mut().zip(other.soil_faces) {
++            *value += factor * increment;
++        }
++        self
++    }
++    fn agrees(self, other: Self) -> bool {
++        let difference = self.add_scaled(other, -1.);
++        [
++            difference.snow_ice_vapor_in,
++            difference.snow_ice_vapor_out,
++            difference.litter_liquid_vapor_in,
++            difference.litter_liquid_vapor_out,
++            difference.litter_ice_vapor_in,
++            difference.litter_ice_vapor_out,
++            difference.melt,
++            difference.freeze,
++        ]
++        .iter()
++        .all(|value| value.abs() <= 1e-9)
++            && [
++                difference.snow_shortwave,
++                difference.snow_longwave,
++                difference.litter_shortwave,
++                difference.litter_longwave,
++                difference.snow_sensible,
++                difference.litter_sensible,
++                difference.sensible,
++                difference.soil_top_debit,
++                difference.soil_top_credit,
++                difference.ice_vapor_in_energy,
++                difference.ice_vapor_out_energy,
++                difference.liquid_vapor_in_energy,
++                difference.liquid_vapor_out_energy,
++                difference.litter_ice_vapor_in_energy,
++                difference.litter_ice_vapor_out_energy,
++            ]
++            .iter()
++            .all(|value| value.abs() <= 1e-6)
++            && difference
++                .soil_faces
++                .iter()
++                .all(|value| value.abs() <= 1e-6)
++    }
++}
++
++#[derive(Clone, Copy, Debug, Default, PartialEq)]
++pub(super) struct CommonNodeRates {
++    /// Dry-ice-facing snow vapor receipt (kg m-2 s-1).
++    pub(super) snow_ice_vapor: f64,
++    /// Liquid-facing litter vapor receipt (kg m-2 s-1).
++    pub(super) litter_liquid_vapor: f64,
++    /// Ice-facing litter vapor receipt (kg m-2 s-1).
++    pub(super) litter_ice_vapor: f64,
++    /// All external radiation, sensible, vapor-energy, and soil-face power.
++    pub(super) power_w_m2: f64,
++    /// Gross directional custody and paired receiver/soil powers per second.
++    pub(super) integrals: CommonNodeIntegrals,
++}
++
++/// A single accepted common-node prefix.
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub(crate) struct CommonNodeAdvance {
++    pub(super) state: CommonNodeState,
++    pub(super) elapsed_s: f64,
++    pub(super) integrals: CommonNodeIntegrals,
++    pub(super) exhausted: bool,
++    pub(super) remainder_s: f64,
++}
++
++/// Surface response evaluated at one RK4 stage.  `max_step_s` is the minimum
++/// of the fresh all-layer soil CFL and any response support boundary.  It is
++/// carried with the stage rather than cached from the accepted left state.
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub(super) struct CommonNodeStage {
++    pub(super) rates: CommonNodeRates,
++    pub(super) max_step_s: f64,
++}
++
++const COMMON_NODE_MAX_STEP_S: f64 = 225. / 256.;
++const COMMON_NODE_MIN_STEP_S: f64 = 1e-9;
++const COMMON_NODE_MAX_REJECTIONS: u32 = 64;
++
++/// Advance the r45 common-node regime with the same time-coordinate RK4
++/// step-doubling controller as the cold resolved segment.  Every tableau
++/// state is the finite r45 raw projection from the immutable step start;
++/// consequently a stage cannot carry a negative raw label or an unprojected
++/// phase allocation.  A rejected proposal returns no state to the caller.
++///
++/// Snow exhaustion is intentionally a typed boundary here.  It needs the
++/// separately-qualified bare-remainder/event receipt path and must never be
++/// approximated by accepting a tableau endpoint or by a constant-rate retry.
++#[allow(clippy::too_many_lines)] // Event-chart dispatch retains one controller and its atomic prefix.
++pub(super) fn advance_rk4_adaptive<F>(
++    initial: CommonNodeState,
++    duration_s: f64,
++    initial_step_s: f64,
++    parameters: &NativeGroundParameters,
++    mut stage_at: F,
++) -> Result<CommonNodeAdvance, NativeGroundError>
++where
++    F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
++{
++    if !(duration_s.is_finite()
++        && duration_s >= 0.
++        && initial_step_s.is_finite()
++        && initial_step_s > 0.)
++    {
++        return Err(NativeGroundError::Invalid("common-node adaptive control"));
++    }
++    let mut state = initial;
++    let mut integrals = CommonNodeIntegrals::default();
++    let mut elapsed_s = 0.;
++    let mut step_s = initial_step_s.min(duration_s).min(COMMON_NODE_MAX_STEP_S);
++    let mut rejected = 0_u32;
++    while elapsed_s < duration_s {
++        step_s = step_s
++            .min(duration_s - elapsed_s)
++            .min(COMMON_NODE_MAX_STEP_S);
++        let coarse = rk4_step(state, integrals, step_s, parameters, &mut stage_at)?;
++        let first = rk4_step(state, integrals, step_s / 2., parameters, &mut stage_at)?;
++        let fine = match first {
++            StepOutcome::Surviving {
++                state: midpoint,
++                integrals: first_integrals,
++            } => match rk4_step(
++                midpoint,
++                integrals.add_scaled(first_integrals, 1.),
++                step_s / 2.,
++                parameters,
++                &mut stage_at,
++            )? {
++                StepOutcome::Surviving {
++                    state,
++                    integrals: second_integrals,
++                } => StepOutcome::Surviving {
++                    state,
++                    integrals: first_integrals.add_scaled(second_integrals, 1.),
++                },
++                other => other,
++            },
++            StepOutcome::Retry => StepOutcome::Retry,
++            boundary @ StepOutcome::Boundary(_) => boundary,
++        };
++        let (
++            StepOutcome::Surviving {
++                state: coarse_state,
++                integrals: coarse_integrals,
++            },
++            StepOutcome::Surviving {
++                state: fine_state,
++                integrals: fine_integrals,
++            },
++        ) = (coarse, fine)
++        else {
++            if matches!(
++                coarse,
++                StepOutcome::Boundary(
++                    CommonNodeBoundary::EnthalpyZero | CommonNodeBoundary::LiquidZero
++                )
++            ) || matches!(
++                fine,
++                StepOutcome::Boundary(
++                    CommonNodeBoundary::EnthalpyZero | CommonNodeBoundary::LiquidZero
++                )
++            ) {
++                if let Some((phase_state, phase_integrals, phase_elapsed)) =
++                    localize_phase_boundary(
++                        state,
++                        integrals,
++                        step_s,
++                        duration_s - elapsed_s,
++                        parameters,
++                        &mut stage_at,
++                    )?
++                {
++                    state = phase_state;
++                    integrals = phase_integrals;
++                    elapsed_s += phase_elapsed;
++                    if duration_s - elapsed_s <= 1e-6 {
++                        // The event is the clock's right endpoint under the
++                        // controller's certified time budget.  There is no
++                        // outgoing positive-duration branch to propose.
++                        elapsed_s = duration_s;
++                        break;
++                    }
++                    // The chart has admitted the exact H=W=0 endpoint.  The
++                    // ordinary time-coordinate controller owns the outgoing
++                    // branch; it is not a second phase solver or a fallback.
++                    step_s = (2. * phase_elapsed)
++                        .min(duration_s - elapsed_s)
++                        .min(COMMON_NODE_MAX_STEP_S);
++                    rejected = 0;
++                    continue;
++                }
++            }
++            if matches!(
++                coarse,
++                StepOutcome::Boundary(CommonNodeBoundary::SnowExhaustion)
++            ) || matches!(
++                fine,
++                StepOutcome::Boundary(CommonNodeBoundary::SnowExhaustion)
++            ) {
++                if let Some(event) = localize_exhaustion(
++                    state,
++                    integrals,
++                    elapsed_s,
++                    step_s,
++                    duration_s,
++                    parameters,
++                    &mut stage_at,
++                )? {
++                    return Ok(event);
++                }
++                // The mass-chart probe located S=0 beyond this candidate or
++                // clock. It owns no event; reduce and retain the accepted
++                // ordinary prefix rather than manufacturing a negative tail.
++                rejected += 1;
++                if rejected > COMMON_NODE_MAX_REJECTIONS || step_s <= COMMON_NODE_MIN_STEP_S {
++                    return Err(NativeGroundError::Numerical(
++                        "common-node clock-before-event",
++                    ));
++                }
++                step_s /= 2.;
++                continue;
++            }
++            rejected += 1;
++            if rejected > COMMON_NODE_MAX_REJECTIONS || step_s <= COMMON_NODE_MIN_STEP_S {
++                return Err(NativeGroundError::Numerical("common-node RK4 refinement"));
++            }
++            step_s /= 2.;
++            continue;
++        };
++        if states_agree(coarse_state, fine_state) && coarse_integrals.agrees(fine_integrals) {
++            state = fine_state;
++            integrals = integrals.add_scaled(fine_integrals, 1.);
++            elapsed_s += step_s;
++            step_s = (2. * step_s).min(duration_s - elapsed_s);
++            rejected = 0;
++        } else {
++            rejected += 1;
++            if rejected > COMMON_NODE_MAX_REJECTIONS || step_s <= COMMON_NODE_MIN_STEP_S {
++                return Err(NativeGroundError::Numerical(
++                    "common-node adaptive refinement",
++                ));
++            }
++            step_s /= 2.;
++        }
++    }
++    Ok(CommonNodeAdvance {
++        state,
++        elapsed_s,
++        integrals,
++        exhausted: false,
++        remainder_s: 0.,
++    })
++}
++
++/// Localize an H=0 / W=0 phase crossing in the contract's monotone phase
++/// coordinate.  `x=1-H/Ha` owns the endpoint exactly; `dt/dx=-Ha/P` is
++/// evaluated anew at every classical RK4 stage.  This changes only the event
++/// localization, not the finite projector or the outgoing time controller.
++#[allow(clippy::too_many_lines)] // The required coarse/fine/replay certificate is deliberately adjacent.
++fn localize_phase_boundary<F>(
++    start: CommonNodeState,
++    prefix: CommonNodeIntegrals,
++    proposal_s: f64,
++    remaining_s: f64,
++    parameters: &NativeGroundParameters,
++    stage_at: &mut F,
++) -> Result<Option<(CommonNodeState, CommonNodeIntegrals, f64)>, NativeGroundError>
++where
++    F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
++{
++    let ha = start.enthalpy;
++    if !ha.is_finite()
++        || ha == 0.
++        || start.snow_ice.partial_cmp(&0.) != Some(std::cmp::Ordering::Greater)
++    {
++        return Ok(None);
++    }
++    // A cold state can only warm to H=0; a wet plateau can only freeze to the
++    // same H=W=0 event.  Other signs are not a license to reinterpret a trial.
++    if (ha < 0. && start.litter_liquid != 0.) || (ha > 0. && start.litter_liquid <= 0.) {
++        return Ok(None);
++    }
++    let mut x = 0.;
++    let mut dx: f64 = 1. / 64.;
++    let mut state = start;
++    let mut local_integrals = CommonNodeIntegrals::default();
++    let mut local_time = 0.;
++    let mut rejected = 0_u32;
++    while x < 1. {
++        dx = dx.min(1. - x);
++        let coarse = rk4_phase_step(
++            ha,
++            state,
++            prefix.add_scaled(local_integrals, 1.),
++            x,
++            dx,
++            parameters,
++            stage_at,
++        )?;
++        let first = rk4_phase_step(
++            ha,
++            state,
++            prefix.add_scaled(local_integrals, 1.),
++            x,
++            dx / 2.,
++            parameters,
++            stage_at,
++        )?;
++        let fine = match first {
++            PhaseStepOutcome::Complete {
++                state: middle,
++                integrals: first_i,
++                elapsed_s: first_t,
++            } => rk4_phase_step(
++                ha,
++                middle,
++                prefix.add_scaled(local_integrals.add_scaled(first_i, 1.), 1.),
++                x + dx / 2.,
++                dx / 2.,
++                parameters,
++                stage_at,
++            )
++            .map(|second| (first_i, first_t, second))?,
++            PhaseStepOutcome::Retry => {
++                rejected += 1;
++                if rejected > COMMON_NODE_MAX_REJECTIONS {
++                    return Err(NativeGroundError::Numerical("common-node phase refinement"));
++                }
++                dx /= 2.;
++                continue;
++            }
++        };
++        let (coarse_state, coarse_i, coarse_t) = match coarse {
++            PhaseStepOutcome::Complete {
++                state,
++                integrals,
++                elapsed_s,
++            } => (state, integrals, elapsed_s),
++            PhaseStepOutcome::Retry => {
++                rejected += 1;
++                if rejected > COMMON_NODE_MAX_REJECTIONS {
++                    return Err(NativeGroundError::Numerical("common-node phase refinement"));
++                }
++                dx /= 2.;
++                continue;
++            }
++        };
++        let (first_i, first_t, second) = fine;
++        let PhaseStepOutcome::Complete {
++            state: fine_state,
++            integrals: second_i,
++            elapsed_s: second_t,
++        } = second
++        else {
++            rejected += 1;
++            if rejected > COMMON_NODE_MAX_REJECTIONS {
++                return Err(NativeGroundError::Numerical("common-node phase refinement"));
++            }
++            dx /= 2.;
++            continue;
++        };
++        let fine_i = first_i.add_scaled(second_i, 1.);
++        let fine_t = first_t + second_t;
++        // A distinct 1/3 + 2/3 replay prevents one accepted half trajectory
++        // from becoming evidence for the localized phase endpoint.
++        let replay_first = rk4_phase_step(
++            ha,
++            state,
++            prefix.add_scaled(local_integrals, 1.),
++            x,
++            dx / 3.,
++            parameters,
++            stage_at,
++        )?;
++        let replay = match replay_first {
++            PhaseStepOutcome::Complete {
++                state: middle,
++                integrals: first_i,
++                elapsed_s: first_t,
++            } => rk4_phase_step(
++                ha,
++                middle,
++                prefix.add_scaled(local_integrals.add_scaled(first_i, 1.), 1.),
++                x + dx / 3.,
++                2. * dx / 3.,
++                parameters,
++                stage_at,
++            )
++            .map(|second| (first_i, first_t, second))?,
++            PhaseStepOutcome::Retry => {
++                rejected += 1;
++                if rejected > COMMON_NODE_MAX_REJECTIONS {
++                    return Err(NativeGroundError::Numerical(
++                        "common-node phase replay refinement",
++                    ));
++                }
++                dx /= 2.;
++                continue;
++            }
++        };
++        let (replay_first_i, replay_first_t, replay_second) = replay;
++        let PhaseStepOutcome::Complete {
++            state: replay_state,
++            integrals: replay_second_i,
++            elapsed_s: replay_second_t,
++        } = replay_second
++        else {
++            rejected += 1;
++            if rejected > COMMON_NODE_MAX_REJECTIONS {
++                return Err(NativeGroundError::Numerical(
++                    "common-node phase replay refinement",
++                ));
++            }
++            dx /= 2.;
++            continue;
++        };
++        let replay_i = replay_first_i.add_scaled(replay_second_i, 1.);
++        let replay_t = replay_first_t + replay_second_t;
++        if states_agree(coarse_state, fine_state)
++            && coarse_i.agrees(fine_i)
++            && (coarse_t - fine_t).abs() <= 1e-6
++            && states_agree(fine_state, replay_state)
++            && fine_i.agrees(replay_i)
++            && (fine_t - replay_t).abs() <= 1e-6
++            && (fine_t >= COMMON_NODE_MIN_STEP_S || x + dx == 1.)
++        {
++            state = fine_state;
++            local_integrals = local_integrals.add_scaled(fine_i, 1.);
++            local_time += fine_t;
++            x += dx;
++            dx = (2. * dx).min(1. - x);
++            rejected = 0;
++        } else {
++            rejected += 1;
++            if rejected > COMMON_NODE_MAX_REJECTIONS {
++                return Err(NativeGroundError::Numerical("common-node phase refinement"));
++            }
++            dx /= 2.;
++        }
++    }
++    if local_time > proposal_s + 1e-6 || local_time > remaining_s + 1e-6 {
++        return Ok(None);
++    }
++    // The coordinate, rather than a near-zero trial, owns this discrete phase
++    // identity.  At H=0 the common-node inverse is isothermal.
++    state.enthalpy = 0.;
++    state.temperature_k = 273.15;
++    if state.litter_liquid.abs() <= 1e-9 {
++        state.litter_liquid = 0.;
++        state.litter_ice = state.litter_total;
++    }
++    Ok(Some((
++        state,
++        prefix.add_scaled(local_integrals, 1.),
++        local_time,
++    )))
++}
++
++#[allow(clippy::large_enum_variant)] // Keeps the certified step result allocation-free like MassStepOutcome.
++#[derive(Clone, Copy)]
++enum PhaseStepOutcome {
++    Complete {
++        state: CommonNodeState,
++        integrals: CommonNodeIntegrals,
++        elapsed_s: f64,
++    },
++    Retry,
++}
++
++fn rk4_phase_step<F>(
++    ha: f64,
++    start: CommonNodeState,
++    prefix: CommonNodeIntegrals,
++    x: f64,
++    dx: f64,
++    parameters: &NativeGroundParameters,
++    stage_at: &mut F,
++) -> Result<PhaseStepOutcome, NativeGroundError>
++where
++    F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
++{
++    let a = phase_stage(ha, start, prefix, false, stage_at)?;
++    let Some((ar, at, acap)) = a else {
++        return Ok(PhaseStepOutcome::Retry);
++    };
++    if at * dx > acap.min(COMMON_NODE_MAX_STEP_S) {
++        return Ok(PhaseStepOutcome::Retry);
++    }
++    let b_state = project_phase(start, dx / 2., ar, ha * (1. - (x + dx / 2.)), parameters)?;
++    let b = phase_stage(
++        ha,
++        b_state,
++        prefix.add_scaled(ar.integrals, dx / 2.),
++        false,
++        stage_at,
++    )?;
++    let Some((br, bt, bcap)) = b else {
++        return Ok(PhaseStepOutcome::Retry);
++    };
++    if bt * dx > bcap.min(COMMON_NODE_MAX_STEP_S) {
++        return Ok(PhaseStepOutcome::Retry);
++    }
++    let c_state = project_phase(start, dx / 2., br, ha * (1. - (x + dx / 2.)), parameters)?;
++    let c = phase_stage(
++        ha,
++        c_state,
++        prefix.add_scaled(br.integrals, dx / 2.),
++        false,
++        stage_at,
++    )?;
++    let Some((cr, ct, ccap)) = c else {
++        return Ok(PhaseStepOutcome::Retry);
++    };
++    if ct * dx > ccap.min(COMMON_NODE_MAX_STEP_S) {
++        return Ok(PhaseStepOutcome::Retry);
++    }
++    let d_state = project_phase(start, dx, cr, ha * (1. - (x + dx)), parameters)?;
++    let d = phase_stage(
++        ha,
++        d_state,
++        prefix.add_scaled(cr.integrals, dx),
++        (x + dx).to_bits() == 1_f64.to_bits(),
++        stage_at,
++    )?;
++    let Some((dr, dt, dcap)) = d else {
++        return Ok(PhaseStepOutcome::Retry);
++    };
++    if dt * dx > dcap.min(COMMON_NODE_MAX_STEP_S) {
++        return Ok(PhaseStepOutcome::Retry);
++    }
++    let rates = blended(ar, br, cr, dr);
++    let state = project_phase(start, dx, rates, ha * (1. - (x + dx)), parameters)?;
++    Ok(PhaseStepOutcome::Complete {
++        state,
++        integrals: CommonNodeIntegrals::default().add_scaled(rates.integrals, dx),
++        elapsed_s: dx * (at + 2. * bt + 2. * ct + dt) / 6.,
++    })
++}
++
++fn phase_stage<F>(
++    ha: f64,
++    state: CommonNodeState,
++    prefix: CommonNodeIntegrals,
++    endpoint: bool,
++    stage_at: &mut F,
++) -> Result<Option<(CommonNodeRates, f64, f64)>, NativeGroundError>
++where
++    F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
++{
++    let response = stage_at(state, prefix)?;
++    let p = response.rates.power_w_m2;
++    if !((ha < 0. && p > 0.) || (ha > 0. && p < 0.))
++        || (!endpoint && state.enthalpy != 0. && state.enthalpy.signum() != ha.signum())
++    {
++        return Ok(None);
++    }
++    let scale = -ha / p;
++    if !(scale.is_finite()
++        && scale > 0.
++        && response.max_step_s.is_finite()
++        && response.max_step_s > 0.)
++    {
++        return Ok(None);
++    }
++    let mut rates = response.rates;
++    rates.snow_ice_vapor *= scale;
++    rates.litter_liquid_vapor *= scale;
++    rates.litter_ice_vapor *= scale;
++    rates.power_w_m2 *= scale;
++    rates.integrals = CommonNodeIntegrals::default().add_scaled(rates.integrals, scale);
++    Ok(Some((rates, scale, response.max_step_s)))
++}
++
++#[allow(clippy::large_types_passed_by_value)] // Rates are Copy tableau operands, matching the mass chart.
++fn project_phase(
++    start: CommonNodeState,
++    dx: f64,
++    rates: CommonNodeRates,
++    prescribed_enthalpy: f64,
++    parameters: &NativeGroundParameters,
++) -> Result<CommonNodeState, NativeGroundError> {
++    let mut state = match project_finite(
++        start,
++        dx,
++        rates.snow_ice_vapor,
++        rates.litter_liquid_vapor,
++        rates.litter_ice_vapor,
++        rates.power_w_m2,
++        parameters,
++    )? {
++        CommonNodeProjection::Surviving(state) => state,
++        CommonNodeProjection::Exhausted(_) => {
++            return Err(NativeGroundError::Unsupported(
++                "common-node phase snow exhaustion",
++            ));
++        }
++    };
++    if (state.enthalpy - prescribed_enthalpy).abs() > 1e-6 {
++        return Err(NativeGroundError::Conservation(
++            "common-node phase coordinate",
++        ));
++    }
++    state.enthalpy = prescribed_enthalpy;
++    if prescribed_enthalpy == 0. {
++        state.temperature_k = 273.15;
++    }
++    Ok(state)
++}
++
++fn states_agree(coarse: CommonNodeState, fine: CommonNodeState) -> bool {
++    (coarse.snow_ice - fine.snow_ice).abs() <= 1e-9
++        && (coarse.litter_total - fine.litter_total).abs() <= 1e-9
++        && (coarse.litter_liquid - fine.litter_liquid).abs() <= 1e-9
++        && (coarse.litter_ice - fine.litter_ice).abs() <= 1e-9
++        && (coarse.enthalpy - fine.enthalpy).abs() <= 1e-6
++        && (coarse.temperature_k - fine.temperature_k).abs() <= 1e-9
++}
++
++fn localize_exhaustion<F>(
++    start: CommonNodeState,
++    prefix: CommonNodeIntegrals,
++    elapsed_s: f64,
++    step_s: f64,
++    duration_s: f64,
++    parameters: &NativeGroundParameters,
++    stage_at: &mut F,
++) -> Result<Option<CommonNodeAdvance>, NativeGroundError>
++where
++    F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
++{
++    // r45 plateau exhaustion is localized in mass, never by accepting a
++    // truncated time tableau.  The exact coordinate owns S=0 at x=1.
++    let mut x: f64 = 0.;
++    let mut dx: f64 = 1. / 64.;
++    let mut state = start;
++    let mut local_integrals = CommonNodeIntegrals::default();
++    let mut local_time = 0.;
++    let mut rejected = 0_u32;
++    while x < 1. {
++        dx = dx.min(1. - x);
++        let coarse = rk4_mass_step(
++            start.snow_ice,
++            state,
++            prefix.add_scaled(local_integrals, 1.),
++            x,
++            dx,
++            parameters,
++            stage_at,
++        )?;
++        let first = rk4_mass_step(
++            start.snow_ice,
++            state,
++            prefix.add_scaled(local_integrals, 1.),
++            x,
++            dx / 2.,
++            parameters,
++            stage_at,
++        )?;
++        let fine = match first {
++            MassStepOutcome::Complete {
++                state: middle,
++                integrals: first_i,
++                elapsed_s: first_t,
++            } => rk4_mass_step(
++                start.snow_ice,
++                middle,
++                prefix.add_scaled(local_integrals.add_scaled(first_i, 1.), 1.),
++                x + dx / 2.,
++                dx / 2.,
++                parameters,
++                stage_at,
++            )
++            .map(|second| (first_i, first_t, second))?,
++            MassStepOutcome::Retry => {
++                rejected += 1;
++                if rejected > COMMON_NODE_MAX_REJECTIONS {
++                    return Err(NativeGroundError::Numerical("common-node mass refinement"));
++                }
++                dx /= 2.;
++                continue;
++            }
++        };
++        let (coarse_state, coarse_i, coarse_t) = match coarse {
++            MassStepOutcome::Complete {
++                state,
++                integrals,
++                elapsed_s,
++            } => (state, integrals, elapsed_s),
++            MassStepOutcome::Retry => {
++                rejected += 1;
++                if rejected > COMMON_NODE_MAX_REJECTIONS {
++                    return Err(NativeGroundError::Numerical("common-node mass refinement"));
++                }
++                dx /= 2.;
++                continue;
++            }
++        };
++        let (first_i, first_t, second) = fine;
++        let MassStepOutcome::Complete {
++            state: fine_state,
++            integrals: second_i,
++            elapsed_s: second_t,
++        } = second
++        else {
++            rejected += 1;
++            if rejected > COMMON_NODE_MAX_REJECTIONS {
++                return Err(NativeGroundError::Numerical("common-node mass refinement"));
++            }
++            dx /= 2.;
++            continue;
++        };
++        let fine_i = first_i.add_scaled(second_i, 1.);
++        let fine_t = first_t + second_t;
++        // Independent asymmetric replay; it starts from the immutable
++        // accepted left state and does not reuse either half-step ledger.
++        let replay_first = rk4_mass_step(
++            start.snow_ice,
++            state,
++            prefix.add_scaled(local_integrals, 1.),
++            x,
++            dx / 3.,
++            parameters,
++            stage_at,
++        )?;
++        let replay = match replay_first {
++            MassStepOutcome::Complete {
++                state: middle,
++                integrals: first_i,
++                elapsed_s: first_t,
++            } => rk4_mass_step(
++                start.snow_ice,
++                middle,
++                prefix.add_scaled(local_integrals.add_scaled(first_i, 1.), 1.),
++                x + dx / 3.,
++                2. * dx / 3.,
++                parameters,
++                stage_at,
++            )
++            .map(|second| (first_i, first_t, second))?,
++            MassStepOutcome::Retry => {
++                rejected += 1;
++                if rejected > COMMON_NODE_MAX_REJECTIONS {
++                    return Err(NativeGroundError::Numerical(
++                        "common-node mass replay refinement",
++                    ));
++                }
++                dx /= 2.;
++                continue;
++            }
++        };
++        let (replay_first_i, replay_first_t, replay_second) = replay;
++        let MassStepOutcome::Complete {
++            state: replay_state,
++            integrals: replay_second_i,
++            elapsed_s: replay_second_t,
++        } = replay_second
++        else {
++            rejected += 1;
++            if rejected > COMMON_NODE_MAX_REJECTIONS {
++                return Err(NativeGroundError::Numerical(
++                    "common-node mass replay refinement",
++                ));
++            }
++            dx /= 2.;
++            continue;
++        };
++        let replay_i = replay_first_i.add_scaled(replay_second_i, 1.);
++        let replay_t = replay_first_t + replay_second_t;
++        if states_agree(coarse_state, fine_state)
++            && coarse_i.agrees(fine_i)
++            && (coarse_t - fine_t).abs() <= 1e-6
++            && states_agree(fine_state, replay_state)
++            && fine_i.agrees(replay_i)
++            && (fine_t - replay_t).abs() <= 1e-6
++            && (fine_t >= COMMON_NODE_MIN_STEP_S || x + dx == 1.)
++        {
++            let prescribed = start.snow_ice * (1. - (x + dx));
++            if (fine_state.snow_ice - prescribed).abs() > 1e-9 {
++                return Err(NativeGroundError::Conservation("common-node mass geometry"));
++            }
++            state = fine_state;
++            local_integrals = local_integrals.add_scaled(fine_i, 1.);
++            local_time += fine_t;
++            x += dx;
++            dx = (2. * dx).min(1. - x);
++            rejected = 0;
++        } else {
++            rejected += 1;
++            if rejected > COMMON_NODE_MAX_REJECTIONS {
++                return Err(NativeGroundError::Numerical("common-node mass refinement"));
++            }
++            dx /= 2.;
++        }
++    }
++    // The clock boundary has priority over a later physical exhaustion.  The
++    // fractional tolerance certifies an endpoint reconstruction; it never
++    // authorizes negative elapsed support for the following bare segment.
++    if local_time > step_s || local_time > duration_s - elapsed_s {
++        return Ok(None);
++    }
++    Ok(Some(CommonNodeAdvance {
++        state,
++        elapsed_s: elapsed_s + local_time,
++        integrals: prefix.add_scaled(local_integrals, 1.),
++        exhausted: true,
++        remainder_s: duration_s - elapsed_s - local_time,
++    }))
++}
++
++#[derive(Clone, Copy)]
++enum MassStepOutcome {
++    Complete {
++        state: CommonNodeState,
++        integrals: CommonNodeIntegrals,
++        elapsed_s: f64,
++    },
++    Retry,
++}
++
++fn rk4_mass_step<F>(
++    sa: f64,
++    start: CommonNodeState,
++    prefix: CommonNodeIntegrals,
++    x: f64,
++    dx: f64,
++    parameters: &NativeGroundParameters,
++    stage_at: &mut F,
++) -> Result<MassStepOutcome, NativeGroundError>
++where
++    F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
++{
++    let a = mass_stage(sa, start, prefix, x, false, stage_at)?;
++    let Some((ar, at, acap)) = a else {
++        return Ok(MassStepOutcome::Retry);
++    };
++    if at * dx > acap.min(COMMON_NODE_MAX_STEP_S) {
++        return Ok(MassStepOutcome::Retry);
++    }
++    let b_state = project_mass(start, dx / 2., ar, sa * (1. - (x + dx / 2.)), parameters)?;
++    let b = mass_stage(
++        sa,
++        b_state,
++        prefix.add_scaled(ar.integrals, dx / 2.),
++        x + dx / 2.,
++        false,
++        stage_at,
++    )?;
++    let Some((br, bt, bcap)) = b else {
++        return Ok(MassStepOutcome::Retry);
++    };
++    if bt * dx > bcap.min(COMMON_NODE_MAX_STEP_S) {
++        return Ok(MassStepOutcome::Retry);
++    }
++    let c_state = project_mass(start, dx / 2., br, sa * (1. - (x + dx / 2.)), parameters)?;
++    let c = mass_stage(
++        sa,
++        c_state,
++        prefix.add_scaled(br.integrals, dx / 2.),
++        x + dx / 2.,
++        false,
++        stage_at,
++    )?;
++    let Some((cr, ct, ccap)) = c else {
++        return Ok(MassStepOutcome::Retry);
++    };
++    if ct * dx > ccap.min(COMMON_NODE_MAX_STEP_S) {
++        return Ok(MassStepOutcome::Retry);
++    }
++    let d_state = project_mass(start, dx, cr, sa * (1. - (x + dx)), parameters)?;
++    let d = mass_stage(
++        sa,
++        d_state,
++        prefix.add_scaled(cr.integrals, dx),
++        x + dx,
++        (x + dx).to_bits() == 1_f64.to_bits(),
++        stage_at,
++    )?;
++    let Some((dr, dt, dcap)) = d else {
++        return Ok(MassStepOutcome::Retry);
++    };
++    if dt * dx > dcap.min(COMMON_NODE_MAX_STEP_S) {
++        return Ok(MassStepOutcome::Retry);
++    }
++    let rates = blended(ar, br, cr, dr);
++    let state = project_mass(start, dx, rates, sa * (1. - (x + dx)), parameters)?;
++    Ok(MassStepOutcome::Complete {
++        state,
++        integrals: CommonNodeIntegrals::default().add_scaled(rates.integrals, dx),
++        elapsed_s: dx * (at + 2. * bt + 2. * ct + dt) / 6.,
++    })
++}
++
++fn mass_stage<F>(
++    sa: f64,
++    state: CommonNodeState,
++    prefix: CommonNodeIntegrals,
++    _x: f64,
++    endpoint: bool,
++    stage_at: &mut F,
++) -> Result<Option<(CommonNodeRates, f64, f64)>, NativeGroundError>
++where
++    F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
++{
++    let stage = stage_at(state, prefix)?;
++    let melt = stage.rates.power_w_m2 / super::LF - stage.rates.litter_liquid_vapor;
++    let v_s = stage.rates.snow_ice_vapor - melt;
++    let plateau = state.enthalpy >= 0.
++        && (state.enthalpy < super::LF * (state.snow_ice + state.litter_total)
++            || (endpoint
++                && state.snow_ice <= 1e-9
++                && state.enthalpy <= super::LF * state.litter_total));
++    if !(melt > 0. && v_s < 0. && plateau) {
++        return Ok(None);
++    }
++    let scale = sa / -v_s;
++    if !(scale.is_finite() && scale > 0. && stage.max_step_s.is_finite() && stage.max_step_s > 0.) {
++        return Ok(None);
++    }
++    let mut rates = stage.rates;
++    rates.snow_ice_vapor *= scale;
++    rates.litter_liquid_vapor *= scale;
++    rates.litter_ice_vapor *= scale;
++    rates.power_w_m2 *= scale;
++    rates.integrals = CommonNodeIntegrals::default().add_scaled(rates.integrals, scale);
++    Ok(Some((rates, scale, stage.max_step_s)))
++}
++
++fn project_mass(
++    start: CommonNodeState,
++    dx: f64,
++    rates: CommonNodeRates,
++    prescribed_snow_ice: f64,
++    parameters: &NativeGroundParameters,
++) -> Result<CommonNodeState, NativeGroundError> {
++    let mut state = match project_finite(
++        start,
++        dx,
++        rates.snow_ice_vapor,
++        rates.litter_liquid_vapor,
++        rates.litter_ice_vapor,
++        rates.power_w_m2,
++        parameters,
++    )? {
++        CommonNodeProjection::Surviving(state) | CommonNodeProjection::Exhausted(state) => state,
++    };
++    if (state.snow_ice - prescribed_snow_ice).abs() > 1e-9 {
++        return Err(NativeGroundError::Conservation(
++            "common-node mass coordinate",
++        ));
++    }
++    // The coordinate owns S exactly after the independent finite-projector
++    // agreement check; no positive residual is treated as exhaustion.
++    state.snow_ice = prescribed_snow_ice;
++    Ok(state)
++}
++
++#[derive(Clone, Copy)]
++enum StepOutcome {
++    Surviving {
++        state: CommonNodeState,
++        integrals: CommonNodeIntegrals,
++    },
++    Boundary(CommonNodeBoundary),
++    Retry,
++}
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++enum CommonNodeBoundary {
++    SnowExhaustion,
++    EnthalpyZero,
++    LiquidZero,
++}
++
++fn project_stage(
++    start: CommonNodeState,
++    dt_s: f64,
++    rates: CommonNodeRates,
++    parameters: &NativeGroundParameters,
++) -> Result<StepOutcome, NativeGroundError> {
++    if !rates.integrals.finite() {
++        return Err(NativeGroundError::Invalid("common-node integral rate"));
++    }
++    if rates.snow_ice_vapor < 0. {
++        let limit = start.snow_ice / -rates.snow_ice_vapor;
++        if limit.is_finite() && limit <= dt_s {
++            // A stage sees only a prospective crossing.  No truncated-stage
++            // receipt or exhaustion state is admissible before the complete
++            // coarse/two-half mass-coordinate event reconstruction.
++            return Ok(StepOutcome::Boundary(CommonNodeBoundary::SnowExhaustion));
++        }
++    }
++    match project_finite(
++        start,
++        dt_s,
++        rates.snow_ice_vapor,
++        rates.litter_liquid_vapor,
++        rates.litter_ice_vapor,
++        rates.power_w_m2,
++        parameters,
++    )? {
++        CommonNodeProjection::Surviving(state) => {
++            if start.enthalpy < 0. && state.enthalpy >= 0. {
++                return Ok(StepOutcome::Boundary(CommonNodeBoundary::EnthalpyZero));
++            }
++            if start.enthalpy >= 0. && start.litter_liquid > 0. && state.litter_liquid <= 0. {
++                return Ok(StepOutcome::Boundary(CommonNodeBoundary::LiquidZero));
++            }
++            Ok(StepOutcome::Surviving {
++                state,
++                integrals: CommonNodeIntegrals::default().add_scaled(rates.integrals, dt_s),
++            })
++        }
++        CommonNodeProjection::Exhausted(_) => {
++            Ok(StepOutcome::Boundary(CommonNodeBoundary::SnowExhaustion))
++        }
++    }
++}
++
++fn blended(
++    a: CommonNodeRates,
++    b: CommonNodeRates,
++    c: CommonNodeRates,
++    d: CommonNodeRates,
++) -> CommonNodeRates {
++    CommonNodeRates {
++        snow_ice_vapor: (a.snow_ice_vapor
++            + 2. * b.snow_ice_vapor
++            + 2. * c.snow_ice_vapor
++            + d.snow_ice_vapor)
++            / 6.,
++        litter_liquid_vapor: (a.litter_liquid_vapor
++            + 2. * b.litter_liquid_vapor
++            + 2. * c.litter_liquid_vapor
++            + d.litter_liquid_vapor)
++            / 6.,
++        litter_ice_vapor: (a.litter_ice_vapor
++            + 2. * b.litter_ice_vapor
++            + 2. * c.litter_ice_vapor
++            + d.litter_ice_vapor)
++            / 6.,
++        power_w_m2: (a.power_w_m2 + 2. * b.power_w_m2 + 2. * c.power_w_m2 + d.power_w_m2) / 6.,
++        integrals: CommonNodeIntegrals::default()
++            .add_scaled(a.integrals, 1. / 6.)
++            .add_scaled(b.integrals, 1. / 3.)
++            .add_scaled(c.integrals, 1. / 3.)
++            .add_scaled(d.integrals, 1. / 6.),
++    }
++}
++
++fn rk4_step<F>(
++    start: CommonNodeState,
++    prefix_integrals: CommonNodeIntegrals,
++    dt_s: f64,
++    parameters: &NativeGroundParameters,
++    stage_at: &mut F,
++) -> Result<StepOutcome, NativeGroundError>
++where
++    F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
++{
++    let a = stage_at(start, prefix_integrals)?;
++    if !(a.max_step_s.is_finite() && a.max_step_s > 0.)
++        || dt_s > a.max_step_s.min(COMMON_NODE_MAX_STEP_S)
++    {
++        return Ok(StepOutcome::Retry);
++    }
++    let first = project_stage(start, dt_s / 2., a.rates, parameters)?;
++    let StepOutcome::Surviving {
++        state: b_state,
++        integrals: a_integrals,
++    } = first
++    else {
++        return Ok(match first {
++            StepOutcome::Boundary(boundary) => StepOutcome::Boundary(boundary),
++            _ => StepOutcome::Retry,
++        });
++    };
++    let b = stage_at(b_state, prefix_integrals.add_scaled(a_integrals, 1.))?;
++    if !(b.max_step_s.is_finite() && b.max_step_s > 0.)
++        || dt_s > b.max_step_s.min(COMMON_NODE_MAX_STEP_S)
++    {
++        return Ok(StepOutcome::Retry);
++    }
++    let second = project_stage(start, dt_s / 2., b.rates, parameters)?;
++    let StepOutcome::Surviving {
++        state: c_state,
++        integrals: b_integrals,
++    } = second
++    else {
++        return Ok(match second {
++            StepOutcome::Boundary(boundary) => StepOutcome::Boundary(boundary),
++            _ => StepOutcome::Retry,
++        });
++    };
++    let c = stage_at(c_state, prefix_integrals.add_scaled(b_integrals, 1.))?;
++    if !(c.max_step_s.is_finite() && c.max_step_s > 0.)
++        || dt_s > c.max_step_s.min(COMMON_NODE_MAX_STEP_S)
++    {
++        return Ok(StepOutcome::Retry);
++    }
++    let third = project_stage(start, dt_s, c.rates, parameters)?;
++    let StepOutcome::Surviving {
++        state: d_state,
++        integrals: c_integrals,
++    } = third
++    else {
++        return Ok(match third {
++            StepOutcome::Boundary(boundary) => StepOutcome::Boundary(boundary),
++            _ => StepOutcome::Retry,
++        });
++    };
++    let d = stage_at(d_state, prefix_integrals.add_scaled(c_integrals, 1.))?;
++    if !(d.max_step_s.is_finite() && d.max_step_s > 0.)
++        || dt_s > d.max_step_s.min(COMMON_NODE_MAX_STEP_S)
++    {
++        return Ok(StepOutcome::Retry);
++    }
++    project_stage(
++        start,
++        dt_s,
++        blended(a.rates, b.rates, c.rates, d.rates),
++        parameters,
++    )
++}
++
++/// Apply the zero-duration r19 contact projection from distinct snow/litter
++/// inventories. It has no external flux; callers retain the independent
++/// pre-contact operands for ledger reconstruction.
++pub(super) fn project_contact(
++    snow_ice: f64,
++    litter_total: f64,
++    litter_liquid: f64,
++    litter_enthalpy: f64,
++    snow_enthalpy: f64,
++    parameters: &NativeGroundParameters,
++) -> Result<CommonNodeProjection, NativeGroundError> {
++    let enthalpy = litter_enthalpy + snow_enthalpy;
++    match snow_litter_contact_equilibrium(
++        snow_ice,
++        litter_total,
++        litter_liquid,
++        enthalpy,
++        parameters,
++    )? {
++        SnowContactEquilibrium::Surviving {
++            snow_ice: survivor,
++            total_liquid,
++            temperature,
++        } => {
++            let litter_total = litter_total + snow_ice - survivor;
++            let litter_ice = litter_total - total_liquid;
++            if survivor <= 0.
++                || !valid(litter_total)
++                || !valid(total_liquid)
++                || !valid(litter_ice)
++                || litter_total > litter_capacity(parameters)?
++            {
++                return Err(NativeGroundError::Conservation(
++                    "common-node contact projection",
++                ));
++            }
++            Ok(CommonNodeProjection::Surviving(CommonNodeState {
++                snow_ice: survivor,
++                litter_total,
++                litter_liquid: total_liquid,
++                litter_ice,
++                enthalpy,
++                temperature_k: temperature,
++            }))
++        }
++        SnowContactEquilibrium::Exhausted {
++            litter_liquid,
++            temperature,
++        } => {
++            let litter_total = litter_total + snow_ice;
++            let litter_ice = litter_total - litter_liquid;
++            if !valid(litter_total)
++                || !valid(litter_liquid)
++                || !valid(litter_ice)
++                || litter_total > litter_capacity(parameters)?
++            {
++                return Err(NativeGroundError::Conservation(
++                    "common-node contact exhaustion",
++                ));
++            }
++            Ok(CommonNodeProjection::Exhausted(CommonNodeState {
++                snow_ice: 0.,
++                litter_total,
++                litter_liquid,
++                litter_ice,
++                enthalpy,
++                temperature_k: temperature,
++            }))
++        }
++    }
++}
++
++fn valid(value: f64) -> bool {
++    value.is_finite() && value >= 0.
++}
++
++fn litter_capacity(parameters: &NativeGroundParameters) -> Result<f64, NativeGroundError> {
++    let capacity = 1000. * 0.12 * parameters.litter_depth_m;
++    if !valid(capacity) || capacity <= 0. {
++        return Err(NativeGroundError::Invalid("common-node litter capacity"));
++    }
++    Ok(capacity)
++}
++
++fn validate_projected_state(
++    state: CommonNodeState,
++    parameters: &NativeGroundParameters,
++) -> Result<(), NativeGroundError> {
++    let capacity = litter_capacity(parameters)?;
++    if state.litter_total > capacity {
++        return Err(NativeGroundError::Unsupported(
++            "common-node litter capacity",
++        ));
++    }
++    let SnowContactEquilibrium::Surviving {
++        snow_ice,
++        total_liquid,
++        temperature,
++    } = snow_litter_contact_equilibrium(
++        state.snow_ice,
++        state.litter_total,
++        state.litter_liquid,
++        state.enthalpy,
++        parameters,
++    )?
++    else {
++        return Err(NativeGroundError::Invalid(
++            "common-node projected snow state",
++        ));
++    };
++    let expected_ice = state.litter_total - total_liquid;
++    if (state.snow_ice - snow_ice).abs() > 1e-9
++        || (state.litter_liquid - total_liquid).abs() > 1e-9
++        || (state.litter_ice - expected_ice).abs() > 1e-9
++        || (state.temperature_k - temperature).abs() > 1e-9
++    {
++        return Err(NativeGroundError::Invalid("common-node state cache"));
++    }
++    Ok(())
++}
++
++/// Apply one finite external increment before, and only before, r19 phase
++/// allocation. All mass rates are signed inward kg m^-2 s^-1 and power is
++/// signed inward W m^-2. `q_lw` is liquid-facing litter vapor; `q_li` is
++/// ice-facing litter vapor. The projection is intentionally not a clipping
++/// operator: invalid donor/capacity states fail before mutation.
++pub(super) fn project_finite(
++    state: CommonNodeState,
++    dt_s: f64,
++    q_si: f64,
++    q_lw: f64,
++    q_li: f64,
++    power_w_m2: f64,
++    parameters: &NativeGroundParameters,
++) -> Result<CommonNodeProjection, NativeGroundError> {
++    if !valid(state.snow_ice)
++        || !valid(state.litter_total)
++        || !valid(state.litter_liquid)
++        || !valid(state.litter_ice)
++        || !state.enthalpy.is_finite()
++        || !state.temperature_k.is_finite()
++        || state.snow_ice <= 0.
++        || (state.litter_liquid + state.litter_ice - state.litter_total).abs() > 1e-9
++        || !dt_s.is_finite()
++        || dt_s < 0.
++        || [q_si, q_lw, q_li, power_w_m2]
++            .iter()
++            .any(|value| !value.is_finite())
++    {
++        return Err(NativeGroundError::Invalid("common-node raw state"));
++    }
++    validate_projected_state(state, parameters)?;
++    let snow_raw = state.snow_ice + dt_s * q_si;
++    let litter_raw = state.litter_total + dt_s * (q_lw + q_li);
++    let liquid_raw = state.litter_liquid + dt_s * q_lw;
++    let enthalpy_trial = state.enthalpy + dt_s * power_w_m2;
++    if !valid(snow_raw)
++        || !valid(litter_raw)
++        || !valid(liquid_raw)
++        || liquid_raw > litter_raw
++        || !enthalpy_trial.is_finite()
++    {
++        return Err(NativeGroundError::Unsupported(
++            "common-node donor or mass support",
++        ));
++    }
++    if litter_raw > litter_capacity(parameters)? {
++        return Err(NativeGroundError::Unsupported(
++            "common-node litter capacity",
++        ));
++    }
++    // Exact sublimation exhaustion has no positive snow store to pass to r19.
++    // It is an event boundary, not a clipped negative mass or a fallback.
++    if snow_raw == 0. {
++        let (temperature_k, litter_liquid, litter_ice) =
++            litter_inverse(enthalpy_trial, litter_raw, 0., parameters)?;
++        return Ok(CommonNodeProjection::Exhausted(CommonNodeState {
++            snow_ice: 0.,
++            litter_total: litter_raw,
++            litter_liquid,
++            litter_ice,
++            enthalpy: enthalpy_trial,
++            temperature_k,
++        }));
++    }
++    match snow_litter_contact_equilibrium(
++        snow_raw,
++        litter_raw,
++        liquid_raw,
++        enthalpy_trial,
++        parameters,
++    )? {
++        SnowContactEquilibrium::Surviving {
++            snow_ice,
++            total_liquid,
++            temperature,
++        } => {
++            let melt = snow_raw - snow_ice;
++            let litter_total = litter_raw + melt;
++            let litter_ice = litter_total - total_liquid;
++            if !valid(snow_ice)
++                || snow_ice <= 0.
++                || !valid(litter_total)
++                || !valid(total_liquid)
++                || !valid(litter_ice)
++                || (litter_ice + total_liquid - litter_total).abs() > 1e-9
++                || litter_total > litter_capacity(parameters)?
++            {
++                return Err(NativeGroundError::Conservation("common-node projection"));
++            }
++            Ok(CommonNodeProjection::Surviving(CommonNodeState {
++                snow_ice,
++                litter_total,
++                litter_liquid: total_liquid,
++                litter_ice,
++                enthalpy: enthalpy_trial,
++                temperature_k: temperature,
++            }))
++        }
++        SnowContactEquilibrium::Exhausted {
++            litter_liquid,
++            temperature,
++        } => {
++            let litter_total = litter_raw + snow_raw;
++            let litter_ice = litter_total - litter_liquid;
++            if !valid(litter_total)
++                || !valid(litter_liquid)
++                || !valid(litter_ice)
++                || (litter_ice + litter_liquid - litter_total).abs() > 1e-9
++                || litter_total > litter_capacity(parameters)?
++            {
++                return Err(NativeGroundError::Conservation("common-node exhaustion"));
++            }
++            Ok(CommonNodeProjection::Exhausted(CommonNodeState {
++                snow_ice: 0.,
++                litter_total,
++                litter_liquid,
++                litter_ice,
++                enthalpy: enthalpy_trial,
++                temperature_k: temperature,
++            }))
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::{
++        advance_rk4_adaptive, project_finite, CommonNodeAdvance, CommonNodeIntegrals,
++        CommonNodeProjection, CommonNodeRates, CommonNodeStage, CommonNodeState,
++    };
++    use crate::native_ground::tests::parameters;
++    use crate::native_ground::LF;
++
++    fn state() -> CommonNodeState {
++        let parameters = parameters();
++        let snow_ice = 0.02;
++        let litter_total = 0.04;
++        let enthalpy = -100.;
++        let dry = parameters.litter_depth_m
++            * parameters.litter_dry_density_kg_m3
++            * parameters.litter_specific_heat_j_kg_k;
++        CommonNodeState {
++            snow_ice,
++            litter_total,
++            litter_liquid: 0.,
++            litter_ice: litter_total,
++            enthalpy,
++            temperature_k: 273.15 + enthalpy / (dry + 2100. * snow_ice + 2106. * litter_total),
++        }
++    }
++
++    #[test]
++    fn common_node_preserves_cold_surviving_ice_and_external_enthalpy() {
++        let before = state();
++        let CommonNodeProjection::Surviving(after) =
++            project_finite(before, 10., -1e-5, 2e-6, 3e-6, -2., &parameters())
++                .expect("cold projection")
++        else {
++            panic!("ice must survive");
++        };
++        assert!((after.enthalpy - (before.enthalpy - 20.)).abs() < 1e-12);
++        assert!((after.snow_ice - 0.0199).abs() < 1e-12);
++        assert!((after.litter_total - 0.04005).abs() < 1e-12);
++        assert_eq!(after.litter_liquid.to_bits(), 0_f64.to_bits());
++    }
++
++    #[test]
++    fn common_node_melts_snow_before_litter_ice() {
++        let mut before = state();
++        before.enthalpy = 0.;
++        before.temperature_k = 273.15;
++        let CommonNodeProjection::Surviving(after) =
++            project_finite(before, 1., 0., 0., 0., LF * 0.01, &parameters())
++                .expect("plateau projection")
++        else {
++            panic!("partial snow melt must survive");
++        };
++        assert!((after.snow_ice - 0.01).abs() < 1e-12);
++        assert!((after.litter_total - 0.05).abs() < 1e-12);
++        assert!((after.litter_liquid - 0.01).abs() < 1e-12);
++        assert!((after.litter_ice - 0.04).abs() < 1e-12);
++    }
++
++    #[test]
++    fn common_node_rk4_preserves_constant_raw_labels_and_enthalpy() {
++        let before = state();
++        let rates = CommonNodeRates {
++            snow_ice_vapor: -1e-5,
++            litter_liquid_vapor: 2e-6,
++            litter_ice_vapor: 3e-6,
++            power_w_m2: -2.,
++            integrals: CommonNodeIntegrals {
++                snow_shortwave: 2.,
++                soil_top_debit: 3.,
++                soil_top_credit: 3.,
++                ..CommonNodeIntegrals::default()
++            },
++            ..CommonNodeRates::default()
++        };
++        let CommonNodeAdvance {
++            state: after,
++            elapsed_s,
++            integrals,
++            ..
++        } = advance_rk4_adaptive(before, 10., 4., &parameters(), |_, _| {
++            Ok(CommonNodeStage {
++                rates,
++                max_step_s: 60.,
++            })
++        })
++        .expect("accepted prefix");
++        assert_eq!(elapsed_s.to_bits(), 10_f64.to_bits());
++        assert!((after.enthalpy - (before.enthalpy + 10. * rates.power_w_m2)).abs() < 1e-12);
++        assert!((after.snow_ice - (before.snow_ice + 10. * rates.snow_ice_vapor)).abs() < 1e-12);
++        assert!((integrals.snow_shortwave - 20.).abs() < 1e-12);
++        assert!((integrals.soil_top_debit - 30.).abs() < 1e-12);
++        assert!((integrals.soil_top_credit - 30.).abs() < 1e-12);
++        assert!(
++            (after.litter_total
++                - (before.litter_total
++                    + 10. * (rates.litter_liquid_vapor + rates.litter_ice_vapor)))
++                .abs()
++                < 1e-12
++        );
++    }
++
++    #[test]
++    fn common_node_rk4_controller_accepts_only_projected_prefixes() {
++        let before = state();
++        let result = advance_rk4_adaptive(before, 12., 4., &parameters(), |_, _| {
++            Ok(CommonNodeStage {
++                rates: CommonNodeRates {
++                    snow_ice_vapor: -1e-6,
++                    litter_liquid_vapor: 0.,
++                    litter_ice_vapor: 0.,
++                    power_w_m2: -1.,
++                    ..CommonNodeRates::default()
++                },
++                max_step_s: 60.,
++            })
++        })
++        .expect("constant surface law");
++        let CommonNodeAdvance {
++            state: after,
++            elapsed_s,
++            ..
++        } = result;
++        assert_eq!(elapsed_s.to_bits(), 12_f64.to_bits());
++        assert!((after.snow_ice - (before.snow_ice - 12e-6)).abs() < 1e-12);
++        assert!((after.enthalpy - (before.enthalpy - 12.)).abs() < 1e-12);
++    }
++
++    #[test]
++    fn common_node_localizes_cold_warming_h_zero_then_continues_in_time() {
++        let mut before = state();
++        before.enthalpy = -1.;
++        let dry = parameters().litter_depth_m
++            * parameters().litter_dry_density_kg_m3
++            * parameters().litter_specific_heat_j_kg_k;
++        before.temperature_k = 273.15
++            + before.enthalpy / (dry + 2100. * before.snow_ice + 2106. * before.litter_total);
++        let result = advance_rk4_adaptive(before, 0.3, 0.3, &parameters(), |_, _| {
++            Ok(CommonNodeStage {
++                rates: CommonNodeRates {
++                    power_w_m2: 10.,
++                    ..CommonNodeRates::default()
++                },
++                max_step_s: 60.,
++            })
++        })
++        .expect("cold warming phase chart");
++        assert_eq!(result.elapsed_s.to_bits(), 0.3_f64.to_bits());
++        assert!((result.state.enthalpy - 2.).abs() <= 1e-6);
++        assert!(result.state.snow_ice > 0.);
++        assert!(!result.exhausted);
++    }
++
++    #[test]
++    fn common_node_phase_clock_before_event_keeps_the_cold_prefix() {
++        let mut before = state();
++        before.enthalpy = -1.;
++        let dry = parameters().litter_depth_m
++            * parameters().litter_dry_density_kg_m3
++            * parameters().litter_specific_heat_j_kg_k;
++        before.temperature_k = 273.15
++            + before.enthalpy / (dry + 2100. * before.snow_ice + 2106. * before.litter_total);
++        let result = advance_rk4_adaptive(before, 0.05, 0.05, &parameters(), |_, _| {
++            Ok(CommonNodeStage {
++                rates: CommonNodeRates {
++                    power_w_m2: 10.,
++                    ..CommonNodeRates::default()
++                },
++                max_step_s: 60.,
++            })
++        })
++        .expect("clock before cold phase event");
++        assert_eq!(result.elapsed_s.to_bits(), 0.05_f64.to_bits());
++        assert!((result.state.enthalpy + 0.5).abs() <= 1e-6);
++        assert!(result.state.enthalpy < 0.);
++    }
++
++    #[test]
++    fn common_node_localizes_plateau_freezing_w_zero_then_continues_in_time() {
++        let mut before = state();
++        before.enthalpy = 0.01 * LF;
++        before.litter_liquid = 0.01;
++        before.litter_ice = 0.03;
++        before.temperature_k = 273.15;
++        let result = advance_rk4_adaptive(before, 0.5, 0.5, &parameters(), |_, _| {
++            Ok(CommonNodeStage {
++                rates: CommonNodeRates {
++                    power_w_m2: -10_000.,
++                    ..CommonNodeRates::default()
++                },
++                max_step_s: 60.,
++            })
++        })
++        .expect("freezing phase chart");
++        assert_eq!(result.elapsed_s.to_bits(), 0.5_f64.to_bits());
++        assert!(result.state.litter_liquid.abs() <= 1e-12);
++        assert!((result.state.enthalpy - (before.enthalpy - 5000.)).abs() <= 1e-6);
++        assert!(result.state.snow_ice > 0.);
++        assert!(!result.exhausted);
++    }
++
++    #[test]
++    fn common_node_rk4_uses_stage_rates_not_a_midpoint_rate() {
++        let before = state();
++        let CommonNodeAdvance { state: after, .. } =
++            advance_rk4_adaptive(before, 0.8, 0.8, &parameters(), |stage, _| {
++                Ok(CommonNodeStage {
++                    rates: CommonNodeRates {
++                        snow_ice_vapor: 0.,
++                        litter_liquid_vapor: 0.,
++                        litter_ice_vapor: 0.,
++                        power_w_m2: 10. + 0.01 * stage.enthalpy * stage.enthalpy,
++                        ..CommonNodeRates::default()
++                    },
++                    max_step_s: 60.,
++                })
++            })
++            .expect("rk4 surface response");
++        let midpoint_power = 10. + 0.01 * (before.enthalpy + 0.4 * 110.).powi(2);
++        assert!((after.enthalpy - (before.enthalpy + 0.8 * midpoint_power)).abs() > 1e-3);
++    }
++
++    #[test]
++    fn common_node_rk4_rechecks_cfl_at_each_tableau_state() {
++        let before = state();
++        let result = advance_rk4_adaptive(before, 0.8, 0.8, &parameters(), |stage, _| {
++            Ok(CommonNodeStage {
++                rates: CommonNodeRates {
++                    snow_ice_vapor: 0.,
++                    litter_liquid_vapor: 0.,
++                    litter_ice_vapor: 0.,
++                    power_w_m2: 100.,
++                    ..CommonNodeRates::default()
++                },
++                max_step_s: if stage.enthalpy > -80. { 0.2 } else { 60. },
++            })
++        })
++        .expect("controller refines to fresh stage CFL");
++        let CommonNodeAdvance { elapsed_s, .. } = result;
++        assert_eq!(elapsed_s.to_bits(), 0.8_f64.to_bits());
++    }
++
++    #[test]
++    fn common_node_rk4_passes_cumulative_receipts_to_later_tableau_stages() {
++        let mut seen = Vec::new();
++        let result = advance_rk4_adaptive(state(), 0.8, 0.8, &parameters(), |_, cumulative| {
++            seen.push(cumulative.soil_top_debit);
++            Ok(CommonNodeStage {
++                rates: CommonNodeRates {
++                    integrals: CommonNodeIntegrals {
++                        soil_top_debit: 2.,
++                        soil_top_credit: 2.,
++                        ..CommonNodeIntegrals::default()
++                    },
++                    ..CommonNodeRates::default()
++                },
++                max_step_s: 60.,
++            })
++        })
++        .expect("positive-duration common-node clock");
++        assert!(
++            seen.iter().any(|value| *value > 0.),
++            "later tableau states see paired soil receipts"
++        );
++        assert!((result.integrals.soil_top_debit - 1.6).abs() < 1e-12);
++        assert!((result.integrals.soil_top_credit - 1.6).abs() < 1e-12);
++    }
++
++    #[test]
++    fn common_node_localizes_variable_rate_exhaustion_with_projected_endpoint() {
++        let mut before = state();
++        before.enthalpy = 0.;
++        before.temperature_k = 273.15;
++        let a = 0.005;
++        let b = 0.25;
++        let melt = 0.001;
++        let result = advance_rk4_adaptive(before, 4., 0.8, &parameters(), |stage, _| {
++            Ok(CommonNodeStage {
++                rates: CommonNodeRates {
++                    snow_ice_vapor: -(a + b * stage.snow_ice),
++                    power_w_m2: melt * LF,
++                    integrals: CommonNodeIntegrals {
++                        snow_ice_vapor_out: a + b * stage.snow_ice,
++                        melt,
++                        soil_faces: [2., -2., 0., 0., 0., 0., 0., 0., 0., 0.],
++                        soil_top_debit: 2.,
++                        soil_top_credit: -2.,
++                        ..CommonNodeIntegrals::default()
++                    },
++                    ..CommonNodeRates::default()
++                },
++                max_step_s: 60.,
++            })
++        })
++        .expect("localized exhaustion");
++        assert!(result.exhausted);
++        assert!(result.state.snow_ice.abs() <= 1e-12);
++        let expected = (1. + b * before.snow_ice / (a + melt)).ln() / b;
++        assert!((result.elapsed_s - expected).abs() <= 1e-6);
++        assert!((result.remainder_s - (4. - expected)).abs() <= 1e-6);
++        assert!(result.integrals.melt > 0.);
++        assert!(result.integrals.snow_ice_vapor_out > 0.);
++        assert!(
++            (result.integrals.soil_top_debit + result.integrals.soil_top_credit).abs() <= 1e-12
++        );
++        assert!((result.integrals.soil_faces[0] + result.integrals.soil_faces[1]).abs() <= 1e-12);
++    }
++
++    #[test]
++    fn common_node_clock_before_variable_mass_event_has_no_negative_remainder() {
++        let mut before = state();
++        before.enthalpy = 0.;
++        before.temperature_k = 273.15;
++        let result = advance_rk4_adaptive(before, 0.2, 0.2, &parameters(), |stage, _| {
++            Ok(CommonNodeStage {
++                rates: CommonNodeRates {
++                    snow_ice_vapor: -(0.005 + 0.25 * stage.snow_ice),
++                    power_w_m2: 0.001 * LF,
++                    ..CommonNodeRates::default()
++                },
++                max_step_s: 60.,
++            })
++        })
++        .expect("clock completes before mass event");
++        assert!(!result.exhausted);
++        assert_eq!(result.elapsed_s.to_bits(), 0.2_f64.to_bits());
++        assert_eq!(result.remainder_s.to_bits(), 0_f64.to_bits());
++        assert!(result.state.snow_ice > 0.);
++    }
++
++    #[test]
++    fn common_node_rejects_unfunded_liquid_withdrawal() {
++        let result = project_finite(state(), 1., 0., -1., 0., 0., &parameters());
++        assert!(result.is_err(), "no hidden liquid donor is permitted");
++    }
++
++    #[test]
++    fn common_node_freezes_litter_before_any_snow_fabrication() {
++        let mut before = state();
++        before.enthalpy = 0.01 * LF;
++        before.litter_liquid = 0.01;
++        before.litter_ice = 0.03;
++        before.temperature_k = 273.15;
++        let CommonNodeProjection::Surviving(after) =
++            project_finite(before, 1., 0., 0., 0., -0.005 * LF, &parameters())
++                .expect("litter-first freeze")
++        else {
++            panic!("snow must survive");
++        };
++        assert_eq!(after.snow_ice.to_bits(), before.snow_ice.to_bits());
++        assert!((after.litter_liquid - 0.005).abs() < 1e-12);
++        assert!((after.litter_ice - 0.035).abs() < 1e-12);
++        assert!((after.enthalpy - 0.005 * LF).abs() < 1e-9);
++    }
++
++    #[test]
++    fn common_node_reports_full_melt_without_a_hidden_snow_store() {
++        let mut before = state();
++        before.enthalpy = 0.;
++        before.temperature_k = 273.15;
++        let CommonNodeProjection::Surviving(after) = project_finite(
++            before,
++            1.,
++            0.,
++            0.,
++            0.,
++            LF * (before.snow_ice + before.litter_total + 0.01),
++            &parameters(),
++        )
++        .expect("full melt") else {
++            panic!("full melt must exhaust snow");
++        };
++        assert_eq!(after.snow_ice.to_bits(), 0_f64.to_bits());
++        assert!((after.litter_total - 0.06).abs() < 1e-12);
++        assert!((after.litter_liquid - 0.06).abs() < 1e-12);
++        assert!(after.temperature_k > 273.15);
++    }
++
++    #[test]
++    fn common_node_preserves_actual_subthreshold_snow_phase_gap() {
++        // Frozen actual clock-52 stage operands, one representable energy
++        // value below the full-melt threshold.
++        let before = CommonNodeState {
++            snow_ice: 3.426_728_477_359_881e-5,
++            litter_total: 1.633_506_425_585_700_4e-1,
++            litter_liquid: 1.633_506_425_585_700_4e-1,
++            litter_ice: 0.,
++            enthalpy: 5.449_377_435_753_896e4,
++            temperature_k: 273.15,
++        };
++        let CommonNodeProjection::Surviving(after) = project_finite(
++            before,
++            1.770_833_333_333_333_4e-1,
++            -7.887_164_114_495_036e-7,
++            0.,
++            0.,
++            6.429_161_098_427_96e1,
++            &parameters(),
++        )
++        .expect("subthreshold raw phase endpoint") else {
++            panic!("subthreshold energy must retain snow");
++        };
++        assert!(after.snow_ice > 0.);
++        assert_eq!(after.litter_ice.to_bits(), 0_f64.to_bits());
++        assert_eq!(
++            (after.litter_total - after.litter_liquid).to_bits(),
++            0_f64.to_bits()
++        );
++        assert_eq!(after.temperature_k.to_bits(), 273.15_f64.to_bits());
++    }
++
++    #[test]
++    fn common_node_sublimation_exhaustion_uses_the_bare_litter_inverse() {
++        let before = state();
++        let CommonNodeProjection::Exhausted(after) =
++            project_finite(before, 1., -before.snow_ice, 0., 0., 0., &parameters())
++                .expect("exact sublimation exhaustion")
++        else {
++            panic!("exact zero snow must become the exhaustion event");
++        };
++        assert_eq!(after.snow_ice.to_bits(), 0_f64.to_bits());
++        assert_eq!(after.litter_total.to_bits(), before.litter_total.to_bits());
++        assert_eq!(after.litter_liquid.to_bits(), 0_f64.to_bits());
++        assert_eq!(after.litter_ice.to_bits(), before.litter_total.to_bits());
++    }
++
++    #[test]
++    fn common_node_rejects_litter_capacity_before_projection() {
++        let parameters = parameters();
++        let mut before = state();
++        before.litter_total = 1000. * 0.12 * parameters.litter_depth_m;
++        before.litter_liquid = 0.;
++        before.litter_ice = before.litter_total;
++        let dry = parameters.litter_depth_m
++            * parameters.litter_dry_density_kg_m3
++            * parameters.litter_specific_heat_j_kg_k;
++        before.temperature_k = 273.15
++            + before.enthalpy / (dry + 2100. * before.snow_ice + 2106. * before.litter_total);
++        let result = project_finite(before, 1., 0., 0., 1e-6, 0., &parameters);
++        assert!(result.is_err(), "capacity excess cannot be projected away");
++    }
++}
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+index 446db83c8..170ccb150 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+@@ -15,6 +15,7 @@ pub use raw_optics::{
+     prepare_cold_thermal_optics,
+ };
+ 
++use super::common_node::{CommonNodeIntegrals, CommonNodeState};
+ use super::{
+     AreaEnergy, AreaMass, DirectSnowLayerState, LF, NativeGroundBinding, NativeGroundConsumer,
+     NativeGroundDirectSourceIdentity, NativeGroundDrySnow, NativeGroundError,
+@@ -148,6 +149,125 @@ pub struct NativeGroundPhaseReport {
+     pub post_age_days: f64,
+ }
+ 
++/// Revision-45 common-node state retained as public custody rather than an
++/// inverse-projected diagnostic.  Every store is tile-area based.
++#[derive(Debug, Clone, PartialEq)]
++pub struct NativeGroundCommonNodeStateReport {
++    pub snow_ice_kg_m2: f64,
++    pub litter_total_kg_m2: f64,
++    pub litter_liquid_kg_m2: f64,
++    pub litter_ice_kg_m2: f64,
++    pub enthalpy_j_m2: f64,
++    pub temperature_k: f64,
++}
++
++impl From<CommonNodeState> for NativeGroundCommonNodeStateReport {
++    fn from(value: CommonNodeState) -> Self {
++        Self {
++            snow_ice_kg_m2: value.snow_ice,
++            litter_total_kg_m2: value.litter_total,
++            litter_liquid_kg_m2: value.litter_liquid,
++            litter_ice_kg_m2: value.litter_ice,
++            enthalpy_j_m2: value.enthalpy,
++            temperature_k: value.temperature_k,
++        }
++    }
++}
++
++/// Gross common-node receipts.  Directional custody is intentionally not
++/// netted for publication or reconstruction.
++#[derive(Debug, Clone, PartialEq)]
++pub struct NativeGroundCommonNodeIntegralsReport {
++    pub soil_faces_j_m2: [f64; 10],
++    pub snow_ice_vapor_in_kg_m2: f64,
++    pub snow_ice_vapor_out_kg_m2: f64,
++    pub litter_liquid_vapor_in_kg_m2: f64,
++    pub litter_liquid_vapor_out_kg_m2: f64,
++    pub litter_ice_vapor_in_kg_m2: f64,
++    pub litter_ice_vapor_out_kg_m2: f64,
++    pub melt_kg_m2: f64,
++    pub freeze_kg_m2: f64,
++    pub snow_shortwave_j_m2: f64,
++    pub snow_longwave_j_m2: f64,
++    pub litter_shortwave_j_m2: f64,
++    pub litter_longwave_j_m2: f64,
++    pub snow_sensible_j_m2: f64,
++    pub litter_sensible_j_m2: f64,
++    pub sensible_j_m2: f64,
++    pub soil_top_debit_j_m2: f64,
++    pub soil_top_credit_j_m2: f64,
++    pub ice_vapor_in_energy_j_m2: f64,
++    pub ice_vapor_out_energy_j_m2: f64,
++    pub liquid_vapor_in_energy_j_m2: f64,
++    pub liquid_vapor_out_energy_j_m2: f64,
++    pub litter_ice_vapor_in_energy_j_m2: f64,
++    pub litter_ice_vapor_out_energy_j_m2: f64,
++}
++
++impl From<CommonNodeIntegrals> for NativeGroundCommonNodeIntegralsReport {
++    fn from(value: CommonNodeIntegrals) -> Self {
++        Self {
++            soil_faces_j_m2: value.soil_faces,
++            snow_ice_vapor_in_kg_m2: value.snow_ice_vapor_in,
++            snow_ice_vapor_out_kg_m2: value.snow_ice_vapor_out,
++            litter_liquid_vapor_in_kg_m2: value.litter_liquid_vapor_in,
++            litter_liquid_vapor_out_kg_m2: value.litter_liquid_vapor_out,
++            litter_ice_vapor_in_kg_m2: value.litter_ice_vapor_in,
++            litter_ice_vapor_out_kg_m2: value.litter_ice_vapor_out,
++            melt_kg_m2: value.melt,
++            freeze_kg_m2: value.freeze,
++            snow_shortwave_j_m2: value.snow_shortwave,
++            snow_longwave_j_m2: value.snow_longwave,
++            litter_shortwave_j_m2: value.litter_shortwave,
++            litter_longwave_j_m2: value.litter_longwave,
++            snow_sensible_j_m2: value.snow_sensible,
++            litter_sensible_j_m2: value.litter_sensible,
++            sensible_j_m2: value.sensible,
++            soil_top_debit_j_m2: value.soil_top_debit,
++            soil_top_credit_j_m2: value.soil_top_credit,
++            ice_vapor_in_energy_j_m2: value.ice_vapor_in_energy,
++            ice_vapor_out_energy_j_m2: value.ice_vapor_out_energy,
++            liquid_vapor_in_energy_j_m2: value.liquid_vapor_in_energy,
++            liquid_vapor_out_energy_j_m2: value.liquid_vapor_out_energy,
++            litter_ice_vapor_in_energy_j_m2: value.litter_ice_vapor_in_energy,
++            litter_ice_vapor_out_energy_j_m2: value.litter_ice_vapor_out_energy,
++        }
++    }
++}
++
++/// Segmented V4 custody for a common-node continuation.  It is optional on
++/// the V2 record so existing V1/V2/V3 bytes and readers remain unchanged.
++#[derive(Debug, Clone, PartialEq)]
++pub struct NativeGroundCommonNodeReport {
++    pub basis_id: String,
++    pub basis_sha256: String,
++    pub prefix_elapsed_s: f64,
++    pub common_elapsed_s: f64,
++    pub remainder_elapsed_s: f64,
++    pub prefix_ground: NativeGroundState,
++    pub contact_ground: NativeGroundState,
++    pub common_ground: NativeGroundState,
++    pub bare: Option<NativeGroundRunReport>,
++    /// Gross resolved-prefix snow exchange; this is not an endpoint store.
++    pub prefix_snow: NativeGroundNightReport,
++    /// Actual one-sided resolved snow store immediately before contact.
++    pub contact_snow: NativeGroundDrySnow,
++    pub contact: NativeGroundCommonNodeStateReport,
++    pub common: NativeGroundCommonNodeStateReport,
++    pub integrals: NativeGroundCommonNodeIntegralsReport,
++    pub contact_projection: NativeGroundCommonNodeContactProjection,
++}
++
++/// Gross zero-duration r19 contact operands.  They remain separate from
++/// positive-duration common-node integrals and are never netted away.
++#[derive(Debug, Clone, PartialEq)]
++pub struct NativeGroundCommonNodeContactProjection {
++    pub snow_to_litter_melt_kg_m2: f64,
++    pub litter_freeze_kg_m2: f64,
++    pub litter_to_snow_heat_j_m2: f64,
++    pub meltwater_enthalpy_to_litter_j_m2: f64,
++}
++
+ #[derive(Debug, Clone, PartialEq)]
+ pub enum GenericColdOutcome {
+     Cold {
+@@ -158,6 +278,33 @@ pub enum GenericColdOutcome {
+         litter_evaporation_energy_j_m2: f64,
+     },
+     Phase(NativeGroundPhaseReport),
++    /// Native r45 common-node continuation.  The mutable owner consumes the
++    /// wet bare remainder before publishing any survivor/history state.
++    CommonNode {
++        /// Resolved one-sided state immediately before zero-duration contact.
++        prefix_ground: NativeGroundState,
++        /// Projected r19 contact state before positive-duration common-node time.
++        contact_ground: NativeGroundState,
++        /// Actual resolved snow store at the accepted suspension endpoint.
++        contact_snow: NativeGroundDrySnow,
++        /// Zero-duration r19 state before positive-duration common-node time.
++        contact: CommonNodeState,
++        contact_projection: NativeGroundCommonNodeContactProjection,
++        /// Accepted resolved-snow gross operands up to the suspension event.
++        /// They are carried directly from the accepted cold vector, never
++        /// inferred from the endpoint stores.
++        prefix_snow: NativeGroundNightReport,
++        prefix_litter_condensation_kg_m2: f64,
++        prefix_litter_evaporation_kg_m2: f64,
++        prefix_litter_condensation_energy_j_m2: f64,
++        prefix_litter_evaporation_energy_j_m2: f64,
++        post_ground: NativeGroundState,
++        node: CommonNodeState,
++        integrals: CommonNodeIntegrals,
++        prefix_elapsed_s: f64,
++        common_elapsed_s: f64,
++        remainder_s: f64,
++    },
+ }
+ 
+ /// Prepared actual-forcing entrance to the canonical occupied cold-clock
+@@ -610,6 +757,9 @@ pub struct NativeGroundGenericColdClock {
+     pub(crate) clock: SnowCoverState,
+     pub(crate) report: Option<NativeGroundNightReport>,
+     pub(crate) phase: Option<NativeGroundPhaseReport>,
++    /// Present only for the V4 common-node continuation.  Its absence is
++    /// authoritative for historic V1/V2/V3 clock records.
++    pub(crate) common_node: Option<NativeGroundCommonNodeReport>,
+     pub(crate) history_receipts: Vec<SnowHistoryReceipt>,
+     pub(crate) bare: Option<NativeGroundRunReport>,
+     pub(crate) snow: Option<NativeGroundDrySnow>,
+@@ -674,6 +824,10 @@ impl NativeGroundGenericColdClock {
+         self.phase.as_ref()
+     }
+     #[must_use]
++    pub const fn common_node(&self) -> Option<&NativeGroundCommonNodeReport> {
++        self.common_node.as_ref()
++    }
++    #[must_use]
+     pub fn history_receipts(&self) -> &[SnowHistoryReceipt] {
+         &self.history_receipts
+     }
+@@ -1035,6 +1189,86 @@ impl NativeGroundConsumer {
+         })
+     }
+ 
++    /// Receipt for the finite-slab segment.  Its gross common-node integrals
++    /// are the source of every term; endpoint stores are deliberately not
++    /// used to reconstruct an exchange.
++    fn generic_common_node_receipt(
++        integrals: &CommonNodeIntegrals,
++        start: CommonNodeState,
++        end: CommonNodeState,
++    ) -> Result<NativeGroundReceipt, NativeGroundError> {
++        let top = integrals.soil_faces[0];
++        let internal = integrals.soil_faces[1..].to_vec();
++        if !integrals.soil_faces.iter().all(|value| value.is_finite()) {
++            return Err(NativeGroundError::Conservation("common-node soil faces"));
++        }
++        Ok(NativeGroundReceipt {
++            q_sw: integrals.litter_shortwave,
++            q_lw: integrals.litter_longwave,
++            sensible: -integrals.litter_sensible,
++            top_conduction: top,
++            internal_conduction: internal.clone(),
++            top_litter_debit: top,
++            top_soil_credit: -top,
++            internal_owner_debits: internal.clone(),
++            internal_receiver_credits: internal.iter().map(|value| -value).collect(),
++            soil_melt: vec![0.; 10],
++            soil_freeze: vec![0.; 10],
++            // Snow is a distinct owner.  Its cold-store change plus its
++            // uncancelled radiative, covered-sensible and vapor operands
++            // determines the paired contact debit on the ground owner.
++            snow_contact_out: 2100. * end.snow_ice * (end.temperature_k - 273.15)
++                - 2100. * start.snow_ice * (start.temperature_k - 273.15)
++                - integrals.snow_shortwave
++                - integrals.snow_longwave
++                - integrals.snow_sensible
++                - (integrals.ice_vapor_in_energy - integrals.ice_vapor_out_energy)
++                + LF * integrals.melt,
++            ledger: NativeGroundLedger {
++                liquid_in: integrals.litter_liquid_vapor_in,
++                liquid_out: integrals.litter_liquid_vapor_out,
++                ice_in: integrals.litter_ice_vapor_in,
++                ice_out: integrals.litter_ice_vapor_out,
++                melt: 0.,
++                freeze: integrals.freeze,
++                vapor_energy_in: integrals.liquid_vapor_in_energy
++                    + integrals.litter_ice_vapor_in_energy,
++                vapor_energy_out: integrals.liquid_vapor_out_energy
++                    + integrals.litter_ice_vapor_out_energy,
++                liquid_energy_in: integrals.liquid_vapor_in_energy,
++                liquid_energy_out: integrals.liquid_vapor_out_energy,
++                ice_energy_in: integrals.litter_ice_vapor_in_energy,
++                ice_energy_out: integrals.litter_ice_vapor_out_energy,
++                inward_snow_drain_mass: integrals.melt,
++                inward_snow_drain_energy: LF * integrals.melt,
++                ..NativeGroundLedger::default()
++            },
++            capacity_contacts: Vec::new(),
++            accepted_steps: 0,
++        })
++    }
++
++    fn generic_common_node_contact_receipt(
++        projection: &NativeGroundCommonNodeContactProjection,
++    ) -> NativeGroundReceipt {
++        NativeGroundReceipt {
++            snow_contact_out: projection.litter_to_snow_heat_j_m2,
++            q_sw: 0., q_lw: 0., sensible: 0., top_conduction: 0.,
++            internal_conduction: vec![0.; 9],
++            top_litter_debit: 0., top_soil_credit: 0.,
++            internal_owner_debits: vec![0.; 9],
++            internal_receiver_credits: vec![0.; 9],
++            soil_melt: vec![0.; 10], soil_freeze: vec![0.; 10],
++            ledger: NativeGroundLedger {
++                inward_snow_drain_mass: projection.snow_to_litter_melt_kg_m2,
++                inward_snow_drain_energy: projection.meltwater_enthalpy_to_litter_j_m2,
++                freeze: projection.litter_freeze_kg_m2,
++                ..NativeGroundLedger::default()
++            },
++            capacity_contacts: Vec::new(), accepted_steps: 0,
++        }
++    }
++
+     #[allow(
+         clippy::too_many_lines,
+         clippy::cast_precision_loss,
+@@ -1186,6 +1420,7 @@ impl NativeGroundConsumer {
+                 clock: next,
+                 report: None,
+                 phase: None,
++                common_node: None,
+                 history_receipts: Vec::new(),
+                 bare: Some(bare.clone()),
+                 snow,
+@@ -1281,6 +1516,202 @@ impl NativeGroundConsumer {
+                 let receipt = Self::generic_phase_receipt(&phase)?;
+                 (None, Some(phase.clone()), receipt, phase.post_age_days)
+             }
++            GenericColdOutcome::CommonNode {
++                prefix_ground,
++                contact_ground,
++                contact_snow,
++                contact,
++                contact_projection,
++                prefix_snow,
++                prefix_litter_condensation_kg_m2,
++                prefix_litter_evaporation_kg_m2,
++                prefix_litter_condensation_energy_j_m2,
++                prefix_litter_evaporation_energy_j_m2,
++                post_ground,
++                node,
++                integrals,
++                prefix_elapsed_s,
++                common_elapsed_s,
++                remainder_s,
++            } => {
++                // This branch is an all-or-nothing owner transaction.  The
++                // original owner has not been touched; every mutation below
++                // is on `candidate`, and a receiver failure is discarded by
++                // returning before assignment to `self`.
++                if node.snow_ice != 0. {
++                    return Err(NativeGroundError::Unsupported(
++                        "ordinary common-node surviving snow",
++                    ));
++                }
++                if remainder_s < 0. || !remainder_s.is_finite() {
++                    return Err(NativeGroundError::Conservation("ordinary common-node exhaustion"));
++                }
++                let elapsed = prefix_elapsed_s + common_elapsed_s;
++                let bare_start = interval.start_time_s + elapsed;
++                if !elapsed.is_finite()
++                    || elapsed < 0.
++                    || bare_start > interval.start_time_s + interval.duration_s
++                    || (interval.start_time_s + interval.duration_s - bare_start - remainder_s)
++                        .abs()
++                        > 1e-6
++                {
++                    return Err(NativeGroundError::Conservation(
++                        "ordinary common-node timing",
++                    ));
++                }
++                let prefix_receipt = Self::generic_occupied_receipt(
++                    &prefix_snow,
++                    prefix_litter_condensation_kg_m2,
++                    prefix_litter_evaporation_kg_m2,
++                    prefix_litter_condensation_energy_j_m2,
++                    prefix_litter_evaporation_energy_j_m2,
++                )?;
++                let common_receipt = Self::generic_common_node_receipt(&integrals, contact, node)?;
++                let mut receipt = prefix_receipt;
++                super::add(&mut receipt, &Self::generic_common_node_contact_receipt(&contact_projection));
++                super::add(&mut receipt, &common_receipt);
++
++                let mut candidate = self.clone();
++                // `post_ground` is the finite projection at exact S=0.  It
++                // already contains the common enthalpy and the melt credit;
++                // do not apply either a second contact projection or latent
++                // debit while installing it.
++                candidate.state = post_ground.clone();
++                candidate.occupied_snow_event = None;
++                candidate.last_end_time_s = Some(bare_start);
++                let bare = if remainder_s == 0. {
++                    None
++                } else {
++                    let mut remainder = interval.clone();
++                    remainder.start_time_s = bare_start;
++                    remainder.duration_s = remainder_s;
++                    let report = candidate.consume(&remainder)?;
++                    super::add(&mut receipt, &report.receipt);
++                    Some(report)
++                };
++                let state = candidate.state.clone();
++                let pre_ground_phase = project_native_ground_soil_phases(&pre_ground, &self.parameters)?;
++                let post_ground_phase = project_native_ground_soil_phases(&state, &self.parameters)?;
++                let snow = match &identity.endpoint {
++                    NativeGroundGenericColdEndpointSeal::Positive(endpoint) => {
++                        super::generic_dry_snow_arrival_store(
++                            endpoint.event_id,
++                            &endpoint.source,
++                            &endpoint.receipt,
++                            100.,
++                            &identity.clock,
++                            proposal.f_pre_flux().get(),
++                        )
++                        .map(Some)?
++                    }
++                    NativeGroundGenericColdEndpointSeal::Null
++                    | NativeGroundGenericColdEndpointSeal::Zero { .. } => None,
++                };
++                let end_snow = SnowMassKgM2::new(
++                    snow.as_ref().map_or(0., |value| value.upper_mass().as_kg_m2()),
++                )
++                .map_err(|_| invalid.clone())?;
++                let end_representation = if snow.is_some() {
++                    SnowRepresentation::ResolvedIceLiquid
++                } else {
++                    SnowRepresentation::Absent
++                };
++                // Retirement does not erase accepted snow-facing influx.
++                // Consolidate the resolved-prefix frost and finite-slab ice
++                // deposition into the one cover completion; litter refreeze
++                // is intentionally not fabricated as snow history.
++                let frost = prefix_snow.frost.as_kg_m2() + integrals.snow_ice_vapor_in;
++                let mut history_receipts = Vec::new();
++                if frost > 0. {
++                    history_receipts.push(SnowHistoryReceipt {
++                        kind: SnowHistoryKind::Frost,
++                        amount: SnowMassKgM2::new(frost).map_err(|_| invalid.clone())?,
++                        process_representation: SnowRepresentation::ResolvedIceLiquid,
++                        identity: SnowReceiptIdentity {
++                            clock: identity.clock.clone(),
++                            receipt_id: format!("common-node:{}:frost", identity.clock.ordinal),
++                        },
++                    });
++                }
++                let cover = complete_cover_clock_with_timing(
++                    &proposal,
++                    SnowCoverMaterialObservation {
++                        proposal_id: identity.cover_proposal_id,
++                        end_representation,
++                        end_snow,
++                        current_drainage: SnowMassKgM2::new(0.)
++                            .map_err(|_| invalid.clone())?,
++                        snowfall_id,
++                        snowfall,
++                        history_receipts: history_receipts.clone(),
++                    },
++                    SnowfallTiming::RightEndpoint,
++                )
++                .map_err(|_| invalid.clone())?
++                .state;
++                candidate
++                    .consumed_interval_ids
++                    .extend([identity.thermal_interval_id, identity.cover_proposal_id]);
++                candidate.generic_cold_cover = Some(cover.clone());
++                if let Some(snow) = &snow {
++                    candidate.occupied_snow_event = Some(Box::new(
++                        super::NativeGroundOccupiedSnowEvent {
++                            snow: snow.clone(),
++                            cover: cover.clone(),
++                            stage: OccupiedSnowStage::GenericCold,
++                        },
++                    ));
++                }
++                let (basis_id, basis_sha256) = raw_optics::unresolved_basis_identity();
++                let common_node = NativeGroundCommonNodeReport {
++                    basis_id: basis_id.into(),
++                    basis_sha256: basis_sha256.into(),
++                    prefix_elapsed_s,
++                    common_elapsed_s,
++                    remainder_elapsed_s: remainder_s,
++                    prefix_ground,
++                    contact_ground,
++                    common_ground: post_ground,
++                    bare: bare.clone(),
++                    prefix_snow: prefix_snow.clone(),
++                    contact_snow,
++                    contact: contact.into(),
++                    common: node.into(),
++                    integrals: integrals.into(),
++                    contact_projection,
++                };
++                // All fallible work is complete.  Publish the fully advanced
++                // candidate exactly once; every earlier return leaves the
++                // enclosing speculative owner untouched.
++                *self = candidate;
++                return Ok(NativeGroundGenericColdClock {
++                    identity: identity.clone(),
++                    pre_ground,
++                    post_ground: state.clone(),
++                    pre_ground_phase,
++                    post_ground_phase,
++                    request: request.clone(),
++                    pre_snow: Some(pre_snow),
++                    post_snow: snow.clone(),
++                    pre_cover,
++                    post_cover: cover.clone(),
++                    ground_receipt: receipt,
++                    radiation: Some(NativeGroundRadiationCustody {
++                        geometry: geometry.clone(),
++                        clock_index,
++                        lw_down_w_m2: interval.forcing.lw_down_w_m2,
++                        pre_carried_fraction,
++                    }),
++                    clock: cover,
++                    report: None,
++                    phase: None,
++                    common_node: Some(common_node),
++                    history_receipts,
++                    bare,
++                    snow,
++                    state,
++                });
++            }
+         };
+         let survivor = Self::generic_cold_store(&event.snow, mass_end, heat_end, survivor_age)?;
+         let snow = match &identity.endpoint {
+@@ -1385,6 +1816,7 @@ impl NativeGroundConsumer {
+             clock: cover,
+             report,
+             phase,
++            common_node: None,
+             history_receipts: history_receipts.clone(),
+             bare: None,
+             snow: Some(snow),
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+index 0d08c0b0b..e6261f73a 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+@@ -1,9 +1,151 @@
+ //! Conservative cold evolution, warm-up and drainage of resolved ice.
++use super::super::common_node::{
++    CommonNodeIntegrals, CommonNodeProjection, CommonNodeState, project_contact, project_finite,
++};
+ use super::super::{
+     CPV, LF, NativeGroundConsumer, NativeGroundDrySnow, NativeGroundError as Error,
+     NativeGroundRunRequest, NativeGroundState, TF, TrialFailure, cfl_limit, energy, litter_inverse,
+     mass, qsat, soil_inverse, stage_rates, temp, validate_pretrial,
+ };
++
++fn common_node_ground_state(
++    origin: &NativeGroundState,
++    node: CommonNodeState,
++    integrals: CommonNodeIntegrals,
++    parameters: &super::super::NativeGroundParameters,
++) -> Result<NativeGroundState, Error> {
++    let mut state = origin.clone();
++    let litter_enthalpy = node.enthalpy - 2100. * node.snow_ice * (node.temperature_k - TF);
++    let litter = &mut state.litter;
++    litter.total_water = mass(node.litter_total)?;
++    litter.liquid = mass(node.litter_liquid)?;
++    litter.ice = mass(node.litter_ice)?;
++    litter.enthalpy = energy(litter_enthalpy)?;
++    litter.temperature = temp(node.temperature_k)?;
++    for (index, soil) in state.soil.iter_mut().enumerate() {
++        let outgoing = integrals.soil_faces.get(index + 1).copied().unwrap_or(0.);
++        let enthalpy = soil.enthalpy.as_j_m2() + integrals.soil_faces[index] - outgoing;
++        let (temperature, _, ice) =
++            soil_inverse(enthalpy, soil.total_water.as_kg_m2(), parameters, index)?;
++        require_thawed_soil(temperature, ice)?;
++        soil.enthalpy = energy(enthalpy)?;
++        soil.temperature = temp(temperature)?;
++    }
++    state.validate(parameters)?;
++    Ok(state)
++}
++
++struct CommonNodeSurface<'a> {
++    origin: &'a NativeGroundState,
++    parameters: &'a super::super::NativeGroundParameters,
++    interval: &'a NativeGroundRunRequest,
++    fraction: f64,
++    thermal: &'a ColdThermalPrepared,
++    solar: &'a ColdSolarPrepared,
++}
++
++impl CommonNodeSurface<'_> {
++    fn stage(
++        &self,
++        node: CommonNodeState,
++        cumulative: CommonNodeIntegrals,
++    ) -> Result<super::super::common_node::CommonNodeStage, Error> {
++        let ground = common_node_ground_state(self.origin, node, cumulative, self.parameters)?;
++        let rates = stage_rates(
++            &ground,
++            self.parameters,
++            &self.interval.boundary,
++            &self.interval.forcing,
++            None,
++        )
++        .map_err(|_| Error::Unsupported("ordinary common-node ground rates"))?;
++        let covered_mass = node.snow_ice / self.fraction;
++        let [snow_sw, snow_lw, floor_sw_delta, floor_lw] = radiation_prepared(
++            Optics::GenericCold,
++            covered_mass,
++            node.temperature_k,
++            ground.litter.temperature.as_kelvin(),
++            Some(self.thermal),
++            Some(self.solar),
++            node.temperature_k >= TF,
++        )?;
++        let air = self.interval.forcing.boundary_temperature.as_kelvin();
++        let transfer = self.fraction * self.interval.boundary.pressure_pa / (287.05 * air)
++            * self.interval.boundary.wind_m_s
++            * (0.4 / 1000_f64.ln()).powi(2);
++        let q_si = transfer
++            * (self.interval.forcing.specific_humidity_kg_kg
++                - qsat(node.temperature_k, self.interval.boundary.pressure_pa, true)?);
++        let snow_sensible = transfer * 1004.64 * (air - node.temperature_k);
++        let exposed = 1. - self.fraction;
++        let q_lw = -exposed * rates.el;
++        let q_li = -exposed * rates.ei;
++        let ice_vapor_energy = q_si
++            * (LF + 2.501e6 + CPV * ((if q_si >= 0. { air } else { node.temperature_k }) - TF));
++        let liquid_vapor_energy = q_lw * rates.hv_l;
++        let litter_ice_vapor_energy = q_li * rates.hv_i;
++        let power = snow_sw + snow_lw + rates.qsw + floor_sw_delta + floor_lw
++            - rates.faces[0]
++            - exposed * rates.sensible
++            + snow_sensible
++            + ice_vapor_energy
++            + liquid_vapor_energy
++            + litter_ice_vapor_energy;
++        if !power.is_finite() || !q_si.is_finite() || !q_lw.is_finite() || !q_li.is_finite() {
++            return Err(Error::Numerical("ordinary common-node surface rates"));
++        }
++        let plateau =
++            node.enthalpy >= 0. && node.enthalpy < LF * (node.snow_ice + node.litter_total);
++        let phase = power / LF - q_lw;
++        let (melt, freeze) = if plateau && phase >= 0. {
++            (phase, 0.)
++        } else if plateau && phase < 0. && node.litter_liquid > 0. {
++            (0., -phase)
++        } else {
++            (0., 0.)
++        };
++        let faces: [f64; 10] = rates
++            .faces
++            .clone()
++            .try_into()
++            .map_err(|_| Error::Invalid("ordinary common-node soil faces"))?;
++        Ok(super::super::common_node::CommonNodeStage {
++            rates: super::super::common_node::CommonNodeRates {
++                snow_ice_vapor: q_si,
++                litter_liquid_vapor: q_lw,
++                litter_ice_vapor: q_li,
++                power_w_m2: power,
++                integrals: CommonNodeIntegrals {
++                    snow_ice_vapor_in: q_si.max(0.),
++                    snow_ice_vapor_out: (-q_si).max(0.),
++                    litter_liquid_vapor_in: q_lw.max(0.),
++                    litter_liquid_vapor_out: (-q_lw).max(0.),
++                    litter_ice_vapor_in: q_li.max(0.),
++                    litter_ice_vapor_out: (-q_li).max(0.),
++                    melt,
++                    freeze,
++                    snow_shortwave: snow_sw,
++                    snow_longwave: snow_lw,
++                    litter_shortwave: rates.qsw + floor_sw_delta,
++                    litter_longwave: floor_lw,
++                    snow_sensible,
++                    litter_sensible: -exposed * rates.sensible,
++                    sensible: snow_sensible - exposed * rates.sensible,
++                    soil_faces: faces,
++                    soil_top_debit: rates.faces[0],
++                    soil_top_credit: -rates.faces[0],
++                    ice_vapor_in_energy: ice_vapor_energy.max(0.),
++                    ice_vapor_out_energy: (-ice_vapor_energy).max(0.),
++                    liquid_vapor_in_energy: liquid_vapor_energy.max(0.),
++                    liquid_vapor_out_energy: (-liquid_vapor_energy).max(0.),
++                    litter_ice_vapor_in_energy: litter_ice_vapor_energy.max(0.),
++                    litter_ice_vapor_out_energy: (-litter_ice_vapor_energy).max(0.),
++                },
++            },
++            max_step_s: cfl_limit(&ground, self.parameters)?.min(225. / 256.),
++        })
++    }
++}
+ use super::{ColdSolarPrepared, ColdThermalPrepared};
+ use super::{
+     GenericColdOutcome, NativeGroundPhaseReport, NativeGroundRemapReport,
+@@ -566,6 +708,12 @@ struct StagePhaseOperands {
+     drain: f64,
+ }
+ 
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++enum StageBoundary {
++    ColdCrossing,
++    Suspension,
++}
++
+ #[derive(Clone, Copy)]
+ enum Segment {
+     Cold {
+@@ -728,7 +876,18 @@ impl Clock<'_> {
+         segment: Segment,
+         x: f64,
+         rates: &mut Ledger,
+-    ) -> Result<std::ops::ControlFlow<(), f64>, Error> {
++    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
++        self.stage_with_endpoint(y, segment, x, false, rates)
++    }
++
++    fn stage_with_endpoint(
++        &self,
++        y: &Ledger,
++        segment: Segment,
++        x: f64,
++        one_sided_suspension_endpoint: bool,
++        rates: &mut Ledger,
++    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+         let cold = matches!(segment, Segment::Cold { .. });
+         let cold_litter = self.cold_litter(cold, segment);
+         // A GenericCold RK proposal that reaches the isothermal boundary is
+@@ -736,7 +895,19 @@ impl Clock<'_> {
+         // This check deliberately precedes cold ground/optics evaluation: at
+         // exact Hs=0, Ts==Tf is the phase boundary, not a cold-stage domain.
+         if self.stage_crosses_cold(y, segment) {
+-            return Ok(std::ops::ControlFlow::Break(()));
++            return Ok(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing));
++        }
++        let (ice, contact_m, optics) = self.geometry(y, segment, x);
++        let m = ice / self.fraction;
++        // INV-SNOWENERGY-026 suspends the resolved representation before any
++        // resolved stage operand is formed. The r45 localizer will replace this
++        // typed seam with an accepted one-sided event; until then it is crucial
++        // that a rejected RK stage cannot leak raw-optics work below support.
++        if matches!(optics, Optics::GenericCold)
++            && m <= 1.
++            && !(one_sided_suspension_endpoint && m.to_bits() == 1_f64.to_bits())
++        {
++            return Ok(std::ops::ControlFlow::Break(StageBoundary::Suspension));
+         }
+         let state = self.ground(y, cold_litter)?;
+         let p = &self.owner.parameters;
+@@ -756,8 +927,6 @@ impl Clock<'_> {
+         let state = &input.state;
+         let r = &input.ground;
+         let f = self.fraction;
+-        let (ice, contact_m, optics) = self.geometry(y, segment, x);
+-        let m = ice / f;
+         let warming = matches!(segment, Segment::Warming { .. });
+         let offset = if cold {
+             (self.initial_heat + y.heat()) / (2100. * ice)
+@@ -843,7 +1012,7 @@ impl Clock<'_> {
+         input: StageInput<'_>,
+         flux: StageFlux,
+         rates: &mut Ledger,
+-    ) -> Result<std::ops::ControlFlow<(), f64>, Error> {
++    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+         let StageInput {
+             ledger: y,
+             segment,
+@@ -1015,11 +1184,13 @@ impl Clock<'_> {
+         x: f64,
+         dx: f64,
+         result: &mut Ledger,
+-    ) -> Result<Option<std::ops::ControlFlow<()>>, Error> {
++    ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
+         let mut a = Ledger::default();
+         let cap = match self.stage(start, segment, x, &mut a)? {
+             std::ops::ControlFlow::Continue(cap) => cap,
+-            std::ops::ControlFlow::Break(()) => return Ok(Some(std::ops::ControlFlow::Break(()))),
++            std::ops::ControlFlow::Break(boundary) => {
++                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
++            }
+         };
+         if a.seconds * dx > cap {
+             return Ok(None);
+@@ -1027,7 +1198,9 @@ impl Clock<'_> {
+         let mut b = Ledger::default();
+         let cap = match self.stage(&start.add(a, dx / 2.), segment, x + dx / 2., &mut b)? {
+             std::ops::ControlFlow::Continue(cap) => cap,
+-            std::ops::ControlFlow::Break(()) => return Ok(Some(std::ops::ControlFlow::Break(()))),
++            std::ops::ControlFlow::Break(boundary) => {
++                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
++            }
+         };
+         if b.seconds * dx > cap {
+             return Ok(None);
+@@ -1035,7 +1208,9 @@ impl Clock<'_> {
+         let mut c = Ledger::default();
+         let cap = match self.stage(&start.add(b, dx / 2.), segment, x + dx / 2., &mut c)? {
+             std::ops::ControlFlow::Continue(cap) => cap,
+-            std::ops::ControlFlow::Break(()) => return Ok(Some(std::ops::ControlFlow::Break(()))),
++            std::ops::ControlFlow::Break(boundary) => {
++                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
++            }
+         };
+         if c.seconds * dx > cap {
+             return Ok(None);
+@@ -1043,7 +1218,9 @@ impl Clock<'_> {
+         let mut d = Ledger::default();
+         let cap = match self.stage(&start.add(c, dx), segment, x + dx, &mut d)? {
+             std::ops::ControlFlow::Continue(cap) => cap,
+-            std::ops::ControlFlow::Break(()) => return Ok(Some(std::ops::ControlFlow::Break(()))),
++            std::ops::ControlFlow::Break(boundary) => {
++                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
++            }
+         };
+         if d.seconds * dx > cap {
+             return Ok(None);
+@@ -1056,6 +1233,207 @@ impl Clock<'_> {
+         Ok(Some(std::ops::ControlFlow::Continue(())))
+     }
+ 
++    fn mass_stage(
++        &self,
++        start: &Ledger,
++        segment: Segment,
++        coordinate: f64,
++        mass_span: f64,
++        endpoint: bool,
++        stage_cap_s: &mut f64,
++        result: &mut Ledger,
++    ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
++        let mut time_rates = Ledger::default();
++        let cap = match self.stage_with_endpoint(
++            start,
++            segment,
++            coordinate,
++            endpoint,
++            &mut time_rates,
++        )? {
++            std::ops::ControlFlow::Continue(cap) => cap,
++            std::ops::ControlFlow::Break(boundary) => {
++                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
++            }
++        };
++        let ice_rate = time_rates.water[0] + time_rates.water[1] - time_rates.water[2];
++        if !ice_rate.is_finite() || ice_rate >= 0. {
++            return Err(Error::Unsupported(
++                "ordinary suspension nondepleting mass rate",
++            ));
++        }
++        let scale = -mass_span / ice_rate;
++        if !scale.is_finite() || scale <= 0. {
++            return Err(Error::Numerical("ordinary suspension mass coordinate"));
++        }
++        *result = Ledger::default().add(time_rates, scale);
++        *stage_cap_s = cap;
++        Ok(Some(std::ops::ControlFlow::Continue(())))
++    }
++
++    fn rk4_suspension_mass(
++        &self,
++        start: &Ledger,
++        segment: Segment,
++        x: f64,
++        dx: f64,
++        mass_span: f64,
++        result: &mut Ledger,
++    ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
++        let mut a = Ledger::default();
++        let mut a_cap = f64::INFINITY;
++        let a_outcome = self.mass_stage(start, segment, x, mass_span, false, &mut a_cap, &mut a)?;
++        if !matches!(a_outcome, Some(std::ops::ControlFlow::Continue(()))) {
++            return Ok(a_outcome);
++        }
++        if a.seconds * dx > a_cap.min(225. / 256.) {
++            return Ok(None);
++        }
++        let mut b = Ledger::default();
++        let mut b_cap = f64::INFINITY;
++        let b_outcome = self.mass_stage(
++            &start.add(a, dx / 2.),
++            segment,
++            x + dx / 2.,
++            mass_span,
++            false,
++            &mut b_cap,
++            &mut b,
++        )?;
++        if !matches!(b_outcome, Some(std::ops::ControlFlow::Continue(()))) {
++            return Ok(b_outcome);
++        }
++        if b.seconds * dx > b_cap.min(225. / 256.) {
++            return Ok(None);
++        }
++        let mut c = Ledger::default();
++        let mut c_cap = f64::INFINITY;
++        let c_outcome = self.mass_stage(
++            &start.add(b, dx / 2.),
++            segment,
++            x + dx / 2.,
++            mass_span,
++            false,
++            &mut c_cap,
++            &mut c,
++        )?;
++        if !matches!(c_outcome, Some(std::ops::ControlFlow::Continue(()))) {
++            return Ok(c_outcome);
++        }
++        if c.seconds * dx > c_cap.min(225. / 256.) {
++            return Ok(None);
++        }
++        let mut d = Ledger::default();
++        let endpoint = (x + dx).to_bits() == 1_f64.to_bits();
++        let mut d_cap = f64::INFINITY;
++        let d_outcome = self.mass_stage(
++            &start.add(c, dx),
++            segment,
++            x + dx,
++            mass_span,
++            endpoint,
++            &mut d_cap,
++            &mut d,
++        )?;
++        if !matches!(d_outcome, Some(std::ops::ControlFlow::Continue(()))) {
++            return Ok(d_outcome);
++        }
++        if d.seconds * dx > d_cap.min(225. / 256.) {
++            return Ok(None);
++        }
++        *result = Ledger::default()
++            .add(a, dx / 6.)
++            .add(b, dx / 3.)
++            .add(c, dx / 3.)
++            .add(d, dx / 6.);
++        Ok(Some(std::ops::ControlFlow::Continue(())))
++    }
++
++    fn localize_suspension(
++        &self,
++        prefix: &Ledger,
++        counts: &mut Counts,
++    ) -> Result<SuspensionLocalization, Error> {
++        let initial_ice = prefix.ice(self.initial_ice);
++        let span = initial_ice - self.fraction;
++        if !(initial_ice > self.fraction && span.is_finite()) {
++            return Err(Error::Conservation("ordinary suspension prefix"));
++        }
++        let segment = Segment::Cold {
++            optics: Optics::GenericCold,
++            initial_age: self.initial_age + prefix.age_days,
++        };
++        let mut y = *prefix;
++        let mut x = 0.;
++        let mut dx = 1. / 64.;
++        let mut streak = 0;
++        while x < 1. {
++            let mut coarse = Ledger::default();
++            let coarse_outcome = self.rk4_suspension_mass(&y, segment, x, dx, span, &mut coarse)?;
++            let mut first = Ledger::default();
++            let first_outcome =
++                self.rk4_suspension_mass(&y, segment, x, dx / 2., span, &mut first)?;
++            let mut last = Ledger::default();
++            let last_outcome = if matches!(first_outcome, Some(std::ops::ControlFlow::Continue(())))
++            {
++                self.rk4_suspension_mass(
++                    &y.add(first, 1.),
++                    segment,
++                    x + dx / 2.,
++                    dx / 2.,
++                    span,
++                    &mut last,
++                )?
++            } else {
++                None
++            };
++            let accepted = matches!(coarse_outcome, Some(std::ops::ControlFlow::Continue(())))
++                && matches!(first_outcome, Some(std::ops::ControlFlow::Continue(())))
++                && matches!(last_outcome, Some(std::ops::ControlFlow::Continue(())))
++                && first.add(last, 1.).agrees(coarse, dx);
++            if !accepted {
++                if matches!(
++                    coarse_outcome,
++                    Some(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing))
++                ) || matches!(
++                    first_outcome,
++                    Some(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing))
++                ) || matches!(
++                    last_outcome,
++                    Some(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing))
++                ) {
++                    return Ok(SuspensionLocalization::ColdCrossing(y));
++                }
++                streak += 1;
++                counts.rejected += 1;
++                if streak > 64 {
++                    return Err(Error::Numerical("ordinary suspension refinement"));
++                }
++                dx /= 2.;
++                continue;
++            }
++            let fine = first.add(last, 1.);
++            let candidate = y.add(fine, 1.);
++            let expected_ice = initial_ice - span * (x + dx);
++            if (candidate.ice(self.initial_ice) - expected_ice).abs() > 1e-9 {
++                return Err(Error::Conservation("ordinary suspension mass geometry"));
++            }
++            y = candidate;
++            x += dx;
++            counts.accepted += 1;
++            if streak == 0 {
++                dx = (2. * dx).min(1. - x);
++            } else {
++                dx = dx.min(1. - x);
++            }
++            streak = 0;
++        }
++        if (y.ice(self.initial_ice) - self.fraction).abs() > 1e-9 {
++            return Err(Error::Conservation("ordinary suspension endpoint"));
++        }
++        Ok(SuspensionLocalization::Event(y))
++    }
++
+     fn integrate(
+         &self,
+         segment: Segment,
+@@ -1067,6 +1445,9 @@ impl Clock<'_> {
+             IntegrateOutcome::ColdCrossing(_) => {
+                 Err(Error::Conservation("unexpected cold crossing"))
+             }
++            IntegrateOutcome::Suspension(_) => Err(Error::Unsupported(
++                "ordinary unresolved common-node response",
++            )),
+         }
+     }
+ 
+@@ -1122,12 +1503,19 @@ struct Counts {
+ enum GenericColdPrefix {
+     Complete(Ledger),
+     Warming(Ledger),
++    Suspension(Ledger),
+     Isothermal,
+ }
+ 
+ enum IntegrateOutcome {
+     Complete(Ledger),
+     ColdCrossing(Ledger),
++    Suspension(Ledger),
++}
++
++enum SuspensionLocalization {
++    Event(Ledger),
++    ColdCrossing(Ledger),
+ }
+ 
+ #[derive(Clone, Copy)]
+@@ -1237,16 +1625,22 @@ impl Clock<'_> {
+             let mut coarse_rates = Ledger::default();
+             let coarse = match self.rk4(&start, segment, x, dx, &mut coarse_rates)? {
+                 Some(std::ops::ControlFlow::Continue(())) => Some(coarse_rates),
+-                Some(std::ops::ControlFlow::Break(())) => {
+-                    return Ok(IntegrateOutcome::ColdCrossing(start));
++                Some(std::ops::ControlFlow::Break(boundary)) => {
++                    return Ok(match boundary {
++                        StageBoundary::ColdCrossing => IntegrateOutcome::ColdCrossing(start),
++                        StageBoundary::Suspension => IntegrateOutcome::Suspension(start),
++                    });
+                 }
+                 None => None,
+             };
+             let mut first_rates = Ledger::default();
+             let first = match self.rk4(&start, segment, x, dx / 2., &mut first_rates)? {
+                 Some(std::ops::ControlFlow::Continue(())) => Some(first_rates),
+-                Some(std::ops::ControlFlow::Break(())) => {
+-                    return Ok(IntegrateOutcome::ColdCrossing(start));
++                Some(std::ops::ControlFlow::Break(boundary)) => {
++                    return Ok(match boundary {
++                        StageBoundary::ColdCrossing => IntegrateOutcome::ColdCrossing(start),
++                        StageBoundary::Suspension => IntegrateOutcome::Suspension(start),
++                    });
+                 }
+                 None => None,
+             };
+@@ -1261,8 +1655,13 @@ impl Clock<'_> {
+                         &mut last_rates,
+                     )? {
+                         Some(std::ops::ControlFlow::Continue(())) => Some(last_rates),
+-                        Some(std::ops::ControlFlow::Break(())) => {
+-                            return Ok(IntegrateOutcome::ColdCrossing(start));
++                        Some(std::ops::ControlFlow::Break(boundary)) => {
++                            return Ok(match boundary {
++                                StageBoundary::ColdCrossing => {
++                                    IntegrateOutcome::ColdCrossing(start)
++                                }
++                                StageBoundary::Suspension => IntegrateOutcome::Suspension(start),
++                            });
+                         }
+                         None => None,
+                     }
+@@ -1574,25 +1973,7 @@ fn generic_cold_complete(
+         state,
+         heat,
+         GenericColdOutcome::Cold {
+-            report: super::NativeGroundNightReport {
+-                sublimation: mass(y.sublimation)?,
+-                frost: mass(y.frost)?,
+-                vapor_in: energy(y.vapor_in)?,
+-                vapor_out: energy(y.vapor_out)?,
+-                age_days: clock.initial_age + y.age_days,
+-                reversal_s: counts.reversal_s,
+-                snow_sw: energy(y.snow[0])?,
+-                snow_lw: energy(y.snow[1])?,
+-                snow_sensible: energy(y.snow[2])?,
+-                snow_vapor: energy(y.snow[3])?,
+-                litter_sw: energy(y.litter[0])?,
+-                litter_lw: energy(y.litter[1])?,
+-                litter_sensible: energy(y.litter[2])?,
+-                litter_to_snow: energy(y.contact)?,
+-                soil_faces: y.faces.into_iter().map(energy).collect::<Result<_, _>>()?,
+-                accepted_pairs: counts.accepted,
+-                rejected_pairs: counts.rejected,
+-            },
++            report: generic_cold_report(clock, y, counts)?,
+             litter_condensation_kg_m2: y.water[3],
+             litter_evaporation_kg_m2: y.water[4],
+             litter_condensation_energy_j_m2: y.litter_condensation_energy,
+@@ -1601,6 +1982,35 @@ fn generic_cold_complete(
+     ))
+ }
+ 
++/// Materialize the accepted resolved-snow vector without recovering any
++/// operand from endpoint stores.  The common-node transaction needs this
++/// exact prefix separately from its finite-slab and bare segments.
++fn generic_cold_report(
++    clock: &Clock<'_>,
++    y: &Ledger,
++    counts: &Counts,
++) -> Result<super::NativeGroundNightReport, Error> {
++    Ok(super::NativeGroundNightReport {
++        sublimation: mass(y.sublimation)?,
++        frost: mass(y.frost)?,
++        vapor_in: energy(y.vapor_in)?,
++        vapor_out: energy(y.vapor_out)?,
++        age_days: clock.initial_age + y.age_days,
++        reversal_s: counts.reversal_s,
++        snow_sw: energy(y.snow[0])?,
++        snow_lw: energy(y.snow[1])?,
++        snow_sensible: energy(y.snow[2])?,
++        snow_vapor: energy(y.snow[3])?,
++        litter_sw: energy(y.litter[0])?,
++        litter_lw: energy(y.litter[1])?,
++        litter_sensible: energy(y.litter[2])?,
++        litter_to_snow: energy(y.contact)?,
++        soil_faces: y.faces.into_iter().map(energy).collect::<Result<_, _>>()?,
++        accepted_pairs: counts.accepted,
++        rejected_pairs: counts.rejected,
++    })
++}
++
+ fn generic_cold_isothermal(
+     clock: &Clock<'_>,
+     counts: &mut Counts,
+@@ -1696,10 +2106,142 @@ pub(super) fn generic_cold_clock(
+         match clock.integrate_outcome(segment, &Ledger::default(), &mut counts)? {
+             IntegrateOutcome::Complete(value) => GenericColdPrefix::Complete(value),
+             IntegrateOutcome::ColdCrossing(prefix) => GenericColdPrefix::Warming(prefix),
++            IntegrateOutcome::Suspension(prefix) => GenericColdPrefix::Suspension(prefix),
+         }
+     };
++    let prefix = match prefix {
++        GenericColdPrefix::Suspension(prefix) => {
++            match clock.localize_suspension(&prefix, &mut counts)? {
++                SuspensionLocalization::Event(event) => GenericColdPrefix::Suspension(event),
++                SuspensionLocalization::ColdCrossing(prefix) => GenericColdPrefix::Warming(prefix),
++            }
++        }
++        other => other,
++    };
+     let (y, state, heat, outcome) = match prefix {
+         GenericColdPrefix::Complete(y) => generic_cold_complete(&clock, segment, &y, &counts)?,
++        GenericColdPrefix::Suspension(event) => {
++            let contact_ground = clock.ground(&event, false)?;
++            let litter = contact_ground.litter.clone();
++            let snow_enthalpy = initial_heat + event.heat();
++            let contact = match project_contact(
++                event.ice(initial_ice),
++                litter.total_water.as_kg_m2(),
++                litter.liquid.as_kg_m2(),
++                litter.enthalpy.as_j_m2(),
++                snow_enthalpy,
++                &owner.parameters,
++            )? {
++                CommonNodeProjection::Surviving(state) if state.snow_ice > 0. => state,
++                CommonNodeProjection::Exhausted(_) => {
++                    return Err(Error::Unsupported("ordinary unresolved bare remainder"));
++                }
++                _ => return Err(Error::Conservation("ordinary common-node contact")),
++            };
++            let CommonNodeProjection::Surviving(_) =
++                project_finite(contact, 0., 0., 0., 0., 0., &owner.parameters)?
++            else {
++                return Err(Error::Conservation(
++                    "ordinary common-node zero-time projection",
++                ));
++            };
++            let endpoint_snow = super::NativeGroundConsumer::generic_cold_store(
++                deposit,
++                event.ice(initial_ice),
++                snow_enthalpy,
++                initial_age + event.age_days,
++            )?;
++            let snow_to_litter_melt = event.ice(initial_ice) - contact.snow_ice;
++            let litter_freeze = contact.litter_ice - litter.ice.as_kg_m2();
++            if !snow_to_litter_melt.is_finite()
++                || snow_to_litter_melt < 0.
++                || !litter_freeze.is_finite()
++                || litter_freeze < 0.
++            {
++                return Err(Error::Conservation("ordinary common-node contact operands"));
++            }
++            // `snow_enthalpy` is signed cold content.  The contact heat debit
++            // therefore includes both latent melting and the energy needed to
++            // bring cold snow to Tf; the liquid credit remains LF*M exactly
++            // once.  Carry these gross operands rather than recovering them
++            // from the projected litter endpoint.
++            let contact_projection = super::NativeGroundCommonNodeContactProjection {
++                snow_to_litter_melt_kg_m2: snow_to_litter_melt,
++                litter_freeze_kg_m2: litter_freeze,
++                litter_to_snow_heat_j_m2: LF * snow_to_litter_melt - snow_enthalpy,
++                meltwater_enthalpy_to_litter_j_m2: LF * snow_to_litter_melt,
++            };
++            let event_ground = common_node_ground_state(
++                &contact_ground,
++                contact,
++                CommonNodeIntegrals::default(),
++                &owner.parameters,
++            )?;
++            // Validate the distinct [0,1] finite-slab custody before its
++            // continuation is admitted. Its response preparation remains
++            // gated on the independent fit qualification; V1/V2 cannot
++            // cross this seam while that gate is closed.
++            // Bind the same actual forcing to the distinct 0..1 slab before
++            // any common-node stage can run.  A pending/rejected successor
++            // basis remains an atomic typed failure; V1/V2 preparation is
++            // never a fallback at this seam.
++            let _unresolved_thermal = ColdThermalPrepared::unresolved_actual_longwave(
++                fraction,
++                interval.forcing.lw_down_w_m2,
++            )
++            .map_err(|_| Error::Unsupported("ordinary unresolved common-node response"))?;
++            let unresolved_solar = ColdSolarPrepared::unresolved_actual_shortwave(
++                fraction,
++                solar_prepared.groups(),
++                solar_prepared.effective_mu(),
++            )
++            .map_err(|_| Error::Unsupported("ordinary unresolved common-node response"))?;
++            let surface = CommonNodeSurface {
++                origin: &contact_ground,
++                parameters: &owner.parameters,
++                interval,
++                fraction,
++                thermal: &_unresolved_thermal,
++                solar: &unresolved_solar,
++            };
++            let remaining_s = interval.duration_s - event.seconds;
++            let continuation = super::super::common_node::advance_rk4_adaptive(
++                contact,
++                remaining_s,
++                225. / 256.,
++                &owner.parameters,
++                |state, integrals| surface.stage(state, integrals),
++            )?;
++            let post_ground = common_node_ground_state(
++                &contact_ground,
++                continuation.state,
++                continuation.integrals,
++                &owner.parameters,
++            )?;
++            return Ok((
++                post_ground.clone(),
++                0.,
++                0.,
++                GenericColdOutcome::CommonNode {
++                    prefix_ground: contact_ground.clone(),
++                    contact_ground: event_ground,
++                    contact_snow: endpoint_snow,
++                    contact,
++                    contact_projection,
++                    prefix_snow: generic_cold_report(&clock, &event, &counts)?,
++                    prefix_litter_condensation_kg_m2: event.water[3],
++                    prefix_litter_evaporation_kg_m2: event.water[4],
++                    prefix_litter_condensation_energy_j_m2: event.litter_condensation_energy,
++                    prefix_litter_evaporation_energy_j_m2: event.litter_evaporation_energy,
++                    post_ground,
++                    node: continuation.state,
++                    integrals: continuation.integrals,
++                    prefix_elapsed_s: event.seconds,
++                    common_elapsed_s: continuation.elapsed_s,
++                    remainder_s: continuation.remainder_s,
++                },
++            ));
++        }
+         GenericColdPrefix::Warming(prefix) => {
+             let prefix_state = clock.ground(&prefix, !clock.carries_wet_generic_litter())?;
+             let prefix_heat = initial_heat + prefix.heat();
+@@ -1950,7 +2492,7 @@ mod tests {
+     };
+     use super::{
+         Clock, Counts, Error, GenericColdClockSupportStats, GenericColdStageCapOverride,
+-        GenericPhaseInitial, GenericPhaseLedgers, LF, Ledger, Optics, Segment, TF,
++        GenericPhaseInitial, GenericPhaseLedgers, LF, Ledger, Optics, Segment, StageBoundary, TF,
+         capped_stage_support, generic_cold_fixed_floor, generic_phase_report, radiation,
+         radiation_prepared,
+     };
+@@ -3617,6 +4159,7 @@ println!(
+                 Some((report.accepted_pairs, report.rejected_pairs))
+             }
+             super::GenericColdOutcome::Cold { .. } => None,
++            super::GenericColdOutcome::CommonNode { .. } => None,
+         };
+         let stats = guard.stats();
+         if let Some((accepted, rejected)) = phase_counts {
+@@ -3681,6 +4224,47 @@ println!(
+         assert!(matches!(next, super::GenericColdOutcome::Phase(_)));
+     }
+ 
++    #[test]
++    fn ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary() {
++        // NG45: ordinary GenericCold may enter V2 just above one covered
++        // kg m^-2, but it never evaluates a resolved optical stage at or
++        // below suspension.  The qualified finite-slab response carries the
++        // crossing through an explicit common-node outcome.
++        let (owner, mut interval, mut snow, fraction) = generic_cold_fixture();
++        let initial_mass = fraction * 1.05;
++        snow.upper_mass = AreaMass::try_new(initial_mass).expect("positive ice");
++        snow.upper_enthalpy = AreaEnergy::try_new(-2100. * initial_mass * 4.).expect("cold ice");
++        interval.forcing.boundary_temperature = TemperatureKelvin::try_new(275.).expect("cold air");
++        interval.forcing.specific_humidity_kg_kg = 0.;
++        interval.boundary.wind_m_s = 20.;
++        let prepared = crate::ColdThermalPrepared::continuous_actual_longwave(
++            fraction,
++            interval.forcing.lw_down_w_m2,
++        )
++        .expect("prepared");
++        let solar =
++            super::super::ColdSolarPrepared::continuous_actual_shortwave(fraction, [0.; 4], None)
++                .expect("solar");
++        let result =
++            super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar);
++        let (_, mass, heat, outcome) = result.expect("NG45 common-node outcome");
++        assert_eq!(mass.to_bits(), 0_f64.to_bits());
++        assert_eq!(heat.to_bits(), 0_f64.to_bits());
++        let super::GenericColdOutcome::CommonNode {
++            node,
++            prefix_elapsed_s,
++            common_elapsed_s,
++            remainder_s,
++            ..
++        } = outcome
++        else {
++            panic!("NG45 expected common-node outcome");
++        };
++        assert_eq!(node.snow_ice.to_bits(), 0_f64.to_bits());
++        assert!(prefix_elapsed_s > 0. && common_elapsed_s > 0. && remainder_s > 0.);
++        assert!((prefix_elapsed_s + common_elapsed_s + remainder_s - interval.duration_s).abs() < 1e-6);
++    }
++
+     macro_rules! assert_generic_cold_warming_endpoint {
+         ($clock:expr, $prepared:expr, $solar:expr, $fraction:expr, $state:expr $(,)?) => {{
+             let clock = $clock;
+@@ -3898,7 +4482,7 @@ println!(
+                     &mut rejected,
+                 )
+                 .expect("exact boundary dispatch"),
+-            std::ops::ControlFlow::Break(())
++            std::ops::ControlFlow::Break(StageBoundary::ColdCrossing)
+         ));
+         assert_eq!(
+             trial.heat().to_bits(),

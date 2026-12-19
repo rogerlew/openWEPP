@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.75s
+────────────
+ Nextest run ID eb4b7836-5196-4452-bc4b-9d73066fb33d with nextest profile: default
+    Starting 1 test across 14 binaries (423 tests skipped)
+        FAIL [   0.331s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.33s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic' (2495549) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1885:9:
+    expected Direct typed supplied_native_v2.checkpoint.v4_terminal, got SuppliedNativeGroundDirectRuntime { source: DirectDomainViolation { field: "supplied_native_v2.checkpoint.binding" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.333s] 1 test run: 0 passed, 1 failed, 423 skipped
+        FAIL [   0.331s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.33s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic' (2495549) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1885:9:
+    expected Direct typed supplied_native_v2.checkpoint.v4_terminal, got SuppliedNativeGroundDirectRuntime { source: DirectDomainViolation { field: "supplied_native_v2.checkpoint.binding" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

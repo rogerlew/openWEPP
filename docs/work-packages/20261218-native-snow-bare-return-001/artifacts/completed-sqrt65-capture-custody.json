@@ -1,0 +1,18 @@
+{
+  "unresolved-common-node-sqrt65-thermal-order16-raw.npz": {
+    "sha256": "f7834c5cfbe2013fef9f079104f575d5621a53f078cb72ba7854ecf0bc254393",
+    "bytes": 20621820
+  },
+  "unresolved-common-node-sqrt65-thermal-order32-raw.npz": {
+    "sha256": "ea915bea3591b59abbc73379bd385efd32bd1f4c0bf89de3f63ed60425f1771b",
+    "bytes": 41061262
+  },
+  "unresolved-common-node-dense-thermal-order32-raw.npz": {
+    "sha256": "bf52c89117821e97987098a2063131419fd57812738e48aa5dfcb87bf3009c0d",
+    "bytes": 46093211
+  },
+  "unresolved-solar-raw.npz": {
+    "sha256": "0554c91abe65acf1412589d88e9fcd8a7fde318870b80d4cac112b8857014b2f",
+    "bytes": 231794
+  }
+}

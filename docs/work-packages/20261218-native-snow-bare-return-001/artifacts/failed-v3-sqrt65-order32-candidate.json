@@ -1,0 +1,10 @@
+{
+  "status": "spectral16/32 FAIL; not admitted, no runtime fallback",
+  "sha256": "346914722914ce9610a280b4506f6dd906d40b04d8dd0977e267c8ac9f2a5826",
+  "bytes": 36215123,
+  "recoverable_from": {
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/assemble_unresolved_sqrt65_order32.snapshot.py": "740df7b7e55a2f3efaa068fedf04eeda5d8831b086a57681db07491a1076f2a3",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order32.npz": "87b81559a076cc42f19fb5238f5965df144161c2a9b8820b5d6083f1116e3a90",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-sqrt65-sampled-qualification.json": "fc3ede7b7a29b29f4fca89637f663dc467808cb0dc266b3ecae73acdcba137d5"
+  }
+}

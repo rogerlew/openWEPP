@@ -1,0 +1,3 @@
+error (ignored): SQLite database '/home/roger/.cache/nix/eval-cache-v6/c0eeb3fee2d4b38e3b5700d8a2d2e23bdb0f6c486637592c021a8f4a44dc4ddd.sqlite' is busy
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.44s

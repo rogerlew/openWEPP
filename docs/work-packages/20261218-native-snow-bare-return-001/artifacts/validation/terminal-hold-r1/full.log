@@ -1,0 +1,523 @@
+   Compiling openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+   Compiling openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-landuse-migrate)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-legacy-bridge)
+   Compiling openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-plant-phenology)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+   Compiling openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-comparator-metadata)
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 06s
+────────────
+ Nextest run ID 7fc44645-19f3-4072-b6bf-3e7dfa77d36d with nextest profile: full
+    Starting 3063 tests across 224 binaries (41 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.009s] (1347/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour' (1995500) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:7134:18:
+    thermal: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (1348/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws' (1995497) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5953:10:
+    native day one: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.020s] (1358/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection' (1995510) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6211:10:
+    day one: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.019s] (1365/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit' (1995528) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:7592:10:
+    actual two-layer native candidate: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (1369/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::supplied_anchor_is_rejected_at_the_rme_checkpoint_and_daily_audit_boundaries
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::supplied_anchor_is_rejected_at_the_rme_checkpoint_and_daily_audit_boundaries ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::supplied_anchor_is_rejected_at_the_rme_checkpoint_and_daily_audit_boundaries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::supplied_anchor_is_rejected_at_the_rme_checkpoint_and_daily_audit_boundaries' (1995537) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5864:10:
+    real generic native day commits before scope retargeting: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] (1371/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave' (1995532) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5622:10:
+    prescribed actual two-layer candidate: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (1806/3063) openwepp-hillslope-orchestrator native_ground::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries' (1996420) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7198:9:
+    assertion failed: matches!(fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0),
+        Ok(FineOutcome::WithdrawalSupportLimited { phase: Phase::Liquid, .. }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1822/3063) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt' (1996451) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9676:14:
+    wet contact: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1826/3063) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit' (1996459) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9772:14:
+    Direct quotients: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1833/3063) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time' (1996473) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:8991:18:
+    receipt: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (1834/3063) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_rolls_back_every_owner
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_rolls_back_every_owner ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_rolls_back_every_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_rolls_back_every_owner' (1996475) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9072:17:
+    Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.032s] (2557/3063) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner' (1998092) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4248:14:
+    first native packet: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "native-ground initial-column admission failed: NG-E-003 warm wet active vapor" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.632s] (2727/3063) openwepp-runner hillslope::tests::rme_june::snow_melt_june_event_and_rollback
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::rme_june::snow_melt_june_event_and_rollback ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::rme_june::snow_melt_june_event_and_rollback
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.63s
+
+  stderr ───
+
+    thread 'hillslope::tests::rme_june::snow_melt_june_event_and_rollback' (1998985) panicked at crates/openwepp-runner/src/hillslope/tests03/rme.rs:818:18:
+    called `Result::unwrap()` on an `Err` value: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [1334.318s] 3063 tests run: 3050 passed (9 slow), 13 failed, 41 skipped
+        FAIL [   0.009s] (1347/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_hydraulic_export_is_carried_into_the_next_native_hour' (1995500) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:7134:18:
+    thermal: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (1348/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws' (1995497) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5953:10:
+    native day one: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.020s] (1358/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection' (1995510) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6211:10:
+    day one: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.019s] (1365/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit' (1995528) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:7592:10:
+    actual two-layer native candidate: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (1369/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::supplied_anchor_is_rejected_at_the_rme_checkpoint_and_daily_audit_boundaries
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::supplied_anchor_is_rejected_at_the_rme_checkpoint_and_daily_audit_boundaries ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::supplied_anchor_is_rejected_at_the_rme_checkpoint_and_daily_audit_boundaries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::supplied_anchor_is_rejected_at_the_rme_checkpoint_and_daily_audit_boundaries' (1995537) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5864:10:
+    real generic native day commits before scope retargeting: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] (1371/3063) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave' (1995532) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5622:10:
+    prescribed actual two-layer candidate: NativeGroundAdmission(Unsupported("warm wet active vapor"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (1806/3063) openwepp-hillslope-orchestrator native_ground::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries' (1996420) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7198:9:
+    assertion failed: matches!(fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0),
+        Ok(FineOutcome::WithdrawalSupportLimited { phase: Phase::Liquid, .. }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1822/3063) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt' (1996451) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9676:14:
+    wet contact: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1826/3063) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit' (1996459) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9772:14:
+    Direct quotients: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1833/3063) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time' (1996473) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:8991:18:
+    receipt: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (1834/3063) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_rolls_back_every_owner
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_rolls_back_every_owner ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_rolls_back_every_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 905 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_rolls_back_every_owner' (1996475) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9072:17:
+    Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.032s] (2557/3063) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner' (1998092) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4248:14:
+    first native packet: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "native-ground initial-column admission failed: NG-E-003 warm wet active vapor" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.632s] (2727/3063) openwepp-runner hillslope::tests::rme_june::snow_melt_june_event_and_rollback
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::rme_june::snow_melt_june_event_and_rollback ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::rme_june::snow_melt_june_event_and_rollback
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.63s
+
+  stderr ───
+
+    thread 'hillslope::tests::rme_june::snow_melt_june_event_and_rollback' (1998985) panicked at crates/openwepp-runner/src/hillslope/tests03/rme.rs:818:18:
+    called `Result::unwrap()` on an `Err` value: Unsupported("warm wet active vapor")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

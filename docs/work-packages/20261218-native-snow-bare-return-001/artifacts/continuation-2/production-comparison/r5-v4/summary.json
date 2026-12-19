@@ -1,0 +1,170 @@
+{
+  "10": {
+    "status": "FAIL",
+    "checked_coordinates": 20512,
+    "numerical_failures": 1,
+    "worst": {
+      "H": {
+        "path": "clock52/forbidden_common_contact",
+        "actual": 3572.9020554991625,
+        "reference": 0.0,
+        "delta": 3572.9020554991625,
+        "limit": 1e-06,
+        "unit": "H",
+        "pass": false
+      },
+      "M": {
+        "path": "clock29/post_cover/history_kg_m2",
+        "actual": 299602.2843963317,
+        "reference": 299602.28439633193,
+        "delta": -2.3283064365386963e-10,
+        "limit": 1e-09,
+        "unit": "M",
+        "pass": true
+      },
+      "f": {
+        "path": "clock0/post_cover/fraction",
+        "actual": 0.0,
+        "reference": 0.0,
+        "delta": 0.0,
+        "limit": 1e-12,
+        "unit": "f",
+        "pass": true
+      },
+      "t": {
+        "path": "clock52/prefix_elapsed_s",
+        "actual": 1304.2598467529235,
+        "reference": 1304.2598467511707,
+        "delta": 1.752823663991876e-09,
+        "limit": 1e-06,
+        "unit": "t",
+        "pass": true
+      }
+    },
+    "missing": [
+      {
+        "path": "clock52/merge",
+        "reason": "SC47 owner receipt absent; never synthesized"
+      },
+      {
+        "path": "clock52/retirement",
+        "reason": "SC47 owner receipt absent; never synthesized"
+      },
+      {
+        "path": "clock52/common_ground material/soil states and separate ledger channels",
+        "reason": "Pending SC47 ownership schema; event/S0 surface and prefix/bare soil endpoints checked but historical joint alias not accepted as an ordinary litter owner"
+      },
+      {
+        "path": "clock52/phase receiver pairs",
+        "reason": "Common raw faces checked; complete paired receiver mapping awaits SC47"
+      },
+      {
+        "path": "root.authoritative",
+        "reason": "Published global daily owner totals cannot be qualified with incompatible historical common owner"
+      },
+      {
+        "path": "snow.phase_onset.age_and_temperature",
+        "reason": "Independent raw prefix available; explicit mapping pending"
+      },
+      {
+        "path": "clock52/pre_snow_age",
+        "reason": "Independent raw previous clock available; explicit mapping pending"
+      },
+      {
+        "path": "period/system_external_and_owner_folds",
+        "reason": "SC47 joint owner mapping required before full published daily balance reconstruction; mapped ground channels are folded separately"
+      }
+    ],
+    "schema_failures": [
+      {
+        "path": "clock52",
+        "reason": "Historical V4 lacks explicit joint merge/retirement energy-owner receipts; common_ground falsely assigns joint H to ordinary litter",
+        "synthetic_contact_j_m2": 3572.9020554991625
+      }
+    ]
+  },
+  "3": {
+    "status": "FAIL",
+    "checked_coordinates": 20512,
+    "numerical_failures": 1,
+    "worst": {
+      "H": {
+        "path": "clock52/forbidden_common_contact",
+        "actual": 3572.9020554991625,
+        "reference": 0.0,
+        "delta": 3572.9020554991625,
+        "limit": 1e-06,
+        "unit": "H",
+        "pass": false
+      },
+      "M": {
+        "path": "clock25/post_cover/history_kg_m2",
+        "actual": 449437.65021489013,
+        "reference": 449437.6502148904,
+        "delta": -2.9103830456733704e-10,
+        "limit": 1e-09,
+        "unit": "M",
+        "pass": true
+      },
+      "f": {
+        "path": "clock0/post_cover/fraction",
+        "actual": 0.0,
+        "reference": 0.0,
+        "delta": 0.0,
+        "limit": 1e-12,
+        "unit": "f",
+        "pass": true
+      },
+      "t": {
+        "path": "clock52/prefix_elapsed_s",
+        "actual": 1304.2598467529235,
+        "reference": 1304.2598467512726,
+        "delta": 1.650960257393308e-09,
+        "limit": 1e-06,
+        "unit": "t",
+        "pass": true
+      }
+    },
+    "missing": [
+      {
+        "path": "clock52/merge",
+        "reason": "SC47 owner receipt absent; never synthesized"
+      },
+      {
+        "path": "clock52/retirement",
+        "reason": "SC47 owner receipt absent; never synthesized"
+      },
+      {
+        "path": "clock52/common_ground material/soil states and separate ledger channels",
+        "reason": "Pending SC47 ownership schema; event/S0 surface and prefix/bare soil endpoints checked but historical joint alias not accepted as an ordinary litter owner"
+      },
+      {
+        "path": "clock52/phase receiver pairs",
+        "reason": "Common raw faces checked; complete paired receiver mapping awaits SC47"
+      },
+      {
+        "path": "root.authoritative",
+        "reason": "Published global daily owner totals cannot be qualified with incompatible historical common owner"
+      },
+      {
+        "path": "snow.phase_onset.age_and_temperature",
+        "reason": "Independent raw prefix available; explicit mapping pending"
+      },
+      {
+        "path": "clock52/pre_snow_age",
+        "reason": "Independent raw previous clock available; explicit mapping pending"
+      },
+      {
+        "path": "period/system_external_and_owner_folds",
+        "reason": "SC47 joint owner mapping required before full published daily balance reconstruction; mapped ground channels are folded separately"
+      }
+    ],
+    "schema_failures": [
+      {
+        "path": "clock52",
+        "reason": "Historical V4 lacks explicit joint merge/retirement energy-owner receipts; common_ground falsely assigns joint H to ordinary litter",
+        "synthetic_contact_j_m2": 3572.9020554991625
+      }
+    ]
+  }
+}

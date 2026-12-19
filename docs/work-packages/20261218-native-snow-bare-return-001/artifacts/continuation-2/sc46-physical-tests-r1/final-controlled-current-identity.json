@@ -1,0 +1,6 @@
+{
+  "variant": "current",
+  "source_sha256": "2c4ca1f6742cd9c30f9b8acbb4a8e5a69d6d1f29fec807868a30e7357e3fc6aa",
+  "tests_sha256": "df3a36076d74ce67683e2eb69426cc1eb2ac07211f9429357a624e73872a0196",
+  "scope": "Actual production function controlled revert on identical dependency copy and byte-identical tests"
+}

@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "checked": 3091,
+  "lfs_pointer_checks": 14,
+  "mismatches": [],
+  "scope": "Index preserves working bytes for non-LFS paths and exact verified pointers for NPZ LFS inputs; no remote claim."
+}

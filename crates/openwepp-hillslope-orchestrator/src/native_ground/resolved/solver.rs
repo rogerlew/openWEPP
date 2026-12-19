@@ -1,9 +1,163 @@
 //! Conservative cold evolution, warm-up and drainage of resolved ice.
+use super::super::common_node::{
+    CommonNodeIntegrals, CommonNodeProjection, CommonNodeState, project_contact, project_finite,
+};
 use super::super::{
     CPV, LF, NativeGroundConsumer, NativeGroundDrySnow, NativeGroundError as Error,
     NativeGroundRunRequest, NativeGroundState, TF, TrialFailure, cfl_limit, energy, litter_inverse,
     mass, qsat, soil_inverse, stage_rates, temp, validate_pretrial,
 };
+
+#[allow(clippy::large_types_passed_by_value)] // The integral is an immutable accepted common-node receipt.
+fn common_node_ground_state(
+    origin: &NativeGroundState,
+    node: CommonNodeState,
+    integrals: CommonNodeIntegrals,
+    parameters: &super::super::NativeGroundParameters,
+) -> Result<NativeGroundState, Error> {
+    let mut state = origin.clone();
+    let litter_enthalpy = node.enthalpy - 2100. * node.snow_ice * (node.temperature_k - TF);
+    let litter = &mut state.litter;
+    litter.total_water = mass(node.litter_total)?;
+    litter.liquid = mass(node.litter_liquid)?;
+    litter.ice = mass(node.litter_ice)?;
+    litter.enthalpy = energy(litter_enthalpy)?;
+    litter.temperature = temp(node.temperature_k)?;
+    for (index, soil) in state.soil.iter_mut().enumerate() {
+        let outgoing = integrals.soil_faces.get(index + 1).copied().unwrap_or(0.);
+        let enthalpy = soil.enthalpy.as_j_m2() + integrals.soil_faces[index] - outgoing;
+        let (temperature, _, ice) =
+            soil_inverse(enthalpy, soil.total_water.as_kg_m2(), parameters, index)?;
+        require_thawed_soil(temperature, ice)?;
+        soil.enthalpy = energy(enthalpy)?;
+        soil.temperature = temp(temperature)?;
+    }
+    state.validate(parameters)?;
+    Ok(state)
+}
+
+struct CommonNodeSurface<'a> {
+    origin: &'a NativeGroundState,
+    parameters: &'a super::super::NativeGroundParameters,
+    interval: &'a NativeGroundRunRequest,
+    fraction: f64,
+    thermal: &'a ColdThermalPrepared,
+    solar: &'a ColdSolarPrepared,
+}
+
+impl CommonNodeSurface<'_> {
+    #[allow(clippy::large_types_passed_by_value)] // Each stage owns an immutable cumulative receipt.
+    #[allow(clippy::too_many_lines)] // Surface fluxes and their gross ledger receipt are one atomic physical stage.
+    fn stage(
+        &self,
+        node: CommonNodeState,
+        cumulative: CommonNodeIntegrals,
+    ) -> Result<super::super::common_node::CommonNodeStage, Error> {
+        let ground = common_node_ground_state(self.origin, node, cumulative, self.parameters)?;
+        let rates = stage_rates(
+            &ground,
+            self.parameters,
+            &self.interval.boundary,
+            &self.interval.forcing,
+            None,
+        )
+        .map_err(|_| Error::Unsupported("ordinary common-node ground rates"))?;
+        let covered_mass = node.snow_ice / self.fraction;
+        let [
+            snow_shortwave,
+            snow_longwave,
+            floor_sw_delta,
+            floor_longwave,
+        ] = radiation_prepared(
+            Optics::GenericCold,
+            covered_mass,
+            node.temperature_k,
+            ground.litter.temperature.as_kelvin(),
+            Some(self.thermal),
+            Some(self.solar),
+            node.temperature_k >= TF,
+        )?;
+        let air = self.interval.forcing.boundary_temperature.as_kelvin();
+        let transfer = self.fraction * self.interval.boundary.pressure_pa / (287.05 * air)
+            * self.interval.boundary.wind_m_s
+            * (0.4 / 1000_f64.ln()).powi(2);
+        let q_si = transfer
+            * (self.interval.forcing.specific_humidity_kg_kg
+                - qsat(node.temperature_k, self.interval.boundary.pressure_pa, true)?);
+        let snow_sensible = transfer * 1004.64 * (air - node.temperature_k);
+        let exposed = 1. - self.fraction;
+        let q_lw = -exposed * rates.el;
+        let litter_ice_vapor = -exposed * rates.ei;
+        let ice_vapor_energy = q_si
+            * (LF + 2.501e6 + CPV * ((if q_si >= 0. { air } else { node.temperature_k }) - TF));
+        let liquid_vapor_energy = q_lw * rates.hv_l;
+        let litter_ice_vapor_energy = litter_ice_vapor * rates.hv_i;
+        let power = snow_shortwave + snow_longwave + rates.qsw + floor_sw_delta + floor_longwave
+            - rates.faces[0]
+            - exposed * rates.sensible
+            + snow_sensible
+            + ice_vapor_energy
+            + liquid_vapor_energy
+            + litter_ice_vapor_energy;
+        if !power.is_finite()
+            || !q_si.is_finite()
+            || !q_lw.is_finite()
+            || !litter_ice_vapor.is_finite()
+        {
+            return Err(Error::Numerical("ordinary common-node surface rates"));
+        }
+        let plateau =
+            node.enthalpy >= 0. && node.enthalpy < LF * (node.snow_ice + node.litter_total);
+        let phase = power / LF - q_lw;
+        let (melt, freeze) = if plateau && phase >= 0. {
+            (phase, 0.)
+        } else if plateau && phase < 0. && node.litter_liquid > 0. {
+            (0., -phase)
+        } else {
+            (0., 0.)
+        };
+        let faces: [f64; 10] = rates
+            .faces
+            .clone()
+            .try_into()
+            .map_err(|_| Error::Invalid("ordinary common-node soil faces"))?;
+        Ok(super::super::common_node::CommonNodeStage {
+            rates: super::super::common_node::CommonNodeRates {
+                snow_ice_vapor: q_si,
+                litter_liquid_vapor: q_lw,
+                litter_ice_vapor,
+                power_w_m2: power,
+                integrals: CommonNodeIntegrals {
+                    snow_ice_vapor_in: q_si.max(0.),
+                    snow_ice_vapor_out: (-q_si).max(0.),
+                    litter_liquid_vapor_in: q_lw.max(0.),
+                    litter_liquid_vapor_out: (-q_lw).max(0.),
+                    litter_ice_vapor_in: litter_ice_vapor.max(0.),
+                    litter_ice_vapor_out: (-litter_ice_vapor).max(0.),
+                    melt,
+                    freeze,
+                    snow_shortwave,
+                    snow_longwave,
+                    litter_shortwave: rates.qsw + floor_sw_delta,
+                    litter_longwave: floor_longwave,
+                    snow_sensible,
+                    litter_sensible: -exposed * rates.sensible,
+                    sensible: snow_sensible - exposed * rates.sensible,
+                    soil_faces: faces,
+                    soil_top_debit: rates.faces[0],
+                    soil_top_credit: -rates.faces[0],
+                    ice_vapor_in_energy: ice_vapor_energy.max(0.),
+                    ice_vapor_out_energy: (-ice_vapor_energy).max(0.),
+                    liquid_vapor_in_energy: liquid_vapor_energy.max(0.),
+                    liquid_vapor_out_energy: (-liquid_vapor_energy).max(0.),
+                    litter_ice_vapor_in_energy: litter_ice_vapor_energy.max(0.),
+                    litter_ice_vapor_out_energy: (-litter_ice_vapor_energy).max(0.),
+                },
+            },
+            max_step_s: cfl_limit(&ground, self.parameters)?.min(225. / 256.),
+        })
+    }
+}
 use super::{ColdSolarPrepared, ColdThermalPrepared};
 use super::{
     GenericColdOutcome, NativeGroundPhaseReport, NativeGroundRemapReport,
@@ -566,6 +720,12 @@ struct StagePhaseOperands {
     drain: f64,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum StageBoundary {
+    ColdCrossing,
+    Suspension,
+}
+
 #[derive(Clone, Copy)]
 enum Segment {
     Cold {
@@ -728,7 +888,19 @@ impl Clock<'_> {
         segment: Segment,
         x: f64,
         rates: &mut Ledger,
-    ) -> Result<std::ops::ControlFlow<(), f64>, Error> {
+    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+        self.stage_with_endpoint(y, segment, x, false, rates)
+    }
+
+    #[allow(clippy::too_many_lines)] // Endpoint custody remains adjacent to the resolved stage's physical operands.
+    fn stage_with_endpoint(
+        &self,
+        y: &Ledger,
+        segment: Segment,
+        x: f64,
+        one_sided_suspension_endpoint: bool,
+        rates: &mut Ledger,
+    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
         let cold = matches!(segment, Segment::Cold { .. });
         let cold_litter = self.cold_litter(cold, segment);
         // A GenericCold RK proposal that reaches the isothermal boundary is
@@ -736,7 +908,19 @@ impl Clock<'_> {
         // This check deliberately precedes cold ground/optics evaluation: at
         // exact Hs=0, Ts==Tf is the phase boundary, not a cold-stage domain.
         if self.stage_crosses_cold(y, segment) {
-            return Ok(std::ops::ControlFlow::Break(()));
+            return Ok(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing));
+        }
+        let (ice, contact_m, optics) = self.geometry(y, segment, x);
+        let m = ice / self.fraction;
+        // INV-SNOWENERGY-026 suspends the resolved representation before any
+        // resolved stage operand is formed. The r45 localizer will replace this
+        // typed seam with an accepted one-sided event; until then it is crucial
+        // that a rejected RK stage cannot leak raw-optics work below support.
+        if matches!(optics, Optics::GenericCold)
+            && m <= 1.
+            && !(one_sided_suspension_endpoint && m.to_bits() == 1_f64.to_bits())
+        {
+            return Ok(std::ops::ControlFlow::Break(StageBoundary::Suspension));
         }
         let state = self.ground(y, cold_litter)?;
         let p = &self.owner.parameters;
@@ -756,8 +940,6 @@ impl Clock<'_> {
         let state = &input.state;
         let r = &input.ground;
         let f = self.fraction;
-        let (ice, contact_m, optics) = self.geometry(y, segment, x);
-        let m = ice / f;
         let warming = matches!(segment, Segment::Warming { .. });
         let offset = if cold {
             (self.initial_heat + y.heat()) / (2100. * ice)
@@ -843,7 +1025,7 @@ impl Clock<'_> {
         input: StageInput<'_>,
         flux: StageFlux,
         rates: &mut Ledger,
-    ) -> Result<std::ops::ControlFlow<(), f64>, Error> {
+    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
         let StageInput {
             ledger: y,
             segment,
@@ -1015,11 +1197,13 @@ impl Clock<'_> {
         x: f64,
         dx: f64,
         result: &mut Ledger,
-    ) -> Result<Option<std::ops::ControlFlow<()>>, Error> {
+    ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
         let mut a = Ledger::default();
         let cap = match self.stage(start, segment, x, &mut a)? {
             std::ops::ControlFlow::Continue(cap) => cap,
-            std::ops::ControlFlow::Break(()) => return Ok(Some(std::ops::ControlFlow::Break(()))),
+            std::ops::ControlFlow::Break(boundary) => {
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
+            }
         };
         if a.seconds * dx > cap {
             return Ok(None);
@@ -1027,7 +1211,9 @@ impl Clock<'_> {
         let mut b = Ledger::default();
         let cap = match self.stage(&start.add(a, dx / 2.), segment, x + dx / 2., &mut b)? {
             std::ops::ControlFlow::Continue(cap) => cap,
-            std::ops::ControlFlow::Break(()) => return Ok(Some(std::ops::ControlFlow::Break(()))),
+            std::ops::ControlFlow::Break(boundary) => {
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
+            }
         };
         if b.seconds * dx > cap {
             return Ok(None);
@@ -1035,7 +1221,9 @@ impl Clock<'_> {
         let mut c = Ledger::default();
         let cap = match self.stage(&start.add(b, dx / 2.), segment, x + dx / 2., &mut c)? {
             std::ops::ControlFlow::Continue(cap) => cap,
-            std::ops::ControlFlow::Break(()) => return Ok(Some(std::ops::ControlFlow::Break(()))),
+            std::ops::ControlFlow::Break(boundary) => {
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
+            }
         };
         if c.seconds * dx > cap {
             return Ok(None);
@@ -1043,7 +1231,9 @@ impl Clock<'_> {
         let mut d = Ledger::default();
         let cap = match self.stage(&start.add(c, dx), segment, x + dx, &mut d)? {
             std::ops::ControlFlow::Continue(cap) => cap,
-            std::ops::ControlFlow::Break(()) => return Ok(Some(std::ops::ControlFlow::Break(()))),
+            std::ops::ControlFlow::Break(boundary) => {
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
+            }
         };
         if d.seconds * dx > cap {
             return Ok(None);
@@ -1054,6 +1244,208 @@ impl Clock<'_> {
             .add(c, dx / 3.)
             .add(d, dx / 6.);
         Ok(Some(std::ops::ControlFlow::Continue(())))
+    }
+
+    #[allow(clippy::too_many_arguments)] // The mass-coordinate stage explicitly names every canonical tableau operand.
+    fn mass_stage(
+        &self,
+        start: &Ledger,
+        segment: Segment,
+        coordinate: f64,
+        mass_span: f64,
+        endpoint: bool,
+        stage_cap_s: &mut f64,
+        result: &mut Ledger,
+    ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
+        let mut time_rates = Ledger::default();
+        let cap = match self.stage_with_endpoint(
+            start,
+            segment,
+            coordinate,
+            endpoint,
+            &mut time_rates,
+        )? {
+            std::ops::ControlFlow::Continue(cap) => cap,
+            std::ops::ControlFlow::Break(boundary) => {
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
+            }
+        };
+        let ice_rate = time_rates.water[0] + time_rates.water[1] - time_rates.water[2];
+        if !ice_rate.is_finite() || ice_rate >= 0. {
+            return Err(Error::Unsupported(
+                "ordinary suspension nondepleting mass rate",
+            ));
+        }
+        let scale = -mass_span / ice_rate;
+        if !scale.is_finite() || scale <= 0. {
+            return Err(Error::Numerical("ordinary suspension mass coordinate"));
+        }
+        *result = Ledger::default().add(time_rates, scale);
+        *stage_cap_s = cap;
+        Ok(Some(std::ops::ControlFlow::Continue(())))
+    }
+
+    fn rk4_suspension_mass(
+        &self,
+        start: &Ledger,
+        segment: Segment,
+        x: f64,
+        dx: f64,
+        mass_span: f64,
+        result: &mut Ledger,
+    ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
+        let mut a = Ledger::default();
+        let mut a_cap = f64::INFINITY;
+        let a_outcome = self.mass_stage(start, segment, x, mass_span, false, &mut a_cap, &mut a)?;
+        if !matches!(a_outcome, Some(std::ops::ControlFlow::Continue(()))) {
+            return Ok(a_outcome);
+        }
+        if a.seconds * dx > a_cap.min(225. / 256.) {
+            return Ok(None);
+        }
+        let mut b = Ledger::default();
+        let mut b_cap = f64::INFINITY;
+        let b_outcome = self.mass_stage(
+            &start.add(a, dx / 2.),
+            segment,
+            x + dx / 2.,
+            mass_span,
+            false,
+            &mut b_cap,
+            &mut b,
+        )?;
+        if !matches!(b_outcome, Some(std::ops::ControlFlow::Continue(()))) {
+            return Ok(b_outcome);
+        }
+        if b.seconds * dx > b_cap.min(225. / 256.) {
+            return Ok(None);
+        }
+        let mut c = Ledger::default();
+        let mut c_cap = f64::INFINITY;
+        let c_outcome = self.mass_stage(
+            &start.add(b, dx / 2.),
+            segment,
+            x + dx / 2.,
+            mass_span,
+            false,
+            &mut c_cap,
+            &mut c,
+        )?;
+        if !matches!(c_outcome, Some(std::ops::ControlFlow::Continue(()))) {
+            return Ok(c_outcome);
+        }
+        if c.seconds * dx > c_cap.min(225. / 256.) {
+            return Ok(None);
+        }
+        let mut d = Ledger::default();
+        let endpoint = (x + dx).to_bits() == 1_f64.to_bits();
+        let mut d_cap = f64::INFINITY;
+        let d_outcome = self.mass_stage(
+            &start.add(c, dx),
+            segment,
+            x + dx,
+            mass_span,
+            endpoint,
+            &mut d_cap,
+            &mut d,
+        )?;
+        if !matches!(d_outcome, Some(std::ops::ControlFlow::Continue(()))) {
+            return Ok(d_outcome);
+        }
+        if d.seconds * dx > d_cap.min(225. / 256.) {
+            return Ok(None);
+        }
+        *result = Ledger::default()
+            .add(a, dx / 6.)
+            .add(b, dx / 3.)
+            .add(c, dx / 3.)
+            .add(d, dx / 6.);
+        Ok(Some(std::ops::ControlFlow::Continue(())))
+    }
+
+    fn localize_suspension(
+        &self,
+        prefix: &Ledger,
+        counts: &mut Counts,
+    ) -> Result<SuspensionLocalization, Error> {
+        let initial_ice = prefix.ice(self.initial_ice);
+        let span = initial_ice - self.fraction;
+        if !(initial_ice > self.fraction && span.is_finite()) {
+            return Err(Error::Conservation("ordinary suspension prefix"));
+        }
+        let segment = Segment::Cold {
+            optics: Optics::GenericCold,
+            initial_age: self.initial_age + prefix.age_days,
+        };
+        let mut y = *prefix;
+        let mut x = 0.;
+        let mut dx = 1. / 64.;
+        let mut streak = 0;
+        while x < 1. {
+            let mut coarse = Ledger::default();
+            let coarse_outcome = self.rk4_suspension_mass(&y, segment, x, dx, span, &mut coarse)?;
+            let mut first = Ledger::default();
+            let first_outcome =
+                self.rk4_suspension_mass(&y, segment, x, dx / 2., span, &mut first)?;
+            let mut last = Ledger::default();
+            let last_outcome = if matches!(first_outcome, Some(std::ops::ControlFlow::Continue(())))
+            {
+                self.rk4_suspension_mass(
+                    &y.add(first, 1.),
+                    segment,
+                    x + dx / 2.,
+                    dx / 2.,
+                    span,
+                    &mut last,
+                )?
+            } else {
+                None
+            };
+            let accepted = matches!(coarse_outcome, Some(std::ops::ControlFlow::Continue(())))
+                && matches!(first_outcome, Some(std::ops::ControlFlow::Continue(())))
+                && matches!(last_outcome, Some(std::ops::ControlFlow::Continue(())))
+                && first.add(last, 1.).agrees(coarse, dx);
+            if !accepted {
+                if matches!(
+                    coarse_outcome,
+                    Some(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing))
+                ) || matches!(
+                    first_outcome,
+                    Some(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing))
+                ) || matches!(
+                    last_outcome,
+                    Some(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing))
+                ) {
+                    return Ok(SuspensionLocalization::ColdCrossing(y));
+                }
+                streak += 1;
+                counts.rejected += 1;
+                if streak > 64 {
+                    return Err(Error::Numerical("ordinary suspension refinement"));
+                }
+                dx /= 2.;
+                continue;
+            }
+            let fine = first.add(last, 1.);
+            let candidate = y.add(fine, 1.);
+            let expected_ice = initial_ice - span * (x + dx);
+            if (candidate.ice(self.initial_ice) - expected_ice).abs() > 1e-9 {
+                return Err(Error::Conservation("ordinary suspension mass geometry"));
+            }
+            y = candidate;
+            x += dx;
+            counts.accepted += 1;
+            if streak == 0 {
+                dx = (2. * dx).min(1. - x);
+            } else {
+                dx = dx.min(1. - x);
+            }
+            streak = 0;
+        }
+        if (y.ice(self.initial_ice) - self.fraction).abs() > 1e-9 {
+            return Err(Error::Conservation("ordinary suspension endpoint"));
+        }
+        Ok(SuspensionLocalization::Event(y))
     }
 
     fn integrate(
@@ -1067,6 +1459,9 @@ impl Clock<'_> {
             IntegrateOutcome::ColdCrossing(_) => {
                 Err(Error::Conservation("unexpected cold crossing"))
             }
+            IntegrateOutcome::Suspension(_) => Err(Error::Unsupported(
+                "ordinary unresolved common-node response",
+            )),
         }
     }
 
@@ -1122,11 +1517,18 @@ struct Counts {
 enum GenericColdPrefix {
     Complete(Ledger),
     Warming(Ledger),
+    Suspension(Ledger),
     Isothermal,
 }
 
 enum IntegrateOutcome {
     Complete(Ledger),
+    ColdCrossing(Ledger),
+    Suspension(Ledger),
+}
+
+enum SuspensionLocalization {
+    Event(Ledger),
     ColdCrossing(Ledger),
 }
 
@@ -1216,6 +1618,7 @@ fn generic_phase_report(
 }
 
 impl Clock<'_> {
+    #[allow(clippy::too_many_lines)] // Coarse/two-half adaptive acceptance remains one auditable solver transaction.
     fn integrate_outcome(
         &self,
         segment: Segment,
@@ -1237,16 +1640,22 @@ impl Clock<'_> {
             let mut coarse_rates = Ledger::default();
             let coarse = match self.rk4(&start, segment, x, dx, &mut coarse_rates)? {
                 Some(std::ops::ControlFlow::Continue(())) => Some(coarse_rates),
-                Some(std::ops::ControlFlow::Break(())) => {
-                    return Ok(IntegrateOutcome::ColdCrossing(start));
+                Some(std::ops::ControlFlow::Break(boundary)) => {
+                    return Ok(match boundary {
+                        StageBoundary::ColdCrossing => IntegrateOutcome::ColdCrossing(start),
+                        StageBoundary::Suspension => IntegrateOutcome::Suspension(start),
+                    });
                 }
                 None => None,
             };
             let mut first_rates = Ledger::default();
             let first = match self.rk4(&start, segment, x, dx / 2., &mut first_rates)? {
                 Some(std::ops::ControlFlow::Continue(())) => Some(first_rates),
-                Some(std::ops::ControlFlow::Break(())) => {
-                    return Ok(IntegrateOutcome::ColdCrossing(start));
+                Some(std::ops::ControlFlow::Break(boundary)) => {
+                    return Ok(match boundary {
+                        StageBoundary::ColdCrossing => IntegrateOutcome::ColdCrossing(start),
+                        StageBoundary::Suspension => IntegrateOutcome::Suspension(start),
+                    });
                 }
                 None => None,
             };
@@ -1261,8 +1670,13 @@ impl Clock<'_> {
                         &mut last_rates,
                     )? {
                         Some(std::ops::ControlFlow::Continue(())) => Some(last_rates),
-                        Some(std::ops::ControlFlow::Break(())) => {
-                            return Ok(IntegrateOutcome::ColdCrossing(start));
+                        Some(std::ops::ControlFlow::Break(boundary)) => {
+                            return Ok(match boundary {
+                                StageBoundary::ColdCrossing => {
+                                    IntegrateOutcome::ColdCrossing(start)
+                                }
+                                StageBoundary::Suspension => IntegrateOutcome::Suspension(start),
+                            });
                         }
                         None => None,
                     }
@@ -1574,31 +1988,42 @@ fn generic_cold_complete(
         state,
         heat,
         GenericColdOutcome::Cold {
-            report: super::NativeGroundNightReport {
-                sublimation: mass(y.sublimation)?,
-                frost: mass(y.frost)?,
-                vapor_in: energy(y.vapor_in)?,
-                vapor_out: energy(y.vapor_out)?,
-                age_days: clock.initial_age + y.age_days,
-                reversal_s: counts.reversal_s,
-                snow_sw: energy(y.snow[0])?,
-                snow_lw: energy(y.snow[1])?,
-                snow_sensible: energy(y.snow[2])?,
-                snow_vapor: energy(y.snow[3])?,
-                litter_sw: energy(y.litter[0])?,
-                litter_lw: energy(y.litter[1])?,
-                litter_sensible: energy(y.litter[2])?,
-                litter_to_snow: energy(y.contact)?,
-                soil_faces: y.faces.into_iter().map(energy).collect::<Result<_, _>>()?,
-                accepted_pairs: counts.accepted,
-                rejected_pairs: counts.rejected,
-            },
+            report: generic_cold_report(clock, y, counts)?,
             litter_condensation_kg_m2: y.water[3],
             litter_evaporation_kg_m2: y.water[4],
             litter_condensation_energy_j_m2: y.litter_condensation_energy,
             litter_evaporation_energy_j_m2: y.litter_evaporation_energy,
         },
     ))
+}
+
+/// Materialize the accepted resolved-snow vector without recovering any
+/// operand from endpoint stores.  The common-node transaction needs this
+/// exact prefix separately from its finite-slab and bare segments.
+fn generic_cold_report(
+    clock: &Clock<'_>,
+    y: &Ledger,
+    counts: &Counts,
+) -> Result<super::NativeGroundNightReport, Error> {
+    Ok(super::NativeGroundNightReport {
+        sublimation: mass(y.sublimation)?,
+        frost: mass(y.frost)?,
+        vapor_in: energy(y.vapor_in)?,
+        vapor_out: energy(y.vapor_out)?,
+        age_days: clock.initial_age + y.age_days,
+        reversal_s: counts.reversal_s,
+        snow_sw: energy(y.snow[0])?,
+        snow_lw: energy(y.snow[1])?,
+        snow_sensible: energy(y.snow[2])?,
+        snow_vapor: energy(y.snow[3])?,
+        litter_sw: energy(y.litter[0])?,
+        litter_lw: energy(y.litter[1])?,
+        litter_sensible: energy(y.litter[2])?,
+        litter_to_snow: energy(y.contact)?,
+        soil_faces: y.faces.into_iter().map(energy).collect::<Result<_, _>>()?,
+        accepted_pairs: counts.accepted,
+        rejected_pairs: counts.rejected,
+    })
 }
 
 fn generic_cold_isothermal(
@@ -1663,6 +2088,7 @@ fn close_generic_cold(
     clippy::float_cmp,
     reason = "the sealed 1800-s support, zero-SW domain, density, and forcing-bound response require exact custody"
 )]
+#[allow(clippy::too_many_lines)] // The cold-to-common-node seam is a single atomic custody and conservation transaction.
 pub(super) fn generic_cold_clock(
     owner: &NativeGroundConsumer,
     interval: &NativeGroundRunRequest,
@@ -1696,10 +2122,144 @@ pub(super) fn generic_cold_clock(
         match clock.integrate_outcome(segment, &Ledger::default(), &mut counts)? {
             IntegrateOutcome::Complete(value) => GenericColdPrefix::Complete(value),
             IntegrateOutcome::ColdCrossing(prefix) => GenericColdPrefix::Warming(prefix),
+            IntegrateOutcome::Suspension(prefix) => GenericColdPrefix::Suspension(prefix),
         }
+    };
+    let prefix = match prefix {
+        GenericColdPrefix::Suspension(prefix) => {
+            match clock.localize_suspension(&prefix, &mut counts)? {
+                SuspensionLocalization::Event(event) => GenericColdPrefix::Suspension(event),
+                SuspensionLocalization::ColdCrossing(prefix) => GenericColdPrefix::Warming(prefix),
+            }
+        }
+        other => other,
     };
     let (y, state, heat, outcome) = match prefix {
         GenericColdPrefix::Complete(y) => generic_cold_complete(&clock, segment, &y, &counts)?,
+        GenericColdPrefix::Suspension(event) => {
+            let contact_ground = clock.ground(&event, false)?;
+            let litter = contact_ground.litter.clone();
+            let snow_enthalpy = initial_heat + event.heat();
+            let contact = match project_contact(
+                event.ice(initial_ice),
+                litter.total_water.as_kg_m2(),
+                litter.liquid.as_kg_m2(),
+                litter.enthalpy.as_j_m2(),
+                snow_enthalpy,
+                &owner.parameters,
+            )? {
+                CommonNodeProjection::Surviving(state) if state.snow_ice > 0. => state,
+                CommonNodeProjection::Exhausted(_) => {
+                    return Err(Error::Unsupported("ordinary unresolved bare remainder"));
+                }
+                CommonNodeProjection::Surviving(_) => {
+                    return Err(Error::Conservation("ordinary common-node contact"));
+                }
+            };
+            let CommonNodeProjection::Surviving(_) =
+                project_finite(contact, 0., 0., 0., 0., 0., &owner.parameters)?
+            else {
+                return Err(Error::Conservation(
+                    "ordinary common-node zero-time projection",
+                ));
+            };
+            let endpoint_snow = super::NativeGroundConsumer::generic_cold_store(
+                deposit,
+                event.ice(initial_ice),
+                snow_enthalpy,
+                initial_age + event.age_days,
+            )?;
+            let snow_to_litter_melt = event.ice(initial_ice) - contact.snow_ice;
+            let litter_freeze = contact.litter_ice - litter.ice.as_kg_m2();
+            if !snow_to_litter_melt.is_finite()
+                || snow_to_litter_melt < 0.
+                || !litter_freeze.is_finite()
+                || litter_freeze < 0.
+            {
+                return Err(Error::Conservation("ordinary common-node contact operands"));
+            }
+            // `snow_enthalpy` is signed cold content.  The contact heat debit
+            // therefore includes both latent melting and the energy needed to
+            // bring cold snow to Tf; the liquid credit remains LF*M exactly
+            // once.  Carry these gross operands rather than recovering them
+            // from the projected litter endpoint.
+            let contact_projection = super::NativeGroundCommonNodeContactProjection {
+                snow_to_litter_melt_kg_m2: snow_to_litter_melt,
+                litter_freeze_kg_m2: litter_freeze,
+                litter_to_snow_heat_j_m2: LF * snow_to_litter_melt - snow_enthalpy,
+                meltwater_enthalpy_to_litter_j_m2: LF * snow_to_litter_melt,
+            };
+            let event_ground = common_node_ground_state(
+                &contact_ground,
+                contact,
+                CommonNodeIntegrals::default(),
+                &owner.parameters,
+            )?;
+            // Validate the distinct [0,1] finite-slab custody before its
+            // continuation is admitted. Its response preparation remains
+            // gated on the independent fit qualification; V1/V2 cannot
+            // cross this seam while that gate is closed.
+            // Bind the same actual forcing to the distinct 0..1 slab before
+            // any common-node stage can run.  A pending/rejected successor
+            // basis remains an atomic typed failure; V1/V2 preparation is
+            // never a fallback at this seam.
+            let unresolved_thermal = ColdThermalPrepared::unresolved_actual_longwave(
+                fraction,
+                interval.forcing.lw_down_w_m2,
+            )
+            .map_err(|_| Error::Unsupported("ordinary unresolved common-node response"))?;
+            let unresolved_solar = ColdSolarPrepared::unresolved_actual_shortwave(
+                fraction,
+                solar_prepared.groups(),
+                solar_prepared.effective_mu(),
+            )
+            .map_err(|_| Error::Unsupported("ordinary unresolved common-node response"))?;
+            let surface = CommonNodeSurface {
+                origin: &contact_ground,
+                parameters: &owner.parameters,
+                interval,
+                fraction,
+                thermal: &unresolved_thermal,
+                solar: &unresolved_solar,
+            };
+            let remaining_s = interval.duration_s - event.seconds;
+            let continuation = super::super::common_node::advance_rk4_adaptive(
+                contact,
+                remaining_s,
+                225. / 256.,
+                &owner.parameters,
+                |state, integrals| surface.stage(state, integrals),
+            )?;
+            let post_ground = common_node_ground_state(
+                &contact_ground,
+                continuation.state,
+                continuation.integrals,
+                &owner.parameters,
+            )?;
+            return Ok((
+                post_ground.clone(),
+                0.,
+                0.,
+                GenericColdOutcome::CommonNode {
+                    prefix_ground: contact_ground.clone(),
+                    contact_ground: event_ground,
+                    contact_snow: endpoint_snow,
+                    contact,
+                    contact_projection,
+                    prefix_snow: generic_cold_report(&clock, &event, &counts)?,
+                    prefix_litter_condensation_kg_m2: event.water[3],
+                    prefix_litter_evaporation_kg_m2: event.water[4],
+                    prefix_litter_condensation_energy_j_m2: event.litter_condensation_energy,
+                    prefix_litter_evaporation_energy_j_m2: event.litter_evaporation_energy,
+                    post_ground,
+                    node: continuation.state,
+                    integrals: continuation.integrals,
+                    prefix_elapsed_s: event.seconds,
+                    common_elapsed_s: continuation.elapsed_s,
+                    remainder_s: continuation.remainder_s,
+                },
+            ));
+        }
         GenericColdPrefix::Warming(prefix) => {
             let prefix_state = clock.ground(&prefix, !clock.carries_wet_generic_litter())?;
             let prefix_heat = initial_heat + prefix.heat();
@@ -1950,7 +2510,7 @@ mod tests {
     };
     use super::{
         Clock, Counts, Error, GenericColdClockSupportStats, GenericColdStageCapOverride,
-        GenericPhaseInitial, GenericPhaseLedgers, LF, Ledger, Optics, Segment, TF,
+        GenericPhaseInitial, GenericPhaseLedgers, LF, Ledger, Optics, Segment, StageBoundary, TF,
         capped_stage_support, generic_cold_fixed_floor, generic_phase_report, radiation,
         radiation_prepared,
     };
@@ -3616,7 +4176,8 @@ println!(
                 assert!(report.remainder_elapsed_s > 0., "warm fixture crosses");
                 Some((report.accepted_pairs, report.rejected_pairs))
             }
-            super::GenericColdOutcome::Cold { .. } => None,
+            super::GenericColdOutcome::Cold { .. }
+            | super::GenericColdOutcome::CommonNode { .. } => None,
         };
         let stats = guard.stats();
         if let Some((accepted, rejected)) = phase_counts {
@@ -3679,6 +4240,49 @@ println!(
                 .expect("already-isothermal next clock");
         assert_eq!(next_heat.to_bits(), 0_f64.to_bits());
         assert!(matches!(next, super::GenericColdOutcome::Phase(_)));
+    }
+
+    #[test]
+    fn ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary() {
+        // NG45: ordinary GenericCold may enter V2 just above one covered
+        // kg m^-2, but it never evaluates a resolved optical stage at or
+        // below suspension.  The qualified finite-slab response carries the
+        // crossing through an explicit common-node outcome.
+        let (owner, mut interval, mut snow, fraction) = generic_cold_fixture();
+        let initial_mass = fraction * 1.05;
+        snow.upper_mass = AreaMass::try_new(initial_mass).expect("positive ice");
+        snow.upper_enthalpy = AreaEnergy::try_new(-2100. * initial_mass * 4.).expect("cold ice");
+        interval.forcing.boundary_temperature = TemperatureKelvin::try_new(275.).expect("cold air");
+        interval.forcing.specific_humidity_kg_kg = 0.;
+        interval.boundary.wind_m_s = 20.;
+        let prepared = crate::ColdThermalPrepared::continuous_actual_longwave(
+            fraction,
+            interval.forcing.lw_down_w_m2,
+        )
+        .expect("prepared");
+        let solar =
+            super::super::ColdSolarPrepared::continuous_actual_shortwave(fraction, [0.; 4], None)
+                .expect("solar");
+        let result =
+            super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar);
+        let (_, mass, heat, outcome) = result.expect("NG45 common-node outcome");
+        assert_eq!(mass.to_bits(), 0_f64.to_bits());
+        assert_eq!(heat.to_bits(), 0_f64.to_bits());
+        let super::GenericColdOutcome::CommonNode {
+            node,
+            prefix_elapsed_s,
+            common_elapsed_s,
+            remainder_s,
+            ..
+        } = outcome
+        else {
+            panic!("NG45 expected common-node outcome");
+        };
+        assert_eq!(node.snow_ice.to_bits(), 0_f64.to_bits());
+        assert!(prefix_elapsed_s > 0. && common_elapsed_s > 0. && remainder_s > 0.);
+        assert!(
+            (prefix_elapsed_s + common_elapsed_s + remainder_s - interval.duration_s).abs() < 1e-6
+        );
     }
 
     macro_rules! assert_generic_cold_warming_endpoint {
@@ -3898,7 +4502,7 @@ println!(
                     &mut rejected,
                 )
                 .expect("exact boundary dispatch"),
-            std::ops::ControlFlow::Break(())
+            std::ops::ControlFlow::Break(StageBoundary::ColdCrossing)
         ));
         assert_eq!(
             trial.heat().to_bits(),

@@ -1,0 +1,9 @@
+{
+  "binary_sha256": "0a63482af0072252242ff27f37ea2ea1c98341d3bc69b38ecd81bdadddff1717",
+  "script_sha256": "bf53ccfd60d1c31cefc9ec6c20781f64cd06d532575f047a035f56aa0fda191e",
+  "inputs": {
+    "case.run": "de4cc6ec6bc3ca09343431965a84a9f6dfefa964525d8397ef20a782d0047672",
+    "four-day-dry-restart-v2.json": "15eff20529f6930bd7054095f75a56a0ae1cfe4cc091a1ba554ed3f78cf02b47"
+  },
+  "scope": "mechanical CLI continuation; concurrent runtime is not deployment timing"
+}

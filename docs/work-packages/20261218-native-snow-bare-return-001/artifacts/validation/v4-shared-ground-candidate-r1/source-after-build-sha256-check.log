@@ -1,0 +1,4 @@
+crates/openwepp-hillslope-output/src/native_daily_sink.rs: OK
+crates/openwepp-runner/src/hillslope/supplied_native_publication.rs: OK
+crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs: OK
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: OK

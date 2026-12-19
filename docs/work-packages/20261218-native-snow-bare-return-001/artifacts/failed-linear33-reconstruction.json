@@ -1,0 +1,11 @@
+{
+  "status": "exact rejected asset reconstructed; no original assembly-source-byte claim",
+  "sha256": "c2e2973f35e71bc941f93db5d75f4d0d54eb83651fae0e4edbe6c6acbff3ad8a",
+  "bytes": 18454611,
+  "source_sha256": {
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/reconstruct_failed_linear33.py": "2e642c5ab7d1995554b7e8662c63370f6a501043b0bd79462e55e02058cdec66",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/assemble_unresolved_sqrt65_order32.snapshot.py": "740df7b7e55a2f3efaa068fedf04eeda5d8831b086a57681db07491a1076f2a3",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order32.npz": "b979b0caf2744c58ba74f8db2635e4f3f80c05e70bc2f7930a904e6cfa686808",
+    "/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7"
+  }
+}

@@ -1,0 +1,1 @@
+cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/index.before.diff docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/index.after.diff 

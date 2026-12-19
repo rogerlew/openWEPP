@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{
+  "exception": "KeyError",
+  "message": "'3'",
+  "schema": "openwepp.independent-wet-bare-continuation",
+  "source_sha256": "dc65b1fe0d5d87b005dc7f89900f56db2b242fb25bc2111520f0f0a7458a0ea9",
+  "status": "FIRST_FAILURE"
+}

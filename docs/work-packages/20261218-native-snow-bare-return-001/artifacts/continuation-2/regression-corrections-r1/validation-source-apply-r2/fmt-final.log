@@ -1,0 +1,41 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:4518:
+             assert!(wb14.runoff_energy.as_j_m2().is_finite());
+         }
+         let hourly = first.receipt_snapshots().collect::<Vec<_>>();
+-        assert!(packets[0]
+-            .native_ground_day_input
+-            .as_ref()
+-            .expect("packet")
+-            .rain_receipts
+-            .iter()
+-            .all(|rain| rain.mass.as_kg_m2() > 0.0));
++        assert!(
++            packets[0]
++                .native_ground_day_input
++                .as_ref()
++                .expect("packet")
++                .rain_receipts
++                .iter()
++                .all(|rain| rain.mass.as_kg_m2() > 0.0)
++        );
+         let daily_infiltration = hourly
+             .iter()
+             .map(|receipt| receipt.wb14_partition().infiltration_mass.as_kg_m2())
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:4531:
+             .sum::<f64>();
+         assert!(daily_infiltration > 0.0 && daily_infiltration <= 0.1 + 1e-12);
+-        assert!(hourly
+-            .iter()
+-            .any(|receipt| receipt.wb14_partition().runoff_mass.as_kg_m2() > 0.0));
++        assert!(
++            hourly
++                .iter()
++                .any(|receipt| receipt.wb14_partition().runoff_mass.as_kg_m2() > 0.0)
++        );
+         assert!(
+             hourly
+                 .iter()

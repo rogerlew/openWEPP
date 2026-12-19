@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{"status": "PASS_COMPOSED_OWNERWISE_RAW_FOLDS", "output": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/composed-ownerwise-full96.json", "source_sha256": "d69e1605bc1325f7e7690b094ed9a5155b14755581f5f2594c362cc1d4736435"}

@@ -1,0 +1,789 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+index 2a9a9f3a8..01c1f0708 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+@@ -3221,6 +3221,7 @@ impl DirectRunFrame {
+ 
+     /// Exports a committed supplied-V2 prefix.  Unlike the RME checkpoint,
+     /// this requires the ordinary supplied binding and its private cold seal.
++    #[allow(clippy::too_many_lines)] // Checkpoint custody predicates are intentionally adjacent before serialization.
+     pub fn serialize_supplied_native_v2_checkpoint(
+         &self,
+         lane_index: usize,
+@@ -3338,6 +3339,7 @@ impl DirectRunFrame {
+     /// reparsed and qualified every day. The fresh cold-run seal is installed
+     /// here, never serialized, so a prior process identity cannot cross the
+     /// restart boundary.
++    #[allow(clippy::too_many_lines)] // Authentication, canonicalization, and install remain one fail-closed restore transaction.
+     pub fn restore_supplied_native_v2_checkpoint_bytes(
+         &mut self,
+         lane_index: usize,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index 2a0717560..8578bd0ac 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -4067,11 +4067,12 @@ enum WarmWetSupport {
+ /// Revision-45 support for the single snow-free Euler controller.  It is kept
+ /// outside `stage_rates`: common-node RK4 also obtains those physical rates,
+ /// but it is not an ordinary snow-free Euler piece.
++#[allow(clippy::float_cmp)] // Warm support applies only to exact no-vapor/no-ice phase identities.
+ fn warm_wet_step_limit(
+     s: &NativeGroundState,
+     p: &NativeGroundParameters,
+     b: &NativeGroundBoundary,
+-    _f: &NativeGroundForcing,
++    forcing: &NativeGroundForcing,
+     rain: Option<&NativeGroundHourlyRainReceipt>,
+     rates: &StageRates,
+ ) -> Result<WarmWetSupport, NativeGroundError> {
+@@ -4114,7 +4115,7 @@ fn warm_wet_step_limit(
+         0,
+     )?;
+     let top = 1.0 / (p.litter_depth_m / kl + p.soil_depth_m[0] / ksoil);
+-    let rho = b.pressure_pa / (287.05 * _f.boundary_temperature.as_kelvin());
++    let rho = b.pressure_pa / (287.05 * forcing.boundary_temperature.as_kelvin());
+     let atmospheric = rho * 1004.64 * conductance(b)?;
+     let radiation = 4.0 * b.emissivity * SIGMA * 320.0_f64.powi(3);
+     let dry_capacity =
+@@ -4126,6 +4127,7 @@ fn warm_wet_step_limit(
+     Ok(WarmWetSupport::Limited(limit.min(900.0)))
+ }
+ 
++#[allow(clippy::float_cmp)] // The certificate rejects any exact mass or phase change in the warm Euler regime.
+ fn warm_wet_candidate_certificate(
+     start: &NativeGroundState,
+     end: &NativeGroundState,
+@@ -4631,10 +4633,8 @@ fn event_resolved_piece(
+     // A canonical zero receipt is physically no ingress.  It therefore follows
+     // the same checked Euler operation as the rain-free route, so every coarse,
+     // fine, and localization replay refreshes revision-45 warm support.
+-    if rain.is_none()
+-        || rain.is_some_and(|receipt| {
+-            receipt.mass.as_kg_m2() == 0.0 && receipt.enthalpy.as_j_m2() == 0.0
+-        })
++    if rain
++        .is_none_or(|receipt| receipt.mass.as_kg_m2() == 0.0 && receipt.enthalpy.as_j_m2() == 0.0)
+     {
+         let (state, receipt) = elementary(s, p, b, f, rain, h)?;
+         closure(s, &state, p, &receipt)?;
+@@ -7126,8 +7126,8 @@ mod tests {
+         assert!(
+             matches!(
+                 outward_result,
+-                Err(TrialFailure::NumericalSupportLimited)
+-                    | Err(TrialFailure::Guard(NativeGroundError::Numerical(
++                Err(TrialFailure::NumericalSupportLimited
++                    | TrialFailure::Guard(NativeGroundError::Numerical(
+                         "litter thermal boundary outward"
+                     )))
+             ),
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs
+index 4143cc032..f16fafb75 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs
+@@ -426,6 +426,7 @@ where
+ /// evaluated anew at every classical RK4 stage.  This changes only the event
+ /// localization, not the finite projector or the outgoing time controller.
+ #[allow(clippy::too_many_lines)] // The required coarse/fine/replay certificate is deliberately adjacent.
++#[allow(clippy::large_types_passed_by_value)] // Copy ledger snapshots preserve independent replay operands.
+ fn localize_phase_boundary<F>(
+     start: CommonNodeState,
+     prefix: CommonNodeIntegrals,
+@@ -591,7 +592,7 @@ where
+         let fine_replay_state = states_agree(fine_state, replay_state, dx);
+         let fine_replay_integrals = fine_i.agrees(replay_i, dx);
+         let fine_replay_time = (fine_t - replay_t).abs() <= dx * 1e-6;
+-        let progress = fine_t >= COMMON_NODE_MIN_STEP_S || x + dx == 1.;
++        let progress = fine_t >= COMMON_NODE_MIN_STEP_S || (x + dx).to_bits() == 1_f64.to_bits();
+         if coarse_fine_state
+             && coarse_fine_integrals
+             && coarse_fine_time
+@@ -643,6 +644,7 @@ enum PhaseStepOutcome {
+     Retry,
+ }
+ 
++#[allow(clippy::large_types_passed_by_value)] // Copy ledger snapshots keep each RK tableau stage immutable.
+ fn rk4_phase_step<F>(
+     ha: f64,
+     start: CommonNodeState,
+@@ -713,6 +715,7 @@ where
+     })
+ }
+ 
++#[allow(clippy::large_types_passed_by_value)] // The stage callback receives a self-contained immutable ledger snapshot.
+ fn phase_stage<F>(
+     ha: f64,
+     state: CommonNodeState,
+@@ -794,6 +797,8 @@ fn states_agree(coarse: CommonNodeState, fine: CommonNodeState, weight: f64) ->
+         && (coarse.temperature_k - fine.temperature_k).abs() <= weight * 1e-9
+ }
+ 
++#[allow(clippy::large_types_passed_by_value)] // Copy ledger snapshots preserve independent replay operands.
++#[allow(clippy::too_many_lines)] // Coarse/fine/asymmetric replay remains one auditable atomic localization transaction.
+ fn localize_exhaustion<F>(
+     start: CommonNodeState,
+     prefix: CommonNodeIntegrals,
+@@ -950,7 +955,7 @@ where
+         let fine_replay_state = states_agree(fine_state, replay_state, dx);
+         let fine_replay_integrals = fine_i.agrees(replay_i, dx);
+         let fine_replay_time = (fine_t - replay_t).abs() <= dx * 1e-6;
+-        let progress = fine_t >= COMMON_NODE_MIN_STEP_S || x + dx == 1.;
++        let progress = fine_t >= COMMON_NODE_MIN_STEP_S || (x + dx).to_bits() == 1_f64.to_bits();
+         if coarse_fine_state
+             && coarse_fine_integrals
+             && coarse_fine_time
+@@ -992,6 +997,7 @@ where
+     }))
+ }
+ 
++#[allow(clippy::large_enum_variant)] // The allocation-free adaptive result preserves certified state/ledger pairing.
+ #[derive(Clone, Copy)]
+ enum MassStepOutcome {
+     Complete {
+@@ -1002,6 +1008,7 @@ enum MassStepOutcome {
+     Retry,
+ }
+ 
++#[allow(clippy::large_types_passed_by_value)] // Copy ledger snapshots preserve the RK tableau's immutable receipts.
+ fn rk4_mass_step<F>(
+     sa: f64,
+     start: CommonNodeState,
+@@ -1075,6 +1082,8 @@ where
+     })
+ }
+ 
++#[allow(clippy::float_cmp)] // The endpoint plateau is a contract-defined exact binary64 state identity.
++#[allow(clippy::large_types_passed_by_value)] // The callback receives an immutable self-contained ledger receipt.
+ fn mass_stage<F>(
+     sa: f64,
+     state: CommonNodeState,
+@@ -1086,9 +1095,9 @@ fn mass_stage<F>(
+ where
+     F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
+ {
+-    let stage = stage_at(state, prefix)?;
+-    let melt = stage.rates.power_w_m2 / super::LF - stage.rates.litter_liquid_vapor;
+-    let v_s = stage.rates.snow_ice_vapor - melt;
++    let response = stage_at(state, prefix)?;
++    let melt = response.rates.power_w_m2 / super::LF - response.rates.litter_liquid_vapor;
++    let v_s = response.rates.snow_ice_vapor - melt;
+     let endpoint_plateau = endpoint
+         // The exact S=0 coordinate owns a one-sided plateau derivative, but
+         // only at the canonical full-liquid Tf boundary.  This is deliberately
+@@ -1104,10 +1113,14 @@ where
+         return Ok(None);
+     }
+     let scale = sa / -v_s;
+-    if !(scale.is_finite() && scale > 0. && stage.max_step_s.is_finite() && stage.max_step_s > 0.) {
++    if !(scale.is_finite()
++        && scale > 0.
++        && response.max_step_s.is_finite()
++        && response.max_step_s > 0.)
++    {
+         return Ok(None);
+     }
+-    let mut rates = stage.rates;
++    let mut rates = response.rates;
+     rates.snow_ice_vapor *= scale;
+     rates.litter_liquid_vapor *= scale;
+     rates.litter_ice_vapor *= scale;
+@@ -1121,9 +1134,10 @@ where
+         // melt, and v_s checks above; no ordinary bare state receives melt.
+         rates.integrals.melt = melt * scale;
+     }
+-    Ok(Some((rates, scale, stage.max_step_s)))
++    Ok(Some((rates, scale, response.max_step_s)))
+ }
+ 
++#[allow(clippy::large_types_passed_by_value)] // A Copy rate receipt avoids aliasing among RK projection stages.
+ fn project_mass(
+     start: CommonNodeState,
+     dx: f64,
+@@ -1153,6 +1167,7 @@ fn project_mass(
+     Ok(state)
+ }
+ 
++#[allow(clippy::large_enum_variant)] // The allocation-free adaptive result preserves certified state/ledger pairing.
+ #[derive(Clone, Copy)]
+ enum StepOutcome {
+     Surviving {
+@@ -1170,6 +1185,7 @@ enum CommonNodeBoundary {
+     LiquidZero,
+ }
+ 
++#[allow(clippy::large_types_passed_by_value)] // The finite projector consumes an immutable RK rate receipt.
+ fn project_stage(
+     start: CommonNodeState,
+     dt_s: f64,
+@@ -1215,6 +1231,7 @@ fn project_stage(
+     }
+ }
+ 
++#[allow(clippy::large_types_passed_by_value)] // RK4 coefficients are copied so each stage remains an immutable receipt.
+ fn blended(
+     a: CommonNodeRates,
+     b: CommonNodeRates,
+@@ -1246,6 +1263,7 @@ fn blended(
+     }
+ }
+ 
++#[allow(clippy::large_types_passed_by_value)] // The adaptive stage callback receives an immutable ledger snapshot.
+ fn rk4_step<F>(
+     start: CommonNodeState,
+     prefix_integrals: CommonNodeIntegrals,
+@@ -1492,6 +1510,8 @@ pub(super) fn validate_reported_state(
+ /// signed inward W m^-2. `q_lw` is liquid-facing litter vapor; `q_li` is
+ /// ice-facing litter vapor. The projection is intentionally not a clipping
+ /// operator: invalid donor/capacity states fail before mutation.
++#[allow(clippy::similar_names)] // `q_li` and `q_si` are canonical litter-ice and snow-ice flux symbols.
++#[allow(clippy::too_many_lines)] // All input guards and phase allocations precede mutation in one atomic projection.
+ pub(super) fn project_finite(
+     state: CommonNodeState,
+     dt_s: f64,
+@@ -1679,8 +1699,10 @@ mod tests {
+         assert!(states_agree(before, perturbed, 0.5));
+         assert!(!states_agree(before, perturbed, 0.25));
+ 
+-        let mut coarse = CommonNodeIntegrals::default();
+-        coarse.snow_ice_vapor_in = 0.5e-9;
++        let coarse = CommonNodeIntegrals {
++            snow_ice_vapor_in: 0.5e-9,
++            ..CommonNodeIntegrals::default()
++        };
+         assert!(coarse.agrees(CommonNodeIntegrals::default(), 0.5));
+         assert!(!coarse.agrees(CommonNodeIntegrals::default(), 0.25));
+     }
+@@ -1709,7 +1731,6 @@ mod tests {
+                 soil_top_credit: 3.,
+                 ..CommonNodeIntegrals::default()
+             },
+-            ..CommonNodeRates::default()
+         };
+         let CommonNodeAdvance {
+             state: after,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+index f2214d1df..d38a9e1f9 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+@@ -278,6 +278,7 @@ pub struct NativeGroundCommonNodeContactProjection {
+     pub meltwater_enthalpy_to_litter_j_m2: f64,
+ }
+ 
++#[allow(clippy::large_enum_variant)] // The public outcome carries one atomic common-node ledger without heap indirection.
+ #[derive(Debug, Clone, PartialEq)]
+ pub enum GenericColdOutcome {
+     Cold {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+index d32ff055d..398dc3725 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+@@ -136,8 +136,7 @@ impl ColdRawBasis {
+                     BASIS_LEN,
+                     WAVE_COUNT,
+                     MASS_COUNT,
+-                    4.0,
+-                    11.0,
++                    4.0..=11.0,
+                 )
+             })
+             .clone()
+@@ -153,8 +152,7 @@ impl ColdRawBasis {
+                     BASIS_LEN,
+                     WAVE_COUNT,
+                     MASS_COUNT,
+-                    1.0,
+-                    4.0,
++                    1.0..=4.0,
+                 )
+             })
+             .clone()
+@@ -187,11 +185,11 @@ impl ColdRawBasis {
+             BASIS_V3_LEN,
+             WAVE_COUNT_V3,
+             UNRESOLVED_MASS_COUNT,
+-            0.0,
+-            1.0,
++            0.0..=1.0,
+         )
+     }
+ 
++    #[allow(clippy::float_cmp)] // The 0..1 successor basis identity is a canonical discrete asset classification.
+     fn validate(
+         bytes: &'static [u8],
+         basis_id: &[u8],
+@@ -199,9 +197,10 @@ impl ColdRawBasis {
+         basis_len: usize,
+         wave_count: usize,
+         mass_count: usize,
+-        support_min_kg_m2: f64,
+-        support_max_kg_m2: f64,
++        support_kg_m2: std::ops::RangeInclusive<f64>,
+     ) -> Result<Self, ColdRawOpticsError> {
++        let support_min_kg_m2 = *support_kg_m2.start();
++        let support_max_kg_m2 = *support_kg_m2.end();
+         if bytes.len() != basis_len {
+             return Err(ColdRawOpticsError::BasisLength);
+         }
+@@ -736,6 +735,7 @@ pub struct ColdThermalPrepared {
+ }
+ 
+ impl ColdThermalPrepared {
++    #[allow(clippy::too_many_lines)] // Coupled angular qualification keeps every admissibility bound beside its source basis.
+     pub fn from_actual_longwave(
+         basis: ColdRawBasis,
+         cover_fraction: f64,
+@@ -1312,7 +1312,7 @@ fn coarse_2d(mass_nodes: &[f64], values: &[f64]) -> Result<Vec<f64>, ColdRawOpti
+     if mass_nodes.len() < 3 || mass_nodes.len() % 2 == 0 || values.len() != mass_nodes.len() * 17 {
+         return Err(ColdRawOpticsError::Domain("thermal coarse tensor layout"));
+     }
+-    let coarse_count = (mass_nodes.len() + 1) / 2;
++    let coarse_count = mass_nodes.len().div_ceil(2);
+     let coarse_mass: Vec<f64> = (0..coarse_count).map(|i| mass_nodes[2 * i]).collect();
+     let coarse_temp: Vec<f64> = (0..9)
+         .map(|i| ((2 * i) as f64 * std::f64::consts::PI / 16.).cos())
+@@ -1502,8 +1502,7 @@ mod qualification_tests {
+                 super::BASIS_LEN,
+                 super::WAVE_COUNT,
+                 super::MASS_COUNT,
+-                1.0,
+-                4.0,
++                1.0..=4.0,
+             ),
+             Err(ColdRawOpticsError::BasisLength)
+         ));
+@@ -1519,8 +1518,7 @@ mod qualification_tests {
+                 super::BASIS_LEN,
+                 super::WAVE_COUNT,
+                 super::MASS_COUNT,
+-                1.0,
+-                4.0
++                1.0..=4.0
+             ),
+             Err(ColdRawOpticsError::BasisHeader)
+         ));
+@@ -1532,8 +1530,7 @@ mod qualification_tests {
+                 super::BASIS_LEN,
+                 super::WAVE_COUNT,
+                 super::MASS_COUNT,
+-                1.0,
+-                4.0
++                1.0..=4.0
+             ),
+             Err(ColdRawOpticsError::BasisDigest)
+         ));
+@@ -1545,8 +1542,7 @@ mod qualification_tests {
+                 super::BASIS_LEN,
+                 super::WAVE_COUNT,
+                 super::MASS_COUNT,
+-                1.0,
+-                4.0
++                1.0..=4.0
+             ),
+             Err(ColdRawOpticsError::BasisLayout)
+         ));
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs
+index 9b7ebbd2d..6620557cc 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs
+@@ -293,8 +293,7 @@ pub(super) fn boundary_response(
+         albedo,
+         direct,
+         diffuse,
+-        1.,
+-        11.,
++        1. ..=11.,
+         "ordinary layer",
+     )
+ }
+@@ -314,8 +313,7 @@ pub(super) fn unresolved_boundary_response(
+         albedo,
+         direct,
+         diffuse,
+-        0.,
+-        1.,
++        0. ..=1.,
+         "unresolved layer",
+     )
+ }
+@@ -326,8 +324,7 @@ fn boundary_response_in_regime(
+     albedo: f64,
+     direct: f64,
+     diffuse: f64,
+-    mass_min: f64,
+-    mass_max: f64,
++    mass_domain: std::ops::RangeInclusive<f64>,
+     layer_domain: &'static str,
+ ) -> Result<SlabResponse, SolarSlabError> {
+     if layers.len() != 1
+@@ -351,7 +348,7 @@ fn boundary_response_in_regime(
+     for layer in layers {
+         if !layer.cover_fraction.is_finite()
+             || e(f(layer.cover_fraction)?.cmp(&cover))? != Ordering::Equal
+-            || !(mass_min..=mass_max).contains(&layer.covered_mass_kg_m2)
++            || !mass_domain.contains(&layer.covered_mass_kg_m2)
+         {
+             return Err(SolarSlabError::Domain(layer_domain));
+         }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+index f4227f79a..a644144ec 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+@@ -8,6 +8,7 @@ use super::super::{
+     mass, qsat, soil_inverse, stage_rates, temp, validate_pretrial,
+ };
+ 
++#[allow(clippy::large_types_passed_by_value)] // The integral is an immutable accepted common-node receipt.
+ fn common_node_ground_state(
+     origin: &NativeGroundState,
+     node: CommonNodeState,
+@@ -45,6 +46,8 @@ struct CommonNodeSurface<'a> {
+ }
+ 
+ impl CommonNodeSurface<'_> {
++    #[allow(clippy::large_types_passed_by_value)] // Each stage owns an immutable cumulative receipt.
++    #[allow(clippy::too_many_lines)] // Surface fluxes and their gross ledger receipt are one atomic physical stage.
+     fn stage(
+         &self,
+         node: CommonNodeState,
+@@ -60,7 +63,12 @@ impl CommonNodeSurface<'_> {
+         )
+         .map_err(|_| Error::Unsupported("ordinary common-node ground rates"))?;
+         let covered_mass = node.snow_ice / self.fraction;
+-        let [snow_sw, snow_lw, floor_sw_delta, floor_lw] = radiation_prepared(
++        let [
++            snow_shortwave,
++            snow_longwave,
++            floor_sw_delta,
++            floor_longwave,
++        ] = radiation_prepared(
+             Optics::GenericCold,
+             covered_mass,
+             node.temperature_k,
+@@ -79,19 +87,23 @@ impl CommonNodeSurface<'_> {
+         let snow_sensible = transfer * 1004.64 * (air - node.temperature_k);
+         let exposed = 1. - self.fraction;
+         let q_lw = -exposed * rates.el;
+-        let q_li = -exposed * rates.ei;
++        let litter_ice_vapor = -exposed * rates.ei;
+         let ice_vapor_energy = q_si
+             * (LF + 2.501e6 + CPV * ((if q_si >= 0. { air } else { node.temperature_k }) - TF));
+         let liquid_vapor_energy = q_lw * rates.hv_l;
+-        let litter_ice_vapor_energy = q_li * rates.hv_i;
+-        let power = snow_sw + snow_lw + rates.qsw + floor_sw_delta + floor_lw
++        let litter_ice_vapor_energy = litter_ice_vapor * rates.hv_i;
++        let power = snow_shortwave + snow_longwave + rates.qsw + floor_sw_delta + floor_longwave
+             - rates.faces[0]
+             - exposed * rates.sensible
+             + snow_sensible
+             + ice_vapor_energy
+             + liquid_vapor_energy
+             + litter_ice_vapor_energy;
+-        if !power.is_finite() || !q_si.is_finite() || !q_lw.is_finite() || !q_li.is_finite() {
++        if !power.is_finite()
++            || !q_si.is_finite()
++            || !q_lw.is_finite()
++            || !litter_ice_vapor.is_finite()
++        {
+             return Err(Error::Numerical("ordinary common-node surface rates"));
+         }
+         let plateau =
+@@ -113,21 +125,21 @@ impl CommonNodeSurface<'_> {
+             rates: super::super::common_node::CommonNodeRates {
+                 snow_ice_vapor: q_si,
+                 litter_liquid_vapor: q_lw,
+-                litter_ice_vapor: q_li,
++                litter_ice_vapor,
+                 power_w_m2: power,
+                 integrals: CommonNodeIntegrals {
+                     snow_ice_vapor_in: q_si.max(0.),
+                     snow_ice_vapor_out: (-q_si).max(0.),
+                     litter_liquid_vapor_in: q_lw.max(0.),
+                     litter_liquid_vapor_out: (-q_lw).max(0.),
+-                    litter_ice_vapor_in: q_li.max(0.),
+-                    litter_ice_vapor_out: (-q_li).max(0.),
++                    litter_ice_vapor_in: litter_ice_vapor.max(0.),
++                    litter_ice_vapor_out: (-litter_ice_vapor).max(0.),
+                     melt,
+                     freeze,
+-                    snow_shortwave: snow_sw,
+-                    snow_longwave: snow_lw,
++                    snow_shortwave,
++                    snow_longwave,
+                     litter_shortwave: rates.qsw + floor_sw_delta,
+-                    litter_longwave: floor_lw,
++                    litter_longwave: floor_longwave,
+                     snow_sensible,
+                     litter_sensible: -exposed * rates.sensible,
+                     sensible: snow_sensible - exposed * rates.sensible,
+@@ -880,6 +892,7 @@ impl Clock<'_> {
+         self.stage_with_endpoint(y, segment, x, false, rates)
+     }
+ 
++    #[allow(clippy::too_many_lines)] // Endpoint custody remains adjacent to the resolved stage's physical operands.
+     fn stage_with_endpoint(
+         &self,
+         y: &Ledger,
+@@ -1233,6 +1246,7 @@ impl Clock<'_> {
+         Ok(Some(std::ops::ControlFlow::Continue(())))
+     }
+ 
++    #[allow(clippy::too_many_arguments)] // The mass-coordinate stage explicitly names every canonical tableau operand.
+     fn mass_stage(
+         &self,
+         start: &Ledger,
+@@ -1604,6 +1618,7 @@ fn generic_phase_report(
+ }
+ 
+ impl Clock<'_> {
++    #[allow(clippy::too_many_lines)] // Coarse/two-half adaptive acceptance remains one auditable solver transaction.
+     fn integrate_outcome(
+         &self,
+         segment: Segment,
+@@ -2073,6 +2088,7 @@ fn close_generic_cold(
+     clippy::float_cmp,
+     reason = "the sealed 1800-s support, zero-SW domain, density, and forcing-bound response require exact custody"
+ )]
++#[allow(clippy::too_many_lines)] // The cold-to-common-node seam is a single atomic custody and conservation transaction.
+ pub(super) fn generic_cold_clock(
+     owner: &NativeGroundConsumer,
+     interval: &NativeGroundRunRequest,
+@@ -2136,7 +2152,9 @@ pub(super) fn generic_cold_clock(
+                 CommonNodeProjection::Exhausted(_) => {
+                     return Err(Error::Unsupported("ordinary unresolved bare remainder"));
+                 }
+-                _ => return Err(Error::Conservation("ordinary common-node contact")),
++                CommonNodeProjection::Surviving(_) => {
++                    return Err(Error::Conservation("ordinary common-node contact"));
++                }
+             };
+             let CommonNodeProjection::Surviving(_) =
+                 project_finite(contact, 0., 0., 0., 0., 0., &owner.parameters)?
+@@ -2185,7 +2203,7 @@ pub(super) fn generic_cold_clock(
+             // any common-node stage can run.  A pending/rejected successor
+             // basis remains an atomic typed failure; V1/V2 preparation is
+             // never a fallback at this seam.
+-            let _unresolved_thermal = ColdThermalPrepared::unresolved_actual_longwave(
++            let unresolved_thermal = ColdThermalPrepared::unresolved_actual_longwave(
+                 fraction,
+                 interval.forcing.lw_down_w_m2,
+             )
+@@ -2201,7 +2219,7 @@ pub(super) fn generic_cold_clock(
+                 parameters: &owner.parameters,
+                 interval,
+                 fraction,
+-                thermal: &_unresolved_thermal,
++                thermal: &unresolved_thermal,
+                 solar: &unresolved_solar,
+             };
+             let remaining_s = interval.duration_s - event.seconds;
+@@ -4158,8 +4176,8 @@ println!(
+                 assert!(report.remainder_elapsed_s > 0., "warm fixture crosses");
+                 Some((report.accepted_pairs, report.rejected_pairs))
+             }
+-            super::GenericColdOutcome::Cold { .. } => None,
+-            super::GenericColdOutcome::CommonNode { .. } => None,
++            super::GenericColdOutcome::Cold { .. }
++            | super::GenericColdOutcome::CommonNode { .. } => None,
+         };
+         let stats = guard.stats();
+         if let Some((accepted, rejected)) = phase_counts {
+diff --git a/crates/openwepp-hillslope-output/src/native_daily_sink.rs b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+index 3f1999a1f..d84c98eb8 100644
+--- a/crates/openwepp-hillslope-output/src/native_daily_sink.rs
++++ b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+@@ -803,6 +803,7 @@ fn render_native_daily_sink_phase_inner(
+ /// Version-4 emission owns the common-node branch explicitly.  It starts from
+ /// the independently closed hourly audit, then replaces every common-node
+ /// clock with its retained segmented custody before serialization.
++#[allow(clippy::too_many_lines)] // V4 rendering preserves all owner and gross-ledger fields in one schema transaction.
+ pub fn render_native_daily_sink_v4(
+     joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
+ ) -> Result<Vec<u8>, NativeDailySinkError> {
+@@ -870,7 +871,7 @@ pub fn render_native_daily_sink_v4(
+             let litter_drainage = if common.integrals.melt_kg_m2 == 0.0 {
+                 serde_json::Value::Null
+             } else {
+-                serde_json::json!({"receiver_id":"litter","mass_kg_m2":common.integrals.melt_kg_m2,"enthalpy_j_m2":333600.0*common.integrals.melt_kg_m2})
++                serde_json::json!({"receiver_id":"litter","mass_kg_m2":common.integrals.melt_kg_m2,"enthalpy_j_m2":333_600.0*common.integrals.melt_kg_m2})
+             };
+             rendered.push(serde_json::json!({"kind":"common_node_v4","common_node":{"identity":{"tile":clock.tile,"provider":clock.provider,"ordinal":clock.ordinal,"exact_start_seconds":clock.exact_start_seconds,"exact_end_seconds":clock.exact_end_seconds},"request_interval_id":record.request().interval.interval_id,"thermal_interval_id":record.identity().thermal_interval_id(),"cover_proposal_id":record.identity().cover_proposal_id(),"prefix_elapsed_s":common.prefix_elapsed_s,"common_elapsed_s":common.common_elapsed_s,"remainder_elapsed_s":common.remainder_elapsed_s,"pre":pre,"event":event,"post":post,"basis":clock_basis,"integrals":common_node_integrals(&common.integrals),"litter_drainage":litter_drainage,"ground":cold["ground"],"prefix_ground":prefix_ground,"prefix_snow":night_report(&common.prefix_snow),"contact_snow":snow_state(Some(&common.contact_snow)),"event_ground":state(&common.contact_ground,&common.contact_ground_phase)?,"contact_projection":common.contact_projection,"common_ground":common_ground,"bare_remainder":bare,"radiation":cold["radiation"],"endpoint_receipt":cold["endpoint_receipt"],"pre_cover":cold["pre_cover"],"post_cover":cold["post_cover"]}}));
+         } else if let Some(phase) = record.phase() {
+@@ -982,6 +983,7 @@ fn common_node_balance(
+     ))
+ }
+ 
++#[allow(clippy::too_many_arguments)] // The balance explicitly names its distinct stores and gross receipts.
+ fn common_balance_terms(
+     start_mass: f64,
+     end_mass: f64,
+@@ -1038,7 +1040,7 @@ fn common_node_state(
+ fn common_node_integrals(
+     value: &openwepp_hillslope_orchestrator::NativeGroundCommonNodeIntegralsReport,
+ ) -> serde_json::Value {
+-    serde_json::json!({"snow_ice_vapor_in_kg_m2":value.snow_ice_vapor_in_kg_m2,"snow_ice_vapor_out_kg_m2":value.snow_ice_vapor_out_kg_m2,"litter_liquid_vapor_in_kg_m2":value.litter_liquid_vapor_in_kg_m2,"litter_liquid_vapor_out_kg_m2":value.litter_liquid_vapor_out_kg_m2,"litter_ice_vapor_in_kg_m2":value.litter_ice_vapor_in_kg_m2,"litter_ice_vapor_out_kg_m2":value.litter_ice_vapor_out_kg_m2,"melt_kg_m2":value.melt_kg_m2,"freeze_kg_m2":value.freeze_kg_m2,"drainage_kg_m2":value.melt_kg_m2,"drainage_enthalpy_j_m2":333600.0*value.melt_kg_m2,"snow_sw_j_m2":value.snow_shortwave_j_m2,"snow_lw_j_m2":value.snow_longwave_j_m2,"litter_sw_j_m2":value.litter_shortwave_j_m2,"litter_lw_j_m2":value.litter_longwave_j_m2,"sensible_j_m2":value.sensible_j_m2,"soil_top_debit_j_m2":value.soil_top_debit_j_m2,"soil_top_credit_j_m2":value.soil_top_credit_j_m2,"ice_vapor_in_j_m2":value.ice_vapor_in_energy_j_m2,"ice_vapor_out_j_m2":value.ice_vapor_out_energy_j_m2,"liquid_vapor_in_j_m2":value.liquid_vapor_in_energy_j_m2,"liquid_vapor_out_j_m2":value.liquid_vapor_out_energy_j_m2,"litter_ice_vapor_in_j_m2":value.litter_ice_vapor_in_energy_j_m2,"litter_ice_vapor_out_j_m2":value.litter_ice_vapor_out_energy_j_m2})
++    serde_json::json!({"snow_ice_vapor_in_kg_m2":value.snow_ice_vapor_in_kg_m2,"snow_ice_vapor_out_kg_m2":value.snow_ice_vapor_out_kg_m2,"litter_liquid_vapor_in_kg_m2":value.litter_liquid_vapor_in_kg_m2,"litter_liquid_vapor_out_kg_m2":value.litter_liquid_vapor_out_kg_m2,"litter_ice_vapor_in_kg_m2":value.litter_ice_vapor_in_kg_m2,"litter_ice_vapor_out_kg_m2":value.litter_ice_vapor_out_kg_m2,"melt_kg_m2":value.melt_kg_m2,"freeze_kg_m2":value.freeze_kg_m2,"drainage_kg_m2":value.melt_kg_m2,"drainage_enthalpy_j_m2":333_600.0*value.melt_kg_m2,"snow_sw_j_m2":value.snow_shortwave_j_m2,"snow_lw_j_m2":value.snow_longwave_j_m2,"litter_sw_j_m2":value.litter_shortwave_j_m2,"litter_lw_j_m2":value.litter_longwave_j_m2,"sensible_j_m2":value.sensible_j_m2,"soil_top_debit_j_m2":value.soil_top_debit_j_m2,"soil_top_credit_j_m2":value.soil_top_credit_j_m2,"ice_vapor_in_j_m2":value.ice_vapor_in_energy_j_m2,"ice_vapor_out_j_m2":value.ice_vapor_out_energy_j_m2,"liquid_vapor_in_j_m2":value.liquid_vapor_in_energy_j_m2,"liquid_vapor_out_j_m2":value.liquid_vapor_out_energy_j_m2,"litter_ice_vapor_in_j_m2":value.litter_ice_vapor_in_energy_j_m2,"litter_ice_vapor_out_j_m2":value.litter_ice_vapor_out_energy_j_m2})
+ }
+ 
+ fn segment_ground(
+@@ -1571,6 +1573,7 @@ fn v3_record_body(record: &serde_json::Value) -> Result<&serde_json::Value, Nati
+ /// V4 retains three clock grammars.  This telescope deliberately consumes the
+ /// rendered gross operands, so public custody and the snow-only closure have
+ /// one ordered source of truth.
++#[allow(clippy::too_many_lines)] // The V4 residual reconstructs every snow/common ledger term together.
+ fn v4_snow_residuals(
+     records: &[serde_json::Value],
+ ) -> Result<serde_json::Value, NativeDailySinkError> {
+@@ -2432,15 +2435,15 @@ fn wb(
+ #[cfg(test)]
+ mod tests {
+     fn v4_common_clock(contact_melt: f64, contact_heat: f64) -> serde_json::Value {
+-        serde_json::json!({"common_node":{"pre":{"snow":{"mass_kg_m2":1.0,"enthalpy_j_m2":0.0}},"post":{"snow_ice_kg_m2":0.0},"endpoint_receipt":null,"prefix_snow":{"frost_kg_m2":0.0,"sublimation_kg_m2":0.0,"vapor_in_j_m2":0.0,"vapor_out_j_m2":0.0,"sw_j_m2":0.0,"lw_j_m2":0.0,"sensible_in_j_m2":0.0,"contact_in_j_m2":0.0},"integrals":{"snow_ice_vapor_in_kg_m2":0.0,"snow_ice_vapor_out_kg_m2":0.0,"melt_kg_m2":0.0,"ice_vapor_in_j_m2":0.0,"ice_vapor_out_j_m2":0.0,"snow_sw_j_m2":0.0,"snow_lw_j_m2":0.0,"sensible_j_m2":0.0,"drainage_enthalpy_j_m2":0.0},"contact_projection":{"snow_to_litter_melt_kg_m2":contact_melt,"litter_to_snow_heat_j_m2":contact_heat,"meltwater_enthalpy_to_litter_j_m2":333600.0},"common_ground":{"snow_contact_out_j_m2":0.0,"ledger":{"sensible_j_m2":0.0}}}})
++        serde_json::json!({"common_node":{"pre":{"snow":{"mass_kg_m2":1.0,"enthalpy_j_m2":0.0}},"post":{"snow_ice_kg_m2":0.0},"endpoint_receipt":null,"prefix_snow":{"frost_kg_m2":0.0,"sublimation_kg_m2":0.0,"vapor_in_j_m2":0.0,"vapor_out_j_m2":0.0,"sw_j_m2":0.0,"lw_j_m2":0.0,"sensible_in_j_m2":0.0,"contact_in_j_m2":0.0},"integrals":{"snow_ice_vapor_in_kg_m2":0.0,"snow_ice_vapor_out_kg_m2":0.0,"melt_kg_m2":0.0,"ice_vapor_in_j_m2":0.0,"ice_vapor_out_j_m2":0.0,"snow_sw_j_m2":0.0,"snow_lw_j_m2":0.0,"sensible_j_m2":0.0,"drainage_enthalpy_j_m2":0.0},"contact_projection":{"snow_to_litter_melt_kg_m2":contact_melt,"litter_to_snow_heat_j_m2":contact_heat,"meltwater_enthalpy_to_litter_j_m2":333_600.0},"common_ground":{"snow_contact_out_j_m2":0.0,"ledger":{"sensible_j_m2":0.0}}}})
+     }
+ 
+     #[test]
+     fn v4_common_snow_telescope_rejects_heat_melt_and_join_poison() {
+-        let valid = vec![v4_common_clock(1.0, 333600.0)];
++        let valid = vec![v4_common_clock(1.0, 333_600.0)];
+         assert!(super::v4_snow_residuals(&valid).is_ok());
+         let mut heat = valid.clone();
+-        heat[0]["common_node"]["contact_projection"]["litter_to_snow_heat_j_m2"] = 333601.0.into();
++        heat[0]["common_node"]["contact_projection"]["litter_to_snow_heat_j_m2"] = 333_601.0.into();
+         assert!(super::v4_snow_residuals(&heat).is_err());
+         let mut duplicate = valid.clone();
+         duplicate[0]["common_node"]["contact_projection"]["snow_to_litter_melt_kg_m2"] = 2.0.into();
+@@ -2469,8 +2472,8 @@ mod tests {
+             &integrals,
+         )
+         .expect("finite common-node report");
+-        assert_eq!(valid[0], 0.0);
+-        assert_eq!(valid[2], 0.0);
++        assert_eq!(valid[0].to_bits(), 0_f64.to_bits());
++        assert_eq!(valid[2].to_bits(), 0_f64.to_bits());
+         assert!(valid[1] > 0.0 && valid[3] > 0.0);
+ 
+         let external_energy = common_node_integrals(24.0);
+@@ -2482,8 +2485,9 @@ mod tests {
+                 &common_ground,
+                 &external_energy,
+             )
+-            .expect("finite external-energy poison")[2],
+-            0.0
++            .expect("finite external-energy poison")[2]
++                .to_bits(),
++            0_f64.to_bits()
+         );
+ 
+         let poisoned_owner = common_ground_state(2.0, 45.0, 3.5, 56.0);
+@@ -2495,8 +2499,9 @@ mod tests {
+                 &poisoned_owner,
+                 &integrals,
+             )
+-            .expect("finite owner-store poison")[2],
+-            0.0
++            .expect("finite owner-store poison")[2]
++                .to_bits(),
++            0_f64.to_bits()
+         );
+     }
+     use openwepp_hillslope_orchestrator::{
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native.rs b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+index 4c6f6fd37..e7ad33428 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+@@ -2204,6 +2204,7 @@ pub(crate) mod tests {
+     }
+ 
+     #[test]
++    #[allow(clippy::too_many_lines)] // The fixture retains a complete late-arrival publication transaction.
+     fn ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication() {
+         const CONTROL: &[u8] = include_bytes!(
+             "../../../../docs/work-packages/20261217-native-phase-publication-001/artifacts/mixed-control/ng40-late-arrival-v2-r3.json"
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+index c438bdb7a..862c22f91 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -643,6 +643,7 @@ fn validate_request(request: &NativeDayPublication<'_>) -> Result<(), NativeDayP
+     clippy::items_after_statements,
+     reason = "V2 key-order constants are intentionally local to the version-gated grammar branch."
+ )]
++#[allow(clippy::too_many_lines)] // Header identity and version-gated field custody remain one fail-closed grammar transaction.
+ fn validate_sink_header(
+     request: &NativeDayPublication<'_>,
+ ) -> Result<(), NativeDayPublicationError> {
+@@ -666,7 +667,7 @@ fn validate_sink_header(
+     {
+         return Err(NativeDayPublicationError::InvalidRequest("sink identity"));
+     }
+-    if matches!(sink.version, 2 | 3 | 4) {
++    if matches!(sink.version, 2..=4) {
+         let value = checked.clone();
+         let top = value
+             .as_object()
+@@ -769,6 +770,8 @@ fn v3_wire_object(
+         ))
+ }
+ 
++#[allow(clippy::too_many_lines)] // V4 body admission keeps clock chronology and common-node custody together.
++#[allow(clippy::items_after_statements)] // Version-gated wire-field constants remain beside the admitting branch.
+ fn validate_v4_common_node_body(
+     value: &serde_json::Value,
+     parameters: &openwepp_hillslope_orchestrator::NativeGroundParameters,
+@@ -907,6 +910,8 @@ fn validate_v4_common_node_body(
+     Ok(())
+ }
+ 
++#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
++#[allow(clippy::float_cmp)] // V4 gross receipt equality is an exact serialized custody predicate.
+ fn v4_common_gross_closure(
+     node: &serde_json::Map<String, serde_json::Value>,
+ ) -> Result<(), NativeDayPublicationError> {
+@@ -955,6 +960,8 @@ fn v4_common_gross_closure(
+     Ok(())
+ }
+ 
++#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
++#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // Exact JSON clock seconds are range-checked by the enclosing V4 grammar.
+ fn v4_validate_non_common_clocks(
+     value: &serde_json::Value,
+     clocks: &[serde_json::Value],
+@@ -1049,6 +1056,7 @@ fn v4_number(
+         ))
+ }
+ 
++#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
+ fn v4_basis(value: &serde_json::Value) -> Result<(), NativeDayPublicationError> {
+     let object = value
+         .as_object()
+@@ -1088,6 +1096,7 @@ fn v4_basis(value: &serde_json::Value) -> Result<(), NativeDayPublicationError>
+     Ok(())
+ }
+ 
++#[allow(clippy::float_cmp)] // Exact 1800-s duration is a serialized clock-custody identity.
+ fn v4_clock_id(value: &serde_json::Value) -> Result<u64, NativeDayPublicationError> {
+     let object = value
+         .as_object()
+@@ -1132,6 +1141,7 @@ fn v4_clock_id(value: &serde_json::Value) -> Result<u64, NativeDayPublicationErr
+         ))
+ }
+ 
++#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
+ fn v4_common_node_state(
+     value: Option<&serde_json::Value>,
+     parameters: &openwepp_hillslope_orchestrator::NativeGroundParameters,
+@@ -1162,6 +1172,7 @@ fn v4_common_node_state(
+     .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar"))
+ }
+ 
++#[allow(clippy::items_after_statements)] // Wire-field constants remain adjacent to their version-gated grammar branch.
+ fn v4_integrals(value: Option<&serde_json::Value>) -> Result<(), NativeDayPublicationError> {
+     let object = value.and_then(serde_json::Value::as_object).ok_or(
+         NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar"),
+@@ -1221,6 +1232,7 @@ fn v4_integrals(value: Option<&serde_json::Value>) -> Result<(), NativeDayPublic
+     Ok(())
+ }
+ 
++#[allow(clippy::float_cmp)] // Serialized remainder duration is an exact V4 clock-custody identity.
+ fn v4_segment_joins(
+     node: &serde_json::Map<String, serde_json::Value>,
+ ) -> Result<(), NativeDayPublicationError> {

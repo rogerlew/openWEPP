@@ -1,0 +1,61 @@
+{
+  "status": "PROSPECTIVE; no fixture execution",
+  "preserve_original_vectors": "original q0 remain typed Unsupported+fullrollback; new supported cases distinct",
+  "exhaustion": {
+    "q": 0.003,
+    "air": 273.15,
+    "lw": 315.6578223110714,
+    "M_cases": [
+      0.1,
+      0,
+      0.06
+    ],
+    "T_bounds": [
+      273.15,
+      273.154
+    ],
+    "band": [
+      0.001394049932323908,
+      0.0037606034230973635
+    ]
+  },
+  "contact_deficit": {
+    "q": 0.003,
+    "air": 273.15,
+    "lw": 315.6578223110714,
+    "M": 0.05,
+    "T_bounds": [
+      273.15,
+      273.171
+    ],
+    "band": [
+      0.0003891528403149076,
+      0.0037606034230973635
+    ]
+  },
+  "wet_contact": {
+    "q": 0.0043,
+    "air": 276.0,
+    "lw": 329.03952147189295,
+    "M": 0.175,
+    "prefix_T": 276.1466694755427,
+    "litter_T_bounds": [
+      275.5,
+      276.2
+    ],
+    "soil_T_bounds": [
+      273.15,
+      276.2
+    ],
+    "band": [
+      0.003885774206148324,
+      0.004455545474438371
+    ],
+    "lower_bound_sensible_gain": 51.26382395261331,
+    "lower_bound_radiative_gain": 2.2827580641008214,
+    "upper_bound_conductive_loss": 11.780843750000114
+  },
+  "unchanged_prefix": "all mass/H/cache/contact inputs and exact prefix assertions unchanged; only explicitly separate post-prefix thermal forcing differs",
+  "rollback_case12": "originalq0/radiation1e6 now Unsupported warm wet active vapor, before Numerical domain; exactstate rollback retained",
+  "localizer": "retain original frozen-root assertion; original warm thin q0 fine_probe must assert canonical Unsupported instead of ineligible liquid-withdrawal-support success; do not bypass guard"
+}

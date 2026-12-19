@@ -1,0 +1,6 @@
+{
+  "script": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/assemble_unresolved_sqrt65_order64_candidate.py",
+  "sha256": "5417ecc247120978afe359a025c38cd8e6c2cfa574bcb990cbf74f4ea46ea228",
+  "output": "candidate-sqrt65-order64-v3.bin",
+  "status": "prepared only, not production admission; exact source V1 tail unchanged"
+}

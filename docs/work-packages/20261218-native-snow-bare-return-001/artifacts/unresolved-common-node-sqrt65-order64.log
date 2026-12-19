@@ -1,0 +1,83 @@
+0 17344
+300 17344
+600 17344
+900 17344
+1200 17344
+1500 17344
+1800 17344
+2100 17344
+2400 17344
+2700 17344
+3000 17344
+3300 17344
+3600 17344
+3900 17344
+4200 17344
+4500 17344
+4800 17344
+5100 17344
+5400 17344
+5700 17344
+6000 17344
+6300 17344
+6600 17344
+6900 17344
+7200 17344
+7500 17344
+7800 17344
+8100 17344
+8400 17344
+8700 17344
+9000 17344
+9300 17344
+9600 17344
+9900 17344
+10200 17344
+10500 17344
+10800 17344
+11100 17344
+11400 17344
+11700 17344
+12000 17344
+12300 17344
+12600 17344
+12900 17344
+13200 17344
+13500 17344
+13800 17344
+14100 17344
+14400 17344
+14700 17344
+15000 17344
+15300 17344
+15600 17344
+15900 17344
+16200 17344
+16500 17344
+16800 17344
+17100 17344
+{'raw': '/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order64-raw.npz', 'residual_abs_min': 0.0, 'residual_abs_max': 2.99749114418546e-12, 'worst_residual_index': (225, 0, 63, 1)}
+passive (17344, 2, 65, 5) (17344, 2, 65, 4)
+	Command being timed: ".venv/bin/python docs/work-packages/20261218-native-snow-bare-return-001/artifacts/capture_unresolved_common_node_sqrt65_order64.py 64"
+	User time (seconds): 24203.74
+	System time (seconds): 59.51
+	Percent of CPU this job got: 797%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 50:44.00
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 547736
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 23788287
+	Voluntary context switches: 32735
+	Involuntary context switches: 108881
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 360504
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

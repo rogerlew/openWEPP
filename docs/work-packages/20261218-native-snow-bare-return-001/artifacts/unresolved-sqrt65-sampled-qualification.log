@@ -1,0 +1,121 @@
+{
+  "mass_axis": {
+    "max_w_m2": 6.806895617439412e-07,
+    "limit_w_m2": 0.0001,
+    "worst_index": [
+      0,
+      129,
+      4,
+      1
+    ],
+    "pass": true
+  },
+  "temperature_axis": {
+    "max_w_m2": 5.5138116294983774e-12,
+    "limit_w_m2": 0.0001,
+    "worst_index": [
+      7,
+      77,
+      139,
+      3
+    ],
+    "pass": true
+  },
+  "combined_diagnostic": {
+    "max_w_m2": 6.806895617439412e-07,
+    "limit_w_m2": 0.0001,
+    "worst_index": [
+      0,
+      129,
+      4,
+      1
+    ],
+    "pass": true
+  },
+  "spectral_pair": {
+    "max_w_m2": 4.071999626376055e-09,
+    "limit_w_m2": 5.555555555555555e-10,
+    "worst_index": [
+      0,
+      129,
+      27,
+      3
+    ],
+    "pass": false
+  },
+  "angular_prepared_nodes": {
+    "max_w_m2": 1.9573224795815802e-07,
+    "limit_w_m2": 1e-06,
+    "worst_index": [
+      0,
+      129,
+      4,
+      1
+    ],
+    "pass": true
+  },
+  "angular_independent_dense": {
+    "max_w_m2": 1.8112948184378919e-07,
+    "limit_w_m2": 1e-06,
+    "worst_index": [
+      0,
+      129,
+      4,
+      1
+    ],
+    "pass": true
+  },
+  "dense_tensor_all": {
+    "max_w_m2": 2.1682884099316624e-09,
+    "limit_w_m2": 0.0001,
+    "worst_index": [
+      0,
+      129,
+      4,
+      1
+    ],
+    "pass": true
+  },
+  "dense_tensor_off_grid": {
+    "max_w_m2": 2.1682884099316624e-09,
+    "limit_w_m2": 0.0001,
+    "worst_index": [
+      0,
+      129,
+      3,
+      1
+    ],
+    "pass": true
+  },
+  "face_integral_prepared": {
+    "max_w_m2": 2.3447910280083306e-13,
+    "limit_w_m2": 1e-08,
+    "worst_index": [
+      17,
+      128,
+      42
+    ],
+    "pass": true
+  },
+  "face_integral_dense": {
+    "max_w_m2": 2.2737367544323206e-13,
+    "limit_w_m2": 1e-08,
+    "worst_index": [
+      2,
+      123,
+      69
+    ],
+    "pass": true
+  },
+  "all_node_readback": {
+    "max_w_m2": 0.0,
+    "limit_w_m2": 1e-12,
+    "worst_index": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pass": true
+  }
+}

@@ -1,0 +1,53 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.79s
+────────────
+ Nextest run ID 51eca087-202c-4688-a7ef-20a4118f5ee3 with nextest profile: default
+    Starting 1 test across 7 binaries (928 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::warm_wet_selected_temperature_and_soil_envelope_reject_without_old_controller
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::warm_wet_selected_temperature_and_soil_envelope_reject_without_old_controller ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::warm_wet_selected_temperature_and_soil_envelope_reject_without_old_controller
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 901 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::warm_wet_selected_temperature_and_soil_envelope_reject_without_old_controller' (1654731) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7096:9:
+    assertion failed: matches!(elementary(&warm_soil, &p, &b, &q_for(280.0), None, 1.0),
+        Err(TrialFailure::NumericalSupportLimited))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.008s] 1 test run: 0 passed, 1 failed, 928 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::warm_wet_selected_temperature_and_soil_envelope_reject_without_old_controller
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::warm_wet_selected_temperature_and_soil_envelope_reject_without_old_controller ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::warm_wet_selected_temperature_and_soil_envelope_reject_without_old_controller
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 901 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::warm_wet_selected_temperature_and_soil_envelope_reject_without_old_controller' (1654731) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7096:9:
+    assertion failed: matches!(elementary(&warm_soil, &p, &b, &q_for(280.0), None, 1.0),
+        Err(TrialFailure::NumericalSupportLimited))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

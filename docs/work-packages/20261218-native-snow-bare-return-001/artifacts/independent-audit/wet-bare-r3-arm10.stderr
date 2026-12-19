@@ -1,0 +1,13 @@
+error (ignored): SQLite database '/home/roger/.cache/nix/eval-cache-v6/8cec21210c96010536565fbcb3a4e49210817fb28cd348d06095770ecdb55d79.sqlite' is busy
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r3.source.py", line 375, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r3.source.py", line 367, in main
+    print(json.dumps(run(args.cap, args.contact_arm), indent=2, sort_keys=True))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r3.source.py", line 344, in run
+    x, ledger, trace = interval(provider, x, 1800., cd, capacity, cfl, cap, global_ordinal)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r3.source.py", line 290, in interval
+    raise cn.Failure(f"ordinal {ordinal} elapsed {elapsed:.9f}s: unlocalized wet/bare physical event {','.join(events)}; pre=(B={current.b:.17g},W={current.w:.17g},I={current.i:.17g},H={current.h:.17g}) fine=(B={fine[0].b:.17g},W={fine[0].w:.17g},I={fine[0].i:.17g},H={fine[0].h:.17g})")
+wet_bare_common_node.Failure: ordinal 60 elapsed 0.000000000s: unlocalized wet/bare physical event ice-exhaustion,ice-to-plateau; pre=(B=0.16338477011944799,W=0,I=0.16338477011944799,H=-6480.3078539486069) fine=(B=0.16469812428068611,W=0.16469812428068611,I=0,H=82254.268314269764)

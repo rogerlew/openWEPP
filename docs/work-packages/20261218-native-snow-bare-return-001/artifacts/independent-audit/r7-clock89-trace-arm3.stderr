@@ -1,0 +1,6 @@
+error (ignored): SQLite database '/home/roger/.cache/nix/eval-cache-v6/2e60308e537c6b001acc94445c7f00c25fe6e3b805c4bb0643900437cc7e50d0.sqlite' is busy
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/trace_r7_clock89.py", line 31, in <module>
+    assert row==oldrow,'observation changed canonical result'
+           ^^^^^^^^^^^
+AssertionError: observation changed canonical result

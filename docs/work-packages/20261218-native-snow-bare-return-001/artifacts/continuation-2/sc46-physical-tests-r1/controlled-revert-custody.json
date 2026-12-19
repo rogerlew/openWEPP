@@ -1,0 +1,16 @@
+{
+  "pre-prefix": {
+    "source": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/sc46-source-custody/native_ground-pre-prefix.rs",
+    "source_sha256": "7e4744219b207d37ad6acbce1bbc2a427df9f645a279d3b74c4ba71fa27de9d5",
+    "original_function_sha256": "3997d552422dc7495aaa8ce14997ff40d0a2d078b1b4136a3459958c84de0093",
+    "adapted_function_sha256": "0ea60786c00f45d16325acf13eae0b7e17f47a2249e00d05f77dd6b5002c556f",
+    "adapter": "unused _step_s argument only"
+  },
+  "pre-rounding": {
+    "source": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/sc46-source-custody/native_ground-pre-rounding.rs",
+    "source_sha256": "ad93d6f6aacd583ba5fa46fc112a47bd7a90789a1c3b938e91afb6df5035c62b",
+    "original_function_sha256": "3afcc88c66c930c27177a342ca2c869271135fafd70f1deecb9465b5005825b2",
+    "adapted_function_sha256": "be54460f9612680c2fe4ffacf4318a69a78bbf5771f64b96b4242402427a92f5",
+    "adapter": "none"
+  }
+}

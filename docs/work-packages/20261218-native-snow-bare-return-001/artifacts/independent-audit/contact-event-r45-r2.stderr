@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event.py", line 241, in <module>
+    main(*sys.argv[1:])
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event.py", line 228, in main
+    raise RuntimeError(f"{arm} locator failure: {message}")
+RuntimeError: 10 locator failure: clock 52: PhaseUnsupported: wet cold state domain

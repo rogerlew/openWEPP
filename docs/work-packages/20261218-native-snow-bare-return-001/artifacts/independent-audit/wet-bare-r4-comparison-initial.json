@@ -1,0 +1,14 @@
+{
+  "energy_tolerance_j_m2": 1e-06,
+  "event_time_tolerance_s": 1e-06,
+  "failure_count": 9,
+  "first_failure": [
+    "rows[23].state.h",
+    "delta",
+    -1.937549313879572e-05,
+    1e-06
+  ],
+  "mass_tolerance_kg_m2": 1e-09,
+  "schema": "openwepp.wet-bare-canonical-arm-comparison",
+  "status": "FAIL"
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "Required V4-A to nonfinal B checkpoint to final C fresh-process chain; invariant dry control repeated",
+  "generator_sha256": "19d8b871a182cbbd6827ed430e74638eea1cf4c808ea81106d71a6414270f26c",
+  "source_sha256": "8c678a2daca2c4962a27ca59a9a6f32ebaf5445dc60e77f9721e0cdc23d1e3f8",
+  "first_three_days_exact_object_equality": true,
+  "inputs": {
+    "four-day-dry-restart-v2.json": "15eff20529f6930bd7054095f75a56a0ae1cfe4cc091a1ba554ed3f78cf02b47",
+    "case.run": "de4cc6ec6bc3ca09343431965a84a9f6dfefa964525d8397ef20a782d0047672"
+  },
+  "execution": "NOT RUN"
+}

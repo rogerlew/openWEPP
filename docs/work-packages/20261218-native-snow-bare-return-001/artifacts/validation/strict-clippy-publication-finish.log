@@ -1,0 +1,631 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/publication-finish-1797626395
+  scratch: /tmp/openwepp-roger-publication-finish-1797626395
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: binding's name is too similar to existing binding
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1089:9
+     |
+1089 |     let stage = stage_at(state, prefix)?;
+     |         ^^^^^
+     |
+note: existing binding defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1080:5
+     |
+1080 |     state: CommonNodeState,
+     |     ^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+     = note: `-D clippy::similar-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::similar_names)]`
+
+error: binding's name is too similar to existing binding
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1500:5
+     |
+1500 |     q_li: f64,
+     |     ^^^^
+     |
+note: existing binding defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1498:5
+     |
+1498 |     q_si: f64,
+     |     ^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+
+error: binding's name is too similar to existing binding
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:63:23
+   |
+63 |         let [snow_sw, snow_lw, floor_sw_delta, floor_lw] = radiation_prepared(
+   |                       ^^^^^^^
+   |
+note: existing binding defined here
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:63:14
+   |
+63 |         let [snow_sw, snow_lw, floor_sw_delta, floor_lw] = radiation_prepared(
+   |              ^^^^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+
+error: binding's name is too similar to existing binding
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:82:13
+   |
+82 |         let q_li = -exposed * rates.ei;
+   |             ^^^^
+   |
+note: existing binding defined here
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:76:13
+   |
+76 |         let q_si = transfer
+   |             ^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+
+error: unnested or-patterns
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7129:17
+     |
+7129 | /                 Err(TrialFailure::NumericalSupportLimited)
+7130 | |                     | Err(TrialFailure::Guard(NativeGroundError::Numerical(
+7131 | |                         "litter thermal boundary outward"
+7132 | |                     )))
+     | |_______________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnested_or_patterns
+     = note: `-D clippy::unnested-or-patterns` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unnested_or_patterns)]`
+help: nest the patterns
+     |
+7129 ~                 Err(TrialFailure::NumericalSupportLimited |
+7130 + TrialFailure::Guard(NativeGroundError::Numerical("litter thermal boundary outward")))
+     |
+
+error: this function has too many lines (102/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3224:5
+     |
+3224 | /     pub fn serialize_supplied_native_v2_checkpoint(
+3225 | |         &self,
+3226 | |         lane_index: usize,
+3227 | |         context: &DirectSuppliedNativeV2RestartContext,
+3228 | |     ) -> Result<DirectNativeMidnightCheckpoint, DirectRuntimeError> {
+     | |___________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (142/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3341:5
+     |
+3341 | /     pub fn restore_supplied_native_v2_checkpoint_bytes(
+3342 | |         &mut self,
+3343 | |         lane_index: usize,
+3344 | |         bytes: &[u8],
+3345 | |         context: &DirectSuppliedNativeV2RestartContext,
+3346 | |         inputs: &DirectSuppliedNativeV2RestoreInputs<'_>,
+3347 | |     ) -> Result<(), DirectRuntimeError> {
+     | |_______________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this argument (264 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:431:13
+    |
+431 |     prefix: CommonNodeIntegrals,
+    |             ^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeIntegrals`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+    = note: `-D clippy::large-types-passed-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_types_passed_by_value)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:594:60
+    |
+594 |         let progress = fine_t >= COMMON_NODE_MIN_STEP_S || x + dx == 1.;
+    |                                                            ^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(x + dx - 1.).abs() < error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+    = note: `-D clippy::float-cmp` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: this argument (264 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:649:13
+    |
+649 |     prefix: CommonNodeIntegrals,
+    |             ^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeIntegrals`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (264 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:719:13
+    |
+719 |     prefix: CommonNodeIntegrals,
+    |             ^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeIntegrals`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this function has too many lines (177/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:797:1
+    |
+797 | / fn localize_exhaustion<F>(
+798 | |     start: CommonNodeState,
+799 | |     prefix: CommonNodeIntegrals,
+800 | |     elapsed_s: f64,
+...   |
+806 | | where
+807 | |     F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
+    | |_________________________________________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this argument (264 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:799:13
+    |
+799 |     prefix: CommonNodeIntegrals,
+    |             ^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeIntegrals`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:953:60
+    |
+953 |         let progress = fine_t >= COMMON_NODE_MIN_STEP_S || x + dx == 1.;
+    |                                                            ^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(x + dx - 1.).abs() < error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: large size difference between variants
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:996:1
+     |
+ 996 | /  enum MassStepOutcome {
+ 997 | |/     Complete {
+ 998 | ||         state: CommonNodeState,
+ 999 | ||         integrals: CommonNodeIntegrals,
+1000 | ||         elapsed_s: f64,
+1001 | ||     },
+     | ||_____- the largest variant contains at least 320 bytes
+1002 | |      Retry,
+     | |      ----- the second-largest variant carries no data at all
+1003 | |  }
+     | |__^ the entire enum is at least 328 bytes
+     |
+note: boxing a variant would require the type no longer be `Copy`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:996:6
+     |
+ 996 | enum MassStepOutcome {
+     |      ^^^^^^^^^^^^^^^
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:997:5
+     |
+ 997 | /     Complete {
+ 998 | |         state: CommonNodeState,
+ 999 | |         integrals: CommonNodeIntegrals,
+1000 | |         elapsed_s: f64,
+1001 | |     },
+     | |_____^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+     = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+
+error: this argument (264 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1008:13
+     |
+1008 |     prefix: CommonNodeIntegrals,
+     |             ^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeIntegrals`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (264 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1081:13
+     |
+1081 |     prefix: CommonNodeIntegrals,
+     |             ^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeIntegrals`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1098:12
+     |
+1098 |         && state.litter_liquid == state.litter_total
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(state.litter_liquid - state.litter_total).abs() < error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1100:12
+     |
+1100 |         && state.enthalpy == super::LF * state.litter_total;
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(state.enthalpy - super::LF * state.litter_total).abs() < error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1130:12
+     |
+1130 |     rates: CommonNodeRates,
+     |            ^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeRates`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: large size difference between variants
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1157:1
+     |
+1157 | /  enum StepOutcome {
+1158 | |/     Surviving {
+1159 | ||         state: CommonNodeState,
+1160 | ||         integrals: CommonNodeIntegrals,
+1161 | ||     },
+     | ||_____- the largest variant contains at least 312 bytes
+1162 | |      Boundary(CommonNodeBoundary),
+     | |      ---------------------------- the second-largest variant contains at least 1 bytes
+1163 | |      Retry,
+1164 | |  }
+     | |__^ the entire enum is at least 320 bytes
+     |
+note: boxing a variant would require the type no longer be `Copy`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1157:6
+     |
+1157 | enum StepOutcome {
+     |      ^^^^^^^^^^^
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1158:5
+     |
+1158 | /     Surviving {
+1159 | |         state: CommonNodeState,
+1160 | |         integrals: CommonNodeIntegrals,
+1161 | |     },
+     | |_____^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1176:12
+     |
+1176 |     rates: CommonNodeRates,
+     |            ^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeRates`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1219:8
+     |
+1219 |     a: CommonNodeRates,
+     |        ^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeRates`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1220:8
+     |
+1220 |     b: CommonNodeRates,
+     |        ^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeRates`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1221:8
+     |
+1221 |     c: CommonNodeRates,
+     |        ^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeRates`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1222:8
+     |
+1222 |     d: CommonNodeRates,
+     |        ^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeRates`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (264 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1251:23
+     |
+1251 |     prefix_integrals: CommonNodeIntegrals,
+     |                       ^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeIntegrals`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this function has too many lines (106/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1495:1
+     |
+1495 | / pub(super) fn project_finite(
+1496 | |     state: CommonNodeState,
+1497 | |     dt_s: f64,
+1498 | |     q_si: f64,
+...    |
+1502 | |     parameters: &NativeGroundParameters,
+1503 | | ) -> Result<CommonNodeProjection, NativeGroundError> {
+     | |____________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many arguments (8/7)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:195:5
+    |
+195 | /     fn validate(
+196 | |         bytes: &'static [u8],
+197 | |         basis_id: &[u8],
+198 | |         basis_sha256: &str,
+...   |
+203 | |         support_max_kg_m2: f64,
+204 | |     ) -> Result<Self, ColdRawOpticsError> {
+    | |_________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:238:20
+    |
+238 |                 && support_max_kg_m2 == 1.,
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(support_max_kg_m2 - 1.).abs() < error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this function has too many lines (102/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:739:5
+    |
+739 | /     pub fn from_actual_longwave(
+740 | |         basis: ColdRawBasis,
+741 | |         cover_fraction: f64,
+742 | |         lw_down_w_m2: f64,
+743 | |     ) -> Result<Self, ColdRawOpticsError> {
+    | |_________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: manually reimplementing `div_ceil`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1315:24
+     |
+1315 |     let coarse_count = (mass_nodes.len() + 1) / 2;
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `.div_ceil()`: `mass_nodes.len().div_ceil(2)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_div_ceil
+     = note: `-D clippy::manual-div-ceil` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_div_ceil)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:323:1
+    |
+323 | / fn boundary_response_in_regime(
+324 | |     layers: &[RawLayer],
+325 | |     mu: f64,
+326 | |     albedo: f64,
+...   |
+331 | |     layer_domain: &'static str,
+332 | | ) -> Result<SlabResponse, SolarSlabError> {
+    | |_________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: this argument (264 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:14:16
+   |
+14 |     integrals: CommonNodeIntegrals,
+   |                ^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeIntegrals`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (264 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:51:21
+   |
+51 |         cumulative: CommonNodeIntegrals,
+   |                     ^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeIntegrals`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this function has too many lines (105/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:883:5
+    |
+883 | /     fn stage_with_endpoint(
+884 | |         &self,
+885 | |         y: &Ledger,
+886 | |         segment: Segment,
+...   |
+889 | |         rates: &mut Ledger,
+890 | |     ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+    | |_________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many arguments (8/7)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1236:5
+     |
+1236 | /     fn mass_stage(
+1237 | |         &self,
+1238 | |         start: &Ledger,
+1239 | |         segment: Segment,
+...    |
+1244 | |         result: &mut Ledger,
+1245 | |     ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
+     | |____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: this function has too many lines (110/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1607:5
+     |
+1607 | /     fn integrate_outcome(
+1608 | |         &self,
+1609 | |         segment: Segment,
+1610 | |         start: &Ledger,
+1611 | |         counts: &mut Counts,
+1612 | |     ) -> Result<IntegrateOutcome, Error> {
+     | |________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (217/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2076:1
+     |
+2076 | / pub(super) fn generic_cold_clock(
+2077 | |     owner: &NativeGroundConsumer,
+2078 | |     interval: &NativeGroundRunRequest,
+2079 | |     deposit: &NativeGroundDrySnow,
+...    |
+2082 | |     solar_prepared: &ColdSolarPrepared,
+2083 | | ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), Error> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: wildcard matches only a single variant and will also match any future added variants
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2139:17
+     |
+2139 |                 _ => return Err(Error::Conservation("ordinary common-node contact")),
+     |                 ^ help: try: `CommonNodeProjection::Surviving(_)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#match_wildcard_for_single_variants
+     = note: `-D clippy::match-wildcard-for-single-variants` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::match_wildcard_for_single_variants)]`
+
+error: used underscore-prefixed binding
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2204:27
+     |
+2204 |                 thermal: &_unresolved_thermal,
+     |                           ^^^^^^^^^^^^^^^^^^^
+     |
+note: binding is defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2188:17
+     |
+2188 |             let _unresolved_thermal = ColdThermalPrepared::unresolved_actual_longwave(
+     |                 ^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#used_underscore_binding
+     = note: `-D clippy::used-underscore-binding` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::used_underscore_binding)]`
+
+error: large size difference between variants
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:282:1
+    |
+282 | /  pub enum GenericColdOutcome {
+283 | |      Cold {
+284 | |          report: NativeGroundNightReport,
+285 | |          litter_condensation_kg_m2: f64,
+...   |
+290 | |      Phase(NativeGroundPhaseReport),
+    | |      ------------------------------ the second-largest variant contains at least 304 bytes
+...   |
+293 | |/     CommonNode {
+294 | ||         /// Resolved one-sided state immediately before zero-duration contact.
+295 | ||         prefix_ground: NativeGroundState,
+296 | ||         /// Projected r19 contact state before positive-duration common-node time.
+...   ||
+316 | ||         remainder_s: f64,
+317 | ||     },
+    | ||_____- the largest variant contains at least 1256 bytes
+318 | |  }
+    | |__^ the entire enum is at least 1256 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+299 ~         contact_snow: Box<NativeGroundDrySnow>,
+300 |         /// Zero-duration r19 state before positive-duration common-node time.
+...
+305 |         /// inferred from the endpoint stores.
+306 ~         prefix_snow: Box<NativeGroundNightReport>,
+307 |         prefix_litter_condensation_kg_m2: f64,
+...
+312 |         node: CommonNodeState,
+313 ~         integrals: Box<CommonNodeIntegrals>,
+    |
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4084:48
+     |
+4084 |         || !(rates.m > 0.0 && rates.m < cap && rates.w == rates.m && rates.ice == 0.0)
+     |                                                ^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(rates.w - rates.m).abs() < error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: used underscore-prefixed binding
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4117:41
+     |
+4117 |     let rho = b.pressure_pa / (287.05 * _f.boundary_temperature.as_kelvin());
+     |                                         ^^
+     |
+note: binding is defined here
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4074:5
+     |
+4074 |     _f: &NativeGroundForcing,
+     |     ^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#used_underscore_binding
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4145:8
+     |
+4145 |     if end_mass != start_mass {
+     |        ^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(end_mass - start_mass).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4178:16
+     |
+4178 |             || before_w != after_w
+     |                ^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(before_w - after_w).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: manual implementation of `Option::is_none_or`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4634:8
+     |
+4634 |       if rain.is_none()
+     |  ________^
+4635 | |         || rain.is_some_and(|receipt| {
+4636 | |             receipt.mass.as_kg_m2() == 0.0 && receipt.enthalpy.as_j_m2() == 0.0
+4637 | |         })
+     | |__________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_is_variant_and
+     = note: `-D clippy::manual-is-variant-and` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_is_variant_and)]`
+help: use
+     |
+4634 ~     if rain.is_none_or(|receipt| {
+4635 +             receipt.mass.as_kg_m2() == 0.0 && receipt.enthalpy.as_j_m2() == 0.0
+4636 +         })
+     |
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 46 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: field assignment outside of initializer for an instance created with Default::default()
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1683:9
+     |
+1683 |         coarse.snow_ice_vapor_in = 0.5e-9;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: consider initializing the variable with `native_ground::common_node::CommonNodeIntegrals { snow_ice_vapor_in: 0.5e-9, ..Default::default() }` and removing relevant reassignments
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1682:9
+     |
+1682 |         let mut coarse = CommonNodeIntegrals::default();
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#field_reassign_with_default
+     = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: struct update has no effect, all the fields in the struct have already been specified
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1712:15
+     |
+1712 |             ..CommonNodeRates::default()
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_update
+     = note: `-D clippy::needless-update` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_update)]`
+
+error: these match arms have identical bodies
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4161:13
+     |
+4161 |             super::GenericColdOutcome::Cold { .. } => None,
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4162 |             super::GenericColdOutcome::CommonNode { .. } => None,
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is unintentional make the arms return different values
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#match_same_arms
+     = note: `-D clippy::match-same-arms` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::match_same_arms)]`
+help: otherwise merge the patterns into a single arm
+     |
+4161 ~             super::GenericColdOutcome::Cold { .. } | super::GenericColdOutcome::CommonNode { .. } => None,
+4162 ~             };
+     |
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 50 previous errors

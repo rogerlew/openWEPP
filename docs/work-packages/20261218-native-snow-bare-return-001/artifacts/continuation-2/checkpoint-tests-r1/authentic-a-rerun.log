@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: constant `R8_THREE_DAY_A` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1771:11
+     |
+1771 |     const R8_THREE_DAY_A: &str = concat!(
+     |           ^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.10s
+────────────
+ Nextest run ID 9052d35c-cb98-4c7b-b5ca-5b0cd6c5818e with nextest profile: default
+    Starting 1 test across 14 binaries (421 tests skipped)
+────────────
+     Summary [   9.380s] 1 test run: 1 passed, 421 skipped

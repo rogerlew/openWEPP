@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "actual_production_directory": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-checkpoint-candidate-r8/run/native-days/20240501/lane-000",
+  "poisons": 45,
+  "rejected": 45,
+  "independent_arms": 2,
+  "clock_count": 96
+}

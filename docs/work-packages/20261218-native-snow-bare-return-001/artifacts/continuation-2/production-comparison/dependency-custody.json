@@ -1,0 +1,79 @@
+{
+  "scope": "Replay v5 independent normalization/poison/epoch proof plus final production comparator; does not regenerate physical trajectories",
+  "imports": "Python3 standard library only; no numpy/scipy/miepython/mpmath or external provider imports in these workflows",
+  "files": [
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/reconstruct_v5.py",
+      "sha256": "15ac46bc90551b762ffdf3e1dd2b9760e8d8e2e06b16dc4e2b8ea5cc4f42df42"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/validate_v5.py",
+      "sha256": "806b091cd01c21471229aaf5ed7ccbeb1ecb2b781862dc6f3d2041d5730a3112"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/epoch_folds_v1.py",
+      "sha256": "cbf69f4013918572c1b5c3a614fca65805f655f846bb5aace862e65b1587878b"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/replay_frozen_v5.py",
+      "sha256": "d445a5fa2e3de0c193cff22b55e98352b1ae67eea2df01aa7a53881b27e45a61"
+    },
+    {
+      "path": "/workdir/.cache/openwepp/reference-inputs/native-snow-bare-return-20261218/may-bare-prefix-r13.json",
+      "sha256": "c1ad5876bf12f30ce9ac7edfac76eb59b46a1d507f5d08014d8bc7fdde98dd24"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r16-owner-vectors.raw.json",
+      "sha256": "1e24aa4fdf91467c8d02c4fed81599663395a3d8527155811cb5b12d01abc4e5"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r16-owner-vectors.json",
+      "sha256": "5ca8ab225634172ca0b2b91c1508d46c69a796f645c19c5bd50f769be69a0bda"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-r16-independent-seeds.json",
+      "sha256": "08a20c008e6beddb358c10b8c372ccb8cb57d99031b17e47d83d4cd6d588c6a1"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-restart-001/inputs/two-day-modeled-v2.json",
+      "sha256": "d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/r20-arm10.stdout",
+      "sha256": "8a34401ad0b26b1e15ec0f18fdd003a3194da9ac872db0a76879129d8297c5aa"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/r20-arm3.stdout",
+      "sha256": "f3c2a4960fb78e1ec4ce4c65af29213ec3bc39549c2c66756d6244174f606ce3"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/compare_v6.py",
+      "sha256": "83aae1c8c1e24181abb3d9bb7625832e2215ccf8808a95a601a6fd19fdc6d4cb"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/protocol-v6.md",
+      "sha256": "9fb430114c43179cd098e356d066602bf56a88210c809e45fdea925fc98c6d13"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/v5.arm10.json",
+      "sha256": "604bb537e706f4110414f85f00c27ea16cadaab7c61b158aec3df9b876eb9944"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/v5.arm3.json",
+      "sha256": "7027bfe6566712818e1e06d82609e387472c13e49216fc82beb299f12aad50cd"
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-phase-publication-001/artifacts/independent-audit/native_b_phase_reference.py",
+      "sha256": "471d0a4335bb786e53a18196dfd1b95ee041ca552163f4baef8f182cf6996e14"
+    }
+  ],
+  "external_prefix_restore": {
+    "archive": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/publication-compressed/may-bare-prefix-canonical-euler-r13.json.gz",
+    "archive_sha256": "93dcee47f723ae8c533ec6f053ff60833b9281b9631e7f5fab82d521ed0348a9",
+    "decompressed_sha256": "c1ad5876bf12f30ce9ac7edfac76eb59b46a1d507f5d08014d8bc7fdde98dd24",
+    "expected_target": "/workdir/.cache/openwepp/reference-inputs/native-snow-bare-return-20261218/may-bare-prefix-r13.json",
+    "decompression_verified": true
+  },
+  "provenance_source_closure": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/scientific-owner-proof/source-restrictions.identity.json",
+  "trajectory_regeneration": "Separate historical workflow; numerical reference-python cache and optical assets are needed only to regenerate R16/R20 physics, not to reproduce these proof/comparison computations"
+}

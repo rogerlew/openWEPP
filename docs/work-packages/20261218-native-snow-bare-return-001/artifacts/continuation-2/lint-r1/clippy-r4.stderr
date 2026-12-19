@@ -1,0 +1,131 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error: long literal lacking separators
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:873:116
+    |
+873 | ...":common.integrals.melt_kg_m2,"enthalpy_j_m2":333600.0*common.integrals.melt_kg_m2})
+    |                                                  ^^^^^^^^ help: consider: `333_600.0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+    = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1041:517
+     |
+1041 | ...2":value.melt_kg_m2,"drainage_enthalpy_j_m2":333600.0*value.melt_kg_m2,"snow_sw_j_m2":value.snow_shortwave_j_m2,"snow_lw_j_m2":...
+     |                                                 ^^^^^^^^ help: consider: `333_600.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2435:690
+     |
+2435 | ...act_heat,"meltwater_enthalpy_to_litter_j_m2":333600.0},"common_ground":{"snow_contact_out_j_m2":0.0,"ledger":{"sensible_j_m2":0...
+     |                                                 ^^^^^^^^ help: consider: `333_600.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2440:47
+     |
+2440 |         let valid = vec![v4_common_clock(1.0, 333600.0)];
+     |                                               ^^^^^^^^ help: consider: `333_600.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2443:84
+     |
+2443 |         heat[0]["common_node"]["contact_projection"]["litter_to_snow_heat_j_m2"] = 333601.0.into();
+     |                                                                                    ^^^^^^^^ help: consider: `333_601.0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: this function has too many lines (119/100)
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:806:1
+    |
+806 | / pub fn render_native_daily_sink_v4(
+807 | |     joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
+808 | | ) -> Result<Vec<u8>, NativeDailySinkError> {
+    | |__________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:985:1
+    |
+985 | / fn common_balance_terms(
+986 | |     start_mass: f64,
+987 | |     end_mass: f64,
+988 | |     mass_in: f64,
+...   |
+993 | |     energy_out: f64,
+994 | | ) -> [f64; 4] {
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many lines (145/100)
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1574:1
+     |
+1574 | / fn v4_snow_residuals(
+1575 | |     records: &[serde_json::Value],
+1576 | | ) -> Result<serde_json::Value, NativeDailySinkError> {
+     | |____________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-output` (lib) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2472:9
+     |
+2472 |         assert_eq!(valid[0], 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2473:9
+     |
+2473 |         assert_eq!(valid[2], 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2477:9
+     |
+2477 | /         assert_ne!(
+2478 | |             super::common_node_balance(
+2479 | |                 &contact,
+2480 | |                 &common,
+...    |
+2486 | |             0.0
+2487 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2490:9
+     |
+2490 | /         assert_ne!(
+2491 | |             super::common_node_balance(
+2492 | |                 &contact,
+2493 | |                 &common,
+...    |
+2499 | |             0.0
+2500 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-hillslope-output` (lib test) due to 12 previous errors

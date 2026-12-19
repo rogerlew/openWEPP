@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+5b16d8a213c131a4a397324117d5331b70aa7f302654decbb42065bde606750b  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/release/openwepp-cli-hill
+CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v1.sink_commit: native daily sink invalid: native_daily_v3.phase

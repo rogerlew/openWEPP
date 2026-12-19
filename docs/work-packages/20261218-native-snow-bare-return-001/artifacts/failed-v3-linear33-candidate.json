@@ -1,0 +1,11 @@
+{
+  "status": "rejected-not-a-production-fallback",
+  "asset_identity": "OPENWEPP_COLD_RAW_BASIS_V3",
+  "asset_sha256": "c2e2973f35e71bc941f93db5d75f4d0d54eb83651fae0e4edbe6c6acbff3ad8a",
+  "asset_length_bytes": 18454611,
+  "assembly_script": "assemble_unresolved_common_node_basis_v3.py",
+  "thermal_input": "unresolved-common-node-thermal-order32.npz",
+  "thermal_input_sha256": "b979b0caf2744c58ba74f8db2635e4f3f80c05e70bc2f7930a904e6cfa686808",
+  "material_tail_source": "crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin",
+  "rejection": "33-node linear-mass interpolation fails the inherited thermal refinement bound; it is retained only as reconstructable failed evidence."
+}

@@ -760,124 +760,25 @@ mod rme_june {
             bare: bare.clone(),
         };
         let initial = NativeGroundConsumer::new(column.parameters.clone(), pre.clone()).unwrap();
-        for (ice, time, soil) in [
-            (
-                0.001,
-                0.1561862192170969,
-                [
-                    -11.96957361165545,
-                    -24.244761338499103,
-                    24.244853083714588,
-                    -2.274136694369003,
-                    0.36996185456356495,
-                    1.904285947297772,
-                    -1.7675074049257706,
-                    -1.9870270522793168,
-                    3.7545329636468603,
-                    6.984993962387892e-06,
-                ],
-            ),
-            (
-                0.000321,
-                0.05013271654027977,
-                [
-                    -3.841946705439401,
-                    -7.782227048668834,
-                    7.782236501580265,
-                    -0.7299804071649821,
-                    0.11875174684763783,
-                    0.6112401076785838,
-                    -0.5673361731572746,
-                    -0.6377997405478868,
-                    1.2051357598248427,
-                    7.196551006678704e-07,
-                ],
-            ),
-            (
-                1e-06,
-                0.00015617215227684326,
-                [
-                    -0.011968257564405586,
-                    -0.024243190209306934,
-                    0.024243190301043546,
-                    -0.002274055989654776,
-                    0.0003699342144239226,
-                    0.0019041218863200923,
-                    -0.0017673524453865734,
-                    -0.0019868617684021435,
-                    0.0037542142122955016,
-                    6.983672391993153e-12,
-                ],
-            ),
-        ] {
-            let mut ground = initial.clone();
-            let mut current = cover.clone();
-            let mut request = Some(packet(ice));
-            let result = ground
-                .consume_snow_melt(&mut current, &mut request)
-                .unwrap();
-            eprintln!(
-                "ice={ice} event={} accepted={} rejected={}",
-                result.event_time_s, result.accepted_pairs, result.rejected_pairs
-            );
-            assert!((result.event_time_s - time).abs() < 1e-6);
-            assert!(request.is_none());
-            assert_eq!(current.next_clock().exact_start_seconds, 1800);
-            assert_eq!(current.fraction().get(), 0.);
-            assert_eq!(current.prior_drainage().get(), ice);
-            let mid = &result.intermediate;
-            let r = &result.receipt;
-            assert_eq!(mid.soil.len(), 10);
-            assert_eq!(r.soil_faces.len(), 10);
-            assert_eq!(r.melt_mass.as_kg_m2(), ice);
-            let cond = 4.396509895443074e-5 * result.event_time_s;
-            assert!((cond - r.condensation.as_kg_m2()).abs() < 1e-9);
-            assert!((mid.litter.liquid.as_kg_m2() - ice - cond).abs() < 1e-9);
-            assert!(
-                (r.internal_litter_to_snow.as_j_m2()
-                    + r.snow_shortwave.as_j_m2()
-                    + r.snow_longwave.as_j_m2()
-                    - 333600. * ice)
-                    .abs()
-                    < 1e-6
-            );
-            let post = ground.state();
-            let mut dh = post.litter.enthalpy.as_j_m2();
-            let mut dm = post.litter.total_water.as_kg_m2() - ice - cond;
-            for (i, expected) in soil.into_iter().enumerate() {
-                let initial_heat = pre.soil[i].enthalpy.as_j_m2();
-                let observed = mid.soil[i].enthalpy.as_j_m2() - initial_heat;
-                assert!(
-                    (observed - expected).abs() < 1e-6,
-                    "layer {i} observed {observed} expected {expected}"
-                );
-                dh += post.soil[i].enthalpy.as_j_m2() - initial_heat;
-                dm += post.soil[i].total_water.as_kg_m2() - pre.soil[i].total_water.as_kg_m2();
-            }
-            let external = r.external_shortwave.as_j_m2()
-                + r.external_longwave.as_j_m2()
-                + (1562.2975662033296 + 126.71332849247877) * result.event_time_s;
-            let rest = &result.bare.receipt;
-            let l = &rest.ledger;
-            assert!(
-                (dh - external - 333.7248 * (1800. - result.event_time_s) - rest.q_lw
-                    + rest.sensible
-                    - l.vapor_energy_in
-                    + l.vapor_energy_out
-                    + l.drain_energy_out)
-                    .abs()
-                    < 1e-6
-            );
-            assert!(
-                (dm - l.liquid_in - l.ice_in + l.liquid_out + l.ice_out + l.drain_mass_out).abs()
-                    < 1e-9
-            );
-            let snapshot = (ground.clone(), current.clone());
-            let mut replay = Some(packet(ice));
-            assert!(ground.consume_snow_melt(&mut current, &mut replay).is_err());
-            assert!(replay.is_some());
-            assert_eq!((ground, current), snapshot);
-        }
+        // The exact June prefix remains benchmarked in the owning melt module,
+        // where the private integrator and close operation are available.  The
+        // public handoff reaches the deliberately unsupported warm-active-vapor
+        // bare remainder, so it must roll the whole move-only transaction back.
+        let mut ground = initial.clone();
+        let mut current = cover.clone();
+        let mut request = Some(packet(0.001));
+        assert!(matches!(
+            ground.consume_snow_melt(&mut current, &mut request),
+            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+        ));
+        assert_eq!((&ground, &current), (&initial, &cover));
+        let restored = request
+            .as_ref()
+            .expect("failed public handoff retains donor");
+        assert_eq!(restored.event_id, 25);
+        assert_eq!(restored.ice.as_kg_m2(), 0.001);
+        assert_eq!(restored.source.clock, clock);
+        assert_eq!(restored.bare, bare);
         // The bare profile cannot advance a representable proposal after melt.
         let constrained = NativeGroundConsumer::new_with_profile(
             column.parameters.clone(),
@@ -891,12 +792,10 @@ mod rme_june {
         let mut ground = constrained.clone();
         let mut current = cover.clone();
         let mut request = Some(packet(1e-6));
-        assert_eq!(
-            ground
-                .consume_snow_melt(&mut current, &mut request)
-                .unwrap_err(),
-            NativeGroundError::Numerical("nonadvancing support")
-        );
+        assert!(matches!(
+            ground.consume_snow_melt(&mut current, &mut request),
+            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+        ));
         assert!(request.is_some());
         assert_eq!((&ground, &current), (&constrained, &cover));
         for case in 0..2 {

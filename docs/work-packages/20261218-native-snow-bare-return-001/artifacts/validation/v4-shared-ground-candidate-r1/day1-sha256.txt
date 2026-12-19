@@ -1,0 +1,1 @@
+8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc  docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-shared-ground-candidate-r1/run/native-days/20240501/lane-000/day-1.json

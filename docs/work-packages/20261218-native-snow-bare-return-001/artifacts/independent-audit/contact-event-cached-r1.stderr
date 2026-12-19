@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event_cached.py", line 59, in <module>
+    main(*sys.argv[1:])
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event_cached.py", line 22, in main
+    base = load("may_independent_reference", OLD / "may_independent_reference.py")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event_cached.py", line 15, in load
+    sys.modules[name] = module; spec.loader.exec_module(module)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-restart-001/artifacts/independent-audit/may_independent_reference.py'

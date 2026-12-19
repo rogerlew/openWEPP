@@ -1,0 +1,7 @@
+native_daily_sink_count=2
+native_day_manifest_count=2
+day1_clock_count=48
+day2_clock_count=48
+day1_version=3
+day2_version=4
+day2_common_node_clock_count=1

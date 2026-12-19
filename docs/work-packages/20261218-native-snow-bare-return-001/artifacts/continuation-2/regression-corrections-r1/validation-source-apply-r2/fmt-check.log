@@ -1,0 +1,36 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs:498:
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    use crate::{NativeGroundBoundary, NativeGroundForcing, NativeGroundInterval};
+     use crate::snow_cover::SnowCoverClockIdentity;
++    use crate::{NativeGroundBoundary, NativeGroundForcing, NativeGroundInterval};
+     use openwepp_unit_boundary::TemperatureKelvin;
+ 
+     fn june_prefix_request(ice: f64) -> (NativeGroundConsumer, NativeGroundSnowMeltRequest) {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7612:
+         let cold_forcing = forcing(272.0, 0.0);
+         assert!(matches!(
+             fine_probe(&cold_ice, &thin, &b, &cold_forcing, None, 1.0),
+-            Ok(FineOutcome::WithdrawalSupportLimited { phase: Phase::Ice, .. })
++            Ok(FineOutcome::WithdrawalSupportLimited {
++                phase: Phase::Ice,
++                ..
++            })
+         ));
+     }
+     fn interval() -> NativeGroundInterval {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10120:
+         initial.litter.liquid = water;
+         initial.litter.enthalpy = energy(heat).expect("heat");
+         initial.litter.temperature = temp(TF + 8.).expect("temperature");
+-        let mut owner = NativeGroundConsumer::new(parameters(), initial.clone()).expect("wet owner");
++        let mut owner =
++            NativeGroundConsumer::new(parameters(), initial.clone()).expect("wet owner");
+         let original_owner = owner.clone();
+         let original_cover = cover.clone();
+         let mut original = Some(input);

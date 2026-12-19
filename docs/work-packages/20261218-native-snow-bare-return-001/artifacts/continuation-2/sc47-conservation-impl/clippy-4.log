@@ -1,0 +1,76 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error: 6 bindings with single-character names in scope
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2202:5
+     |
+2202 |     i: &State,
+     |     ^
+2203 |     f: &State,
+     |     ^
+2204 |     a: &Auth,
+     |     ^
+2205 |     s: &mut Scales,
+     |     ^
+...
+2215 |     let t = |x: &State| {
+     |         ^
+...
+2239 |     let r = Residuals {
+     |         ^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+     = note: `-D clippy::many-single-char-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::many_single_char_names)]`
+
+error: for loop over a single element
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:948:5
+    |
+948 | /     for key in ["residuals"] {
+949 | |         let residual = object.get_mut(key).and_then(serde_json::Value::as_object_mut).ok_or(NativeDailySinkError::Serialize)?;
+950 | |         residual.remove("energy_j_m2"); residual.remove("energy_scale_j_m2");
+951 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#single_element_loop
+    = note: `-D clippy::single-element-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_element_loop)]`
+help: try
+    |
+948 ~     {
+949 +         let key = "residuals";
+950 +         let residual = object.get_mut(key).and_then(serde_json::Value::as_object_mut).ok_or(NativeDailySinkError::Serialize)?;
+951 +         residual.remove("energy_j_m2"); residual.remove("energy_scale_j_m2");
+952 +     }
+    |
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:1628:31
+     |
+1628 |         if start.is_some() && pre!=end{return bad("native_daily_v4.snow_continuity")}
+     |                               ^^^^^^^^ help: consider comparing them within some margin of error: `(pre - end).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: this function has too many lines (115/100)
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2201:1
+     |
+2201 | / fn closure_scoped(
+2202 | |     i: &State,
+2203 | |     f: &State,
+2204 | |     a: &Auth,
+...    |
+2208 | |     energy_scope: DailyEnergyScope,
+2209 | | ) -> Result<Residuals, NativeDailySinkError> {
+     | |____________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-hillslope-output` (lib) due to 4 previous errors

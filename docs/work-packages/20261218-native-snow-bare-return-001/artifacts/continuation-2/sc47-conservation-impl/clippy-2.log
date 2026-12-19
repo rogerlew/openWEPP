@@ -1,0 +1,318 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: 5 bindings with single-character names in scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:271:21
+    |
+271 |     fn apply(&self, b: &mut Books, pre: &[f64], post: &[f64]) -> Result<()> {
+    |                     ^
+...
+274 |                 Action::Leaf(i, x, y, t) => b.leaf(*i, *x, *y, t)?,
+    |                              ^  ^  ^  ^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+    = note: `-D clippy::many-single-char-names` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::many_single_char_names)]`
+
+error: 5 bindings with single-character names in scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:410:13
+    |
+410 |     let mut r = RawClock::default();
+    |             ^
+411 |     let g = get(body, "ground")?;
+    |         ^
+412 |     let hp = snow(get(body, "endpoint_receipt")?)?.unwrap_or(0.);
+413 |     let mut t;
+    |             ^
+414 |     if phase {
+415 |         let f = get(body, "integrals")?;
+    |             ^
+416 |         let d = n(f, "drainage_enthalpy_j_m2")?;
+    |             ^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+
+error: 8 bindings with single-character names in scope
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:463:13
+    |
+463 |     let mut r = RawClock::default();
+    |             ^
+...
+466 |     let f = get(body, "prefix_snow")?;
+    |         ^
+...
+471 |     let t = cold_terms(f)?;
+    |         ^
+...
+476 |     let p = get(body, "contact_projection")?;
+    |         ^
+477 |     let q = n(p, "litter_to_snow_heat_j_m2")?;
+    |         ^
+478 |     let d = n(p, "meltwater_enthalpy_to_litter_j_m2")?;
+    |         ^
+...
+517 |     let g = get(body, "common_ground")?;
+    |         ^
+...
+524 |     let i = get(body, "integrals")?;
+    |         ^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+error: this method could have a `#[must_use]` attribute
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:745:12
+    |
+745 |     pub fn owner_epoch_energy(&self) -> Option<&crate::native_energy_v4::EnergyAccountingV4> { self.owner_epoch_energy.as_deref() }
+    |            ^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#must_use_candidate
+    = note: `-D clippy::must-use-candidate` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::must_use_candidate)]`
+help: add the attribute
+    |
+745 ~     #[must_use] 
+746 ~     pub fn owner_epoch_energy(&self) -> Option<&crate::native_energy_v4::EnergyAccountingV4> { self.owner_epoch_energy.as_deref() }
+    |
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1113:24
+     |
+1113 |                       if common.contact_receipt.snow_contact_out
+     |  ________________________^
+1114 | |                         != common.contact_projection.litter_to_snow_heat_j_m2
+     | |_____________________________________________________________________________^ help: consider comparing them within some margin of error: `(common.contact_receipt.snow_contact_out - common.contact_projection.litter_to_snow_heat_j_m2).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:282:12
+    |
+282 |         if node.litter_total_kg_m2!=litter.total_water.as_kg_m2() || node.litter_liquid_kg_m2!=litter.liquid.as_kg_m2() || node.lit...
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(node.litter_total_kg_m2 - litter.total_water.as_kg_m2()).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:282:70
+    |
+282 | ...tter.total_water.as_kg_m2() || node.litter_liquid_kg_m2!=litter.liquid.as_kg_m2() || node.litter_ice_kg_m2!=litter.ice.as_kg_m2(...
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(node.litter_liquid_kg_m2 - litter.liquid.as_kg_m2()).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:282:124
+    |
+282 | ..._m2!=litter.liquid.as_kg_m2() || node.litter_ice_kg_m2!=litter.ice.as_kg_m2() || node.enthalpy_j_m2!=litter.enthalpy.as_j_m2() |...
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(node.litter_ice_kg_m2 - litter.ice.as_kg_m2()).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:282:172
+    |
+282 | ..._kg_m2!=litter.ice.as_kg_m2() || node.enthalpy_j_m2!=litter.enthalpy.as_j_m2() || node.temperature_k!=litter.temperature.as_kelv...
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(node.enthalpy_j_m2 - litter.enthalpy.as_j_m2()).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:282:221
+    |
+282 | ...!=litter.enthalpy.as_j_m2() || node.temperature_k!=litter.temperature.as_kelvin() {return Err(NativeGroundError::Conservation("S...
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(node.temperature_k - litter.temperature.as_kelvin()).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:285:90
+    |
+285 | ...pt.snow_contact_out!=0. || report.common_receipt.top_litter_debit!=i.soil_top_debit_j_m2 || report.common_receipt.top_soil_credi...
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(report.common_receipt.top_litter_debit - i.soil_top_debit_j_m2).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:285:155
+    |
+285 | ...!=i.soil_top_debit_j_m2 || report.common_receipt.top_soil_credit!=i.soil_top_credit_j_m2 || report.common_receipt.internal_owner...
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(report.common_receipt.top_soil_credit - i.soil_top_credit_j_m2).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:285:398
+    |
+285 | ...).any(|(c,d)|*c != -*d) {return Err(NativeGroundError::Conservation("SC47 face custody"))}
+    |                 ^^^^^^^^^ help: consider comparing them within some margin of error: `(*c - -*d).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: consider adding a `;` to the last statement for consistent formatting
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:242:13
+    |
+242 |             soils.push(b.finish()?.ok_or(NativeEnergyError::Serialize)?)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: add a `;` here: `soils.push(b.finish()?.ok_or(NativeEnergyError::Serialize)?);`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+    = note: `-D clippy::semicolon-if-nothing-returned` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::semicolon_if_nothing_returned)]`
+
+error: consider adding a `;` to the last statement for consistent formatting
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:284:9
+    |
+284 |         out.push(n(s, "enthalpy_j_m2")?)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: add a `;` here: `out.push(n(s, "enthalpy_j_m2")?);`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+
+error: consider adding a `;` to the last statement for consistent formatting
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:287:9
+    |
+287 |         out.push(h)
+    |         ^^^^^^^^^^^ help: add a `;` here: `out.push(h);`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+
+error: this function has too many lines (116/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:457:1
+    |
+457 | / fn common(
+458 | |     body: &Value,
+459 | |     id: &EnergyClockIdentityV4,
+460 | |     transfers: &mut Vec<EnergyOwnershipTransferV4>,
+461 | | ) -> Result<RawClock> {
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: unnecessary boolean `not` operation
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:558:5
+    |
+558 | /     if !bare.is_null() {
+559 | |         let bg = get(bare, "ground")?;
+560 | |         if get(bg, "pre_state")? != get(g, "post_state")?
+561 | |             || get(bg, "post_state")? != get(get(body, "ground")?, "post_state")?
+...   |
+572 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#if_not_else
+    = note: `-D clippy::if-not-else` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::if_not_else)]`
+help: try
+    |
+558 ~     if bare.is_null() {
+559 +         eq(n(body, "remainder_elapsed_s")?, 0.)?;
+560 +         if get(g, "post_state")? != get(get(body, "ground")?, "post_state")? {
+561 +             return invalid();
+562 +         }
+563 +     } else {
+564 +         let bg = get(bare, "ground")?;
+565 +         if get(bg, "pre_state")? != get(g, "post_state")?
+566 +             || get(bg, "post_state")? != get(get(body, "ground")?, "post_state")?
+567 +         {
+568 +             return invalid();
+569 +         }
+570 +         eq(n(bare, "elapsed_s")?, n(body, "remainder_elapsed_s")?)?;
+571 +         ordinary(bg, 0., &mut r)?;
+572 +     }
+    |
+
+error: casting `u64` to `usize` may truncate the value on targets with 32-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:601:23
+    |
+601 |               let idx = get(e, layer)?
+    |  _______________________^
+602 | |                 .as_u64()
+603 | |                 .filter(|i| *i < 10)
+604 | |                 .ok_or(NativeEnergyError::Serialize)? as usize;
+    | |______________________________________________________________^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+    = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+help: ... or use `try_from` and handle the error accordingly
+    |
+601 ~             let idx = usize::try_from(get(e, layer)?
+602 +                 .as_u64()
+603 +                 .filter(|i| *i < 10)
+604 ~                 .ok_or(NativeEnergyError::Serialize)?);
+    |
+
+error: consider adding a `;` to the last statement for consistent formatting
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:609:17
+    |
+609 |                 r.faces.push(h)
+    |                 ^^^^^^^^^^^^^^^ help: add a `;` here: `r.faces.push(h);`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+
+error: consider adding a `;` to the last statement for consistent formatting
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:611:17
+    |
+611 |                 r.external.push(sign * h)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^ help: add a `;` here: `r.external.push(sign * h);`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+
+error: this function has too many lines (136/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:648:1
+    |
+648 | pub fn reduce_native_daily_energy_v4(document: &Value) -> Result<EnergyAccountingV4> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: usage of wildcard import
+ --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:2:5
+  |
+2 | use crate::native_ground::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^ help: try: `crate::native_ground::{NativeGroundState, NativeGroundDrySnow, NativeGroundReceipt, NativeGroundGenericColdClock, NativeGroundGenericColdEndpointSeal, NativeGroundLiquidTransfer, NativeGroundParameters, NativeGroundError, NativeGroundEnergyOwnership}`
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#wildcard_imports
+  = note: `-D clippy::wildcard-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(clippy::wildcard_imports)]`
+
+error: it is more concise to loop over references to containers instead of using explicit iteration methods
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:44:19
+   |
+44 |     for record in records.iter() {
+   |                   ^^^^^^^^^^^^^^ help: to write this more concisely, try: `records`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#explicit_iter_loop
+   = note: `-D clippy::explicit-iter-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::explicit_iter_loop)]`
+
+error: redundant closure
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:66:181
+   |
+66 | ...alpy.map(|x|x.as_j_m2()),"receiver_credit_enthalpy_j_m2":e.receiver_credit_enthalpy.map(|x|x.as_j_m2())}));
+   |             ^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaEnergy::as_j_m2`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+   = note: `-D clippy::redundant-closure-for-method-calls` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::redundant_closure_for_method_calls)]`
+
+error: redundant closure
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:66:260
+   |
+66 | ...alpy.map(|x|x.as_j_m2())}));
+   |             ^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaEnergy::as_j_m2`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 26 previous errors

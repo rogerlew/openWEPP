@@ -1,0 +1,142 @@
+[
+  {
+    "name": "native_ground::common_node::tests::common_node_clock_before_variable_mass_event_has_no_negative_remainder",
+    "time_s": "0.006",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_fractional_owner_divergence_rejects_opposing_faces",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_fractional_refinement_scales_state_and_gross_integral_budget",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_freezes_litter_before_any_snow_fabrication",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_localizes_cold_warming_h_zero_then_continues_in_time",
+    "time_s": "0.007",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_localizes_variable_rate_exhaustion_with_projected_endpoint",
+    "time_s": "0.006",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_localizes_plateau_freezing_w_zero_then_continues_in_time",
+    "time_s": "0.007",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_mass_endpoint_rejects_genuinely_warm_full_liquid_state",
+    "time_s": "0.006",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_melts_snow_before_litter_ice",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_phase_clock_before_event_keeps_the_cold_prefix",
+    "time_s": "0.006",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_preserves_actual_subthreshold_snow_phase_gap",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_preserves_cold_surviving_ice_and_external_enthalpy",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_rejects_unfunded_liquid_withdrawal",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_rejects_litter_capacity_before_projection",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_reports_full_melt_without_a_hidden_snow_store",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_rk4_controller_accepts_only_projected_prefixes",
+    "time_s": "0.006",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_rk4_passes_cumulative_receipts_to_later_tableau_stages",
+    "time_s": "0.004",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_rk4_preserves_constant_raw_labels_and_enthalpy",
+    "time_s": "0.006",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_rk4_rechecks_cfl_at_each_tableau_state",
+    "time_s": "0.006",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_rk4_uses_stage_rates_not_a_midpoint_rate",
+    "time_s": "0.007",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_sublimation_exhaustion_uses_the_bare_litter_inverse",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::common_node::tests::common_node_terminal_mass_stage_keeps_one_sided_melt_receipt",
+    "time_s": "0.007",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::resolved::raw_optics::qualification_tests::v2_authentication_rejects_length_header_digest_and_layout_damage",
+    "time_s": "0.817",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::resolved::raw_optics::qualification_tests::continuous_preparation_selects_both_sides_of_the_node_four_join",
+    "time_s": "16.163",
+    "status": "PASS"
+  },
+  {
+    "name": "native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary",
+    "time_s": "15.755",
+    "status": "PASS"
+  },
+  {
+    "name": "native_daily_sink::tests::v4_common_node_report_balance_keeps_litter_and_soil_faces_internal",
+    "time_s": "0.005",
+    "status": "PASS"
+  },
+  {
+    "name": "hillslope::supplied_native_publication::tests::actual_r3_v4_sink_rejects_nested_duplicate_and_accepts_admitted_parameters",
+    "time_s": "0.574",
+    "status": "PASS"
+  },
+  {
+    "name": "hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay",
+    "time_s": "319.242",
+    "status": "PASS"
+  }
+]

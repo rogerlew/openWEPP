@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.12s
+────────────
+ Nextest run ID 248cedce-bf9a-4d06-aae1-35166e144ad0 with nextest profile: default
+    Starting 5 tests across 7 binaries (923 tests skipped)
+────────────
+     Summary [   0.008s] 5 tests run: 5 passed, 923 skipped

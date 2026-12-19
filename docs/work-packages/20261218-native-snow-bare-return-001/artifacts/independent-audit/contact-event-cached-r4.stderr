@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event_cached.py", line 67, in <module>
+    main(*sys.argv[1:])
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event_cached.py", line 60, in main
+    if "ContactCandidate:" not in message: raise RuntimeError(f"{arm} cached locator failure: {message}")
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: 10 cached locator failure: occupied suffix extent

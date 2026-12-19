@@ -1,0 +1,142 @@
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/checkpoint-tests-r1/commands.md:3: trailing whitespace.
++Working directory: `/workdir/openWEPP-ecohydrology-reset`  
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/implementation-r1/revision46-frozen-r2.stderr:25: trailing whitespace.
++  Cancelling due to test failure: 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/implementation-r1/revision46-frozen.stderr:25: trailing whitespace.
++  Cancelling due to test failure: 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/regression-corrections-r1/proposed.patch.before-regression-finish:6: trailing whitespace.
++ 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/regression-corrections-r1/proposed.patch.before-regression-finish:147: trailing whitespace.
++ 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/regression-corrections-r1/proposed.patch.r1-before-extend:6: trailing whitespace.
++ 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/regression-corrections-r1/proposed.patch.r1-before-extend:158: trailing whitespace.
++ 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/sc47-implementation/focused-scope-r1.stdout:24: new blank line at EOF.
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/clock52_common_node_diagnostic-r7-pre-run.py:78: trailing whitespace.
++    end=float(contact['remaining_s']); event_elapsed,event_state,event_ledger,_chart=cn.localize_s0(provider,x0,cd,64 if ('--s0-only' in sys.argv or '--quick' in sys.argv) else 2048); 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/clock52_common_node_diagnostic-r8-pre-run.py:78: trailing whitespace.
++    end=float(contact['remaining_s']); event_elapsed,event_state,event_ledger,_chart=cn.localize_s0(provider,x0,cd,64 if ('--s0-only' in sys.argv or '--quick' in sys.argv) else 2048); 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/clock52_common_node_diagnostic.py:78: trailing whitespace.
++    end=float(contact['remaining_s']); event_elapsed,event_state,event_ledger,_chart=cn.localize_s0(provider,x0,cd,64 if ('--s0-only' in sys.argv or '--quick' in sys.argv) else 2048); 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r10.stderr:19: trailing whitespace.
++ImportError: 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r10.stderr:43: new blank line at EOF.
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/review-correctness/continuation-2-cold-authority-review.md:3: trailing whitespace.
++Reviewer: `/root/correctness`  
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/review-correctness/continuation-2-cold-implementation-review.md:3: trailing whitespace.
++Reviewer: `/root/correctness`  
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/review-correctness/continuation-2-common-node-owner-review.md:3: trailing whitespace.
++Reviewer: `/root/correctness`  
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/admission.command:1: trailing whitespace.
++bash tools/release/check_science_contract_admission.sh --base-ref 510eb850d44e3694bed57118e6d108fea2239f74 --worktree 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/anti.command:1: trailing whitespace.
++bash tools/release/check_authority_suite_antievasion.sh 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/assurance.command:1: trailing whitespace.
++tools/dev/heavy cargo run --quiet -p openwepp-assurance -- verify-generation --base-ref 15763d7f6d5d4125333d9b7583424c714f5f5ea4 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/auth11.command:1: trailing whitespace.
++tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract --status-level fail 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/build.command:1: trailing whitespace.
++tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/changed-compile-input-inventory.txt:3: trailing whitespace.
++3942- 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/changed-compile-input-inventory.txt:10: trailing whitespace.
++3949- 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/clippy.command:1: trailing whitespace.
++tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/doctests.command:1: trailing whitespace.
++tools/dev/heavy cargo test --workspace --doc --locked 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/exposure-SC-NATIVEGROUND-001.command:1: trailing whitespace.
++.venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/fmt.command:1: trailing whitespace.
++cargo fmt --all -- --check 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/full.command:1: trailing whitespace.
++tools/dev/heavy cargo nextest run --workspace --profile full --no-fail-fast --status-level fail 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/head-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/head.before docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/head.after 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/index-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/index.before.diff docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/index.after.diff 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/physical.command:1: trailing whitespace.
++tools/dev/heavy cargo nextest run --test land_surface_energy_balance_authority_contract --test joint_native_enthalpy_authority_contract --test snow_terminal_enthalpy_event_numerics_contract --status-level fail 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/placeholders.command:1: trailing whitespace.
++bash -c git\ diff\ --unified=0\ \"\$1\"\ --\ crates\ tests\ \|\ rg\ \"\^\\+\[\^+\].\*\(todo\!\|unimplemented\!\)\"\;\ test\ \"\$\?\"\ -eq\ 1 bash 510eb850d44e3694bed57118e6d108fea2239f74 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/source-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/source.before.diff docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/source.after.diff 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/units-SC-NATIVEGROUND-001.command:1: trailing whitespace.
++.venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/untracked-input-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/untracked-build-inputs.before docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/untracked-build-inputs.after 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/whitespace.command:1: trailing whitespace.
++git diff --check 510eb850d44e3694bed57118e6d108fea2239f74 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/admission.command:1: trailing whitespace.
++bash tools/release/check_science_contract_admission.sh --base-ref 510eb850d44e3694bed57118e6d108fea2239f74 --worktree 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/anti.command:1: trailing whitespace.
++bash tools/release/check_authority_suite_antievasion.sh 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/assurance.command:1: trailing whitespace.
++tools/dev/heavy cargo run --quiet -p openwepp-assurance -- verify-generation --base-ref 15763d7f6d5d4125333d9b7583424c714f5f5ea4 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/auth11.command:1: trailing whitespace.
++tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract --status-level fail 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/build.command:1: trailing whitespace.
++tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/clippy.command:1: trailing whitespace.
++tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/doctests.command:1: trailing whitespace.
++tools/dev/heavy cargo test --workspace --doc --locked 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/exposure-SC-NATIVEGROUND-001.command:1: trailing whitespace.
++.venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/fmt.command:1: trailing whitespace.
++cargo fmt --all -- --check 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/full.command:1: trailing whitespace.
++tools/dev/heavy cargo nextest run --workspace --profile full --no-fail-fast --status-level fail 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/head-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/head.before docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/head.after 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/index-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/index.before.diff docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/index.after.diff 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/physical.command:1: trailing whitespace.
++tools/dev/heavy cargo nextest run --test land_surface_energy_balance_authority_contract --test joint_native_enthalpy_authority_contract --test snow_terminal_enthalpy_event_numerics_contract --status-level fail 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/placeholders.command:1: trailing whitespace.
++bash -c git\ diff\ --unified=0\ \"\$1\"\ --\ crates\ tests\ \|\ rg\ \"\^\\+\[\^+\].\*\(todo\!\|unimplemented\!\)\"\;\ test\ \"\$\?\"\ -eq\ 1 bash 510eb850d44e3694bed57118e6d108fea2239f74 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/source-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/source.before.diff docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/source.after.diff 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/units-SC-NATIVEGROUND-001.command:1: trailing whitespace.
++.venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/untracked-input-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/untracked-build-inputs.before docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/untracked-build-inputs.after 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-full-r6/whitespace.command:1: trailing whitespace.
++git diff --check 510eb850d44e3694bed57118e6d108fea2239f74 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/admission.command:1: trailing whitespace.
++bash tools/release/check_science_contract_admission.sh --base-ref 510eb850d44e3694bed57118e6d108fea2239f74 --worktree 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/anti.command:1: trailing whitespace.
++bash tools/release/check_authority_suite_antievasion.sh 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/assurance.command:1: trailing whitespace.
++tools/dev/heavy cargo run --quiet -p openwepp-assurance -- verify-generation --base-ref 15763d7f6d5d4125333d9b7583424c714f5f5ea4 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/auth11.command:1: trailing whitespace.
++tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract --status-level fail 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/build.command:1: trailing whitespace.
++tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/clippy.command:1: trailing whitespace.
++tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/doctests.command:1: trailing whitespace.
++tools/dev/heavy cargo test --workspace --doc --locked 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/exposure-SC-NATIVEGROUND-001.command:1: trailing whitespace.
++.venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/fmt.command:1: trailing whitespace.
++cargo fmt --all -- --check 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/full.command:1: trailing whitespace.
++tools/dev/heavy cargo nextest run --workspace --profile full --no-fail-fast --status-level fail 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/head-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/head.before docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/head.after 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/index-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/index.before.diff docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/index.after.diff 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/physical.command:1: trailing whitespace.
++tools/dev/heavy cargo nextest run --test land_surface_energy_balance_authority_contract --test joint_native_enthalpy_authority_contract --test snow_terminal_enthalpy_event_numerics_contract --status-level fail 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/placeholders.command:1: trailing whitespace.
++bash -c git\ diff\ --unified=0\ \"\$1\"\ --\ crates\ tests\ \|\ rg\ \"\^\\+\[\^+\].\*\(todo\!\|unimplemented\!\)\"\;\ test\ \"\$\?\"\ -eq\ 1 bash 510eb850d44e3694bed57118e6d108fea2239f74 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/source-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/source.before.diff docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/source.after.diff 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/units-SC-NATIVEGROUND-001.command:1: trailing whitespace.
++.venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/untracked-input-freeze.command:1: trailing whitespace.
++cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/untracked-build-inputs.before docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/untracked-build-inputs.after 
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/whitespace.command:1: trailing whitespace.
++git diff --check 510eb850d44e3694bed57118e6d108fea2239f74 

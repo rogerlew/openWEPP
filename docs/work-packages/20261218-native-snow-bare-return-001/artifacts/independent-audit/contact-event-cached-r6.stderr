@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event_cached.py", line 72, in <module>
+    main(*sys.argv[1:])
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event_cached.py", line 65, in main
+    if "ContactCandidate:" not in message: raise RuntimeError(f"{arm} cached locator failure: {message}")
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: 10 cached locator failure: clock 52: RuntimeError: {"absolute_mass_kg_m2": 0.02010513702156904, "covered_mass_kg_m2": 1.0380653769223864, "endpoint_stage": false, "litter_enthalpy_j_m2": -13324.350711068371, "snow_enthalpy_j_m2": -421.85861134306407, "time_s": 248.74009337597818, "wet_litter_water_kg_m2": 0.14405903373252035, "x": 0.25}

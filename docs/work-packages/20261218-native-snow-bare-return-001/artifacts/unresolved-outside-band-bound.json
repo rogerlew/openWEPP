@@ -1,0 +1,161 @@
+{
+  "evidence": "passivity/Planck-monotonicity absolute outside-band envelope; no energy added to candidate and no agreement claim outside retained material band",
+  "sources": {
+    "docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/broadband/planck.py": "9aab10a7253f86cf1dbf4671e847c1dd7b5f9de08272babd4ac303fe5ec79fa8",
+    "docs/work-packages/20261217-native-snow-restart-001/inputs/two-day-modeled-v2.json": "d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/bound_unresolved_outside_band.py": "550a9f3ee0a36f88dae37ebe2a365a5e3c9ed71ae5c34d3629477d240da3ae23"
+  },
+  "temperature_support_k": [
+    265,
+    320
+  ],
+  "cover_max": 0.1,
+  "wavelength_um": [
+    2.5,
+    1000
+  ],
+  "tail_power_at_temperature_bounds_w_m2": [
+    0.0024387543352556015,
+    0.012499480366733704
+  ],
+  "receiver_factor_bound": [
+    0,
+    1
+  ],
+  "common_temperature_exchange": "zero identically",
+  "rows": [
+    {
+      "lw_w_m2": 199.0,
+      "sky_k": 243.39426165550313,
+      "common_node_each_receiver_bound_w_m2": 0.0010411112692170397,
+      "per_1800s_j_m2": 1.8740002845906716
+    },
+    {
+      "lw_w_m2": 199.8,
+      "sky_k": 243.63851109643272,
+      "common_node_each_receiver_bound_w_m2": 0.0010408371521194043,
+      "per_1800s_j_m2": 1.8735068738149279
+    },
+    {
+      "lw_w_m2": 200.0,
+      "sky_k": 243.69945882129878,
+      "common_node_each_receiver_bound_w_m2": 0.0010407685276390773,
+      "per_1800s_j_m2": 1.873383349750339
+    },
+    {
+      "lw_w_m2": 200.6,
+      "sky_k": 243.88202815309336,
+      "common_node_each_receiver_bound_w_m2": 0.0010405624200176128,
+      "per_1800s_j_m2": 1.8730123560317031
+    },
+    {
+      "lw_w_m2": 201.2,
+      "sky_k": 244.0641883907356,
+      "common_node_each_receiver_bound_w_m2": 0.001040355953635933,
+      "per_1800s_j_m2": 1.8726407165446795
+    },
+    {
+      "lw_w_m2": 203.3,
+      "sky_k": 244.69855823816044,
+      "common_node_each_receiver_bound_w_m2": 0.0010396303562566294,
+      "per_1800s_j_m2": 1.8713346412619327
+    },
+    {
+      "lw_w_m2": 203.4,
+      "sky_k": 244.72864351053536,
+      "common_node_each_receiver_bound_w_m2": 0.0010395956843267566,
+      "per_1800s_j_m2": 1.8712722317881618
+    },
+    {
+      "lw_w_m2": 204.9,
+      "sky_k": 245.17859695171003,
+      "common_node_each_receiver_bound_w_m2": 0.0010390742326674665,
+      "per_1800s_j_m2": 1.8703336188014397
+    },
+    {
+      "lw_w_m2": 209.5,
+      "sky_k": 246.5432250189751,
+      "common_node_each_receiver_bound_w_m2": 0.001037457730886739,
+      "per_1800s_j_m2": 1.8674239155961303
+    },
+    {
+      "lw_w_m2": 210.3,
+      "sky_k": 246.77825219242294,
+      "common_node_each_receiver_bound_w_m2": 0.001037173692657061,
+      "per_1800s_j_m2": 1.8669126467827097
+    },
+    {
+      "lw_w_m2": 213.7,
+      "sky_k": 247.76970079471187,
+      "common_node_each_receiver_bound_w_m2": 0.0010359559278847528,
+      "per_1800s_j_m2": 1.864720670192555
+    },
+    {
+      "lw_w_m2": 221.6,
+      "sky_k": 250.02849391665458,
+      "common_node_each_receiver_bound_w_m2": 0.0010330513744368152,
+      "per_1800s_j_m2": 1.8594924739862675
+    },
+    {
+      "lw_w_m2": 221.7,
+      "sky_k": 250.05669633026832,
+      "common_node_each_receiver_bound_w_m2": 0.0010330138599530152,
+      "per_1800s_j_m2": 1.8594249479154275
+    },
+    {
+      "lw_w_m2": 222.5,
+      "sky_k": 250.28197286171522,
+      "common_node_each_receiver_bound_w_m2": 0.0010327130173714341,
+      "per_1800s_j_m2": 1.8588834312685814
+    },
+    {
+      "lw_w_m2": 223.1,
+      "sky_k": 250.4505319242686,
+      "common_node_each_receiver_bound_w_m2": 0.0010324865267938709,
+      "per_1800s_j_m2": 1.8584757482289676
+    },
+    {
+      "lw_w_m2": 225.8,
+      "sky_k": 251.20486746181237,
+      "common_node_each_receiver_bound_w_m2": 0.0010314578958002334,
+      "per_1800s_j_m2": 1.8566242124404202
+    },
+    {
+      "lw_w_m2": 229.9,
+      "sky_k": 252.3375073368612,
+      "common_node_each_receiver_bound_w_m2": 0.0010298646068996153,
+      "per_1800s_j_m2": 1.8537562924193074
+    },
+    {
+      "lw_w_m2": 233.5,
+      "sky_k": 253.31959619427332,
+      "common_node_each_receiver_bound_w_m2": 0.001028431935568646,
+      "per_1800s_j_m2": 1.8511774840235626
+    },
+    {
+      "lw_w_m2": 233.7,
+      "sky_k": 253.37382280472022,
+      "common_node_each_receiver_bound_w_m2": 0.001028351364641211,
+      "per_1800s_j_m2": 1.8510324563541796
+    },
+    {
+      "lw_w_m2": 245.4,
+      "sky_k": 256.4872052717134,
+      "common_node_each_receiver_bound_w_m2": 0.0010234385519870223,
+      "per_1800s_j_m2": 1.8421893935766402
+    },
+    {
+      "lw_w_m2": 247.8,
+      "sky_k": 257.1120264790004,
+      "common_node_each_receiver_bound_w_m2": 0.0010223776575278086,
+      "per_1800s_j_m2": 1.8402797835500553
+    },
+    {
+      "lw_w_m2": 272.7,
+      "sky_k": 263.3409211255716,
+      "common_node_each_receiver_bound_w_m2": 0.0010100311085384452,
+      "per_1800s_j_m2": 1.818055995369201
+    }
+  ],
+  "maximum_receiver_bound_w_m2": 0.0010411112692170397
+}

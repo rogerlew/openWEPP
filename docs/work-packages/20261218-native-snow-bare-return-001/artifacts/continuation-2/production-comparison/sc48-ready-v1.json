@@ -1,0 +1,33 @@
+{
+  "status": "READY_FOR_ACTUAL_R6_NOT_RUN",
+  "sources": {
+    "run_sc48_v1.py": "38b16f31e36ac6c3fb75329237903026b904d84c6876e7b74943c21eec008174",
+    "audit_sc48_v1.py": "f1ea90fd0ece7908295102c0ff0d6c49b137fe03a564a7aaf12c395459a983e4",
+    "aliases_sc48_v1.py": "71dc55c8a9ba6102be98a4985eb134ab57022f0f6b9da6814447f64ad8af95c5",
+    "schema_sc48_v1.py": "4e0f8e82e5246740b8a2009b57f691392c057d4a1781ff91e05391ae0c4aa591",
+    "material_sc47_v1.py": "a9775d4d03a221f13ccf646f77c1eb89fa1869e6d47eb33387da50d2b5732556",
+    "compare_sc48_v1.py": "14d2ece70b3d2976047df8dd8db14ab0b2bd1c5a9abe584247358b8c8387f3d8",
+    "poisons_sc48_v1.py": "ae568dd1c5a0cbdf681663adaacbe1c5fa66683410421170c9fe7a99d43a84b6",
+    "sc48-protocol-v1.md": "826afbf38fb41da6e10785f7396f19a48cadf3f5de44aff39cce7fa876d59d49",
+    "sc47-protocol-v2.md": "7092471dd37c959dc39f02f1df2c4541302d25601bc27921aabc68a7eb3ace35",
+    "sc47-protocol-v1.md": "2f5b1b7c6712b89e28b9a91fa6f4e34f3615495b76a6bbdbc4aa09a563c7eef5",
+    "check_sc48_algebra_v1.py": "61980f16fa584797ed35a4666d4e311e8ac0f2c927e24fbddda0ae2f3f010713"
+  },
+  "derived_from": "run_sc47_v3.py with all originals unchanged and identities reverified",
+  "authority": "SC-NATIVEGROUND-001 revision48",
+  "authority_sha256": "7a8e507deb0d12f9ab581a310a05d302561c0e703efaa66e7b58e3c82b6b815b",
+  "ran": [
+    "ast.parse of all new executable modules",
+    "check_sc48_algebra_v1.py sc48-algebra-v1; exit0; 19 synthetic aliases rejected, opposing-component scale proof and rejected netted/double-counted assertions",
+    "source freeze unchanged after development measurement",
+    "all frozen v3 source identities unchanged"
+  ],
+  "actual_R6": "NOT RUN",
+  "actual_wire_poisons": "NOT RUN",
+  "retained_poison_count": 17,
+  "added_poison_count": 28,
+  "total_planned_actual_wire_poison_count": 45,
+  "raw_trajectory_count": "all 21515 retained coordinates plus 2 receiver coordinates and their applicable day/two-day folds per arm",
+  "command": ".venv/bin/python docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/run_sc48_v1.py --days ACTUAL_R6_NATIVE_LANE_DIRECTORY --out NEW_REVIEW_OUTPUT_DIRECTORY",
+  "dependencies": "All standard library; adjacent sources listed above; immutable v5 arms and inherited R16/event/model/trajectory-authority inputs. Full restoration remains CUSTODY.md and dependency-custody.json. Canonical revision48 is included in each actual-run premeasurement input hash manifest."
+}

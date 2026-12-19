@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 70, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 68, in main
+    out={'status':'PASS_COMPOSED_OWNERWISE_RAW_FOLDS','arms':{a:compose(a) for a in ('10','3')},'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+                                                                ^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 58, in compose
+    p=load(PFX);o=load(OWN.with_name(OWN.name.format(arm)));f=load(FULL.with_name(FULL.name.format(arm)));t=load(TAIL.with_name(TAIL.name.format(arm)))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 13, in load
+    t=Path(p).read_text(); return json.loads(t[t.index('{'):])
+      ^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workdir/openWEPP-ecohydrology-reset/docs/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/r16-owner-operands-arm10.json'

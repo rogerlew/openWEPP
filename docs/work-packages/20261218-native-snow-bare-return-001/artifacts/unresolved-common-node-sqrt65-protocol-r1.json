@@ -1,0 +1,121 @@
+{
+  "protocol_id": "NG45-unresolved-sqrt65-r1",
+  "status": "prospective candidate; no asset admission",
+  "prior_failed_candidate": {
+    "sha256": "c2e2973f35e71bc941f93db5d75f4d0d54eb83651fae0e4edbe6c6acbff3ad8a",
+    "mass_grid": "33 linear-mass Chebyshev extrema",
+    "disposition": "denied; quarantined; never a runtime fallback"
+  },
+  "coordinate": {
+    "mu": "m/(1 kg m^-2)",
+    "eta": "2*sqrt(mu)-1",
+    "nodes": "m_j=((1+cos(j*pi/64))/2)^2 kg m^-2",
+    "storage_order": "j=64..0, ascending physical mass",
+    "thermal_temperature_nodes": "T_k=292.5+27.5*cos(k*pi/16) K, k=0..16",
+    "coefficient_degrees": [
+      64,
+      16
+    ],
+    "retention": "all; no coefficient truncation",
+    "support": "0<=mu<=1,265<=T<=320; positive-time surviving common-node requires0<mu<=1 andT<=Tf; exactbare0; exactslab1; typedrejectoutside; noextrapolation"
+  },
+  "source_sha256": {
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/capture_unresolved_common_node_sqrt65.py": "5cd9bb6c2550875fb1cf1e85b8619f362fe82e3ac4e399bb92baa37718e8db70",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/capture_unresolved_solar.py": "9f66746367d1d11753019ca926cd6b5b7818dbebf772e0b4a82c8c962b301862",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/capture_unresolved_common_node_dense.py": "bccd7b7da306e4862b4ac07be76baca309d4e4037245833f3c60eaae3838a3f3",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-protocol.json": "204f995a4883348fc1a8034621fe4010ce2f82016cb70dd321b7bba55348745d",
+    "docs/work-packages/20261217-native-snow-restart-001/inputs/two-day-modeled-v2.json": "d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012"
+  },
+  "actual_clock_ordinals": [
+    52,
+    95
+  ],
+  "actual_LW_w_m2": [
+    199.0,
+    199.8,
+    200.0,
+    200.6,
+    201.2,
+    203.3,
+    203.4,
+    204.9,
+    209.5,
+    210.3,
+    213.7,
+    221.6,
+    221.7,
+    222.5,
+    223.1,
+    225.8,
+    229.9,
+    233.5,
+    233.7,
+    245.4,
+    247.8,
+    272.7
+  ],
+  "thermal_capture": {
+    "spectral_orders": [
+      16,
+      32
+    ],
+    "angular_levels": [
+      0,
+      1
+    ],
+    "mass_nodes": 65,
+    "raw": [
+      "R",
+      "loss",
+      "A",
+      "T_face",
+      "R_face",
+      "residuals",
+      "metadata"
+    ],
+    "prohibition": "no interpolation of prior rawgrid to manufacture fresh samples"
+  },
+  "solar_capture": {
+    "material": "exact authenticated mass-independent V1 five-band triples andweights",
+    "fresh_response_grid": "same65sqrtmassnodes",
+    "direction": "actual input-only solar_context effectivecosine andclockallocated groups",
+    "bands": "VIS plus four weighted NIR bands, separatelydirect/diffuse",
+    "spectral_quadrature": "fixedcanonicalbandmaterial; no invented16/32solarwavelengthrule"
+  },
+  "dense_validation": {
+    "physical_masses": "unchanged77-mass independent capture protocol",
+    "reuse": "byte-identical directtransport; excludedfromfitting andgeneration",
+    "evaluation": "transform physicalm toeta; reportoffgridsubset separately fromcoincidentnodes",
+    "thermal": "new65x17 productiontensor versusdense rawphysicalpowers includinginteriortemperatures",
+    "solar": "freshdenseboundarytransport versusactual65nodepreparedinterpolant"
+  },
+  "limits": {
+    "mass_axis_65x17_vs_33x17_w_m2": 0.0001,
+    "temperature_axis_65x17_vs_65x9_w_m2": 0.0001,
+    "combined_65x17_vs_33x9": "additional diagnostic; noaxiscompensation",
+    "dense_receiver_w_m2": 0.0001,
+    "thermal_angular_w_m2": 1e-06,
+    "face_absorption_w_m2": 1e-08,
+    "thermal_spectral_pair_w_m2": 5.555555555555555e-10,
+    "raw_residual": 1e-08,
+    "coefficient_omission": "zero byfullretention; outsidebandbound separatelyretained"
+  },
+  "aggregation": "eachreceiver/component; snow andfloorchange cannotcancel; solarband/direction weightedbyactualforcing separately; fmax0.1 affinebound with exactbare termexcluded frominterpolationerror",
+  "required_checks": [
+    "all-node readback",
+    "exactzero-depthbare",
+    "one-sidedunitmassslab",
+    "next-representablemassandtemperatureexteriorrejection",
+    "rawtopreparedreconstruction",
+    "passivity andreceiverclosure",
+    "bothaxisrefinements",
+    "spectralandangular separately",
+    "faceabsorption",
+    "omittedoutsidebandbound",
+    "deployedRustfit/evaluator versusindependentoperands",
+    "newbinaryidentity/source/primitive manifests",
+    "failed33layout/digest explicitrejection",
+    "unchangedV1/V2bytes andresults"
+  ],
+  "admission": "all applicablepredicatespass; anyfailuretypedHOLD; nofallbackclippingnormalizationorprecisionretry"
+}

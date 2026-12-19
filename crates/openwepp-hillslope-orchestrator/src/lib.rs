@@ -20,19 +20,20 @@ use openwepp_kernel_contract::{HillslopeProductionFluxSymbol, HillslopeProductio
 pub use native_ground::{
     ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
     ColdThermalPrepared, GenericColdClock, NativeGroundBoundary, NativeGroundCapacityContact,
-    NativeGroundCapacityState, NativeGroundCollapseReport, NativeGroundConsumer,
-    NativeGroundDrySnow, NativeGroundError, NativeGroundEventKey, NativeGroundForcing,
-    NativeGroundGenericColdClock, NativeGroundGenericColdClockIdentity,
-    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal,
-    NativeGroundHourlyRainReceipt, NativeGroundIdentity, NativeGroundInterval, NativeGroundLedger,
-    NativeGroundLiquidCaloricModel, NativeGroundLiquidTransfer, NativeGroundLitter,
-    NativeGroundMassTemperatureSeed, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
-    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
-    NativeGroundMaterialTransferReceipt, NativeGroundMayClock, NativeGroundNightReport,
-    NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundRadiationCustody,
-    NativeGroundRadiationInput, NativeGroundReceipt, NativeGroundRemapReport,
-    NativeGroundResolvedReport, NativeGroundResolvedRequest, NativeGroundRunReport,
-    NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
+    NativeGroundCapacityState, NativeGroundCollapseReport, NativeGroundCommonNodeContactProjection,
+    NativeGroundCommonNodeIntegralsReport, NativeGroundCommonNodeReport,
+    NativeGroundCommonNodeStateReport, NativeGroundConsumer, NativeGroundDrySnow,
+    NativeGroundError, NativeGroundEventKey, NativeGroundForcing, NativeGroundGenericColdClock,
+    NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
+    NativeGroundGenericColdEndpointSeal, NativeGroundHourlyRainReceipt, NativeGroundIdentity,
+    NativeGroundInterval, NativeGroundLedger, NativeGroundLiquidCaloricModel,
+    NativeGroundLiquidTransfer, NativeGroundLitter, NativeGroundMassTemperatureSeed,
+    NativeGroundMaterialClosure, NativeGroundMaterialEvent, NativeGroundMaterialEventReport,
+    NativeGroundMaterialLayerReport, NativeGroundMaterialTransferReceipt, NativeGroundMayClock,
+    NativeGroundNightReport, NativeGroundNumericalProfile, NativeGroundParameters,
+    NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundReceipt,
+    NativeGroundRemapReport, NativeGroundResolvedReport, NativeGroundResolvedRequest,
+    NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
     NativeGroundSnowContactRequest, NativeGroundSnowDepositionRequest,
     NativeGroundSnowExhaustionReport, NativeGroundSnowExhaustionRequest,
     NativeGroundSnowMeltReceipt, NativeGroundSnowMeltReport, NativeGroundSnowMeltRequest,
@@ -41,7 +42,7 @@ pub use native_ground::{
     native_liquid_temperature_from_supplied_enthalpy, prepare_cold_radiation_geometry,
     prepare_cold_thermal_optics, project_native_ground_mass_temperature_seed,
     project_native_ground_seed, project_native_ground_soil_phases,
-    validate_boundary_forcing_domain,
+    validate_boundary_forcing_domain, validate_native_ground_common_node_state_report,
 };
 
 pub use native_parameters::{
@@ -172,16 +173,17 @@ pub use direct_runtime::{
     DirectSubsurfaceLossShadowProjection, DirectSubsurfaceLossSpanReport,
     DirectSubsurfaceLossState, DirectSubsurfaceSaturationTraceEvent,
     DirectSuppliedNativeDailyOrigin, DirectSuppliedNativeDailyResult,
-    DirectSuppliedNativeV2RestartContext, DirectSuppliedNativeV2RestoreInputs,
-    DirectTransferBuffers, DirectV2DailyResult, DirectWaterBalanceCadence, DirectWaterLedgerState,
-    DirectWaterState, DirectWave1ContinuityInputs, DirectWave1ContinuityState,
-    DirectWave1SlopeSegment, DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs,
-    LANED_ACTIVE_MAX_DT_S, NativePmetError, Wave1InterOfeContinuity, Wave1ShearClassification,
-    Wave1ShearRegime, capture_strict_v1_pmet, compute_direct_canopy_interception,
-    compute_direct_wave1_continuity, compute_direct_wave1_continuity_quantum,
-    compute_strict_v1_wb15, cropland_flat_residue_water_factor, cropland_residue_environments,
-    derive_wave1_slope_segments, direct_native_canopy_height_m, direct_runtime_audit_snapshot,
-    erosion_sheart, record_direct_runtime_compatibility_edge_invocation,
+    DirectSuppliedNativeV2ExpectedV4, DirectSuppliedNativeV2RestartContext,
+    DirectSuppliedNativeV2RestoreInputs, DirectTransferBuffers, DirectV2DailyResult,
+    DirectWaterBalanceCadence, DirectWaterLedgerState, DirectWaterState,
+    DirectWave1ContinuityInputs, DirectWave1ContinuityState, DirectWave1SlopeSegment,
+    DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S,
+    NativePmetError, Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime,
+    capture_strict_v1_pmet, compute_direct_canopy_interception, compute_direct_wave1_continuity,
+    compute_direct_wave1_continuity_quantum, compute_strict_v1_wb15,
+    cropland_flat_residue_water_factor, cropland_residue_environments, derive_wave1_slope_segments,
+    direct_native_canopy_height_m, direct_runtime_audit_snapshot, erosion_sheart,
+    record_direct_runtime_compatibility_edge_invocation,
     record_direct_runtime_ksatadj_effective_conductivity_evaluation,
     reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
     validate_direct_native_canopy_height_parameters, wave1_classifier_shear,
@@ -262,4 +264,13 @@ pub use winter_column::{
     DirectWinterColumnState, DirectWinterDayForcing, DirectWinterDayOutcome,
     DirectWinterFrostOutcome, DirectWinterPublicationOutcome, DirectWinterSnowOutcome,
     DirectWinterStorageOutcome,
+};
+
+pub mod native_energy_v4;
+
+mod native_energy_v4_typed;
+pub use native_ground::NativeGroundEnergyOwnership;
+
+pub use native_ground::{
+    NativeGroundCommonNodeContactOperands, validate_native_ground_common_node_contact_report,
 };

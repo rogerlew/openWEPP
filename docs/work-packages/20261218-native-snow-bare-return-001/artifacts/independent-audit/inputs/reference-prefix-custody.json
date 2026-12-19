@@ -1,0 +1,10 @@
+{
+  "original_path": "docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/may-bare-prefix-canonical-euler-r13.json",
+  "uncompressed_sha256": "c1ad5876bf12f30ce9ac7edfac76eb59b46a1d507f5d08014d8bc7fdde98dd24",
+  "uncompressed_bytes": 71526519,
+  "compressed_path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/inputs/may-bare-prefix-canonical-euler-r13.json.gz",
+  "compressed_sha256": "c16b58a9a450b3ba4f29203ce1a2b1a7c5101f1bb79a6c78d91b584532fd4fa9",
+  "compressed_bytes": 10956154,
+  "reason": "original inherited prefix is untracked; preserve exact prerequisite in current package for clean-checkout independent reproduction",
+  "reconstruction": "gzip.decompress; verify uncompressed SHA before passing path to reference driver; no production state or new calibration"
+}

@@ -1,0 +1,8 @@
+{
+  "binary_sha256": "622ed58590e4296f4523bb82ac9be6bf637f859db146c81e16d9162da45c13ed",
+  "script_sha256": "ecf8343a659c9bb2df740bbadf76f8864660fa756f27cffc794ec31ebd59b3ee",
+  "inputs": {
+    "case.run": "955ce75f54f6da8225a353786b7a4a01799b6515d4519b7d6d99eb0b2d43d73d",
+    "three-day-midnight-snow-custody-v2.json": "9f603a455744d1530e8da655698a137db305a2f2419aedc930c26fbc414f03b6"
+  }
+}

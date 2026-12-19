@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{"poisons": {"rate_as_total": {"reason": "raw total/rate/area basis 10:0:fine_first:shortwave_w_m2", "status": "REJECTED"}, "wrong_area": {"reason": "raw total/rate/area basis 10:0:fine_first:shortwave_w_m2", "status": "REJECTED"}}, "prefix_sha256": "c1ad5876bf12f30ce9ac7edfac76eb59b46a1d507f5d08014d8bc7fdde98dd24", "source_sha256": "72a8ecd42059fa92e0d6d42dca7289f8fbf7905c59614236124ec552ff67bb73", "status": "PASS"}

@@ -1,0 +1,11 @@
+{
+  "purpose": "BasisV4 source custody: thermal raw primitives/factors and exact inherited solar material tail; not qualification verdict",
+  "inputs": {
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/capture_unresolved_common_node_sqrt65_order64.py": "9f98ced27fcec0ee6d43a3bc555e0833ccfbd35dac66c1fb58cd663791454ece",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-order64-source.json": "8c908fdd37eb4713045c27522625ffaa07105a92cd6b4b63759b2805d384daa8",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/assemble_unresolved_sqrt65_order64_candidate.py": "5417ecc247120978afe359a025c38cd8e6c2cfa574bcb990cbf74f4ea46ea228",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order64-raw.npz": "e13171a0aca3034e624acd28f860cd41c92d015cc86e5e932ffe64e7c4021464",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order64.npz": "b7d2058a677ea46d7b83276ff590bc36db767ed9f0500c9c100ea1118e6571fb",
+    "crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v1.bin": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7"
+  }
+}

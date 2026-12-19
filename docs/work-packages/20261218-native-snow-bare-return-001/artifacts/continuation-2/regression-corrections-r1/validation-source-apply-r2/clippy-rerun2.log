@@ -1,0 +1,31 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0596]: cannot borrow `frame.lanes` as mutable, as `frame` is not declared as mutable
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5317:9
+     |
+5317 |         frame.lanes[0]
+     |         ^^^^^^^^^^^ cannot borrow as mutable
+     |
+help: consider changing this to be mutable
+     |
+5312 |         let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+     |             +++
+
+error[E0594]: cannot assign to `frame.identity.day_count`, as `frame` is not declared as mutable
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5326:9
+     |
+5326 |         frame.identity.day_count = 2;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ cannot assign
+     |
+help: consider changing this to be mutable
+     |
+5312 |         let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+     |             +++
+
+Some errors have detailed explanations: E0594, E0596.
+For more information about an error, try `rustc --explain E0594`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

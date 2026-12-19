@@ -1,0 +1,22 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0618]: expected function, found `native_ground::NativeGroundForcing`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7042:22
+     |
+6527 |     fn forcing(t: f64, q: f64) -> NativeGroundForcing {
+     |     ------------------------------------------------- this function of the same name is available here, but it's shadowed by the local binding
+...
+6992 |         let forcing = forcing(280.0, 0.5 * (a * qsat_l + qsat_l));
+     |             ------- `forcing` has type `native_ground::NativeGroundForcing`
+...
+7042 |         let active = forcing(280.0, next_down_nonnegative(a * qsat_l));
+     |                      ^^^^^^^------------------------------------------
+     |                      |
+     |                      call expression requires function
+
+For more information about this error, try `rustc --explain E0618`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

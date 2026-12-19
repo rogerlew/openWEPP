@@ -1,0 +1,6 @@
+{
+  "variant": "pre-rounding",
+  "source_sha256": "33e2d22f3ea379d7bf9d4948cf67128946efc04bbe124e9c34acd29f357638ee",
+  "tests_sha256": "829256a9a388f72f19af7722a14710c6b9e74b07e5e2e59da98475ac6dc67038",
+  "scope": "Actual production function controlled revert on identical dependency copy and byte-identical tests"
+}

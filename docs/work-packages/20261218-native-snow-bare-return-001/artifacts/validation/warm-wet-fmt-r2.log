@@ -1,0 +1,1210 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:21:
+     ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
+     ColdThermalPrepared, GenericColdClock, NativeGroundBoundary, NativeGroundCapacityContact,
+     NativeGroundCapacityState, NativeGroundCollapseReport, NativeGroundCommonNodeContactProjection,
+-    NativeGroundCommonNodeIntegralsReport,
+-    NativeGroundCommonNodeReport, NativeGroundCommonNodeStateReport, NativeGroundConsumer,
+-    NativeGroundDrySnow, NativeGroundError, NativeGroundEventKey, NativeGroundForcing,
+-    NativeGroundGenericColdClock, NativeGroundGenericColdClockIdentity,
+-    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal,
+-    NativeGroundHourlyRainReceipt, NativeGroundIdentity, NativeGroundInterval, NativeGroundLedger,
+-    NativeGroundLiquidCaloricModel, NativeGroundLiquidTransfer, NativeGroundLitter,
+-    NativeGroundMassTemperatureSeed, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
+-    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
+-    NativeGroundMaterialTransferReceipt, NativeGroundMayClock, NativeGroundNightReport,
+-    NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundRadiationCustody,
+-    NativeGroundRadiationInput, NativeGroundReceipt, NativeGroundRemapReport,
+-    NativeGroundResolvedReport, NativeGroundResolvedRequest, NativeGroundRunReport,
+-    NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
++    NativeGroundCommonNodeIntegralsReport, NativeGroundCommonNodeReport,
++    NativeGroundCommonNodeStateReport, NativeGroundConsumer, NativeGroundDrySnow,
++    NativeGroundError, NativeGroundEventKey, NativeGroundForcing, NativeGroundGenericColdClock,
++    NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
++    NativeGroundGenericColdEndpointSeal, NativeGroundHourlyRainReceipt, NativeGroundIdentity,
++    NativeGroundInterval, NativeGroundLedger, NativeGroundLiquidCaloricModel,
++    NativeGroundLiquidTransfer, NativeGroundLitter, NativeGroundMassTemperatureSeed,
++    NativeGroundMaterialClosure, NativeGroundMaterialEvent, NativeGroundMaterialEventReport,
++    NativeGroundMaterialLayerReport, NativeGroundMaterialTransferReceipt, NativeGroundMayClock,
++    NativeGroundNightReport, NativeGroundNumericalProfile, NativeGroundParameters,
++    NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundReceipt,
++    NativeGroundRemapReport, NativeGroundResolvedReport, NativeGroundResolvedRequest,
++    NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
+     NativeGroundSnowContactRequest, NativeGroundSnowDepositionRequest,
+     NativeGroundSnowExhaustionReport, NativeGroundSnowExhaustionRequest,
+     NativeGroundSnowMeltReceipt, NativeGroundSnowMeltReport, NativeGroundSnowMeltRequest,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:5:
+ //! publication remain with their respective owners.
+ 
+ use super::{
+-    litter_inverse, snow_litter_contact_equilibrium, NativeGroundError, NativeGroundParameters,
+-    SnowContactEquilibrium,
++    NativeGroundError, NativeGroundParameters, SnowContactEquilibrium, litter_inverse,
++    snow_litter_contact_equilibrium,
+ };
+ 
+ #[derive(Clone, Copy, Debug, PartialEq)]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1520:
+ #[cfg(test)]
+ mod tests {
+     use super::{
+-        advance_rk4_adaptive, project_finite, CommonNodeAdvance, CommonNodeIntegrals,
+-        CommonNodeProjection, CommonNodeRates, CommonNodeStage, CommonNodeState,
++        CommonNodeAdvance, CommonNodeIntegrals, CommonNodeProjection, CommonNodeRates,
++        CommonNodeStage, CommonNodeState, advance_rk4_adaptive, project_finite,
+     };
+-    use crate::native_ground::tests::parameters;
+     use crate::native_ground::LF;
++    use crate::native_ground::tests::parameters;
+ 
+     fn state() -> CommonNodeState {
+         let parameters = parameters();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:32:
+ /// name the retained primitive, factorization and source artifacts rather
+ /// than permitting publication/checkpoint code to invent sidecar identities.
+ #[must_use]
+-pub(crate) const fn unresolved_basis_v4_identity(
+-) -> (&'static str, &'static str, &'static str, &'static str, &'static str) {
++pub(crate) const fn unresolved_basis_v4_identity() -> (
++    &'static str,
++    &'static str,
++    &'static str,
++    &'static str,
++    &'static str,
++) {
+     (
+         "OPENWEPP_COLD_RAW_BASIS_V3",
+         BASIS_V3_SHA256,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:940:
+             return Err(ColdRawOpticsError::Domain("thermal qualification"));
+         }
+         if self.sqrt_mass_coordinate && covered_mass_kg_m2 == 0. {
+-            return Ok(ColdThermalOptics { snow_lw_w_m2: 0., litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4)) });
++            return Ok(ColdThermalOptics {
++                snow_lw_w_m2: 0.,
++                litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4)),
++            });
+         }
+-        let x = prepared_mass_coordinate(covered_mass_kg_m2, self.sqrt_mass_coordinate, self.mass_midpoint_kg_m2, self.mass_half_width_kg_m2);
++        let x = prepared_mass_coordinate(
++            covered_mass_kg_m2,
++            self.sqrt_mass_coordinate,
++            self.mass_midpoint_kg_m2,
++            self.mass_half_width_kg_m2,
++        );
+         let z = (node_temperature_k - 292.5) / 27.5;
+-        let evaluate = |values: &[f64]| if self.full_mass_series { eval_full_2d(values, x, z) } else { eval_2d(values, x, z) };
++        let evaluate = |values: &[f64]| {
++            if self.full_mass_series {
++                eval_full_2d(values, x, z)
++            } else {
++                eval_2d(values, x, z)
++            }
++        };
+         let a = evaluate(&self.emission_a);
+         let b = evaluate(&self.emission_b);
+         Ok(ColdThermalOptics {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:951:
+             snow_lw_w_m2: clenshaw(&self.boundary_a, x) - a,
+-            litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4)) + clenshaw(&self.boundary_b, x) - b,
++            litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4))
++                + clenshaw(&self.boundary_b, x)
++                - b,
+         })
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1424:
+ #[cfg(test)]
+ mod qualification_tests {
+     use super::{
+-        fit_2d, fit_boundary, qualify_angular, qualify_boundary_omitted, qualify_refinement,
+-        ColdRawBasis, ColdRawOpticsError, ColdSolarPrepared,
++        ColdRawBasis, ColdRawOpticsError, ColdSolarPrepared, fit_2d, fit_boundary, qualify_angular,
++        qualify_boundary_omitted, qualify_refinement,
+     };
+     use sha2::{Digest, Sha256};
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1564:
+         let mut prepared = Vec::new();
+         for row in fixture["rows"].as_array().expect("thermal rows") {
+             let number = |name| row[name].as_f64().expect("thermal number");
+-            let key = (number("cover_fraction").to_bits(), number("lw_down_w_m2").to_bits());
++            let key = (
++                number("cover_fraction").to_bits(),
++                number("lw_down_w_m2").to_bits(),
++            );
+             if !prepared.iter().any(|(saved, _)| *saved == key) {
+-                prepared.push((key, super::ColdThermalPrepared::unresolved_actual_longwave(number("cover_fraction"), number("lw_down_w_m2")).expect("qualified thermal preparation")));
++                prepared.push((
++                    key,
++                    super::ColdThermalPrepared::unresolved_actual_longwave(
++                        number("cover_fraction"),
++                        number("lw_down_w_m2"),
++                    )
++                    .expect("qualified thermal preparation"),
++                ));
+             }
+-            let response = &prepared.iter().find(|(saved, _)| *saved == key).expect("cached preparation").1;
+-            let actual = response.evaluate_full_temperature_for_qualification(number("covered_mass_kg_m2"), number("node_temperature_k")).expect("thermal qualification support");
++            let response = &prepared
++                .iter()
++                .find(|(saved, _)| *saved == key)
++                .expect("cached preparation")
++                .1;
++            let actual = response
++                .evaluate_full_temperature_for_qualification(
++                    number("covered_mass_kg_m2"),
++                    number("node_temperature_k"),
++                )
++                .expect("thermal qualification support");
+             assert!((actual.snow_lw_w_m2 - number("snow_w_m2")).abs() <= 1e-4);
+             assert!((actual.litter_lw_w_m2 - number("litter_total_w_m2")).abs() <= 1e-4);
+         }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1578:
+ 
+     #[test]
+     fn unresolved_thermal_exact_bare_endpoint_is_shared_by_cold_and_isothermal_paths() {
+-        let prepared = super::ColdThermalPrepared::unresolved_actual_longwave(0.1, 250.).expect("qualified thermal");
++        let prepared = super::ColdThermalPrepared::unresolved_actual_longwave(0.1, 250.)
++            .expect("qualified thermal");
+         let bare = 0.96 * (250. - super::SIGMA * 273.15_f64.powi(4));
+-        let cold = prepared.evaluate(0., 270., 273.15).expect("cold bare endpoint");
+-        let isothermal = prepared.evaluate_isothermal(0., 273.15).expect("isothermal bare endpoint");
++        let cold = prepared
++            .evaluate(0., 270., 273.15)
++            .expect("cold bare endpoint");
++        let isothermal = prepared
++            .evaluate_isothermal(0., 273.15)
++            .expect("isothermal bare endpoint");
+         assert_eq!(cold.snow_lw_w_m2.to_bits(), 0_f64.to_bits());
+         assert_eq!(isothermal.snow_lw_w_m2.to_bits(), 0_f64.to_bits());
+         assert_eq!(cold.litter_lw_w_m2.to_bits(), bare.to_bits());
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1595:
+             let number = |name| row[name].as_f64().expect("solar number");
+             let input = row["groups_w_m2"].as_array().expect("solar groups");
+             let groups = std::array::from_fn(|index| input[index].as_f64().expect("group"));
+-            let prepared = ColdSolarPrepared::unresolved_actual_shortwave(number("cover_fraction"), groups, Some(number("mu"))).expect("qualified nonzero solar preparation");
+-            let (snow, litter_delta) = prepared.evaluate(number("covered_mass_kg_m2")).expect("unresolved solar support");
++            let prepared = ColdSolarPrepared::unresolved_actual_shortwave(
++                number("cover_fraction"),
++                groups,
++                Some(number("mu")),
++            )
++            .expect("qualified nonzero solar preparation");
++            let (snow, litter_delta) = prepared
++                .evaluate(number("covered_mass_kg_m2"))
++                .expect("unresolved solar support");
+             assert!((snow - number("snow_w_m2")).abs() <= 1e-4);
+             assert!((litter_delta - number("litter_delta_w_m2")).abs() <= 1e-4);
+         }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1740:
+             assert_eq!(delta.to_bits(), 0);
+         }
+         assert!(prepared.snow.iter().all(|value| value.to_bits() == 0));
+-        assert!(prepared
+-            .litter_delta
+-            .iter()
+-            .all(|value| value.to_bits() == 0));
++        assert!(
++            prepared
++                .litter_delta
++                .iter()
++                .all(|value| value.to_bits() == 0)
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:287:
+     direct: f64,
+     diffuse: f64,
+ ) -> Result<SlabResponse, SolarSlabError> {
+-    boundary_response_in_regime(layers, mu, albedo, direct, diffuse, 1., 11., "ordinary layer")
++    boundary_response_in_regime(
++        layers,
++        mu,
++        albedo,
++        direct,
++        diffuse,
++        1.,
++        11.,
++        "ordinary layer",
++    )
+ }
+ 
+ /// r45 finite-slab entrance.  It shares the same transfer transport as the
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:299:
+     direct: f64,
+     diffuse: f64,
+ ) -> Result<SlabResponse, SolarSlabError> {
+-    boundary_response_in_regime(layers, mu, albedo, direct, diffuse, 0., 1., "unresolved layer")
++    boundary_response_in_regime(
++        layers,
++        mu,
++        albedo,
++        direct,
++        diffuse,
++        0.,
++        1.,
++        "unresolved layer",
++    )
+ }
+ 
+ fn boundary_response_in_regime(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4262:
+         };
+         assert_eq!(node.snow_ice.to_bits(), 0_f64.to_bits());
+         assert!(prefix_elapsed_s > 0. && common_elapsed_s > 0. && remainder_s > 0.);
+-        assert!((prefix_elapsed_s + common_elapsed_s + remainder_s - interval.duration_s).abs() < 1e-6);
++        assert!(
++            (prefix_elapsed_s + common_elapsed_s + remainder_s - interval.duration_s).abs() < 1e-6
++        );
+     }
+ 
+     macro_rules! assert_generic_cold_warming_endpoint {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1263:
+     ) -> NativeGroundReceipt {
+         NativeGroundReceipt {
+             snow_contact_out: projection.litter_to_snow_heat_j_m2,
+-            q_sw: 0., q_lw: 0., sensible: 0., top_conduction: 0.,
++            q_sw: 0.,
++            q_lw: 0.,
++            sensible: 0.,
++            top_conduction: 0.,
+             internal_conduction: vec![0.; 9],
+-            top_litter_debit: 0., top_soil_credit: 0.,
++            top_litter_debit: 0.,
++            top_soil_credit: 0.,
+             internal_owner_debits: vec![0.; 9],
+             internal_receiver_credits: vec![0.; 9],
+-            soil_melt: vec![0.; 10], soil_freeze: vec![0.; 10],
++            soil_melt: vec![0.; 10],
++            soil_freeze: vec![0.; 10],
+             ledger: NativeGroundLedger {
+                 inward_snow_drain_mass: projection.snow_to_litter_melt_kg_m2,
+                 inward_snow_drain_energy: projection.meltwater_enthalpy_to_litter_j_m2,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1275:
+                 freeze: projection.litter_freeze_kg_m2,
+                 ..NativeGroundLedger::default()
+             },
+-            capacity_contacts: Vec::new(), accepted_steps: 0,
++            capacity_contacts: Vec::new(),
++            accepted_steps: 0,
+         }
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1554:
+                     ));
+                 }
+                 if remainder_s < 0. || !remainder_s.is_finite() {
+-                    return Err(NativeGroundError::Conservation("ordinary common-node exhaustion"));
++                    return Err(NativeGroundError::Conservation(
++                        "ordinary common-node exhaustion",
++                    ));
+                 }
+                 let elapsed = prefix_elapsed_s + common_elapsed_s;
+                 let bare_start = interval.start_time_s + elapsed;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1577:
+                     prefix_litter_evaporation_energy_j_m2,
+                 )?;
+                 let common_receipt = Self::generic_common_node_receipt(&integrals, contact, node)?;
+-                let contact_receipt = Self::generic_common_node_contact_receipt(&contact_projection);
++                let contact_receipt =
++                    Self::generic_common_node_contact_receipt(&contact_projection);
+                 let mut receipt = prefix_receipt.clone();
+                 super::add(&mut receipt, &contact_receipt);
+                 super::add(&mut receipt, &common_receipt);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1601:
+                     Some(report)
+                 };
+                 let state = candidate.state.clone();
+-                let pre_ground_phase = project_native_ground_soil_phases(&pre_ground, &self.parameters)?;
+-                let post_ground_phase = project_native_ground_soil_phases(&state, &self.parameters)?;
++                let pre_ground_phase =
++                    project_native_ground_soil_phases(&pre_ground, &self.parameters)?;
++                let post_ground_phase =
++                    project_native_ground_soil_phases(&state, &self.parameters)?;
+                 let snow = match &identity.endpoint {
+                     NativeGroundGenericColdEndpointSeal::Positive(endpoint) => {
+                         super::generic_dry_snow_arrival_store(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1619:
+                     | NativeGroundGenericColdEndpointSeal::Zero { .. } => None,
+                 };
+                 let end_snow = SnowMassKgM2::new(
+-                    snow.as_ref().map_or(0., |value| value.upper_mass().as_kg_m2()),
++                    snow.as_ref()
++                        .map_or(0., |value| value.upper_mass().as_kg_m2()),
+                 )
+                 .map_err(|_| invalid.clone())?;
+                 let end_representation = if snow.is_some() {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1650:
+                         proposal_id: identity.cover_proposal_id,
+                         end_representation,
+                         end_snow,
+-                    // The cover owns the actual litter receipt, not just the
+-                    // finite-node portion: r19 contact melt and the accepted
+-                    // common-node melt both become next-clock drainage.
+-                    current_drainage: SnowMassKgM2::new(
+-                        contact_projection.snow_to_litter_melt_kg_m2 + integrals.melt,
+-                    )
+-                            .map_err(|_| invalid.clone())?,
++                        // The cover owns the actual litter receipt, not just the
++                        // finite-node portion: r19 contact melt and the accepted
++                        // common-node melt both become next-clock drainage.
++                        current_drainage: SnowMassKgM2::new(
++                            contact_projection.snow_to_litter_melt_kg_m2 + integrals.melt,
++                        )
++                        .map_err(|_| invalid.clone())?,
+                         snowfall_id,
+                         snowfall,
+                         history_receipts: history_receipts.clone(),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1670:
+                     .extend([identity.thermal_interval_id, identity.cover_proposal_id]);
+                 candidate.generic_cold_cover = Some(cover.clone());
+                 if let Some(snow) = &snow {
+-                    candidate.occupied_snow_event = Some(Box::new(
+-                        super::NativeGroundOccupiedSnowEvent {
++                    candidate.occupied_snow_event =
++                        Some(Box::new(super::NativeGroundOccupiedSnowEvent {
+                             snow: snow.clone(),
+                             cover: cover.clone(),
+                             stage: OccupiedSnowStage::GenericCold,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1678:
+-                        },
+-                    ));
++                        }));
+                 }
+-                let (basis_id, basis_sha256, basis_primitive_sha256, basis_factor_sha256, basis_source_sha256) =
+-                    raw_optics::unresolved_basis_v4_identity();
+-                let prefix_ground_phase = project_native_ground_soil_phases(
+-                    &prefix_ground,
+-                    &self.parameters,
+-                )?;
+-                let contact_ground_phase = project_native_ground_soil_phases(
+-                    &contact_ground,
+-                    &self.parameters,
+-                )?;
+-                let common_ground_phase = project_native_ground_soil_phases(
+-                    &post_ground,
+-                    &self.parameters,
+-                )?;
++                let (
++                    basis_id,
++                    basis_sha256,
++                    basis_primitive_sha256,
++                    basis_factor_sha256,
++                    basis_source_sha256,
++                ) = raw_optics::unresolved_basis_v4_identity();
++                let prefix_ground_phase =
++                    project_native_ground_soil_phases(&prefix_ground, &self.parameters)?;
++                let contact_ground_phase =
++                    project_native_ground_soil_phases(&contact_ground, &self.parameters)?;
++                let common_ground_phase =
++                    project_native_ground_soil_phases(&post_ground, &self.parameters)?;
+                 let bare_ground_phase = bare
+                     .as_ref()
+-                    .map(|report| project_native_ground_soil_phases(&report.poststate, &self.parameters))
++                    .map(|report| {
++                        project_native_ground_soil_phases(&report.poststate, &self.parameters)
++                    })
+                     .transpose()?;
+                 let common_node = NativeGroundCommonNodeReport {
+                     basis_id: basis_id.into(),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:19:
+     ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
+     ColdThermalPrepared, GenericColdClock, NativeGroundCollapseReport,
+     NativeGroundCommonNodeContactProjection, NativeGroundCommonNodeIntegralsReport,
+-    NativeGroundCommonNodeReport,
+-    NativeGroundCommonNodeStateReport, NativeGroundGenericColdClock,
++    NativeGroundCommonNodeReport, NativeGroundCommonNodeStateReport, NativeGroundGenericColdClock,
+     NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
+     NativeGroundGenericColdEndpointSeal, NativeGroundMayClock, NativeGroundNightReport,
+     NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundRemapReport,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4053:
+     let cap = rates.cap;
+     let h = s.litter.enthalpy.as_j_m2();
+     let warm = h - LF * rates.m > 0.0 || (h - LF * rates.m == 0.0 && rates.hdot > 0.0);
+-    if rain.is_some_and(|receipt| receipt.mass.as_kg_m2() != 0.0 || receipt.enthalpy.as_j_m2() != 0.0)
++    if rain
++        .is_some_and(|receipt| receipt.mass.as_kg_m2() != 0.0 || receipt.enthalpy.as_j_m2() != 0.0)
+         || s.litter.capacity_state != NativeGroundCapacityState::Free
+         || !(rates.m > 0.0 && rates.m < cap && rates.w == rates.m && rates.ice == 0.0)
+         || !warm
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4080:
+         p,
+         0,
+     )?;
+-    let ksoil = k_soil(s.soil[0].temperature.as_kelvin(), s.soil[0].total_water.as_kg_m2(), ice, p, 0)?;
++    let ksoil = k_soil(
++        s.soil[0].temperature.as_kelvin(),
++        s.soil[0].total_water.as_kg_m2(),
++        ice,
++        p,
++        0,
++    )?;
+     let top = 1.0 / (p.litter_depth_m / kl + p.soil_depth_m[0] / ksoil);
+     let rho = b.pressure_pa / (287.05 * _f.boundary_temperature.as_kelvin());
+     let atmospheric = rho * 1004.64 * conductance(b)?;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4087:
+     let radiation = 4.0 * b.emissivity * SIGMA * 320.0_f64.powi(3);
+-    let dry_capacity = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
++    let dry_capacity =
++        p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+     let limit = 0.5 * dry_capacity / (top + atmospheric + radiation);
+     if !limit.is_finite() || limit <= 0.0 {
+         return Err(NativeGroundError::Numerical("warm wet support"));
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4117:
+     let (low, high) = if warm_crossing {
+         (TF, start_temperature)
+     } else {
+-        (start_temperature.min(end.litter.temperature.as_kelvin()), start_temperature.max(end.litter.temperature.as_kelvin()))
++        (
++            start_temperature.min(end.litter.temperature.as_kelvin()),
++            start_temperature.max(end.litter.temperature.as_kelvin()),
++        )
+     };
+     if !(TF..=320.0).contains(&low) || !(TF..=320.0).contains(&high) {
+         return Ok(false);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4124:
+     }
+     for (index, (before, after)) in start.soil.iter().zip(&end.soil).enumerate() {
+-        let (before_w, before_i, _) = soil_phase(before.temperature.as_kelvin(), before.total_water.as_kg_m2(), p, index)?;
+-        let (after_w, after_i, _) = soil_phase(after.temperature.as_kelvin(), after.total_water.as_kg_m2(), p, index)?;
+-        if before_i != 0.0 || after_i != 0.0 || before_w != after_w
++        let (before_w, before_i, _) = soil_phase(
++            before.temperature.as_kelvin(),
++            before.total_water.as_kg_m2(),
++            p,
++            index,
++        )?;
++        let (after_w, after_i, _) = soil_phase(
++            after.temperature.as_kelvin(),
++            after.total_water.as_kg_m2(),
++            p,
++            index,
++        )?;
++        if before_i != 0.0
++            || after_i != 0.0
++            || before_w != after_w
+             || !(TF..=320.0).contains(&before.temperature.as_kelvin())
+             || !(TF..=320.0).contains(&after.temperature.as_kelvin())
+         {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6826:
+         let lower = a * qsat_l;
+         for q in [lower, qsat_l] {
+             let f = forcing(280.0, q);
+-            assert!(warm_wet_candidate_certificate(&s, &s, &p, &b, &f, None)
+-                .expect("deadband certificate"));
++            assert!(
++                warm_wet_candidate_certificate(&s, &s, &p, &b, &f, None)
++                    .expect("deadband certificate")
++            );
+         }
+         let outside = forcing(280.0, next_down_nonnegative(lower));
+         assert!(matches!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6834:
+             elementary(&s, &p, &b, &outside, None, 1.0),
+-            Err(TrialFailure::Guard(NativeGroundError::Unsupported("warm wet active vapor")))
++            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
++                "warm wet active vapor"
++            )))
+         ));
+         let outside = forcing(280.0, next_up_nonnegative(qsat_l));
+         assert!(matches!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6839:
+             elementary(&s, &p, &b, &outside, None, 1.0),
+-            Err(TrialFailure::Guard(NativeGroundError::Unsupported("warm wet active vapor")))
++            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
++                "warm wet active vapor"
++            )))
+         ));
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6849:
+         let m = start.litter.total_water.as_kg_m2();
+         let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+         start.litter.temperature = temp(TF + 0.05).expect("near-plateau warm temperature");
+-        start.litter.enthalpy = energy(LF * m + (cd + CW * m) * 0.05).expect("near-plateau warm enthalpy");
++        start.litter.enthalpy =
++            energy(LF * m + (cd + CW * m) * 0.05).expect("near-plateau warm enthalpy");
+         let cap = 1000.0 * 0.12 * p.litter_depth_m;
+         let a = 0.5 * (1.0 - (std::f64::consts::PI * m / cap).cos());
+         let q = a * qsat(TF + 0.05, b.pressure_pa, false).expect("warm qsat");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6963:
+         let forcing = forcing(280.0, 0.5 * (a * qsat_l + qsat_l));
+         let zero = hourly_rain(0.0, TF);
+         let rates_none = stage_rates(&start, &p, &b, &forcing, None).expect("no-receipt rates");
+-        let rates_zero = stage_rates(&start, &p, &b, &forcing, Some(&zero)).expect("zero-receipt rates");
++        let rates_zero =
++            stage_rates(&start, &p, &b, &forcing, Some(&zero)).expect("zero-receipt rates");
+         assert_eq!(
+-            warm_wet_step_limit(&start, &p, &b, &forcing, None, &rates_none).expect("no-receipt support"),
++            warm_wet_step_limit(&start, &p, &b, &forcing, None, &rates_none)
++                .expect("no-receipt support"),
+             warm_wet_step_limit(&start, &p, &b, &forcing, Some(&zero), &rates_zero)
+                 .expect("zero-receipt support")
+         );
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:690:
+         ];
+         const V2_LEN: usize = 14;
+         const V4_TOP: &[&str] = &[
+-            "schema", "version", "sink_id", "binding", "identity", "requests", "rain_receipts",
+-            "initial_state", "final_state", "authoritative", "diagnostics", "residuals", "plant_free",
+-            "cold_snow", "common_node_continuation",
++            "schema",
++            "version",
++            "sink_id",
++            "binding",
++            "identity",
++            "requests",
++            "rain_receipts",
++            "initial_state",
++            "final_state",
++            "authoritative",
++            "diagnostics",
++            "residuals",
++            "plant_free",
++            "cold_snow",
++            "common_node_continuation",
+         ];
+-        let expected = match sink.version { 2 => &V2_TOP[..V2_LEN], 3 => &V2_TOP[..15], 4 => V4_TOP, _ => unreachable!() };
++        let expected = match sink.version {
++            2 => &V2_TOP[..V2_LEN],
++            3 => &V2_TOP[..15],
++            4 => V4_TOP,
++            _ => unreachable!(),
++        };
+         if top.len() != expected.len() || expected.iter().any(|key| !top.contains_key(*key)) {
+             return Err(NativeDayPublicationError::InvalidRequest(
+                 "sink JSON grammar",
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:742:
+         ))
+ }
+ 
+-fn validate_v4_common_node_body(value: &serde_json::Value) -> Result<(), NativeDayPublicationError> {
++fn validate_v4_common_node_body(
++    value: &serde_json::Value,
++) -> Result<(), NativeDayPublicationError> {
+     let bad = || NativeDayPublicationError::InvalidRequest("sink V4 common-node grammar");
+-    let cold = value.get("cold_snow").and_then(serde_json::Value::as_object).ok_or_else(bad)?;
+-    let clocks = cold.get("clocks").and_then(serde_json::Value::as_array).ok_or_else(bad)?;
+-    if clocks.len() != 48 { return Err(bad()); }
+-    let continuation = value.get("common_node_continuation").and_then(serde_json::Value::as_object).ok_or_else(bad)?;
+-    const CONTINUATION: &[&str] = &["clock_ids", "basis", "mass_residual_kg_m2", "mass_scale_kg_m2", "energy_residual_j_m2", "energy_scale_j_m2"];
++    let cold = value
++        .get("cold_snow")
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++    let clocks = cold
++        .get("clocks")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    if clocks.len() != 48 {
++        return Err(bad());
++    }
++    let continuation = value
++        .get("common_node_continuation")
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++    const CONTINUATION: &[&str] = &[
++        "clock_ids",
++        "basis",
++        "mass_residual_kg_m2",
++        "mass_scale_kg_m2",
++        "energy_residual_j_m2",
++        "energy_scale_j_m2",
++    ];
+     v3_wire_exact_object(continuation, CONTINUATION)?;
+-    let ids = continuation.get("clock_ids").and_then(serde_json::Value::as_array).ok_or_else(bad)?;
+-    if ids.is_empty() || ids.len() > 48 { return Err(bad()); }
+-    let common = clocks.iter().filter(|clock| clock.get("kind") == Some(&serde_json::Value::String("common_node_v4".into()))).collect::<Vec<_>>();
+-    if common.len() != ids.len() { return Err(bad()); }
++    let ids = continuation
++        .get("clock_ids")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    if ids.is_empty() || ids.len() > 48 {
++        return Err(bad());
++    }
++    let common = clocks
++        .iter()
++        .filter(|clock| {
++            clock.get("kind") == Some(&serde_json::Value::String("common_node_v4".into()))
++        })
++        .collect::<Vec<_>>();
++    if common.len() != ids.len() {
++        return Err(bad());
++    }
+     for clock in common {
+-        let node = clock.get("common_node").and_then(serde_json::Value::as_object).ok_or_else(bad)?;
+-        const NODE: &[&str] = &["identity","request_interval_id","thermal_interval_id","cover_proposal_id","prefix_elapsed_s","common_elapsed_s","remainder_elapsed_s","pre","event","post","basis","integrals","litter_drainage","ground","prefix_ground","prefix_snow","contact_snow","event_ground","contact_projection","common_ground","bare_remainder","radiation","endpoint_receipt","pre_cover","post_cover"];
++        let node = clock
++            .get("common_node")
++            .and_then(serde_json::Value::as_object)
++            .ok_or_else(bad)?;
++        const NODE: &[&str] = &[
++            "identity",
++            "request_interval_id",
++            "thermal_interval_id",
++            "cover_proposal_id",
++            "prefix_elapsed_s",
++            "common_elapsed_s",
++            "remainder_elapsed_s",
++            "pre",
++            "event",
++            "post",
++            "basis",
++            "integrals",
++            "litter_drainage",
++            "ground",
++            "prefix_ground",
++            "prefix_snow",
++            "contact_snow",
++            "event_ground",
++            "contact_projection",
++            "common_ground",
++            "bare_remainder",
++            "radiation",
++            "endpoint_receipt",
++            "pre_cover",
++            "post_cover",
++        ];
+         v3_wire_exact_object(node, NODE)?;
+-        let elapsed = ["prefix_elapsed_s", "common_elapsed_s", "remainder_elapsed_s"].iter().map(|key| node.get(*key).and_then(serde_json::Value::as_f64).ok_or_else(bad)).collect::<Result<Vec<_>,_>>()?;
+-        if !elapsed.iter().all(|v| v.is_finite() && *v >= 0.0) || (elapsed.iter().sum::<f64>() - 1800.0).abs() > 1e-6 { return Err(bad()); }
+-        if node.get("basis") != continuation.get("basis") { return Err(bad()); }
++        let elapsed = [
++            "prefix_elapsed_s",
++            "common_elapsed_s",
++            "remainder_elapsed_s",
++        ]
++        .iter()
++        .map(|key| {
++            node.get(*key)
++                .and_then(serde_json::Value::as_f64)
++                .ok_or_else(bad)
++        })
++        .collect::<Result<Vec<_>, _>>()?;
++        if !elapsed.iter().all(|v| v.is_finite() && *v >= 0.0)
++            || (elapsed.iter().sum::<f64>() - 1800.0).abs() > 1e-6
++        {
++            return Err(bad());
++        }
++        if node.get("basis") != continuation.get("basis") {
++            return Err(bad());
++        }
+     }
+     Ok(())
+ }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:5:
+ //! publication remain with their respective owners.
+ 
+ use super::{
+-    litter_inverse, snow_litter_contact_equilibrium, NativeGroundError, NativeGroundParameters,
+-    SnowContactEquilibrium,
++    NativeGroundError, NativeGroundParameters, SnowContactEquilibrium, litter_inverse,
++    snow_litter_contact_equilibrium,
+ };
+ 
+ #[derive(Clone, Copy, Debug, PartialEq)]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1520:
+ #[cfg(test)]
+ mod tests {
+     use super::{
+-        advance_rk4_adaptive, project_finite, CommonNodeAdvance, CommonNodeIntegrals,
+-        CommonNodeProjection, CommonNodeRates, CommonNodeStage, CommonNodeState,
++        CommonNodeAdvance, CommonNodeIntegrals, CommonNodeProjection, CommonNodeRates,
++        CommonNodeStage, CommonNodeState, advance_rk4_adaptive, project_finite,
+     };
+-    use crate::native_ground::tests::parameters;
+     use crate::native_ground::LF;
++    use crate::native_ground::tests::parameters;
+ 
+     fn state() -> CommonNodeState {
+         let parameters = parameters();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:32:
+ /// name the retained primitive, factorization and source artifacts rather
+ /// than permitting publication/checkpoint code to invent sidecar identities.
+ #[must_use]
+-pub(crate) const fn unresolved_basis_v4_identity(
+-) -> (&'static str, &'static str, &'static str, &'static str, &'static str) {
++pub(crate) const fn unresolved_basis_v4_identity() -> (
++    &'static str,
++    &'static str,
++    &'static str,
++    &'static str,
++    &'static str,
++) {
+     (
+         "OPENWEPP_COLD_RAW_BASIS_V3",
+         BASIS_V3_SHA256,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:940:
+             return Err(ColdRawOpticsError::Domain("thermal qualification"));
+         }
+         if self.sqrt_mass_coordinate && covered_mass_kg_m2 == 0. {
+-            return Ok(ColdThermalOptics { snow_lw_w_m2: 0., litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4)) });
++            return Ok(ColdThermalOptics {
++                snow_lw_w_m2: 0.,
++                litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4)),
++            });
+         }
+-        let x = prepared_mass_coordinate(covered_mass_kg_m2, self.sqrt_mass_coordinate, self.mass_midpoint_kg_m2, self.mass_half_width_kg_m2);
++        let x = prepared_mass_coordinate(
++            covered_mass_kg_m2,
++            self.sqrt_mass_coordinate,
++            self.mass_midpoint_kg_m2,
++            self.mass_half_width_kg_m2,
++        );
+         let z = (node_temperature_k - 292.5) / 27.5;
+-        let evaluate = |values: &[f64]| if self.full_mass_series { eval_full_2d(values, x, z) } else { eval_2d(values, x, z) };
++        let evaluate = |values: &[f64]| {
++            if self.full_mass_series {
++                eval_full_2d(values, x, z)
++            } else {
++                eval_2d(values, x, z)
++            }
++        };
+         let a = evaluate(&self.emission_a);
+         let b = evaluate(&self.emission_b);
+         Ok(ColdThermalOptics {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:951:
+             snow_lw_w_m2: clenshaw(&self.boundary_a, x) - a,
+-            litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4)) + clenshaw(&self.boundary_b, x) - b,
++            litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4))
++                + clenshaw(&self.boundary_b, x)
++                - b,
+         })
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1424:
+ #[cfg(test)]
+ mod qualification_tests {
+     use super::{
+-        fit_2d, fit_boundary, qualify_angular, qualify_boundary_omitted, qualify_refinement,
+-        ColdRawBasis, ColdRawOpticsError, ColdSolarPrepared,
++        ColdRawBasis, ColdRawOpticsError, ColdSolarPrepared, fit_2d, fit_boundary, qualify_angular,
++        qualify_boundary_omitted, qualify_refinement,
+     };
+     use sha2::{Digest, Sha256};
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1564:
+         let mut prepared = Vec::new();
+         for row in fixture["rows"].as_array().expect("thermal rows") {
+             let number = |name| row[name].as_f64().expect("thermal number");
+-            let key = (number("cover_fraction").to_bits(), number("lw_down_w_m2").to_bits());
++            let key = (
++                number("cover_fraction").to_bits(),
++                number("lw_down_w_m2").to_bits(),
++            );
+             if !prepared.iter().any(|(saved, _)| *saved == key) {
+-                prepared.push((key, super::ColdThermalPrepared::unresolved_actual_longwave(number("cover_fraction"), number("lw_down_w_m2")).expect("qualified thermal preparation")));
++                prepared.push((
++                    key,
++                    super::ColdThermalPrepared::unresolved_actual_longwave(
++                        number("cover_fraction"),
++                        number("lw_down_w_m2"),
++                    )
++                    .expect("qualified thermal preparation"),
++                ));
+             }
+-            let response = &prepared.iter().find(|(saved, _)| *saved == key).expect("cached preparation").1;
+-            let actual = response.evaluate_full_temperature_for_qualification(number("covered_mass_kg_m2"), number("node_temperature_k")).expect("thermal qualification support");
++            let response = &prepared
++                .iter()
++                .find(|(saved, _)| *saved == key)
++                .expect("cached preparation")
++                .1;
++            let actual = response
++                .evaluate_full_temperature_for_qualification(
++                    number("covered_mass_kg_m2"),
++                    number("node_temperature_k"),
++                )
++                .expect("thermal qualification support");
+             assert!((actual.snow_lw_w_m2 - number("snow_w_m2")).abs() <= 1e-4);
+             assert!((actual.litter_lw_w_m2 - number("litter_total_w_m2")).abs() <= 1e-4);
+         }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1578:
+ 
+     #[test]
+     fn unresolved_thermal_exact_bare_endpoint_is_shared_by_cold_and_isothermal_paths() {
+-        let prepared = super::ColdThermalPrepared::unresolved_actual_longwave(0.1, 250.).expect("qualified thermal");
++        let prepared = super::ColdThermalPrepared::unresolved_actual_longwave(0.1, 250.)
++            .expect("qualified thermal");
+         let bare = 0.96 * (250. - super::SIGMA * 273.15_f64.powi(4));
+-        let cold = prepared.evaluate(0., 270., 273.15).expect("cold bare endpoint");
+-        let isothermal = prepared.evaluate_isothermal(0., 273.15).expect("isothermal bare endpoint");
++        let cold = prepared
++            .evaluate(0., 270., 273.15)
++            .expect("cold bare endpoint");
++        let isothermal = prepared
++            .evaluate_isothermal(0., 273.15)
++            .expect("isothermal bare endpoint");
+         assert_eq!(cold.snow_lw_w_m2.to_bits(), 0_f64.to_bits());
+         assert_eq!(isothermal.snow_lw_w_m2.to_bits(), 0_f64.to_bits());
+         assert_eq!(cold.litter_lw_w_m2.to_bits(), bare.to_bits());
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1595:
+             let number = |name| row[name].as_f64().expect("solar number");
+             let input = row["groups_w_m2"].as_array().expect("solar groups");
+             let groups = std::array::from_fn(|index| input[index].as_f64().expect("group"));
+-            let prepared = ColdSolarPrepared::unresolved_actual_shortwave(number("cover_fraction"), groups, Some(number("mu"))).expect("qualified nonzero solar preparation");
+-            let (snow, litter_delta) = prepared.evaluate(number("covered_mass_kg_m2")).expect("unresolved solar support");
++            let prepared = ColdSolarPrepared::unresolved_actual_shortwave(
++                number("cover_fraction"),
++                groups,
++                Some(number("mu")),
++            )
++            .expect("qualified nonzero solar preparation");
++            let (snow, litter_delta) = prepared
++                .evaluate(number("covered_mass_kg_m2"))
++                .expect("unresolved solar support");
+             assert!((snow - number("snow_w_m2")).abs() <= 1e-4);
+             assert!((litter_delta - number("litter_delta_w_m2")).abs() <= 1e-4);
+         }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:1740:
+             assert_eq!(delta.to_bits(), 0);
+         }
+         assert!(prepared.snow.iter().all(|value| value.to_bits() == 0));
+-        assert!(prepared
+-            .litter_delta
+-            .iter()
+-            .all(|value| value.to_bits() == 0));
++        assert!(
++            prepared
++                .litter_delta
++                .iter()
++                .all(|value| value.to_bits() == 0)
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:287:
+     direct: f64,
+     diffuse: f64,
+ ) -> Result<SlabResponse, SolarSlabError> {
+-    boundary_response_in_regime(layers, mu, albedo, direct, diffuse, 1., 11., "ordinary layer")
++    boundary_response_in_regime(
++        layers,
++        mu,
++        albedo,
++        direct,
++        diffuse,
++        1.,
++        11.,
++        "ordinary layer",
++    )
+ }
+ 
+ /// r45 finite-slab entrance.  It shares the same transfer transport as the
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs:299:
+     direct: f64,
+     diffuse: f64,
+ ) -> Result<SlabResponse, SolarSlabError> {
+-    boundary_response_in_regime(layers, mu, albedo, direct, diffuse, 0., 1., "unresolved layer")
++    boundary_response_in_regime(
++        layers,
++        mu,
++        albedo,
++        direct,
++        diffuse,
++        0.,
++        1.,
++        "unresolved layer",
++    )
+ }
+ 
+ fn boundary_response_in_regime(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4262:
+         };
+         assert_eq!(node.snow_ice.to_bits(), 0_f64.to_bits());
+         assert!(prefix_elapsed_s > 0. && common_elapsed_s > 0. && remainder_s > 0.);
+-        assert!((prefix_elapsed_s + common_elapsed_s + remainder_s - interval.duration_s).abs() < 1e-6);
++        assert!(
++            (prefix_elapsed_s + common_elapsed_s + remainder_s - interval.duration_s).abs() < 1e-6
++        );
+     }
+ 
+     macro_rules! assert_generic_cold_warming_endpoint {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1263:
+     ) -> NativeGroundReceipt {
+         NativeGroundReceipt {
+             snow_contact_out: projection.litter_to_snow_heat_j_m2,
+-            q_sw: 0., q_lw: 0., sensible: 0., top_conduction: 0.,
++            q_sw: 0.,
++            q_lw: 0.,
++            sensible: 0.,
++            top_conduction: 0.,
+             internal_conduction: vec![0.; 9],
+-            top_litter_debit: 0., top_soil_credit: 0.,
++            top_litter_debit: 0.,
++            top_soil_credit: 0.,
+             internal_owner_debits: vec![0.; 9],
+             internal_receiver_credits: vec![0.; 9],
+-            soil_melt: vec![0.; 10], soil_freeze: vec![0.; 10],
++            soil_melt: vec![0.; 10],
++            soil_freeze: vec![0.; 10],
+             ledger: NativeGroundLedger {
+                 inward_snow_drain_mass: projection.snow_to_litter_melt_kg_m2,
+                 inward_snow_drain_energy: projection.meltwater_enthalpy_to_litter_j_m2,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1275:
+                 freeze: projection.litter_freeze_kg_m2,
+                 ..NativeGroundLedger::default()
+             },
+-            capacity_contacts: Vec::new(), accepted_steps: 0,
++            capacity_contacts: Vec::new(),
++            accepted_steps: 0,
+         }
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1554:
+                     ));
+                 }
+                 if remainder_s < 0. || !remainder_s.is_finite() {
+-                    return Err(NativeGroundError::Conservation("ordinary common-node exhaustion"));
++                    return Err(NativeGroundError::Conservation(
++                        "ordinary common-node exhaustion",
++                    ));
+                 }
+                 let elapsed = prefix_elapsed_s + common_elapsed_s;
+                 let bare_start = interval.start_time_s + elapsed;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1577:
+                     prefix_litter_evaporation_energy_j_m2,
+                 )?;
+                 let common_receipt = Self::generic_common_node_receipt(&integrals, contact, node)?;
+-                let contact_receipt = Self::generic_common_node_contact_receipt(&contact_projection);
++                let contact_receipt =
++                    Self::generic_common_node_contact_receipt(&contact_projection);
+                 let mut receipt = prefix_receipt.clone();
+                 super::add(&mut receipt, &contact_receipt);
+                 super::add(&mut receipt, &common_receipt);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1601:
+                     Some(report)
+                 };
+                 let state = candidate.state.clone();
+-                let pre_ground_phase = project_native_ground_soil_phases(&pre_ground, &self.parameters)?;
+-                let post_ground_phase = project_native_ground_soil_phases(&state, &self.parameters)?;
++                let pre_ground_phase =
++                    project_native_ground_soil_phases(&pre_ground, &self.parameters)?;
++                let post_ground_phase =
++                    project_native_ground_soil_phases(&state, &self.parameters)?;
+                 let snow = match &identity.endpoint {
+                     NativeGroundGenericColdEndpointSeal::Positive(endpoint) => {
+                         super::generic_dry_snow_arrival_store(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1619:
+                     | NativeGroundGenericColdEndpointSeal::Zero { .. } => None,
+                 };
+                 let end_snow = SnowMassKgM2::new(
+-                    snow.as_ref().map_or(0., |value| value.upper_mass().as_kg_m2()),
++                    snow.as_ref()
++                        .map_or(0., |value| value.upper_mass().as_kg_m2()),
+                 )
+                 .map_err(|_| invalid.clone())?;
+                 let end_representation = if snow.is_some() {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1650:
+                         proposal_id: identity.cover_proposal_id,
+                         end_representation,
+                         end_snow,
+-                    // The cover owns the actual litter receipt, not just the
+-                    // finite-node portion: r19 contact melt and the accepted
+-                    // common-node melt both become next-clock drainage.
+-                    current_drainage: SnowMassKgM2::new(
+-                        contact_projection.snow_to_litter_melt_kg_m2 + integrals.melt,
+-                    )
+-                            .map_err(|_| invalid.clone())?,
++                        // The cover owns the actual litter receipt, not just the
++                        // finite-node portion: r19 contact melt and the accepted
++                        // common-node melt both become next-clock drainage.
++                        current_drainage: SnowMassKgM2::new(
++                            contact_projection.snow_to_litter_melt_kg_m2 + integrals.melt,
++                        )
++                        .map_err(|_| invalid.clone())?,
+                         snowfall_id,
+                         snowfall,
+                         history_receipts: history_receipts.clone(),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1670:
+                     .extend([identity.thermal_interval_id, identity.cover_proposal_id]);
+                 candidate.generic_cold_cover = Some(cover.clone());
+                 if let Some(snow) = &snow {
+-                    candidate.occupied_snow_event = Some(Box::new(
+-                        super::NativeGroundOccupiedSnowEvent {
++                    candidate.occupied_snow_event =
++                        Some(Box::new(super::NativeGroundOccupiedSnowEvent {
+                             snow: snow.clone(),
+                             cover: cover.clone(),
+                             stage: OccupiedSnowStage::GenericCold,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1678:
+-                        },
+-                    ));
++                        }));
+                 }
+-                let (basis_id, basis_sha256, basis_primitive_sha256, basis_factor_sha256, basis_source_sha256) =
+-                    raw_optics::unresolved_basis_v4_identity();
+-                let prefix_ground_phase = project_native_ground_soil_phases(
+-                    &prefix_ground,
+-                    &self.parameters,
+-                )?;
+-                let contact_ground_phase = project_native_ground_soil_phases(
+-                    &contact_ground,
+-                    &self.parameters,
+-                )?;
+-                let common_ground_phase = project_native_ground_soil_phases(
+-                    &post_ground,
+-                    &self.parameters,
+-                )?;
++                let (
++                    basis_id,
++                    basis_sha256,
++                    basis_primitive_sha256,
++                    basis_factor_sha256,
++                    basis_source_sha256,
++                ) = raw_optics::unresolved_basis_v4_identity();
++                let prefix_ground_phase =
++                    project_native_ground_soil_phases(&prefix_ground, &self.parameters)?;
++                let contact_ground_phase =
++                    project_native_ground_soil_phases(&contact_ground, &self.parameters)?;
++                let common_ground_phase =
++                    project_native_ground_soil_phases(&post_ground, &self.parameters)?;
+                 let bare_ground_phase = bare
+                     .as_ref()
+-                    .map(|report| project_native_ground_soil_phases(&report.poststate, &self.parameters))
++                    .map(|report| {
++                        project_native_ground_soil_phases(&report.poststate, &self.parameters)
++                    })
+                     .transpose()?;
+                 let common_node = NativeGroundCommonNodeReport {
+                     basis_id: basis_id.into(),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:19:
+     ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
+     ColdThermalPrepared, GenericColdClock, NativeGroundCollapseReport,
+     NativeGroundCommonNodeContactProjection, NativeGroundCommonNodeIntegralsReport,
+-    NativeGroundCommonNodeReport,
+-    NativeGroundCommonNodeStateReport, NativeGroundGenericColdClock,
++    NativeGroundCommonNodeReport, NativeGroundCommonNodeStateReport, NativeGroundGenericColdClock,
+     NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
+     NativeGroundGenericColdEndpointSeal, NativeGroundMayClock, NativeGroundNightReport,
+     NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundRemapReport,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4053:
+     let cap = rates.cap;
+     let h = s.litter.enthalpy.as_j_m2();
+     let warm = h - LF * rates.m > 0.0 || (h - LF * rates.m == 0.0 && rates.hdot > 0.0);
+-    if rain.is_some_and(|receipt| receipt.mass.as_kg_m2() != 0.0 || receipt.enthalpy.as_j_m2() != 0.0)
++    if rain
++        .is_some_and(|receipt| receipt.mass.as_kg_m2() != 0.0 || receipt.enthalpy.as_j_m2() != 0.0)
+         || s.litter.capacity_state != NativeGroundCapacityState::Free
+         || !(rates.m > 0.0 && rates.m < cap && rates.w == rates.m && rates.ice == 0.0)
+         || !warm
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4080:
+         p,
+         0,
+     )?;
+-    let ksoil = k_soil(s.soil[0].temperature.as_kelvin(), s.soil[0].total_water.as_kg_m2(), ice, p, 0)?;
++    let ksoil = k_soil(
++        s.soil[0].temperature.as_kelvin(),
++        s.soil[0].total_water.as_kg_m2(),
++        ice,
++        p,
++        0,
++    )?;
+     let top = 1.0 / (p.litter_depth_m / kl + p.soil_depth_m[0] / ksoil);
+     let rho = b.pressure_pa / (287.05 * _f.boundary_temperature.as_kelvin());
+     let atmospheric = rho * 1004.64 * conductance(b)?;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4087:
+     let radiation = 4.0 * b.emissivity * SIGMA * 320.0_f64.powi(3);
+-    let dry_capacity = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
++    let dry_capacity =
++        p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+     let limit = 0.5 * dry_capacity / (top + atmospheric + radiation);
+     if !limit.is_finite() || limit <= 0.0 {
+         return Err(NativeGroundError::Numerical("warm wet support"));
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4117:
+     let (low, high) = if warm_crossing {
+         (TF, start_temperature)
+     } else {
+-        (start_temperature.min(end.litter.temperature.as_kelvin()), start_temperature.max(end.litter.temperature.as_kelvin()))
++        (
++            start_temperature.min(end.litter.temperature.as_kelvin()),
++            start_temperature.max(end.litter.temperature.as_kelvin()),
++        )
+     };
+     if !(TF..=320.0).contains(&low) || !(TF..=320.0).contains(&high) {
+         return Ok(false);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4124:
+     }
+     for (index, (before, after)) in start.soil.iter().zip(&end.soil).enumerate() {
+-        let (before_w, before_i, _) = soil_phase(before.temperature.as_kelvin(), before.total_water.as_kg_m2(), p, index)?;
+-        let (after_w, after_i, _) = soil_phase(after.temperature.as_kelvin(), after.total_water.as_kg_m2(), p, index)?;
+-        if before_i != 0.0 || after_i != 0.0 || before_w != after_w
++        let (before_w, before_i, _) = soil_phase(
++            before.temperature.as_kelvin(),
++            before.total_water.as_kg_m2(),
++            p,
++            index,
++        )?;
++        let (after_w, after_i, _) = soil_phase(
++            after.temperature.as_kelvin(),
++            after.total_water.as_kg_m2(),
++            p,
++            index,
++        )?;
++        if before_i != 0.0
++            || after_i != 0.0
++            || before_w != after_w
+             || !(TF..=320.0).contains(&before.temperature.as_kelvin())
+             || !(TF..=320.0).contains(&after.temperature.as_kelvin())
+         {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6826:
+         let lower = a * qsat_l;
+         for q in [lower, qsat_l] {
+             let f = forcing(280.0, q);
+-            assert!(warm_wet_candidate_certificate(&s, &s, &p, &b, &f, None)
+-                .expect("deadband certificate"));
++            assert!(
++                warm_wet_candidate_certificate(&s, &s, &p, &b, &f, None)
++                    .expect("deadband certificate")
++            );
+         }
+         let outside = forcing(280.0, next_down_nonnegative(lower));
+         assert!(matches!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6834:
+             elementary(&s, &p, &b, &outside, None, 1.0),
+-            Err(TrialFailure::Guard(NativeGroundError::Unsupported("warm wet active vapor")))
++            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
++                "warm wet active vapor"
++            )))
+         ));
+         let outside = forcing(280.0, next_up_nonnegative(qsat_l));
+         assert!(matches!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6839:
+             elementary(&s, &p, &b, &outside, None, 1.0),
+-            Err(TrialFailure::Guard(NativeGroundError::Unsupported("warm wet active vapor")))
++            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
++                "warm wet active vapor"
++            )))
+         ));
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6849:
+         let m = start.litter.total_water.as_kg_m2();
+         let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+         start.litter.temperature = temp(TF + 0.05).expect("near-plateau warm temperature");
+-        start.litter.enthalpy = energy(LF * m + (cd + CW * m) * 0.05).expect("near-plateau warm enthalpy");
++        start.litter.enthalpy =
++            energy(LF * m + (cd + CW * m) * 0.05).expect("near-plateau warm enthalpy");
+         let cap = 1000.0 * 0.12 * p.litter_depth_m;
+         let a = 0.5 * (1.0 - (std::f64::consts::PI * m / cap).cos());
+         let q = a * qsat(TF + 0.05, b.pressure_pa, false).expect("warm qsat");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6963:
+         let forcing = forcing(280.0, 0.5 * (a * qsat_l + qsat_l));
+         let zero = hourly_rain(0.0, TF);
+         let rates_none = stage_rates(&start, &p, &b, &forcing, None).expect("no-receipt rates");
+-        let rates_zero = stage_rates(&start, &p, &b, &forcing, Some(&zero)).expect("zero-receipt rates");
++        let rates_zero =
++            stage_rates(&start, &p, &b, &forcing, Some(&zero)).expect("zero-receipt rates");
+         assert_eq!(
+-            warm_wet_step_limit(&start, &p, &b, &forcing, None, &rates_none).expect("no-receipt support"),
++            warm_wet_step_limit(&start, &p, &b, &forcing, None, &rates_none)
++                .expect("no-receipt support"),
+             warm_wet_step_limit(&start, &p, &b, &forcing, Some(&zero), &rates_zero)
+                 .expect("zero-receipt support")
+         );

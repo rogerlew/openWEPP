@@ -1,0 +1,798 @@
+{
+  "base": "510eb850d44e3694bed57118e6d108fea2239f74",
+  "reconstructed_r9_tree": "b98028d4d98732e9dba4e35e0862154d6b50d8d5",
+  "patch": "validation/v4-qualified-full-r9/source.before.diff",
+  "patch_sha256": "6b1ff3fec9682c18c52947c0c6ddffbec79760e840042732ab2ad21d1a9d92e9",
+  "rows": [
+    {
+      "path": ".gitattributes",
+      "r9_blob": "9d9637807f28ae6bd3c9db8ccd77466083ca6616",
+      "staged_blob": "c7af354cf64ba936c76e953907320142dd515fe6",
+      "equal": false
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v3.bin",
+      "r9_blob": "cf42db196569c6d7836f41b39dec1b2e58424da1",
+      "staged_blob": "cf42db196569c6d7836f41b39dec1b2e58424da1",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs",
+      "r9_blob": "ba4708e4955afd7b6a757586d1f43a18ec7399db",
+      "staged_blob": "ba4708e4955afd7b6a757586d1f43a18ec7399db",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs",
+      "r9_blob": "6aeec137aa5248c46f204497a2f10832385a86dd",
+      "staged_blob": "6aeec137aa5248c46f204497a2f10832385a86dd",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/lib.rs",
+      "r9_blob": "350b5680a9bcd1851758ed6169f6e22e2e68e1bb",
+      "staged_blob": "350b5680a9bcd1851758ed6169f6e22e2e68e1bb",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs",
+      "r9_blob": "d15065fa6c57a9bb2e5e402b8f0b5ddde78ceea0",
+      "staged_blob": "d15065fa6c57a9bb2e5e402b8f0b5ddde78ceea0",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs",
+      "r9_blob": "ce33e4631297ca922427cd1b032a7e99cdafdd9f",
+      "staged_blob": "ce33e4631297ca922427cd1b032a7e99cdafdd9f",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/native_ground.rs",
+      "r9_blob": "8ff6c1339071f2cc85e48a4c43cd6905b3ca0601",
+      "staged_blob": "8ff6c1339071f2cc85e48a4c43cd6905b3ca0601",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs",
+      "r9_blob": "f16fafb752bfb4bc4eb6393c81ad63b492483ddf",
+      "staged_blob": "f16fafb752bfb4bc4eb6393c81ad63b492483ddf",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs",
+      "r9_blob": "9943843d6131ae0544faa133d5ff9e199e84788e",
+      "staged_blob": "9943843d6131ae0544faa133d5ff9e199e84788e",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs",
+      "r9_blob": "71cefe520c081b61192875411e9769e68e647e9f",
+      "staged_blob": "71cefe520c081b61192875411e9769e68e647e9f",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs",
+      "r9_blob": "398dc3725c0381b30a9d80b5bffb8be51f909e64",
+      "staged_blob": "398dc3725c0381b30a9d80b5bffb8be51f909e64",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs",
+      "r9_blob": "6620557cc23b7f38db2a824282222bf577467c76",
+      "staged_blob": "6620557cc23b7f38db2a824282222bf577467c76",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs",
+      "r9_blob": "a644144ec99dfb9680f404b726c95c646fae6c7b",
+      "staged_blob": "a644144ec99dfb9680f404b726c95c646fae6c7b",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-hillslope-output/src/native_daily_sink.rs",
+      "r9_blob": "746aab10f07d1f0668fc48f86719d5ce0d964d5a",
+      "staged_blob": "746aab10f07d1f0668fc48f86719d5ce0d964d5a",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-runner/src/hillslope/supplied_native.rs",
+      "r9_blob": "3894929040187469c59e2884c7ee79ec6978d41e",
+      "staged_blob": "3894929040187469c59e2884c7ee79ec6978d41e",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs",
+      "r9_blob": "28f1326ca53c35185c9855187123bf01f596f8c3",
+      "staged_blob": "28f1326ca53c35185c9855187123bf01f596f8c3",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs",
+      "r9_blob": "cef490b004975416a47ff1704cfae73b9cdf2e06",
+      "staged_blob": "cef490b004975416a47ff1704cfae73b9cdf2e06",
+      "equal": true
+    },
+    {
+      "path": "crates/openwepp-runner/src/hillslope/tests03/rme.rs",
+      "r9_blob": "8386545fcefa4e37c4f14aaf58b8e9d195e59abf",
+      "staged_blob": "8386545fcefa4e37c4f14aaf58b8e9d195e59abf",
+      "equal": true
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "r9_blob": "4b846f0723053a9f6f789cb78d582fa81a329241",
+      "staged_blob": "c9b944076d473d05d0d0c99426c30a146bc31c77",
+      "equal": false
+    },
+    {
+      "path": "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md",
+      "r9_blob": "0418463e023f9b8bcab82cad12b80cdfe359d0b8",
+      "staged_blob": "0418463e023f9b8bcab82cad12b80cdfe359d0b8",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/r6-sc48-v1/poison-protocol.json",
+      "r9_blob": "fa09cf04c33368c01482fff5142e29f47990e36b",
+      "staged_blob": "fa09cf04c33368c01482fff5142e29f47990e36b",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/case.run",
+      "r9_blob": "063025d02af1cf2614b9cff1177545ee4ea9fa5e",
+      "staged_blob": "063025d02af1cf2614b9cff1177545ee4ea9fa5e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/four-day-dry-restart-v2.json",
+      "r9_blob": "ad43078667822591639a1478f7b93d028b32aacb",
+      "staged_blob": "ad43078667822591639a1478f7b93d028b32aacb",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-1.json",
+      "r9_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "staged_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-1.manifest.json",
+      "r9_blob": "5d3f918ea5f5ef028892b01503e2d8e632da90e7",
+      "staged_blob": "5d3f918ea5f5ef028892b01503e2d8e632da90e7",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-1.restart.envelope.json",
+      "r9_blob": "a2d17a9918a1ac440ce5bf920fe5e482a0b6f23e",
+      "staged_blob": "a2d17a9918a1ac440ce5bf920fe5e482a0b6f23e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-1.restart.json",
+      "r9_blob": "a359191273fc32a127edcf425ad1b2b68f702851",
+      "staged_blob": "a359191273fc32a127edcf425ad1b2b68f702851",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-1.restart.manifest.stage",
+      "r9_blob": "5d3f918ea5f5ef028892b01503e2d8e632da90e7",
+      "staged_blob": "5d3f918ea5f5ef028892b01503e2d8e632da90e7",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-1.restart.marker.json",
+      "r9_blob": "df468258824917ba9ccb9b56fdc76e6cff717cdb",
+      "staged_blob": "df468258824917ba9ccb9b56fdc76e6cff717cdb",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-1.restart.sink.stage",
+      "r9_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "staged_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-1.restart.transaction.json",
+      "r9_blob": "694f0a6a1ddb533783a0ef187cc4317a395f920f",
+      "staged_blob": "694f0a6a1ddb533783a0ef187cc4317a395f920f",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-2.json",
+      "r9_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "staged_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-2.manifest.json",
+      "r9_blob": "359d00f5ed3c1d0264240a76d8b7e9d1dc7bd00a",
+      "staged_blob": "359d00f5ed3c1d0264240a76d8b7e9d1dc7bd00a",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-2.restart.envelope.json",
+      "r9_blob": "9cf138e6490f26faa23cb407e927b7cf519157bb",
+      "staged_blob": "9cf138e6490f26faa23cb407e927b7cf519157bb",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-2.restart.json",
+      "r9_blob": "9370d98ae57754798cbb46605b708313458756c6",
+      "staged_blob": "9370d98ae57754798cbb46605b708313458756c6",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-2.restart.manifest.stage",
+      "r9_blob": "359d00f5ed3c1d0264240a76d8b7e9d1dc7bd00a",
+      "staged_blob": "359d00f5ed3c1d0264240a76d8b7e9d1dc7bd00a",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-2.restart.marker.json",
+      "r9_blob": "3357014e8767fdede5f370978b7fe14939ccc933",
+      "staged_blob": "3357014e8767fdede5f370978b7fe14939ccc933",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-2.restart.sink.stage",
+      "r9_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "staged_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A/native-days/20240501/lane-000/day-2.restart.transaction.json",
+      "r9_blob": "81e4882562662f3f49b8a42b49e69914993c7586",
+      "staged_blob": "81e4882562662f3f49b8a42b49e69914993c7586",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/case.run",
+      "r9_blob": "063025d02af1cf2614b9cff1177545ee4ea9fa5e",
+      "staged_blob": "063025d02af1cf2614b9cff1177545ee4ea9fa5e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/four-day-dry-restart-v2.json",
+      "r9_blob": "ad43078667822591639a1478f7b93d028b32aacb",
+      "staged_blob": "ad43078667822591639a1478f7b93d028b32aacb",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-1.json",
+      "r9_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "staged_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-1.manifest.json",
+      "r9_blob": "5d3f918ea5f5ef028892b01503e2d8e632da90e7",
+      "staged_blob": "5d3f918ea5f5ef028892b01503e2d8e632da90e7",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-1.restart.envelope.json",
+      "r9_blob": "a2d17a9918a1ac440ce5bf920fe5e482a0b6f23e",
+      "staged_blob": "a2d17a9918a1ac440ce5bf920fe5e482a0b6f23e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-1.restart.json",
+      "r9_blob": "a359191273fc32a127edcf425ad1b2b68f702851",
+      "staged_blob": "a359191273fc32a127edcf425ad1b2b68f702851",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-1.restart.manifest.stage",
+      "r9_blob": "5d3f918ea5f5ef028892b01503e2d8e632da90e7",
+      "staged_blob": "5d3f918ea5f5ef028892b01503e2d8e632da90e7",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-1.restart.marker.json",
+      "r9_blob": "df468258824917ba9ccb9b56fdc76e6cff717cdb",
+      "staged_blob": "df468258824917ba9ccb9b56fdc76e6cff717cdb",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-1.restart.sink.stage",
+      "r9_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "staged_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-1.restart.transaction.json",
+      "r9_blob": "694f0a6a1ddb533783a0ef187cc4317a395f920f",
+      "staged_blob": "694f0a6a1ddb533783a0ef187cc4317a395f920f",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-2.json",
+      "r9_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "staged_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-2.manifest.json",
+      "r9_blob": "359d00f5ed3c1d0264240a76d8b7e9d1dc7bd00a",
+      "staged_blob": "359d00f5ed3c1d0264240a76d8b7e9d1dc7bd00a",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-2.restart.envelope.json",
+      "r9_blob": "9cf138e6490f26faa23cb407e927b7cf519157bb",
+      "staged_blob": "9cf138e6490f26faa23cb407e927b7cf519157bb",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-2.restart.json",
+      "r9_blob": "9370d98ae57754798cbb46605b708313458756c6",
+      "staged_blob": "9370d98ae57754798cbb46605b708313458756c6",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-2.restart.manifest.stage",
+      "r9_blob": "359d00f5ed3c1d0264240a76d8b7e9d1dc7bd00a",
+      "staged_blob": "359d00f5ed3c1d0264240a76d8b7e9d1dc7bd00a",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-2.restart.marker.json",
+      "r9_blob": "3357014e8767fdede5f370978b7fe14939ccc933",
+      "staged_blob": "3357014e8767fdede5f370978b7fe14939ccc933",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-2.restart.sink.stage",
+      "r9_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "staged_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-2.restart.transaction.json",
+      "r9_blob": "81e4882562662f3f49b8a42b49e69914993c7586",
+      "staged_blob": "81e4882562662f3f49b8a42b49e69914993c7586",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-3.json",
+      "r9_blob": "c9350fff01070877b6e02324b9252bd0a403c2dc",
+      "staged_blob": "c9350fff01070877b6e02324b9252bd0a403c2dc",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-3.manifest.json",
+      "r9_blob": "5c6c8dcb590f9b53ec0e4961e7d9d1006763acf0",
+      "staged_blob": "5c6c8dcb590f9b53ec0e4961e7d9d1006763acf0",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-3.restart.envelope.json",
+      "r9_blob": "80a86148b2efbfbb170d6abe9788204efc9c8159",
+      "staged_blob": "80a86148b2efbfbb170d6abe9788204efc9c8159",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-3.restart.json",
+      "r9_blob": "829b9b6d28eef300813cc983edaebb6070b1fa23",
+      "staged_blob": "829b9b6d28eef300813cc983edaebb6070b1fa23",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-3.restart.manifest.stage",
+      "r9_blob": "5c6c8dcb590f9b53ec0e4961e7d9d1006763acf0",
+      "staged_blob": "5c6c8dcb590f9b53ec0e4961e7d9d1006763acf0",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-3.restart.marker.json",
+      "r9_blob": "4a55948a878607be687b90a1f3dfdcd93d0456fc",
+      "staged_blob": "4a55948a878607be687b90a1f3dfdcd93d0456fc",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-3.restart.sink.stage",
+      "r9_blob": "c9350fff01070877b6e02324b9252bd0a403c2dc",
+      "staged_blob": "c9350fff01070877b6e02324b9252bd0a403c2dc",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-B/native-days/20240501/lane-000/day-3.restart.transaction.json",
+      "r9_blob": "2ebc9f9bbeb3945cc5fd8560942e78124971e2c7",
+      "staged_blob": "2ebc9f9bbeb3945cc5fd8560942e78124971e2c7",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/case.run",
+      "r9_blob": "a024513e7f4d4a0d6a4ed847963b7e5cd3d9d506",
+      "staged_blob": "a024513e7f4d4a0d6a4ed847963b7e5cd3d9d506",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-1.json",
+      "r9_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "staged_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-1.manifest.json",
+      "r9_blob": "d2528219fbd946f9ede0ec6bf3b472be56d2e284",
+      "staged_blob": "d2528219fbd946f9ede0ec6bf3b472be56d2e284",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.envelope.json",
+      "r9_blob": "9713a46fc57edbfafd3f68b8b7ae68e01f92d342",
+      "staged_blob": "9713a46fc57edbfafd3f68b8b7ae68e01f92d342",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.json",
+      "r9_blob": "225da705ddbd8a7fd73156150a73fceaa4828081",
+      "staged_blob": "225da705ddbd8a7fd73156150a73fceaa4828081",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.manifest.stage",
+      "r9_blob": "d2528219fbd946f9ede0ec6bf3b472be56d2e284",
+      "staged_blob": "d2528219fbd946f9ede0ec6bf3b472be56d2e284",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.marker.json",
+      "r9_blob": "746f076b320598830ff86d3bf8bf8dfec7e53791",
+      "staged_blob": "746f076b320598830ff86d3bf8bf8dfec7e53791",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.sink.stage",
+      "r9_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "staged_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.transaction.json",
+      "r9_blob": "47a795e00368c3cc8ec46e21dd1c81ef0fa291f4",
+      "staged_blob": "47a795e00368c3cc8ec46e21dd1c81ef0fa291f4",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-2.json",
+      "r9_blob": "41edef0fd1261518a7b81a41b361f03eadcea3dc",
+      "staged_blob": "41edef0fd1261518a7b81a41b361f03eadcea3dc",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-2.manifest.json",
+      "r9_blob": "a31ac5ace80bf4cdbb44ec6cd6593a2fabb4c6b4",
+      "staged_blob": "a31ac5ace80bf4cdbb44ec6cd6593a2fabb4c6b4",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.envelope.json",
+      "r9_blob": "104d1df9b19bbe9bb77b54785dbd3832f2427626",
+      "staged_blob": "104d1df9b19bbe9bb77b54785dbd3832f2427626",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.json",
+      "r9_blob": "4fee0572b7e4651503f2ebdc677c35a59f171a4f",
+      "staged_blob": "4fee0572b7e4651503f2ebdc677c35a59f171a4f",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.manifest.stage",
+      "r9_blob": "a31ac5ace80bf4cdbb44ec6cd6593a2fabb4c6b4",
+      "staged_blob": "a31ac5ace80bf4cdbb44ec6cd6593a2fabb4c6b4",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.marker.json",
+      "r9_blob": "42daa83c4e81d4d4dfd00e9865f9bef3007437aa",
+      "staged_blob": "42daa83c4e81d4d4dfd00e9865f9bef3007437aa",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.sink.stage",
+      "r9_blob": "41edef0fd1261518a7b81a41b361f03eadcea3dc",
+      "staged_blob": "41edef0fd1261518a7b81a41b361f03eadcea3dc",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.transaction.json",
+      "r9_blob": "f094a57f1817854305aba6d9710fae4a71e1d814",
+      "staged_blob": "f094a57f1817854305aba6d9710fae4a71e1d814",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A/three-day-midnight-snow-custody-v2.json",
+      "r9_blob": "d1acb68c0c4457315992ec5ccd5fd92b0e399635",
+      "staged_blob": "d1acb68c0c4457315992ec5ccd5fd92b0e399635",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/case.run",
+      "r9_blob": "c29c044b0b823f98c176e0f31e241d57ce695c02",
+      "staged_blob": "c29c044b0b823f98c176e0f31e241d57ce695c02",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-1.json",
+      "r9_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "staged_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-1.manifest.json",
+      "r9_blob": "f37ff769dad382b563614aad22f90f3c3a6e29d6",
+      "staged_blob": "f37ff769dad382b563614aad22f90f3c3a6e29d6",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.envelope.json",
+      "r9_blob": "dd60d1695c86ef2a1573db00b6a97726bf882209",
+      "staged_blob": "dd60d1695c86ef2a1573db00b6a97726bf882209",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.json",
+      "r9_blob": "84645143f8ca23a04e6f588d682689475ac07cf8",
+      "staged_blob": "84645143f8ca23a04e6f588d682689475ac07cf8",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.manifest.stage",
+      "r9_blob": "f37ff769dad382b563614aad22f90f3c3a6e29d6",
+      "staged_blob": "f37ff769dad382b563614aad22f90f3c3a6e29d6",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.marker.json",
+      "r9_blob": "fa31cb7f183297ec1b1ccba16cc08b20eed15c62",
+      "staged_blob": "fa31cb7f183297ec1b1ccba16cc08b20eed15c62",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.sink.stage",
+      "r9_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "staged_blob": "6b662b3591754f6119cbda0bd04617a830d6626e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-1.restart.transaction.json",
+      "r9_blob": "7654047a45b27dedc6fdeeb689a00ec9cfd9605a",
+      "staged_blob": "7654047a45b27dedc6fdeeb689a00ec9cfd9605a",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-2.json",
+      "r9_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "staged_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-2.manifest.json",
+      "r9_blob": "2dcc73d6c199d5599098f2f7405314cb34831f99",
+      "staged_blob": "2dcc73d6c199d5599098f2f7405314cb34831f99",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.envelope.json",
+      "r9_blob": "8d382965dc7437abc1e45dd9c3d0a5cc37bca412",
+      "staged_blob": "8d382965dc7437abc1e45dd9c3d0a5cc37bca412",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.json",
+      "r9_blob": "b95e5d0ca34d75606d7c172c2f671883770caf72",
+      "staged_blob": "b95e5d0ca34d75606d7c172c2f671883770caf72",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.manifest.stage",
+      "r9_blob": "2dcc73d6c199d5599098f2f7405314cb34831f99",
+      "staged_blob": "2dcc73d6c199d5599098f2f7405314cb34831f99",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.marker.json",
+      "r9_blob": "e3e2766d4c5839ed2723f49710dc5aa42e044249",
+      "staged_blob": "e3e2766d4c5839ed2723f49710dc5aa42e044249",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.sink.stage",
+      "r9_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "staged_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/native-days/20240501/lane-000/day-2.restart.transaction.json",
+      "r9_blob": "51cc0be5eb0fc31c2adda5f13131020f0744daf6",
+      "staged_blob": "51cc0be5eb0fc31c2adda5f13131020f0744daf6",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A/three-day-dry-restart-v2.json",
+      "r9_blob": "af165dc822ff69a17214ac0b802845dcb47aa50b",
+      "staged_blob": "af165dc822ff69a17214ac0b802845dcb47aa50b",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-thermal-order32-raw.npz",
+      "r9_blob": "44a438ac369ffc6b978af6045d08f3d6925bf5ee",
+      "staged_blob": "44a438ac369ffc6b978af6045d08f3d6925bf5ee",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-thermal-order32.npz",
+      "r9_blob": "e774406ea38d713d06ff84a0059275d86756df83",
+      "staged_blob": "e774406ea38d713d06ff84a0059275d86756df83",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order16-raw.npz",
+      "r9_blob": "578ca3bf33ae4666e41200d3de317d7d68160454",
+      "staged_blob": "578ca3bf33ae4666e41200d3de317d7d68160454",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order16.npz",
+      "r9_blob": "68f04f29b61796de45edb1345281986a2d8c509e",
+      "staged_blob": "68f04f29b61796de45edb1345281986a2d8c509e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order32-raw.npz",
+      "r9_blob": "fcf6c494e20146de77a839300cc175158468e6d8",
+      "staged_blob": "fcf6c494e20146de77a839300cc175158468e6d8",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order32.npz",
+      "r9_blob": "f019eb1d6aaef5ad5eda09399885a7bb008e8ff9",
+      "staged_blob": "f019eb1d6aaef5ad5eda09399885a7bb008e8ff9",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order64-raw.npz",
+      "r9_blob": "c76e34a1b2f69e34423cce5eb9142ccdace26e58",
+      "staged_blob": "c76e34a1b2f69e34423cce5eb9142ccdace26e58",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order64.npz",
+      "r9_blob": "b309b9fb5ca2399fe682860834d0e44d96b46fa2",
+      "staged_blob": "b309b9fb5ca2399fe682860834d0e44d96b46fa2",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order16-raw.npz",
+      "r9_blob": "3745bde2006e473cdf40c3c778bb026f4789e58a",
+      "staged_blob": "3745bde2006e473cdf40c3c778bb026f4789e58a",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order16.npz",
+      "r9_blob": "ecd66cb2c8bf6deef7fb6cfa822906fd62d06f5b",
+      "staged_blob": "ecd66cb2c8bf6deef7fb6cfa822906fd62d06f5b",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order32-raw.npz",
+      "r9_blob": "84a928cf6872c7d79e8c3373e701327d05fe491f",
+      "staged_blob": "84a928cf6872c7d79e8c3373e701327d05fe491f",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order32.npz",
+      "r9_blob": "bd52c20086c0aef26f836b1ea016c9af6591c328",
+      "staged_blob": "bd52c20086c0aef26f836b1ea016c9af6591c328",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal.npz",
+      "r9_blob": "cc0d263fa9f38de4eddadf71491a4ff509d0253e",
+      "staged_blob": "cc0d263fa9f38de4eddadf71491a4ff509d0253e",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-solar-prepared-golden.json",
+      "r9_blob": "8fd140fdb3b013364bad78ea72b8fc5011956fad",
+      "staged_blob": "8fd140fdb3b013364bad78ea72b8fc5011956fad",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-solar-raw.npz",
+      "r9_blob": "0cc1fabe343ef2d93529215a1df2050c633f464b",
+      "staged_blob": "0cc1fabe343ef2d93529215a1df2050c633f464b",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-sqrt65-prepared-golden.json",
+      "r9_blob": "77c05a3b2564b47c83ff9baf5131fb6c27167aa2",
+      "staged_blob": "77c05a3b2564b47c83ff9baf5131fb6c27167aa2",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-sqrt65-spectral64-prepared-golden.json",
+      "r9_blob": "461953f81cfc3c17090cc4fda5755b6408e44910",
+      "staged_blob": "461953f81cfc3c17090cc4fda5755b6408e44910",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/v4-r3-day-2-golden.json",
+      "r9_blob": "62c18f233be737ca5755ffe61132dc52a7f27463",
+      "staged_blob": "62c18f233be737ca5755ffe61132dc52a7f27463",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/v4-r3-modeled-input-golden.json",
+      "r9_blob": "1ec4c569f8b05450e289c9db54969f34888cc419",
+      "staged_blob": "1ec4c569f8b05450e289c9db54969f34888cc419",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-cold-support-candidate-r5/run/native-days/20240501/lane-000/day-2.json",
+      "r9_blob": "49c9dd6851a2875a87843451e08dd6c2411f87c8",
+      "staged_blob": "49c9dd6851a2875a87843451e08dd6c2411f87c8",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/run/native-days/20240501/lane-000/day-2.json",
+      "r9_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "staged_blob": "a61282e914377bf75199bbbe25f18f9106781203",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/run/two-day-modeled-v2.json",
+      "r9_blob": "1ec4c569f8b05450e289c9db54969f34888cc419",
+      "staged_blob": "1ec4c569f8b05450e289c9db54969f34888cc419",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/package.md",
+      "r9_blob": "ee4f2fa3da7fbb4f2727bd7c5b2f7c1a37671aa8",
+      "staged_blob": "5ffb41f46a0d13783c193b7359514eb5456df9ac",
+      "equal": false
+    },
+    {
+      "path": "docs/work-packages/active.md",
+      "r9_blob": "5a43d762d73543a695cd1560a78c4efd022a66c9",
+      "staged_blob": "3afe252c54de9b171a10a4aabdc4830b0a912906",
+      "equal": false
+    },
+    {
+      "path": "tools/release/authority-policy/impact-map.json",
+      "r9_blob": "c03f63c5d41b65a45b51b625eddaeee5fa681d73",
+      "staged_blob": "c03f63c5d41b65a45b51b625eddaeee5fa681d73",
+      "equal": true
+    }
+  ],
+  "allowed_postfreeze_changes": [
+    {
+      "path": ".gitattributes",
+      "r9_blob": "9d9637807f28ae6bd3c9db8ccd77466083ca6616",
+      "staged_blob": "c7af354cf64ba936c76e953907320142dd515fe6",
+      "equal": false
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "r9_blob": "4b846f0723053a9f6f789cb78d582fa81a329241",
+      "staged_blob": "c9b944076d473d05d0d0c99426c30a146bc31c77",
+      "equal": false
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/package.md",
+      "r9_blob": "ee4f2fa3da7fbb4f2727bd7c5b2f7c1a37671aa8",
+      "staged_blob": "5ffb41f46a0d13783c193b7359514eb5456df9ac",
+      "equal": false
+    },
+    {
+      "path": "docs/work-packages/active.md",
+      "r9_blob": "5a43d762d73543a695cd1560a78c4efd022a66c9",
+      "staged_blob": "3afe252c54de9b171a10a4aabdc4830b0a912906",
+      "equal": false
+    }
+  ],
+  "scope": "All frozen production, build-input and authority paths match the reconstructed R9 tree; only three status documents and evidence-only whitespace attributes differ. Additional files are reviewed publication artifacts. Final commit identity is verified separately.",
+  "observed_index_tree_before_proof_record": "e5a7149abaa01ef977ec1297c5da7793c86782b8"
+}

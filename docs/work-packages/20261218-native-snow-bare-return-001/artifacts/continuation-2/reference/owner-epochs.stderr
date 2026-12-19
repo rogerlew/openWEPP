@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/validate-owner-epochs-r20.source.py", line 118, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/validate-owner-epochs-r20.source.py", line 92, in main
+    output = {arm: validate(arm) for arm in ("10", "3")}
+                   ^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/validate-owner-epochs-r20.source.py", line 88, in validate
+    return epoch_rows(assembled, wet)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/validate-owner-epochs-r20.source.py", line 74, in epoch_rows
+    close(energy(s0) - energy(common_pre), common_net, E, "joint common gross energy")
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/validate-owner-epochs-r20.source.py", line 22, in close
+    raise ValueError(f"{label}: {a} != {b}")
+ValueError: joint common gross energy: 2961.3028859496117 != -470.5518223707745

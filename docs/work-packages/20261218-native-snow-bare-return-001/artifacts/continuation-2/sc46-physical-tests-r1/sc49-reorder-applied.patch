@@ -1,0 +1,101 @@
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -1631,6 +1631,10 @@
+ 
+ #[cfg(test)]
+ mod tests {
++    use openwepp_hillslope_orchestrator::{
++        DirectGenericColdRunInput, DirectSuppliedNativeV2RestartContext,
++        DirectSuppliedNativeV2RestoreInputs,
++    };
+     use std::collections::BTreeMap;
+ 
+     #[test]
+@@ -3786,4 +3790,86 @@
+             assert_eq!(day_pair_bytes(&dir), days);
+         }
+     }
+-}
++    #[test]
++    fn authentic_r8_v4_two_id_component_reorder_is_directional_and_atomic() {
++        // Comparison-only component: A is the authenticated R8 historical
++        // ID. B is structurally valid and later, but is never sent to the
++        // sink reader and is not claimed to be an R8 two-event trajectory.
++        let dir = copied_r8_fixture("r8-v4-two-id-component", R8_CHAIN_A);
++        let checkpoint_path = r8_checkpoint(&dir, 2);
++        let checkpoint = fs::read(&checkpoint_path).expect("R8 checkpoint");
++        let wire: serde_json::Value = serde_json::from_slice(&checkpoint).expect("R8 wrapper");
++        let context = DirectSuppliedNativeV2RestartContext {
++            runfile_sha256: wire["runfile_sha256"].as_str().expect("run digest").into(),
++            supplied_sha256: wire["supplied_sha256"].as_str().expect("input digest").into(),
++            committed_day_ordinal: wire["committed_day_ordinal"].as_u64().expect("day"),
++            committed_day_interval_id: wire["committed_day_interval_id"].as_u64().expect("interval"),
++            committed_sink_sha256: wire["committed_sink_sha256"].as_str().expect("sink digest").into(),
++            committed_day_manifest_sha256: wire["committed_day_manifest_sha256"].as_str().expect("manifest digest").into(),
++        };
++        let supplied = fs::read(dir.join("four-day-dry-restart-v2.json")).expect("R8 input");
++        let projection = super::super::supplied_native::decode_v2(&supplied)
++            .expect("R8 input decode").into_v1_projection();
++        let envelopes = projection.common.days.iter().enumerate()
++            .map(|(index, _)| super::super::supplied_native::day_envelope(&projection.common, index).expect("envelope"))
++            .collect::<Vec<_>>();
++        let cold_run = DirectGenericColdRunInput::try_new(
++            &projection.cold_support, &projection.cold_days, &envelopes,
++        ).expect("fresh cold run");
++        let column = super::super::supplied_native::initial_column(&projection.common)
++            .expect("fresh parameters");
++        let packet = super::super::supplied_native::day_packet(&projection.common, 0)
++            .expect("first packet");
++        let percolation = packet.percolation_inputs.expect("percolation");
++        let subsurface = packet.subsurface_compute_inputs.expect("subsurface");
++        let (receipts, requests) = super::qualified_restart_prefix_ids(
++            &projection.common, context.committed_day_ordinal,
++        ).expect("prefix IDs");
++        let sink = fs::read(dir.join("native-days/20240501/lane-000/day-2.json")).expect("R8 sink");
++        let mut expected = super::super::supplied_native_publication::authenticated_v4_checkpoint_witness(
++            &sink, &context.committed_sink_sha256, &column.parameters, 96,
++        ).expect("authenticated R8 sink").expect("V4 witness");
++        let a = expected.event_clock_ids[0].clone();
++        let mut b = a.clone();
++        b["ordinal"] = serde_json::json!(a["ordinal"].as_u64().expect("ordinal") + 1);
++        b["exact_start_seconds"] = serde_json::json!(a["exact_end_seconds"]);
++        b["exact_end_seconds"] = serde_json::json!(a["exact_end_seconds"].as_u64().expect("end") + 1800);
++        let ordered = serde_json::Value::Array(vec![a.clone(), b.clone()]);
++        expected.event_clock_ids = ordered.clone();
++        let inputs = DirectSuppliedNativeV2RestoreInputs {
++            cold_run: &cold_run, percolation: &percolation, subsurface: &subsurface,
++            expected_supplied_receipt_ids: &receipts, expected_request_interval_ids: &requests,
++            expected_v4: Some(&expected),
++        };
++        let ordered_bytes = String::from_utf8(checkpoint.clone()).expect("wrapper UTF-8")
++            .replacen(
++                &format!("\"event_clock_ids\":{}", serde_json::to_string(&serde_json::Value::Array(vec![a.clone()])).expect("A JSON")),
++                &format!("\"event_clock_ids\":{}", serde_json::to_string(&ordered).expect("ordered JSON")),
++                1,
++            ).into_bytes();
++        assert_eq!(serde_json::from_slice::<serde_json::Value>(&ordered_bytes).expect("ordered wrapper")["event_clock_ids"], ordered, "ordered replacement must occur");
++        let mut accepted = super::super::supplied_native::initial_frame(&projection.common)
++            .expect("fresh Direct frame");
++        accepted.restore_supplied_native_v2_checkpoint_bytes(0, &ordered_bytes, &context, &inputs)
++            .expect("ordered comparison component restores");
++        let reversed = serde_json::Value::Array(vec![b, a]);
++        let reversed_bytes = String::from_utf8(ordered_bytes).expect("ordered UTF-8")
++            .replacen(
++                &serde_json::to_string(&ordered).expect("ordered JSON"),
++                &serde_json::to_string(&reversed).expect("reversed JSON"),
++                1,
++            ).into_bytes();
++        assert_eq!(serde_json::from_slice::<serde_json::Value>(&reversed_bytes).expect("reversed wrapper")["event_clock_ids"], reversed, "reverse replacement must occur");
++        let mut rejected = super::super::supplied_native::initial_frame(&projection.common)
++            .expect("fresh Direct frame");
++        let before = rejected.clone();
++        assert!(matches!(
++            rejected.restore_supplied_native_v2_checkpoint_bytes(0, &reversed_bytes, &context, &inputs),
++            Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
++                field: "supplied_native_v2.checkpoint.v4_custody"
++            })
++        ));
++        assert_eq!(rejected, before, "reversed comparison component is atomic");
++    }
++
++}

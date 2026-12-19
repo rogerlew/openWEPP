@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 44
+contract_version: 49
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-19
 supersedes: []
 superseded_by: []
 ---
@@ -263,6 +263,87 @@ bounds. Event commit rebuilds fluxes/branches from committed state. No alternate
 solver or fallback is admitted. Reference evidence may tighten these numerical
 parameters and proposal cap explicitly; default production profile remains named
 OPENWEPP_NATIVE_GROUND_V1, and conservation/domain/event guards do not scale.
+
+### Warm wet zero-vapor thermal support (revision 45)
+
+For a snow-free Euler piece whose immutable start selects the warm all-liquid
+branch, including its outgoing warm melting-point endpoint, the bounded ordinary
+continuation requires free litter `0<M_l=W_l<B_l`, `I_l=0`, no rainfall or other
+material ingress, no capacity/drainage contact, fixed soil water, and warm
+all-liquid soil. Here M_l is litter water mass and B_l is its capacity, both
+kg m^-2. This is a physical regime predicate, never a date or job selector.
+Dry litter retains its existing route. This bounded admission does not authorize
+an active-vapor warm wet continuation through the old conduction-only limit.
+
+Evaluate all canonical stage rates first, including liquid and ice vapor; do not
+substitute zero. Active vapor at this immutable warm-wet start is typed unsupported
+NG-E-003, since halving cannot certify that start. Nonfinite or invalid saturation,
+pressure, temperature or conductance retains its hard domain failure. For a
+zero-vapor warm start, check the fresh atmospheric/conductive support ceiling
+before constructing the unchanged Euler candidate. All candidate finite, capacity,
+phase, donor and conservation guards remain binding. Distinguish these two cases:
+
+1. An ordinary warm-complete candidate retains unchanged all-liquid litter mass.
+   Let Tmin and Tmax be exactly the minimum and maximum of its immutable-start
+   and candidate-endpoint litter temperatures. Require `Tf<=Tmin<=Tmax<=320 K`.
+   Every fixed-water soil start and candidate endpoint must be warm/all-liquid
+   and in [Tf,320 K]. With `a=0.5*(1-cos(pi*M_l/B_l))`, require
+   `a*qs_l(Tmax,P)<=q_air<=qs_l(Tmin,P)`. This certifies zero vapor over the entire
+   affine all-liquid Euler piece; an instantaneous zero rate alone is insufficient.
+2. A physical litter phase candidate has unchanged total mass and a genuine
+   crossing `g_start=H_start-Lf*M_l>0`, `g_end=H_end-Lf*M_l<=0`.
+   Require `Tf<T_start<=320 K` and certify the actual warm prefix down to Tf using
+   `a*qs_l(T_start,P)<=q_air<=qs_l(Tf,P)` and the same warm-soil bounds. Retain
+   the crossed candidate only as provisional event evidence for existing
+   chronological BOTH-half first-event selection and immutable localization.
+   It cannot be admitted as an ordinary warm-complete piece or bypass a competing
+   earlier event. Replayed warm-complete pieces satisfy case1; event-bearing
+   replays satisfy this prefix certificate. Only the canonically localized fine
+   event endpoint within the unchanged time bracket may commit across the phase
+   boundary, with its actual adjacent-phase state, full LTE and owner closures.
+   No exact-H projection, phase clipping or additional time allowance is added.
+
+A failed zero-vapor temperature-envelope certificate is an explicit
+support-feasibility rejection using the existing shared halve/replay budget and
+minimum progress. A valid physical phase crossing is event evidence, not that
+support rejection. Candidates without its actual sign crossing cannot use case2.
+No certificate failure falls through to the weaker conduction-only bound.
+A crossed warm endpoint obtained from a preceding cold/plateau piece retains the
+canonical localizer; the new restriction applies before the next piece whose
+immutable start selects the warm branch. At `H-Lf*M_l=0`, select that branch only
+for the canonical positive outgoing H derivative; cooling selects the plateau
+and a zero derivative is inactive, under the existing outgoing-direction rule.
+
+The exact Murphy--Koop liquid law here is monotone on Tf..320 K under P>e(T).
+Writing its log saturation pressure as `A(T)+tanh(u(T))*V(T)`, the printed law
+has `A'>0.051 K^-1`, `V` between -1 and 0, `V'>-0.008 K^-1`, and
+`u'*sech(u)^2*V>-0.002 K^-1` on this interval, hence log-pressure derivative
+exceeds `0.041 K^-1`. These bounds follow directly by differentiation;
+`V''=(9.44523*T-2662.44)/T^3` bounds V' by its endpoints and sole minimum.
+Finally `dqs/de=0.622*P/(P-0.378*e)^2>0`. Thus the endpoint humidity certificate
+covers the interior, without a sampled derivative or empirical fit.
+
+Let `Ktop=[d_l/k_l+d_1/k_1]^-1`, `As=rho*cp*g_ground`, and
+`Rmax=4*epsilon*sigma*(320 K)^3`, each W m^-2 K^-1. Restrict the full proposal to
+`h<=0.5*Cd_l/(Ktop+As+Rmax)` (seconds), together with all existing soil conductive
+CFL, 900 s cap, remaining-time and event/support limits. Recheck the corresponding
+bound on every coarse and fine elementary piece and localization replay. No
+receipt from a rejected piece commits. The dry capacity Cd_l (J m^-2 K^-1)
+is conservative against the actual warm capacity `Cd_l+4218*M_l`.
+
+Provenance is the existing conductive, neutral sensible and Stefan--Boltzmann
+rates in Algorithm and numerics, with the existing 0.5 conductive-CFL safety
+factor. In this certified fixed-mass branch, conductivities are constant. The
+thermal Jacobian has nonnegative conductive off-diagonals and diagonal losses
+from conduction plus atmospheric damping. The bound gives nonnegative Euler
+weights and row sums at most one, including the existing soil bounds. This
+argument makes no claim for active vapor, changing soil water or phase change.
+The sole Euler/full-two-half method, LTE tolerances, event tolerances and owner
+closure predicates remain unchanged. Required evidence includes a derived
+near-equilibrium perturbation vector, zero-vapor endpoint-certificate rejection,
+active-vapor-start rejection, each fine-half refresh, phase-start routing,
+unchanged dry-day bytes and both independently propagated full continuation arms.
+Until these and the V4/restart requirements pass, continuation remains unqualified.
 
 ### Own-phase vapor withdrawal is a numerical support limit
 
@@ -2467,6 +2548,602 @@ rollback and one retry; and completed-run replay rejection.
 
 The persisted cover owner is exact `(f,A,D_prev,N,site(tile,provider,sigma_topo),regime,next_clock)` custody. The persisted occupied owner is exact stage, endpoint source/event identity, validated caloric receipt including original vapor/witness operands, complete snow layer, and upper/lower mass/enthalpy; restore uses the same constructors and rejects altered custody before mutation.
 
+## Revision 45. Ordinary cold suspension localizer (prospective authority)
+
+[DIRECT][Static] SC-SNOWENERGY-001 `INV-SNOWENERGY-026` suspends the
+resolved thermal/exchange representation when its total ice is at or below
+`1 kg m^-2`; revision 19 supplies the conservative instantaneous common-node
+projection. This revision selects and localizes that boundary for the ordinary
+GenericCold V2 path only. It does not widen V1/V2, substitute bare radiation,
+or authorize publication before the separately qualified finite-slab asset and
+the complete continuation below are implemented and reviewed.
+
+From immutable accepted GenericCold state with `0<f<=0.1`, `Hs<0` and
+`m=S/f>1 kg m^-2`, the existing one canonical RK4 step-doubling controller
+must distinguish: no crossing; an exact right-endpoint `S=f`; and a strictly
+interior first crossing. A rejected stage/trial is never an event. For an
+interior crossing, localize the first `S=f` on accepted elapsed geometry with
+the existing coarse/fine, CFL, `225/256 s` cap, minimum-progress and rejection
+rules; independent time refinement must agree within `1e-6 s`. While `Hs<0`
+and the one-sided ice rate `v=dS/dt<0`, the localizer's canonical coordinate
+is `x=(S0-S)/(S0-f)`, `S(x)=S0-(S0-f)x`, and
+`dt/dx=(S0-f)/(-v)`, from accepted prefix `(S0,H0,t0)` to `x=1`.
+It advances every ledger and `Hs` by the same chain rule
+`d/dS=(1/v)d/dt`, comparing a coarse RK4 proposal to two half proposals.  For
+a proposal ending at `x=1`, `k1..k3` use only `x<1`.  Its `k4` is the analytic
+left limit `L_+=lim(m downarrow 1) RHS_V2(m,state)` obtained by evaluating the
+admitted V2 response polynomial at its mathematical lower endpoint, with no
+call to `raw_optics`, no `m<=1` argument and no elapsed time attached to that
+stage.  The same `L_+` construction is used by each half proposal ending at
+the endpoint.  Accept only if full and two-half event time and every owner
+state/ledger meet the normal coarse/fine limits, and a separately replayed
+full-versus-half/midpoint endpoint reconstruction agrees in time within
+`1e-6 s`.  Thus the event state is the accepted one-sided limit, not an
+epsilon sample.  Bracket clock, `Hs=0`, `S=f`, capacity, drainage and receipt
+boundaries from the immutable accepted left state; localize the earliest
+strictly-positive root, with contract priority `(clock, phase, suspension,
+capacity, drainage, receipt)` only for equal certified times.  A certified
+`Hs=0,S=f` tie is one atomic common-node event.  A rejected trial mints no
+event.  A zero/reverse `v`, nonmonotone bracket or unsupported re-entry stops
+at the accepted prefix and returns its typed physical result; it never falls
+back.  A clock boundary limits a proposal without discarding its accepted
+prefix.  Pre-event V2 applies only for `1<m<4` and V1 only for `4<=m<=11`.
+At and below `m=1`, no positive-duration resolved optical, radiative, vapor,
+sensible, or snow--litter exchange is evaluated.
+
+At the one-sided event retain actual `S=f`, signed `Hs`, litter total water
+`B`, litter liquid `W`, and litter enthalpy `Hl`; then apply revision 19's
+common node with `H=Hl+Hs`. Compare `H` to `Lf*(W+S)` before division and
+retain its distinct cold capacity, plateau latent interval, and warm capacity:
+`Cd+2100*S+2106*B`, `Lf*(S+B)`, and `Cd+4218*(S+B)`. The resulting state is a
+new physical regime selected before any continuation iteration:
+`OrdinaryUnresolvedCommonNode`. It requires a separately authenticated,
+source-qualified common-node response for actual forcing and carried cover;
+the response must name its radiation, vapor, contact, phase, soil-face and
+receiver operands and close all owner ledgers. Until that response is
+qualified, return `Unsupported("ordinary unresolved common-node response")`
+atomically. Do not delete ice, reset temperature, use bare radiation, extend
+V1/V2 support, or convert the failure into a successful bare interval.
+
+The qualified response is a distinct finite-slab basis on `0<=m<=1`, generated
+from retained SNICAR/Mie/Warren transport primitives and authenticated
+independently of V1/V2; it is not interpolation, extrapolation, or a widened
+resolved response. It retains the exact bare endpoint at `m=0`, the one-sided
+finite-slab endpoint at `m=1`, actual carried `f`, four shortwave groups and
+actual longwave. It preserves CTSM's affine snow/bare composition
+(`SurfaceAlbedoMod.F90:659--660`) and thin-snow receiver rather than
+substituting bare radiation. Dry-ice vapor acts on covered `f`; native litter
+availability acts on `1-f`. Immediate snow melt drains; snow-first melting
+and litter-first freezing use revision 19's signed enthalpy projection. The
+common-enthalpy controller labels cooling/refreezing as litter ice, fabricates
+no snow history, and retains directional vapor, phase, radiation, soil-face
+and receiver operands. Its basis identity is restart custody and a versioned
+event-representation field.
+
+For this zero-mass response only, define the dimensionless covered mass
+`mu=m/(1 kg m^-2)` and interpolate in `eta=2*sqrt(mu)-1`. The canonical raw
+capture nodes are `m_j=((1+cos(j*pi/64))/2)^2 kg m^-2`, `j=0..64`; each
+thermal receiver/component retains the full degree-64 mass series and full
+degree-16 material-temperature series (65x17 coefficients, with no omitted
+coefficient tail). Capture stores ascending mass (`j=64..0`), with material
+nodes `T_k=292.5+27.5*cos(k*pi/16) K`, `k=0..16`, and the nested temperature
+check uses even `k`. Runtime evaluates `eta` directly, reads back every node,
+and returns typed unsupported outside `0<=mu<=1` or `265<=T<=320 K` before
+fit/evaluation. It evaluates exact bare at
+`mu=0` and the finite slab at `mu=1`; neither endpoint is an extrapolation.
+Qualification keeps the independent dense 77-mass holdout unchanged and
+requires axis-isolated receiver/component checks at `f=0.1`: 65x17 versus
+nested 33x17, and 65x17 versus 65x9, each at most `1e-4 W m^-2`. Shortwave
+checks retain each band and direction separately so receiver or spectral
+errors cannot cancel. These are response qualification checks, not a V1/V2
+change or an authorization to use an unqualified asset.
+The failed spectral order16-versus32 candidate remains failed evidence.
+The successor uses fresh order64 Gauss-Legendre nodes on the unchanged
+Warren-knot panel map and qualifies against order32 over the complete declared
+mass/temperature/forcing domain at the unchanged `1e-6/1800 W m^-2` limit.
+Both angular levels remain mandatory. The independent77-mass order32 holdout
+remains excluded from fitting and retains its `1e-4 W m^-2` interpolation
+criterion; this does not replace the separate order32-versus64 spectral test.
+No failure narrows the temperature domain or relaxes a receiver tolerance.
+The rejected 33-node linear-mass candidate
+`c2e2973f35e71bc941f93db5d75f4d0d54eb83651fae0e4edbe6c6acbff3ad8a`
+is denied and retained only as failed evidence; it is not a fallback or an
+alternate response. The single replacement remains unissued until its complete
+binary digest/manifest and qualification are admitted.
+
+The common-node owner is `(S,B,W,I,H)` in tile `kg m^-2` and `J m^-2`, with
+`B=W+I`, dry capacity `Cd`, and `Tf=273.15 K`.  The inverse is revision 19:
+for `H<0`, `(T,W,I)=(Tf+H/(Cd+2100*S+2106*B),0,B)`; on the plateau, total
+liquid is `H/Lf`, allocated first to a snow-to-litter melt transfer and then
+to litter ice; above the all-liquid threshold,
+`T=Tf+(H-Lf*(S+B))/(Cd+4218*(S+B))`.  This is a latent-energy threshold, not a
+capacity.  Every inverse rejects nonfinite values, negative stores, capacity
+overflow, or a reverse solid transfer.  Its finite projection, rather than a
+heat-only rate formula, is binding: form
+`Sraw=S+dt*q_si`, `Braw=B+dt*(q_lw+q_li)`, `Wraw=W+dt*q_lw`, and
+`Htrial=H+dt*P`; then apply the revision-19 inverse to `(Sraw,Braw,Wraw,Htrial)`.
+Here `q_si` is covered ice-vapor mass, `q_lw` is net native litter-liquid vapor
+mass, and `q_li` is net native litter-ice vapor mass, each signed inward.
+On a plateau with surviving snow its differential consequence is
+`M=P/Lf-q_lw`, `dS/dt=q_si-M`, `dB/dt=q_lw+q_li+M`, and `dH/dt=P`; `M>0` is
+snow melt.  On cooling `M=0`; the projector freezes litter liquid first,
+with `F=-(P/Lf-q_lw)>0`, `dW/dt=q_lw-F`, `dI/dt=q_li+F` only while its donor
+and capacity predicates hold.  In a cold state `M=F=0` and the same finite
+projection assigns any admissible incoming material to ice.  These formulae
+are consequences/checks of the finite projector, not permission to clip a
+rate: a branch crossing (`H=0`, `W=0`, `S=0`, capacity or support boundary)
+is localized before accepting a step.  Thus all regimes retain conservative
+`dH/dt=P`, while labels retain `dS/dt=q_si-M` and
+`dB/dt=q_lw+q_li+M`.  Refreeze never creates snow.  Full melt is tested before
+division by `Htrial>=Lf*(Wraw+Sraw)`; if snow survives no bare interval is
+available.  Melt transfers immediately to the litter receiver and is paired
+once; no retained snow liquid or unlabelled residual is permitted.
+
+At each common-node stage, the authenticated slab provides covered snow SW/LW
+and covered-floor corrections; add bare-floor SW/LW on `1-f`.  Let `R_s,R_l`
+be those signed receiver powers, `Q_g` the signed paired top-soil loss,
+`Q_sens` the signed covered/bare sensible sum, and `E_si,E_lw,E_li` the
+directional donor-enthalpy powers for the three vapor rates above.  Then
+`P=R_s+R_l-Q_g+Q_sens+E_si+E_lw+E_li` (W m^-2).  Covered vapor uses existing
+dry-ice saturation and donor enthalpy `hv(T)`; the complement uses the native
+liquid/ice availability and donor rules.  Each directional term remains gross
+in custody, never netted.  Soil faces use existing native stage-state
+divergence; every top debit/soil credit pair is equal and opposite and the
+bottom remains insulated.
+
+The one controller owns cold localization and common-node time. At an accepted
+resolved left state it brackets competing physical boundaries `(clock end,
+Hs=0,S=f)` by their first positive one-sided support. It advances only to the
+earliest; a tie is one common-node event with both endpoint constraints, not an
+ambiguous fallback. For an `S=f` root, classical RK4 uses ordinary stages only
+for `x<1`; its final tableau stage is the analytic left limit of the resolved
+RHS at `S=f+`, evaluated from the admitted V2 primitive limit and never as an
+`m<=1` optical call. The event state is that accepted one-sided limit; no
+positive duration is charged to this stage. The common-node segment then uses
+ordinary time-coordinate RK4 step doubling with the same controller limits,
+ownerwise coarse/fine comparisons, `1e-9 kg m^-2`, `1e-6 J m^-2`, and `1e-6 s`
+fractional budgets. A zero/reverse event derivative, nonmonotone bracket,
+phase/domain failure, or exhausted support is typed failure, not a retry into
+another solver.
+
+Within this same canonical RK4 controller, monotone physical event
+localization uses an event coordinate rather than admitting a truncated
+time tableau. On the melting plateau select the chart before iteration only
+when `M=P/Lf-q_lw>0` and `vS=q_si-M<0`. From immutable accepted snow `Sa`,
+let `x=(Sa-S)/Sa`, `S=Sa*(1-x)`, and `dt/dx=Sa/(-vS)`. Integrate elapsed
+time, H, all gross mass/energy/phase and soil-face receipts with identical RK4
+weights after multiplying each physical derivative by `dt/dx`; reevaluate
+physical rates at every stage. The coordinate owns S. Construct plateau
+`W=H/Lf`, `I=Ia+integral(q_li dt)`, `B=W+I`, and check them against the finite
+projector's raw-label/melt identities and independent total-water balance.
+Do not clip a separately evolved mass residual. All stages `x<1` retain
+positive snow; terminal k4 at exact `x=1` uses the common-node one-sided
+`S=0+` law, pre-event cover and limiting radiation/vapor/sensible rates. This
+zero-duration stage cannot withdraw finite material or evaluate bare-remainder
+laws. The endpoint has exact coordinate S=0; integrated gross snow balance
+must close under the unchanged owner tolerances before retirement.
+
+Full and two-half paths reach the same coordinate endpoint. Admit only the
+fine complete path after checking elapsed time, inventories, every soil store
+and separate receipts against the existing fractional budgets, with the
+independent subdivision/midpoint replay. The physical step at every stage
+still satisfies CFL and the225/256 s cap; minimum progress/rejection limits
+are unchanged. A tableau crossing reports only a suspected boundary, never
+an accepted endpoint, time or receipt. The clock end competes with the event:
+if the event is later, return to the immutable accepted state and complete
+only the clock in ordinary time coordinates. Phase, capacity and donor limits
+are checked throughout both halves; replay to the earliest qualified boundary,
+without reusing a rejected half's receipts.
+
+For a monotone phase gap g, the same controller uses `x=1-g/ga` and
+`dt/dx=-ga/gdot`. Cold warming uses `g=H`, `gdot=P`. On the freezing plateau,
+`W=H/Lf`, so W=0 and H=0 are one event; raw donor withdrawal margins remain
+support limits. A zero/reversed derivative, inadmissible chart, competing
+unresolved boundary or failed refinement remains typed failure, not another
+solver. Required vectors include truly variable mass rate
+`dS/dt=-(a+bS)` with exact event time `ln(1+bSa/a)/b`, variable power and soil
+faces, clock-before-event, phase competition, exact endpoint and complete
+gross receipt closure. This coordinate chart changes localization only, not
+the constitutive process or the common-node physical projector.
+
+`SC-SNOWENERGY-001 INV-SNOWENERGY-026` remains the Stage-3 owner and suspends
+its exchange at this boundary. `OrdinaryUnresolvedCommonNode` is exclusively
+the native-ground V4 owner after the atomic event; neither owner may evaluate,
+admit, or publish the other's positive-time exchange for the same ice.
+
+`NativeDailySinkV4={schema:"openwepp.native-daily-sink",version:4,
+sink_id:SinkId,binding:Binding,identity:DayIdentity,requests:[Request;24],
+rain_receipts:[Receipt;24],initial_state:ColumnState,final_state:ColumnState,
+authoritative:Authoritative,diagnostics:DiagnosticsV4,residuals:Residuals,
+plant_free:PlantFreeDay,cold_snow:CommonNodeColdSnowV4,
+common_node_continuation:CommonNodeContinuationV4}`; every field is required
+and objects deny unknown fields.  All named non-V4 types retain their exact V2
+definitions. `DiagnosticsV4={hourly:[HourlyDiagnosticV2;24],
+vapor_energy_in_j_m2:number,vapor_energy_out_j_m2:number,
+wb14_partitions:[Wb14Partition;24],gross_melt_kg_m2:number,
+gross_freeze_kg_m2:number}`.
+`CommonNodeColdSnowV4={control:"ASSUMED_FOR_EXECUTION",raw_basis_sha256:string,
+initial_snow:PhaseSnowStateV3|null,final_snow:PhaseSnowStateV3|null,
+initial_cover:Cover,final_cover:Cover,clocks:[ClockV4;48],
+snow_residuals:Residuals,combined_residuals:Residuals}`.
+`ClockV4={kind:"cold_v2",cold:Clock}|{kind:"phase_v3",phase:PhaseClockV3}|
+{kind:"common_node_v4",common_node:CommonNodeClockV4}`;
+`CommonNodeClockV4={identity:ClockIdentity,request_interval_id:u64,
+thermal_interval_id:u64,cover_proposal_id:u64,prefix_elapsed_s:number,
+common_elapsed_s:number,remainder_elapsed_s:number,pre:ResolvedContactPreStateV4,
+event:CommonNodeStateV4,post:CommonNodeStateV4,basis:BasisV4,
+integrals:CommonNodeIntegralsV4,litter_drainage:null|DrainageReceiptV3,
+ground:GroundClock,prefix_ground:GroundClock,prefix_snow:SnowFlux,
+contact_snow:PhaseSnowStateV3,event_ground:ColumnState,
+contact_projection:ContactProjectionV4,common_ground:GroundClock,
+bare_remainder:BareRemainderV4|null,radiation:RadiationCustody|null,
+endpoint_receipt:DrySnowReceipt|null,pre_cover:Cover,post_cover:Cover}`.
+`ResolvedContactPreStateV4={snow:PhaseSnowStateV3,
+litter_total_kg_m2:number,litter_liquid_kg_m2:number,
+litter_ice_kg_m2:number,litter_enthalpy_j_m2:number,
+litter_temperature_k:number}` is the nonprojected resolved left state:
+`snow.enthalpy_j_m2` is its signed resolved cold enthalpy and its litter fields
+must equal `ground.pre_state.litter` before the prefix. It is never passed to
+the revision-19 inverse. `event` is the zero-duration, revision-19 projected
+contact state; `post` is the accepted common-node state before the sealed
+right-endpoint receipt. `prefix_elapsed_s` advances from `pre` to `event`,
+`common_elapsed_s` advances from `event` to `post`, and an admitted later bare
+`remainder_elapsed_s` starts only after the qualified snow-exhaustion transition below; the
+three sum to 1800 s. `ground.pre_state`/`ground.post_state` bind matching
+litter states at clock endpoints, so the projection is recorded once rather
+than skipped or duplicated.
+`ContactProjectionV4={snow_to_litter_melt_kg_m2:number,
+litter_freeze_kg_m2:number,litter_to_snow_heat_j_m2:number,
+meltwater_enthalpy_to_litter_j_m2:number}` retains gross zero-duration
+projection operands separately from positive-duration common-node integrals.
+It reconstructs the revision-19 inverse from `prefix_ground.post_state`
+and resolved snow at contact; signed cold content is included in the heat
+pair rather than silently netted against meltwater latent enthalpy.
+`BareRemainderV4={elapsed_s:number,ground:GroundClock}` is present iff
+snow is exhausted and remaining elapsed time is positive; otherwise null.
+`prefix_ground.pre_state` equals whole-clock `ground.pre_state` and its
+poststate is the resolved one-sided state before projection. `prefix_snow`
+contains the separate integrated resolved snow operands over `prefix_elapsed_s`,
+and `contact_snow` is the actual one-sided snow state before projection,
+including signed cold enthalpy and age. Reconstruct its mass and enthalpy from
+`pre.snow` and every uncancelled prefix operand using the existing V2 cold
+closure equations; its mass equals the localized carried-cover threshold.
+The contact projector consumes `contact_snow` and `prefix_ground.post_state`,
+not the clock's initial snow state or already projected event state. `event_ground`
+is the full postprojection column, including every unchanged soil store.
+`common_ground.pre_state==event_ground`; its poststate is the full column
+at the end of the common-node segment, including every soil store at `S=0`
+when exhausted. The bare segment starts at exactly that full poststate and
+ends at whole-clock `ground.post_state` before the sealed endpoint material
+transaction. Its elapsed time equals `remainder_elapsed_s`; absent bare
+continuation leaves the common segment poststate as the elapsed endpoint.
+Every segment retains its own gross HourlyLedger, top/internal face pairs,
+soil phase totals and contact operands. The whole-clock ledger is their
+componentwise sum plus the separately recorded zero-duration projection,
+with endpoint material and the later hydraulic transaction each counted once
+at their existing location. Independent reconstruction checks each segment,
+exact state joins, duration sum and complete aggregate; a daily sum alone
+cannot substitute for these checks. Public readers reject missing segment
+states, mismatched soil stores, duplicated contact/melt, and reordered or
+nonclosing segment ledgers before accepting V4.
+`CommonNodeStateV4={snow_ice_kg_m2:number,litter_total_kg_m2:number,
+litter_liquid_kg_m2:number,litter_ice_kg_m2:number,enthalpy_j_m2:number,
+temperature_k:number}` and must be exactly its revision-19 inverse.
+`BasisV4={id:string,sha256:string,primitive_sha256:string,
+factor_sha256:string,source_sha256:string}`.
+`CommonNodeIntegralsV4={snow_ice_vapor_in_kg_m2:number,
+snow_ice_vapor_out_kg_m2:number,litter_liquid_vapor_in_kg_m2:number,
+litter_liquid_vapor_out_kg_m2:number,litter_ice_vapor_in_kg_m2:number,
+litter_ice_vapor_out_kg_m2:number,melt_kg_m2:number,freeze_kg_m2:number,
+drainage_kg_m2:number,drainage_enthalpy_j_m2:number,snow_sw_j_m2:number,
+snow_lw_j_m2:number,litter_sw_j_m2:number,litter_lw_j_m2:number,
+sensible_j_m2:number,snow_sensible_j_m2:number,litter_sensible_j_m2:number,
+soil_top_debit_j_m2:number,soil_top_credit_j_m2:number,
+ice_vapor_in_j_m2:number,ice_vapor_out_j_m2:number,
+liquid_vapor_in_j_m2:number,liquid_vapor_out_j_m2:number,
+litter_ice_vapor_in_j_m2:number,litter_ice_vapor_out_j_m2:number}`; all are
+finite integrated quantities. Directional masses and energies are nonnegative;
+receiver/face powers are signed integrated J m^-2.
+Every event clock joins exactly one clock identity in chronological order, and an endpoint receipt follows all
+positive-duration segments exactly once.
+`CommonNodeContinuationV4={clock_ids:[ClockIdentity;1..48],basis:BasisV4,
+mass_residual_kg_m2:number,mass_scale_kg_m2:number,
+energy_residual_j_m2:number,energy_scale_j_m2:number}`.  It reconstructs each
+raw/projected update, every gross vapor and phase operand, paired drainage and
+soil receipt, and all daily residuals from uncancelled operands. Header-first
+readers preserve V1/V2/V3 bytes. V4 rejects missing/foreign/reordered IDs,
+invalid digest, netted operands, rate-as-total, duplicate pair, bad inverse or
+nonclosing owner/day. Revision49 committed-V4 checkpoint wrappers add
+`{v4_basis:BasisV4,common_node:CommonNodeStateV4,event_clock_ids:[ClockIdentity;1..48],clock_cursor:u64}`;
+restore validates this complete object before mutation and resumed/uninterrupted
+V4 bytes must match.
+
+Revision47 replaces V4's energy-bearing residual objects with
+`MaterialResidualsV4={mass_kg_m2:number,liquid_kg_m2:number,ice_kg_m2:number,
+mass_scale_kg_m2:number,liquid_scale_kg_m2:number,ice_scale_kg_m2:number}`.
+All numbers are finite binary64 and every scale is nonnegative. V4 root gains
+required `energy_accounting:EnergyAccountingV4`; V4 `residuals`,
+`cold_snow.snow_residuals`, and `cold_snow.combined_residuals` are exactly
+`MaterialResidualsV4`. V1--V3 definitions, bytes, numerical order and
+semantics are unchanged.
+
+`EnergyBalanceV4={residual_j_m2:number,scale_j_m2:number}`;
+`OwnerEnergyBalancesV4={snow:EnergyBalanceV4|null,litter:EnergyBalanceV4|null,
+joint_surface:EnergyBalanceV4|null,soil:[EnergyBalanceV4;10],
+system:EnergyBalanceV4}`; `ClockEnergyBalancesV4={identity:ClockIdentity,
+balances:OwnerEnergyBalancesV4}`;
+`EnergyOwnershipTransferV4={identity:ClockIdentity,
+kind:"merge_surface"|"retire_joint",elapsed_s:number,balance:EnergyBalanceV4}`;
+and `EnergyAccountingV4={scope:"snow_litter_soil_owner_epochs",
+clocks:[ClockEnergyBalancesV4;48],ownership_transfers:[EnergyOwnershipTransferV4;2..96],
+daily:OwnerEnergyBalancesV4}`. Objects deny unknown fields. Each clock entry
+has exactly its `cold_snow.clocks[k]` identity. A null owner has no in-scope
+interval or instantaneous transaction; it never means unchecked or zero. An
+active zero-energy owner retains a finite balance. An existing snow store at
+zero H is active; positive right-endpoint snowfall creates an instantaneous
+snow owner, while a structural zero/null receipt does not create a store.
+Every common-node clock has
+exactly two transfers, in clock order, `merge_surface` before `retire_joint`;
+the bounded V4 path admits no joint owner surviving a clock or day.
+
+Only `common_node.common_ground` gains `energy_owner:"joint_surface"` and
+`common_node.ground` gains `energy_owner:"composite_surface_epochs"`.
+Prefix and bare grounds remain ordinary. V4 hourly diagnostics gain required
+`energy_scope:"separate_litter"|"composite_surface_epochs"`, composite iff
+either associated half clock is common-node. Literal authoritative totals keep
+their existing meanings and do not relabel snow operands as litter operands.
+
+Positive-duration common-node `snow_contact_out_j_m2` is exactly zero.
+The separately evidenced zero-duration contact projection remains separate;
+whole-clock contact sums only resolved contact plus that instantaneous
+projection. `Lf*melt` in the joint epoch is internal joint energy, not an
+external receipt. Missing, duplicate, foreign, reordered, or mismatched owner,
+scope, transfer, soil, identity, or raw operand is typed atomic failure.
+
+For this ordinary common-node regime, localize the first actual `S=0` boundary
+from immutable accepted state with the existing controller, retaining the
+`1e-6 s` event/refinement predicate and all ownerwise mass/energy bounds. The
+complete snow balance includes gross frost, sublimation and snow-to-litter
+melt; endpoint deposition is unavailable before its timestamp. No negative
+trial, small positive residual or netted cancellation establishes exhaustion.
+At the admitted event require zero snow ice and zero remaining snow-owned
+enthalpy, preserving actual signed combined `H`, litter `B/W/I`, all soil
+stores, cumulative gross transfers and pre-event age/history evidence.
+Continuous melt already credited its receiving litter and latent enthalpy:
+at retirement assign `H_l=H` and retain `B/W/I` without a second meltwater,
+latent-heat or cold-content transfer. Negative litter enthalpy or litter ice
+is governed by the native inverse and is not remaining snow.
+
+On the joint candidate only, retire matching occupied snow custody and advance
+the sole canonical snow-free native ground solver from the event time to the
+original clock end, with unchanged actual forcing and live wet litter/soil.
+The equations and phase/capacity/donor guards are Algorithm and numerics and
+Event functions and controller above; dry forcing means no rainfall, not zero
+litter water. Whole-tile bare radiation, sensible and phase-dependent vapor
+replace occupied area weighting after the event. No snow optical/vapor/contact
+exchange or snow age advance acts on this remainder. Distinct prefix, common
+node and bare ledgers reconstruct the original clock once; terminal bare state
+belongs to `ground.post_state`, while `CommonNodeStateV4.post` denotes the last
+common-node state before the bare remainder. Zero remainder performs no bare
+integration. Apply the sealed right-endpoint receipt exactly once after elapsed
+completion and complete the existing cover/history transaction once, retaining
+canonical next-clock drainage. Commit snow retirement, ground, cover, cursor,
+receipt/replay state and publication together only after every segment and
+closure succeeds; any later failure rolls back the whole candidate. This
+extends only the ordinary exhaustion join: revision18 initial-receiver
+restrictions and revision24 June-specific eligibility remain unchanged for
+their historical entries. Surviving snow prohibits this bare continuation.
+Endpoint snowfall, cover history/drainage, cursor, sink and publication remain
+unchanged until the complete response and V4 representation are qualified.
+
+Required red-before-production vectors cover above/equal/below, no crossing,
+interior and exact-end crossing, phase-onset competition, rejected trial
+non-event, sufficient/insufficient common-node heat, surviving ice, zero
+remainder, and late rollback. Exhaustion vectors additionally cover wet
+plateau/warm/cold litter, no duplicate historical melt/cold debit, gross
+sublimation/frost/melt balance, endpoint snowfall after bare, native vapor
+phase/donor signs, capacity rollback and uninterrupted/restart equality. They prove no positive-duration resolved optical
+evaluation at/below suspension and retain the revision-44 clock-52 support
+failure as the historical baseline until this boundary has a qualified
+ordinary unresolved response.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-045` | Suspension is first localized from accepted GenericCold support; contact preserves signed snow/litter heat and an unqualified unresolved continuation fails before mutation. | INV-NATIVEGROUND-021, INV-NATIVEGROUND-038--042, INV-SNOWENERGY-026 | Typed unsupported failure and whole-candidate rollback. |
+
+## Revision 46. Fixed-mass wet-litter thermal support and soil-event custody (prospective authority)
+
+[DIRECT][Static] This is a bounded numerical-support amendment to the existing ordinary Euler/full-two-half controller. It replaces the warm-only fixed-mass wet-litter support calculation with one branch-parameterized calculation; it does not introduce a solver, fallback chain, changed forcing, tolerance, or common-node RK4 physics. It supersedes only conflicting revision-45 candidate-certificate wording; every revision-45 guard, controller, receipt, closure and failure posture remains binding. Existing warm active-vapor NG-E-003 behavior remains unchanged. Cold starts carrying active vapor, capacity-active/material-transfer starts, dry litter, icy/cold soil starts, and every other excluded state retain their existing canonical method and typed response; this amendment makes no stability claim for them.
+
+For either selected wet branch, evaluate canonical physical rates before candidate construction and use the immutable elementary start. Require free litter with `0<M_l<B_l`; no material ingress or drainage; exactly zero canonical vapor rates at start; and every soil layer fixed-water, all-liquid, and warm. Frozen litter additionally requires `I_l=M_l`, `W_l=0`, and either `H_l<0` or `H_l=0` with strictly negative outgoing `dH_l/dt`. Warm litter retains its established liquid/free predicates. A soil temperature strictly above `Tf` is warm. At exactly `Tf`, canonical right-hand outgoing direction and physical face divergence select warm for positive tendency, cold for negative tendency, and leave zero tendency inactive for that piece. Selection is refreshed at each elementary start. A frozen-litter soil-Tf start departing cold is outside this support and follows the existing cold-soil response; a warm-litter departure outside its envelope retains its existing `NumericalSupportLimited` halve/replay response, without a zero-time loop, weaker support, or a new hard guard.
+
+Let `Ktop=[d_l/k_l+d_1/k_1]^-1`, `As=rho*cp*g_ground`, `Rmax=4*epsilon*sigma*(320 K)^3`, and `Cd_l=d_l*rho_ld*c_ld>0`, with conductances in `W m^-2 K^-1` and `Cd_l` in `J m^-2 K^-1`. Each selected proposal must satisfy `h <= 0.5*Cd_l/(Ktop+As+Rmax)`, as well as the unchanged all-layer conductive CFL, 900-s, remaining-time, forcing/event and support limits. Refresh all rates, conductances, predicates, and this ceiling for every coarse piece, each sequential fine half, and every localization replay. Invalid/nonfinite operands retain their existing hard failures. This support remains outside `stage_rates`; common-node behavior is unchanged.
+
+The unchanged guarded Euler candidate has fixed total litter mass. Define `a=0.5*(1-cos(pi*M_l/B_l))`. Let `Tmin`/`Tmax` be the minimum/maximum of the selected litter caloric map evaluated at the immutable start and certified endpoint `tau`. A complete frozen piece requires `250 K<=Tmin<=Tmax<=Tf` and `a*qs_i(Tmax,P)<=q_air<=qs_i(Tmin,P)`; a complete warm piece requires `Tf<=Tmin<=Tmax<=320 K` and `a*qs_l(Tmax,P)<=q_air<=qs_l(Tmin,P)`. Every soil layer must remain warm/all-liquid, fixed-water, and in `[Tf,320 K]` over the certified domain. These endpoint checks are valid because fixed-mass fixed-phase caloric maps and conductivities are affine/constant; the ice saturation derivative is positive on `[250 K,Tf]`. They certify support only, not a changed physical trajectory or global adaptive-mesh stability.
+
+For certification only, write each canonical elementary-start enthalpy path as `H_a(t)=H_a,start+t*F_a`. Frozen litter, warm litter, and warm soil meet their phase boundaries at `H_l=0`, `H_l=Lf*M_l`, and `H_i=Lf*M_i`, respectively. Let `tau` be the earliest genuinely directed intersection in `(0,h]`; if none exists, `tau=h`. An intersection after `h` is not a certificate endpoint. Evaluate the selected litter map and every soil envelope only through `tau`; this truncates the certificate, never the candidate, receipts, event time, or committed state. A frozen-litter `H_l,start<0,H_l,end>=0`, warm-litter `H_l,start-Lf*M_l>0,H_l,end-Lf*M_l<=0`, or warm-soil `T_i,start>Tf,T_i,end<=Tf` crossing is provisional physical event evidence, not ordinary completion or automatic support rejection. Preserve competing crossings; fine trajectories alone own their chronological identities/times, and existing localization/bracket/grouping/priority rules select the earliest. No temperature/enthalpy projection, phase clipping, receipt omission, or time allowance is permitted. A finite failed non-event humidity/envelope certificate uses shared halve/replay/minimum-progress rules; it cannot deselect a selected branch or invoke weaker support. Hard arithmetic, inversion, conservation, capacity and ownership failures retain precedence.
+
+At `S=0`, retire the joint common-node owner into ordinary litter by assigning `H_litter:=H_joint`, retaining canonical material labels and unchanged soil. This exact zero-duration ownership transformation is neither external energy nor a repeated latent/cold transfer. Owner reconstruction must telescope exact pre-contact, joint, and ordinary-litter epochs with uncancelled external and paired-face operands; it must not invent continuous snow--litter contact heat as a closure residual.
+
+Required red-before-production vectors cover both-sign frozen-litter perturbations; ceiling/Jacobian and above-ceiling cases; frozen/warm humidity certificates and deadbands; active-vapor, dry, capacity and icy-soil exclusions; both fine halves/replays and selected-no-fallback; frozen/warm/soil crossings, including top/deeper, soil-first, litter-first and simultaneous cases; soil-Tf negative/positive/zero directions; actual adjacent endpoint/receipts and subsequent existing-regime selection; and joint-to-litter exact ownership handoff with independent epoch telescoping. Production qualification retains unchanged day-one/dry bytes, independent dual-arm mass/energy/time evidence, V4 custody/restart, full regression and strict lint.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-046` | A selected fixed-mass wet branch refreshes its full support and complete/prefix certificate at every canonical proposal; physical crossings remain chronological event evidence, while non-event certificate failure cannot fallback. | Existing Euler/event authority; REF-NG thermal, saturation, conductance and caloric primitives; static derivation in package continuation-2 artifacts. | Existing typed hard failures retain precedence; finite non-event certificate failure halves/replays; no branch deselection or state mutation on rejection. |
+
+## Revision 47. V4 owner-epoch energy accounting (prospective authority)
+
+[DIRECT][Static] This unreleased-V4 accounting amendment supersedes the
+revision45--46 interpretation that a positive-duration common-node
+`snow_contact_out_j_m2` may be inferred from a constituent closure. It changes
+neither solver states, forcing, tolerances, physical rates nor V1/V2/V3.
+Energy admission is `EnergyAccountingV4` above: raw records are the sole
+source; serialized residuals are assertions independently recomputed from
+those records and never source inputs.
+
+For cold_v2 use separate snow/litter, ten soil owners, endpoint material and
+system; for phase_v3 use its resolved/phase segments and joins; for
+common_node_v4 use, in order, resolved prefix, zero-duration projection,
+merge, joint segment, retirement, optional bare remainder and endpoint
+material. Snow and litter balances cover only their separately owned epochs;
+joint H is not diagnostically partitioned. Each constituent must pass before
+an aggregate; opposite errors may not cancel. Soil i is
+`dH_i-incoming_downward_face+outgoing_face`; system uses actual
+snow+litter+soil endpoints and external physical operands, counting joint H
+once. Scales sum absolute endpoint and original operand/face magnitudes before
+netting. Day and two-day folds use original boundary stores and gross operands,
+never prior residuals; ownership birth/death is not external flux.
+
+The zero-duration projector independently checks
+`dHs-Q_litter_to_snow+H_meltwater_to_litter=0` and
+`dHl+Q_litter_to_snow-H_meltwater_to_litter=0`, with material/phase checks and
+unchanged soil. It may not invent an absent operand. The merge record has
+`elapsed_s=prefix_elapsed_s`, the same clock identity, and follows projection
+without adding elapsed time. At that exact timestamp,
+`Hs_projected=contact_snow.H+projection.heat-projection.meltwater_H` and
+`Hl_projected=prefix_ground.post_state.litter.H-projection.heat+projection.meltwater_H`;
+merge residual/scale are `event.H_joint-Hs_projected-Hl_projected` and the sum
+of their absolute magnitudes with `abs(event.H_joint)`.
+
+For the positive-duration joint epoch,
+`r_joint=dH_joint-snow_SW-snow_LW-litter_SW-litter_LW-sensible_in+
+soil_top_debit-ice_vapor_in_H+ice_vapor_out_H-liquid_vapor_in_H+
+liquid_vapor_out_H-litter_ice_vapor_in_H+litter_ice_vapor_out_H`.
+There is no common contact, melt, drainage, latent, cold-content or correction
+term. At `S=0`, retirement requires exact material labels and soil and
+`r_retire=common_ground.post_state.litter.H-post.H_joint`, with scale the sum
+of both absolute terms; `elapsed_s=prefix_elapsed_s+common_elapsed_s`.
+Bare starts at that exact state and uses ordinary equations. No transfer may
+repeat heat, meltwater, latent or cold content.
+
+Producer typed receipts retain ordered epoch custody. Direct validates every
+segment, projector, transform, soil and owner before hourly/day commit; the
+writer emits the closed V4 schema; readers reconstruct the raw equations and
+reject nonzero common contact. Restart binds immutable identities, scopes and
+transfer order before mutation. Required red vectors include nonzero common
+contact, altered projection/joint H, dropped vapor, joint melt treated external,
+missing/duplicate/reordered transforms, bad null/cardinality/identity/scope,
+and cancelling owner/segment errors. Implementation, trajectory, restart,
+publication and qualification remain HOLD pending same-reviewer verification.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-047` | V4 retains separate, joint and retired energy-owner custody and reconstructs every segment, ownership transformation, soil owner and system balance from raw operands before admission; no inferred common contact or ordinary litter closure spans a joint epoch. | Revision 47 `[DIRECT][Static]`; existing canonical projection, joint integrals and owner conservation. | Typed atomic failure before clock/hour/day commit, publication or restart mutation for missing, mismatched or nonclosing custody. |
+
+## Revision 48. Complete common-receipt operand aliases (prospective authority)
+
+[DIRECT][Static] The unreleased V4 common integrals additionally expose the
+already integrated `snow_sensible_j_m2` and `litter_sensible_j_m2` as required
+finite signed external receiver energies in J m^-2. Their provenance is the
+existing common-node snow/litter sensible powers and their accepted quadrature;
+neither is a partition inferred from state change or closure. Validate
+`sensible_j_m2 = snow_sensible_j_m2 + litter_sensible_j_m2` with the unchanged
+energy bound `1e-6 J m^-2 + 1e-8*sum_abs_energy`, whose scale for this identity
+is the sum of the absolute total and both original components. The joint
+residual uses the total exactly once. Joint, system and period scales use
+`abs(snow_sensible_j_m2)+abs(litter_sensible_j_m2)` in place of the absolute
+net total, never both. Other original operands and boundary scales remain as
+in revision47; no residual, forcing, solver or tolerance changes are authorized.
+
+The common ground receipt is a literal typed projection of the same immutable
+integrals. In particular `ledger.sensible_j_m2=-litter_sensible_j_m2` exactly;
+snow sensible has no litter-ledger alias. Every other serialized common receipt
+alias, aggregate identity and required-zero field must also match its canonical
+integral mapping before Direct admission, publication and reader acceptance.
+Independent internal soil faces remain primary operands with paired signs and
+owner closure. Coordinated changes to common, whole-clock, hourly and daily
+literal totals may not evade this check. Missing components, conflicting
+aliases, nonfinite values, aggregate inconsistencies or changed required zeros
+fail atomically with typed errors. Required vectors include such coordinated
+mutations and opposing sensible components to check uncancelled scales.
+V1/V2/V3 bytes and equations remain unchanged. Implementation qualification
+remains HOLD until independent review, executed checks and physical comparison.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-048` | V4 common receipts bind every literal alias to retained canonical integrals, including both signed sensible receiver operands and their total; gross sensible components survive in owner/system scales. | Revision 48 `[DIRECT][Static]`; existing common-node quadrature and revision47 owner conservation. | Typed atomic rejection before admission, publication or restart mutation for absent or inconsistent operand custody. |
+
+## Revision 49. Retired-event V4 checkpoint custody
+
+[DIRECT][Static] Clarifies revision45 checkpoint metadata under revision47
+owner retirement. Existing physics, forcing, tolerance and inner consumer-state
+representation remain unchanged.
+
+For a committed V4 day, schema `openwepp.supplied-native-v2-restart`, wrapper
+version2 retains every existing version1 custody field and appends exactly:
+`v4_basis:BasisV4`, `common_node:CommonNodeStateV4`,
+`event_clock_ids:[ClockIdentity;1..48]`, `clock_cursor:u64`.
+Use explicit closed version-specific DTOs; dispatch by schema/version before
+full deserialization, reject unknown versions/fields and require canonical
+reserialization equality. Version1 remains byte-for-byte unchanged for a
+committed non-V4 day. The inner consumer-checkpoint version does not change.
+
+`common_node` is immutable historical evidence: the terminal state of the
+last chronological common-node epoch in the committed day, at canonical S=0
+retirement and before its bare remainder. It is neither a live joint owner
+nor the midnight initialization state. Current simulation state remains
+exclusively the canonical consumer checkpoint. Do not compare historical H
+with midnight litter H or replay/install this event as present state.
+
+`v4_basis` equals the committed day's common-node basis and every common-clock
+basis. `event_clock_ids` are exactly that day's chronological common-clock
+identities and equal its continuation IDs. `clock_cursor` is the next unconsumed
+clock at the day boundary and equals both existing next_clock_ordinal and the
+consumer cursor; it is not last-common-clock ordinal plus one. Metadata is
+committed-day scoped, not new cumulative mutable event history.
+
+Serialization derives these fields from immutable validated typed records.
+Restore independently authenticates and fully validates the committed sink,
+using newly requalified input parameters for both staged recovery and committed
+prefix paths, before extracting expected metadata and terminal custody. The
+transient expected witness binds the authenticated sink digest, all four fields
+and its actual terminal ground/snow/cover custody. Direct validates the complete
+witness, wrapper/sink version agreement, canonical restored current state and
+all existing receipt, endpoint, asset, static-reference, profile and cursor
+predicates before installing any owner or stress state. The sink's existing
+energy scopes and ordered merge/retirement records are validated and bound by
+its immutable bytes, not copied into a mutable second trajectory. Version1
+paired with a V4 sink rejects for missing required custody.
+
+Missing/foreign basis, changed historical or terminal state, nonzero historical
+snow, absent retirement, missing/duplicated/reordered event IDs, changed cursor,
+missing fresh parameters, wrapper downgrade, unknown fields or unsupported
+version fail atomically. Existing immutable envelope/marker/transaction formats
+may carry the checkpoint bytes/digest without a format change.
+
+The existing `--supplied-native-resume` and
+`--supplied-native-stop-after-commit` flags may be combined: authenticate and
+restore first, execute/checkpoint the next previously unconsumed NONFINAL day,
+then stop. Never stop at or reexecute the restored day. Existing digest,
+replay, completed-run and final-day-checkpoint restrictions remain binding.
+If only the final day remains, reject this stop request before executing or
+mutating the resumed state; do not publish a completed-run checkpoint.
+
+Required derived vectors: unchanged legacy checkpoint bytes; actual fresh-process
+V4 resume and uninterrupted byte equivalence; both staged and committed recovery;
+late failure/process-loss/orphan/retry/replay; each metadata and terminal-custody
+poison above; combined flags on a valid nonfinal next day and final-day rejection.
+
+INV-NATIVEGROUND-049: V4 restart binds immutable retired-event metadata
+and validated present-state custody independently, with complete versioned
+admission before mutation; historical joint state is never installed as current.
+Production/restart qualification remains HOLD until execution and dual review.
+
+The chained restart vector must also start from an actual V4 checkpoint A:
+fresh resume+stop executes the next nonfinal day B and emits its own checkpoint;
+another fresh process independently authenticates B and resumes final day C.
+Compare exact B/C outputs with uninterrupted execution and prove A/B are not
+reexecuted on the valid chain. Retain successor-B checkpoint/marker corruption
+and completed-replay rejection with full file/state preservation. If B is
+non-V4 its wrapper is version1 under the same symmetric version mapping.
+This requires a separately named four-day mechanical fixture for the current
+cohort (day2 is V4); it does not extend the frozen96-clock scientific claim.
+
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-049` | V4 restart binds immutable retired-event metadata and validated current-state custody independently; historical joint state is never installed as current. | Revision49 `[DIRECT][Static]`; revision47 owner retirement and revision44 authenticated restart. | Typed atomic rejection before owner/stress installation or resumed execution for inconsistent version, metadata, source or terminal custody. |
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -2497,11 +3174,16 @@ The persisted cover owner is exact `(f,A,D_prev,N,site(tile,provider,sigma_topo)
 | `NATIVEGROUND-ORDINARY-DAYLIGHT-HANDOFF` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Revision 39 requires positive-SW per-clock custody and four explicit radiation operands; optical preparation and qualification remain HOLD. |
 | `NATIVEGROUND-COLD-CONTROL-V2` | Revisions 36–37 prescribed cold-control and custody authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
 | `NATIVEGROUND-ORDINARY-PHASE-CONTINUATION` | Revision 40 warming-to-isothermal-drain/V3-sink authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-040` | `dual-review-complete` | Static authority adopted after dual review; production and numerical qualification remain required. |
-| `NATIVEGROUND-ORDINARY-SUPPLIED-RESTART` | `direct_runtime/00_core_frames.rs`; `03_executor.rs`; supplied-native runner/publication | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-044` | `prospective-review-required` | Fresh-process V2 restart from a verified committed native-day prefix only; no legacy/default promotion. |
+| `NATIVEGROUND-ORDINARY-UNRESOLVED-COMMON-NODE` | `crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs`; `crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs`; `crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-output/src/native_daily_sink.rs`; `crates/openwepp-runner/src/hillslope/supplied_native_publication.rs`; revisions45--49 | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-045, INV-NATIVEGROUND-046, INV-NATIVEGROUND-047, INV-NATIVEGROUND-048, INV-NATIVEGROUND-049, INV-SNOWENERGY-026` | `prospective-review-required` | Bounded common-node physics plus revision47 owner-epoch V4 accounting; implementation, trajectory, V4/restart and publication qualification remain HOLD. |
+| `NATIVEGROUND-ORDINARY-SUPPLIED-RESTART` | `direct_runtime/00_core_frames.rs`; `03_executor.rs`; supplied-native runner/publication | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-044, INV-NATIVEGROUND-049` | `prospective-review-required` | Verified committed-day restart; version2 binds retired V4 event metadata separately from current state, with secure next-nonfinal-day resume+stop chaining. No legacy/default promotion. |
 
 ## Gap register and promotability labels
 
-Thin-snow optics/vapor-history/geometry is `AUTHORITY_MISSING, NON_PROMOTABLE`.
+Thin-snow optics/vapor-history/geometry outside the bounded revision-45
+ordinary `0<m<=1` common-node regime is `AUTHORITY_MISSING, NON_PROMOTABLE`.
+Revision 45's method is `IMPLEMENTATION_AND_QUALIFICATION_MISSING,
+NON_PROMOTABLE` until its finite-slab asset, trajectory, V4/restart and
+publication evidence are accepted.
 Full C3/ET, whole-OFE, calibration, release cost and activation are
 `IMPLEMENTATION_MISSING, NON_PROMOTABLE`.
 Revision 35 supplied-model admission and native sink are also
@@ -2522,6 +3204,11 @@ reserved to later authority.
 | `2026-12-17` | `40` | `Codex` | Drafted bounded ordinary resolved warming-to-H0/isothermal-draining continuation with typed unsupported phase boundaries; independent review and implementation remain required. |
 | `2026-12-18` | `43` | `Codex` | Added bounded receipt-to-SWE geometry-cache round-off authority; receipt material/enthalpy, carry/restart and V1/V2/V3 grammar remain unchanged. |
 | `2026-12-18` | `44` | `Codex` | Added prospective verified fresh-process supplied-V2 committed-day restart authority; physics/default activation remain unchanged. |
+| `2026-12-18` | `45` | `Codex` | Added ordinary cold-suspension/common-node authority, monotone RK4 event coordinates, qualified wet-bare exhaustion join, certified warm-wet atmospheric thermal support and segmented V4 custody. The sqrt65 spectral64 successor retains unchanged scientific predicates; implementation, asset, trajectory and publication activation remain unqualified. |
+| `2026-12-18` | `46` | `Codex` | Added bounded fixed-mass frozen/warm wet-litter support, shared prefix certification for litter/soil crossings, exact soil-Tf direction and joint-to-litter owner handoff; active-cold and common-node physics remain unchanged pending derived tests and review. |
+| `2026-12-18` | `47` | `Codex` | Adopted closed unreleased-V4 owner-epoch energy schema and raw reconstruction; positive-duration inferred common contact is prohibited, while V1--V3 and physics/forcing/tolerances remain unchanged. |
+| `2026-12-19` | `48` | `Codex` | Exposed existing snow/litter sensible integrals and required complete common-receipt alias binding, with uncancelled sensible scale operands; no physics, forcing, tolerance or V1--V3 change. |
+| `2026-12-19` | `49` | `Codex` | Defined V4 wrapper2 historical retired-event metadata, independently validated terminal-state witness and resume+stop chaining; non-V4 wrapper1 bytes and inner state remain unchanged. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate |
 |---|---|---|---|---|---|

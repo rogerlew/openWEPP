@@ -1,0 +1,6180 @@
+{
+  "schema": "openwepp.independent-owner-capture-reconstruction",
+  "execution": "PASS",
+  "balance_status": "PASS",
+  "arm_s": 10.0,
+  "sources": {
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r16-owner-vectors.raw.json": "1e24aa4fdf91467c8d02c4fed81599663395a3d8527155811cb5b12d01abc4e5",
+    "/workdir/.cache/openwepp/reference-inputs/native-snow-bare-return-20261218/may-bare-prefix-r13.json": "c1ad5876bf12f30ce9ac7edfac76eb59b46a1d507f5d08014d8bc7fdde98dd24",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r16-owner-vectors.source.py": "4c16c38d3702174b3cfa9681a7644583898a952acb0cf19a46e3b38d8c6379fa",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/extract_r11_owner_operands.py": "d05048b7e11a9df934fd297c9da56266776c2fe3d251dcdff71711fb5fb89019"
+  },
+  "negative_operand_mutation": {
+    "execution": "PASS",
+    "mutation": "row10 snow sensible gross operand +1 J m^-2",
+    "baseline_target_residual": {
+      "value": 4.085620730620576e-14,
+      "tolerance": 1e-06,
+      "passes": true
+    },
+    "mutated_target_residual": {
+      "value": -0.9999999999999556,
+      "tolerance": 1e-06,
+      "passes": false
+    }
+  },
+  "status": "PASS",
+  "rows": [
+    {
+      "ordinal": 10,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.0036,
+        "snow_enthalpy_j_m2": -17.540609330314524,
+        "litter_enthalpy_j_m2": 580.2749004680918,
+        "soil_enthalpy_j_m2": [
+          5574179.788972597,
+          6027771.611338747,
+          11999468.5691012,
+          11491418.298335833,
+          23937460.842143785,
+          20817512.99625906,
+          20427645.11155459,
+          12060513.555397509,
+          13695580.046077084,
+          14230183.297487454
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.0035955784204767657,
+        "snow_enthalpy_j_m2": -38.94111074832778,
+        "litter_enthalpy_j_m2": -5603.25325505999,
+        "soil_enthalpy_j_m2": [
+          5552041.723458082,
+          6015475.515107203,
+          11988379.02872578,
+          11488313.971250203,
+          23938347.46264016,
+          20821938.401256368,
+          20426873.959980592,
+          12059956.596804036,
+          13698305.39729917,
+          14231878.297523681
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 4.421579523234081e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 12.500340138441581,
+        "snow_lw_j_m2": -46.30096082905893,
+        "litter_lw_j_m2": -159445.5232941241,
+        "snow_sensible_j_m2": 31.116426380749164,
+        "litter_sensible_j_m2": 113044.51688916718,
+        "contact_to_snow_j_m2": 6.284373168738048,
+        "soil_faces_j_m2": [
+          -40223.762622597555,
+          -18085.69710808095,
+          -5789.60087653481,
+          5299.939498885315,
+          8404.26658451866,
+          7517.646088133614,
+          3092.241090837785,
+          3863.3926648468805,
+          4420.351258323384,
+          1695.0000362260535
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -1.2027867851011065e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 4.085620730620576e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 5.093170329928398e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 2.382876118645072e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.6802808861248195e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.1632437235675752e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.3774191504344344e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.1422343959566206e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.1978045222349465e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.2104464985895902e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.665263648144901e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0632902558427304e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.32054400537163e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 11,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.0035955784204767657,
+        "snow_enthalpy_j_m2": -38.94111074832778,
+        "litter_enthalpy_j_m2": -5603.25325505999,
+        "soil_enthalpy_j_m2": [
+          5552041.723458082,
+          6015475.515107203,
+          11988379.02872578,
+          11488313.971250203,
+          23938347.46264016,
+          20821938.401256368,
+          20426873.959980592,
+          12059956.596804036,
+          13698305.39729917,
+          14231878.297523681
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.00431338290099979,
+        "snow_enthalpy_j_m2": -44.68627409720213,
+        "litter_enthalpy_j_m2": -5616.92753640052,
+        "soil_enthalpy_j_m2": [
+          5533504.4779786635,
+          6002142.835754201,
+          11976248.084492546,
+          11484646.97020372,
+          23939065.466921788,
+          20826089.320949256,
+          20426277.913630936,
+          12059547.352865638,
+          13700830.764066972,
+          14233622.163301473
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0007199999999999999,
+        "endpoint_enthalpy_j_m2": -5.0267116295411896,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 2.1955194769762236e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 6.202227894922105,
+        "snow_lw_j_m2": -41.947545437267706,
+        "litter_lw_j_m2": -159102.30898030612,
+        "snow_sensible_j_m2": 39.31211636833525,
+        "litter_sensible_j_m2": 119561.75002407446,
+        "contact_to_snow_j_m2": 8.119205244521403,
+        "soil_faces_j_m2": [
+          -39535.00388013561,
+          -20997.758400712726,
+          -7665.079047707493,
+          4465.865185524041,
+          8132.866232006296,
+          7414.861950392168,
+          3263.942257514584,
+          3859.9886071982937,
+          4269.232545588237,
+          1743.8657777735934
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 2.73591641963139e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -7.105427357601002e-15,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 3.637978807091713e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 3.990862751379609e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.773958840407431e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.436980477999896e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.191882231272757e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.4749275578651577e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.1271822586422786e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.7872829377884045e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.672497304156423e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.329954102402553e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.881562639027834e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 12,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.00431338290099979,
+        "snow_enthalpy_j_m2": -44.68627409720213,
+        "litter_enthalpy_j_m2": -5616.92753640052,
+        "soil_enthalpy_j_m2": [
+          5533504.4779786635,
+          6002142.835754201,
+          11976248.084492546,
+          11484646.97020372,
+          23939065.466921788,
+          20826089.320949256,
+          20426277.913630936,
+          12059547.352865638,
+          13700830.764066972,
+          14233622.163301473
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.004309473338344497,
+        "snow_enthalpy_j_m2": -51.29741280366357,
+        "litter_enthalpy_j_m2": -7083.137117648689,
+        "soil_enthalpy_j_m2": [
+          5514901.750338881,
+          5988614.057759546,
+          11963137.47355671,
+          11480405.198958868,
+          23939578.124473136,
+          20829983.05259104,
+          20425842.25349644,
+          12059269.154173082,
+          13703182.216810908,
+          14235405.266679017
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 3.9095626552929366e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 11.042671702340906,
+        "snow_lw_j_m2": -57.2350614329775,
+        "litter_lw_j_m2": -169969.69501697196,
+        "snow_sensible_j_m2": 52.98717715477952,
+        "litter_sensible_j_m2": 126855.36352537588,
+        "contact_to_snow_j_m2": 8.679417274077426,
+        "soil_faces_j_m2": [
+          -41656.80132762197,
+          -23054.07368783834,
+          -9525.295693188971,
+          3585.315242643969,
+          7827.086487509519,
+          7314.428936169213,
+          3420.6972943836713,
+          3856.357428912939,
+          4134.556121474617,
+          1783.1033775338906
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 6.268043809681823e-20,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 1.7763568394002505e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 1.4551915228366852e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 1.3897079043090343e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.704350769519806e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.2273525246419013e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.3677890819963068e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.902599463704973e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.2310010788496584e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.123795977444388e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.206857167650014e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.396042641019449e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.499217412667349e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 13,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.004309473338344497,
+        "snow_enthalpy_j_m2": -51.29741280366357,
+        "litter_enthalpy_j_m2": -7083.137117648689,
+        "soil_enthalpy_j_m2": [
+          5514901.750338881,
+          5988614.057759546,
+          11963137.47355671,
+          11480405.198958868,
+          23939578.124473136,
+          20829983.05259104,
+          20425842.25349644,
+          12059269.154173082,
+          13703182.216810908,
+          14235405.266679017
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.004306272409631835,
+        "snow_enthalpy_j_m2": -51.41101080723574,
+        "litter_enthalpy_j_m2": -7093.939141839057,
+        "soil_enthalpy_j_m2": [
+          5498599.600255597,
+          5975271.070490828,
+          11949181.714422274,
+          11475587.4744532,
+          23939850.963516746,
+          20833634.33391089,
+          20425553.098270033,
+          12059107.540427802,
+          13705382.44959962,
+          14237219.353388157
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 3.200928712661377e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 9.039784886608778,
+        "snow_lw_j_m2": -56.034954785468905,
+        "litter_lw_j_m2": -169872.9074903681,
+        "snow_sensible_j_m2": 55.816528257063354,
+        "litter_sensible_j_m2": 128940.29997712716,
+        "contact_to_snow_j_m2": 9.144613411442151,
+        "soil_faces_j_m2": [
+          -40930.95010246202,
+          -24628.800019189264,
+          -11285.812750468971,
+          2669.94638396424,
+          7487.670889637698,
+          7214.831846041561,
+          3563.5505261851868,
+          3852.7057525819328,
+          4014.3194978512943,
+          1814.0867091392774
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -1.6263032587282567e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 1.4210854715202004e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -1.4551915228366852e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -1.1139491107314825e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.333763404749334e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.8153408493380994e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.952198651153594e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.3661519915331155e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.181370165199041e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.96397978067398e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0248641046928242e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.305569068994373e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.911715561524034e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 14,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.004306272409631835,
+        "snow_enthalpy_j_m2": -51.41101080723574,
+        "litter_enthalpy_j_m2": -7093.939141839057,
+        "soil_enthalpy_j_m2": [
+          5498599.600255597,
+          5975271.070490828,
+          11949181.714422274,
+          11475587.4744532,
+          23939850.963516746,
+          20833634.33391089,
+          20425553.098270033,
+          12059107.540427802,
+          13705382.44959962,
+          14237219.353388157
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.0043020362804540475,
+        "snow_enthalpy_j_m2": -49.87203749867901,
+        "litter_enthalpy_j_m2": -7539.654685847355,
+        "soil_enthalpy_j_m2": [
+          5483216.634576354,
+          5962392.879678361,
+          11934591.592277111,
+          11470208.31239441,
+          23939852.48093907,
+          20837055.602654602,
+          20425397.362798885,
+          12059049.929211833,
+          13707451.223201433,
+          14239057.360630384
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 4.236129177787481e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 11.96430237708843,
+        "snow_lw_j_m2": -53.262285419730745,
+        "litter_lw_j_m2": -159233.1229977072,
+        "snow_sensible_j_m2": 58.475076612297656,
+        "litter_sensible_j_m2": 117681.47756551689,
+        "contact_to_snow_j_m2": 8.290484493078214,
+        "soil_faces_j_m2": [
+          -41114.220372675016,
+          -25731.254693427683,
+          -12853.063880965123,
+          1737.0582641871958,
+          7116.220322972626,
+          7114.702900647897,
+          3693.434156925884,
+          3849.1696280728693,
+          3906.7808440500817,
+          1838.0072422221897
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -2.532628512290358e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 2.4868995751603507e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 6.548361852765083e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 4.1254679672420025e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.105459083802998e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0576741260592826e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.853529051411897e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.1805241229012609e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.557879820931703e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0586518328636885e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.664766599191353e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.4650140656158328e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.783487383974716e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 15,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.0043020362804540475,
+        "snow_enthalpy_j_m2": -49.87203749867901,
+        "litter_enthalpy_j_m2": -7539.654685847355,
+        "soil_enthalpy_j_m2": [
+          5483216.634576354,
+          5962392.879678361,
+          11934591.592277111,
+          11470208.31239441,
+          23939852.48093907,
+          20837055.602654602,
+          20425397.362798885,
+          12059049.929211833,
+          13707451.223201433,
+          14239057.360630384
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.004297638979621838,
+        "snow_enthalpy_j_m2": -49.80638701196338,
+        "litter_enthalpy_j_m2": -7548.113519724837,
+        "soil_enthalpy_j_m2": [
+          5469292.86586044,
+          5950064.327712708,
+          11919560.89257376,
+          11464298.082032282,
+          23939555.054512247,
+          20840257.262419794,
+          20425362.713279206,
+          12059085.334787734,
+          13709405.747965662,
+          14240913.258640477
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 4.397300832210512e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 12.41978961918021,
+        "snow_lw_j_m2": -53.52108830962525,
+        "litter_lw_j_m2": -159189.28673382328,
+        "snow_sensible_j_m2": 57.82771328020094,
+        "litter_sensible_j_m2": 118711.1681369042,
+        "contact_to_snow_j_m2": 8.178815135320171,
+        "soil_faces_j_m2": [
+          -40477.83857817705,
+          -26554.069862260854,
+          -14225.517896610998,
+          805.1818067390789,
+          6715.4121688731875,
+          7012.838595684617,
+          3811.178830507647,
+          3845.8283502057257,
+          3810.42277430782,
+          1855.8980100929882
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 9.402065714522734e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -2.1316282072803006e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -1.5279510989785194e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 1.8553691916167736e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.1086528906598687e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.863967089680955e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.642505129799247e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.275293470826e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.4406396076083183e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.9873368728440255e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.3642209018580616e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.3780436347587965e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.305516191991046e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 16,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.004297638979621838,
+        "snow_enthalpy_j_m2": -49.80638701196338,
+        "litter_enthalpy_j_m2": -7548.113519724837,
+        "soil_enthalpy_j_m2": [
+          5469292.86586044,
+          5950064.327712708,
+          11919560.89257376,
+          11464298.082032282,
+          23939555.054512247,
+          20840257.262419794,
+          20425362.713279206,
+          12059085.334787734,
+          13709405.747965662,
+          14240913.258640477
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.00429585178428464,
+        "snow_enthalpy_j_m2": -54.4728624861428,
+        "litter_enthalpy_j_m2": -9836.622777849938,
+        "soil_enthalpy_j_m2": [
+          5452682.908718305,
+          5937716.4255418135,
+          11904216.077632137,
+          11457897.58078781,
+          23938935.578669008,
+          20843247.953252,
+          20425437.521920923,
+          12059204.129334325,
+          13711261.014909111,
+          14242781.912996428
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 1.7871953371979295e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 5.046576296724466,
+        "snow_lw_j_m2": -59.013558283405025,
+        "litter_lw_j_m2": -164421.13359338406,
+        "snow_sensible_j_m2": 52.80164799433036,
+        "litter_sensible_j_m2": 117724.78032390945,
+        "contact_to_snow_j_m2": 6.592011111619718,
+        "soil_faces_j_m2": [
+          -44414.43602246121,
+          -27804.478880321985,
+          -15456.576709426567,
+          -111.76176779722476,
+          6288.739476665696,
+          6908.215319923552,
+          3917.5244877196697,
+          3842.7158459931393,
+          3723.9212993946962,
+          1868.6543559491374
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -3.6591823321385775e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -6.217248937900877e-15,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -7.275957614183426e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 4.096364136785269e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.512426236644387e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.1623487706820015e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.418727131560445e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.8279934010934085e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.23463905765675e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.692485036794096e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.325070328079164e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.5956873034592718e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.5161276678554714e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 17,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.00429585178428464,
+        "snow_enthalpy_j_m2": -54.4728624861428,
+        "litter_enthalpy_j_m2": -9836.622777849938,
+        "soil_enthalpy_j_m2": [
+          5452682.908718305,
+          5937716.4255418135,
+          11904216.077632137,
+          11457897.58078781,
+          23938935.578669008,
+          20843247.953252,
+          20425437.521920923,
+          12059204.129334325,
+          13711261.014909111,
+          14242781.912996428
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.004294591782604554,
+        "snow_enthalpy_j_m2": -54.510991509024436,
+        "litter_enthalpy_j_m2": -9845.21949289565,
+        "soil_enthalpy_j_m2": [
+          5437989.892641717,
+          5925322.154662531,
+          11888535.725116992,
+          11451043.656212611,
+          23937975.399761967,
+          20846034.813509025,
+          20425610.823005777,
+          12059397.840224633,
+          13713030.082201144,
+          14244658.964898085
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 1.2600016800864714e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 3.557545306422515,
+        "snow_lw_j_m2": -58.313691477577045,
+        "litter_lw_j_m2": -164308.30506927182,
+        "snow_sensible_j_m2": 54.97776058603795,
+        "litter_sensible_j_m2": 120524.81217407633,
+        "contact_to_snow_j_m2": 6.855347175079968,
+        "soil_faces_j_m2": [
+          -43781.75152732473,
+          -29088.7354507407,
+          -16694.464571462733,
+          -1014.112056330627,
+          5839.812518872103,
+          6799.991425899306,
+          4013.1311688601227,
+          3839.830083997028,
+          3646.119193693932,
+          1877.0519016658272
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 3.900586722106053e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 8.881784197001252e-15,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 1.2369127944111824e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -4.038156475871801e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.649336915463209e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.2167447493993677e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.288267518859357e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.3304088497534394e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.3375029084272683e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.38598532229662e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.926732799503952e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.6584318624809384e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.692950359545648e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 18,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.004294591782604554,
+        "snow_enthalpy_j_m2": -54.510991509024436,
+        "litter_enthalpy_j_m2": -9845.21949289565,
+        "soil_enthalpy_j_m2": [
+          5437989.892641717,
+          5925322.154662531,
+          11888535.725116992,
+          11451043.656212611,
+          23937975.399761967,
+          20846034.813509025,
+          20425610.823005777,
+          12059397.840224633,
+          13713030.082201144,
+          14244658.964898085
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.004294854018031709,
+        "snow_enthalpy_j_m2": -57.29836724576442,
+        "litter_enthalpy_j_m2": -11118.970175861125,
+        "soil_enthalpy_j_m2": [
+          5422523.824887917,
+          5912981.2731479425,
+          11872571.823839532,
+          11443768.313224563,
+          23936659.54816977,
+          20848623.709551,
+          20425872.271184787,
+          12059658.977947278,
+          13714724.323221471,
+          14246540.727018766
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 3.3595398726596374e-07,
+        "sublimation_kg_m2": 7.371856011212288e-08,
+        "frost_vapor_j_m2": 0.9500315479333019,
+        "sublimation_vapor_j_m2": 0.20813074006114043,
+        "snow_lw_j_m2": -60.454568781073206,
+        "litter_lw_j_m2": -165450.7289675402,
+        "snow_sensible_j_m2": 50.88358654952259,
+        "litter_sensible_j_m2": 118508.4599488138,
+        "contact_to_snow_j_m2": 6.041705686938437,
+        "soil_faces_j_m2": [
+          -45674.560041447825,
+          -30208.49228764769,
+          -17867.610773061333,
+          -1903.7094955974906,
+          5371.633492456752,
+          6687.485084627083,
+          4098.5890426524375,
+          3837.140863650999,
+          3576.003141002371,
+          1881.7621206834308
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 1.3657347483291525e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 3.375077994860476e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 3.637978807091713e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 8.767528925091028e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.015440259128809e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.6845904105575755e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.493792170658708e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.768319973256439e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.2009771782904863e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.863480616128072e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.6729943531099707e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.493543646181934e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.5472672859905288e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 19,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.004294854018031709,
+        "snow_enthalpy_j_m2": -57.29836724576442,
+        "litter_enthalpy_j_m2": -11118.970175861125,
+        "soil_enthalpy_j_m2": [
+          5422523.824887917,
+          5912981.2731479425,
+          11872571.823839532,
+          11443768.313224563,
+          23936659.54816977,
+          20848623.709551,
+          20425872.271184787,
+          12059658.977947278,
+          13714724.323221471,
+          14246540.727018766
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.00429542476185439,
+        "snow_enthalpy_j_m2": -57.33942898385699,
+        "litter_enthalpy_j_m2": -11127.02833510462,
+        "soil_enthalpy_j_m2": [
+          5408631.621828986,
+          5900811.873856644,
+          11856355.508833164,
+          11436101.718609184,
+          23934976.315087363,
+          20851019.432486165,
+          20426212.10206552,
+          12059980.89008517,
+          13716353.64149457,
+          14248424.092861755
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 5.707438226813934e-07,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 1.6139848249698319,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -60.042924475628766,
+        "litter_lw_j_m2": -165378.87759122145,
+        "snow_sensible_j_m2": 52.1951285968262,
+        "litter_sensible_j_m2": 120319.41719680106,
+        "contact_to_snow_j_m2": 6.1927493157401905,
+        "soil_faces_j_m2": [
+          -45057.59498449282,
+          -31165.39192556535,
+          -18995.99263427177,
+          -2779.6776279140204,
+          4886.916987474865,
+          6570.150069875731,
+          4174.427134701867,
+          3834.5962539759894,
+          3512.684116082183,
+          1883.3658429826044
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 9.063252535621014e-20,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -3.197442310920451e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -1.8189894035458565e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -3.576133167371154e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.773028194904327e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0112671589013189e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.536961442790926e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.356923793442547e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.654307410120964e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.466972652357072e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.7089405446313322e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.3951331463176757e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.110212780185975e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 20,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.00429542476185439,
+        "snow_enthalpy_j_m2": -57.33942898385699,
+        "litter_enthalpy_j_m2": -11127.02833510462,
+        "soil_enthalpy_j_m2": [
+          5408631.621828986,
+          5900811.873856644,
+          11856355.508833164,
+          11436101.718609184,
+          23934976.315087363,
+          20851019.432486165,
+          20426212.10206552,
+          12059980.89008517,
+          13716353.64149457,
+          14248424.092861755
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.004297047075533727,
+        "snow_enthalpy_j_m2": -59.0079824848183,
+        "litter_enthalpy_j_m2": -11688.136360521235,
+        "soil_enthalpy_j_m2": [
+          5394958.364779202,
+          5888942.413984443,
+          11839971.041881777,
+          11428074.507396871,
+          23932916.925057642,
+          20853225.8708994,
+          20426621.095185474,
+          12060357.637447244,
+          13717926.657058002,
+          14250306.457836049
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 1.622313679336783e-06,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 4.58708040989763,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -60.42125152305174,
+        "litter_lw_j_m2": -165140.43531441575,
+        "snow_sensible_j_m2": 48.23293496024069,
+        "litter_sensible_j_m2": 119019.03428922314,
+        "contact_to_snow_j_m2": 5.932682651952166,
+        "soil_faces_j_m2": [
+          -45566.22568242786,
+          -31892.968632648015,
+          -20023.50876044909,
+          -3639.0418090614257,
+          4388.16940325183,
+          6447.559432989054,
+          4241.121019762288,
+          3832.127899791542,
+          3455.380537716693,
+          1882.3649742912257
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -2.0265263263059136e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -5.950795411990839e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 8.731149137020111e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -4.220055416226387e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.1609594114124775e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.621121428906918e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.5292836148291826e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.6261765267699957e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.524228516966105e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.5682871890021488e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.3378667063079774e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.659774953732267e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.6320776669308543e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 21,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.004297047075533727,
+        "snow_enthalpy_j_m2": -59.0079824848183,
+        "litter_enthalpy_j_m2": -11688.136360521235,
+        "soil_enthalpy_j_m2": [
+          5394958.364779202,
+          5888942.413984443,
+          11839971.041881777,
+          11428074.507396871,
+          23932916.925057642,
+          20853225.8708994,
+          20426621.095185474,
+          12060357.637447244,
+          13717926.657058002,
+          14250306.457836049
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.004298847057875701,
+        "snow_enthalpy_j_m2": -59.05861781513822,
+        "litter_enthalpy_j_m2": -11695.623941376967,
+        "soil_enthalpy_j_m2": [
+          5382421.837952078,
+          5877434.3446581215,
+          11823491.75205217,
+          11419719.600737385,
+          23930475.472019177,
+          20855246.16631779,
+          20427090.539500423,
+          12060783.889035137,
+          13719450.868182,
+          14252185.650508348
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 1.7999823419742168e-06,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 5.08943729205747,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -60.16602642636223,
+        "litter_lw_j_m2": -165096.55302407383,
+        "snow_sensible_j_m2": 49.00154699365756,
+        "litter_sensible_j_m2": 120094.23928652004,
+        "contact_to_snow_j_m2": 6.024406810327226,
+        "soil_faces_j_m2": [
+          -45000.850563508226,
+          -32464.32373638017,
+          -20956.25441005775,
+          -4476.964580449172,
+          3877.94207904155,
+          6319.395117534889,
+          4299.099699164313,
+          3829.655384204122,
+          3403.4037963097953,
+          1879.1926722978592
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 2.8608537793513994e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 5.240252676230739e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 1.673470251262188e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 4.107278073206544e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.258211892098188e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.256879376247525e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.949924914399162e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.8107933758292347e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.8565515347290784e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0976691555697471e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.129550117999315e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.4590568753192201e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.36196831590496e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 22,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.004298847057875701,
+        "snow_enthalpy_j_m2": -59.05861781513822,
+        "litter_enthalpy_j_m2": -11695.623941376967,
+        "soil_enthalpy_j_m2": [
+          5382421.837952078,
+          5877434.3446581215,
+          11823491.75205217,
+          11419719.600737385,
+          23930475.472019177,
+          20855246.16631779,
+          20427090.539500423,
+          12060783.889035137,
+          13719450.868182,
+          14252185.650508348
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.004302531844509454,
+        "snow_enthalpy_j_m2": -59.221113638002045,
+        "litter_enthalpy_j_m2": -12411.16312724747,
+        "soil_enthalpy_j_m2": [
+          5369576.502840719,
+          5866197.418592338,
+          11806991.217189988,
+          11411071.72857742,
+          23927648.852519926,
+          20857082.85643726,
+          20427612.201594155,
+          12061254.833029019,
+          13720932.791809848,
+          14254059.872697271
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 3.684786633752136e-06,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 10.416667410111303,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -61.60004047353793,
+        "litter_lw_j_m2": -164416.59231135272,
+        "snow_sensible_j_m2": 45.772302449672026,
+        "litter_sensible_j_m2": 117834.45602560064,
+        "contact_to_snow_j_m2": 5.248574790890775,
+        "soil_faces_j_m2": [
+          -45871.84567467242,
+          -33026.510563313444,
+          -21789.584497533717,
+          -5289.049635362611,
+          3358.8225246014413,
+          6185.4420238632465,
+          4348.751904378634,
+          3827.0898106567915,
+          3356.145816776221,
+          1874.2221889197424
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 2.5029823591364575e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 3.552713678800501e-15,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 6.548361852765083e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -1.6007106751203537e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.2887328416109085e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.006628735922277e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.2837517715524882e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0559233487583697e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.693661033641547e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0663370630936697e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.744347385596484e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.673168849782087e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.765535439015366e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 23,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.004302531844509454,
+        "snow_enthalpy_j_m2": -59.221113638002045,
+        "litter_enthalpy_j_m2": -12411.16312724747,
+        "soil_enthalpy_j_m2": [
+          5369576.502840719,
+          5866197.418592338,
+          11806991.217189988,
+          11411071.72857742,
+          23927648.852519926,
+          20857082.85643726,
+          20427612.201594155,
+          12061254.833029019,
+          13720932.791809848,
+          14254059.872697271
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.004306232471209,
+        "snow_enthalpy_j_m2": -59.277642515449024,
+        "litter_enthalpy_j_m2": -12418.05472029966,
+        "soil_enthalpy_j_m2": [
+          5357757.024093548,
+          5855236.158587833,
+          11790501.761786664,
+          11402164.610697266,
+          23924436.628677137,
+          20858738.005980514,
+          20428178.29673278,
+          12061766.10140644,
+          13722378.085618062,
+          14255927.647255925
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 3.700626699546628e-06,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 10.461446311452313,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -61.596860446548206,
+        "litter_lw_j_m2": -164369.2960088384,
+        "snow_sensible_j_m2": 45.84113561821948,
+        "litter_sensible_j_m2": 119023.68771365946,
+        "contact_to_snow_j_m2": 5.23774963942945,
+        "soil_faces_j_m2": [
+          -45343.95445176613,
+          -33524.47570459884,
+          -22563.215700086275,
+          -6073.760296754471,
+          2833.3575833951027,
+          6045.581426190482,
+          4390.431882926057,
+          3824.336744318869,
+          3313.068366887892,
+          1867.7745586644194
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -4.929731753020028e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -1.865174681370263e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 5.820766091346741e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -4.059984348714352e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.046764949336648e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.58791429689154e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.827597877010703e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.891241355333477e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.856659405864775e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.7122147255577147e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.553332347422838e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.106088327826e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0364374247728847e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 24,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.004306232471209,
+        "snow_enthalpy_j_m2": -59.277642515449024,
+        "litter_enthalpy_j_m2": -12418.05472029966,
+        "soil_enthalpy_j_m2": [
+          5357757.024093548,
+          5855236.158587833,
+          11790501.761786664,
+          11402164.610697266,
+          23924436.628677137,
+          20858738.005980514,
+          20428178.29673278,
+          12061766.10140644,
+          13722378.085618062,
+          14255927.647255925
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.0043098984395834065,
+        "snow_enthalpy_j_m2": -61.587509313989486,
+        "litter_enthalpy_j_m2": -12554.78493725274,
+        "soil_enthalpy_j_m2": [
+          5346506.965468514,
+          5844644.242434963,
+          11774078.554825287,
+          11393030.640021369,
+          23920840.726747315,
+          20860213.321783375,
+          20428781.462715138,
+          12062313.706169894,
+          13723791.654193265,
+          14257787.77254421
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 3.6659683744072627e-06,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 10.363469336975326,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -59.75822222389561,
+        "litter_lw_j_m2": -162250.0863785147,
+        "snow_sensible_j_m2": 41.5053706461623,
+        "litter_sensible_j_m2": 117023.66174416823,
+        "contact_to_snow_j_m2": 5.579515442217525,
+        "soil_faces_j_m2": [
+          -45095.27393283564,
+          -33845.215307799896,
+          -23253.299154931672,
+          -6830.092193555267,
+          2303.8784823413193,
+          5899.780412169312,
+          4424.464609323305,
+          3821.298626957942,
+          3273.6938635030856,
+          1860.1252882945705
+        ],
+        "snow_sw_j_m2": 0.0,
+        "litter_sw_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -6.403569081242511e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -4.440892098500626e-15,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -3.637978807091713e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 1.6880221664905548e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.0590960048139095e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.8735590856522322e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.6693669497035444e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.173650035634637e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.499847712693736e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.205471774796024e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0300027497578412e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.096353561384603e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.255472832592204e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 25,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.0043098984395834065,
+        "snow_enthalpy_j_m2": -61.587509313989486,
+        "litter_enthalpy_j_m2": -12554.78493725274,
+        "soil_enthalpy_j_m2": [
+          5346506.965468514,
+          5844644.242434963,
+          11774078.554825287,
+          11393030.640021369,
+          23920840.726747315,
+          20860213.321783375,
+          20428781.462715138,
+          12062313.706169894,
+          13723791.654193265,
+          14257787.77254421
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.0057537428083748845,
+        "snow_enthalpy_j_m2": -76.08354368309627,
+        "litter_enthalpy_j_m2": -12468.819227724307,
+        "soil_enthalpy_j_m2": [
+          5336108.209039752,
+          5834466.229891876,
+          11757777.848765092,
+          11383702.433718594,
+          23916865.260728702,
+          20861510.252871677,
+          20429414.73630506,
+          12062893.9854599,
+          13725177.741476344,
+          14259639.282725854
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0014399999999999999,
+        "endpoint_enthalpy_j_m2": -14.557088809674324,
+        "frost_kg_m2": 3.844368791477775e-06,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 10.867796451448276,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -59.3369155371038,
+        "litter_lw_j_m2": -162490.7930183951,
+        "snow_sensible_j_m2": 42.29152119265785,
+        "litter_sensible_j_m2": 111529.0447954924,
+        "contact_to_snow_j_m2": 5.795940318061974,
+        "soil_faces_j_m2": [
+          -44433.0659204976,
+          -34034.309491737426,
+          -23856.296948651117,
+          -7555.590888466287,
+          1772.6154143178744,
+          5748.0814329487575,
+          4451.150344639781,
+          3817.8767547346633,
+          3237.5974647419653,
+          1851.5101816545794
+        ],
+        "snow_sw_j_m2": 0.4427120155032712,
+        "litter_sw_j_m2": 6620.443952251625
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 2.930733997499879e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -2.930988785010413e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -3.637978807091713e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -1.2369127944111824e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.857145879417658e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0511030268389732e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.091081665246747e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.745502231642604e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -6.692062015645206e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.8860191630665213e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.2866621545981616e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.804818207863718e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.151056494563818e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 26,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.0057537428083748845,
+        "snow_enthalpy_j_m2": -76.08354368309627,
+        "litter_enthalpy_j_m2": -12468.819227724307,
+        "soil_enthalpy_j_m2": [
+          5336108.209039752,
+          5834466.229891876,
+          11757777.848765092,
+          11383702.433718594,
+          23916865.260728702,
+          20861510.252871677,
+          20429414.73630506,
+          12062893.9854599,
+          13725177.741476344,
+          14259639.282725854
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.00575342373404823,
+        "snow_enthalpy_j_m2": -76.26776215674337,
+        "litter_enthalpy_j_m2": -8335.419493954065,
+        "soil_enthalpy_j_m2": [
+          5333170.807694136,
+          5825876.620141432,
+          11741758.734153315,
+          11374215.58808961,
+          23912516.448039796,
+          20862630.07979207,
+          20430071.53208395,
+          12063503.558085425,
+          13726540.01132776,
+          14261481.413140995
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 3.1907432665515164e-07,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.9007297416404572,
+        "snow_lw_j_m2": -75.22686900218035,
+        "litter_lw_j_m2": -172345.02221610025,
+        "snow_sensible_j_m2": 49.916505832055094,
+        "litter_sensible_j_m2": -2847.1641180456613,
+        "contact_to_snow_j_m2": 12.247294853512265,
+        "soil_faces_j_m2": [
+          -35791.18843440424,
+          -32853.787088787205,
+          -24264.17733834933,
+          -8245.062726561333,
+          1241.7829024270902,
+          5590.5955913313355,
+          4470.768670928051,
+          3813.9728920616813,
+          3204.4002665465205,
+          1842.130415133232
+        ],
+        "snow_sw_j_m2": 13.779579584606314,
+        "litter_sw_j_m2": 143546.64492836545
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 5.846115522830774e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 2.842170943040401e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -3.637978807091713e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 8.294591680169106e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -6.195477908477187e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.1452357284724712e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.150706445216201e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.5006662579253316e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.430550562683493e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.283968569827266e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0134954209206626e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.06090441881679e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.35052560432814e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 27,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.00575342373404823,
+        "snow_enthalpy_j_m2": -76.26776215674337,
+        "litter_enthalpy_j_m2": -8335.419493954065,
+        "soil_enthalpy_j_m2": [
+          5333170.807694136,
+          5825876.620141432,
+          11741758.734153315,
+          11374215.58808961,
+          23912516.448039796,
+          20862630.07979207,
+          20430071.53208395,
+          12063503.558085425,
+          13726540.01132776,
+          14261481.413140995
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.0071931029190097,
+        "snow_enthalpy_j_m2": -89.92050634485709,
+        "litter_enthalpy_j_m2": -8338.502458285564,
+        "soil_enthalpy_j_m2": [
+          5328940.539021621,
+          5818861.3592685,
+          11726382.365141932,
+          11364627.746429939,
+          23907803.29913817,
+          20863574.003503334,
+          20430745.62369128,
+          12064139.285223572,
+          13727881.617812272,
+          14263313.570104478
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0014399999999999999,
+        "endpoint_enthalpy_j_m2": -13.65576296022361,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 3.208150385321432e-07,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.9056439330518745,
+        "snow_lw_j_m2": -75.12347405332872,
+        "litter_lw_j_m2": -172533.13992783957,
+        "snow_sensible_j_m2": 49.909079027897086,
+        "litter_sensible_j_m2": -6499.627844500597,
+        "contact_to_snow_j_m2": 12.343556197544713,
+        "soil_faces_j_m2": [
+          -35495.38321338847,
+          -31265.114540878134,
+          -24249.853667944262,
+          -8873.484656571625,
+          714.357003099696,
+          5427.505904708749,
+          4483.5821934406995,
+          3809.490586132516,
+          3173.7634479865214,
+          1832.1569634756886
+        ],
+        "snow_sw_j_m2": 13.7795015330487,
+        "litter_sw_j_m2": 143546.64515081779
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 2.1528930541244145e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -5.329070518200751e-15,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -4.3655745685100555e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -4.369212547317147e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.7207639757543802e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0866642696782947e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.25618667982053e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.741500454954803e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.4060365073382854e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.0320840121712536e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.635208021383733e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0343228495912626e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.81052370055113e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 28,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.0071931029190097,
+        "snow_enthalpy_j_m2": -89.92050634485709,
+        "litter_enthalpy_j_m2": -8338.502458285564,
+        "soil_enthalpy_j_m2": [
+          5328940.539021621,
+          5818861.3592685,
+          11726382.365141932,
+          11364627.746429939,
+          23907803.29913817,
+          20863574.003503334,
+          20430745.62369128,
+          12064139.285223572,
+          13727881.617812272,
+          14263313.570104478
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.007183518198876171,
+        "snow_enthalpy_j_m2": -67.07900415580444,
+        "litter_enthalpy_j_m2": 328.45574376096454,
+        "soil_enthalpy_j_m2": [
+          5338588.569864223,
+          5814899.507382731,
+          11711953.594675858,
+          11355015.157970255,
+          23902739.03578225,
+          20864343.262580972,
+          20431431.128080636,
+          12064798.23824183,
+          13729205.266582536,
+          14265135.304566534
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 9.584720133530483e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 27.083995020863423,
+        "snow_lw_j_m2": -88.5444921372768,
+        "litter_lw_j_m2": -194585.43741324142,
+        "snow_sensible_j_m2": 53.63950249214986,
+        "litter_sensible_j_m2": -263945.83954594197,
+        "contact_to_snow_j_m2": 26.547701330032588,
+        "soil_faces_j_m2": [
+          -18160.343607296905,
+          -27808.374449897176,
+          -23846.52256412835,
+          -9417.752098061881,
+          194.83636163954205,
+          5259.099717561926,
+          4489.840639918076,
+          3804.336250580263,
+          3145.3832323122574,
+          1821.734462058513
+        ],
+        "snow_sw_j_m2": 58.28278552501039,
+        "litter_sw_j_m2": 449064.439255263
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 1.3044307387716225e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 3.552713678800501e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 2.1827872842550278e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 1.051375875249505e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.4010660126805305e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.878043106757104e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.7840903865362634e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.155481292400509e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.462425178848207e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.9008894014405087e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.748429536353797e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.674067769083194e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.2039330360712484e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 29,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.007183518198876171,
+        "snow_enthalpy_j_m2": -67.07900415580444,
+        "litter_enthalpy_j_m2": 328.45574376096454,
+        "soil_enthalpy_j_m2": [
+          5338588.569864223,
+          5814899.507382731,
+          11711953.594675858,
+          11355015.157970255,
+          23902739.03578225,
+          20864343.262580972,
+          20431431.128080636,
+          12064798.23824183,
+          13729205.266582536,
+          14265135.304566534
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.008611669687594567,
+        "snow_enthalpy_j_m2": -77.83760575020777,
+        "litter_enthalpy_j_m2": 332.9920334068024,
+        "soil_enthalpy_j_m2": [
+          5344299.5682233935,
+          5813707.0165852485,
+          11699083.450214826,
+          11345490.129259333,
+          23897342.498622123,
+          20864939.278580222,
+          20432122.493863177,
+          12065477.67179588,
+          13730513.26855375,
+          14266946.289146593
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0014399999999999999,
+        "endpoint_enthalpy_j_m2": -11.964171531492223,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 1.1848511281603378e-05,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 33.489684834896856,
+        "snow_lw_j_m2": -93.55126356032072,
+        "litter_lw_j_m2": -195056.31110749813,
+        "snow_sensible_j_m2": 45.05429543117026,
+        "litter_sensible_j_m2": -272166.0987139667,
+        "contact_to_snow_j_m2": 24.917248493212632,
+        "soil_faces_j_m2": [
+          -18187.40088329743,
+          -23898.399242469637,
+          -22705.908444982768,
+          -9835.763983948464,
+          -310.73527302858525,
+          5085.801887120118,
+          4489.785887884861,
+          3798.4201053386237,
+          3118.9865512897272,
+          1810.9845800698477
+        ],
+        "snow_sw_j_m2": 58.27497440792357,
+        "litter_sw_j_m2": 449064.46247630654
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -1.1519648082658485e-19,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 7.105427357601002e-15,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -7.275957614183426e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -1.4661054592579603e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.43833414465189e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.3010215954855084e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.347917416045675e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.0349034457467496e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.4856595953460783e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.945821612840518e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.84849510435015e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.869889380643144e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.1243173503316939e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 30,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.008611669687594567,
+        "snow_enthalpy_j_m2": -77.83760575020777,
+        "litter_enthalpy_j_m2": 332.9920334068024,
+        "soil_enthalpy_j_m2": [
+          5344299.5682233935,
+          5813707.0165852485,
+          11699083.450214826,
+          11345490.129259333,
+          23897342.498622123,
+          20864939.278580222,
+          20432122.493863177,
+          12065477.67179588,
+          13730513.26855375,
+          14266946.289146593
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.008578553266681332,
+        "snow_enthalpy_j_m2": -41.729445352664975,
+        "litter_enthalpy_j_m2": 8108.263070683103,
+        "soil_enthalpy_j_m2": [
+          5360763.0177682545,
+          5815424.171108955,
+          11688011.563266924,
+          11336184.814286426,
+          23891640.18460436,
+          20865363.84750276,
+          20432814.494857173,
+          12066175.001530759,
+          13731807.586903429,
+          14268746.298115715
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 3.311642091323201e-05,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 93.70536842440897,
+        "snow_lw_j_m2": -103.71947256895541,
+        "litter_lw_j_m2": -208253.79097262668,
+        "snow_sensible_j_m2": 67.89400633703072,
+        "litter_sensible_j_m2": -544468.3649755826,
+        "contact_to_snow_j_m2": 41.67308081127947,
+        "soil_faces_j_m2": [
+          -2990.684899836033,
+          -19454.134444695195,
+          -21171.28896840645,
+          -10099.402020497979,
+          -794.0870475951216,
+          4908.226970198754,
+          4483.658047663564,
+          3791.657053664409,
+          3094.327318798562,
+          1800.0089691287799
+        ],
+        "snow_sw_j_m2": 123.9659142425971,
+        "litter_sw_j_m2": 757548.4151664608
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -2.5139937874507634e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -1.0658141036401503e-13,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 4.956746124662459e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 1.8189894035458565e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.191395757719874e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.551999831572175e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.447542778507341e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.237710188841447e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.119566827081144e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.2960193746257573e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.2767486623488367e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.287315722554922e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -6.2359504227060825e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 31,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.008578553266681332,
+        "snow_enthalpy_j_m2": -41.729445352664975,
+        "litter_enthalpy_j_m2": 8108.263070683103,
+        "soil_enthalpy_j_m2": [
+          5360763.0177682545,
+          5815424.171108955,
+          11688011.563266924,
+          11336184.814286426,
+          23891640.18460436,
+          20865363.84750276,
+          20432814.494857173,
+          12066175.001530759,
+          13731807.586903429,
+          14268746.298115715
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.015741103453329353,
+        "snow_enthalpy_j_m2": -89.09521045050309,
+        "litter_enthalpy_j_m2": 8116.385453713974,
+        "soil_enthalpy_j_m2": [
+          5372534.228151849,
+          5819387.8835247485,
+          11679098.03141849,
+          11327241.800833486,
+          23885666.47820638,
+          20865619.349171314,
+          20433502.22995715,
+          12066887.785873223,
+          13733089.878295802,
+          14270535.189959047
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0072,
+        "endpoint_enthalpy_j_m2": -48.2462825558352,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 3.7449813351976305e-05,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 105.99716510436056,
+        "snow_lw_j_m2": -110.22478874554433,
+        "litter_lw_j_m2": -208649.93984914766,
+        "snow_sensible_j_m2": 53.82534864473725,
+        "litter_sensible_j_m2": -552219.2604353516,
+        "contact_to_snow_j_m2": 39.35849832016448,
+        "soil_faces_j_m2": [
+          -3368.1245532450444,
+          -15139.334936838492,
+          -19103.047352628095,
+          -10189.515504185983,
+          -1246.5020512574827,
+          4727.204346699163,
+          4471.702678140848,
+          3783.9675781830188,
+          3071.1832357038843,
+          1788.8918433230758
+        ],
+        "snow_sw_j_m2": 123.91862434300025,
+        "litter_sw_j_m2": 757548.556612605
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -3.3745792618611326e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 7.105427357601002e-15,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 2.7966962079517543e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 5.893525667488575e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.307366907596588e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.75253283791244e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.118837644753512e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.3806023818906397e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.515641194302589e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.7190814105561003e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.5074874681886286e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.887365427450277e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.901906767277978e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 32,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.015741103453329353,
+        "snow_enthalpy_j_m2": -89.09521045050309,
+        "litter_enthalpy_j_m2": 8116.385453713974,
+        "soil_enthalpy_j_m2": [
+          5372534.228151849,
+          5819387.8835247485,
+          11679098.03141849,
+          11327241.800833486,
+          23885666.47820638,
+          20865619.349171314,
+          20433502.22995715,
+          12066887.785873223,
+          13733089.878295802,
+          14270535.189959047
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.015615504811619076,
+        "snow_enthalpy_j_m2": -32.10441116511894,
+        "litter_enthalpy_j_m2": 13933.953077041317,
+        "soil_enthalpy_j_m2": [
+          5391206.066303396,
+          5825303.527108393,
+          11672331.92638031,
+          11318796.11941871,
+          23879463.597186375,
+          20865708.948043644,
+          20434181.129050713,
+          12067613.711507408,
+          13734361.52911758,
+          14272312.892198555
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0001255986417102778,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 355.7282425953312,
+        "snow_lw_j_m2": -130.0868707346261,
+        "litter_lw_j_m2": -185583.47131118004,
+        "snow_sensible_j_m2": 178.9673437941831,
+        "litter_sensible_j_m2": -771291.9225961504,
+        "contact_to_snow_j_m2": 91.76684999581418,
+        "soil_faces_j_m2": [
+          7716.590923537179,
+          -10955.247228015163,
+          -16870.890811656638,
+          -10104.78577348257,
+          -1659.1043586970109,
+          4543.776661324309,
+          4454.177788988742,
+          3775.2786954559524,
+          3049.35306127735,
+          1777.7022394984267
+        ],
+        "snow_sw_j_m2": 272.0717188253442,
+        "litter_sw_j_m2": 970501.3193041906
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 1.5449880957918438e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -7.105427357601002e-14,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 2.519300323911011e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -5.216861609369516e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.7066562324762344e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.016772774979472e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0008989193011075e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.5527803043369204e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.527908797375858e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.181048668920994e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.250047590583563e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.2737367544323206e-13,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.382574717164971e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 33,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.015615504811619076,
+        "snow_enthalpy_j_m2": -32.10441116511894,
+        "litter_enthalpy_j_m2": 13933.953077041317,
+        "soil_enthalpy_j_m2": [
+          5391206.066303396,
+          5825303.527108393,
+          11672331.92638031,
+          11318796.11941871,
+          23879463.597186375,
+          20865708.948043644,
+          20434181.129050713,
+          12067613.711507408,
+          13734361.52911758,
+          14272312.892198555
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.04716199432192708,
+        "snow_enthalpy_j_m2": -196.18445940605966,
+        "litter_enthalpy_j_m2": 13942.337282139642,
+        "soil_enthalpy_j_m2": [
+          5405501.9691538615,
+          5832556.859001513,
+          11667780.401722278,
+          11310966.76042977,
+          23873079.986727256,
+          20865636.75583701,
+          20434846.964052003,
+          12068350.58217612,
+          13735623.687412743,
+          14274079.388198894
+        ],
+        "litter_water_kg_m2": null
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.03168,
+        "endpoint_enthalpy_j_m2": -164.63395693885315,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0001335104896919972,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 378.2092671888735,
+        "snow_lw_j_m2": -137.94118506965668,
+        "litter_lw_j_m2": -185851.813366816,
+        "snow_sensible_j_m2": 155.89422600058444,
+        "litter_sensible_j_m2": -777408.9601001202,
+        "contact_to_snow_j_m2": 88.98732110801922,
+        "soil_faces_j_m2": [
+          7143.9083964104,
+          -7151.994454060486,
+          -14405.326347180882,
+          -9853.80168914884,
+          -2024.4427002131738,
+          4359.167758898908,
+          4431.359965517775,
+          3765.524964225385,
+          3028.654295500944,
+          1766.4960003502433
+        ],
+        "snow_sw_j_m2": 271.8228138478391,
+        "litter_sw_j_m2": 970502.0533895529
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -1.4365678785432934e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -1.4210854715202004e-13,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 1.546140993013978e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -5.0367816584184766e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.3655745685100555e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.801243681460619e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.049059836892411e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -6.999471224844456e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.720400177873671e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.545675670262426e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.3299995771376416e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.132139004766941e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.189755494124256e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 34,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.04716199432192708,
+        "snow_enthalpy_j_m2": -196.18445940605966,
+        "litter_enthalpy_j_m2": 13942.337282139642,
+        "soil_enthalpy_j_m2": [
+          5405501.9691538615,
+          5832556.859001513,
+          11667780.401722278,
+          11310966.76042977,
+          23873079.986727256,
+          20865636.75583701,
+          20434846.964052003,
+          12068350.58217612,
+          13735623.687412743,
+          14274079.388198894
+        ],
+        "litter_water_kg_m2": 0.0
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.04653510909543647,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 19687.037342756415,
+        "soil_enthalpy_j_m2": [
+          5426563.427690639,
+          5841306.784447456,
+          11665296.780888544,
+          11303849.148986999,
+          23866568.7849692,
+          20865407.940170772,
+          20435495.86314145,
+          12069096.31045832,
+          13736877.291117853,
+          14275834.7057164
+        ],
+        "litter_water_kg_m2": 0.0001317544544420181
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0002200748709221029,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 623.5996157535226,
+        "snow_lw_j_m2": -409.3644663868325,
+        "litter_lw_j_m2": -210119.45084981047,
+        "snow_sensible_j_m2": 608.9963952890375,
+        "litter_sensible_j_m2": -985250.8679820482,
+        "contact_to_snow_j_m2": 335.72691068868704,
+        "soil_faces_j_m2": [
+          17873.68287615823,
+          -3187.7756606191015,
+          -11937.701106561355,
+          -9454.080272825962,
+          -2336.468830050858,
+          4174.732928012775,
+          4403.5485942495525,
+          3754.6495047958347,
+          3008.9212226069167,
+          1755.3175174973046
+        ],
+        "snow_sw_j_m2": 1108.0519789038701,
+        "litter_sw_j_m2": 1219280.4753933202,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.0002750559011265508,
+        "snow_melt_kg_m2": 0.0004068103555685688,
+        "litter_drainage_kg_m2": 0.0001317544544420181,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 779.6734573333221,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 6.006480035569695e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -8.526512829121202e-13,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 2.6363977667642757e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 3.1468516681343317e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.858478395268321e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.342414179816842e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.29554347647354e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.753907655365765e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.939888746477664e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.5638338380958885e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.12545421870891e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.163211997365579e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.654069461044855e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 35,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.04653510909543647,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 19687.037342756415,
+        "soil_enthalpy_j_m2": [
+          5426563.427690639,
+          5841306.784447456,
+          11665296.780888544,
+          11303849.148986999,
+          23866568.7849692,
+          20865407.940170772,
+          20435495.86314145,
+          12069096.31045832,
+          13736877.291117853,
+          14275834.7057164
+        ],
+        "litter_water_kg_m2": 0.0001317544544420181
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.08032922711914123,
+        "snow_enthalpy_j_m2": -139.651009103701,
+        "litter_enthalpy_j_m2": 19787.095620336622,
+        "soil_enthalpy_j_m2": [
+          5443245.65679416,
+          5851126.771058573,
+          11664900.709584713,
+          11297521.510673454,
+          23859985.889251962,
+          20865028.7749408,
+          20436124.326300327,
+          12069848.912156869,
+          13738123.093120692,
+          14277578.90698327
+        ],
+        "litter_water_kg_m2": 0.0003793265258572383
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.03456,
+        "endpoint_enthalpy_j_m2": -139.651009103701,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -429.69943272604274,
+        "litter_lw_j_m2": -210380.6547066484,
+        "snow_sensible_j_m2": 545.8198869148436,
+        "litter_sensible_j_m2": -991370.8690235292,
+        "contact_to_snow_j_m2": 329.4580615297514,
+        "soil_faces_j_m2": [
+          17187.513277184087,
+          505.2841736655069,
+          -9314.702437451684,
+          -8918.631133623197,
+          -2590.992820067635,
+          3991.902897178686,
+          4371.068127130068,
+          3742.604968249877,
+          2990.003269700046,
+          1744.2012668653329
+        ],
+        "snow_sw_j_m2": 1106.2127836786024,
+        "litter_sw_j_m2": 1219285.963303448,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.0005183099048800662,
+        "snow_melt_kg_m2": 0.0007658819762952866,
+        "litter_drainage_kg_m2": 0.0002475720714152205,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 1469.2012563730407,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 4.456070928915423e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 3.637978807091713e-12,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -3.5777247830992565e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 1.932278337335447e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.18367562815547e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.926753950305283e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0648363968357444e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.17634679353796e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.107026375597343e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.487446858547628e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.665263648144901e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.0308699428569525e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.569756129058078e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": -2.710505431213761e-19,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 36,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.08032922711914123,
+        "snow_enthalpy_j_m2": -139.651009103701,
+        "litter_enthalpy_j_m2": 19787.095620336622,
+        "soil_enthalpy_j_m2": [
+          5443245.65679416,
+          5851126.771058573,
+          11664900.709584713,
+          11297521.510673454,
+          23859985.889251962,
+          20865028.7749408,
+          20436124.326300327,
+          12069848.912156869,
+          13738123.093120692,
+          14277578.90698327
+        ],
+        "litter_water_kg_m2": 0.0003793265258572383
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.06917404922736912,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 27414.03059232776,
+        "soil_enthalpy_j_m2": [
+          5464738.42570146,
+          5861960.034487158,
+          11666410.00400355,
+          11292042.17269398,
+          23853388.77664572,
+          20864506.646085035,
+          20436729.240346454,
+          12070606.502916045,
+          13739361.683593335,
+          14279312.080147665
+        ],
+        "litter_water_kg_m2": 0.00854938716111164
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0001021427164804853,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 289.46411442934505,
+        "snow_lw_j_m2": -2285.5038182803482,
+        "litter_lw_j_m2": -229035.77815794924,
+        "snow_sensible_j_m2": 4256.630883728406,
+        "litter_sensible_j_m2": -1108902.5342455679,
+        "contact_to_snow_j_m2": 2847.2760774631943,
+        "soil_faces_j_m2": [
+          25571.015755588858,
+          4078.2468482810696,
+          -6755.016580298128,
+          -8264.310999140995,
+          -2784.973019673847,
+          3812.139586572829,
+          4334.268442351241,
+          3729.35439621645,
+          2971.7636370367804,
+          1733.1731643919222
+        ],
+        "snow_sw_j_m2": 6508.323839732158,
+        "litter_sw_j_m2": 1371258.006980639,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.002882974540037227,
+        "snow_melt_kg_m2": 0.011053035175291622,
+        "litter_drainage_kg_m2": 0.008170060635254403,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 8172.079631189546,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 5.204170427930421e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 5.002220859751105e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 5.366018740460277e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -7.592007023049518e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.475158104673028e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.99130692332983e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -6.025857146596536e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.376943252282217e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.3546014088205993e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.441940397256985e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.9085640562698245e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.525894160498865e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.6932306102244183e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": -1.734723475976807e-18,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 37,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.06917404922736912,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 27414.03059232776,
+        "soil_enthalpy_j_m2": [
+          5464738.42570146,
+          5861960.034487158,
+          11666410.00400355,
+          11292042.17269398,
+          23853388.77664572,
+          20864506.646085035,
+          20436729.240346454,
+          12070606.502916045,
+          13739361.683593335,
+          14279312.080147665
+        ],
+        "litter_water_kg_m2": 0.00854938716111164
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.11756670090477203,
+        "snow_enthalpy_j_m2": -190.77100164076649,
+        "litter_enthalpy_j_m2": 30694.32797440638,
+        "soil_enthalpy_j_m2": [
+          5482326.452366397,
+          5873433.619592922,
+          11669765.489431622,
+          11287452.177970905,
+          23846834.920570303,
+          20863850.016958587,
+          20437307.8923045,
+          12071367.296688274,
+          13740593.509986425,
+          14281034.331913855
+        ],
+        "litter_water_kg_m2": 0.017196628439373116
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.06047999999999999,
+        "endpoint_enthalpy_j_m2": -190.77100164076649,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -2623.551159779399,
+        "litter_lw_j_m2": -228753.6055172769,
+        "snow_sensible_j_m2": 4874.674978560489,
+        "litter_sensible_j_m2": -1111936.1833981185,
+        "contact_to_snow_j_m2": 3355.034185570212,
+        "soil_faces_j_m2": [
+          24910.141163384385,
+          7322.114498448689,
+          -4151.470607313018,
+          -7506.956035381072,
+          -2916.9613123135146,
+          3636.8947631122687,
+          4293.523889561484,
+          3714.8719315303374,
+          2954.0781592846333,
+          1722.2517661838626
+        ],
+        "snow_sw_j_m2": 7029.889113950472,
+        "litter_sw_j_m2": 1369350.541956,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.0034401070443356102,
+        "snow_melt_kg_m2": 0.012087348322597098,
+        "litter_drainage_kg_m2": 0.008647241278261475,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 9751.327427873774,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 1.214306433183765e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 2.8194335754960775e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 6.439222488552332e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 1.2187229003757238e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.040906110778451e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.595697878859937e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.44329406390898e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.532879292033613e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0313669918105006e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.34718902700115e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.7641923477640375e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0582198228803463e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.070195013307966e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 1.734723475976807e-18,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 38,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.11756670090477203,
+        "snow_enthalpy_j_m2": -190.77100164076649,
+        "litter_enthalpy_j_m2": 30694.32797440638,
+        "soil_enthalpy_j_m2": [
+          5482326.452366397,
+          5873433.619592922,
+          11669765.489431622,
+          11287452.177970905,
+          23846834.920570303,
+          20863850.016958587,
+          20437307.8923045,
+          12071367.296688274,
+          13740593.509986425,
+          14281034.331913855
+        ],
+        "litter_water_kg_m2": 0.017196628439373116
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.09355688521062368,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 41951.871252542136,
+        "soil_enthalpy_j_m2": [
+          5503144.530590655,
+          5885465.170290387,
+          11674754.747029925,
+          11283773.90046205,
+          23840380.761353157,
+          20863068.36032457,
+          20437857.97999358,
+          12072129.605679492,
+          13741818.895013032,
+          14282745.781247642
+        ],
+        "litter_water_kg_m2": 0.03734692485149022
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 8.573896229101038e-05,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 242.97887223338876,
+        "snow_lw_j_m2": -2763.247733987553,
+        "litter_lw_j_m2": -247090.60069642507,
+        "snow_sensible_j_m2": 6719.507143700696,
+        "litter_sensible_j_m2": -1169847.1311168042,
+        "contact_to_snow_j_m2": 4151.29721881525,
+        "soil_faces_j_m2": [
+          31174.024200723008,
+          10355.945976462472,
+          -1675.6047210055763,
+          -6664.862319297273,
+          -2986.584810448096,
+          3467.5744067109495,
+          4249.231040724317,
+          3699.143351607383,
+          2936.8343603830685,
+          1711.4493337881063
+        ],
+        "snow_sw_j_m2": 9745.489822763704,
+        "litter_sw_j_m2": 1456798.4576278226,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.0037737803197402304,
+        "snow_melt_kg_m2": 0.02392407673185731,
+        "litter_drainage_kg_m2": 0.020150296412117078,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 10697.157694335703,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -3.469446951953614e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 1.9099388737231493e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -1.6652847989462316e-09,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -2.039087121374905e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.6207089831586927e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.1562406143639237e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.689344106940553e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.3751559890806675e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.458343028090894e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.386412572581321e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -6.328718882286921e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.270018401555717e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.1418705980759114e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 2.7755575615628914e-17,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 39,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.09355688521062368,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 41951.871252542136,
+        "soil_enthalpy_j_m2": [
+          5503144.530590655,
+          5885465.170290387,
+          11674754.747029925,
+          11283773.90046205,
+          23840380.761353157,
+          20863068.36032457,
+          20437857.97999358,
+          12072129.605679492,
+          13741818.895013032,
+          14282745.781247642
+        ],
+        "litter_water_kg_m2": 0.03734692485149022
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.14350106383382127,
+        "snow_enthalpy_j_m2": -181.21004347874313,
+        "litter_enthalpy_j_m2": 49891.85685716702,
+        "soil_enthalpy_j_m2": [
+          5520617.360283147,
+          5897771.239676234,
+          11681268.835531186,
+          11281013.976318887,
+          23834080.426451158,
+          20862172.06108261,
+          20438377.61913577,
+          12072891.841418106,
+          13743038.05289872,
+          14284446.554029837
+        ],
+        "litter_water_kg_m2": 0.058095712307802735
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.07488,
+        "endpoint_enthalpy_j_m2": -181.21004347874313,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -2984.5992137548596,
+        "litter_lw_j_m2": -246986.37203619888,
+        "snow_sensible_j_m2": 7265.3290311809815,
+        "litter_sensible_j_m2": -1173999.994669914,
+        "contact_to_snow_j_m2": 4629.697345264196,
+        "soil_faces_j_m2": [
+          30538.234841159305,
+          13065.405148670186,
+          759.3357628159206,
+          -5754.752738453015,
+          -2994.8285952898814,
+          3305.5063067310884,
+          4201.805548681406,
+          3682.1664064865604,
+          2919.9306678855655,
+          1700.7727821860142
+        ],
+        "snow_sw_j_m2": 9879.934683756137,
+        "litter_sw_j_m2": 1457172.4890017365,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.0041870339204898846,
+        "snow_melt_kg_m2": 0.02493582137680241,
+        "litter_drainage_kg_m2": 0.020748787456312517,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 11868.566351020607,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 3.469446951953614e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 8.185452315956354e-12,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -1.0359144653193653e-09,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 2.2118911147117615e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.189100870164111e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.388734957203269e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.537934389896691e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.1287632989697158e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.73068381426856e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.671154212905094e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.3579210644820705e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.2125610737712122e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.345285434392281e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": -3.469446951953614e-18,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 40,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.14350106383382127,
+        "snow_enthalpy_j_m2": -181.21004347874313,
+        "litter_enthalpy_j_m2": 49891.85685716702,
+        "soil_enthalpy_j_m2": [
+          5520617.360283147,
+          5897771.239676234,
+          11681268.835531186,
+          11281013.976318887,
+          23834080.426451158,
+          20862172.06108261,
+          20438377.61913577,
+          12072891.841418106,
+          13743038.05289872,
+          14284446.554029837
+        ],
+        "litter_water_kg_m2": 0.058095712307802735
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.11347969520129356,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 60838.505673992906,
+        "soil_enthalpy_j_m2": [
+          5537898.9980008565,
+          5909908.691761666,
+          11689060.32775787,
+          11279162.797220929,
+          23827984.949909233,
+          20861172.296898857,
+          20438865.346357998,
+          12073652.516613603,
+          13744251.104129314,
+          14286136.77855528
+        ],
+        "litter_water_kg_m2": 0.08308363093159155
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 8.891813381443529e-05,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 252.00093080569724,
+        "snow_lw_j_m2": -2974.8200622452514,
+        "litter_lw_j_m2": -249464.5498388777,
+        "snow_sensible_j_m2": 9291.9429987389,
+        "litter_sensible_j_m2": -1140874.6989564695,
+        "contact_to_snow_j_m2": 5097.750666186688,
+        "soil_faces_j_m2": [
+          32415.84037995439,
+          15134.202662243848,
+          2996.750576810951,
+          -4794.741649880832,
+          -2943.562551931684,
+          3151.9139899855263,
+          4151.678173735986,
+          3663.950951510387,
+          2903.275756024454,
+          1690.2245254383613
+        ],
+        "snow_sw_j_m2": 11370.077077160428,
+        "litter_sw_j_m2": 1430463.5190054188,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.004944531874924283,
+        "snow_melt_kg_m2": 0.0299324504987132,
+        "litter_drainage_kg_m2": 0.02498791862378894,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 14015.770052660286,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -8.326672684688674e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -4.729372449219227e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -5.602487362921238e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -6.639311322942376e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.2319105735514313e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.316884875763208e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.761617209529504e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.011284080566838e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.7789716366678476e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.608811524230987e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0596522770356387e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.423057806794532e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.985633156844415e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": -1.2836953722228372e-16,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 41,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.11347969520129356,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 60838.505673992906,
+        "soil_enthalpy_j_m2": [
+          5537898.9980008565,
+          5909908.691761666,
+          11689060.32775787,
+          11279162.797220929,
+          23827984.949909233,
+          20861172.296898857,
+          20438865.346357998,
+          12073652.516613603,
+          13744251.104129314,
+          14286136.77855528
+        ],
+        "litter_water_kg_m2": 0.08308363093159155
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.08616749837683435,
+        "snow_enthalpy_j_m2": -5.6294710305021765,
+        "litter_enthalpy_j_m2": 70275.4053535572,
+        "soil_enthalpy_j_m2": [
+          5552943.121532189,
+          5921667.881824493,
+          11697899.117484247,
+          11278191.340395035,
+          23822141.133041088,
+          20860080.89931571,
+          20439320.117805734,
+          12074410.247496692,
+          13745458.088886786,
+          14287816.581787825
+        ],
+        "litter_water_kg_m2": 0.10766197635221152
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0024000000000000002,
+        "endpoint_enthalpy_j_m2": -5.6294710305021765,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -3025.1411209328894,
+        "litter_lw_j_m2": -249580.81295230283,
+        "snow_sensible_j_m2": 9460.154522600786,
+        "litter_sensible_j_m2": -1144919.1197934921,
+        "contact_to_snow_j_m2": 5324.964474534523,
+        "soil_faces_j_m2": [
+          31834.722364228717,
+          16790.598832896278,
+          5031.408770061662,
+          -3807.3809563189893,
+          -2835.924130428006,
+          3007.8927377109303,
+          4099.290320858568,
+          3644.5188731085937,
+          2886.7879900179023,
+          1679.8032325461347
+        ],
+        "snow_sw_j_m2": 10991.773345439107,
+        "litter_sw_j_m2": 1432897.1832318045,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.005133851403839255,
+        "snow_melt_kg_m2": 0.02971219682445916,
+        "litter_drainage_kg_m2": 0.024578345420619915,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 14552.415189322739,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -4.5102810375396984e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 1.6370904631912708e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -9.149516699835658e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -2.000888343900442e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.185008144006133e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.117737262276933e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.388787834206596e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -6.082700565457344e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.989064912777394e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.3204044080339372e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.658389560878277e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.207301339600235e-11,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.1016254575224593e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 5.551115123125783e-17,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 42,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.08616749837683435,
+        "snow_enthalpy_j_m2": -5.6294710305021765,
+        "litter_enthalpy_j_m2": 70275.4053535572,
+        "soil_enthalpy_j_m2": [
+          5552943.121532189,
+          5921667.881824493,
+          11697899.117484247,
+          11278191.340395035,
+          23822141.133041088,
+          20860080.89931571,
+          20439320.117805734,
+          12074410.247496692,
+          13745458.088886786,
+          14287816.581787825
+        ],
+        "litter_water_kg_m2": 0.10766197635221152
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.06679441020938175,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 73931.72389309105,
+        "soil_enthalpy_j_m2": [
+          5563658.998731227,
+          5932313.8907114845,
+          11707481.082152225,
+          11278052.564980555,
+          23816590.58426182,
+          20858910.192845646,
+          20439741.302958567,
+          12075163.756358447,
+          13746658.979330093,
+          14289486.086291904
+        ],
+        "litter_water_kg_m2": 0.12215493785689405
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 4.968276065926488e-06,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 14.082933512982997,
+        "snow_lw_j_m2": -2152.637801427701,
+        "litter_lw_j_m2": -226409.82511748496,
+        "snow_sensible_j_m2": 8671.44828396993,
+        "litter_sensible_j_m2": -1025676.3988791534,
+        "contact_to_snow_j_m2": 4568.302644341208,
+        "soil_faces_j_m2": [
+          28128.90905213118,
+          17413.031853085904,
+          6767.022966090903,
+          -2814.9417018741797,
+          -2676.1662873978953,
+          2874.3824918905398,
+          4045.0889619654167,
+          3623.903809132714,
+          2870.394947383458,
+          1669.5045040812238
+        ],
+        "snow_sw_j_m2": 7586.5751985736915,
+        "litter_sw_j_m2": 1283604.902274683,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.004875158386704119,
+        "snow_melt_kg_m2": 0.019368119891386634,
+        "litter_drainage_kg_m2": 0.014492961504682513,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 13819.123962951468,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -4.163336342344337e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -9.00399754755199e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -2.637534635141492e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -7.3450792115181684e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.932655090466142e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.2682903616223484e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.6120582080911845e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.061733539449051e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0058101906906813e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.842170943040401e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.8339643399231136e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.181856638751924e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.2246240405365825e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 1.734723475976807e-17,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 43,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.06679441020938175,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 73931.72389309105,
+        "soil_enthalpy_j_m2": [
+          5563658.998731227,
+          5932313.8907114845,
+          11707481.082152225,
+          11278052.564980555,
+          23816590.58426182,
+          20858910.192845646,
+          20439741.302958567,
+          12075163.756358447,
+          13746658.979330093,
+          14289486.086291904
+        ],
+        "litter_water_kg_m2": 0.12215493785689405
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.050413837472775176,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 78548.40896736096,
+        "soil_enthalpy_j_m2": [
+          5573719.578436913,
+          5941788.08765612,
+          11717435.100568118,
+          11278675.080153087,
+          23811368.568817154,
+          20857672.815217394,
+          20440128.67335418,
+          12075911.874026164,
+          13747853.690846484,
+          14291145.407770298
+        ],
+        "litter_water_kg_m2": 0.13429977742859078
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1869.3416799248505,
+        "litter_lw_j_m2": -227094.7930865932,
+        "snow_sensible_j_m2": 7526.391218987498,
+        "litter_sensible_j_m2": -1030428.6612013665,
+        "contact_to_snow_j_m2": 3992.3024087688163,
+        "soil_faces_j_m2": [
+          27641.438223903882,
+          17580.85851822252,
+          8106.661573586307,
+          -1847.3568423042932,
+          -2469.872014832899,
+          2752.143429844308,
+          3989.5210580960074,
+          3602.1506624828185,
+          2854.0329947749533,
+          1659.3214783856506
+        ],
+        "snow_sw_j_m2": 6408.775762539778,
+        "litter_sw_j_m2": 1289722.3615137835,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.004235733164909764,
+        "snow_melt_kg_m2": 0.016380572736606515,
+        "litter_drainage_kg_m2": 0.012144839571696748,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 12006.609229253256,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -5.551115123125783e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 4.9112713895738125e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 7.075868779793382e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 4.94765117764473e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.531060302630067e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.8965238268719986e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 3.2227944757323712e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.1059455573558807e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.105480234604329e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.2173586583230644e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.993982530431822e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.1832420316059142e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.140876500168815e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": -1.214306433183765e-17,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 44,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.050413837472775176,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 78548.40896736096,
+        "soil_enthalpy_j_m2": [
+          5573719.578436913,
+          5941788.08765612,
+          11717435.100568118,
+          11278675.080153087,
+          23811368.568817154,
+          20857672.815217394,
+          20440128.67335418,
+          12075911.874026164,
+          13747853.690846484,
+          14291145.407770298
+        ],
+        "litter_water_kg_m2": 0.13429977742859078
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.04229314297782582,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 76682.42389026549,
+        "soil_enthalpy_j_m2": [
+          5578216.282442708,
+          5949661.139718669,
+          11727461.307512457,
+          11279969.746291177,
+          23806502.861289866,
+          20856381.51333702,
+          20440482.38584497,
+          12076653.542033141,
+          13749042.092373203,
+          14292794.653144928
+        ],
+        "litter_water_kg_m2": 0.13877583759993722
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1323.6441813448157,
+        "litter_lw_j_m2": -198269.86721426374,
+        "snow_sensible_j_m2": 6278.001299397707,
+        "litter_sensible_j_m2": -807010.2534706433,
+        "contact_to_snow_j_m2": 3176.6653782595276,
+        "soil_faces_j_m2": [
+          21466.647142198333,
+          16969.94313639334,
+          9096.891073842877,
+          -929.3158704938138,
+          -2223.982008587287,
+          2641.7255187050173,
+          3933.027399086565,
+          3579.314908311017,
+          2837.6469013306164,
+          1649.2453746209096
+        ],
+        "snow_sw_j_m2": 3693.271630533755,
+        "litter_sw_j_m2": 1026564.2344551088,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.0036446343236029998,
+        "snow_melt_kg_m2": 0.008120694494949359,
+        "litter_drainage_kg_m2": 0.0044760601713463586,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 10331.080453685076,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 1.734723475976807e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 4.7066350816749036e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -4.2086867324542254e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -1.0393705451861024e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.7662387108430266e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.2868107407703064e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.2800926419440657e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.999947122996673e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.996742740739137e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.4044417184777558e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.334207576699555e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.624955055187456e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.364395398530178e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 8.239936510889834e-17,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 45,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.04229314297782582,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 76682.42389026549,
+        "soil_enthalpy_j_m2": [
+          5578216.282442708,
+          5949661.139718669,
+          11727461.307512457,
+          11279969.746291177,
+          23806502.861289866,
+          20856381.51333702,
+          20440482.38584497,
+          12076653.542033141,
+          13749042.092373203,
+          14292794.653144928
+        ],
+        "litter_water_kg_m2": 0.13877583759993722
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.03532748570306444,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 78101.9383974013,
+        "soil_enthalpy_j_m2": [
+          5583276.867942865,
+          5956094.411442856,
+          11737206.913845219,
+          11281830.439631477,
+          23802013.093486257,
+          20855048.927104216,
+          20440802.96011682,
+          12077387.814252988,
+          13750224.01586604,
+          14294433.919123596
+        ],
+        "litter_water_kg_m2": 0.14256980440103506
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1155.8168469147558,
+        "litter_lw_j_m2": -198573.37116470898,
+        "snow_sensible_j_m2": 5463.340117826408,
+        "litter_sensible_j_m2": -806964.1192190554,
+        "contact_to_snow_j_m2": 2764.4211304707887,
+        "soil_faces_j_m2": [
+          21153.838824217153,
+          16093.253324062483,
+          9659.98159987517,
+          -85.62473288101737,
+          -1946.3180731642803,
+          2543.4497304447864,
+          3876.0359632327745,
+          3555.4616913611185,
+          2821.1894715124827,
+          1639.2659786698175
+        ],
+        "snow_sw_j_m2": 3184.1967401105767,
+        "litter_sw_j_m2": 1029609.597520742,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.0031716904736635984,
+        "snow_melt_kg_m2": 0.006965657274761361,
+        "litter_drainage_kg_m2": 0.0037939668010977703,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 8990.473816646821,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -1.9081958235744878e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 2.0463630789890885e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -3.501554601825774e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 2.7685018721967936e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.547473508864641e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.9802971463795984e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.638795765757095e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.042259777430445e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.577382136019878e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.1368123270804062e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.6107045414391905e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -6.830532583990134e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.9324488675920293e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 6.635317295611287e-17,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 46,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.03532748570306444,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 78101.9383974013,
+        "soil_enthalpy_j_m2": [
+          5583276.867942865,
+          5956094.411442856,
+          11737206.913845219,
+          11281830.439631477,
+          23802013.093486257,
+          20855048.927104216,
+          20440802.96011682,
+          12077387.814252988,
+          13750224.01586604,
+          14294433.919123596
+        ],
+        "litter_water_kg_m2": 0.14256980440103506
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.031974382471337146,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 75110.1431776936,
+        "soil_enthalpy_j_m2": [
+          5583992.101374168,
+          5961086.236803613,
+          11746481.078645667,
+          11284144.121820057,
+          23797910.29122009,
+          20853687.368246086,
+          20441091.25060464,
+          12078113.857793236,
+          13751399.264971731,
+          14296063.291200334
+        ],
+        "litter_water_kg_m2": 0.14336573710982145
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1164.045750488012,
+        "litter_lw_j_m2": -185920.62456352406,
+        "snow_sensible_j_m2": 4347.6758455455965,
+        "litter_sensible_j_m2": -580306.8854136637,
+        "contact_to_snow_j_m2": 2272.711570787225,
+        "soil_faces_j_m2": [
+          15649.499867328204,
+          14934.266436027607,
+          9942.441075271261,
+          668.2762748240355,
+          -1645.4059137648567,
+          2457.396352383264,
+          3818.955210506199,
+          3530.6647226820824,
+          2804.621182443191,
+          1629.3720767426455
+        ],
+        "snow_sw_j_m2": 2057.7370501346263,
+        "litter_sw_j_m2": 780892.4030439451,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.0025571705229408903,
+        "snow_melt_kg_m2": 0.003353103231727351,
+        "litter_drainage_kg_m2": 0.0007959327087864495,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 7248.5555643282705,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 5.767955557622884e-17,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -4.888534022029489e-12,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -7.404423740808852e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 2.344677341170609e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.1827872842550278e-11,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.1175416148034856e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.079485607799143e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.7493675841251388e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.1922841016203165e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.971329766092822e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.756149665918201e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -8.635879567009397e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.0197392081608996e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": -5.963111948670274e-17,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 47,
+      "outcome": "PhaseCandidate",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.031974382471337146,
+        "snow_enthalpy_j_m2": 0.0,
+        "litter_enthalpy_j_m2": 75110.1431776936,
+        "soil_enthalpy_j_m2": [
+          5583992.101374168,
+          5961086.236803613,
+          11746481.078645667,
+          11284144.121820057,
+          23797910.29122009,
+          20853687.368246086,
+          20441091.25060464,
+          12078113.857793236,
+          13751399.264971731,
+          14296063.291200334
+        ],
+        "litter_water_kg_m2": 0.14336573710982145
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.029421908169881657,
+        "snow_enthalpy_j_m2": -1.465084826560739,
+        "litter_enthalpy_j_m2": 75366.29033596751,
+        "soil_enthalpy_j_m2": [
+          5585747.832039352,
+          5964905.4042235715,
+          11755077.85054848,
+          11286796.680981029,
+          23794197.251051955,
+          20852308.61179034,
+          20441348.41324302,
+          12078830.952975884,
+          13752567.622944249,
+          14297682.843040971
+        ],
+        "litter_water_kg_m2": 0.14405903373252035
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.00048,
+        "endpoint_enthalpy_j_m2": -1.465084826560739,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1068.169371233951,
+        "litter_lw_j_m2": -185993.96561217008,
+        "snow_sensible_j_m2": 3977.0465837660918,
+        "litter_sensible_j_m2": -578442.8144353447,
+        "contact_to_snow_j_m2": 2075.4810287712207,
+        "soil_faces_j_m2": [
+          15494.600159236534,
+          13738.869494056125,
+          9919.702074097822,
+          1322.9301712913066,
+          -1329.6289896702338,
+          2383.4111784623583,
+          3762.167634191739,
+          3505.0049958096897,
+          2787.909813151073,
+          1619.551840638798
+        ],
+        "snow_sw_j_m2": 1877.5585602324293,
+        "litter_sw_j_m2": 782031.724640464,
+        "snow_condensation_kg_m2": 0.0,
+        "snow_evaporation_kg_m2": 0.002339177678756587,
+        "snow_melt_kg_m2": 0.0030324743014554915,
+        "litter_drainage_kg_m2": 0.000693296622698902,
+        "snow_condensation_enthalpy_j_m2": 0.0,
+        "snow_evaporation_enthalpy_j_m2": 6630.633048203421,
+        "litter_condensation_kg_m2": 0.0,
+        "litter_evaporation_kg_m2": 0.0,
+        "litter_condensation_enthalpy_j_m2": 0.0,
+        "litter_evaporation_enthalpy_j_m2": 0.0
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": 3.469446951953614e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -1.5830892152735032e-11,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 1.2633449841814581e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 3.21779225487262e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.566107574850321e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 6.129084795247763e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0473740985617042e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.766217560041696e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.6167177818715572e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -9.258656064048409e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0687926987884566e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 5.334413799573667e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.9188064470654353e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 3.2526065174565133e-19,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 48,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.029421908169881657,
+        "snow_enthalpy_j_m2": -1.465084826560739,
+        "litter_enthalpy_j_m2": 75366.29033596751,
+        "soil_enthalpy_j_m2": [
+          5585747.832039352,
+          5964905.4042235715,
+          11755077.85054848,
+          11286796.680981029,
+          23794197.251051955,
+          20852308.61179034,
+          20441348.41324302,
+          12078830.952975884,
+          13752567.622944249,
+          14297682.843040971
+        ],
+        "litter_water_kg_m2": 0.14405903373252035
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.02668132324842553,
+        "snow_enthalpy_j_m2": -59.25019472297661,
+        "litter_enthalpy_j_m2": 65635.42182051213,
+        "soil_enthalpy_j_m2": [
+          5574766.79474521,
+          5966034.219309957,
+          11762795.27897766,
+          11289677.003609983,
+          23790869.072103083,
+          20850923.712262236,
+          20441575.868069574,
+          12079538.492280694,
+          13753728.859832473,
+          14299292.636208778
+        ],
+        "litter_water_kg_m2": 0.14405903373252035
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.002740584921456124,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 7763.271002872006,
+        "snow_lw_j_m2": -1205.20513878651,
+        "litter_lw_j_m2": -160672.0826919461,
+        "snow_sensible_j_m2": 6265.279138921224,
+        "litter_sensible_j_m2": -349331.1157774094,
+        "contact_to_snow_j_m2": 1516.8581162103465,
+        "soil_faces_j_m2": [
+          -261.52543924930853,
+          10719.511854890194,
+          9590.696768507669,
+          1873.2683393453833,
+          -1007.054289608615,
+          2321.1246592710513,
+          3706.024187394647,
+          3478.569360844675,
+          2771.030056023287,
+          1609.7931677999409
+        ],
+        "snow_sw_j_m2": 1128.553776630537,
+        "litter_sw_j_m2": 501527.6626308606
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -3.469446951953614e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -7.275957614183426e-12,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 5.915126166655682e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -2.446540747769177e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.710294211283326e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.8470700524630956e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.271214493201114e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.874859875300899e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.8783794075716287e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.4488144845236093e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.1742940841941163e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 9.126779332291335e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 7.220933184726164e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 49,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.02668132324842553,
+        "snow_enthalpy_j_m2": -59.25019472297661,
+        "litter_enthalpy_j_m2": 65635.42182051213,
+        "soil_enthalpy_j_m2": [
+          5574766.79474521,
+          5966034.219309957,
+          11762795.27897766,
+          11289677.003609983,
+          23790869.072103083,
+          20850923.712262236,
+          20441575.868069574,
+          12079538.492280694,
+          13753728.859832473,
+          14299292.636208778
+        ],
+        "litter_water_kg_m2": null
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.024070457115318765,
+        "snow_enthalpy_j_m2": -53.6535595209683,
+        "litter_enthalpy_j_m2": 65632.16016117977,
+        "soil_enthalpy_j_m2": [
+          5567418.441147503,
+          5964698.909035754,
+          11769113.461058745,
+          11292652.761554195,
+          23787913.172234394,
+          20849542.842940614,
+          20441775.25877178,
+          12080235.978182597,
+          13754882.73895785,
+          14300892.72018754
+        ],
+        "litter_water_kg_m2": 0.14405903373252035
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0026108661331067638,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 7395.661590938216,
+        "snow_lw_j_m2": -1151.590128870297,
+        "litter_lw_j_m2": -160407.78662743495,
+        "snow_sensible_j_m2": 6034.010127421722,
+        "litter_sensible_j_m2": -340173.55479717685,
+        "contact_to_snow_j_m2": 1452.8652252638572,
+        "soil_faces_j_m2": [
+          -75.65332869413001,
+          7272.700269008716,
+          8608.010543221792,
+          2289.8284621358357,
+          -685.9294820779223,
+          2269.9703865989923,
+          3650.839708236965,
+          3451.4490060563858,
+          2753.963104151363,
+          1600.0839787710856
+        ],
+        "snow_sw_j_m2": 1065.9730023249388,
+        "litter_sw_j_m2": 501955.2916618493
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -1.3010426069826053e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 4.092726157978177e-12,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": -1.4838974493613932e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -3.3378455555066466e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.0699295671656728e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.2573764252010733e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.3942448024172336e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.2562850315589458e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.60184754349757e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.6062025426654145e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.6616468201391399e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -3.1141098588705063e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.0098119673784822e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 50,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.024070457115318765,
+        "snow_enthalpy_j_m2": -53.6535595209683,
+        "litter_enthalpy_j_m2": 65632.16016117977,
+        "soil_enthalpy_j_m2": [
+          5567418.441147503,
+          5964698.909035754,
+          11769113.461058745,
+          11292652.761554195,
+          23787913.172234394,
+          20849542.842940614,
+          20441775.25877178,
+          12080235.978182597,
+          13754882.73895785,
+          14300892.72018754
+        ],
+        "litter_water_kg_m2": null
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.022206252558895474,
+        "snow_enthalpy_j_m2": -92.70672602348677,
+        "litter_enthalpy_j_m2": 59231.08953560959,
+        "soil_enthalpy_j_m2": [
+          5553435.205081086,
+          5961276.693826739,
+          11773880.71773572,
+          11295582.211565511,
+          23785308.234947123,
+          20848175.121926066,
+          20441948.409553833,
+          12080923.019855008,
+          13756029.022694962,
+          14302483.132661792
+        ],
+        "litter_water_kg_m2": 0.14405903373252035
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0018642045564232865,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 5277.5221431509135,
+        "snow_lw_j_m2": -1720.7501633679167,
+        "litter_lw_j_m2": -170158.8242447212,
+        "snow_sensible_j_m2": 5273.813749021274,
+        "litter_sensible_j_m2": -74378.46145296063,
+        "contact_to_snow_j_m2": 1215.8274510801741,
+        "soil_faces_j_m2": [
+          -10084.51422313271,
+          3898.721843293282,
+          7320.937052305956,
+          2553.6803753252043,
+          -375.76963598719345,
+          2229.167651309952,
+          3596.888665840648,
+          3423.7378837837123,
+          2736.696211372537,
+          1590.4124742564295
+        ],
+        "snow_sw_j_m2": 469.57793991486284,
+        "litter_sw_j_m2": 229267.5283000589
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -4.119968255444917e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": 6.821210263296962e-13,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 2.3101165425032377e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": 8.22319634607993e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.9713191906921566e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -5.1140887080691755e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.289120170142269e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.6122506824322045e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.739681465551257e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.508365236688405e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -7.316884875763208e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.270987119525671e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.145931598031893e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    },
+    {
+      "ordinal": 51,
+      "outcome": "ColdComplete",
+      "status": "PASS",
+      "raw_pre": {
+        "snow_mass_kg_m2": 0.022206252558895474,
+        "snow_enthalpy_j_m2": -92.70672602348677,
+        "litter_enthalpy_j_m2": 59231.08953560959,
+        "soil_enthalpy_j_m2": [
+          5553435.205081086,
+          5961276.693826739,
+          11773880.71773572,
+          11295582.211565511,
+          23785308.234947123,
+          20848175.121926066,
+          20441948.409553833,
+          12080923.019855008,
+          13756029.022694962,
+          14302483.132661792
+        ],
+        "litter_water_kg_m2": null
+      },
+      "raw_post": {
+        "snow_mass_kg_m2": 0.020350720775418378,
+        "snow_enthalpy_j_m2": -85.06080626202713,
+        "litter_enthalpy_j_m2": 59225.21683796211,
+        "soil_enthalpy_j_m2": [
+          5542933.411818741,
+          5956374.054655894,
+          11776924.85977899,
+          11298329.315347187,
+          23783024.88587596,
+          20846828.442537457,
+          20442097.27907012,
+          12081599.328709425,
+          13757167.477564286,
+          14304063.900015503
+        ],
+        "litter_water_kg_m2": 0.14405903373252035
+      },
+      "gross_operands": {
+        "endpoint_mass_kg_m2": 0.0,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "sublimation_kg_m2": 0.0018555317834770928,
+        "frost_vapor_j_m2": 0.0,
+        "sublimation_vapor_j_m2": 5252.876891608022,
+        "snow_lw_j_m2": -1718.0736743553466,
+        "litter_lw_j_m2": -169899.97878775463,
+        "snow_sensible_j_m2": 5299.708973795271,
+        "litter_sensible_j_m2": -67935.98376589129,
+        "contact_to_snow_j_m2": 1218.760963803955,
+        "soil_faces_j_m2": [
+          -9698.814474250597,
+          802.978788091508,
+          5705.617958938986,
+          2661.475915671514,
+          -85.62786601642972,
+          2197.721205142823,
+          3544.4005937501393,
+          3395.5310774611335,
+          2719.2222230295115,
+          1580.7673537069472
+        ],
+        "snow_sw_j_m2": 460.12654812560436,
+        "litter_sw_j_m2": 229350.0363455517
+      },
+      "computed_residuals": {
+        "snow_mass_kg_m2": {
+          "value": -3.469446951953614e-18,
+          "tolerance": 1e-09,
+          "passes": true
+        },
+        "snow_enthalpy_j_m2": {
+          "value": -2.0463630789890885e-12,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "litter_enthalpy_j_m2": {
+          "value": 1.000444171950221e-10,
+          "tolerance": 1e-06,
+          "passes": true
+        },
+        "soil_enthalpy_j_m2": [
+          {
+            "value": -2.67959876509849e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 2.4383552954532206e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 8.362803782802075e-10,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.2023861017951276e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -4.431512934388593e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.4670149539597332e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -2.006800059461966e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": -1.3746557669946924e-08,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 1.7771526472643018e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          },
+          {
+            "value": 4.7025423555169255e-09,
+            "tolerance": 1e-06,
+            "passes": true
+          }
+        ]
+      },
+      "litter_water_residual": {
+        "value": 0.0,
+        "tolerance": 1e-09,
+        "passes": true
+      },
+      "missing_required_lineage": []
+    }
+  ],
+  "worst_computed_residual": {
+    "field": "soil_enthalpy_6_j_m2",
+    "ordinal": 38,
+    "absolute_value": 3.386412572581321e-08
+  }
+}

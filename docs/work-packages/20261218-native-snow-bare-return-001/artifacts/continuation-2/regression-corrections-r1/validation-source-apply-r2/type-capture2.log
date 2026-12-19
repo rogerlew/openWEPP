@@ -1,0 +1,61 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: unreachable statement
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7607:9
+     |
+7599 | /         match fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0) {
+7600 | |             Err(error) => panic!("warm thin error: {error:?}"),
+7601 | |             Ok(FineOutcome::WithdrawalSupportLimited { .. }) => panic!("warm thin withdrawal"),
+7602 | |             Ok(FineOutcome::ThermalSupportLimited { .. }) => panic!("warm thin thermal"),
+...    |
+7605 | |             Ok(FineOutcome::Complete(_)) => panic!("warm thin complete"),
+7606 | |         }
+     | |_________- any code following this `match` expression is unreachable, as all arms diverge
+7607 |           let mut cold_ice = dry;
+     |           ^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+     |
+     = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5634:13
+     |
+5634 |         let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+     |             ----^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+error[E0004]: non-exhaustive patterns: `Ok(native_ground::FineOutcome::GuardFailure { .. })` not covered
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:7599:15
+     |
+7599 |         match fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0) {
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ pattern `Ok(native_ground::FineOutcome::GuardFailure { .. })` not covered
+     |
+note: `std::result::Result<native_ground::FineOutcome, native_ground::NativeGroundError>` defined here
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:557:0
+    ::: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:561:4
+     |
+     = note: not covered
+     = note: the matched value is of type `std::result::Result<native_ground::FineOutcome, native_ground::NativeGroundError>`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+     |
+7605 ~             Ok(FineOutcome::Complete(_)) => panic!("warm thin complete"),
+7606 ~             Ok(native_ground::FineOutcome::GuardFailure { .. }) => todo!(),
+     |
+
+warning: variable does not need to be mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10063:28
+      |
+10063 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            ----^^^^^
+      |                            |
+      |                            help: remove this `mut`
+
+For more information about this error, try `rustc --explain E0004`.
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 3 warnings
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error; 3 warnings emitted
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

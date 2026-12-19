@@ -1,0 +1,1 @@
+cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/source.before.diff docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-full-r9/source.after.diff 

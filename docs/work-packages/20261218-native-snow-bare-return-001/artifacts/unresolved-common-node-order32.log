@@ -1,0 +1,54 @@
+0 8672
+300 8672
+600 8672
+900 8672
+1200 8672
+1500 8672
+1800 8672
+2100 8672
+2400 8672
+2700 8672
+3000 8672
+3300 8672
+3600 8672
+3900 8672
+4200 8672
+4500 8672
+4800 8672
+5100 8672
+5400 8672
+5700 8672
+6000 8672
+6300 8672
+6600 8672
+6900 8672
+7200 8672
+7500 8672
+7800 8672
+8100 8672
+8400 8672
+{'raw': '/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order32-raw.npz', 'residual_abs_min': 0.0, 'residual_abs_max': 2.99571478734606e-12, 'worst_residual_index': (113, 1, 31, 2)}
+passive (8672, 2, 33, 5) (8672, 2, 33, 4)
+	Command being timed: ".venv/bin/python docs/work-packages/20261218-native-snow-bare-return-001/artifacts/capture_unresolved_common_node_support_order32.py 32"
+	User time (seconds): 7873.06
+	System time (seconds): 26.87
+	Percent of CPU this job got: 797%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 16:31.15
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 218616
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 11494441
+	Voluntary context switches: 16930
+	Involuntary context switches: 38390
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 86472
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

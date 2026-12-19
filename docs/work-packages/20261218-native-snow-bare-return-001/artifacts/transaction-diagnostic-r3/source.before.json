@@ -1,0 +1,10 @@
+{
+  "crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v3.bin": "620907c850a6f374c59727c9fc144eefd6a4c12e7cd48c5f0aed057205fa8dfa",
+  "crates/openwepp-hillslope-orchestrator/src/lib.rs": "631801f502bf4ee47e04653c1e5a29de0ac683331e43aa15032e8a3490f96566",
+  "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "7cf77767298a9cf97b711db3a6bb63c9b4120270d36fcdf7e2d7c06b8c14bb3b",
+  "crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs": "07ceedb209a247acded4f56451ead519ee26e3c032e5cfe12f0911c39a1be604",
+  "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "59cecd4465d47f820cbfa18867a8e69ea889406d9f1ff24c989459ad7292e252",
+  "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs": "c601eb523f14e9138cbb1560153d6521feb4dc5ee34066b27541b6137217cb5e",
+  "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs": "ee09aadb4b0c7e3debaa32ae369c2d7ef94e94d24d60cd68b6ae3583f0d50147",
+  "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "537c190659e27fa32b1f5879863bf3d285b3f440099e8fbd215a8fdef324da84"
+}

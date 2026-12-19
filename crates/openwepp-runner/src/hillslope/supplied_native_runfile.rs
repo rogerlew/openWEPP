@@ -22,8 +22,9 @@ use crate::shared::{
 
 use super::supplied_native::{self, SuppliedNativeGroundRunV1};
 use super::supplied_native_publication::{
-    AtomicCreateOnly, NativeDayPublication, atomic_create_only, preview_native_day_manifest,
-    publish_native_day, read_regular, recover_authenticated_native_day,
+    AtomicCreateOnly, NativeDayPublication, atomic_create_only,
+    authenticated_v4_checkpoint_witness, preview_native_day_manifest, publish_native_day,
+    read_regular, recover_authenticated_native_day,
 };
 
 const NATIVE_KEY: &str = "supplied_native_ground_v1";
@@ -238,9 +239,6 @@ fn supplied_restart_option(
         }
         index += 1;
     }
-    if stop && resume.is_some() {
-        return Err(admission("supplied_native_v2.restart_argument"));
-    }
     let resume = match (resume, expected_digest) {
         (Some(path), Some(digest)) if is_canonical_sha256(&digest) => Some((path, digest)),
         (None, None) => None,
@@ -339,6 +337,9 @@ pub(super) fn select_and_execute(
             &envelopes,
         )
         .map_err(|_| admission("supplied_native_v2.cold_run"))?;
+        // Freshly requalified parameter custody used only to authenticate V4
+        // committed sinks during recovery; checkpoint bytes never supply it.
+        let fresh_column = supplied_native::initial_column(&projection.common).map_err(convert)?;
         let mut frame = supplied_native::initial_frame(&projection.common).map_err(convert)?;
         let run_digest = sha256_bytes_hex(&runfile_bytes);
         let supplied_digest = sha256_bytes_hex(&supplied_bytes);
@@ -471,6 +472,7 @@ pub(super) fn select_and_execute(
                         runfile_sha256: &run_digest,
                         supplied_pointer: &config.supplied_pointer,
                         sink_bytes: &sink,
+                        v4_parameters: Some(&fresh_column.parameters),
                     };
                     if preview_native_day_manifest(&publication).map_err(sink_commit)? != manifest {
                         return Err(admission("supplied_native_v2.restart_prefix"));
@@ -482,18 +484,58 @@ pub(super) fn select_and_execute(
                             &projection.common,
                             context.committed_day_ordinal,
                         )?;
+                    let expected_v4 = authenticated_v4_checkpoint_witness(
+                        &sink,
+                        &context.committed_sink_sha256,
+                        &fresh_column.parameters,
+                        context
+                            .committed_day_ordinal
+                            .checked_add(1)
+                            .and_then(|day| day.checked_mul(48))
+                            .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
+                    )
+                    .map_err(sink_commit)?;
+                    let restore_inputs = DirectSuppliedNativeV2RestoreInputs {
+                        cold_run: &cold_run,
+                        percolation: &percolation,
+                        subsurface: &subsurface,
+                        expected_supplied_receipt_ids: &expected_receipt_ids,
+                        expected_request_interval_ids: &expected_request_interval_ids,
+                        expected_v4: expected_v4.as_ref(),
+                    };
+                    // Authenticate every checkpoint predicate on an isolated
+                    // frame before a final-only stop may return.  A poison
+                    // must retain its admission precedence without installing
+                    // owner/stress state or linking staged publication.
+                    let mut validation_frame = frame.clone();
+                    validation_frame
+                        .restore_supplied_native_v2_checkpoint_bytes(
+                            0,
+                            &checkpoint,
+                            &context,
+                            &restore_inputs,
+                        )
+                        .map_err(
+                            |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                                source: error,
+                            },
+                        )?;
+                    let next_index = usize::try_from(
+                        context
+                            .committed_day_ordinal
+                            .checked_add(1)
+                            .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
+                    )
+                    .map_err(|_| admission("supplied_native_v2.restart_cursor"))?;
+                    if stop_after_commit && next_index.checked_add(1) == Some(packets.len()) {
+                        return Err(admission("supplied_native_v2.restart_final_stop"));
+                    }
                     frame
                         .restore_supplied_native_v2_checkpoint_bytes(
                             0,
                             &checkpoint,
                             &context,
-                            &DirectSuppliedNativeV2RestoreInputs {
-                                cold_run: &cold_run,
-                                percolation: &percolation,
-                                subsurface: &subsurface,
-                                expected_supplied_receipt_ids: &expected_receipt_ids,
-                                expected_request_interval_ids: &expected_request_interval_ids,
-                            },
+                            &restore_inputs,
                         )
                         .map_err(
                             |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
@@ -569,6 +611,7 @@ pub(super) fn select_and_execute(
                 runfile_sha256: &run_digest,
                 supplied_pointer: &config.supplied_pointer,
                 sink_bytes: &committed_sink,
+                v4_parameters: Some(&fresh_column.parameters),
             };
             if preview_native_day_manifest(&committed_publication).map_err(sink_commit)?
                 != committed_manifest
@@ -577,19 +620,57 @@ pub(super) fn select_and_execute(
             }
             let (expected_receipt_ids, expected_request_interval_ids) =
                 qualified_restart_prefix_ids(&projection.common, context.committed_day_ordinal)?;
+            let expected_v4 = authenticated_v4_checkpoint_witness(
+                &committed_sink,
+                &context.committed_sink_sha256,
+                &fresh_column.parameters,
+                context
+                    .committed_day_ordinal
+                    .checked_add(1)
+                    .and_then(|day| day.checked_mul(48))
+                    .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
+            )
+            .map_err(sink_commit)?;
+            let restore_inputs = DirectSuppliedNativeV2RestoreInputs {
+                cold_run: &cold_run,
+                percolation: &percolation,
+                subsurface: &subsurface,
+                expected_supplied_receipt_ids: &expected_receipt_ids,
+                expected_request_interval_ids: &expected_request_interval_ids,
+                expected_v4: expected_v4.as_ref(),
+            };
+            if !restored_from_transaction {
+                let mut validation_frame = frame.clone();
+                validation_frame
+                    .restore_supplied_native_v2_checkpoint_bytes(
+                        0,
+                        &checkpoint,
+                        &context,
+                        &restore_inputs,
+                    )
+                    .map_err(
+                        |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                            source: error,
+                        },
+                    )?;
+            }
+            let next_index = usize::try_from(
+                context
+                    .committed_day_ordinal
+                    .checked_add(1)
+                    .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
+            )
+            .map_err(|_| admission("supplied_native_v2.restart_cursor"))?;
+            if stop_after_commit && next_index.checked_add(1) == Some(packets.len()) {
+                return Err(admission("supplied_native_v2.restart_final_stop"));
+            }
             if !restored_from_transaction {
                 frame
                     .restore_supplied_native_v2_checkpoint_bytes(
                         0,
                         &checkpoint,
                         &context,
-                        &DirectSuppliedNativeV2RestoreInputs {
-                            cold_run: &cold_run,
-                            percolation: &percolation,
-                            subsurface: &subsurface,
-                            expected_supplied_receipt_ids: &expected_receipt_ids,
-                            expected_request_interval_ids: &expected_request_interval_ids,
-                        },
+                        &restore_inputs,
                     )
                     .map_err(
                         |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
@@ -639,7 +720,10 @@ pub(super) fn select_and_execute(
                 &supplied_digest,
                 "supplied_native_v2.binding_snapshot",
             )?;
-            let sink = if result.has_phase_continuation() {
+            let sink = if result.has_common_node_continuation() {
+                openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v4(&result)
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+            } else if result.has_phase_continuation() {
                 openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v3(&result)
                     .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?
             } else {
@@ -657,6 +741,9 @@ pub(super) fn select_and_execute(
                 runfile_sha256: &run_digest,
                 supplied_pointer: &config.supplied_pointer,
                 sink_bytes: &sink,
+                v4_parameters: result
+                    .has_common_node_continuation()
+                    .then(|| result.result().inventory().admitted_parameters()),
             };
             if stop_after_commit {
                 let manifest_bytes =
@@ -959,6 +1046,7 @@ pub(super) fn select_and_execute(
             runfile_sha256: &run_digest,
             supplied_pointer: &config.supplied_pointer,
             sink_bytes: &sink,
+            v4_parameters: None,
         })
         .map_err(sink_commit)?;
         frame = candidate;
@@ -1543,7 +1631,26 @@ fn valid_rfc3339_utc(value: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use openwepp_hillslope_orchestrator::supplied_native_contract::DirectGenericColdRunInput;
+    use openwepp_hillslope_orchestrator::{
+        DirectSuppliedNativeV2RestartContext, DirectSuppliedNativeV2RestoreInputs,
+    };
     use std::collections::BTreeMap;
+
+    #[test]
+    fn supplied_restart_option_allows_authenticated_resume_and_stop() {
+        let digest = "a".repeat(64);
+        let argv = vec![
+            "--supplied-native-resume".into(),
+            "checkpoint.json".into(),
+            "--supplied-native-checkpoint-sha256".into(),
+            digest.clone(),
+            "--supplied-native-stop-after-commit".into(),
+        ];
+        let (stop, resume) = super::supplied_restart_option(&argv).expect("combined flags");
+        assert!(stop);
+        assert_eq!(resume.expect("resume").1, digest);
+    }
     use std::fs;
     use std::path::{Path, PathBuf};
     use std::process::Command;
@@ -1658,6 +1765,156 @@ mod tests {
             "the full-May Direct/publication regression must retain the frozen V2 input"
         );
         CONTROL
+    }
+
+    const R8_CHAIN_A: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/work-packages/20261218-native-snow-bare-return-001/",
+        "artifacts/continuation-2/v4-restart-fixture/r8-chain/checkpoint-A"
+    );
+    const R8_THREE_DAY_A: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/work-packages/20261218-native-snow-bare-return-001/",
+        "artifacts/continuation-2/v4-restart-fixture/r8-three-day-a/checkpoint-A"
+    );
+    const R8_TERMINAL_SNOW_A: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/work-packages/20261218-native-snow-bare-return-001/",
+        "artifacts/continuation-2/v4-restart-fixture/r8-terminal-snow-a/checkpoint-A"
+    );
+
+    /// The R8 captures are authenticated CLI custody, not synthetic Rust
+    /// restart candidates.  Tests copy them before any poison/recovery work.
+    fn copy_fixture_tree(source: &Path, destination: &Path) {
+        fs::create_dir_all(destination).expect("fixture destination");
+        for entry in fs::read_dir(source).expect("fixture source") {
+            let entry = entry.expect("fixture entry");
+            let target = destination.join(entry.file_name());
+            let metadata = entry.metadata().expect("fixture metadata");
+            if metadata.is_dir() {
+                copy_fixture_tree(&entry.path(), &target);
+            } else {
+                fs::copy(entry.path(), target).expect("fixture file");
+            }
+        }
+    }
+
+    fn copied_r8_fixture(label: &str, source: &str) -> PathBuf {
+        let destination = test_dir(label);
+        copy_fixture_tree(Path::new(source), &destination);
+        // Test execution convention uses `native.run.toml`; preserve the
+        // captured runfile bytes (and therefore its authenticated digest).
+        fs::copy(
+            destination.join("case.run"),
+            destination.join("native.run.toml"),
+        )
+        .expect("captured runfile alias");
+        destination
+    }
+
+    fn r8_checkpoint(dir: &Path, interval: u64) -> PathBuf {
+        dir.join(format!(
+            "native-days/20240501/lane-000/day-{interval}.restart.json"
+        ))
+    }
+
+    fn r8_resume_argv(dir: &Path, checkpoint: &Path, stop: bool) -> Vec<String> {
+        let mut argv = native_argv(dir);
+        argv.extend([
+            "--supplied-native-resume".into(),
+            checkpoint.display().to_string(),
+            "--supplied-native-checkpoint-sha256".into(),
+            super::sha256_file_hex(checkpoint).expect("checkpoint digest"),
+        ]);
+        if stop {
+            argv.push("--supplied-native-stop-after-commit".into());
+        }
+        argv
+    }
+
+    /// Keep the complete captured restart custody internally consistent after
+    /// a semantic wrapper poison, so Direct rather than an outer digest guard
+    /// reaches the intended V4 admission predicate.
+    fn rebind_r8_checkpoint(
+        dir: &Path,
+        interval: u64,
+        mutate: impl FnOnce(&mut serde_json::Value),
+    ) -> PathBuf {
+        let checkpoint = r8_checkpoint(dir, interval);
+        let mut value: serde_json::Value =
+            serde_json::from_slice(&fs::read(&checkpoint).expect("captured checkpoint"))
+                .expect("captured checkpoint JSON");
+        mutate(&mut value);
+        let checkpoint_bytes = serde_json::to_vec(&value).expect("canonical poison checkpoint");
+        rebind_r8_checkpoint_bytes(dir, interval, &checkpoint_bytes)
+    }
+
+    fn rebind_r8_checkpoint_bytes(dir: &Path, interval: u64, checkpoint_bytes: &[u8]) -> PathBuf {
+        let checkpoint = r8_checkpoint(dir, interval);
+        fs::write(&checkpoint, checkpoint_bytes).expect("poison checkpoint");
+        let digest = format!("{:x}", sha2::Sha256::digest(checkpoint_bytes));
+        let transaction_path = checkpoint.with_extension("transaction.json");
+        let mut transaction: serde_json::Value =
+            serde_json::from_slice(&fs::read(&transaction_path).expect("captured transaction"))
+                .expect("captured transaction JSON");
+        transaction["checkpoint_sha256"] = serde_json::json!(digest);
+        let transaction_bytes = serde_json::to_vec(&transaction).expect("rebound transaction");
+        fs::write(&transaction_path, &transaction_bytes).expect("write transaction");
+        let envelope_path = checkpoint.with_extension("envelope.json");
+        let mut envelope: serde_json::Value =
+            serde_json::from_slice(&fs::read(&envelope_path).expect("captured envelope"))
+                .expect("captured envelope JSON");
+        envelope["checkpoint"] = serde_json::json!(checkpoint_bytes);
+        envelope["transaction"] = transaction;
+        fs::write(
+            &envelope_path,
+            serde_json::to_vec(&envelope).expect("rebound envelope"),
+        )
+        .expect("write envelope");
+        let marker_path = checkpoint.with_extension("marker.json");
+        let mut marker: serde_json::Value =
+            serde_json::from_slice(&fs::read(&marker_path).expect("captured marker"))
+                .expect("captured marker JSON");
+        marker["checkpoint_sha256"] = serde_json::json!(digest);
+        fs::write(
+            &marker_path,
+            serde_json::to_vec(&marker).expect("rebound marker"),
+        )
+        .expect("write marker");
+        checkpoint
+    }
+
+    fn assert_r8_atomic_direct_rejection(
+        dir: &Path,
+        checkpoint: &Path,
+        expected_field: &'static str,
+        final_only: bool,
+    ) {
+        let before = day_pair_bytes_for(dir, 20_240_501);
+        let manifest = dir.join("output/final.json");
+        let error = execute_native_with_argv(
+            dir,
+            manifest.clone(),
+            r8_resume_argv(dir, checkpoint, final_only),
+        )
+        .expect_err("semantic V4 poison must reject");
+        assert!(
+            matches!(
+                error,
+                HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                    source: openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
+                        field,
+                    }
+                } if field == expected_field
+            ),
+            "expected Direct typed {expected_field}, got {error:?}"
+        );
+        assert_eq!(
+            day_pair_bytes_for(dir, 20_240_501),
+            before,
+            "no day/output mutation"
+        );
+        assert!(!manifest.exists(), "no final publication");
     }
 
     fn native_request(dir: &Path, manifest_path: PathBuf) -> HillslopeRunRequest {
@@ -2307,7 +2564,7 @@ mod tests {
                 false,
                 "\"schema\":\"openwepp.supplied-native-v2-restart\"",
                 "\"schema\":\"foreign-supplied-native-v2-restart\"",
-                "checkpoint.binding",
+                "checkpoint.schema",
             ),
             (
                 "cursor",
@@ -2902,7 +3159,431 @@ mod tests {
     }
 
     #[test]
-    fn frozen_d8_checkpoint_resume_repeats_late_typed_failure_without_day_two_mutation() {
+    fn authentic_r8_v4_a_restore_executes_only_successors() {
+        let dir = copied_r8_fixture("r8-authentic-v4-a", R8_CHAIN_A);
+        let checkpoint = r8_checkpoint(&dir, 2);
+        let prefix = day_pair_bytes_for(&dir, 20_240_501);
+        assert!(prefix.contains_key("day-1.json"));
+        assert!(prefix.contains_key("day-2.json"));
+        let manifest = dir.join("output/final.json");
+        execute_native_with_argv(
+            &dir,
+            manifest.clone(),
+            r8_resume_argv(&dir, &checkpoint, false),
+        )
+        .expect("authentic V4 A fresh-process restore");
+        let completed = day_pair_bytes_for(&dir, 20_240_501);
+        for (name, bytes) in prefix {
+            assert_eq!(
+                completed.get(&name),
+                Some(&bytes),
+                "A prefix is not reexecuted: {name}"
+            );
+        }
+        assert!(completed.contains_key("day-3.json"));
+        assert!(completed.contains_key("day-4.json"));
+        assert!(
+            manifest.is_file(),
+            "successor completion publishes final manifest"
+        );
+    }
+
+    #[test]
+    fn authentic_r8_v4_a_semantic_metadata_poisons_reach_direct_before_mutation() {
+        for (label, mutate) in [
+            (
+                "basis",
+                Box::new(|checkpoint: &mut serde_json::Value| {
+                    checkpoint["v4_basis"]["id"] = serde_json::json!("foreign-basis");
+                }) as Box<dyn Fn(&mut serde_json::Value)>,
+            ),
+            (
+                "event-ids",
+                Box::new(|checkpoint: &mut serde_json::Value| {
+                    checkpoint["event_clock_ids"] = serde_json::json!([]);
+                }),
+            ),
+            (
+                "cursor",
+                Box::new(|checkpoint: &mut serde_json::Value| {
+                    checkpoint["clock_cursor"] = serde_json::json!(95_u64);
+                }),
+            ),
+            (
+                "duplicated-event-id",
+                Box::new(|checkpoint: &mut serde_json::Value| {
+                    let id = checkpoint["event_clock_ids"][0].clone();
+                    checkpoint["event_clock_ids"] = serde_json::json!([id.clone(), id]);
+                }),
+            ),
+            (
+                "historical-snow",
+                Box::new(|checkpoint: &mut serde_json::Value| {
+                    checkpoint["common_node"]["snow_ice_kg_m2"] = serde_json::json!(0.001);
+                }),
+            ),
+            (
+                "historical-common-enthalpy",
+                Box::new(|checkpoint: &mut serde_json::Value| {
+                    checkpoint["common_node"]["enthalpy_j_m2"] = serde_json::json!(54_506.0);
+                }),
+            ),
+            (
+                "historical-common-litter",
+                Box::new(|checkpoint: &mut serde_json::Value| {
+                    checkpoint["common_node"]["litter_total_kg_m2"] = serde_json::json!(0.2);
+                }),
+            ),
+        ] {
+            let dir = copied_r8_fixture(&format!("r8-v4-poison-{label}"), R8_CHAIN_A);
+            let checkpoint = rebind_r8_checkpoint(&dir, 2, |checkpoint| mutate(checkpoint));
+            assert_r8_atomic_direct_rejection(
+                &dir,
+                &checkpoint,
+                "supplied_native_v2.checkpoint.v4_custody",
+                false,
+            );
+        }
+    }
+
+    #[test]
+    fn authentic_r8_v4_a_v1_downgrade_is_rejected_after_canonical_rebinding() {
+        let dir = copied_r8_fixture("r8-v4-downgrade", R8_CHAIN_A);
+        let source = String::from_utf8(fs::read(r8_checkpoint(&dir, 2)).expect("checkpoint"))
+            .expect("checkpoint UTF-8");
+        let (v1, _) = source
+            .split_once(",\"v4_basis\":")
+            .expect("V4 wrapper metadata suffix");
+        let v1 = v1.replacen("\"version\":2", "\"version\":1", 1) + "}";
+        let checkpoint = rebind_r8_checkpoint_bytes(&dir, 2, v1.as_bytes());
+        assert_r8_atomic_direct_rejection(
+            &dir,
+            &checkpoint,
+            "supplied_native_v2.checkpoint.v4_version",
+            false,
+        );
+    }
+
+    #[test]
+    fn authentic_r8_v4_a_unknown_version_and_incomplete_v2_are_typed_and_atomic() {
+        let unknown_dir = copied_r8_fixture("r8-v4-unknown-version", R8_CHAIN_A);
+        let unknown_source =
+            String::from_utf8(fs::read(r8_checkpoint(&unknown_dir, 2)).expect("checkpoint"))
+                .expect("checkpoint UTF-8");
+        let unknown = unknown_source.replacen("\"version\":2", "\"version\":3", 1);
+        let unknown_checkpoint = rebind_r8_checkpoint_bytes(&unknown_dir, 2, unknown.as_bytes());
+        assert_r8_atomic_direct_rejection(
+            &unknown_dir,
+            &unknown_checkpoint,
+            "supplied_native_v2.checkpoint.version",
+            false,
+        );
+
+        let malformed_dir = copied_r8_fixture("r8-v4-unknown-malformed-body", R8_CHAIN_A);
+        let mut malformed: serde_json::Value = serde_json::from_slice(
+            &fs::read(r8_checkpoint(&malformed_dir, 2)).expect("checkpoint"),
+        )
+        .expect("checkpoint JSON");
+        malformed["version"] = serde_json::json!(3);
+        malformed["consumer_checkpoint"] = serde_json::json!([]);
+        let malformed_checkpoint = rebind_r8_checkpoint_bytes(
+            &malformed_dir,
+            2,
+            &serde_json::to_vec(&malformed).expect("malformed unsupported wrapper"),
+        );
+        assert_r8_atomic_direct_rejection(
+            &malformed_dir,
+            &malformed_checkpoint,
+            "supplied_native_v2.checkpoint.version",
+            false,
+        );
+
+        let missing_dir = copied_r8_fixture("r8-v4-missing-cursor", R8_CHAIN_A);
+        let missing_source =
+            String::from_utf8(fs::read(r8_checkpoint(&missing_dir, 2)).expect("checkpoint"))
+                .expect("checkpoint UTF-8");
+        let missing = missing_source.replacen(",\"clock_cursor\":96", "", 1);
+        let missing_checkpoint = rebind_r8_checkpoint_bytes(&missing_dir, 2, missing.as_bytes());
+        assert_r8_atomic_direct_rejection(
+            &missing_dir,
+            &missing_checkpoint,
+            "supplied_native_v2.checkpoint.deserialize",
+            false,
+        );
+
+        let unknown_field_dir = copied_r8_fixture("r8-v4-unknown-field", R8_CHAIN_A);
+        let unknown_field_source =
+            String::from_utf8(fs::read(r8_checkpoint(&unknown_field_dir, 2)).expect("checkpoint"))
+                .expect("checkpoint UTF-8");
+        let unknown_field = unknown_field_source
+            .strip_suffix('}')
+            .expect("top-level checkpoint close")
+            .to_owned()
+            + ",\"unrecognized_sc49_field\":0}";
+        let unknown_field_checkpoint =
+            rebind_r8_checkpoint_bytes(&unknown_field_dir, 2, unknown_field.as_bytes());
+        assert_r8_atomic_direct_rejection(
+            &unknown_field_dir,
+            &unknown_field_checkpoint,
+            "supplied_native_v2.checkpoint.deserialize",
+            false,
+        );
+    }
+
+    #[test]
+    fn authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic() {
+        let terminal_dir = copied_r8_fixture("r8-v4-terminal", R8_CHAIN_A);
+        let source = r8_checkpoint(&terminal_dir, 2);
+        let source = String::from_utf8(fs::read(source).expect("captured checkpoint bytes"))
+            .expect("checkpoint UTF-8");
+        let encoded = |value: &str| {
+            value
+                .bytes()
+                .map(|byte| byte.to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        };
+        let poisoned = source.replacen(
+            &encoded("82437.94289255988"),
+            &encoded("82437.94289255989"),
+            1,
+        );
+        assert_ne!(poisoned, source, "terminal-state token exists exactly once");
+        let terminal_checkpoint = rebind_r8_checkpoint_bytes(&terminal_dir, 2, poisoned.as_bytes());
+        assert_r8_atomic_direct_rejection(
+            &terminal_dir,
+            &terminal_checkpoint,
+            "supplied_native_v2.checkpoint.v4_terminal",
+            false,
+        );
+
+        let cover_dir = copied_r8_fixture("r8-v4-terminal-cover", R8_CHAIN_A);
+        let cover_source = r8_checkpoint(&cover_dir, 2);
+        let cover_source = String::from_utf8(fs::read(cover_source).expect("checkpoint bytes"))
+            .expect("checkpoint UTF-8");
+        let cover_poison = replace_consumer_checkpoint_token(
+            &cover_source,
+            "\"fraction\":0.0,\"history_kg_m2\":0.0",
+            "\"fraction\":0.1,\"history_kg_m2\":0.0",
+        );
+        let cover_checkpoint = rebind_r8_checkpoint_bytes(&cover_dir, 2, cover_poison.as_bytes());
+        assert_r8_atomic_direct_rejection(
+            &cover_dir,
+            &cover_checkpoint,
+            "supplied_native_v2.checkpoint.v4_terminal",
+            false,
+        );
+
+        let final_dir = copied_r8_fixture("r8-v4-final-precedence", R8_THREE_DAY_A);
+        let final_checkpoint = rebind_r8_checkpoint(&final_dir, 2, |checkpoint| {
+            checkpoint["v4_basis"]["id"] = serde_json::json!("foreign-basis");
+        });
+        assert_r8_atomic_direct_rejection(
+            &final_dir,
+            &final_checkpoint,
+            "supplied_native_v2.checkpoint.v4_custody",
+            true,
+        );
+    }
+
+    #[test]
+    fn authentic_r8_v4_terminal_snow_witness_and_final_only_poison_precedence() {
+        let valid_dir = copied_r8_fixture("r8-v4-terminal-snow", R8_TERMINAL_SNOW_A);
+        let checkpoint = r8_checkpoint(&valid_dir, 2);
+        let before = day_pair_bytes_for(&valid_dir, 20_240_501);
+        let final_only = execute_native_with_argv(
+            &valid_dir,
+            valid_dir.join("output/final.json"),
+            r8_resume_argv(&valid_dir, &checkpoint, true),
+        )
+        .expect_err("authenticated present-snow checkpoint has only the final day left");
+        assert!(matches!(
+            final_only,
+            HillslopeCliError::SuppliedNativeGroundAdmission {
+                source: SuppliedNativeGroundAdmissionError::Schema {
+                    field: "supplied_native_v2.restart_final_stop"
+                }
+            }
+        ));
+        assert_eq!(day_pair_bytes_for(&valid_dir, 20_240_501), before);
+
+        let poison_dir = copied_r8_fixture("r8-v4-terminal-snow-poison", R8_TERMINAL_SNOW_A);
+        let source =
+            String::from_utf8(fs::read(r8_checkpoint(&poison_dir, 2)).expect("checkpoint"))
+                .expect("checkpoint UTF-8");
+        let poison = replace_consumer_checkpoint_token(
+            &source,
+            "\"upper_mass_kg_m2\":1.0",
+            "\"upper_mass_kg_m2\":1.1",
+        );
+        let checkpoint = rebind_r8_checkpoint_bytes(&poison_dir, 2, poison.as_bytes());
+        let poison_before = day_pair_bytes_for(&poison_dir, 20_240_501);
+        let poison_error = execute_native_with_argv(
+            &poison_dir,
+            poison_dir.join("output/final.json"),
+            r8_resume_argv(&poison_dir, &checkpoint, true),
+        );
+        assert!(matches!(
+            poison_error,
+            Err(HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                source: openwepp_hillslope_orchestrator::DirectRuntimeError::NativeGroundAdmission(
+                    openwepp_hillslope_orchestrator::NativeGroundError::Invalid(
+                        "occupied snow checkpoint material"
+                    )
+                )
+            })
+        ));
+        assert_eq!(day_pair_bytes_for(&poison_dir, 20_240_501), poison_before);
+    }
+
+    #[test]
+    fn authentic_r8_v4_a_staged_and_committed_recovery_resume_once() {
+        for (label, remove_marker) in [("committed", false), ("staged", true)] {
+            let dir = copied_r8_fixture(&format!("r8-v4-{label}-recovery"), R8_CHAIN_A);
+            let checkpoint = r8_checkpoint(&dir, 2);
+            let prefix = day_pair_bytes_for(&dir, 20_240_501);
+            if remove_marker {
+                fs::remove_file(checkpoint.with_extension("marker.json"))
+                    .expect("remove marker to exercise staged recovery");
+            }
+            let report = execute_native_with_argv(
+                &dir,
+                dir.join("output/final.json"),
+                r8_resume_argv(&dir, &checkpoint, true),
+            )
+            .expect("authenticated recovery executes exactly successor B");
+            assert!(
+                report
+                    .optional_outputs
+                    .iter()
+                    .any(|path| path.to_string_lossy().ends_with("day-3.restart.json")),
+                "{label} emits only the successor checkpoint"
+            );
+            let after = day_pair_bytes_for(&dir, 20_240_501);
+            for (name, bytes) in prefix {
+                assert_eq!(after.get(&name), Some(&bytes), "{label} retains A {name}");
+            }
+            assert!(after.contains_key("day-3.json"), "{label} executes B");
+            assert!(!after.contains_key("day-4.json"), "{label} stops before C");
+        }
+    }
+
+    #[test]
+    fn authentic_r8_v4_a_successor_late_publication_retry_never_replays_a() {
+        let dir = copied_r8_fixture("r8-v4-successor-final-retry", R8_CHAIN_A);
+        let a = r8_checkpoint(&dir, 2);
+        let a_prefix = day_pair_bytes_for(&dir, 20_240_501);
+        let b_report = execute_native_with_argv(
+            &dir,
+            dir.join("output/final.json"),
+            r8_resume_argv(&dir, &a, true),
+        )
+        .expect("A resumes to one committed successor B");
+        let b = b_report
+            .optional_outputs
+            .iter()
+            .find(|path| path.to_string_lossy().ends_with("day-3.restart.json"))
+            .cloned()
+            .expect("successor B checkpoint");
+        let before_final = day_pair_bytes_for(&dir, 20_240_501);
+        set_test_final_manifest_failure(true, false);
+        let final_manifest = dir.join("output/final.json");
+        let error = execute_native_with_argv(
+            &dir,
+            final_manifest.clone(),
+            r8_resume_argv(&dir, &b, false),
+        )
+        .expect_err("late final publication fault");
+        set_test_final_manifest_failure(false, false);
+        assert!(error.to_string().contains("injected final-manifest"));
+        let after_fault = day_pair_bytes_for(&dir, 20_240_501);
+        for (name, bytes) in &a_prefix {
+            assert_eq!(
+                after_fault.get(name),
+                Some(bytes),
+                "A remains immutable: {name}"
+            );
+        }
+        assert!(
+            after_fault.contains_key("day-4.json"),
+            "C committed before late fault"
+        );
+        assert!(
+            !final_manifest.exists(),
+            "late fault leaves no final manifest"
+        );
+        execute_native_with_argv(
+            &dir,
+            final_manifest.clone(),
+            r8_resume_argv(&dir, &b, false),
+        )
+        .expect("one authenticated retry after late final fault");
+        assert_eq!(day_pair_bytes_for(&dir, 20_240_501), after_fault);
+        assert!(final_manifest.is_file());
+        for (name, bytes) in a_prefix {
+            assert_eq!(
+                day_pair_bytes_for(&dir, 20_240_501).get(&name),
+                Some(&bytes),
+                "retry never replays A: {name}"
+            );
+        }
+        assert!(before_final.contains_key("day-3.json"));
+    }
+
+    #[test]
+    fn authentic_r8_v4_process_loss_child() {
+        let Ok(dir) = std::env::var("OPENWEPP_TEST_R8_V4_PROCESS_LOSS_DIR") else {
+            return;
+        };
+        let dir = PathBuf::from(dir);
+        let checkpoint = r8_checkpoint(&dir, 2);
+        let _ = execute_native_with_argv(
+            &dir,
+            dir.join("output/final.json"),
+            r8_resume_argv(&dir, &checkpoint, true),
+        );
+        panic!("configured process-loss hook did not abort child");
+    }
+
+    #[test]
+    fn authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay() {
+        let dir = copied_r8_fixture("r8-v4-process-loss", R8_CHAIN_A);
+        let prefix = day_pair_bytes_for(&dir, 20_240_501);
+        let child = Command::new(std::env::current_exe().expect("test binary"))
+            .args([
+                "--exact",
+                "hillslope::supplied_native_runfile::tests::authentic_r8_v4_process_loss_child",
+                "--nocapture",
+            ])
+            .env("OPENWEPP_TEST_R8_V4_PROCESS_LOSS_DIR", &dir)
+            .env(
+                "OPENWEPP_TEST_SUPPLIED_RESTART_ABORT",
+                TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT.to_string(),
+            )
+            .status()
+            .expect("spawn faulted child");
+        assert!(!child.success(), "test hook terminates the child process");
+        let checkpoint = r8_checkpoint(&dir, 3);
+        let report = execute_native_with_argv(
+            &dir,
+            dir.join("output/final.json"),
+            r8_resume_argv(&dir, &checkpoint, false),
+        )
+        .expect("fresh process recovers successor B and executes only C");
+        assert!(
+            report.native_daily_result.is_some(),
+            "recovered successor reaches only its next day"
+        );
+        let after = day_pair_bytes_for(&dir, 20_240_501);
+        for (name, bytes) in prefix {
+            assert_eq!(after.get(&name), Some(&bytes), "A not replayed: {name}");
+        }
+        assert!(after.contains_key("day-3.json"));
+        assert!(after.contains_key("day-4.json"));
+    }
+
+    #[test]
+    fn frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay() {
         const RUN_ID: u64 = 20_240_501;
         const D8: &[u8] = include_bytes!(
             "../../../../docs/work-packages/20261217-native-snow-restart-001/inputs/two-day-modeled-v2.json"
@@ -2928,18 +3609,15 @@ mod tests {
             "--supplied-native-checkpoint-sha256".into(),
             digest,
         ]);
-        for attempt in 0..2 {
-            let error = execute_native_with_argv(&dir, manifest.clone(), resume.clone())
-                .expect_err("d8 late failure");
-            assert_eq!(error.code(), "CLIHILL-E-021", "attempt {attempt}");
-            assert!(error.to_string().contains("generic cold optical response"));
-            assert_eq!(
-                day_pair_bytes_for(&dir, RUN_ID),
-                before,
-                "attempt {attempt} prefix"
-            );
-            assert!(!manifest.exists(), "attempt {attempt} final manifest");
-        }
+        execute_native_with_argv(&dir, manifest.clone(), resume.clone())
+            .expect("d8 actual96 completion");
+        assert!(manifest.exists(), "completed final manifest");
+        let completed = day_pair_bytes_for(&dir, RUN_ID);
+        assert!(completed.contains_key("day-1.json") && completed.contains_key("day-2.json"));
+        assert_eq!(completed.get("day-1.json"), before.get("day-1.json"));
+        let replay =
+            execute_native_with_argv(&dir, manifest, resume).expect_err("completed restart replay");
+        assert_eq!(replay.code(), "CLIHILL-E-020");
     }
 
     #[test]
@@ -3110,5 +3788,147 @@ mod tests {
             assert!(error.to_string().contains("corrupt"));
             assert_eq!(day_pair_bytes(&dir), days);
         }
+    }
+    #[test]
+    #[allow(clippy::too_many_lines)] // One ordered positive control anchors the atomic reversed-ID comparison.
+    fn authentic_r8_v4_two_id_component_reorder_is_directional_and_atomic() {
+        // Comparison-only component: A is the authenticated R8 historical
+        // ID. B is structurally valid and later, but is never sent to the
+        // sink reader and is not claimed to be an R8 two-event trajectory.
+        let dir = copied_r8_fixture("r8-v4-two-id-component", R8_CHAIN_A);
+        let checkpoint_path = r8_checkpoint(&dir, 2);
+        let checkpoint = fs::read(&checkpoint_path).expect("R8 checkpoint");
+        let wire: serde_json::Value = serde_json::from_slice(&checkpoint).expect("R8 wrapper");
+        let context = DirectSuppliedNativeV2RestartContext {
+            runfile_sha256: wire["runfile_sha256"].as_str().expect("run digest").into(),
+            supplied_sha256: wire["supplied_sha256"]
+                .as_str()
+                .expect("input digest")
+                .into(),
+            committed_day_ordinal: wire["committed_day_ordinal"].as_u64().expect("day"),
+            committed_day_interval_id: wire["committed_day_interval_id"]
+                .as_u64()
+                .expect("interval"),
+            committed_sink_sha256: wire["committed_sink_sha256"]
+                .as_str()
+                .expect("sink digest")
+                .into(),
+            committed_day_manifest_sha256: wire["committed_day_manifest_sha256"]
+                .as_str()
+                .expect("manifest digest")
+                .into(),
+        };
+        let supplied = fs::read(dir.join("four-day-dry-restart-v2.json")).expect("R8 input");
+        let projection = super::super::supplied_native::decode_v2(&supplied)
+            .expect("R8 input decode")
+            .into_v1_projection();
+        let envelopes = projection
+            .common
+            .days
+            .iter()
+            .enumerate()
+            .map(|(index, _)| {
+                super::super::supplied_native::day_envelope(&projection.common, index)
+                    .expect("envelope")
+            })
+            .collect::<Vec<_>>();
+        let cold_run = DirectGenericColdRunInput::try_new(
+            &projection.cold_support,
+            &projection.cold_days,
+            &envelopes,
+        )
+        .expect("fresh cold run");
+        let column = super::super::supplied_native::initial_column(&projection.common)
+            .expect("fresh parameters");
+        let packet =
+            super::super::supplied_native::day_packet(&projection.common, 0).expect("first packet");
+        let percolation = packet.percolation_inputs.expect("percolation");
+        let subsurface = packet.subsurface_compute_inputs.expect("subsurface");
+        let (receipts, requests) =
+            super::qualified_restart_prefix_ids(&projection.common, context.committed_day_ordinal)
+                .expect("prefix IDs");
+        let sink = fs::read(dir.join("native-days/20240501/lane-000/day-2.json")).expect("R8 sink");
+        let mut expected =
+            super::super::supplied_native_publication::authenticated_v4_checkpoint_witness(
+                &sink,
+                &context.committed_sink_sha256,
+                &column.parameters,
+                96,
+            )
+            .expect("authenticated R8 sink")
+            .expect("V4 witness");
+        let a = expected.event_clock_ids[0].clone();
+        let mut b = a.clone();
+        b["ordinal"] = serde_json::json!(a["ordinal"].as_u64().expect("ordinal") + 1);
+        b["exact_start_seconds"] = serde_json::json!(a["exact_end_seconds"]);
+        b["exact_end_seconds"] =
+            serde_json::json!(a["exact_end_seconds"].as_u64().expect("end") + 1800);
+        let ordered = serde_json::Value::Array(vec![a.clone(), b.clone()]);
+        expected.event_clock_ids = ordered.clone();
+        let inputs = DirectSuppliedNativeV2RestoreInputs {
+            cold_run: &cold_run,
+            percolation: &percolation,
+            subsurface: &subsurface,
+            expected_supplied_receipt_ids: &receipts,
+            expected_request_interval_ids: &requests,
+            expected_v4: Some(&expected),
+        };
+        let ordered_bytes = String::from_utf8(checkpoint.clone())
+            .expect("wrapper UTF-8")
+            .replacen(
+                &format!(
+                    "\"event_clock_ids\":{}",
+                    serde_json::to_string(&serde_json::Value::Array(vec![a.clone()]))
+                        .expect("A JSON")
+                ),
+                &format!(
+                    "\"event_clock_ids\":{}",
+                    serde_json::to_string(&ordered).expect("ordered JSON")
+                ),
+                1,
+            )
+            .into_bytes();
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&ordered_bytes).expect("ordered wrapper")["event_clock_ids"],
+            ordered,
+            "ordered replacement must occur"
+        );
+        let mut accepted = super::super::supplied_native::initial_frame(&projection.common)
+            .expect("fresh Direct frame");
+        accepted
+            .restore_supplied_native_v2_checkpoint_bytes(0, &ordered_bytes, &context, &inputs)
+            .expect("ordered comparison component restores");
+        let reversed = serde_json::Value::Array(vec![b, a]);
+        let reversed_bytes = String::from_utf8(ordered_bytes)
+            .expect("ordered UTF-8")
+            .replacen(
+                &serde_json::to_string(&ordered).expect("ordered JSON"),
+                &serde_json::to_string(&reversed).expect("reversed JSON"),
+                1,
+            )
+            .into_bytes();
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&reversed_bytes).expect("reversed wrapper")
+                ["event_clock_ids"],
+            reversed,
+            "reverse replacement must occur"
+        );
+        let mut rejected = super::super::supplied_native::initial_frame(&projection.common)
+            .expect("fresh Direct frame");
+        let before = rejected.clone();
+        assert!(matches!(
+            rejected.restore_supplied_native_v2_checkpoint_bytes(
+                0,
+                &reversed_bytes,
+                &context,
+                &inputs
+            ),
+            Err(
+                openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v2.checkpoint.v4_custody"
+                }
+            )
+        ));
+        assert_eq!(rejected, before, "reversed comparison component is atomic");
     }
 }

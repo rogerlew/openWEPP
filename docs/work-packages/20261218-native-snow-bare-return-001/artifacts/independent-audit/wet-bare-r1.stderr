@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r1.source.py", line 317, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r1.source.py", line 309, in main
+    print(json.dumps(run(args.cap), indent=2, sort_keys=True))
+                     ^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r1.source.py", line 287, in run
+    x, ledger, trace = interval(provider, x, 1800., cd, capacity, cap, global_ordinal)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/wet-bare-r1.source.py", line 233, in interval
+    raise cn.Failure(f"ordinal {ordinal} elapsed {elapsed:.9f}s: unlocalized wet/bare physical event {','.join(events)}; pre=(B={current.b:.17g},W={current.w:.17g},I={current.i:.17g},H={current.h:.17g}) fine=(B={fine[0].b:.17g},W={fine[0].w:.17g},I={fine[0].i:.17g},H={fine[0].h:.17g})")
+wet_bare_common_node.Failure: ordinal 54 elapsed 1255.625000000s: unlocalized wet/bare physical event liquid-to-ice; pre=(B=0.16338477011944799,W=0.00050487179504244697,I=0.16287989832440555,H=168.42523082616032) fine=(B=0.16338477011944799,W=0,I=0.16338477011944799,H=-270.31193877753958)

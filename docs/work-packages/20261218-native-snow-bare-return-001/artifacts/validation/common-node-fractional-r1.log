@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-transaction-r2
+  scratch: /tmp/openwepp-roger-bare-return-transaction-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.42s
+────────────
+ Nextest run ID 5a199a43-f48b-4651-ba9e-20320e521613 with nextest profile: default
+    Starting 21 tests across 7 binaries (910 tests skipped)
+        FAIL [   8.498s] (21/21) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 903 filtered out; finished in 8.49s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary' (1793383) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4250:47:
+    NG45 common-node outcome: Numerical("common-node mass refinement")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   8.513s] 21 tests run: 20 passed, 1 failed, 910 skipped
+        FAIL [   8.498s] (21/21) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 903 filtered out; finished in 8.49s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::ordinary_cold_suspension_reaches_the_unresolved_common_node_boundary' (1793383) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:4250:47:
+    NG45 common-node outcome: Numerical("common-node mass refinement")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

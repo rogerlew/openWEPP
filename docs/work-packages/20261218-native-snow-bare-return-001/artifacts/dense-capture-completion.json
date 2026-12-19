@@ -1,0 +1,21 @@
+{
+  "sha256": {
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-thermal-order32-raw.npz": "bf52c89117821e97987098a2063131419fd57812738e48aa5dfcb87bf3009c0d",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-thermal-order32.npz": "0f3070da9fcb1f711eb7d4de3bf7661a4992cd7ce65438d4aeb3365ebb4b05e9",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-protocol.json": "204f995a4883348fc1a8034621fe4010ce2f82016cb70dd321b7bba55348745d",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/capture_unresolved_common_node_dense.py": "bccd7b7da306e4862b4ac07be76baca309d4e4037245833f3c60eaae3838a3f3",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-protocol-r1.json": "7e0189a6faae4951263166537edab7f05a9806357a55c198891e17495dc59511"
+  },
+  "dense_capture_exit": 0,
+  "dense_wall_seconds": 1980.36,
+  "dense_user_cpu_seconds": 15752.15,
+  "dense_system_cpu_seconds": 30.67,
+  "dense_raw_max_residual": 2.995492742741135e-12,
+  "next_parent_session": 60599,
+  "next_order": [
+    "sqrt65 order32",
+    "sqrt65 order16",
+    "solar65+77"
+  ],
+  "status": "raw passive capture only; response qualification pending"
+}

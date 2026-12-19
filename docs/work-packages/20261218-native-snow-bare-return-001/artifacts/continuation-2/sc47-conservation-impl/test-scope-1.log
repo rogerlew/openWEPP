@@ -1,0 +1,33 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: unused import: `common_node_receipt_from_integrals`
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:28:60
+   |
+28 | pub(crate) use resolved::{validate_common_node_owner_epoch,common_node_receipt_from_integrals};
+   |                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `validate_common_receipt_wire` is never used
+    --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:1100:4
+     |
+1100 | fn validate_common_receipt_wire(ground:&Value,expected:&crate::NativeGroundReceipt)->Result<()> {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 2 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator` to apply 1 suggestion)
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.29s
+────────────
+ Nextest run ID e1f90f8a-9dd6-40ef-9e1a-27979872e76e with nextest profile: default
+    Starting 1 test across 7 binaries (945 tests skipped)
+────────────
+     Summary [   0.008s] 1 test run: 1 passed, 945 skipped

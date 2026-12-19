@@ -1,0 +1,12 @@
+{
+  "verdict": "PASS",
+  "days": 4,
+  "chain": "V1 day1 -> V4 A day2 -> V1 B day3 -> final C day4",
+  "daily_bytes_equal": true,
+  "manifests_equal": true,
+  "prior_prefix_unchanged": true,
+  "final_day_stop_rejected_without_mutation": true,
+  "completed_replay_rejected": true,
+  "actual_copied_mutations_rejected": 4,
+  "binary_sha256": "622ed58590e4296f4523bb82ac9be6bf637f859db146c81e16d9162da45c13ed"
+}

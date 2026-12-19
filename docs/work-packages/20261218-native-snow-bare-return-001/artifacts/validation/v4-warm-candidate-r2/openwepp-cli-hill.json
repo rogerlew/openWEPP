@@ -1,0 +1,22 @@
+{
+  "schema": "openwepp-binary-release-metadata-v1",
+  "binary_name": "openwepp-cli-hill",
+  "binary_role": "hillslope",
+  "release_tag": "openwepp_dev",
+  "source_repo": "https://github.com/rogerlew/openWEPP",
+  "source_commit": "510eb850d44e3694bed57118e6d108fea2239f74",
+  "built_utc": "2026-12-18T19:29:22.308117709Z",
+  "sha256": "4b35bdc495a8dbbd12f8c7f394118123884c9180923b5cdcf96d07d98a44226b",
+  "features": {
+    "hbp_supported": true,
+    "hbp_schema_major": 1,
+    "hbp_schema_minor": 0,
+    "hbp_pass_family": "H*.hbp",
+    "mode2_master_pass_prompt_required": true
+  },
+  "validation": {
+    "schema_valid": true,
+    "release_lint_level": "contract_v1",
+    "validated_utc": "2026-12-18T19:29:22.308117709Z"
+  }
+}

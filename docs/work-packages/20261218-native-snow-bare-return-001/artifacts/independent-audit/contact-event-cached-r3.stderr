@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event_cached.py", line 62, in <module>
+    main(*sys.argv[1:])
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/locate_contact_event_cached.py", line 50, in main
+    try: low.main(control, thermal, bare)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261217-native-snow-depletion-001/artifacts/independent-audit/may_low_reference.py", line 92, in main
+    out=base.run(control,thermal,bare)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 8, in run
+ValueError: May cardinality

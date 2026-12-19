@@ -1,0 +1,2 @@
+f7c726a8fd495b1ecf7832ac75c519faea68301d8391488fa22832aed3fc85b2  docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/clock52_common_node_diagnostic-r8-pre-run.py
+b699b853b96055fbd9022e379f203773c4c4d883c25892a9e8454d6d0a97dfa4  docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/common_node_reference-r8-pre-run.py

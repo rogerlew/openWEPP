@@ -1,0 +1,29 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.73s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/bare-return-build-r2/debug/deps/openwepp_hillslope_orchestrator-d66caee3f208dcaa)
+
+running 13 tests
+test native_ground::tests::sc46_physical::sc46_physical_r1_original_tie_premise_expected_failure ... ignored, Retained original prospective tie premise; execute explicitly as diagnostic expected failure, never acceptance
+test native_ground::tests::sc46_physical::sc46_physical_above_selected_ceiling_rejects_unchanged ... ok
+test native_ground::tests::sc46_physical::sc46_physical_ice_deadband_endpoints_outside_and_exclusions ... ok
+test native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start ... ok
+SC46 physical roundoff: h=1.00433909055298964e0, negative=false, Hdeficit=5.63785129692462306e-18, C=1.10000000042180021e5, quotient=5.12531935887523853e-23, inverse_T=2.73149999999999977e2
+R1 fixed coarse tie: tc=0.06039368807086405 LW=905.6645766375203 fine_litter_H=AreaEnergy(test native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm ... -ok0.
+01679799614598565) fine_soil_T=TemperatureKelvin(273.1500000025)
+test native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic ... ok
+test native_ground::tests::sc46_physical::sc46_physical_selected_failure_no_fallback_and_public_rollback ... ok
+SC46 physical roundoff: h=1.00433909055299031e0, negative=true, Hdeficit=-2.16406753628106685e-16, C=1.10000000042180021e5, quotient=-1.96733412313749547e-21, inverse_T=2.73149999999999977e2
+test native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion ... ok
+SC46 litter-first remainder: localized=3.02046770790813553e-2, remainder=6.03858550272147326e-2, soil_after_event=2.73150000006249343e2, soil_after_remainder=2.73150000006249343e2, later_events=[]
+test native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route ... ok
+test native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event ... ok
+test native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt ... ok
+test native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil ... ok
+test native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 920 filtered out; finished in 0.01s
+

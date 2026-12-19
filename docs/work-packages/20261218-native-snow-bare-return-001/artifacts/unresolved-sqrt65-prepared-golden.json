@@ -1,0 +1,491 @@
+{
+  "status": "reference fixture; production comparison pending",
+  "rows": [
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": 0.0,
+      "litter_delta_w_m2": 0.0,
+      "litter_total_w_m2": -77.41188970476468
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 1.52587890625e-05,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.002127311079618957,
+      "litter_delta_w_m2": 0.0020502801498563637,
+      "litter_total_w_m2": -77.40983942461482
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.015625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -1.7449918891480682,
+      "litter_delta_w_m2": 1.6610016877234703,
+      "litter_total_w_m2": -75.7508880170412
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.25,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -7.59623479175111,
+      "litter_delta_w_m2": 7.3541265089916354,
+      "litter_total_w_m2": -70.05776319577303
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.9922027587890625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -7.983677943291761,
+      "litter_delta_w_m2": 7.740885129578307,
+      "litter_total_w_m2": -69.67100457518637
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 1.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -7.98369590106444,
+      "litter_delta_w_m2": 7.740903131788833,
+      "litter_total_w_m2": -69.67098657297585
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": 0.0,
+      "litter_delta_w_m2": 0.0,
+      "litter_total_w_m2": -95.25134885400328
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 1.52587890625e-05,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.002616631270789289,
+      "litter_delta_w_m2": 0.0025212785377702698,
+      "litter_total_w_m2": -95.24882757546551
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.015625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -2.146470677561569,
+      "litter_delta_w_m2": 2.0428948869105943,
+      "litter_total_w_m2": -93.2084539670927
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.25,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -9.346670668245382,
+      "litter_delta_w_m2": 9.048219047843894,
+      "litter_total_w_m2": -86.20312980615938
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.9922027587890625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -9.824054078235678,
+      "litter_delta_w_m2": 9.524756423796838,
+      "litter_total_w_m2": -85.72659243020644
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 1.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -9.824076265974492,
+      "litter_delta_w_m2": 9.524778664809508,
+      "litter_total_w_m2": -85.72657018919378
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": 0.0,
+      "litter_delta_w_m2": 0.0,
+      "litter_total_w_m2": -111.99150941862855
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 1.52587890625e-05,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.0030755378759125375,
+      "litter_delta_w_m2": 0.0029628290375280104,
+      "litter_total_w_m2": -111.98854658959102
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.015625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -2.523023613607932,
+      "litter_delta_w_m2": 2.401003177168246,
+      "litter_total_w_m2": -109.5905062414603
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.25,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -10.989209919034007,
+      "litter_delta_w_m2": 10.63772889317116,
+      "litter_total_w_m2": -101.3537805254574
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.9922027587890625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -11.551179756319714,
+      "litter_delta_w_m2": 11.198700071851388,
+      "litter_total_w_m2": -100.79280934677716
+    },
+    {
+      "lw_down_w_m2": 199.0,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 1.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -11.55120594057994,
+      "litter_delta_w_m2": 11.198726317308294,
+      "litter_total_w_m2": -100.79278310132025
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": 0.0,
+      "litter_delta_w_m2": 0.0,
+      "litter_total_w_m2": -55.71588970476468
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 1.52587890625e-05,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.001530356493819934,
+      "litter_delta_w_m2": 0.001474458742974748,
+      "litter_total_w_m2": -55.7144152460217
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.015625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -1.2554021756094824,
+      "litter_delta_w_m2": 1.1947678123576708,
+      "litter_total_w_m2": -54.52112189240701
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.25,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -5.467176135837079,
+      "litter_delta_w_m2": 5.292484356669298,
+      "litter_total_w_m2": -50.42340534809538
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.9922027587890625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -5.746555461186716,
+      "litter_delta_w_m2": 5.571367987505153,
+      "litter_total_w_m2": -50.14452171725952
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 1.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -5.746568457831967,
+      "litter_delta_w_m2": 5.571381014941952,
+      "litter_total_w_m2": -50.14450868982273
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": 0.0,
+      "litter_delta_w_m2": 0.0,
+      "litter_total_w_m2": -73.55534885400328
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 1.52587890625e-05,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.0020196766849902644,
+      "litter_delta_w_m2": 0.0019454571308886702,
+      "litter_total_w_m2": -73.5534033968724
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.015625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -1.656880964022985,
+      "litter_delta_w_m2": 1.5766610115447945,
+      "litter_total_w_m2": -71.97868784245848
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.25,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -7.217612012331351,
+      "litter_delta_w_m2": 6.986576895521554,
+      "litter_total_w_m2": -66.56877195848173
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.9922027587890625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -7.586931596130632,
+      "litter_delta_w_m2": 7.3552392817236845,
+      "litter_total_w_m2": -66.2001095722796
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 1.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -7.586948822742019,
+      "litter_delta_w_m2": 7.355256547962625,
+      "litter_total_w_m2": -66.20009230604066
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": 0.0,
+      "litter_delta_w_m2": 0.0,
+      "litter_total_w_m2": -90.29550941862855
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 1.52587890625e-05,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.002478583290113522,
+      "litter_delta_w_m2": 0.0023870076306463893,
+      "litter_total_w_m2": -90.29312241099791
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.015625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -2.0334339000693444,
+      "litter_delta_w_m2": 1.934769301802448,
+      "litter_total_w_m2": -88.36074011682611
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.25,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -8.860151263119977,
+      "litter_delta_w_m2": 8.576086740848819,
+      "litter_total_w_m2": -81.71942267777973
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.9922027587890625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -9.314057274214669,
+      "litter_delta_w_m2": 9.029182929778228,
+      "litter_total_w_m2": -81.26632648885032
+    },
+    {
+      "lw_down_w_m2": 221.6,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 1.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -9.314078497347468,
+      "litter_delta_w_m2": 9.029204200461413,
+      "litter_total_w_m2": -81.26630521816715
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": 0.0,
+      "litter_delta_w_m2": 0.0,
+      "litter_total_w_m2": -6.659889704764682
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 1.52587890625e-05,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.0001827526323482527,
+      "litter_delta_w_m2": 0.00017596148791060887,
+      "litter_total_w_m2": -6.659713743276772
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.015625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.14993701169250093,
+      "litter_delta_w_m2": 0.1426449724318887,
+      "litter_total_w_m2": -6.517244732332793
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.25,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.6534880853607604,
+      "litter_delta_w_m2": 0.6325009941812113,
+      "litter_total_w_m2": -6.0273887105834705
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 0.9922027587890625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.6870087548302437,
+      "litter_delta_w_m2": 0.6659616913884435,
+      "litter_total_w_m2": -5.993928013376238
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 265.0,
+      "covered_mass_kg_m2": 1.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.6870103259523547,
+      "litter_delta_w_m2": 0.6659632659223974,
+      "litter_total_w_m2": -5.993926438842284
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": 0.0,
+      "litter_delta_w_m2": 0.0,
+      "litter_total_w_m2": -24.49934885400329
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 1.52587890625e-05,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.0006720728235185808,
+      "litter_delta_w_m2": 0.0006469598758245211,
+      "litter_total_w_m2": -24.498701894127468
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.015625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.5514158001060016,
+      "litter_delta_w_m2": 0.5245381716190122,
+      "litter_total_w_m2": -23.974810682384277
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.25,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -2.4039239618550314,
+      "litter_delta_w_m2": 2.3265935330334684,
+      "litter_total_w_m2": -22.172755320969824
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 0.9922027587890625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -2.5273848897741598,
+      "litter_delta_w_m2": 2.4498329856069767,
+      "litter_total_w_m2": -22.049515868396313
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 269.296875,
+      "covered_mass_kg_m2": 1.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -2.5273906908624055,
+      "litter_delta_w_m2": 2.449838798943072,
+      "litter_total_w_m2": -22.049510055060217
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": 0.0,
+      "litter_delta_w_m2": 0.0,
+      "litter_total_w_m2": -41.239509418628565
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 1.52587890625e-05,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.001130979428641839,
+      "litter_delta_w_m2": 0.001088510375582243,
+      "litter_total_w_m2": -41.238420908252984
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.015625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -0.9279687361523633,
+      "litter_delta_w_m2": 0.8826464618766654,
+      "litter_total_w_m2": -40.3568629567519
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.25,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -4.046463212643657,
+      "litter_delta_w_m2": 3.916103378360732,
+      "litter_total_w_m2": -37.323406040267834
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 0.9922027587890625,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -4.254510567858197,
+      "litter_delta_w_m2": 4.123776633661524,
+      "litter_total_w_m2": -37.115732784967044
+    },
+    {
+      "lw_down_w_m2": 272.7,
+      "node_temperature_k": 273.15,
+      "covered_mass_kg_m2": 1.0,
+      "cover_fraction": 0.1,
+      "snow_w_m2": -4.254520365467856,
+      "litter_delta_w_m2": 4.12378645144186,
+      "litter_total_w_m2": -37.115722967186706
+    }
+  ]
+}

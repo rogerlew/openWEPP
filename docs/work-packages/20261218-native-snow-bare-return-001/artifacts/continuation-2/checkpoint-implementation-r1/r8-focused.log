@@ -1,0 +1,19 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID 19427051-9c4d-4dcd-a2f6-44315522ddf8 with nextest profile: default
+    Starting 1 test across 14 binaries (420 tests skipped)
+────────────
+     Summary [   0.126s] 1 test run: 1 passed, 420 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID e74dc006-c130-4d4a-8f0a-5fe897d685fc with nextest profile: default
+    Starting 1 test across 14 binaries (420 tests skipped)
+────────────
+     Summary [   2.525s] 1 test run: 1 passed, 420 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID e2ef18dc-104b-4a94-b1d4-6d1d4b2cd2e8 with nextest profile: default
+    Starting 1 test across 14 binaries (420 tests skipped)
+────────────
+     Summary [   0.007s] 1 test run: 1 passed, 420 skipped

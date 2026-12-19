@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-cont2-impl
+  scratch: /tmp/openwepp-roger-bare-return-cont2-impl
+  cache:   /workdir/.cache/openwepp

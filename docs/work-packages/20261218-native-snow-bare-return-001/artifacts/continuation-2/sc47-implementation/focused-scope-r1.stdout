@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+
+running 15 tests
+test native_daily_sink::tests::closure_accepts_balanced_snapshot_and_rejects_mass_energy_and_phase_drift ... ok
+test native_daily_sink::tests::v2_combined_residuals_reject_finite_operand_overflow ... ok
+test native_daily_sink::tests::v2_ground_scale_retains_opposite_clock_contacts_without_a_third_term ... ok
+test native_daily_sink::tests::closure_accounts_for_sealed_inward_snow_drain_before_validation ... ok
+test native_daily_sink::tests::v1_signed_zero_contact_is_not_accumulated_and_nonzero_rejects ... ok
+test native_daily_sink::tests::helper_rejects_nonfinite_and_missing_endpoint ... ok
+test native_daily_sink::tests::v2_hourly_contact_join_is_exact_and_retains_unsigned_scale ... ok
+test native_daily_sink::tests::v2_snow_rejects_a_cancelling_bad_clock_and_contact_mismatch ... ok
+test native_daily_sink::tests::v4_common_node_report_balance_keeps_litter_and_soil_faces_internal ... ok
+test native_daily_sink::tests::wb14_accepts_balanced_snapshot_and_rejects_ingress_and_floor_drift ... ok
+test native_daily_sink::tests::v2_snow_daily_scale_counts_global_endpoints_once ... ok
+test native_daily_sink::tests::v2_snow_rejects_prefix_drift_and_discontinuous_state_or_cover ... ok
+test native_daily_sink::tests::v4_common_snow_telescope_rejects_heat_melt_and_join_poison ... ok
+test native_daily_sink::tests::v3_snow_clock_and_prefix_closure_use_strict_absolute_limits ... ok
+test native_daily_sink::tests::v3_snow_reconstructs_48_clock_algebra_and_rejects_cancelled_corruption ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s
+

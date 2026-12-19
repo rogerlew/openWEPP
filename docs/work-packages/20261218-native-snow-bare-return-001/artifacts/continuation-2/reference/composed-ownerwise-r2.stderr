@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96-r2.source.py", line 12, in <module>
+    if __name__=='__main__': r1.main()
+                             ^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 68, in main
+    out={'status':'PASS_COMPOSED_OWNERWISE_RAW_FOLDS','arms':{a:compose(a) for a in ('10','3')},'source_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+                                                                ^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 59, in compose
+    rows=prefix_rows(p,arm)+owner_rows(o)+tail_rows(f,t)
+                            ^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 42, in owner_rows
+    close(snow,f'owner{r["ordinal"]}.snow');close(lit,f'owner{r["ordinal"]}.litter');out.append((r['ordinal'],'separate',{'snow':snow,'litter':lit,'soil':soil(a['soil_enthalpy_j_m2'],b['soil_enthalpy_j_m2'],f,f'owner{r["ordinal"]}'),'faces':f,'terms':g}))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/reference/compose-ownerwise-full96.source.py", line 15, in close
+    if not math.isfinite(v) or abs(v)>E: raise ValueError(f'{n} {v}')
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: owner34.snow -779.6734573333227

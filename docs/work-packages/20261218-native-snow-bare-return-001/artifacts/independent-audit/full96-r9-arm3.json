@@ -1,0 +1,437 @@
+{
+  "arm_s": 3.0,
+  "daily_uncancelled_closure": [
+    {
+      "day": "day0",
+      "max_energy_residual_j_m2": 1.862537124530661e-09,
+      "max_mass_residual_kg_m2": 0.0,
+      "uncancelled_residual_count": 401
+    },
+    {
+      "day": "day1",
+      "max_energy_residual_j_m2": 5.261836122372188e-08,
+      "max_mass_residual_kg_m2": 3.1374100366299285e-17,
+      "uncancelled_residual_count": 473
+    }
+  ],
+  "history_a": {
+    "D52_common_finite_melt_kg_m2": 0.010287342361347705,
+    "D52_contact_zero_duration_melt_kg_m2": 0.009038394025579904,
+    "D52_kg_m2": 0.01932573638692761,
+    "D53_kg_m2": 0.0,
+    "contact_boundary": 52,
+    "tail_witness": {
+      "cover_complete": true,
+      "floor_drainage_kg_m2": 0.0,
+      "history_replayed": false,
+      "hydraulic_no_flow": "input-checked; no ingress or enabled drain",
+      "no_later_snow": true,
+      "ordinal": 96,
+      "s0_committed": true,
+      "snow_mass_kg_m2": 0.0
+    }
+  },
+  "predicates": {
+    "energy_j_m2": 1e-06,
+    "mass_kg_m2": 1e-09,
+    "time_s": 1e-06
+  },
+  "schema": "openwepp.independent-full96-lineage",
+  "segments": {
+    "contact_zero_sha256": "e1d5f607ff34e35557dd92183b984061a6ae1abec20c5733ac271195981dd7a3",
+    "r11_contact_sha256": "f7243204511b37da20f306f5ec36943aa6e8434ce3eb3b96e1e97aa60f3920b0",
+    "r13_prefix_sha256": "c16b58a9a450b3ba4f29203ce1a2b1a7c5101f1bb79a6c78d91b584532fd4fa9",
+    "wet_bare_sha256": "aff2706d812f8159f1a06e592c54f4cb8187f87d0af6db537c30ad5c989c2389"
+  },
+  "status": "PASS",
+  "timeline": [
+    {
+      "ordinal": 0,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 1,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 2,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 3,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 4,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 5,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 6,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 7,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 8,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 9,
+      "segment": "r13-prefix"
+    },
+    {
+      "ordinal": 10,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 11,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 12,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 13,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 14,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 15,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 16,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 17,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 18,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 19,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 20,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 21,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 22,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 23,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 24,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 25,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 26,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 27,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 28,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 29,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 30,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 31,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 32,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 33,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 34,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 35,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 36,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 37,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 38,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 39,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 40,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 41,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 42,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 43,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 44,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 45,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 46,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 47,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 48,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 49,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 50,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 51,
+      "segment": "r11-contact"
+    },
+    {
+      "ordinal": 52,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 53,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 54,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 55,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 56,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 57,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 58,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 59,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 60,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 61,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 62,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 63,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 64,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 65,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 66,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 67,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 68,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 69,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 70,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 71,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 72,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 73,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 74,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 75,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 76,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 77,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 78,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 79,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 80,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 81,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 82,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 83,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 84,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 85,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 86,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 87,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 88,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 89,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 90,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 91,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 92,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 93,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 94,
+      "segment": "wet-bare"
+    },
+    {
+      "ordinal": 95,
+      "segment": "wet-bare"
+    }
+  ],
+  "two_day_uncancelled_closure": {
+    "max_energy_residual_j_m2": 5.261836122372188e-08,
+    "max_mass_residual_kg_m2": 3.1374100366299285e-17
+  }
+}

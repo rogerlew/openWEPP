@@ -1,0 +1,2 @@
+77a92e57783fb6d44542d2c622d5bc1848eaccecd9ec7ee76afa22d603fa56a3  docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-fractional-candidate-r3/run/case.run
+d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012  docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-fractional-candidate-r3/run/two-day-modeled-v2.json

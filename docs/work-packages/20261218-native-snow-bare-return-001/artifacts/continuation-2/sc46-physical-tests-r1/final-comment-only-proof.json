@@ -1,0 +1,7 @@
+{
+  "scope": "Only the descriptive comment preceding the complete physical test module changed after the controlled reverts. Production function and every test/helper byte are identical.",
+  "controlled_source_sha256": "2c4ca1f6742cd9c30f9b8acbb4a8e5a69d6d1f29fec807868a30e7357e3fc6aa",
+  "terminal_source_sha256": "b9b991807ebf4e40c2ce84a7699034ad018591742f6fbd8034b6a6af045eb6c6",
+  "common_test_module_sha256": "df3a36076d74ce67683e2eb69426cc1eb2ac07211f9429357a624e73872a0196",
+  "exact_replacement_verified": true
+}

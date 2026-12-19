@@ -1,0 +1,155 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: variable does not need to be mutable
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:5634:13
+     |
+5634 |         let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+     |             ----^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10070:28
+      |
+10070 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            ----^^^^^
+      |                            |
+      |                            help: remove this `mut`
+
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 2 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.26s
+────────────
+ Nextest run ID 960a2553-2cf8-447c-8cd7-a97b9670c6bf with nextest profile: default
+    Starting 4 tests across 21 binaries (1363 tests skipped)
+        FAIL [   0.010s] (2/4) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 921 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time' (2402588) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9413:13:
+    assertion `left == right` failed
+      left: NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(6.019111862353837e-5), temperature: TemperatureKelvin(273.15000002006366) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(0.0), enthalpy: AreaEnergy(0.12905286826374124), temperature: TemperatureKelvin(273.1500011732079) }] }, binding: Some(NativeGroundBinding { provider_id: "provider:2", area_id: "tile:1" }), last: Some(NativeGroundIdentity { interval_id: 18, provider_id: "provider:2", area_id: "tile:1" }), last_end_time_s: Some(1800.0), consumed_interval_ids: {16, 17, 18}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None }
+     right: NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(0.0), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(0.0), enthalpy: AreaEnergy(0.0), temperature: TemperatureKelvin(273.15) }] }, binding: Some(NativeGroundBinding { provider_id: "provider:2", area_id: "tile:1" }), last: Some(NativeGroundIdentity { interval_id: 16, provider_id: "provider:2", area_id: "tile:1" }), last_end_time_s: Some(900.0), consumed_interval_ids: {16}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (3/4) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner' (2402589) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4270:14:
+    first native packet: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "native-ground initial-column admission failed: NG-E-001 soil saturation" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.030s] (4/4) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 921 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection' (2402587) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6284:9:
+    assertion `left == right` failed: restored continuation has the uninterrupted owner state and cursor
+      left: Some(DirectNativeGroundOwner { restart: None, consumer: NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(2.4), capacity_state: CapacityActive, liquid: AreaMass(2.4), ice: AreaMass(0.0), enthalpy: AreaEnergy(805269.1379897773), temperature: TemperatureKelvin(273.5027446041954) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(24.76841097831285), enthalpy: AreaEnergy(8682345.078789625), temperature: TemperatureKelvin(275.1064367928499) }] }, binding: Some(NativeGroundBinding { provider_id: "qualified-provider", area_id: "qualified-area" }), last: Some(NativeGroundIdentity { interval_id: 48, provider_id: "qualified-provider", area_id: "qualified-area" }), last_end_time_s: Some(172800.0), consumed_interval_ids: {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None }, binding: DirectNativeGroundBinding { source_id: "qualified-native-source", provider_id: "qualified-provider", tile_id: "qualified-tile", area_id: "qualified-area" }, supplied_binding: None, generic_cold_run_seal: None, supplied_litter_sources: None, supplied_receipt_ids: {} })
+     right: Some(DirectNativeGroundOwner { restart: None, consumer: NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(2.4), capacity_state: CapacityActive, liquid: AreaMass(2.4), ice: AreaMass(0.0), enthalpy: AreaEnergy(804781.4390847317), temperature: TemperatureKelvin(273.4655814957275) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(24.76841097831285), enthalpy: AreaEnergy(8440117.736624312), temperature: TemperatureKelvin(273.9770304606941) }] }, binding: Some(NativeGroundBinding { provider_id: "qualified-provider", area_id: "qualified-area" }), last: Some(NativeGroundIdentity { interval_id: 48, provider_id: "qualified-provider", area_id: "qualified-area" }), last_end_time_s: Some(172800.0), consumed_interval_ids: {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None }, binding: DirectNativeGroundBinding { source_id: "qualified-native-source", provider_id: "qualified-provider", tile_id: "qualified-tile", area_id: "qualified-area" }, supplied_binding: None, generic_cold_run_seal: None, supplied_litter_sources: None, supplied_receipt_ids: {} })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.035s] 4 tests run: 1 passed, 3 failed, 1363 skipped
+        FAIL [   0.010s] (2/4) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 921 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time' (2402588) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:9413:13:
+    assertion `left == right` failed
+      left: NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(6.019111862353837e-5), temperature: TemperatureKelvin(273.15000002006366) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(0.0), enthalpy: AreaEnergy(0.12905286826374124), temperature: TemperatureKelvin(273.1500011732079) }] }, binding: Some(NativeGroundBinding { provider_id: "provider:2", area_id: "tile:1" }), last: Some(NativeGroundIdentity { interval_id: 18, provider_id: "provider:2", area_id: "tile:1" }), last_end_time_s: Some(1800.0), consumed_interval_ids: {16, 17, 18}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None }
+     right: NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(0.0), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(0.0), enthalpy: AreaEnergy(0.0), temperature: TemperatureKelvin(273.15) }] }, binding: Some(NativeGroundBinding { provider_id: "provider:2", area_id: "tile:1" }), last: Some(NativeGroundIdentity { interval_id: 16, provider_id: "provider:2", area_id: "tile:1" }), last_end_time_s: Some(900.0), consumed_interval_ids: {16}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (3/4) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 331 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner' (2402589) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4270:14:
+    first native packet: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "native-ground initial-column admission failed: NG-E-001 soil saturation" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.030s] (4/4) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 921 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection' (2402587) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6284:9:
+    assertion `left == right` failed: restored continuation has the uninterrupted owner state and cursor
+      left: Some(DirectNativeGroundOwner { restart: None, consumer: NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(2.4), capacity_state: CapacityActive, liquid: AreaMass(2.4), ice: AreaMass(0.0), enthalpy: AreaEnergy(805269.1379897773), temperature: TemperatureKelvin(273.5027446041954) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(24.76841097831285), enthalpy: AreaEnergy(8682345.078789625), temperature: TemperatureKelvin(275.1064367928499) }] }, binding: Some(NativeGroundBinding { provider_id: "qualified-provider", area_id: "qualified-area" }), last: Some(NativeGroundIdentity { interval_id: 48, provider_id: "qualified-provider", area_id: "qualified-area" }), last_end_time_s: Some(172800.0), consumed_interval_ids: {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None }, binding: DirectNativeGroundBinding { source_id: "qualified-native-source", provider_id: "qualified-provider", tile_id: "qualified-tile", area_id: "qualified-area" }, supplied_binding: None, generic_cold_run_seal: None, supplied_litter_sources: None, supplied_receipt_ids: {} })
+     right: Some(DirectNativeGroundOwner { restart: None, consumer: NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(2.4), capacity_state: CapacityActive, liquid: AreaMass(2.4), ice: AreaMass(0.0), enthalpy: AreaEnergy(804781.4390847317), temperature: TemperatureKelvin(273.4655814957275) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(24.76841097831285), enthalpy: AreaEnergy(8440117.736624312), temperature: TemperatureKelvin(273.9770304606941) }] }, binding: Some(NativeGroundBinding { provider_id: "qualified-provider", area_id: "qualified-area" }), last: Some(NativeGroundIdentity { interval_id: 48, provider_id: "qualified-provider", area_id: "qualified-area" }), last_end_time_s: Some(172800.0), consumed_interval_ids: {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None }, binding: DirectNativeGroundBinding { source_id: "qualified-native-source", provider_id: "qualified-provider", tile_id: "qualified-tile", area_id: "qualified-area" }, supplied_binding: None, generic_cold_run_seal: None, supplied_litter_sources: None, supplied_receipt_ids: {} })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

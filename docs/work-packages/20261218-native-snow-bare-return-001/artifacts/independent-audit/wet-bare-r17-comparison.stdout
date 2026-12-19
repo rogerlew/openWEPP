@@ -1,0 +1,143 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{
+  "schema": "openwepp.wet-bare-canonical-arm-comparison",
+  "status": "FAIL",
+  "first_failure": [
+    "rows[3].state.soil_h[0]",
+    "delta",
+    2.0386651158332825e-06,
+    1e-06
+  ],
+  "failure_count": 20,
+  "physical_delta_count": 20,
+  "protocol_failure_count": 0,
+  "physical_deltas": [
+    [
+      "rows[3].state.soil_h[0]",
+      "delta",
+      2.0386651158332825e-06,
+      1e-06
+    ],
+    [
+      "rows[3].state.h",
+      "delta",
+      -6.355122013701475e-05,
+      1e-06
+    ],
+    [
+      "rows[3].ledger.soil_credit",
+      "delta",
+      -2.00611975742504e-06,
+      1e-06
+    ],
+    [
+      "rows[3].ledger.sensible",
+      "delta",
+      -5.855903145857155e-05,
+      1e-06
+    ],
+    [
+      "rows[3].ledger.soil_debit",
+      "delta",
+      2.00611975742504e-06,
+      1e-06
+    ],
+    [
+      "rows[3].ledger.bare_sensible",
+      "delta",
+      -5.855903145857155e-05,
+      1e-06
+    ],
+    [
+      "rows[3].ledger.rl",
+      "delta",
+      -2.9855873435735703e-06,
+      1e-06
+    ],
+    [
+      "rows[3].ledger.soil_faces[0]",
+      "delta",
+      2.00611975742504e-06,
+      1e-06
+    ],
+    [
+      "rows[3].ledger.litter_lw",
+      "delta",
+      -2.9855873435735703e-06,
+      1e-06
+    ],
+    [
+      "rows[4].state.h",
+      "delta",
+      -1.8015009118244052e-05,
+      1e-06
+    ],
+    [
+      "rows[4].ledger.soil_credit",
+      "delta",
+      1.3305216270964593e-06,
+      1e-06
+    ],
+    [
+      "rows[4].ledger.sensible",
+      "delta",
+      4.191933840047568e-05,
+      1e-06
+    ],
+    [
+      "rows[4].ledger.soil_debit",
+      "delta",
+      -1.3305216270964593e-06,
+      1e-06
+    ],
+    [
+      "rows[4].ledger.bare_sensible",
+      "delta",
+      4.191933840047568e-05,
+      1e-06
+    ],
+    [
+      "rows[4].ledger.rl",
+      "delta",
+      2.286367816850543e-06,
+      1e-06
+    ],
+    [
+      "rows[4].ledger.soil_faces[0]",
+      "delta",
+      -1.3305216270964593e-06,
+      1e-06
+    ],
+    [
+      "rows[4].ledger.litter_lw",
+      "delta",
+      2.286367816850543e-06,
+      1e-06
+    ],
+    [
+      "rows[4].events[0].elapsed_s",
+      "time-delta",
+      1.075953967699661e-06,
+      1e-06
+    ],
+    [
+      "rows[5].ledger.sensible",
+      "delta",
+      1.648128090891987e-05,
+      1e-06
+    ],
+    [
+      "rows[5].ledger.bare_sensible",
+      "delta",
+      1.648128090891987e-05,
+      1e-06
+    ]
+  ],
+  "protocol_failures": [],
+  "mass_tolerance_kg_m2": 1e-09,
+  "energy_tolerance_j_m2": 1e-06,
+  "event_time_tolerance_s": 1e-06
+}

@@ -1,0 +1,12 @@
+{
+  "base_head": "510eb850d44e3694bed57118e6d108fea2239f74",
+  "files": {
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "b9b991807ebf4e40c2ce84a7699034ad018591742f6fbd8034b6a6af045eb6c6",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "4f37161d026a965c6ed60328e3ac5a9eb59d9b85376ad9f4122813033fb512a3",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "673765aa7fd62de6244af32b70bcbb85f378d56910c6fd913c843a39a9ca24b1",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "5cdb9addc04173147ffab27eb6ac48f26b0ec7608ec37779e0302f619581edb8"
+  },
+  "patch": "terminal-four-files.patch",
+  "patch_sha256": "b5c764258a384f8e51686043a7b49a92c6bf2810a1ea59e39b59f63cf059aab2",
+  "scope": "Four-file SC46/SC49 terminal cut requested by coordinator. This full HEAD diff includes earlier authorized production and test work; this lease added SC46 tests, integrated the SC49 reorder test and applied test-only lint corrections."
+}

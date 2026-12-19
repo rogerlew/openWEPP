@@ -1,0 +1,33 @@
+{"case": "prefix rate", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: prefix rate-integral shortwave_w_m2: 0.42824600840626204, limit 1e-06", "elapsed_s": 9.359599789604545e-05}
+{"case": "prefix duration", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: prefix mislabeled end coordinate: -1, limit 1e-06", "elapsed_s": 6.549901445396245e-05}
+{"case": "prefix missing vector", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "KeyError: 'state_mid_j_m2'", "elapsed_s": 7.08150037098676e-05}
+{"case": "prefix wrong area", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: input area basis", "elapsed_s": 1.3245997251942754e-05}
+{"case": "prefix missing face", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: missing soil face", "elapsed_s": 8.789799176156521e-05}
+{"case": "prefix clock order", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: prefix chronology", "elapsed_s": 5.390000296756625e-05}
+{"case": "R16 missing wet vector", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: R16 missing wet vector", "elapsed_s": 0.1379145960090682}
+{"case": "R16 missing vapor", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: R16 wet final vector", "elapsed_s": 0.2051805160008371}
+{"case": "R16 phase vapor", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: 34/resolved/litter.W: -0.001, limit 1e-09", "elapsed_s": 0.1340959740045946}
+{"case": "R16 wrong area", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: R16 original endpoint receipt binding", "elapsed_s": 0.12775663801585324}
+{"case": "R16 duration", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: input clock duration", "elapsed_s": 2.6608002372086048e-05}
+{"case": "R16 stale history", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: R16 history recurrence: -0.0010000000000000009, limit 1e-09", "elapsed_s": 0.13669303699862212}
+{"case": "R16 missing face", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: R16 vector", "elapsed_s": 0.1276140760164708}
+{"case": "event contact", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: 52/resolved/snow.H: -0.99999999999872102, limit 1e-06", "elapsed_s": 0.13929677600390278}
+{"case": "event face", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: 52/resolved/soil3.H: 0.99999997063956414, limit 1e-06", "elapsed_s": 0.13908611502847634}
+{"case": "event missing face", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: event vector", "elapsed_s": 0.2059360719867982}
+{"case": "event duration", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: projection time: -1, limit 1e-06", "elapsed_s": 0.139321945986012}
+{"case": "event projection melt", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: projection latent: -333.60000000000036, limit 1e-06", "elapsed_s": 0.13932628999464214}
+{"case": "event projection heat", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: 52/projection/snow.H: -0.99999999999985789, limit 1e-06", "elapsed_s": 0.14008897199528292}
+{"case": "tail missing S0", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "KeyError: 's0_state'", "elapsed_s": 0.20433133700862527}
+{"case": "tail S0 join", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: 52/joint/joint.H: 0.9999999998655964, limit 1e-06", "elapsed_s": 0.13983338899561204}
+{"case": "tail duration", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: tail clock duration: 1, limit 1e-06", "elapsed_s": 0.14181285400991328}
+{"case": "tail missing face", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: tail missing face", "elapsed_s": 0.17079026100691408}
+{"case": "tail incoming vapor", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: 54/bare/litter.W: -0.00099999999999997227, limit 1e-09", "elapsed_s": 0.14155129599384964}
+{"case": "tail chronology", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: tail chronology", "elapsed_s": 0.2076384579995647}
+{"case": "tail duplicate clock", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: tail chronology", "elapsed_s": 0.1391032880055718}
+{"case": "R16 opposite owner energy", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: 10/resolved/snow.H: 1.0000000000000426, limit 1e-06", "elapsed_s": 0.12863837301847525}
+{"case": "tail swapped faces", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: 54/bare/soil2.H: -1531.3382513988211, limit 1e-06", "elapsed_s": 0.14039701799629256}
+{"case": "tail directional net cancellation", "status": "REJECTED", "rejection_layer": "normalized individual gross comparison", "first_failure": "Invalid: normalized reference rows/885/terms/litter.H/8/1: 3000, limit 1e-06", "elapsed_s": 0.5734615810215473}
+{"case": "R16 directional net cancellation", "status": "REJECTED", "rejection_layer": "normalized individual gross comparison", "first_failure": "Invalid: normalized reference rows/870/terms/litter.W/0/1: 0.001, limit 1e-09", "elapsed_s": 0.5056391599937342}
+{"case": "duplicate projection", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: state join snow.I: 0.0090384021846439608, limit 1e-09", "elapsed_s": 0.16614844001014717}
+{"case": "missing retirement", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: state join litter.H: 54505.159330318129, limit 1e-06", "elapsed_s": 0.12219868597458117}
+{"case": "day boundary mismatch", "status": "REJECTED", "rejection_layer": "reconstruction", "first_failure": "Invalid: 47/right_endpoint/litter.H: 1, limit 1e-06", "elapsed_s": 0.16229076799936593}

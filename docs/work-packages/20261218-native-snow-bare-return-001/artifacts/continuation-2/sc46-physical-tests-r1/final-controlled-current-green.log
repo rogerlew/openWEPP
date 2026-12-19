@@ -1,0 +1,23 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/tmp/openwepp-sc46-certificate-revert-r1/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.92s
+────────────
+ Nextest run ID dea1228e-dc0c-49f9-befc-aa0bdecb5087 with nextest profile: default
+    Starting 12 tests across 7 binaries (948 tests skipped)
+        PASS [   0.004s] ( 1/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_above_selected_ceiling_rejects_unchanged
+        PASS [   0.004s] ( 2/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start
+        PASS [   0.004s] ( 3/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic
+        PASS [   0.006s] ( 4/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion
+        PASS [   0.006s] ( 5/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_ice_deadband_endpoints_outside_and_exclusions
+        PASS [   0.007s] ( 6/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt
+        PASS [   0.008s] ( 7/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event
+        PASS [   0.009s] ( 8/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil
+        PASS [   0.005s] ( 9/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_selected_failure_no_fallback_and_public_rollback
+        PASS [   0.005s] (10/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route
+        PASS [   0.006s] (11/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route
+        PASS [   0.005s] (12/12) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm
+────────────
+     Summary [   0.012s] 12 tests run: 12 passed, 948 skipped

@@ -1,0 +1,111 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling proc-macro2 v1.0.106
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.45
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.4
+   Compiling zerocopy v0.8.48
+   Compiling serde_core v1.0.228
+   Compiling libc v0.2.186
+   Compiling typenum v1.20.0
+   Compiling num-traits v0.2.19
+   Compiling generic-array v0.14.7
+   Compiling serde v1.0.228
+   Compiling getrandom v0.3.4
+   Compiling ahash v0.8.12
+   Compiling bytes v1.11.1
+   Compiling itoa v1.0.18
+   Compiling syn v2.0.117
+   Compiling ryu v1.0.23
+   Compiling lexical-util v1.0.7
+   Compiling arrow-schema v54.3.1
+   Compiling once_cell v1.21.4
+   Compiling iana-time-zone v0.1.65
+   Compiling semver v1.0.28
+   Compiling num-integer v0.1.46
+   Compiling num-complex v0.4.6
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling crc32fast v1.5.0
+   Compiling equivalent v1.0.2
+   Compiling num-bigint v0.4.6
+   Compiling num-iter v0.1.45
+   Compiling hashbrown v0.17.1
+   Compiling digest v0.10.7
+   Compiling rustc_version v0.4.1
+   Compiling chrono v0.4.44
+   Compiling unsafe-libyaml v0.2.11
+   Compiling simd-adler32 v0.3.9
+   Compiling cpufeatures v0.2.17
+   Compiling adler2 v2.0.1
+   Compiling indexmap v2.14.0
+   Compiling hashbrown v0.15.5
+   Compiling miniz_oxide v0.8.9
+   Compiling sha2 v0.10.9
+   Compiling flatbuffers v24.12.23
+   Compiling num-rational v0.4.2
+   Compiling lexical-parse-integer v1.0.6
+   Compiling lexical-write-integer v1.0.6
+   Compiling zmij v1.0.21
+   Compiling lexical-parse-float v1.0.6
+   Compiling num v0.4.3
+   Compiling lexical-write-float v1.0.6
+   Compiling flate2 v1.1.9
+   Compiling either v1.19.0
+   Compiling paste v1.0.15
+   Compiling snap v1.1.1
+   Compiling powerfmt v0.2.0
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+   Compiling serde_json v1.0.157
+   Compiling bitflags v1.3.2
+   Compiling itertools v0.10.5
+   Compiling deranged v0.5.8
+   Compiling lexical-core v1.0.6
+   Compiling atoi v2.0.0
+   Compiling ordered-float v2.10.1
+   Compiling static_assertions v1.1.0
+   Compiling lazy_static v1.5.0
+   Compiling integer-encoding v3.0.4
+   Compiling num-conv v0.2.2
+   Compiling byteorder v1.5.0
+   Compiling tinyvec v1.13.3
+   Compiling base64 v0.22.1
+   Compiling time-core v0.1.8
+   Compiling zerocopy-derive v0.8.48
+   Compiling serde_derive v1.0.228
+   Compiling memchr v2.8.0
+   Compiling unicode-normalization v0.1.26
+   Compiling thrift v0.17.0
+   Compiling astro-float-num v0.3.7
+   Compiling time v0.3.47
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+   Compiling twox-hash v1.6.3
+   Compiling seq-macro v0.3.6
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling half v2.7.1
+   Compiling arrow-buffer v54.3.1
+   Compiling arrow-data v54.3.1
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling arrow-array v54.3.1
+   Compiling arrow-select v54.3.1
+   Compiling arrow-ipc v54.3.1
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling arrow-cast v54.3.1
+   Compiling parquet v54.3.1
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 26.39s
+────────────
+ Nextest run ID 0a6c71a6-a03c-4350-a74e-22b6d42c0c4c with nextest profile: default
+    Starting 2 tests across 1 binary (40 tests skipped)
+────────────
+     Summary [   0.005s] 2 tests run: 2 passed, 40 skipped

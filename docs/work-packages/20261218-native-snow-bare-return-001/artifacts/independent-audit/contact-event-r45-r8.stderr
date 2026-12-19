@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r8.source.py", line 295, in <module>
+    main(*sys.argv[1:])
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/contact-event-r45-r8.source.py", line 279, in main
+    raise RuntimeError(f"{arm} locator failure: {message}")
+RuntimeError: 10 locator failure: clock 52: RuntimeError: resolved positive-duration support

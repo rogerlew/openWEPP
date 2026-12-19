@@ -1,0 +1,11 @@
+{
+  "status": "EXPECTED_RED",
+  "baseline": "frozen R6 binary",
+  "successful_controls": [
+    "uninterrupted four days",
+    "stop day one"
+  ],
+  "failure": "combined resume+stop rejects at restart_argument before day2",
+  "scope": "SC49 missing behavior control; not a passing new chain",
+  "script_exit": 1
+}

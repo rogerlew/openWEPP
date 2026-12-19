@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.37s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/bare-return-build-r2/debug/deps/openwepp_hillslope_orchestrator-d66caee3f208dcaa)
+
+running 1 test
+Original R1 tie premise: tc=0.06039368807086405, LW=905.6645766375203
+
+thread 'native_ground::tests::sc46_physical::sc46_physical_r1_original_tie_premise_expected_failure' (2582612) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10422:17:
+missing SoilFreezeTransition { layer: 0 }; actual_events=[LitterFreezeTransition]; localized_t=0.06042386832727764; upper=0.09059053210629608; litter_H=AreaEnergy(0.00028181427471452025); soil_T=[273.1500000024975]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test native_ground::tests::sc46_physical::sc46_physical_r1_original_tie_premise_expected_failure ... FAILED
+
+failures:
+
+failures:
+    native_ground::tests::sc46_physical::sc46_physical_r1_original_tie_premise_expected_failure
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 932 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p openwepp-hillslope-orchestrator --lib`

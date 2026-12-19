@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: boxed return of the sized type `native_ground::FineTrial`
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10377:14
+      |
+10377 |         ) -> Box<FineTrial> {
+      |              ^^^^^^^^^^^^^^ help: try: `native_ground::FineTrial`
+      |
+      = help: changing this also requires a change to the return expressions in this function
+      = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_box_returns
+      = note: `-D clippy::unnecessary-box-returns` implied by `-D warnings`
+      = help: to override `-D warnings` add `#[allow(clippy::unnecessary_box_returns)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error

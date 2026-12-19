@@ -15,6 +15,7 @@ pub use raw_optics::{
     prepare_cold_thermal_optics,
 };
 
+use super::common_node::{CommonNodeIntegrals, CommonNodeState};
 use super::{
     AreaEnergy, AreaMass, DirectSnowLayerState, LF, NativeGroundBinding, NativeGroundConsumer,
     NativeGroundDirectSourceIdentity, NativeGroundDrySnow, NativeGroundError,
@@ -148,6 +149,263 @@ pub struct NativeGroundPhaseReport {
     pub post_age_days: f64,
 }
 
+/// Revision-45 common-node state retained as public custody rather than an
+/// inverse-projected diagnostic.  Every store is tile-area based.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundCommonNodeStateReport {
+    pub snow_ice_kg_m2: f64,
+    pub litter_total_kg_m2: f64,
+    pub litter_liquid_kg_m2: f64,
+    pub litter_ice_kg_m2: f64,
+    pub enthalpy_j_m2: f64,
+    pub temperature_k: f64,
+}
+
+impl From<CommonNodeState> for NativeGroundCommonNodeStateReport {
+    fn from(value: CommonNodeState) -> Self {
+        Self {
+            snow_ice_kg_m2: value.snow_ice,
+            litter_total_kg_m2: value.litter_total,
+            litter_liquid_kg_m2: value.litter_liquid,
+            litter_ice_kg_m2: value.litter_ice,
+            enthalpy_j_m2: value.enthalpy,
+            temperature_k: value.temperature_k,
+        }
+    }
+}
+
+/// Gross common-node receipts.  Directional custody is intentionally not
+/// netted for publication or reconstruction.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct NativeGroundCommonNodeIntegralsReport {
+    pub soil_faces_j_m2: [f64; 10],
+    pub snow_ice_vapor_in_kg_m2: f64,
+    pub snow_ice_vapor_out_kg_m2: f64,
+    pub litter_liquid_vapor_in_kg_m2: f64,
+    pub litter_liquid_vapor_out_kg_m2: f64,
+    pub litter_ice_vapor_in_kg_m2: f64,
+    pub litter_ice_vapor_out_kg_m2: f64,
+    pub melt_kg_m2: f64,
+    pub freeze_kg_m2: f64,
+    pub snow_shortwave_j_m2: f64,
+    pub snow_longwave_j_m2: f64,
+    pub litter_shortwave_j_m2: f64,
+    pub litter_longwave_j_m2: f64,
+    pub snow_sensible_j_m2: f64,
+    pub litter_sensible_j_m2: f64,
+    pub sensible_j_m2: f64,
+    pub soil_top_debit_j_m2: f64,
+    pub soil_top_credit_j_m2: f64,
+    pub ice_vapor_in_energy_j_m2: f64,
+    pub ice_vapor_out_energy_j_m2: f64,
+    pub liquid_vapor_in_energy_j_m2: f64,
+    pub liquid_vapor_out_energy_j_m2: f64,
+    pub litter_ice_vapor_in_energy_j_m2: f64,
+    pub litter_ice_vapor_out_energy_j_m2: f64,
+}
+
+impl From<CommonNodeIntegrals> for NativeGroundCommonNodeIntegralsReport {
+    fn from(value: CommonNodeIntegrals) -> Self {
+        Self {
+            soil_faces_j_m2: value.soil_faces,
+            snow_ice_vapor_in_kg_m2: value.snow_ice_vapor_in,
+            snow_ice_vapor_out_kg_m2: value.snow_ice_vapor_out,
+            litter_liquid_vapor_in_kg_m2: value.litter_liquid_vapor_in,
+            litter_liquid_vapor_out_kg_m2: value.litter_liquid_vapor_out,
+            litter_ice_vapor_in_kg_m2: value.litter_ice_vapor_in,
+            litter_ice_vapor_out_kg_m2: value.litter_ice_vapor_out,
+            melt_kg_m2: value.melt,
+            freeze_kg_m2: value.freeze,
+            snow_shortwave_j_m2: value.snow_shortwave,
+            snow_longwave_j_m2: value.snow_longwave,
+            litter_shortwave_j_m2: value.litter_shortwave,
+            litter_longwave_j_m2: value.litter_longwave,
+            snow_sensible_j_m2: value.snow_sensible,
+            litter_sensible_j_m2: value.litter_sensible,
+            sensible_j_m2: value.sensible,
+            soil_top_debit_j_m2: value.soil_top_debit,
+            soil_top_credit_j_m2: value.soil_top_credit,
+            ice_vapor_in_energy_j_m2: value.ice_vapor_in_energy,
+            ice_vapor_out_energy_j_m2: value.ice_vapor_out_energy,
+            liquid_vapor_in_energy_j_m2: value.liquid_vapor_in_energy,
+            liquid_vapor_out_energy_j_m2: value.liquid_vapor_out_energy,
+            litter_ice_vapor_in_energy_j_m2: value.litter_ice_vapor_in_energy,
+            litter_ice_vapor_out_energy_j_m2: value.litter_ice_vapor_out_energy,
+        }
+    }
+}
+
+/// Segmented V4 custody for a common-node continuation.  It is optional on
+/// the V2 record so existing V1/V2/V3 bytes and readers remain unchanged.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundCommonNodeReport {
+    pub basis_id: String,
+    pub basis_sha256: String,
+    pub basis_primitive_sha256: String,
+    pub basis_factor_sha256: String,
+    pub basis_source_sha256: String,
+    pub prefix_elapsed_s: f64,
+    pub common_elapsed_s: f64,
+    pub remainder_elapsed_s: f64,
+    pub prefix_ground: NativeGroundState,
+    pub prefix_ground_phase: Vec<NativeGroundSoilPhase>,
+    pub prefix_receipt: NativeGroundReceipt,
+    pub contact_ground: NativeGroundState,
+    pub contact_ground_phase: Vec<NativeGroundSoilPhase>,
+    pub contact_receipt: NativeGroundReceipt,
+    pub common_ground: NativeGroundState,
+    pub common_ground_phase: Vec<NativeGroundSoilPhase>,
+    pub common_receipt: NativeGroundReceipt,
+    pub bare: Option<NativeGroundRunReport>,
+    pub bare_ground_phase: Option<Vec<NativeGroundSoilPhase>>,
+    /// Gross resolved-prefix snow exchange; this is not an endpoint store.
+    pub prefix_snow: NativeGroundNightReport,
+    /// Actual one-sided resolved snow store immediately before contact.
+    pub contact_snow: NativeGroundDrySnow,
+    pub contact: NativeGroundCommonNodeStateReport,
+    pub common: NativeGroundCommonNodeStateReport,
+    pub integrals: NativeGroundCommonNodeIntegralsReport,
+    pub contact_projection: NativeGroundCommonNodeContactProjection,
+}
+
+/// Canonical literal receipt mapping, shared by producer and publication admission.
+pub(crate) fn common_node_receipt_from_integrals(
+    integrals: &NativeGroundCommonNodeIntegralsReport,
+) -> Result<NativeGroundReceipt, NativeGroundError> {
+    crate::native_energy_v4::validate_sensible_components(
+        integrals.sensible_j_m2,
+        integrals.snow_sensible_j_m2,
+        integrals.litter_sensible_j_m2,
+    )
+    .map_err(|_| NativeGroundError::Conservation("SC48 sensible component custody"))?;
+    let top = integrals.soil_faces_j_m2[0];
+    let internal = integrals.soil_faces_j_m2[1..].to_vec();
+    if !integrals
+        .soil_faces_j_m2
+        .iter()
+        .all(|value| value.is_finite())
+    {
+        return Err(NativeGroundError::Conservation("common-node soil faces"));
+    }
+    Ok(NativeGroundReceipt {
+        energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::JointSurface,
+        q_sw: integrals.litter_shortwave_j_m2,
+        q_lw: integrals.litter_longwave_j_m2,
+        sensible: -integrals.litter_sensible_j_m2,
+        top_conduction: top,
+        internal_conduction: internal.clone(),
+        top_litter_debit: top,
+        top_soil_credit: -top,
+        internal_owner_debits: internal.clone(),
+        internal_receiver_credits: internal.iter().map(|value| -value).collect(),
+        soil_melt: vec![0.; 10],
+        soil_freeze: vec![0.; 10],
+        // SC47's positive-duration node has one joint energy owner.
+        // Constituent snow/litter labels remain material custody only;
+        // no residual-derived continuous contact receipt exists.
+        snow_contact_out: 0.,
+        ledger: NativeGroundLedger {
+            liquid_in: integrals.litter_liquid_vapor_in_kg_m2,
+            liquid_out: integrals.litter_liquid_vapor_out_kg_m2,
+            ice_in: integrals.litter_ice_vapor_in_kg_m2,
+            ice_out: integrals.litter_ice_vapor_out_kg_m2,
+            melt: 0.,
+            freeze: integrals.freeze_kg_m2,
+            vapor_energy_in: integrals.liquid_vapor_in_energy_j_m2
+                + integrals.litter_ice_vapor_in_energy_j_m2,
+            vapor_energy_out: integrals.liquid_vapor_out_energy_j_m2
+                + integrals.litter_ice_vapor_out_energy_j_m2,
+            liquid_energy_in: integrals.liquid_vapor_in_energy_j_m2,
+            liquid_energy_out: integrals.liquid_vapor_out_energy_j_m2,
+            ice_energy_in: integrals.litter_ice_vapor_in_energy_j_m2,
+            ice_energy_out: integrals.litter_ice_vapor_out_energy_j_m2,
+            inward_snow_drain_mass: integrals.melt_kg_m2,
+            inward_snow_drain_energy: LF * integrals.melt_kg_m2,
+            ..NativeGroundLedger::default()
+        },
+        capacity_contacts: Vec::new(),
+        accepted_steps: 0,
+    })
+}
+
+/// SC47 alternate proof for the positive-duration joint epoch.  This is kept
+/// beside the immutable common-node custody so callers cannot reinterpret the
+/// joint segment as an ordinary litter receipt.
+#[allow(clippy::float_cmp)] // Immutable labels and receipt aliases require exact custody.
+pub(crate) fn validate_common_node_owner_epoch(
+    report: &NativeGroundCommonNodeReport,
+    parameters: &super::NativeGroundParameters,
+) -> Result<(), NativeGroundError> {
+    if report.common_receipt != common_node_receipt_from_integrals(&report.integrals)? {
+        return Err(NativeGroundError::Conservation(
+            "SC47 common receipt aliases",
+        ));
+    }
+    let litter = &report.prefix_ground.litter;
+    super::validate_native_ground_common_node_contact_report(
+        &report.contact,
+        super::NativeGroundCommonNodeContactOperands {
+            snow_mass_kg_m2: report.contact_snow.upper_mass().as_kg_m2(),
+            snow_enthalpy_j_m2: report.contact_snow.upper_enthalpy().as_j_m2(),
+            litter_total_kg_m2: litter.total_water.as_kg_m2(),
+            litter_liquid_kg_m2: litter.liquid.as_kg_m2(),
+            litter_enthalpy_j_m2: litter.enthalpy.as_j_m2(),
+        },
+        parameters,
+    )?;
+    super::validate_native_ground_common_node_state_report(&report.contact, parameters)?;
+    super::validate_native_ground_common_node_state_report(&report.common, parameters)?;
+    if report.prefix_ground.soil != report.contact_ground.soil {
+        return Err(NativeGroundError::Conservation(
+            "SC47 projection soil custody",
+        ));
+    }
+    for (node, ground) in [
+        (&report.contact, &report.contact_ground),
+        (&report.common, &report.common_ground),
+    ] {
+        let litter = &ground.litter;
+        if node.litter_total_kg_m2 != litter.total_water.as_kg_m2()
+            || node.litter_liquid_kg_m2 != litter.liquid.as_kg_m2()
+            || node.litter_ice_kg_m2 != litter.ice.as_kg_m2()
+            || node.enthalpy_j_m2 != litter.enthalpy.as_j_m2()
+            || node.temperature_k != litter.temperature.as_kelvin()
+        {
+            return Err(NativeGroundError::Conservation(
+                "SC47 material owner custody",
+            ));
+        }
+    }
+    let i = &report.integrals;
+    if report.common.snow_ice_kg_m2 != 0.
+        || report.common_receipt.snow_contact_out != 0.
+        || report.common_receipt.top_litter_debit != i.soil_top_debit_j_m2
+        || report.common_receipt.top_soil_credit != i.soil_top_credit_j_m2
+        || report.common_receipt.internal_owner_debits.as_slice() != &i.soil_faces_j_m2[1..]
+        || report
+            .common_receipt
+            .internal_receiver_credits
+            .iter()
+            .zip(&i.soil_faces_j_m2[1..])
+            .any(|(c, d)| *c != -*d)
+    {
+        return Err(NativeGroundError::Conservation("SC47 face custody"));
+    }
+    // Energy equations and thresholds are evaluated only by native_energy_v4.
+    Ok(())
+}
+
+/// Gross zero-duration r19 contact operands.  They remain separate from
+/// positive-duration common-node integrals and are never netted away.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct NativeGroundCommonNodeContactProjection {
+    pub snow_to_litter_melt_kg_m2: f64,
+    pub litter_freeze_kg_m2: f64,
+    pub litter_to_snow_heat_j_m2: f64,
+    pub meltwater_enthalpy_to_litter_j_m2: f64,
+}
+
+#[allow(clippy::large_enum_variant)] // The public outcome carries one atomic common-node ledger without heap indirection.
 #[derive(Debug, Clone, PartialEq)]
 pub enum GenericColdOutcome {
     Cold {
@@ -158,6 +416,33 @@ pub enum GenericColdOutcome {
         litter_evaporation_energy_j_m2: f64,
     },
     Phase(NativeGroundPhaseReport),
+    /// Native r45 common-node continuation.  The mutable owner consumes the
+    /// wet bare remainder before publishing any survivor/history state.
+    CommonNode {
+        /// Resolved one-sided state immediately before zero-duration contact.
+        prefix_ground: NativeGroundState,
+        /// Projected r19 contact state before positive-duration common-node time.
+        contact_ground: NativeGroundState,
+        /// Actual resolved snow store at the accepted suspension endpoint.
+        contact_snow: NativeGroundDrySnow,
+        /// Zero-duration r19 state before positive-duration common-node time.
+        contact: CommonNodeState,
+        contact_projection: NativeGroundCommonNodeContactProjection,
+        /// Accepted resolved-snow gross operands up to the suspension event.
+        /// They are carried directly from the accepted cold vector, never
+        /// inferred from the endpoint stores.
+        prefix_snow: NativeGroundNightReport,
+        prefix_litter_condensation_kg_m2: f64,
+        prefix_litter_evaporation_kg_m2: f64,
+        prefix_litter_condensation_energy_j_m2: f64,
+        prefix_litter_evaporation_energy_j_m2: f64,
+        post_ground: NativeGroundState,
+        node: CommonNodeState,
+        integrals: CommonNodeIntegrals,
+        prefix_elapsed_s: f64,
+        common_elapsed_s: f64,
+        remainder_s: f64,
+    },
 }
 
 /// Prepared actual-forcing entrance to the canonical occupied cold-clock
@@ -610,6 +895,9 @@ pub struct NativeGroundGenericColdClock {
     pub(crate) clock: SnowCoverState,
     pub(crate) report: Option<NativeGroundNightReport>,
     pub(crate) phase: Option<NativeGroundPhaseReport>,
+    /// Present only for the V4 common-node continuation.  Its absence is
+    /// authoritative for historic V1/V2/V3 clock records.
+    pub(crate) common_node: Option<NativeGroundCommonNodeReport>,
     pub(crate) history_receipts: Vec<SnowHistoryReceipt>,
     pub(crate) bare: Option<NativeGroundRunReport>,
     pub(crate) snow: Option<NativeGroundDrySnow>,
@@ -672,6 +960,10 @@ impl NativeGroundGenericColdClock {
     #[must_use]
     pub const fn phase(&self) -> Option<&NativeGroundPhaseReport> {
         self.phase.as_ref()
+    }
+    #[must_use]
+    pub const fn common_node(&self) -> Option<&NativeGroundCommonNodeReport> {
+        self.common_node.as_ref()
     }
     #[must_use]
     pub fn history_receipts(&self) -> &[SnowHistoryReceipt] {
@@ -924,7 +1216,23 @@ impl NativeGroundConsumer {
         candidate.generic_cold_endpoint_ids.extend(endpoint_ids);
         let mut receipt = Self::generic_clock_receipt(&first);
         super::add(&mut receipt, &Self::generic_clock_receipt(&second));
-        super::thermal_closure(&self.state, &candidate.state, &self.parameters, &receipt)?;
+        if first.common_node().is_some() || second.common_node().is_some() {
+            for clock in [&first, &second] {
+                if let Some(common) = clock.common_node() {
+                    validate_common_node_owner_epoch(common, &self.parameters)?;
+                    crate::native_energy_v4_typed::validate_thermal(clock, &self.parameters)?;
+                } else {
+                    super::thermal_closure(
+                        clock.pre_ground(),
+                        clock.post_ground(),
+                        &self.parameters,
+                        clock.ground_receipt(),
+                    )?;
+                }
+            }
+        } else {
+            super::thermal_closure(&self.state, &candidate.state, &self.parameters, &receipt)?;
+        }
         let identity = NativeGroundIdentity {
             interval_id: request.interval.interval_id,
             provider_id: request.interval.provider_id.clone(),
@@ -1007,6 +1315,7 @@ impl NativeGroundConsumer {
         let top = phase.soil_faces_j_m2[0];
         let internal = phase.soil_faces_j_m2[1..].to_vec();
         Ok(NativeGroundReceipt {
+            energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
             q_sw: phase.litter_sw_j_m2,
             q_lw: phase.litter_lw_j_m2,
             sensible: -phase.litter_sensible_j_m2,
@@ -1033,6 +1342,45 @@ impl NativeGroundConsumer {
             capacity_contacts: Vec::new(),
             accepted_steps: phase.accepted_pairs,
         })
+    }
+
+    /// Receipt for the finite-slab segment.  Its gross common-node integrals
+    /// are the source of every term; endpoint stores are deliberately not
+    /// used to reconstruct an exchange.
+    fn generic_common_node_receipt(
+        integrals: &CommonNodeIntegrals,
+        _start: CommonNodeState,
+        _end: CommonNodeState,
+    ) -> Result<NativeGroundReceipt, NativeGroundError> {
+        common_node_receipt_from_integrals(&NativeGroundCommonNodeIntegralsReport::from(*integrals))
+    }
+
+    fn generic_common_node_contact_receipt(
+        projection: &NativeGroundCommonNodeContactProjection,
+    ) -> NativeGroundReceipt {
+        NativeGroundReceipt {
+            energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
+            snow_contact_out: projection.litter_to_snow_heat_j_m2,
+            q_sw: 0.,
+            q_lw: 0.,
+            sensible: 0.,
+            top_conduction: 0.,
+            internal_conduction: vec![0.; 9],
+            top_litter_debit: 0.,
+            top_soil_credit: 0.,
+            internal_owner_debits: vec![0.; 9],
+            internal_receiver_credits: vec![0.; 9],
+            soil_melt: vec![0.; 10],
+            soil_freeze: vec![0.; 10],
+            ledger: NativeGroundLedger {
+                inward_snow_drain_mass: projection.snow_to_litter_melt_kg_m2,
+                inward_snow_drain_energy: projection.meltwater_enthalpy_to_litter_j_m2,
+                freeze: projection.litter_freeze_kg_m2,
+                ..NativeGroundLedger::default()
+            },
+            capacity_contacts: Vec::new(),
+            accepted_steps: 0,
+        }
     }
 
     #[allow(
@@ -1186,6 +1534,7 @@ impl NativeGroundConsumer {
                 clock: next,
                 report: None,
                 phase: None,
+                common_node: None,
                 history_receipts: Vec::new(),
                 bare: Some(bare.clone()),
                 snow,
@@ -1280,6 +1629,241 @@ impl NativeGroundConsumer {
             GenericColdOutcome::Phase(phase) => {
                 let receipt = Self::generic_phase_receipt(&phase)?;
                 (None, Some(phase.clone()), receipt, phase.post_age_days)
+            }
+            GenericColdOutcome::CommonNode {
+                prefix_ground,
+                contact_ground,
+                contact_snow,
+                contact,
+                contact_projection,
+                prefix_snow,
+                prefix_litter_condensation_kg_m2,
+                prefix_litter_evaporation_kg_m2,
+                prefix_litter_condensation_energy_j_m2,
+                prefix_litter_evaporation_energy_j_m2,
+                post_ground,
+                node,
+                integrals,
+                prefix_elapsed_s,
+                common_elapsed_s,
+                remainder_s,
+            } => {
+                // This branch is an all-or-nothing owner transaction.  The
+                // original owner has not been touched; every mutation below
+                // is on `candidate`, and a receiver failure is discarded by
+                // returning before assignment to `self`.
+                if node.snow_ice != 0. {
+                    return Err(NativeGroundError::Unsupported(
+                        "ordinary common-node surviving snow",
+                    ));
+                }
+                if remainder_s < 0. || !remainder_s.is_finite() {
+                    return Err(NativeGroundError::Conservation(
+                        "ordinary common-node exhaustion",
+                    ));
+                }
+                let elapsed = prefix_elapsed_s + common_elapsed_s;
+                let bare_start = interval.start_time_s + elapsed;
+                if !elapsed.is_finite()
+                    || elapsed < 0.
+                    || bare_start > interval.start_time_s + interval.duration_s
+                    || (interval.start_time_s + interval.duration_s - bare_start - remainder_s)
+                        .abs()
+                        > 1e-6
+                {
+                    return Err(NativeGroundError::Conservation(
+                        "ordinary common-node timing",
+                    ));
+                }
+                let prefix_receipt = Self::generic_occupied_receipt(
+                    &prefix_snow,
+                    prefix_litter_condensation_kg_m2,
+                    prefix_litter_evaporation_kg_m2,
+                    prefix_litter_condensation_energy_j_m2,
+                    prefix_litter_evaporation_energy_j_m2,
+                )?;
+                let common_receipt = Self::generic_common_node_receipt(&integrals, contact, node)?;
+                let contact_receipt =
+                    Self::generic_common_node_contact_receipt(&contact_projection);
+                let mut receipt = prefix_receipt.clone();
+                super::add(&mut receipt, &contact_receipt);
+                super::add(&mut receipt, &common_receipt);
+
+                let mut candidate = self.clone();
+                // `post_ground` is the finite projection at exact S=0.  It
+                // already contains the common enthalpy and the melt credit;
+                // do not apply either a second contact projection or latent
+                // debit while installing it.
+                candidate.state = post_ground.clone();
+                candidate.occupied_snow_event = None;
+                candidate.last_end_time_s = Some(bare_start);
+                let bare = if remainder_s == 0. {
+                    None
+                } else {
+                    let mut remainder = interval.clone();
+                    remainder.start_time_s = bare_start;
+                    remainder.duration_s = remainder_s;
+                    let report = candidate.consume(&remainder)?;
+                    super::add(&mut receipt, &report.receipt);
+                    Some(report)
+                };
+                let state = candidate.state.clone();
+                let pre_ground_phase =
+                    project_native_ground_soil_phases(&pre_ground, &self.parameters)?;
+                let post_ground_phase =
+                    project_native_ground_soil_phases(&state, &self.parameters)?;
+                let snow = match &identity.endpoint {
+                    NativeGroundGenericColdEndpointSeal::Positive(endpoint) => {
+                        super::generic_dry_snow_arrival_store(
+                            endpoint.event_id,
+                            &endpoint.source,
+                            &endpoint.receipt,
+                            100.,
+                            &identity.clock,
+                            proposal.f_pre_flux().get(),
+                        )
+                        .map(Some)?
+                    }
+                    NativeGroundGenericColdEndpointSeal::Null
+                    | NativeGroundGenericColdEndpointSeal::Zero { .. } => None,
+                };
+                let end_snow = SnowMassKgM2::new(
+                    snow.as_ref()
+                        .map_or(0., |value| value.upper_mass().as_kg_m2()),
+                )
+                .map_err(|_| invalid.clone())?;
+                let end_representation = if snow.is_some() {
+                    SnowRepresentation::ResolvedIceLiquid
+                } else {
+                    SnowRepresentation::Absent
+                };
+                // Retirement does not erase accepted snow-facing influx.
+                // Consolidate the resolved-prefix frost and finite-slab ice
+                // deposition into the one cover completion; litter refreeze
+                // is intentionally not fabricated as snow history.
+                let frost = prefix_snow.frost.as_kg_m2() + integrals.snow_ice_vapor_in;
+                let mut history_receipts = Vec::new();
+                if frost > 0. {
+                    history_receipts.push(SnowHistoryReceipt {
+                        kind: SnowHistoryKind::Frost,
+                        amount: SnowMassKgM2::new(frost).map_err(|_| invalid.clone())?,
+                        process_representation: SnowRepresentation::ResolvedIceLiquid,
+                        identity: SnowReceiptIdentity {
+                            clock: identity.clock.clone(),
+                            receipt_id: format!("common-node:{}:frost", identity.clock.ordinal),
+                        },
+                    });
+                }
+                let cover = complete_cover_clock_with_timing(
+                    &proposal,
+                    SnowCoverMaterialObservation {
+                        proposal_id: identity.cover_proposal_id,
+                        end_representation,
+                        end_snow,
+                        // The cover owns the actual litter receipt, not just the
+                        // finite-node portion: r19 contact melt and the accepted
+                        // common-node melt both become next-clock drainage.
+                        current_drainage: SnowMassKgM2::new(
+                            contact_projection.snow_to_litter_melt_kg_m2 + integrals.melt,
+                        )
+                        .map_err(|_| invalid.clone())?,
+                        snowfall_id,
+                        snowfall,
+                        history_receipts: history_receipts.clone(),
+                    },
+                    SnowfallTiming::RightEndpoint,
+                )
+                .map_err(|_| invalid.clone())?
+                .state;
+                candidate
+                    .consumed_interval_ids
+                    .extend([identity.thermal_interval_id, identity.cover_proposal_id]);
+                candidate.generic_cold_cover = Some(cover.clone());
+                if let Some(snow) = &snow {
+                    candidate.occupied_snow_event =
+                        Some(Box::new(super::NativeGroundOccupiedSnowEvent {
+                            snow: snow.clone(),
+                            cover: cover.clone(),
+                            stage: OccupiedSnowStage::GenericCold,
+                        }));
+                }
+                let (
+                    basis_id,
+                    basis_sha256,
+                    basis_primitive_sha256,
+                    basis_factor_sha256,
+                    basis_source_sha256,
+                ) = raw_optics::unresolved_basis_v4_identity();
+                let prefix_ground_phase =
+                    project_native_ground_soil_phases(&prefix_ground, &self.parameters)?;
+                let contact_ground_phase =
+                    project_native_ground_soil_phases(&contact_ground, &self.parameters)?;
+                let common_ground_phase =
+                    project_native_ground_soil_phases(&post_ground, &self.parameters)?;
+                let bare_ground_phase = bare
+                    .as_ref()
+                    .map(|report| {
+                        project_native_ground_soil_phases(&report.poststate, &self.parameters)
+                    })
+                    .transpose()?;
+                let common_node = NativeGroundCommonNodeReport {
+                    basis_id: basis_id.into(),
+                    basis_sha256: basis_sha256.into(),
+                    basis_primitive_sha256: basis_primitive_sha256.into(),
+                    basis_factor_sha256: basis_factor_sha256.into(),
+                    basis_source_sha256: basis_source_sha256.into(),
+                    prefix_elapsed_s,
+                    common_elapsed_s,
+                    remainder_elapsed_s: remainder_s,
+                    prefix_ground,
+                    prefix_ground_phase,
+                    prefix_receipt,
+                    contact_ground,
+                    contact_ground_phase,
+                    contact_receipt,
+                    common_ground: post_ground,
+                    common_ground_phase,
+                    common_receipt,
+                    bare: bare.clone(),
+                    bare_ground_phase,
+                    prefix_snow: prefix_snow.clone(),
+                    contact_snow,
+                    contact: contact.into(),
+                    common: node.into(),
+                    integrals: integrals.into(),
+                    contact_projection,
+                };
+                // All fallible work is complete.  Publish the fully advanced
+                // candidate exactly once; every earlier return leaves the
+                // enclosing speculative owner untouched.
+                *self = candidate;
+                return Ok(NativeGroundGenericColdClock {
+                    identity: identity.clone(),
+                    pre_ground,
+                    post_ground: state.clone(),
+                    pre_ground_phase,
+                    post_ground_phase,
+                    request: request.clone(),
+                    pre_snow: Some(pre_snow),
+                    post_snow: snow.clone(),
+                    pre_cover,
+                    post_cover: cover.clone(),
+                    ground_receipt: receipt,
+                    radiation: Some(NativeGroundRadiationCustody {
+                        geometry: geometry.clone(),
+                        clock_index,
+                        lw_down_w_m2: interval.forcing.lw_down_w_m2,
+                        pre_carried_fraction,
+                    }),
+                    clock: cover,
+                    report: None,
+                    phase: None,
+                    common_node: Some(common_node),
+                    history_receipts,
+                    bare,
+                    snow,
+                    state,
+                });
             }
         };
         let survivor = Self::generic_cold_store(&event.snow, mass_end, heat_end, survivor_age)?;
@@ -1385,6 +1969,7 @@ impl NativeGroundConsumer {
             clock: cover,
             report,
             phase,
+            common_node: None,
             history_receipts: history_receipts.clone(),
             bare: None,
             snow: Some(snow),
@@ -3083,6 +3668,7 @@ impl NativeGroundConsumer {
         let top = faces[0];
         let internal = faces.into_iter().skip(1).collect::<Vec<_>>();
         let receipt = NativeGroundReceipt {
+            energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
             q_sw: prior.litter_sw.as_j_m2() + report.litter_sw.as_j_m2(),
             q_lw: prior.litter_lw.as_j_m2() + report.litter_lw.as_j_m2(),
             sensible: -(prior.litter_sensible.as_j_m2() + report.litter_sensible.as_j_m2()),

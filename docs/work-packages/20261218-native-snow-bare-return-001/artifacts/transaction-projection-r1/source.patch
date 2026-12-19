@@ -1,0 +1,88 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index e0f56af2b..8ea73cfcf 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -6,6 +6,7 @@
+ // Canonical equations retain their published one-letter symbols (H, W, I, T, k).
+ #![allow(clippy::many_single_char_names)]
+ 
++mod common_node;
+ #[allow(
+     dead_code,
+     clippy::wildcard_imports,
+@@ -17,11 +18,13 @@ mod resolved;
+ pub use resolved::{
+     ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
+     ColdThermalPrepared, GenericColdClock, NativeGroundCollapseReport,
+-    NativeGroundGenericColdClock, NativeGroundGenericColdClockIdentity,
+-    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal, NativeGroundMayClock,
+-    NativeGroundNightReport, NativeGroundRadiationCustody, NativeGroundRadiationInput,
+-    NativeGroundRemapReport, NativeGroundResolvedReport, prepare_cold_radiation_geometry,
+-    prepare_cold_thermal_optics,
++    NativeGroundCommonNodeContactProjection, NativeGroundCommonNodeIntegralsReport,
++    NativeGroundCommonNodeReport,
++    NativeGroundCommonNodeStateReport, NativeGroundGenericColdClock,
++    NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
++    NativeGroundGenericColdEndpointSeal, NativeGroundMayClock, NativeGroundNightReport,
++    NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundRemapReport,
++    NativeGroundResolvedReport, prepare_cold_radiation_geometry, prepare_cold_thermal_optics,
+ };
+ 
+ #[cfg(test)]
+@@ -687,8 +690,20 @@ fn snow_litter_contact_equilibrium(
+         });
+     }
+     if joint_h < LF * (litter_liquid + snow_ice) {
+-        let liquid = joint_h / LF;
+-        let snow_remaining = snow_ice - (liquid - litter_liquid).max(0.0);
++        // The full-melt threshold above owns phase identity.  Below the
++        // pre-existing litter-liquid threshold, freeze litter only; once
++        // litter is liquid, reconstruct the positive surviving snow from its
++        // latent-energy gap instead of subtracting nearly equal phase masses.
++        if joint_h <= LF * litter_liquid {
++            return Ok(SnowContactEquilibrium::Surviving {
++                snow_ice,
++                total_liquid: joint_h / LF,
++                temperature: TF,
++            });
++        }
++        let snow_remaining = (LF * (litter_liquid + snow_ice) - joint_h) / LF;
++        let melt = snow_ice - snow_remaining;
++        let liquid = litter_liquid + melt;
+         return Ok(SnowContactEquilibrium::Surviving {
+             snow_ice: snow_remaining,
+             total_liquid: liquid,
+@@ -6232,7 +6247,7 @@ mod tests {
+     use super::*;
+     use sha2::Digest;
+ 
+-    fn parameters() -> NativeGroundParameters {
++    pub(super) fn parameters() -> NativeGroundParameters {
+         NativeGroundParameters {
+             litter_depth_m: 0.02,
+             litter_dry_density_kg_m3: 100.0,
+@@ -9104,6 +9119,24 @@ mod tests {
+             Ok(SnowContactEquilibrium::Surviving { snow_ice, total_liquid, temperature })
+                 if (snow_ice - 0.02).abs() < 1e-12 && (total_liquid - 0.03).abs() < 1e-12 && temperature == TF
+         ));
++        let snow = 0.05;
++        let liquid = 0.02;
++        let threshold = LF * (liquid + snow);
++        let below = f64::from_bits(threshold.to_bits() - 1);
++        let above = f64::from_bits(threshold.to_bits() + 1);
++        assert!(matches!(
++            snow_litter_contact_equilibrium(snow, 0.04, liquid, below, &p),
++            Ok(SnowContactEquilibrium::Surviving { snow_ice, total_liquid, temperature })
++                if snow_ice > 0. && total_liquid < liquid + snow && temperature == TF
++        ));
++        assert!(matches!(
++            snow_litter_contact_equilibrium(snow, 0.04, liquid, threshold, &p),
++            Ok(SnowContactEquilibrium::Exhausted { .. })
++        ));
++        assert!(matches!(
++            snow_litter_contact_equilibrium(snow, 0.04, liquid, above, &p),
++            Ok(SnowContactEquilibrium::Exhausted { .. })
++        ));
+         let (_, mut cover, input) = contact_fixture();
+         let mut owner =
+             NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("cold owner");

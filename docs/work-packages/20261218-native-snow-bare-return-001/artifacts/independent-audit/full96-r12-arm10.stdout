@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-ref-r12
+  scratch: /tmp/openwepp-roger-bare-return-ref-r12
+  cache:   /workdir/.cache/openwepp
+{"status": "SYSTEM_FOLD_AND_HISTORY_PASS_MUTATION_COMPARISON_PENDING", "output": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/independent-audit/full96-r12-arm10.json", "sha256": "492f2d50ae5319b048a7c1e10be0506e5c25892775d98467dd0c2fd4222a3759"}

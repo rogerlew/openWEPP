@@ -1,0 +1,9 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "native-v4-three-day-midnight-snow-custody"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v2 = "three-day-midnight-snow-custody-v2.json"
+
+[outputs]
+native_daily = "native-days"

@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "path": "wrong_area_rate_total_duration",
+      "status": "REJECTED",
+      "validator": "same raw normalizer"
+    },
+    {
+      "path": "missing_wet_vector_or_final_water",
+      "status": "REJECTED",
+      "validator": "same raw normalizer"
+    },
+    {
+      "path": "opposite_owner_cancellation",
+      "status": "REJECTED",
+      "validator": "same raw normalizer"
+    },
+    {
+      "path": "duplicate_contact_projection",
+      "status": "REJECTED",
+      "validator": "same raw normalizer"
+    },
+    {
+      "path": "bad_s0_join_or_retirement",
+      "status": "REJECTED",
+      "validator": "same raw normalizer"
+    },
+    {
+      "path": "stale_history_or_chronology",
+      "status": "REJECTED",
+      "validator": "same raw normalizer"
+    },
+    {
+      "path": "missing_or_swapped_soil_face",
+      "status": "REJECTED",
+      "validator": "same raw normalizer"
+    }
+  ]
+}

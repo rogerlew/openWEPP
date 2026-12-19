@@ -1,0 +1,27 @@
+{
+  "id": "NG45-unresolved-sqrt65-spectral64-r2",
+  "prior_result": "unresolved-sqrt65-sampled-qualification.json: spectral16/32 FAIL, preserved",
+  "production_spectral_order": 64,
+  "comparison_order": 32,
+  "spectral_nodes": 17344,
+  "unchanged": "mass65,temperature17,fullcoefficients,panels,angularlevels,forcing,limits,dense77holdout",
+  "limit_w_m2": 5.555555555555555e-10,
+  "source_sha256": "9f98ced27fcec0ee6d43a3bc555e0833ccfbd35dac66c1fb58cd663791454ece",
+  "status": "prospectively frozen; no admission",
+  "frozen_inputs": {
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/qualify_unresolved_sqrt65_spectral64.py": "642f71b9c266626141473b661709b82ded9900aa1d2b91c1ccad63716b6be002",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-protocol-r1.json": "7e0189a6faae4951263166537edab7f05a9806357a55c198891e17495dc59511",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order32-raw.npz": "ea915bea3591b59abbc73379bd385efd32bd1f4c0bf89de3f63ed60425f1771b",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-thermal-order32-raw.npz": "bf52c89117821e97987098a2063131419fd57812738e48aa5dfcb87bf3009c0d",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-order32-source.json": "ffd657cc40db5689226378d160b60c355c24474d35950794ecf759ef6a4a83a8",
+    "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-order64-source.json": "8c908fdd37eb4713045c27522625ffaa07105a92cd6b4b63759b2805d384daa8",
+    "docs/work-packages/20261217-native-snow-restart-001/inputs/two-day-modeled-v2.json": "d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012"
+  },
+  "inherited_protocol": "All full support, forcing, components, aggregation and limits in hash-bound r1 remain binding; only spectralpair32/64 and production64 replace failed16/32. No64 result inspected.",
+  "qualifier_change": "Byte-preserved original except orders tuple and distinct output filenames",
+  "expected_outputs": [
+    "unresolved-sqrt65-spectral64-qualification.json",
+    "unresolved-sqrt65-spectral64-prepared-golden.json"
+  ],
+  "all_pass_rule": "Every check boolean must pass; sampled evidence does not certify continuous signs/outside-band omission/deployedRust or trajectory; all remain mandatory before admission."
+}

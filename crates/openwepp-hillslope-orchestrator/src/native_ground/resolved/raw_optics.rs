@@ -5,7 +5,7 @@
 //! historical-response-table selector.
 
 use super::fixed256::Fixed256;
-use super::solar_slab::{RawLayer, boundary_response};
+use super::solar_slab::{RawLayer, boundary_response, unresolved_boundary_response};
 use sha2::{Digest, Sha256};
 use std::{fmt, sync::OnceLock};
 
@@ -13,12 +13,40 @@ const BASIS_V1_ID: &[u8] = b"OPENWEPP_COLD_RAW_BASIS_V1\0";
 const BASIS_V1_SHA256: &str = "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7";
 const BASIS_V2_ID: &[u8] = b"OPENWEPP_COLD_RAW_BASIS_V2\0";
 const BASIS_V2_SHA256: &str = "5fb0c7cacfa0adea2a9a71e627d5e5fd2dd9760bc888291573f562ad0f5ea223";
+const BASIS_V3_ID: &[u8] = b"OPENWEPP_COLD_RAW_BASIS_V3\0";
+const BASIS_V3_SHA256: &str = "620907c850a6f374c59727c9fc144eefd6a4c12e7cd48c5f0aed057205fa8dfa";
+// The former 33-node V3 digest is deliberately not retained: revision 45
+// denies it.  A 65x17 successor is admitted only after its manifest and
+// independent axis-isolated qualification are installed with this source.
 const BASIS_LEN: usize = 9_227_603;
+const BASIS_V3_LEN: usize = 72_429_395;
 const MASS_COUNT: usize = 33;
+const UNRESOLVED_MASS_COUNT: usize = 65;
 const MAX_NUMERICAL_COVER_FRACTION: f64 = 0.1;
 const WAVE_COUNT: usize = 4_336;
+const WAVE_COUNT_V3: usize = 17_344;
 const THERMAL_CHANNELS: usize = 4;
 const SIGMA: f64 = 5.670_374_419_184_429_4e-8;
+
+/// Complete V4 custody for the qualified finite-slab basis.  These hashes
+/// name the retained primitive, factorization and source artifacts rather
+/// than permitting publication/checkpoint code to invent sidecar identities.
+#[must_use]
+pub(crate) const fn unresolved_basis_v4_identity() -> (
+    &'static str,
+    &'static str,
+    &'static str,
+    &'static str,
+    &'static str,
+) {
+    (
+        "OPENWEPP_COLD_RAW_BASIS_V3",
+        BASIS_V3_SHA256,
+        "e13171a0aca3034e624acd28f860cd41c92d015cc86e5e932ffe64e7c4021464",
+        "b7d2058a677ea46d7b83276ff590bc36db767ed9f0500c9c100ea1118e6571fb",
+        "03e2d0957ce3212c8f46b0325c28386ed92ce13d998059cef9ee767526b547a1",
+    )
+}
 
 /// Immutable engine asset identities bound into supplied-V2 restart custody.
 #[must_use]
@@ -42,8 +70,10 @@ pub(crate) const fn embedded_asset_identities() -> (
 
 static EMBEDDED_V1: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v1.bin");
 static EMBEDDED_V2: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v2.bin");
+static EMBEDDED_V3: &[u8] = include_bytes!("../../../assets/cold_raw_basis_v3.bin");
 static VALIDATED_V1: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
 static VALIDATED_V2: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
+static VALIDATED_V3: OnceLock<Result<ColdRawBasis, ColdRawOpticsError>> = OnceLock::new();
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ColdRawOpticsError {
@@ -52,6 +82,7 @@ pub enum ColdRawOpticsError {
     BasisDigest,
     BasisLayout,
     NonFiniteRawBasis,
+    BasisQualificationPending,
     Domain(&'static str),
 }
 
@@ -64,6 +95,12 @@ impl fmt::Display for ColdRawOpticsError {
             Self::BasisLayout => write!(formatter, "cold raw basis layout is invalid"),
             Self::NonFiniteRawBasis => {
                 write!(formatter, "cold raw basis contains a non-finite value")
+            }
+            Self::BasisQualificationPending => {
+                write!(
+                    formatter,
+                    "cold unresolved raw basis qualification is pending"
+                )
             }
             Self::Domain(message) => write!(formatter, "cold raw optical domain: {message}"),
         }
@@ -79,33 +116,92 @@ pub struct ColdRawBasis {
     mass_offset: usize,
     nodes_offset: usize,
     thermal_offset: usize,
+    wave_count: usize,
+    mass_count: usize,
     support_min_kg_m2: f64,
     support_max_kg_m2: f64,
     mass_midpoint_kg_m2: f64,
     mass_half_width_kg_m2: f64,
+    sqrt_mass_coordinate: bool,
 }
 
 impl ColdRawBasis {
     pub fn embedded() -> Result<Self, ColdRawOpticsError> {
         VALIDATED_V1
-            .get_or_init(|| Self::validate(EMBEDDED_V1, BASIS_V1_ID, BASIS_V1_SHA256, 4.0, 11.0))
+            .get_or_init(|| {
+                Self::validate(
+                    EMBEDDED_V1,
+                    BASIS_V1_ID,
+                    BASIS_V1_SHA256,
+                    BASIS_LEN,
+                    WAVE_COUNT,
+                    MASS_COUNT,
+                    4.0..=11.0,
+                )
+            })
             .clone()
     }
 
     pub(crate) fn low_embedded() -> Result<Self, ColdRawOpticsError> {
         VALIDATED_V2
-            .get_or_init(|| Self::validate(EMBEDDED_V2, BASIS_V2_ID, BASIS_V2_SHA256, 1.0, 4.0))
+            .get_or_init(|| {
+                Self::validate(
+                    EMBEDDED_V2,
+                    BASIS_V2_ID,
+                    BASIS_V2_SHA256,
+                    BASIS_LEN,
+                    WAVE_COUNT,
+                    MASS_COUNT,
+                    1.0..=4.0,
+                )
+            })
             .clone()
     }
 
+    /// Distinct NG45 finite-slab basis.  Its 0..1 support is never selected
+    /// by the resolved V1/V2 response path.
+    pub(crate) fn unresolved_embedded() -> Result<Self, ColdRawOpticsError> {
+        VALIDATED_V3
+            .get_or_init(|| Self::validate_unresolved_successor(EMBEDDED_V3, BASIS_V3_SHA256))
+            .clone()
+    }
+
+    #[cfg(test)]
+    fn unresolved_candidate() -> Result<Self, ColdRawOpticsError> {
+        Self::validate_unresolved_successor(EMBEDDED_V3, BASIS_V3_SHA256)
+    }
+
+    /// Successor admission hook.  The manifest supplier provides the exact
+    /// digest only after the frozen 65x17 qualification has passed; callers
+    /// cannot select a structural match or the rejected 33-node asset.
+    fn validate_unresolved_successor(
+        bytes: &'static [u8],
+        sha256: &str,
+    ) -> Result<Self, ColdRawOpticsError> {
+        Self::validate(
+            bytes,
+            BASIS_V3_ID,
+            sha256,
+            BASIS_V3_LEN,
+            WAVE_COUNT_V3,
+            UNRESOLVED_MASS_COUNT,
+            0.0..=1.0,
+        )
+    }
+
+    #[allow(clippy::float_cmp)] // The 0..1 successor basis identity is a canonical discrete asset classification.
     fn validate(
         bytes: &'static [u8],
         basis_id: &[u8],
         basis_sha256: &str,
-        support_min_kg_m2: f64,
-        support_max_kg_m2: f64,
+        basis_len: usize,
+        wave_count: usize,
+        mass_count: usize,
+        support_kg_m2: std::ops::RangeInclusive<f64>,
     ) -> Result<Self, ColdRawOpticsError> {
-        if bytes.len() != BASIS_LEN {
+        let support_min_kg_m2 = *support_kg_m2.start();
+        let support_max_kg_m2 = *support_kg_m2.end();
+        if bytes.len() != basis_len {
             return Err(ColdRawOpticsError::BasisLength);
         }
         if !bytes.starts_with(basis_id) {
@@ -116,10 +212,10 @@ impl ColdRawBasis {
             return Err(ColdRawOpticsError::BasisDigest);
         }
         let mass_offset = basis_id.len();
-        let nodes_offset = mass_offset + MASS_COUNT * 8;
-        let thermal_offset = nodes_offset + WAVE_COUNT * 2 * 8;
+        let nodes_offset = mass_offset + mass_count * 8;
+        let thermal_offset = nodes_offset + wave_count * 2 * 8;
         let expected = thermal_offset
-            + WAVE_COUNT * 2 * MASS_COUNT * THERMAL_CHANNELS * 8
+            + wave_count * 2 * mass_count * THERMAL_CHANNELS * 8
             + 2 * 5 * 3 * 8
             + 2 * 4 * 8;
         if expected != bytes.len() {
@@ -130,10 +226,15 @@ impl ColdRawBasis {
             mass_offset,
             nodes_offset,
             thermal_offset,
+            wave_count,
+            mass_count,
             support_min_kg_m2,
             support_max_kg_m2,
             mass_midpoint_kg_m2: support_min_kg_m2.midpoint(support_max_kg_m2),
             mass_half_width_kg_m2: (support_max_kg_m2 - support_min_kg_m2) / 2.0,
+            sqrt_mass_coordinate: mass_count == UNRESOLVED_MASS_COUNT
+                && support_min_kg_m2 == 0.
+                && support_max_kg_m2 == 1.,
         };
         for offset in (mass_offset..bytes.len()).step_by(8) {
             if !basis.scalar(offset).is_finite() {
@@ -141,6 +242,10 @@ impl ColdRawBasis {
             }
         }
         Ok(basis)
+    }
+
+    const fn wave_count(&self) -> usize {
+        self.wave_count
     }
 
     pub(super) fn supports(&self, covered_mass_kg_m2: f64) -> bool {
@@ -152,7 +257,11 @@ impl ColdRawBasis {
         if !self.supports(covered_mass_kg_m2) {
             return Err(ColdRawOpticsError::Domain("covered mass"));
         }
-        Ok((covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2)
+        Ok(if self.sqrt_mass_coordinate {
+            2. * covered_mass_kg_m2.sqrt() - 1.
+        } else {
+            (covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2
+        })
     }
 
     fn scalar(&self, offset: usize) -> f64 {
@@ -166,11 +275,15 @@ impl ColdRawBasis {
     fn mass_node(&self, index: usize) -> f64 {
         self.scalar(self.mass_offset + index * 8)
     }
+    const fn mass_count(&self) -> usize {
+        self.mass_count
+    }
     fn weight_um(&self, index: usize) -> f64 {
         self.scalar(self.nodes_offset + index * 16 + 8)
     }
     fn factor(&self, wave: usize, level: usize, mass: usize, channel: usize) -> f64 {
-        let index = (((wave * 2 + level) * MASS_COUNT + mass) * THERMAL_CHANNELS + channel) * 8;
+        let index =
+            (((wave * 2 + level) * self.mass_count + mass) * THERMAL_CHANNELS + channel) * 8;
         self.scalar(self.thermal_offset + index)
     }
 
@@ -183,7 +296,8 @@ impl ColdRawBasis {
         if band >= 5 {
             return Err(ColdRawOpticsError::BasisLayout);
         }
-        let solar_offset = self.thermal_offset + WAVE_COUNT * 2 * MASS_COUNT * THERMAL_CHANNELS * 8;
+        let solar_offset =
+            self.thermal_offset + self.wave_count * 2 * self.mass_count * THERMAL_CHANNELS * 8;
         let direction = usize::from(!direct);
         let offset = solar_offset + (direction * 5 + band) * 3 * 8;
         Ok((
@@ -195,7 +309,8 @@ impl ColdRawBasis {
 
     /// Authenticated trailing NIR quadrature weights in stored band order.
     pub(super) fn nir_weights(&self, direct: bool) -> [f64; 4] {
-        let solar_offset = self.thermal_offset + WAVE_COUNT * 2 * MASS_COUNT * THERMAL_CHANNELS * 8;
+        let solar_offset =
+            self.thermal_offset + self.wave_count * 2 * self.mass_count * THERMAL_CHANNELS * 8;
         let weight_offset = solar_offset + 2 * 5 * 3 * 8 + usize::from(!direct) * 4 * 8;
         core::array::from_fn(|band| self.scalar(weight_offset + band * 8))
     }
@@ -331,6 +446,7 @@ pub(super) struct ColdSolarPrepared {
     support_max_kg_m2: f64,
     mass_midpoint_kg_m2: f64,
     mass_half_width_kg_m2: f64,
+    sqrt_mass_coordinate: bool,
     low_response: Option<Box<Self>>,
 }
 
@@ -366,11 +482,13 @@ impl ColdSolarPrepared {
                 support_max_kg_m2: basis.support_max_kg_m2,
                 mass_midpoint_kg_m2: basis.mass_midpoint_kg_m2,
                 mass_half_width_kg_m2: basis.mass_half_width_kg_m2,
+                sqrt_mass_coordinate: basis.sqrt_mass_coordinate,
                 low_response: None,
             });
         }
-        let mut snow = vec![0.; MASS_COUNT];
-        let mut delta = vec![0.; MASS_COUNT];
+        let mass_count = basis.mass_count();
+        let mut snow = vec![0.; mass_count];
+        let mut delta = vec![0.; mass_count];
         let zero =
             Fixed256::import(0.).map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
         let one =
@@ -383,9 +501,9 @@ impl ColdSolarPrepared {
             .collect::<Result<Vec<_>, _>>()?
             .try_into()
             .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
-        let mut snow_fixed = vec![zero.clone(); MASS_COUNT];
-        let mut delta_fixed = vec![zero.clone(); MASS_COUNT];
-        for node in 0..MASS_COUNT {
+        let mut snow_fixed = vec![zero.clone(); mass_count];
+        let mut delta_fixed = vec![zero.clone(); mass_count];
+        for node in 0..mass_count {
             let mass = basis.mass_node(node);
             for direct in [true, false] {
                 let group_index = usize::from(!direct);
@@ -430,7 +548,12 @@ impl ColdSolarPrepared {
                             .mul(weight)
                             .map_err(|_| ColdRawOpticsError::Domain("NIR projection"))?
                     };
-                    let r = boundary_response(
+                    let slab_response = if basis.sqrt_mass_coordinate {
+                        unresolved_boundary_response
+                    } else {
+                        boundary_response
+                    };
+                    let r = slab_response(
                         &[RawLayer {
                             extinction_m2_kg: k,
                             single_scatter_albedo: w,
@@ -474,7 +597,7 @@ impl ColdSolarPrepared {
                 }
             }
         }
-        for node in 0..MASS_COUNT {
+        for node in 0..mass_count {
             snow[node] = snow_fixed[node]
                 .to_f64()
                 .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
@@ -482,7 +605,7 @@ impl ColdSolarPrepared {
                 .to_f64()
                 .map_err(|_| ColdRawOpticsError::Domain("solar projection"))?;
         }
-        let x: Vec<f64> = (0..MASS_COUNT)
+        let x: Vec<f64> = (0..mass_count)
             .map(|i| basis.normalized_mass(basis.mass_node(i)))
             .collect::<Result<_, _>>()?;
         Ok(Self {
@@ -503,6 +626,7 @@ impl ColdSolarPrepared {
             support_max_kg_m2: basis.support_max_kg_m2,
             mass_midpoint_kg_m2: basis.mass_midpoint_kg_m2,
             mass_half_width_kg_m2: basis.mass_half_width_kg_m2,
+            sqrt_mass_coordinate: basis.sqrt_mass_coordinate,
             low_response: None,
         })
     }
@@ -526,6 +650,21 @@ impl ColdSolarPrepared {
         )?));
         Ok(high)
     }
+    /// Prepare the distinct r45 0..1 finite-slab response.  This never falls
+    /// through to V1/V2 and therefore remains unavailable until the 65x17
+    /// basis is authenticated and independently qualified.
+    pub(super) fn unresolved_actual_shortwave(
+        cover_fraction: f64,
+        groups: [f64; 4],
+        effective_mu: Option<f64>,
+    ) -> Result<Self, ColdRawOpticsError> {
+        Self::from_actual_shortwave(
+            ColdRawBasis::unresolved_embedded()?,
+            cover_fraction,
+            groups,
+            effective_mu,
+        )
+    }
     pub(super) fn evaluate(&self, mass: f64) -> Result<(f64, f64), ColdRawOpticsError> {
         if mass.is_finite() && mass < 4.0 && self.low_response.is_some() {
             return self
@@ -537,7 +676,15 @@ impl ColdSolarPrepared {
         if !mass.is_finite() || !(self.support_min_kg_m2..=self.support_max_kg_m2).contains(&mass) {
             return Err(ColdRawOpticsError::Domain("covered mass"));
         }
-        let x = (mass - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2;
+        let x = prepared_mass_coordinate(
+            mass,
+            self.sqrt_mass_coordinate,
+            self.mass_midpoint_kg_m2,
+            self.mass_half_width_kg_m2,
+        );
+        if self.sqrt_mass_coordinate && mass == 0. {
+            return Ok((0., 0.));
+        }
         let snow = clenshaw(&self.snow, x);
         let litter_delta = clenshaw(&self.litter_delta, x);
         if !snow.is_finite() || snow < 0.0 || !litter_delta.is_finite() {
@@ -555,9 +702,6 @@ impl ColdSolarPrepared {
         self.effective_mu
     }
     pub(super) fn supports(&self, covered_mass_kg_m2: f64) -> bool {
-        if covered_mass_kg_m2.partial_cmp(&1.0) != Some(core::cmp::Ordering::Greater) {
-            return false;
-        }
         if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
         {
             return self
@@ -585,11 +729,13 @@ pub struct ColdThermalPrepared {
     support_max_kg_m2: f64,
     mass_midpoint_kg_m2: f64,
     mass_half_width_kg_m2: f64,
+    sqrt_mass_coordinate: bool,
     full_mass_series: bool,
     low_response: Option<Box<Self>>,
 }
 
 impl ColdThermalPrepared {
+    #[allow(clippy::too_many_lines)] // Coupled angular qualification keeps every admissibility bound beside its source basis.
     pub fn from_actual_longwave(
         basis: ColdRawBasis,
         cover_fraction: f64,
@@ -605,15 +751,16 @@ impl ColdThermalPrepared {
             return Err(ColdRawOpticsError::Domain("downward longwave"));
         }
         let sky_temperature_k = sky_temperature_from_longwave(lw_down_w_m2)?;
-        let mass_x: Vec<f64> = (0..MASS_COUNT)
+        let mass_count = basis.mass_count();
+        let mass_x: Vec<f64> = (0..mass_count)
             .map(|i| basis.normalized_mass(basis.mass_node(i)))
             .collect::<Result<_, _>>()?;
         // Raw level 0 is retained solely to qualify level-1 angular refinement.
         // The Planck 265--320 K envelope makes this a uniform tile-power bound.
-        for m in 0..MASS_COUNT {
+        for m in 0..mass_count {
             let mut angular = 0.0;
             let mut face = 0.0;
-            for wave in 0..WAVE_COUNT {
+            for wave in 0..basis.wave_count() {
                 let wavelength = basis.wavelength_um(wave);
                 let material =
                     planck_exitance_um(wavelength, 320.0)? - planck_exitance_um(wavelength, 265.0)?;
@@ -632,13 +779,13 @@ impl ColdThermalPrepared {
             }
             qualify_angular(angular, face)?;
         }
-        let mut boundary_a = vec![0.; MASS_COUNT];
-        let mut boundary_b = vec![0.; MASS_COUNT];
-        let mut emission_a = vec![0.; MASS_COUNT * 17];
-        let mut emission_b = vec![0.; MASS_COUNT * 17];
-        let mut emission_c = vec![0.; MASS_COUNT * 17];
-        for m in 0..MASS_COUNT {
-            for wave in 0..WAVE_COUNT {
+        let mut boundary_a = vec![0.; mass_count];
+        let mut boundary_b = vec![0.; mass_count];
+        let mut emission_a = vec![0.; mass_count * 17];
+        let mut emission_b = vec![0.; mass_count * 17];
+        let mut emission_c = vec![0.; mass_count * 17];
+        for m in 0..mass_count {
+            for wave in 0..basis.wave_count() {
                 let w = basis.weight_um(wave);
                 let l = basis.wavelength_um(wave);
                 let a = basis.factor(wave, 1, m, 0);
@@ -694,6 +841,7 @@ impl ColdThermalPrepared {
             support_max_kg_m2: basis.support_max_kg_m2,
             mass_midpoint_kg_m2: basis.mass_midpoint_kg_m2,
             mass_half_width_kg_m2: basis.mass_half_width_kg_m2,
+            sqrt_mass_coordinate: basis.sqrt_mass_coordinate,
             full_mass_series: basis.support_min_kg_m2 < 4.0,
             low_response: None,
         })
@@ -711,6 +859,18 @@ impl ColdThermalPrepared {
             lw_down_w_m2,
         )?));
         Ok(high)
+    }
+    /// Prepare the distinct r45 0..1 finite-slab thermal response.  The
+    /// pending/failed asset is a typed preparation failure, never V2 reuse.
+    pub(crate) fn unresolved_actual_longwave(
+        cover_fraction: f64,
+        lw_down_w_m2: f64,
+    ) -> Result<Self, ColdRawOpticsError> {
+        Self::from_actual_longwave(
+            ColdRawBasis::unresolved_embedded()?,
+            cover_fraction,
+            lw_down_w_m2,
+        )
     }
     pub fn evaluate(
         &self,
@@ -735,7 +895,18 @@ impl ColdThermalPrepared {
         {
             return Err(ColdRawOpticsError::Domain("thermal evaluation"));
         }
-        let x = (covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2;
+        if self.sqrt_mass_coordinate && covered_mass_kg_m2 == 0. {
+            return Ok(ColdThermalOptics {
+                snow_lw_w_m2: 0.,
+                litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4)),
+            });
+        }
+        let x = prepared_mass_coordinate(
+            covered_mass_kg_m2,
+            self.sqrt_mass_coordinate,
+            self.mass_midpoint_kg_m2,
+            self.mass_half_width_kg_m2,
+        );
         let zs = (snow_temperature_k - 292.5) / 27.5;
         let zl = (litter_temperature_k - 292.5) / 27.5;
         let evaluate = |values: &[f64], z| {
@@ -758,6 +929,48 @@ impl ColdThermalPrepared {
         Ok(ColdThermalOptics {
             snow_lw_w_m2: snow,
             litter_lw_w_m2: litter,
+        })
+    }
+
+    #[cfg(test)]
+    fn evaluate_full_temperature_for_qualification(
+        &self,
+        covered_mass_kg_m2: f64,
+        node_temperature_k: f64,
+    ) -> Result<ColdThermalOptics, ColdRawOpticsError> {
+        if !covered_mass_kg_m2.is_finite()
+            || !(self.support_min_kg_m2..=self.support_max_kg_m2).contains(&covered_mass_kg_m2)
+            || !(265.0..=320.0).contains(&node_temperature_k)
+        {
+            return Err(ColdRawOpticsError::Domain("thermal qualification"));
+        }
+        if self.sqrt_mass_coordinate && covered_mass_kg_m2 == 0. {
+            return Ok(ColdThermalOptics {
+                snow_lw_w_m2: 0.,
+                litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4)),
+            });
+        }
+        let x = prepared_mass_coordinate(
+            covered_mass_kg_m2,
+            self.sqrt_mass_coordinate,
+            self.mass_midpoint_kg_m2,
+            self.mass_half_width_kg_m2,
+        );
+        let z = (node_temperature_k - 292.5) / 27.5;
+        let evaluate = |values: &[f64]| {
+            if self.full_mass_series {
+                eval_full_2d(values, x, z)
+            } else {
+                eval_2d(values, x, z)
+            }
+        };
+        let a = evaluate(&self.emission_a);
+        let b = evaluate(&self.emission_b);
+        Ok(ColdThermalOptics {
+            snow_lw_w_m2: clenshaw(&self.boundary_a, x) - a,
+            litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * node_temperature_k.powi(4))
+                + clenshaw(&self.boundary_b, x)
+                - b,
         })
     }
 
@@ -784,7 +997,18 @@ impl ColdThermalPrepared {
         if !litter_temperature_k.is_finite() || !(265.0..=320.0).contains(&litter_temperature_k) {
             return Err(ColdRawOpticsError::Domain("litter temperature"));
         }
-        let x = (covered_mass_kg_m2 - self.mass_midpoint_kg_m2) / self.mass_half_width_kg_m2;
+        if self.sqrt_mass_coordinate && covered_mass_kg_m2 == 0. {
+            return Ok(ColdThermalOptics {
+                snow_lw_w_m2: 0.,
+                litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4)),
+            });
+        }
+        let x = prepared_mass_coordinate(
+            covered_mass_kg_m2,
+            self.sqrt_mass_coordinate,
+            self.mass_midpoint_kg_m2,
+            self.mass_half_width_kg_m2,
+        );
         let zs = (273.15 - 292.5) / 27.5;
         let zl = (litter_temperature_k - 292.5) / 27.5;
         let evaluate = |values: &[f64], z| {
@@ -821,9 +1045,6 @@ impl ColdThermalPrepared {
     }
 
     pub(super) fn supports(&self, covered_mass_kg_m2: f64) -> bool {
-        if covered_mass_kg_m2.partial_cmp(&1.0) != Some(core::cmp::Ordering::Greater) {
-            return false;
-        }
         if covered_mass_kg_m2.is_finite() && covered_mass_kg_m2 < 4.0 && self.low_response.is_some()
         {
             return self
@@ -845,6 +1066,19 @@ fn chebyshev_row(x: f64, n: usize) -> Vec<f64> {
         }
     }
     row
+}
+
+fn prepared_mass_coordinate(
+    mass: f64,
+    sqrt_mass_coordinate: bool,
+    midpoint: f64,
+    half_width: f64,
+) -> f64 {
+    if sqrt_mass_coordinate {
+        2. * mass.sqrt() - 1.
+    } else {
+        (mass - midpoint) / half_width
+    }
 }
 #[allow(
     clippy::needless_range_loop,
@@ -923,8 +1157,11 @@ fn fit_boundary_full(
     fraction: f64,
 ) -> Result<Vec<f64>, ColdRawOpticsError> {
     let full = solve(nodes, values)?;
-    let coarse_nodes: Vec<f64> = (0..17).map(|i| nodes[2 * i]).collect();
-    let coarse_values: Vec<f64> = (0..17).map(|i| values[2 * i]).collect();
+    if nodes.len() < 3 || nodes.len() % 2 == 0 || values.len() != nodes.len() {
+        return Err(ColdRawOpticsError::Domain("thermal full boundary layout"));
+    }
+    let coarse_nodes: Vec<f64> = nodes.iter().step_by(2).copied().collect();
+    let coarse_values: Vec<f64> = values.iter().step_by(2).copied().collect();
     let coarse = solve(&coarse_nodes, &coarse_values)?;
     let mut refinement = 0.0_f64;
     for index in 0..257 {
@@ -998,21 +1235,25 @@ fn fit_2d_full(
     values: &[f64],
     fraction: f64,
 ) -> Result<Vec<f64>, ColdRawOpticsError> {
+    let mass_count = mass_nodes.len();
+    if mass_count == 0 || values.len() != mass_count * 17 {
+        return Err(ColdRawOpticsError::Domain("thermal full tensor layout"));
+    }
     let temp_nodes: Vec<f64> = (0..17)
         .map(|i| (f64::from(i) * std::f64::consts::PI / 16.).cos())
         .collect();
-    let mut intermediate = vec![0.; 33 * 17];
-    for mass in 0..33 {
+    let mut intermediate = vec![0.; mass_count * 17];
+    for mass in 0..mass_count {
         intermediate[mass * 17..mass * 17 + 17]
             .copy_from_slice(&solve(&temp_nodes, &values[mass * 17..mass * 17 + 17])?);
     }
-    let mut full = vec![0.; 33 * 17];
+    let mut full = vec![0.; mass_count * 17];
     for temperature in 0..17 {
-        let column: Vec<f64> = (0..33)
+        let column: Vec<f64> = (0..mass_count)
             .map(|mass| intermediate[mass * 17 + temperature])
             .collect();
         let fitted = solve(mass_nodes, &column)?;
-        for coefficient in 0..33 {
+        for coefficient in 0..mass_count {
             full[coefficient * 17 + temperature] = fitted[coefficient];
         }
     }
@@ -1068,33 +1309,39 @@ fn qualify_refinement(value: f64) -> Result<(), ColdRawOpticsError> {
     reason = "fixed nine-node temperature indices are exactly representable"
 )]
 fn coarse_2d(mass_nodes: &[f64], values: &[f64]) -> Result<Vec<f64>, ColdRawOpticsError> {
-    let coarse_mass: Vec<f64> = (0..17).map(|i| mass_nodes[2 * i]).collect();
+    if mass_nodes.len() < 3 || mass_nodes.len() % 2 == 0 || values.len() != mass_nodes.len() * 17 {
+        return Err(ColdRawOpticsError::Domain("thermal coarse tensor layout"));
+    }
+    let coarse_count = mass_nodes.len().div_ceil(2);
+    let coarse_mass: Vec<f64> = (0..coarse_count).map(|i| mass_nodes[2 * i]).collect();
     let coarse_temp: Vec<f64> = (0..9)
         .map(|i| ((2 * i) as f64 * std::f64::consts::PI / 16.).cos())
         .collect();
-    let mut intermediate = vec![0.; 17 * 9];
-    for m in 0..17 {
+    let mut intermediate = vec![0.; coarse_count * 9];
+    for m in 0..coarse_count {
         let row: Vec<f64> = (0..9).map(|t| values[(2 * m) * 17 + 2 * t]).collect();
         intermediate[m * 9..m * 9 + 9].copy_from_slice(&solve(&coarse_temp, &row)?);
     }
-    let mut out = vec![0.; 17 * 9];
+    let mut out = vec![0.; coarse_count * 9];
     for l in 0..9 {
-        let col: Vec<f64> = (0..17).map(|m| intermediate[m * 9 + l]).collect();
+        let col: Vec<f64> = (0..coarse_count).map(|m| intermediate[m * 9 + l]).collect();
         let coeff = solve(&coarse_mass, &col)?;
-        for k in 0..17 {
+        for k in 0..coarse_count {
             out[k * 9 + l] = coeff[k];
         }
     }
     Ok(out)
 }
 fn eval_full_2d(c: &[f64], x: f64, z: f64) -> f64 {
-    let rows: Vec<f64> = (0..33)
+    let rows: Vec<f64> = (0..c.len() / 17)
         .map(|k| clenshaw(&c[k * 17..k * 17 + 17], z))
         .collect();
     clenshaw(&rows, x)
 }
 fn eval_coarse_2d(c: &[f64], x: f64, z: f64) -> f64 {
-    let rows: Vec<f64> = (0..17).map(|k| clenshaw(&c[k * 9..k * 9 + 9], z)).collect();
+    let rows: Vec<f64> = (0..c.len() / 9)
+        .map(|k| clenshaw(&c[k * 9..k * 9 + 9], z))
+        .collect();
     clenshaw(&rows, x)
 }
 fn clenshaw(c: &[f64], x: f64) -> f64 {
@@ -1121,7 +1368,7 @@ pub fn prepare_cold_thermal_optics(
     let x = basis.normalized_mass(forcing.covered_mass_kg_m2)?;
     let mut snow = 0.0;
     let mut litter_change = 0.0;
-    for wave in 0..WAVE_COUNT {
+    for wave in 0..basis.wave_count() {
         let a = chebyshev_factor(basis, wave, 0, x)?;
         let b = chebyshev_factor(basis, wave, 1, x)?;
         let c = chebyshev_factor(basis, wave, 2, x)?;
@@ -1159,10 +1406,10 @@ fn chebyshev_factor(
     channel: usize,
     x: f64,
 ) -> Result<f64, ColdRawOpticsError> {
-    let nodes: Vec<f64> = (0..MASS_COUNT)
+    let nodes: Vec<f64> = (0..basis.mass_count())
         .map(|i| basis.normalized_mass(basis.mass_node(i)))
         .collect::<Result<_, _>>()?;
-    let values: Vec<f64> = (0..MASS_COUNT)
+    let values: Vec<f64> = (0..basis.mass_count())
         .map(|i| basis.factor(wave, 1, i, channel))
         .collect();
     let coefficient = solve(&nodes, &values)?;
@@ -1252,8 +1499,10 @@ mod qualification_tests {
                 &bytes[..bytes.len() - 1],
                 super::BASIS_V2_ID,
                 super::BASIS_V2_SHA256,
-                1.0,
-                4.0,
+                super::BASIS_LEN,
+                super::WAVE_COUNT,
+                super::MASS_COUNT,
+                1.0..=4.0,
             ),
             Err(ColdRawOpticsError::BasisLength)
         ));
@@ -1262,17 +1511,167 @@ mod qualification_tests {
         let header = Box::leak(header.into_boxed_slice());
         let header_digest = format!("{:x}", Sha256::digest(&*header));
         assert!(matches!(
-            ColdRawBasis::validate(header, super::BASIS_V2_ID, &header_digest, 1.0, 4.0),
+            ColdRawBasis::validate(
+                header,
+                super::BASIS_V2_ID,
+                &header_digest,
+                super::BASIS_LEN,
+                super::WAVE_COUNT,
+                super::MASS_COUNT,
+                1.0..=4.0
+            ),
             Err(ColdRawOpticsError::BasisHeader)
         ));
         assert!(matches!(
-            ColdRawBasis::validate(bytes, super::BASIS_V2_ID, "00", 1.0, 4.0),
+            ColdRawBasis::validate(
+                bytes,
+                super::BASIS_V2_ID,
+                "00",
+                super::BASIS_LEN,
+                super::WAVE_COUNT,
+                super::MASS_COUNT,
+                1.0..=4.0
+            ),
             Err(ColdRawOpticsError::BasisDigest)
         ));
         assert!(matches!(
-            ColdRawBasis::validate(bytes, b"", super::BASIS_V2_SHA256, 1.0, 4.0),
+            ColdRawBasis::validate(
+                bytes,
+                b"",
+                super::BASIS_V2_SHA256,
+                super::BASIS_LEN,
+                super::WAVE_COUNT,
+                super::MASS_COUNT,
+                1.0..=4.0
+            ),
             Err(ColdRawOpticsError::BasisLayout)
         ));
+    }
+
+    #[test]
+    fn unresolved_basis_is_authenticated_and_never_reuses_v2() {
+        let basis = ColdRawBasis::unresolved_embedded().expect("qualified 65x17 basis");
+        assert_eq!(basis.mass_count(), 65);
+        assert_eq!(basis.wave_count(), 17_344);
+        assert!(super::ColdThermalPrepared::unresolved_actual_longwave(0.1, 250.0).is_ok());
+        assert!(ColdSolarPrepared::unresolved_actual_shortwave(0.1, [0.; 4], None).is_ok());
+        assert!(matches!(
+            ColdRawBasis::validate_unresolved_successor(
+                super::EMBEDDED_V3,
+                "c2e2973f35e71bc941f93db5d75f4d0d54eb83651fae0e4edbe6c6acbff3ad8a"
+            ),
+            Err(ColdRawOpticsError::BasisDigest)
+        ));
+    }
+
+    #[test]
+    fn unresolved_65_candidate_authenticates_and_prepares_thermal_response() {
+        let basis = ColdRawBasis::unresolved_candidate().expect("65x17 candidate layout/digest");
+        assert_eq!(basis.mass_count(), 65);
+        assert_eq!(basis.wave_count(), 17_344);
+        let prepared = super::ColdThermalPrepared::from_actual_longwave(basis, 0.1, 250.)
+            .expect("candidate thermal preparation");
+        assert!(prepared.supports(0.));
+        assert!(prepared.supports(1.));
+    }
+
+    #[test]
+    fn unresolved_prepared_thermal_matches_frozen_reference_rows() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-sqrt65-spectral64-prepared-golden.json"))).expect("thermal fixture JSON");
+        let mut prepared = Vec::new();
+        for row in fixture["rows"].as_array().expect("thermal rows") {
+            let number = |name| row[name].as_f64().expect("thermal number");
+            let key = (
+                number("cover_fraction").to_bits(),
+                number("lw_down_w_m2").to_bits(),
+            );
+            if !prepared.iter().any(|(saved, _)| *saved == key) {
+                prepared.push((
+                    key,
+                    super::ColdThermalPrepared::unresolved_actual_longwave(
+                        number("cover_fraction"),
+                        number("lw_down_w_m2"),
+                    )
+                    .expect("qualified thermal preparation"),
+                ));
+            }
+            let response = &prepared
+                .iter()
+                .find(|(saved, _)| *saved == key)
+                .expect("cached preparation")
+                .1;
+            let actual = response
+                .evaluate_full_temperature_for_qualification(
+                    number("covered_mass_kg_m2"),
+                    number("node_temperature_k"),
+                )
+                .expect("thermal qualification support");
+            assert!((actual.snow_lw_w_m2 - number("snow_w_m2")).abs() <= 1e-4);
+            assert!((actual.litter_lw_w_m2 - number("litter_total_w_m2")).abs() <= 1e-4);
+        }
+        assert_eq!(prepared.len(), 3);
+    }
+
+    #[test]
+    fn unresolved_thermal_exact_bare_endpoint_is_shared_by_cold_and_isothermal_paths() {
+        let prepared = super::ColdThermalPrepared::unresolved_actual_longwave(0.1, 250.)
+            .expect("qualified thermal");
+        let bare = 0.96 * (250. - super::SIGMA * 273.15_f64.powi(4));
+        let cold = prepared
+            .evaluate(0., 270., 273.15)
+            .expect("cold bare endpoint");
+        let isothermal = prepared
+            .evaluate_isothermal(0., 273.15)
+            .expect("isothermal bare endpoint");
+        assert_eq!(cold.snow_lw_w_m2.to_bits(), 0_f64.to_bits());
+        assert_eq!(isothermal.snow_lw_w_m2.to_bits(), 0_f64.to_bits());
+        assert_eq!(cold.litter_lw_w_m2.to_bits(), bare.to_bits());
+        assert_eq!(isothermal.litter_lw_w_m2.to_bits(), bare.to_bits());
+    }
+
+    #[test]
+    fn unresolved_prepared_nonzero_shortwave_matches_frozen_reference_rows() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-solar-prepared-golden.json"))).expect("solar fixture JSON");
+        for row in fixture["rows"].as_array().expect("solar rows") {
+            let number = |name| row[name].as_f64().expect("solar number");
+            let input = row["groups_w_m2"].as_array().expect("solar groups");
+            let groups = std::array::from_fn(|index| input[index].as_f64().expect("group"));
+            let prepared = ColdSolarPrepared::unresolved_actual_shortwave(
+                number("cover_fraction"),
+                groups,
+                Some(number("mu")),
+            )
+            .expect("qualified nonzero solar preparation");
+            let (snow, litter_delta) = prepared
+                .evaluate(number("covered_mass_kg_m2"))
+                .expect("unresolved solar support");
+            assert!((snow - number("snow_w_m2")).abs() <= 1e-4);
+            assert!((litter_delta - number("litter_delta_w_m2")).abs() <= 1e-4);
+        }
+    }
+
+    #[test]
+    fn full_65_by_17_tensor_keeps_every_coefficient() {
+        let mass_nodes: Vec<f64> = (0..65)
+            .map(|index| -(f64::from(index) * std::f64::consts::PI / 64.0).cos())
+            .collect();
+        let values: Vec<f64> = mass_nodes
+            .iter()
+            .flat_map(|mass| {
+                (0..17).map(move |temperature| {
+                    let z = (f64::from(temperature) * std::f64::consts::PI / 16.0).cos();
+                    2.0 + 0.5 * mass + 0.25 * z + 0.125 * mass * z
+                })
+            })
+            .collect();
+        let coefficients = super::fit_2d_full(&mass_nodes, &values, 0.1)
+            .expect("65x17 full tensor is a qualified complete fit");
+        assert_eq!(coefficients.len(), 65 * 17);
+        let reconstructed = super::eval_full_2d(&coefficients, 0.125, -0.25);
+        assert!(
+            (reconstructed - (2.0 + 0.5 * 0.125 - 0.25 * 0.25 - 0.125 * 0.125 * 0.25)).abs()
+                < 1e-10
+        );
     }
 
     #[test]
@@ -1371,8 +1770,8 @@ mod qualification_tests {
                     assert!(solar.evaluate(mass).is_ok());
                 }
             }
-            assert!(!thermal.supports(1.0));
-            assert!(!solar.supports(1.0));
+            assert!(!thermal.supports(1.0_f64.next_down()));
+            assert!(!solar.supports(1.0_f64.next_down()));
             assert!(!thermal.supports(11.0_f64.next_up()));
             assert!(!solar.supports(11.0_f64.next_up()));
         }

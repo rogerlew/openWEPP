@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r6-four-day-uninterrupted",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/r6-four-day-uninterrupted/output",
+    "--policy",
+    "compat"
+  ],
+  "sources": {
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/v4-restart-fixture/run_control.py": "8b2575bd5d38eaea53d2fec06c6e4787a4a6080112e99dc2b34f6cdc055f7f5e",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-owner-accounting-candidate-r6/openwepp-cli-hill": "0a63482af0072252242ff27f37ea2ea1c98341d3bc69b38ecd81bdadddff1717"
+  },
+  "inputs": {
+    "four-day-dry-restart-v2.json": "15eff20529f6930bd7054095f75a56a0ae1cfe4cc091a1ba554ed3f78cf02b47",
+    "case.run": "de4cc6ec6bc3ca09343431965a84a9f6dfefa964525d8397ef20a782d0047672"
+  },
+  "scope": "mechanical control; concurrent validation runtime is not a deployment benchmark"
+}

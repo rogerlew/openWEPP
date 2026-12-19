@@ -1,0 +1,37 @@
+{
+  "schema": "openwepp.independent-full96-r12-comparison",
+  "status": "PASS",
+  "baseline_validator": "PASS",
+  "mutation_controls": {
+    "missing_clock": {
+      "status": "REJECTED",
+      "reason": "clock lineage"
+    },
+    "duplicate_clock": {
+      "status": "REJECTED",
+      "reason": "clock lineage"
+    },
+    "missing_join": {
+      "status": "REJECTED",
+      "reason": "state join snow_mass_kg_m2"
+    },
+    "history": {
+      "status": "REJECTED",
+      "reason": "D recurrence"
+    },
+    "raw_operand": {
+      "status": "REJECTED",
+      "reason": "raw gross reconstruction"
+    },
+    "opposite_pair": {
+      "status": "REJECTED",
+      "reason": "individual owner closure"
+    }
+  },
+  "physical_tolerances": {
+    "mass_kg_m2": 1e-09,
+    "energy_j_m2": 1e-06,
+    "time_s": 1e-06
+  },
+  "serialized_prefix_limit": "r13 prefix serializes no cover/history surface; excluded from retained pre/post count"
+}

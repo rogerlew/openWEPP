@@ -1,0 +1,61 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: constant `R8_THREE_DAY_A` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1771:11
+     |
+1771 |     const R8_THREE_DAY_A: &str = concat!(
+     |           ^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.02s
+────────────
+ Nextest run ID 718f751e-80e2-4bd7-8bae-941e7f7e5b49 with nextest profile: default
+    Starting 1 test across 14 binaries (421 tests skipped)
+        FAIL [   0.083s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_restore_executes_only_successors
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_restore_executes_only_successors ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_restore_executes_only_successors
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 335 filtered out; finished in 0.08s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_restore_executes_only_successors' (2482257) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3073:10:
+    authentic V4 A fresh-process restore: RunFileMissing { path: "/tmp/openwepp-roger-bare-return-build-r2/openwepp-supplied-native-runfile-r8-authentic-v4-a-2482256-0/native.run.toml" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.085s] 1 test run: 0 passed, 1 failed, 421 skipped
+        FAIL [   0.083s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_restore_executes_only_successors
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_restore_executes_only_successors ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_restore_executes_only_successors
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 335 filtered out; finished in 0.08s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_restore_executes_only_successors' (2482257) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3073:10:
+    authentic V4 A fresh-process restore: RunFileMissing { path: "/tmp/openwepp-roger-bare-return-build-r2/openwepp-supplied-native-runfile-r8-authentic-v4-a-2482256-0/native.run.toml" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

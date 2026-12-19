@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-input-parent
+  scratch: /tmp/openwepp-roger-bare-return-input-parent
+  cache:   /workdir/.cache/openwepp

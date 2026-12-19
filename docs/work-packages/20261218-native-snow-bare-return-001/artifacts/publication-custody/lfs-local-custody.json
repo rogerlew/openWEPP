@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "scope": "local indexed pointer, working bytes and local LFS object; no remote publication claim",
+  "objects": [
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-thermal-order32-raw.npz",
+      "sha256": "bf52c89117821e97987098a2063131419fd57812738e48aa5dfcb87bf3009c0d",
+      "bytes": 46093211,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:bf52c89117821e97987098a2063131419fd57812738e48aa5dfcb87bf3009c0d\nsize 46093211\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-thermal-order32.npz",
+      "sha256": "0f3070da9fcb1f711eb7d4de3bf7661a4992cd7ce65438d4aeb3365ebb4b05e9",
+      "bytes": 60356719,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:0f3070da9fcb1f711eb7d4de3bf7661a4992cd7ce65438d4aeb3365ebb4b05e9\nsize 60356719\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order16-raw.npz",
+      "sha256": "f7834c5cfbe2013fef9f079104f575d5621a53f078cb72ba7854ecf0bc254393",
+      "bytes": 20621820,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:f7834c5cfbe2013fef9f079104f575d5621a53f078cb72ba7854ecf0bc254393\nsize 20621820\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order16.npz",
+      "sha256": "22fd40ca6e51f39dac6423e1892726ec163d2e825108be1367cafd46664e9d7f",
+      "bytes": 25971460,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:22fd40ca6e51f39dac6423e1892726ec163d2e825108be1367cafd46664e9d7f\nsize 25971460\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order32-raw.npz",
+      "sha256": "ea915bea3591b59abbc73379bd385efd32bd1f4c0bf89de3f63ed60425f1771b",
+      "bytes": 41061262,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:ea915bea3591b59abbc73379bd385efd32bd1f4c0bf89de3f63ed60425f1771b\nsize 41061262\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order32.npz",
+      "sha256": "87b81559a076cc42f19fb5238f5965df144161c2a9b8820b5d6083f1116e3a90",
+      "bytes": 51663771,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:87b81559a076cc42f19fb5238f5965df144161c2a9b8820b5d6083f1116e3a90\nsize 51663771\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order64-raw.npz",
+      "sha256": "e13171a0aca3034e624acd28f860cd41c92d015cc86e5e932ffe64e7c4021464",
+      "bytes": 81741103,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:e13171a0aca3034e624acd28f860cd41c92d015cc86e5e932ffe64e7c4021464\nsize 81741103\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order64.npz",
+      "sha256": "b7d2058a677ea46d7b83276ff590bc36db767ed9f0500c9c100ea1118e6571fb",
+      "bytes": 102700478,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:b7d2058a677ea46d7b83276ff590bc36db767ed9f0500c9c100ea1118e6571fb\nsize 102700478\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order16-raw.npz",
+      "sha256": "6216b6610314ac106d4baea7c9ffbb0edc237a32951e12f889cf5066e3901fb8",
+      "bytes": 9752302,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:6216b6610314ac106d4baea7c9ffbb0edc237a32951e12f889cf5066e3901fb8\nsize 9752302\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order16.npz",
+      "sha256": "070e6f7b97009fecf9afd243a640d1de53fa6c791b7831e3d61195148c6ba6da",
+      "bytes": 12478757,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:070e6f7b97009fecf9afd243a640d1de53fa6c791b7831e3d61195148c6ba6da\nsize 12478757\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order32-raw.npz",
+      "sha256": "8568235a08101b83776841cda74e11afef2a7d5e77270bcfbdde01f882ff8aba",
+      "bytes": 19389661,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:8568235a08101b83776841cda74e11afef2a7d5e77270bcfbdde01f882ff8aba\nsize 19389661\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order32.npz",
+      "sha256": "b979b0caf2744c58ba74f8db2635e4f3f80c05e70bc2f7930a904e6cfa686808",
+      "bytes": 24820006,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:b979b0caf2744c58ba74f8db2635e4f3f80c05e70bc2f7930a904e6cfa686808\nsize 24820006\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal.npz",
+      "sha256": "38d16e27488f184107bb2007b3ea166fbd23a8ce9362234f183c8150b742385f",
+      "bytes": 5705540,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:38d16e27488f184107bb2007b3ea166fbd23a8ce9362234f183c8150b742385f\nsize 5705540\n",
+      "working_and_local_lfs_object_verified": true
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-solar-raw.npz",
+      "sha256": "0554c91abe65acf1412589d88e9fcd8a7fde318870b80d4cac112b8857014b2f",
+      "bytes": 231794,
+      "index_pointer": "version https://git-lfs.github.com/spec/v1\noid sha256:0554c91abe65acf1412589d88e9fcd8a7fde318870b80d4cac112b8857014b2f\nsize 231794\n",
+      "working_and_local_lfs_object_verified": true
+    }
+  ]
+}

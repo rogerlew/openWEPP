@@ -1,0 +1,47 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.73s
+────────────
+ Nextest run ID eff4c5d6-d020-4c6f-9218-2b8cda112ec9 with nextest profile: default
+    Starting 1 test across 7 binaries (933 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::revision46_frozen_wet_controller_selects_zero_vapor_support_and_refreshes_halves
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::revision46_frozen_wet_controller_selects_zero_vapor_support_and_refreshes_halves ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::revision46_frozen_wet_controller_selects_zero_vapor_support_and_refreshes_halves
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 906 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::revision46_frozen_wet_controller_selects_zero_vapor_support_and_refreshes_halves' (2038015) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6938:14:
+    first frozen half: NumericalSupportLimited
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.007s] 1 test run: 0 passed, 1 failed, 933 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::revision46_frozen_wet_controller_selects_zero_vapor_support_and_refreshes_halves
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::revision46_frozen_wet_controller_selects_zero_vapor_support_and_refreshes_halves ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::revision46_frozen_wet_controller_selects_zero_vapor_support_and_refreshes_halves
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 906 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::revision46_frozen_wet_controller_selects_zero_vapor_support_and_refreshes_halves' (2038015) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:6938:14:
+    first frozen half: NumericalSupportLimited
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

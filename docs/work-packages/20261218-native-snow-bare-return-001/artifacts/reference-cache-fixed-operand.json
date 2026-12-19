@@ -1,0 +1,15 @@
+{
+  "evidence": "Fixed-operand contraction reassociation only; not trajectory qualification",
+  "source_sha256": "b699b853b96055fbd9022e379f203773c4c4d883c25892a9e8454d6d0a97dfa4",
+  "raw_sha256": "e13171a0aca3034e624acd28f860cd41c92d015cc86e5e932ffe64e7c4021464",
+  "limit_w_m2": 5.555555555555555e-10,
+  "worst": {
+    "lw": 199.0,
+    "temp": 273.15,
+    "mass": 0.5,
+    "angular": 0,
+    "max_w_m2": 2.9825031333530205e-12
+  },
+  "cases": 48,
+  "passed": true
+}

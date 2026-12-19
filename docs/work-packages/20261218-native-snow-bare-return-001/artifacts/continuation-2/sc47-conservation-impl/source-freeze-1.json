@@ -1,0 +1,14 @@
+{
+  "base": "510eb850d44e3694bed57118e6d108fea2239f74",
+  "files": {
+    "crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs": "c7cf33c0b82d0070cb015dc246c2a95aa72f66ff25e79093be2c8eea2243eeac",
+    "crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs": "7190d071201361d4b7de1fe5032b396111bee2f7c95bea8140585731105b10f0",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "485d00bc0a742a9628c327e05ef2c46668c876d4c60c12edd8baa75d6e224968",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "b3f5092c7f28a370dbbab097a8580290dae3cf3d88727aac35dcb0e03b42ffbb",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "e855b93759590d874c58ef5395246ea23fdab1f7c9d7cc058e93659b282a4de2",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "9e8fbd1ba881ae7a200a36c9d48d4b2c23adf5bbf2bfc3dd5babcee9b0d610a1",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "34b9cd43cbc7882911e291260a8f77e10fd0022c3bab7bd8cb92a0c25a2af2a8",
+    "crates/openwepp-hillslope-output/src/lib.rs": "c7250b96bf33a76e0f250c42e059e41c5b743ee430382ad08cafbdbbf9e972f1",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "6a9d7df09c8a681f043f0dc744be418dcfa6b07943ec71b859e9f9722fc3f11e"
+  }
+}

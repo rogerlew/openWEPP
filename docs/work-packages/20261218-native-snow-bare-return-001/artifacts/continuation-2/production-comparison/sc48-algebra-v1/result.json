@@ -1,0 +1,264 @@
+{
+  "status": "PASS_DEVELOPMENT_ALGEBRA_ONLY",
+  "actual_R6": "NOT RUN",
+  "actual_wire_poisons": "NOT RUN",
+  "independent_receiver_operands": {
+    "10": {
+      "covered_sensible": 25.484643151520277,
+      "bare_sensible": 5239.954967518664
+    },
+    "3": {
+      "covered_sensible": 25.484643151520498,
+      "bare_sensible": 5239.954967518707
+    }
+  },
+  "synthetic_interval_folds": [
+    {
+      "snow": null,
+      "litter": null,
+      "joint_surface": {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 250.0
+      },
+      "soil": [
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        }
+      ],
+      "system": {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 250.0
+      }
+    },
+    {
+      "snow": null,
+      "litter": null,
+      "joint_surface": {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 280.0
+      },
+      "soil": [
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        },
+        {
+          "residual_j_m2": 0.0,
+          "scale_j_m2": 0.0
+        }
+      ],
+      "system": {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 280.0
+      }
+    }
+  ],
+  "synthetic_period_fold": {
+    "snow": null,
+    "litter": null,
+    "joint_surface": {
+      "residual_j_m2": 0.0,
+      "scale_j_m2": 320.0
+    },
+    "soil": [
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      },
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      },
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      },
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      },
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      },
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      },
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      },
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      },
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      },
+      {
+        "residual_j_m2": 0.0,
+        "scale_j_m2": 0.0
+      }
+    ],
+    "system": {
+      "residual_j_m2": 0.0,
+      "scale_j_m2": 320.0
+    }
+  },
+  "rejected_bad_scales": [
+    "synthetic netted or double-counted sensible scale/scale_j_m2: delta=-100 limit=1e-06",
+    "synthetic netted or double-counted sensible scale/scale_j_m2: delta=10 limit=1e-06"
+  ],
+  "alias_inventory_count": 19,
+  "synthetic_alias_failures": [
+    {
+      "field": "liquid_in_kg_m2",
+      "first_failure": "common literal alias ledger/liquid_in_kg_m2 exact custody"
+    },
+    {
+      "field": "liquid_out_kg_m2",
+      "first_failure": "common literal alias ledger/liquid_out_kg_m2 exact custody"
+    },
+    {
+      "field": "ice_in_kg_m2",
+      "first_failure": "common literal alias ledger/ice_in_kg_m2 exact custody"
+    },
+    {
+      "field": "ice_out_kg_m2",
+      "first_failure": "common literal alias ledger/ice_out_kg_m2 exact custody"
+    },
+    {
+      "field": "liquid_energy_in_j_m2",
+      "first_failure": "common literal alias ledger/liquid_energy_in_j_m2 exact custody"
+    },
+    {
+      "field": "liquid_energy_out_j_m2",
+      "first_failure": "common literal alias ledger/liquid_energy_out_j_m2 exact custody"
+    },
+    {
+      "field": "ice_energy_in_j_m2",
+      "first_failure": "common literal alias ledger/ice_energy_in_j_m2 exact custody"
+    },
+    {
+      "field": "ice_energy_out_j_m2",
+      "first_failure": "common literal alias ledger/ice_energy_out_j_m2 exact custody"
+    },
+    {
+      "field": "litter_freeze_kg_m2",
+      "first_failure": "common literal alias ledger/litter_freeze_kg_m2 exact custody"
+    },
+    {
+      "field": "q_sw_j_m2",
+      "first_failure": "common literal alias ledger/q_sw_j_m2 exact custody"
+    },
+    {
+      "field": "q_lw_j_m2",
+      "first_failure": "common literal alias ledger/q_lw_j_m2 exact custody"
+    },
+    {
+      "field": "sensible_j_m2",
+      "first_failure": "common literal alias ledger/sensible_j_m2 exact custody"
+    },
+    {
+      "field": "rain_mass_in_kg_m2",
+      "first_failure": "common literal alias ledger/rain_mass_in_kg_m2 exact custody"
+    },
+    {
+      "field": "drain_mass_out_kg_m2",
+      "first_failure": "common literal alias ledger/drain_mass_out_kg_m2 exact custody"
+    },
+    {
+      "field": "rain_energy_in_j_m2",
+      "first_failure": "common literal alias ledger/rain_energy_in_j_m2 exact custody"
+    },
+    {
+      "field": "drain_energy_out_j_m2",
+      "first_failure": "common literal alias ledger/drain_energy_out_j_m2 exact custody"
+    },
+    {
+      "field": "litter_melt_kg_m2",
+      "first_failure": "common literal alias ledger/litter_melt_kg_m2 exact custody"
+    },
+    {
+      "field": "vapor_energy_in_j_m2",
+      "first_failure": "common literal alias ledger/vapor_energy_in_j_m2 exact custody"
+    },
+    {
+      "field": "vapor_energy_out_j_m2",
+      "first_failure": "common literal alias ledger/vapor_energy_out_j_m2 exact custody"
+    }
+  ],
+  "planned_added_wire_poisons": 28,
+  "syntax": "PASS"
+}

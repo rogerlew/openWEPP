@@ -1,0 +1,1952 @@
+[
+  {
+    "name": "nonzero common contact",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "snow_contact_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "altered projection heat",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "contact_projection",
+          "litter_to_snow_heat_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "dropped directional vapor",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "integrals",
+          "ice_vapor_out_j_m2"
+        ],
+        "operation": "set",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "name": "missing transfer",
+    "changes": [
+      {
+        "path": [
+          1,
+          "energy_accounting",
+          "ownership_transfers",
+          0
+        ],
+        "operation": "delete",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "duplicate transfer",
+    "changes": [
+      {
+        "path": [
+          1,
+          "energy_accounting",
+          "ownership_transfers",
+          0
+        ],
+        "operation": "insert",
+        "value": {
+          "balance": {
+            "residual_j_m2": -7.275957614183426e-12,
+            "scale_j_m2": 102146.60924393
+          },
+          "elapsed_s": 1304.2598467529235,
+          "identity": {
+            "exact_end_seconds": 95400,
+            "exact_start_seconds": 93600,
+            "ordinal": 52,
+            "provider": 0,
+            "tile": 0
+          },
+          "kind": "merge_surface"
+        }
+      }
+    ]
+  },
+  {
+    "name": "reordered transforms",
+    "changes": [
+      {
+        "path": [
+          1,
+          "energy_accounting",
+          "ownership_transfers"
+        ],
+        "operation": "set",
+        "value": [
+          {
+            "balance": {
+              "residual_j_m2": 0.0,
+              "scale_j_m2": 109010.3186606363
+            },
+            "elapsed_s": 1335.1603133333062,
+            "identity": {
+              "exact_end_seconds": 95400,
+              "exact_start_seconds": 93600,
+              "ordinal": 52,
+              "provider": 0,
+              "tile": 0
+            },
+            "kind": "retire_joint"
+          },
+          {
+            "balance": {
+              "residual_j_m2": -7.275957614183426e-12,
+              "scale_j_m2": 102146.60924393
+            },
+            "elapsed_s": 1304.2598467529235,
+            "identity": {
+              "exact_end_seconds": 95400,
+              "exact_start_seconds": 93600,
+              "ordinal": 52,
+              "provider": 0,
+              "tile": 0
+            },
+            "kind": "merge_surface"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "bad owner null",
+    "changes": [
+      {
+        "path": [
+          1,
+          "energy_accounting",
+          "clocks",
+          4,
+          "balances",
+          "joint_surface"
+        ],
+        "operation": "set",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "bad owner tag",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "energy_owner"
+        ],
+        "operation": "set",
+        "value": "ordinary_litter"
+      }
+    ]
+  },
+  {
+    "name": "bad hourly scope",
+    "changes": [
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "energy_scope"
+        ],
+        "operation": "set",
+        "value": "separate_litter"
+      }
+    ]
+  },
+  {
+    "name": "bad transfer ID",
+    "changes": [
+      {
+        "path": [
+          1,
+          "energy_accounting",
+          "ownership_transfers",
+          0,
+          "identity",
+          "ordinal"
+        ],
+        "operation": "add",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "name": "bad transfer time",
+    "changes": [
+      {
+        "path": [
+          1,
+          "energy_accounting",
+          "ownership_transfers",
+          0,
+          "elapsed_s"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "missing soil owner",
+    "changes": [
+      {
+        "path": [
+          1,
+          "energy_accounting",
+          "clocks",
+          4,
+          "balances",
+          "soil",
+          9
+        ],
+        "operation": "delete",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "opposite owner cancellation",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "contact_snow",
+          "enthalpy_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "prefix_ground",
+          "post_state",
+          "litter",
+          "enthalpy_j_m2"
+        ],
+        "operation": "add",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "name": "opposite segment cancellation",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "prefix_ground",
+          "ledger",
+          "q_lw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "bare_remainder",
+          "ground",
+          "ledger",
+          "q_lw_j_m2"
+        ],
+        "operation": "add",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "name": "bad root literal assertion",
+    "changes": [
+      {
+        "path": [
+          1,
+          "authoritative",
+          "q_sw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "unknown energy field",
+    "changes": [
+      {
+        "path": [
+          1,
+          "energy_accounting",
+          "unexpected"
+        ],
+        "operation": "set",
+        "value": 0.0
+      }
+    ]
+  },
+  {
+    "name": "joint melt external",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "integrals",
+          "drainage_enthalpy_j_m2"
+        ],
+        "operation": "add",
+        "value": 3431.8547083531503
+      }
+    ]
+  },
+  {
+    "name": "masked common literal liquid_in_kg_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "liquid_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "liquid_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "liquid_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "vapor_liquid_mass_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal liquid_out_kg_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "liquid_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "liquid_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "liquid_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "vapor_liquid_mass_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal ice_in_kg_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "ice_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "ice_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "ice_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "vapor_ice_mass_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal ice_out_kg_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "ice_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "ice_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "ice_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "vapor_ice_mass_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal liquid_energy_in_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "liquid_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "liquid_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "liquid_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "liquid_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal liquid_energy_out_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "liquid_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "liquid_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "liquid_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "liquid_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal ice_energy_in_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "ice_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "ice_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "ice_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "ice_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal ice_energy_out_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "ice_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "ice_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "ice_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "ice_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal litter_freeze_kg_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "litter_freeze_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "litter_freeze_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "litter_freeze_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "gross_freeze_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal q_sw_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "q_sw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "q_sw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "q_sw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "q_sw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal q_lw_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "q_lw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "q_lw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "q_lw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "q_lw_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal sensible_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal rain_mass_in_kg_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "rain_mass_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "rain_mass_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "rain_mass_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "rain_mass_in_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal drain_mass_out_kg_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "drain_mass_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "drain_mass_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "drain_mass_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "floor_drain_mass_out_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal rain_energy_in_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "rain_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "rain_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "rain_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "rain_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal drain_energy_out_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "drain_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "drain_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "drain_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "floor_drain_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal litter_melt_kg_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "litter_melt_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "litter_melt_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "litter_melt_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "gross_melt_kg_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal vapor_energy_in_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "vapor_energy_in_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common literal vapor_energy_out_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "vapor_energy_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common paired face top_litter_debit_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "top_litter_debit_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "top_litter_debit_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "top_litter_debit_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "top_soil_credit_j_m2"
+        ],
+        "operation": "add",
+        "value": -1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "top_soil_credit_j_m2"
+        ],
+        "operation": "add",
+        "value": -1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "top_soil_credit_j_m2"
+        ],
+        "operation": "add",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common paired face top_soil_credit_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "top_soil_credit_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "top_soil_credit_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "top_soil_credit_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "top_litter_debit_j_m2"
+        ],
+        "operation": "add",
+        "value": -1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "top_litter_debit_j_m2"
+        ],
+        "operation": "add",
+        "value": -1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "top_litter_debit_j_m2"
+        ],
+        "operation": "add",
+        "value": -1.0
+      }
+    ]
+  },
+  {
+    "name": "masked common contact",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "snow_contact_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "snow_contact_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "snow_contact_out_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "missing receiver snow_sensible_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "integrals",
+          "snow_sensible_j_m2"
+        ],
+        "operation": "delete",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "nonfinite receiver snow_sensible_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "integrals",
+          "snow_sensible_j_m2"
+        ],
+        "operation": "set",
+        "value": "not-a-number"
+      }
+    ]
+  },
+  {
+    "name": "missing receiver litter_sensible_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "integrals",
+          "litter_sensible_j_m2"
+        ],
+        "operation": "delete",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "nonfinite receiver litter_sensible_j_m2",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "integrals",
+          "litter_sensible_j_m2"
+        ],
+        "operation": "set",
+        "value": "not-a-number"
+      }
+    ]
+  },
+  {
+    "name": "conflicting sensible aggregate",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "integrals",
+          "sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1.0
+      }
+    ]
+  },
+  {
+    "name": "opposing sensible receivers stale uncancelled scales",
+    "changes": [
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "integrals",
+          "snow_sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1000000.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "integrals",
+          "litter_sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": -1000000.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "common_ground",
+          "ledger",
+          "sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1000000.0
+      },
+      {
+        "path": [
+          1,
+          "cold_snow",
+          "clocks",
+          4,
+          "common_node",
+          "ground",
+          "ledger",
+          "sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1000000.0
+      },
+      {
+        "path": [
+          1,
+          "diagnostics",
+          "hourly",
+          2,
+          "ledger",
+          "sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1000000.0
+      },
+      {
+        "path": [
+          1,
+          "authoritative",
+          "sensible_j_m2"
+        ],
+        "operation": "add",
+        "value": 1000000.0
+      }
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "source": "crates/openwepp-hillslope-orchestrator/src/native_ground.rs",
+  "sha256": "a33108ca2c8a9c359226dc579c4489bb7c051ab2f52f1da0bc061e1b5fcc7b97",
+  "scope": "Artifact-only draft; no Cargo or production modification"
+}

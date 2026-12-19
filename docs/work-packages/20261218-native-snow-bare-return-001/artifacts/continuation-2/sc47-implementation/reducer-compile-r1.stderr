@@ -1,0 +1,19 @@
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error[E0658]: use of unstable library feature `array_try_from_fn`
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:226:112
+    |
+226 | ...ivers.len()!=9{return bad("native_daily_v4.soil")}; std::array::try_from_fn(|index| energy_balance(number(&pre[index],"enthalpy_...
+    |                                                        ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: see issue #89379 <https://github.com/rust-lang/rust/issues/89379> for more information
+
+error[E0658]: use of unstable library feature `array_try_from_fn`
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:231:119
+    |
+231 | ...wnerEnergyBalancesV4,NativeDailySinkError>{let soil=std::array::try_from_fn(|i|combine_balances(clocks.iter().map(|c|&c.balances...
+    |                                                        ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: see issue #89379 <https://github.com/rust-lang/rust/issues/89379> for more information
+
+For more information about this error, try `rustc --explain E0658`.
+error: could not compile `openwepp-hillslope-output` (lib) due to 2 previous errors

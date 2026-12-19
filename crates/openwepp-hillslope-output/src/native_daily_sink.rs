@@ -33,6 +33,21 @@ fn finite(v: f64) -> Result<(), NativeDailySinkError> {
     }
 }
 
+pub use openwepp_hillslope_orchestrator::native_energy_v4::{
+    ClockEnergyBalancesV4, EnergyAccountingScopeV4, EnergyAccountingV4, EnergyBalanceV4,
+    EnergyClockIdentityV4, EnergyOwnershipTransferKindV4, EnergyOwnershipTransferV4,
+    MaterialResidualsV4, OwnerEnergyBalancesV4,
+};
+pub fn reduce_native_daily_energy_v4(
+    raw: &serde_json::Value,
+) -> Result<EnergyAccountingV4, NativeDailySinkError> {
+    openwepp_hillslope_orchestrator::native_energy_v4::reduce_native_daily_energy_v4(raw).map_err(
+        |_| NativeDailySinkError::Invalid {
+            field: "native_daily_v4.owner_energy",
+        },
+    )
+}
+
 #[derive(Serialize)]
 #[serde(deny_unknown_fields)]
 // `sink_id` is the versioned public JSON field name.
@@ -302,6 +317,7 @@ pub fn render_native_daily_sink(
         false,
         None,
         None,
+        DailyEnergyScope::Separate,
     )
 }
 
@@ -316,6 +332,7 @@ fn render_native_daily_sink_inner(
     allow_snow_contact: bool,
     contact_scales: Option<&[f64; 24]>,
     inward_snow: Option<&[(f64, f64); 24]>,
+    energy_scope: DailyEnergyScope,
 ) -> Result<Vec<u8>, NativeDailySinkError> {
     if r.origin() != expected_origin {
         return bad("native_daily.v2_origin");
@@ -475,7 +492,7 @@ fn render_native_daily_sink_inner(
     let inward = inward_snow.map_or((0., 0.), |items| {
         items.iter().fold((0., 0.), |a, b| (a.0 + b.0, a.1 + b.1))
     });
-    let residuals = closure(
+    let residuals = closure_scoped(
         &initial,
         &final_state,
         &a,
@@ -486,6 +503,7 @@ fn render_native_daily_sink_inner(
             freeze,
             inward_snow: inward,
         },
+        energy_scope,
     )?;
     if (vapor_in - (a.liquid_energy_in_j_m2 + a.ice_energy_in_j_m2)).abs()
         > 1e-6
@@ -568,6 +586,7 @@ pub fn render_native_daily_sink_v2(
         true,
         Some(&contact_scales),
         None,
+        DailyEnergyScope::Separate,
     )?;
     let mut body: serde_json::Value =
         serde_json::from_slice(&bytes).map_err(|_| NativeDailySinkError::Serialize)?;
@@ -696,8 +715,20 @@ fn render_cold_clock(
 pub fn render_native_daily_sink_v3(
     joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
 ) -> Result<Vec<u8>, NativeDailySinkError> {
+    render_native_daily_sink_phase_inner(joined, false)
+}
+
+fn render_native_daily_sink_phase_inner(
+    joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
+    permit_common_node: bool,
+) -> Result<Vec<u8>, NativeDailySinkError> {
     if !joined.has_phase_continuation() {
         return bad("native_daily_v3.phase");
+    }
+    // V3 has no segmented common-node grammar.  Refuse rather than omit the
+    // prefix/contact/common/bare ledgers or mislabel them as phase custody.
+    if joined.has_common_node_continuation() && !permit_common_node {
+        return bad("native_daily_v3.common_node_requires_v4");
     }
     let result = joined.result();
     let clocks = joined.clocks();
@@ -713,6 +744,7 @@ pub fn render_native_daily_sink_v3(
         true,
         Some(&contact_scales),
         Some(&inward),
+        DailyEnergyScope::Separate,
     )?;
     let mut body: serde_json::Value =
         serde_json::from_slice(&bytes).map_err(|_| NativeDailySinkError::Serialize)?;
@@ -786,6 +818,328 @@ pub fn render_native_daily_sink_v3(
         },
     )?;
     serde_json::to_vec(&body).map_err(|_| NativeDailySinkError::Serialize)
+}
+
+/// Version-4 emission owns the common-node branch explicitly.  It starts from
+/// the independently closed hourly audit, then replaces every common-node
+/// clock with its retained segmented custody before serialization.
+#[allow(clippy::too_many_lines)] // V4 rendering preserves all owner and gross-ledger fields in one schema transaction.
+pub fn render_native_daily_sink_v4(
+    joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
+) -> Result<Vec<u8>, NativeDailySinkError> {
+    if !joined.has_common_node_continuation() {
+        return bad("native_daily_v4.common_node");
+    }
+    let inward_drainage = v3_inward_drainage(joined.clocks());
+    let bytes = render_native_daily_sink_inner(
+        joined.result(),
+        openwepp_hillslope_orchestrator::DirectSuppliedNativeDailyOrigin::V2Cold,
+        true,
+        None,
+        Some(&inward_drainage),
+        DailyEnergyScope::OwnerEpochs,
+    )?;
+    let mut body: serde_json::Value =
+        serde_json::from_slice(&bytes).map_err(|_| NativeDailySinkError::Serialize)?;
+    let clocks = joined.clocks();
+    let custody = joined.custody();
+    let mut ids = Vec::new();
+    let mut basis = None;
+    let mut rendered = Vec::with_capacity(clocks.len());
+    let mut continuation = [0.0_f64; 4];
+    for (index, record) in clocks.iter().enumerate() {
+        if let Some(common) = record.common_node() {
+            let balance = common_node_balance(
+                &common.contact,
+                &common.common,
+                &common.contact_ground,
+                &common.common_ground,
+                &common.integrals,
+            )?;
+            common_node_require_balance(balance)?;
+            for (total, value) in continuation.iter_mut().zip(balance) {
+                *total += value;
+            }
+            let clock = record.identity().clock();
+            ids.push(serde_json::json!({"tile":clock.tile,"provider":clock.provider,"ordinal":clock.ordinal,"exact_start_seconds":clock.exact_start_seconds,"exact_end_seconds":clock.exact_end_seconds}));
+            let clock_basis = serde_json::json!({"id":common.basis_id,"sha256":common.basis_sha256,"primitive_sha256":common.basis_primitive_sha256,"factor_sha256":common.basis_factor_sha256,"source_sha256":common.basis_source_sha256});
+            basis = Some(clock_basis.clone());
+            let cold = render_cold_clock(record, index, custody)?;
+            let pre = serde_json::json!({"snow":snow_state(record.pre_snow()),"litter_total_kg_m2":record.pre_ground().litter.total_water.as_kg_m2(),"litter_liquid_kg_m2":record.pre_ground().litter.liquid.as_kg_m2(),"litter_ice_kg_m2":record.pre_ground().litter.ice.as_kg_m2(),"litter_enthalpy_j_m2":record.pre_ground().litter.enthalpy.as_j_m2(),"litter_temperature_k":record.pre_ground().litter.temperature.as_kelvin()});
+            let event = common_node_state(&common.contact);
+            let post = common_node_state(&common.common);
+            let prefix_ground = segment_ground(
+                record.pre_ground(),
+                record.pre_ground_phases(),
+                &common.prefix_ground,
+                &common.prefix_ground_phase,
+                &common.prefix_receipt,
+            )?;
+            let mut common_ground = segment_ground(
+                &common.contact_ground,
+                &common.contact_ground_phase,
+                &common.common_ground,
+                &common.common_ground_phase,
+                &common.common_receipt,
+            )?;
+            common_ground
+                .as_object_mut()
+                .ok_or(NativeDailySinkError::Serialize)?
+                .insert("energy_owner".into(), serde_json::json!("joint_surface"));
+            let mut whole_ground = cold["ground"].clone();
+            whole_ground
+                .as_object_mut()
+                .ok_or(NativeDailySinkError::Serialize)?
+                .insert(
+                    "energy_owner".into(),
+                    serde_json::json!("composite_surface_epochs"),
+                );
+            let bare = match (&common.bare, &common.bare_ground_phase) {
+                (Some(report), Some(phases)) => {
+                    serde_json::json!({"elapsed_s":common.remainder_elapsed_s,"ground":segment_ground(&common.common_ground, &common.common_ground_phase, &report.poststate, phases, &report.receipt)?})
+                }
+                (None, None) => serde_json::Value::Null,
+                _ => return bad("native_daily_v4.bare_phase"),
+            };
+            let litter_drainage = if common.integrals.melt_kg_m2 == 0.0 {
+                serde_json::Value::Null
+            } else {
+                serde_json::json!({"receiver_id":"litter","mass_kg_m2":common.integrals.melt_kg_m2,"enthalpy_j_m2":333_600.0*common.integrals.melt_kg_m2})
+            };
+            rendered.push(serde_json::json!({"kind":"common_node_v4","common_node":{"identity":{"tile":clock.tile,"provider":clock.provider,"ordinal":clock.ordinal,"exact_start_seconds":clock.exact_start_seconds,"exact_end_seconds":clock.exact_end_seconds},"request_interval_id":record.request().interval.interval_id,"thermal_interval_id":record.identity().thermal_interval_id(),"cover_proposal_id":record.identity().cover_proposal_id(),"prefix_elapsed_s":common.prefix_elapsed_s,"common_elapsed_s":common.common_elapsed_s,"remainder_elapsed_s":common.remainder_elapsed_s,"pre":pre,"event":event,"post":post,"basis":clock_basis,"integrals":common_node_integrals(&common.integrals),"litter_drainage":litter_drainage,"ground":whole_ground,"prefix_ground":prefix_ground,"prefix_snow":night_report(&common.prefix_snow),"contact_snow":snow_state(Some(&common.contact_snow)),"event_ground":state(&common.contact_ground,&common.contact_ground_phase)?,"contact_projection":common.contact_projection,"common_ground":common_ground,"bare_remainder":bare,"radiation":cold["radiation"],"endpoint_receipt":cold["endpoint_receipt"],"pre_cover":cold["pre_cover"],"post_cover":cold["post_cover"]}}));
+        } else if let Some(phase) = record.phase() {
+            let values = v3_phase_values!(phase);
+            let cold = render_cold_clock(record, index, custody)?;
+            let clock = record.identity().clock();
+            let identity = serde_json::json!({"tile":clock.tile,"provider":clock.provider,"ordinal":clock.ordinal,"exact_start_seconds":clock.exact_start_seconds,"exact_end_seconds":clock.exact_end_seconds});
+            rendered.push(v3_phase_clock(
+                record,
+                values,
+                &identity,
+                &v3_history_receipts(record, custody)?,
+                &cold,
+            )?);
+        } else {
+            rendered.push(serde_json::json!({"kind":"cold_v2","cold":render_cold_clock(record,index,custody)?}));
+        }
+    }
+    let object = body
+        .as_object_mut()
+        .ok_or(NativeDailySinkError::Serialize)?;
+    object.insert("version".into(), serde_json::json!(4));
+    let first_cold = render_cold_clock(&clocks[0], 0, custody)?;
+    let last_cold = render_cold_clock(&clocks[clocks.len() - 1], clocks.len() - 1, custody)?;
+    object.insert("cold_snow".into(), serde_json::json!({"control":"ASSUMED_FOR_EXECUTION","raw_basis_sha256":custody.raw_basis_sha256,"initial_snow":first_cold["pre_snow"],"final_snow":last_cold["post_snow"],"initial_cover":first_cold["pre_cover"],"final_cover":last_cold["post_cover"],"clocks":serde_json::Value::Null,"snow_residuals":serde_json::Value::Null,"combined_residuals":serde_json::Value::Null}));
+    let ground = object
+        .get("residuals")
+        .cloned()
+        .ok_or(NativeDailySinkError::Serialize)?;
+    if let Some(cold) = object
+        .get_mut("cold_snow")
+        .and_then(serde_json::Value::as_object_mut)
+    {
+        cold.insert("clocks".into(), serde_json::Value::Array(rendered));
+        cold.insert(
+            "snow_residuals".into(),
+            v4_snow_residuals(
+                cold.get("clocks")
+                    .and_then(serde_json::Value::as_array)
+                    .ok_or(NativeDailySinkError::Serialize)?,
+            )?,
+        );
+        let snow = cold
+            .get("snow_residuals")
+            .cloned()
+            .ok_or(NativeDailySinkError::Serialize)?;
+        cold.insert(
+            "combined_residuals".into(),
+            combined_material_v4(&ground, &snow)?,
+        );
+    }
+    object.remove("phase_continuation");
+    object.insert("common_node_continuation".into(), serde_json::json!({"clock_ids":ids,"basis":basis,"mass_residual_kg_m2":continuation[0],"mass_scale_kg_m2":continuation[1],"energy_residual_j_m2":continuation[2],"energy_scale_j_m2":continuation[3]}));
+    {
+        let key = "residuals";
+        let residual = object
+            .get_mut(key)
+            .and_then(serde_json::Value::as_object_mut)
+            .ok_or(NativeDailySinkError::Serialize)?;
+        residual.remove("energy_j_m2");
+        residual.remove("energy_scale_j_m2");
+    }
+    for key in ["snow_residuals", "combined_residuals"] {
+        let residual = object
+            .get_mut("cold_snow")
+            .and_then(|v| v.get_mut(key))
+            .and_then(serde_json::Value::as_object_mut)
+            .ok_or(NativeDailySinkError::Serialize)?;
+        residual.remove("energy_j_m2");
+        residual.remove("energy_scale_j_m2");
+    }
+    let hours = object
+        .get_mut("diagnostics")
+        .and_then(|v| v.get_mut("hourly"))
+        .and_then(serde_json::Value::as_array_mut)
+        .ok_or(NativeDailySinkError::Serialize)?;
+    for (h, hour) in hours.iter_mut().enumerate() {
+        let composite = clocks[h * 2..h * 2 + 2]
+            .iter()
+            .any(|c| c.common_node().is_some());
+        hour.as_object_mut()
+            .ok_or(NativeDailySinkError::Serialize)?
+            .insert(
+                "energy_scope".into(),
+                serde_json::json!(if composite {
+                    "composite_surface_epochs"
+                } else {
+                    "separate_litter"
+                }),
+            );
+    }
+    let accounting = reduce_native_daily_energy_v4(&body)?;
+    if joined.result().inventory().owner_epoch_energy() != Some(&accounting) {
+        return bad("native_daily_v4.precommit_accounting_parity");
+    }
+    body.as_object_mut()
+        .ok_or(NativeDailySinkError::Serialize)?
+        .insert(
+            "energy_accounting".into(),
+            serde_json::to_value(accounting).map_err(|_| NativeDailySinkError::Serialize)?,
+        );
+    serde_json::to_vec(&body).map_err(|_| NativeDailySinkError::Serialize)
+}
+
+/// Reconstruct the actual finite common-node update from its uncancelled
+/// directional operands.  Melt/freeze and the r19 projection are internal
+/// transfers and therefore deliberately do not enter this combined balance.
+fn common_node_balance(
+    contact: &openwepp_hillslope_orchestrator::NativeGroundCommonNodeStateReport,
+    common: &openwepp_hillslope_orchestrator::NativeGroundCommonNodeStateReport,
+    contact_ground: &NativeGroundState,
+    common_ground: &NativeGroundState,
+    i: &openwepp_hillslope_orchestrator::NativeGroundCommonNodeIntegralsReport,
+) -> Result<[f64; 4], NativeDailySinkError> {
+    let start_mass = contact.snow_ice_kg_m2 + state_mass(contact_ground);
+    let end_mass = common.snow_ice_kg_m2 + state_mass(common_ground);
+    let mass_in =
+        i.snow_ice_vapor_in_kg_m2 + i.litter_liquid_vapor_in_kg_m2 + i.litter_ice_vapor_in_kg_m2;
+    let mass_out =
+        i.snow_ice_vapor_out_kg_m2 + i.litter_liquid_vapor_out_kg_m2 + i.litter_ice_vapor_out_kg_m2;
+    // Node enthalpy is joint snow+litter H.  Only soil H is added here;
+    // top and internal faces are paired internal transfers of this system.
+    let start_energy = contact.enthalpy_j_m2 + soil_energy(contact_ground);
+    let end_energy = common.enthalpy_j_m2 + soil_energy(common_ground);
+    let energy_in = i.snow_shortwave_j_m2
+        + i.snow_longwave_j_m2
+        + i.litter_shortwave_j_m2
+        + i.litter_longwave_j_m2
+        + i.ice_vapor_in_energy_j_m2
+        + i.liquid_vapor_in_energy_j_m2
+        + i.litter_ice_vapor_in_energy_j_m2;
+    let energy_out = i.ice_vapor_out_energy_j_m2
+        + i.liquid_vapor_out_energy_j_m2
+        + i.litter_ice_vapor_out_energy_j_m2
+        - i.sensible_j_m2;
+    for value in [
+        start_mass,
+        end_mass,
+        mass_in,
+        mass_out,
+        start_energy,
+        end_energy,
+        energy_in,
+        energy_out,
+    ] {
+        finite(value)?;
+    }
+    Ok(common_balance_terms(
+        start_mass,
+        end_mass,
+        mass_in,
+        mass_out,
+        start_energy,
+        end_energy,
+        energy_in,
+        energy_out,
+    ))
+}
+
+#[allow(clippy::too_many_arguments)] // The balance explicitly names its distinct stores and gross receipts.
+fn common_balance_terms(
+    start_mass: f64,
+    end_mass: f64,
+    mass_in: f64,
+    mass_out: f64,
+    start_energy: f64,
+    end_energy: f64,
+    energy_in: f64,
+    energy_out: f64,
+) -> [f64; 4] {
+    [
+        (end_mass - start_mass) - (mass_in - mass_out),
+        start_mass.abs() + end_mass.abs() + mass_in.abs() + mass_out.abs(),
+        (end_energy - start_energy) - (energy_in - energy_out),
+        start_energy.abs() + end_energy.abs() + energy_in.abs() + energy_out.abs(),
+    ]
+}
+
+fn common_node_require_balance(balance: [f64; 4]) -> Result<(), NativeDailySinkError> {
+    let [mass_residual, mass_scale, energy_residual, energy_scale] = balance;
+    if mass_scale < 0.0
+        || energy_scale < 0.0
+        || mass_residual.abs() > 1e-9 + 1e-8 * mass_scale
+        || energy_residual.abs() > 1e-6 + 1e-8 * energy_scale
+    {
+        return bad("native_daily_v4.common_node_closure");
+    }
+    Ok(())
+}
+
+fn state_mass(state: &NativeGroundState) -> f64 {
+    state.litter.total_water.as_kg_m2()
+        + state
+            .soil
+            .iter()
+            .map(|layer| layer.total_water.as_kg_m2())
+            .sum::<f64>()
+}
+
+fn soil_energy(state: &NativeGroundState) -> f64 {
+    state
+        .soil
+        .iter()
+        .map(|layer| layer.enthalpy.as_j_m2())
+        .sum::<f64>()
+}
+
+fn common_node_state(
+    value: &openwepp_hillslope_orchestrator::NativeGroundCommonNodeStateReport,
+) -> serde_json::Value {
+    serde_json::json!({"snow_ice_kg_m2":value.snow_ice_kg_m2,"litter_total_kg_m2":value.litter_total_kg_m2,"litter_liquid_kg_m2":value.litter_liquid_kg_m2,"litter_ice_kg_m2":value.litter_ice_kg_m2,"enthalpy_j_m2":value.enthalpy_j_m2,"temperature_k":value.temperature_k})
+}
+
+fn common_node_integrals(
+    value: &openwepp_hillslope_orchestrator::NativeGroundCommonNodeIntegralsReport,
+) -> serde_json::Value {
+    serde_json::json!({"snow_ice_vapor_in_kg_m2":value.snow_ice_vapor_in_kg_m2,"snow_ice_vapor_out_kg_m2":value.snow_ice_vapor_out_kg_m2,"litter_liquid_vapor_in_kg_m2":value.litter_liquid_vapor_in_kg_m2,"litter_liquid_vapor_out_kg_m2":value.litter_liquid_vapor_out_kg_m2,"litter_ice_vapor_in_kg_m2":value.litter_ice_vapor_in_kg_m2,"litter_ice_vapor_out_kg_m2":value.litter_ice_vapor_out_kg_m2,"melt_kg_m2":value.melt_kg_m2,"freeze_kg_m2":value.freeze_kg_m2,"drainage_kg_m2":value.melt_kg_m2,"drainage_enthalpy_j_m2":333_600.0*value.melt_kg_m2,"snow_sw_j_m2":value.snow_shortwave_j_m2,"snow_lw_j_m2":value.snow_longwave_j_m2,"litter_sw_j_m2":value.litter_shortwave_j_m2,"litter_lw_j_m2":value.litter_longwave_j_m2,"sensible_j_m2":value.sensible_j_m2,"snow_sensible_j_m2":value.snow_sensible_j_m2,"litter_sensible_j_m2":value.litter_sensible_j_m2,"soil_top_debit_j_m2":value.soil_top_debit_j_m2,"soil_top_credit_j_m2":value.soil_top_credit_j_m2,"ice_vapor_in_j_m2":value.ice_vapor_in_energy_j_m2,"ice_vapor_out_j_m2":value.ice_vapor_out_energy_j_m2,"liquid_vapor_in_j_m2":value.liquid_vapor_in_energy_j_m2,"liquid_vapor_out_j_m2":value.liquid_vapor_out_energy_j_m2,"litter_ice_vapor_in_j_m2":value.litter_ice_vapor_in_energy_j_m2,"litter_ice_vapor_out_j_m2":value.litter_ice_vapor_out_energy_j_m2})
+}
+
+fn segment_ground(
+    pre: &NativeGroundState,
+    pre_phases: &[NativeGroundSoilPhase],
+    post: &NativeGroundState,
+    post_phases: &[NativeGroundSoilPhase],
+    receipt: &openwepp_hillslope_orchestrator::NativeGroundReceipt,
+) -> Result<serde_json::Value, NativeDailySinkError> {
+    Ok(
+        serde_json::json!({"pre_state":state(pre,pre_phases)?,"post_state":state(post,post_phases)?,"ledger":ledger_value(&receipt.ledger,receipt),"top_litter_debit_j_m2":receipt.top_litter_debit,"top_soil_credit_j_m2":receipt.top_soil_credit,"internal_owner_debits_j_m2":receipt.internal_owner_debits,"internal_receiver_credits_j_m2":receipt.internal_receiver_credits,"soil_melt_kg_m2":receipt.soil_melt,"soil_freeze_kg_m2":receipt.soil_freeze,"snow_contact_out_j_m2":receipt.snow_contact_out}),
+    )
+}
+
+fn night_report(
+    value: &openwepp_hillslope_orchestrator::NativeGroundNightReport,
+) -> serde_json::Value {
+    serde_json::json!({"frost_kg_m2":value.frost.as_kg_m2(),"sublimation_kg_m2":value.sublimation.as_kg_m2(),"vapor_in_j_m2":value.vapor_in.as_j_m2(),"vapor_out_j_m2":value.vapor_out.as_j_m2(),"sw_j_m2":value.snow_sw.as_j_m2(),"lw_j_m2":value.snow_lw.as_j_m2(),"sensible_in_j_m2":value.snow_sensible.as_j_m2(),"contact_in_j_m2":value.litter_to_snow.as_j_m2()})
 }
 
 fn v3_phase_residuals(
@@ -889,6 +1243,11 @@ fn v3_inward_drainage(
         if let Some(phase) = record.phase() {
             inward[index / 2].0 += phase.drainage_kg_m2;
             inward[index / 2].1 += phase.drainage_enthalpy_j_m2;
+        } else if let Some(common) = record.common_node() {
+            let melt = common.integrals.melt_kg_m2;
+            inward[index / 2].0 += common.contact_projection.snow_to_litter_melt_kg_m2 + melt;
+            inward[index / 2].1 +=
+                common.contact_projection.meltwater_enthalpy_to_litter_j_m2 + 333_600. * melt;
         }
     }
     inward
@@ -1292,6 +1651,140 @@ fn v3_record_body(record: &serde_json::Value) -> Result<&serde_json::Value, Nati
         })
 }
 
+/// V4 retains three clock grammars.  This telescope deliberately consumes the
+/// rendered gross operands, so public custody and the snow-only closure have
+/// one ordered source of truth.
+#[allow(clippy::too_many_lines)] // The V4 residual reconstructs every snow/common ledger term together.
+fn v4_snow_residuals(
+    records: &[serde_json::Value],
+) -> Result<serde_json::Value, NativeDailySinkError> {
+    serde_json::to_value(reduce_native_daily_snow_material_v4(records)?)
+        .map_err(|_| NativeDailySinkError::Serialize)
+}
+/// Raw snow material telescope, independent of the SC47 energy owner partition.
+#[allow(clippy::float_cmp)] // Material endpoints are exact retained custody.
+pub fn reduce_native_daily_snow_material_v4(
+    records: &[serde_json::Value],
+) -> Result<MaterialResidualsV4, NativeDailySinkError> {
+    let mut start = None;
+    let mut end = 0.;
+    let mut terms = Vec::new();
+    for record in records {
+        let (pre, post, mt) = if let Some(c) = record.get("common_node") {
+            let pre = snow_wire(c.get("pre").ok_or(NativeDailySinkError::Serialize)?, "snow")?.0;
+            let endpoint = snow_wire(c, "endpoint_receipt")?.0;
+            if v2_number(
+                c.get("post").ok_or(NativeDailySinkError::Serialize)?,
+                "snow_ice_kg_m2",
+            )? != 0.
+            {
+                return bad("native_daily_v4.common_surviving_snow");
+            }
+            let f = c
+                .get("prefix_snow")
+                .ok_or(NativeDailySinkError::Serialize)?;
+            let i = c.get("integrals").ok_or(NativeDailySinkError::Serialize)?;
+            let p = c
+                .get("contact_projection")
+                .ok_or(NativeDailySinkError::Serialize)?;
+            (
+                pre,
+                endpoint,
+                vec![
+                    -endpoint,
+                    -v2_number(f, "frost_kg_m2")?,
+                    -v2_number(i, "snow_ice_vapor_in_kg_m2")?,
+                    v2_number(f, "sublimation_kg_m2")?,
+                    v2_number(i, "snow_ice_vapor_out_kg_m2")?,
+                    v2_number(p, "snow_to_litter_melt_kg_m2")?,
+                    v2_number(i, "melt_kg_m2")?,
+                ],
+            )
+        } else {
+            let b = v3_record_body(record)?;
+            let pre = snow_wire(b, "pre_snow")?.0;
+            let post = snow_wire(b, "post_snow")?.0;
+            let endpoint = snow_wire(b, "endpoint_receipt")?.0;
+            let f = b
+                .get(if record.get("phase").is_some() {
+                    "integrals"
+                } else {
+                    "snow"
+                })
+                .ok_or(NativeDailySinkError::Serialize)?;
+            let mut t = vec![
+                -endpoint,
+                -v2_number(f, "frost_kg_m2")?,
+                v2_number(f, "sublimation_kg_m2")?,
+            ];
+            if record.get("phase").is_some() {
+                t.push(v2_number(f, "melt_kg_m2")?);
+            }
+            (pre, post, t)
+        };
+        if start.is_some() && pre != end {
+            return bad("native_daily_v4.snow_continuity");
+        }
+        start.get_or_insert(pre);
+        if (post - pre + mt.iter().sum::<f64>()).abs() > 1e-9 {
+            return bad("native_daily_v4.snow_material_clock");
+        }
+        terms.extend(mt);
+        end = post;
+        if (end - start.ok_or(NativeDailySinkError::Serialize)? + terms.iter().sum::<f64>()).abs()
+            > 1e-9
+        {
+            return bad("native_daily_v4.snow_material_prefix");
+        }
+    }
+    let start = start.ok_or(NativeDailySinkError::Serialize)?;
+    let mass = end - start + terms.iter().sum::<f64>();
+    let scale = start.abs() + end.abs() + terms.iter().map(|x| x.abs()).sum::<f64>();
+    finite(mass)?;
+    finite(scale)?;
+    if mass.abs() > 1e-9 + 1e-8 * scale {
+        return bad("native_daily_v4.snow_material");
+    }
+    Ok(MaterialResidualsV4 {
+        mass_kg_m2: mass,
+        liquid_kg_m2: 0.,
+        ice_kg_m2: mass,
+        mass_scale_kg_m2: scale,
+        liquid_scale_kg_m2: 0.,
+        ice_scale_kg_m2: scale,
+    })
+}
+fn combined_material_v4(
+    ground: &serde_json::Value,
+    snow: &serde_json::Value,
+) -> Result<serde_json::Value, NativeDailySinkError> {
+    let mut out = serde_json::Map::new();
+    for key in [
+        "mass_kg_m2",
+        "liquid_kg_m2",
+        "ice_kg_m2",
+        "mass_scale_kg_m2",
+        "liquid_scale_kg_m2",
+        "ice_scale_kg_m2",
+    ] {
+        let value = v2_number(ground, key)? + v2_number(snow, key)?;
+        finite(value)?;
+        out.insert(key.into(), serde_json::json!(value));
+    }
+    Ok(serde_json::Value::Object(out))
+}
+
+fn snow_wire(
+    value: &serde_json::Value,
+    key: &'static str,
+) -> Result<(f64, f64), NativeDailySinkError> {
+    match value.get(key) {
+        Some(serde_json::Value::Null) => Ok((0., 0.)),
+        Some(v) => Ok((v2_number(v, "mass_kg_m2")?, v2_number(v, "enthalpy_j_m2")?)),
+        None => bad("native_daily_v4.snow_state"),
+    }
+}
+
 fn v3_snow_residuals(
     records: &[serde_json::Value],
 ) -> Result<serde_json::Value, NativeDailySinkError> {
@@ -1446,6 +1939,7 @@ fn v2_combined_residuals(
     }
     Ok(serde_json::Value::Object(output))
 }
+
 fn state(
     s: &NativeGroundState,
     p: &[NativeGroundSoilPhase],
@@ -1826,6 +2320,12 @@ fn edge(
     clippy::too_many_lines,
     reason = "The sink closure retains the complete coupled residual and scale proof."
 )]
+#[derive(Clone, Copy)]
+enum DailyEnergyScope {
+    Separate,
+    OwnerEpochs,
+}
+#[cfg(test)]
 fn closure(
     i: &State,
     f: &State,
@@ -1833,6 +2333,26 @@ fn closure(
     s: &mut Scales,
     allow_snow_contact: bool,
     phase: PhaseClosure,
+) -> Result<Residuals, NativeDailySinkError> {
+    closure_scoped(
+        i,
+        f,
+        a,
+        s,
+        allow_snow_contact,
+        phase,
+        DailyEnergyScope::Separate,
+    )
+}
+#[allow(clippy::many_single_char_names, clippy::too_many_lines)] // Preserve historical V1--V3 arithmetic and material accumulation order.
+fn closure_scoped(
+    i: &State,
+    f: &State,
+    a: &Auth,
+    s: &mut Scales,
+    allow_snow_contact: bool,
+    phase: PhaseClosure,
+    energy_scope: DailyEnergyScope,
 ) -> Result<Residuals, NativeDailySinkError> {
     let PhaseClosure {
         melt,
@@ -1946,7 +2466,9 @@ fn closure(
     if r.ice_kg_m2.abs() > 1e-9 + 1e-8 * r.ice_scale_kg_m2 {
         return Err(NativeDailySinkError::Closure { field: "ice" });
     }
-    if r.energy_j_m2.abs() > 1e-6 + 1e-8 * r.energy_scale_j_m2 {
+    if matches!(energy_scope, DailyEnergyScope::Separate)
+        && r.energy_j_m2.abs() > 1e-6 + 1e-8 * r.energy_scale_j_m2
+    {
         return Err(NativeDailySinkError::Closure { field: "energy" });
     }
     Ok(r)
@@ -1991,8 +2513,79 @@ fn wb(
 
 #[cfg(test)]
 mod tests {
-    use openwepp_hillslope_orchestrator::{DirectNativeWb14PartitionSnapshot, NativeGroundLedger};
-    use openwepp_unit_boundary::{AreaEnergy, AreaMass};
+    fn v4_common_clock(contact_melt: f64, contact_heat: f64) -> serde_json::Value {
+        serde_json::json!({"common_node":{"pre":{"snow":{"mass_kg_m2":1.0,"enthalpy_j_m2":0.0}},"post":{"snow_ice_kg_m2":0.0},"endpoint_receipt":null,"prefix_snow":{"frost_kg_m2":0.0,"sublimation_kg_m2":0.0,"vapor_in_j_m2":0.0,"vapor_out_j_m2":0.0,"sw_j_m2":0.0,"lw_j_m2":0.0,"sensible_in_j_m2":0.0,"contact_in_j_m2":0.0},"integrals":{"snow_ice_vapor_in_kg_m2":0.0,"snow_ice_vapor_out_kg_m2":0.0,"melt_kg_m2":0.0,"ice_vapor_in_j_m2":0.0,"ice_vapor_out_j_m2":0.0,"snow_sw_j_m2":0.0,"snow_lw_j_m2":0.0,"sensible_j_m2":0.0,"drainage_enthalpy_j_m2":0.0},"contact_projection":{"snow_to_litter_melt_kg_m2":contact_melt,"litter_to_snow_heat_j_m2":contact_heat,"meltwater_enthalpy_to_litter_j_m2":333_600.0},"common_ground":{"snow_contact_out_j_m2":0.0,"ledger":{"sensible_j_m2":0.0}}}})
+    }
+
+    #[test]
+    fn v4_common_snow_material_telescope_rejects_melt_and_join_poison() {
+        let valid = vec![v4_common_clock(1.0, 333_600.0)];
+        assert!(super::v4_snow_residuals(&valid).is_ok());
+        let mut duplicate = valid.clone();
+        duplicate[0]["common_node"]["contact_projection"]["snow_to_litter_melt_kg_m2"] = 2.0.into();
+        assert!(super::v4_snow_residuals(&duplicate).is_err());
+        let mut join = valid.clone();
+        join.push(v4_common_clock(0.0, 0.0));
+        assert!(super::v4_snow_residuals(&join).is_err());
+    }
+    #[test]
+    fn v4_common_node_report_balance_keeps_litter_and_soil_faces_internal() {
+        // The node already owns litter enthalpy.  The nonzero paired top face
+        // moves energy between that node and soil, so neither side is external.
+        let contact = common_node_state(1.0, 2.0, 100.0);
+        let common = common_node_state(0.5, 2.0, 120.0);
+        let contact_ground = common_ground_state(2.0, 40.0, 3.0, 50.0);
+        let common_ground = common_ground_state(2.0, 45.0, 3.5, 55.0);
+        let mut integrals = common_node_integrals(25.0);
+        integrals.soil_top_debit_j_m2 = 10.0;
+        integrals.soil_top_credit_j_m2 = 10.0;
+
+        let valid = super::common_node_balance(
+            &contact,
+            &common,
+            &contact_ground,
+            &common_ground,
+            &integrals,
+        )
+        .expect("finite common-node report");
+        assert_eq!(valid[0].to_bits(), 0_f64.to_bits());
+        assert_eq!(valid[2].to_bits(), 0_f64.to_bits());
+        assert!(valid[1] > 0.0 && valid[3] > 0.0);
+
+        let external_energy = common_node_integrals(24.0);
+        assert_ne!(
+            super::common_node_balance(
+                &contact,
+                &common,
+                &contact_ground,
+                &common_ground,
+                &external_energy,
+            )
+            .expect("finite external-energy poison")[2]
+                .to_bits(),
+            0_f64.to_bits()
+        );
+
+        let poisoned_owner = common_ground_state(2.0, 45.0, 3.5, 56.0);
+        assert_ne!(
+            super::common_node_balance(
+                &contact,
+                &common,
+                &contact_ground,
+                &poisoned_owner,
+                &integrals,
+            )
+            .expect("finite owner-store poison")[2]
+                .to_bits(),
+            0_f64.to_bits()
+        );
+    }
+    use openwepp_hillslope_orchestrator::{
+        DirectNativeWb14PartitionSnapshot, NativeGroundCapacityState,
+        NativeGroundCommonNodeIntegralsReport, NativeGroundCommonNodeStateReport,
+        NativeGroundLedger, NativeGroundLitter, NativeGroundSoilLayer, NativeGroundState,
+    };
+    use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
 
     use super::{
         Auth, Litter, NativeDailySinkError, PhaseClosure, Scales, Soil, State, add, closure,
@@ -2017,6 +2610,76 @@ mod tests {
                 enthalpy_j_m2: enthalpy,
                 temperature_k: 273.15,
             }],
+        }
+    }
+
+    fn common_node_state(
+        snow_ice_kg_m2: f64,
+        litter_total_kg_m2: f64,
+        enthalpy_j_m2: f64,
+    ) -> NativeGroundCommonNodeStateReport {
+        NativeGroundCommonNodeStateReport {
+            snow_ice_kg_m2,
+            litter_total_kg_m2,
+            litter_liquid_kg_m2: litter_total_kg_m2,
+            litter_ice_kg_m2: 0.0,
+            enthalpy_j_m2,
+            temperature_k: 273.15,
+        }
+    }
+
+    fn common_ground_state(
+        litter_total_kg_m2: f64,
+        litter_enthalpy_j_m2: f64,
+        soil_total_kg_m2: f64,
+        soil_enthalpy_j_m2: f64,
+    ) -> NativeGroundState {
+        let mass = |value| AreaMass::try_new(value).expect("nonnegative test mass");
+        let energy = |value| AreaEnergy::try_new(value).expect("finite test energy");
+        let temperature = TemperatureKelvin::try_new(273.15).expect("test temperature");
+        NativeGroundState {
+            litter: NativeGroundLitter {
+                total_water: mass(litter_total_kg_m2),
+                capacity_state: NativeGroundCapacityState::Free,
+                liquid: mass(litter_total_kg_m2),
+                ice: mass(0.0),
+                enthalpy: energy(litter_enthalpy_j_m2),
+                temperature,
+            },
+            soil: vec![NativeGroundSoilLayer {
+                total_water: mass(soil_total_kg_m2),
+                enthalpy: energy(soil_enthalpy_j_m2),
+                temperature,
+            }],
+        }
+    }
+
+    fn common_node_integrals(snow_shortwave_j_m2: f64) -> NativeGroundCommonNodeIntegralsReport {
+        NativeGroundCommonNodeIntegralsReport {
+            soil_faces_j_m2: [0.0; 10],
+            snow_ice_vapor_in_kg_m2: 0.0,
+            snow_ice_vapor_out_kg_m2: 0.0,
+            litter_liquid_vapor_in_kg_m2: 0.0,
+            litter_liquid_vapor_out_kg_m2: 0.0,
+            litter_ice_vapor_in_kg_m2: 0.0,
+            litter_ice_vapor_out_kg_m2: 0.0,
+            melt_kg_m2: 0.0,
+            freeze_kg_m2: 0.0,
+            snow_shortwave_j_m2,
+            snow_longwave_j_m2: 0.0,
+            litter_shortwave_j_m2: 0.0,
+            litter_longwave_j_m2: 0.0,
+            snow_sensible_j_m2: 0.0,
+            litter_sensible_j_m2: 0.0,
+            sensible_j_m2: 0.0,
+            soil_top_debit_j_m2: 0.0,
+            soil_top_credit_j_m2: 0.0,
+            ice_vapor_in_energy_j_m2: 0.0,
+            ice_vapor_out_energy_j_m2: 0.0,
+            liquid_vapor_in_energy_j_m2: 0.0,
+            liquid_vapor_out_energy_j_m2: 0.0,
+            litter_ice_vapor_in_energy_j_m2: 0.0,
+            litter_ice_vapor_out_energy_j_m2: 0.0,
         }
     }
 
@@ -2065,6 +2728,8 @@ mod tests {
     )]
     fn v2_ground_scale_retains_opposite_clock_contacts_without_a_third_term() {
         let receipt = openwepp_hillslope_orchestrator::NativeGroundReceipt {
+            energy_ownership:
+                openwepp_hillslope_orchestrator::NativeGroundEnergyOwnership::SeparateLitter,
             snow_contact_out: 0.0,
             q_sw: 0.0,
             q_lw: 0.0,
@@ -2147,6 +2812,8 @@ mod tests {
     #[test]
     fn v1_signed_zero_contact_is_not_accumulated_and_nonzero_rejects() {
         let mut receipt = openwepp_hillslope_orchestrator::NativeGroundReceipt {
+            energy_ownership:
+                openwepp_hillslope_orchestrator::NativeGroundEnergyOwnership::SeparateLitter,
             snow_contact_out: -0.0,
             q_sw: 0.0,
             q_lw: 0.0,

@@ -1,0 +1,305 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: expected one of `!`, `.`, `::`, `;`, `?`, `{`, `}`, or an operator, found `:`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:876:25
+    |
+833 | impl NativeGroundGenericColdClock {
+    |                                   - while parsing this item list starting here
+...
+876 |         energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
+    |                         ^ expected one of 8 possible tokens
+...
+899 | }
+    | - the item list ends here
+
+error[E0573]: expected type, found variant `crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3311:22
+     |
+3311 |    energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |                      |
+     |                      not a type
+     |                      help: try using the variant's enum: `crate::native_ground::NativeGroundEnergyOwnership`
+
+error[E0124]: field `energy_ownership` is already declared
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3312:5
+     |
+3311 |    energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
+     |    ----------------------------------------------------------------------------------- `energy_ownership` first declared here
+3312 |     pub energy_ownership: NativeGroundEnergyOwnership,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ field already declared
+
+error[E0599]: no method named `ground_receipt` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1033:23
+     |
+1033 |                 first.ground_receipt().snow_contact_out + second.ground_receipt().snow_contact_out;
+     |                       ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                       |
+     |                       field, not a method
+
+error[E0599]: no method named `ground_receipt` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1033:66
+     |
+1033 |                 first.ground_receipt().snow_contact_out + second.ground_receipt().snow_contact_out;
+     |                                                                  ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                                                                  |
+     |                                                                  field, not a method
+
+error[E0599]: no method named `ground_receipt` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1055:27
+     |
+1055 |                 || !first.ground_receipt().snow_contact_out.is_finite()
+     |                           ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                           |
+     |                           field, not a method
+
+error[E0599]: no method named `ground_receipt` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1056:28
+     |
+1056 |                 || !second.ground_receipt().snow_contact_out.is_finite()
+     |                            ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                            |
+     |                            field, not a method
+
+error[E0599]: no method named `ground_receipt` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1069:38
+     |
+1069 |                 let ledger = &record.ground_receipt().ledger;
+     |                                      ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                                      |
+     |                                      field, not a method
+
+error[E0599]: no method named `phase` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1070:37
+     |
+1070 |                 let paired = record.phase().map_or_else(
+     |                                     ^^^^^-- help: remove the arguments
+     |                                     |
+     |                                     field, not a method
+
+error[E0599]: no method named `common_node` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1072:32
+     |
+1072 |                         record.common_node().map_or((0., 0.), |common| {
+     |                                ^^^^^^^^^^^-- help: remove the arguments
+     |                                |
+     |                                field, not a method
+
+error[E0599]: no method named `ground_receipt` found for struct `resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1091:46
+     |
+1091 |             let mut paired_receipt = pair[0].ground_receipt().clone();
+     |                                              ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                                              |
+     |                                              field, not a method
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:804:1
+     |
+ 804 | pub struct NativeGroundGenericColdClock {
+     | --------------------------------------- method `ground_receipt` not found for this struct
+
+error[E0599]: no method named `ground_receipt` found for struct `resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1092:68
+     |
+1092 |             crate::native_ground::add(&mut paired_receipt, pair[1].ground_receipt());
+     |                                                                    ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                                                                    |
+     |                                                                    field, not a method
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:804:1
+     |
+ 804 | pub struct NativeGroundGenericColdClock {
+     | --------------------------------------- method `ground_receipt` not found for this struct
+
+error[E0599]: no method named `common_node` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1097:46
+     |
+1097 |                 if let Some(common) = record.common_node() {
+     |                                              ^^^^^^^^^^^-- help: remove the arguments
+     |                                              |
+     |                                              field, not a method
+
+error[E0599]: no method named `ground_receipt` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1138:32
+     |
+1138 |                         record.ground_receipt(),
+     |                                ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                                |
+     |                                field, not a method
+
+error[E0599]: no method named `common_node` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1159:78
+     |
+1159 |         let owner_epoch_proof = if self.generic_cold_records.iter().any(|c|c.common_node().is_some()) {
+     |                                                                              ^^^^^^^^^^^-- help: remove the arguments
+     |                                                                              |
+     |                                                                              field, not a method
+
+error[E0616]: field `energy_ownership` of struct `native_ground::NativeGroundReceipt` is private
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1248:18
+     |
+1248 | ...   if r.energy_ownership == crate::native_ground::NativeGroundEnergyOwnership::CompositeSurfaceEpochs && owner_epoch_proof.is_s...
+     |            ^^^^^^^^^^^^^^^^ private field
+
+error[E0599]: no method named `ground_receipt` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1586:42
+     |
+1586 |                     let ledger = &record.ground_receipt().ledger;
+     |                                          ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                                          |
+     |                                          field, not a method
+
+error[E0599]: no method named `ground_receipt` found for struct `resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1624:37
+     |
+1624 |                 let first = pair[0].ground_receipt().snow_contact_out;
+     |                                     ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                                     |
+     |                                     field, not a method
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:804:1
+     |
+ 804 | pub struct NativeGroundGenericColdClock {
+     | --------------------------------------- method `ground_receipt` not found for this struct
+
+error[E0599]: no method named `ground_receipt` found for struct `resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1625:38
+     |
+1625 |                 let second = pair[1].ground_receipt().snow_contact_out;
+     |                                      ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                                      |
+     |                                      field, not a method
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:804:1
+     |
+ 804 | pub struct NativeGroundGenericColdClock {
+     | --------------------------------------- method `ground_receipt` not found for this struct
+
+error[E0599]: no method named `common_node` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:4144:44
+     |
+4144 |                         .any(|clock| clock.common_node().is_some());
+     |                                            ^^^^^^^^^^^-- help: remove the arguments
+     |                                            |
+     |                                            field, not a method
+
+error[E0599]: no method named `common_node` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:4147:53
+     |
+4147 |                         if let Some(common) = clock.common_node() {
+     |                                                     ^^^^^^^^^^^-- help: remove the arguments
+     |                                                     |
+     |                                                     field, not a method
+
+error[E0599]: no method named `phase` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:184:46
+    |
+184 |         self.clocks.iter().any(|clock| clock.phase().is_some())
+    |                                              ^^^^^-- help: remove the arguments
+    |                                              |
+    |                                              field, not a method
+
+error[E0599]: no method named `common_node` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:190:32
+    |
+190 |             .any(|clock| clock.common_node().is_some())
+    |                                ^^^^^^^^^^^-- help: remove the arguments
+    |                                |
+    |                                field, not a method
+
+error[E0599]: no method named `common_node` found for struct `resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1146:18
+     |
+ 804 | pub struct NativeGroundGenericColdClock {
+     | --------------------------------------- method `common_node` not found for this struct
+...
+1146 |         if first.common_node().is_some() || second.common_node().is_some() {
+     |                  ^^^^^^^^^^^-- help: remove the arguments
+     |                  |
+     |                  field, not a method
+
+error[E0599]: no method named `common_node` found for struct `resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1146:52
+     |
+ 804 | pub struct NativeGroundGenericColdClock {
+     | --------------------------------------- method `common_node` not found for this struct
+...
+1146 |         if first.common_node().is_some() || second.common_node().is_some() {
+     |                                                    ^^^^^^^^^^^-- help: remove the arguments
+     |                                                    |
+     |                                                    field, not a method
+
+error[E0599]: no method named `common_node` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1148:45
+     |
+1148 |                 if let Some(common) = clock.common_node() {
+     |                                             ^^^^^^^^^^^-- help: remove the arguments
+     |                                             |
+     |                                             field, not a method
+
+error[E0599]: no method named `ground_receipt` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:1156:31
+     |
+1156 |                         clock.ground_receipt(),
+     |                               ^^^^^^^^^^^^^^-- help: remove the arguments
+     |                               |
+     |                               field, not a method
+
+error[E0062]: field `energy_ownership` specified more than once
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3312:5
+     |
+3311 |    energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
+     |    ----------------------------------------------------------------------------------- first use of `energy_ownership`
+3312 |     pub energy_ownership: NativeGroundEnergyOwnership,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ used more than once
+
+error[E0599]: no method named `ground_receipt` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:10:52
+   |
+10 |  let mut g=ground(c.pre_ground(),c.post_ground(),c.ground_receipt());
+   |                                                    ^^^^^^^^^^^^^^-- help: remove the arguments
+   |                                                    |
+   |                                                    field, not a method
+
+error[E0599]: no method named `common_node` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:11:19
+   |
+11 |  if let Some(r)=c.common_node(){g["energy_owner"]=json!("composite_surface_epochs");let mut cg=ground(&r.contact_ground,&r.common_gr...
+   |                   ^^^^^^^^^^^-- help: remove the arguments
+   |                   |
+   |                   field, not a method
+
+error[E0599]: no method named `phase` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:15:19
+   |
+15 |  if let Some(p)=c.phase(){return json!({"kind":"phase_v3","phase":{"identity":id,"ground":g,"pre_snow":snow(c.pre_snow()),"post_snow...
+   |                   ^^^^^-- help: remove the arguments
+   |                   |
+   |                   field, not a method
+
+error[E0599]: no method named `report` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:16:13
+   |
+16 |  let flux=c.report().map_or_else(||json!({"vapor_in_j_m2":0.,"vapor_out_j_m2":0.,"sw_j_m2":0.,"lw_j_m2":0.,"sensible_in_j_m2":0.,"co...
+   |             ^^^^^^-- help: remove the arguments
+   |             |
+   |             field, not a method
+   |
+   = help: items from traits can only be used if the trait is implemented and in scope
+   = note: the following trait defines an item `report`, perhaps you need to implement it:
+           candidate #1: `Termination`
+
+error[E0599]: no method named `common_node` found for reference `&resolved::NativeGroundGenericColdClock` in the current scope
+  --> crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs:22:132
+   |
+22 | ...ialize)?;let composite=pair.iter().any(|c|c.common_node().is_some());
+   |                                                ^^^^^^^^^^^-- help: remove the arguments
+   |                                                |
+   |                                                field, not a method
+
+Some errors have detailed explanations: E0062, E0124, E0573, E0599, E0616.
+For more information about an error, try `rustc --explain E0062`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 33 previous errors

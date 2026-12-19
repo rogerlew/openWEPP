@@ -1,0 +1,176 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (102/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3224:5
+     |
+3224 | /     pub fn serialize_supplied_native_v2_checkpoint(
+3225 | |         &self,
+3226 | |         lane_index: usize,
+3227 | |         context: &DirectSuppliedNativeV2RestartContext,
+3228 | |     ) -> Result<DirectNativeMidnightCheckpoint, DirectRuntimeError> {
+     | |___________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (142/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3341:5
+     |
+3341 | /     pub fn restore_supplied_native_v2_checkpoint_bytes(
+3342 | |         &mut self,
+3343 | |         lane_index: usize,
+3344 | |         bytes: &[u8],
+3345 | |         context: &DirectSuppliedNativeV2RestartContext,
+3346 | |         inputs: &DirectSuppliedNativeV2RestoreInputs<'_>,
+3347 | |     ) -> Result<(), DirectRuntimeError> {
+     | |_______________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (177/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:801:1
+    |
+801 | / fn localize_exhaustion<F>(
+802 | |     start: CommonNodeState,
+803 | |     prefix: CommonNodeIntegrals,
+804 | |     elapsed_s: f64,
+...   |
+810 | | where
+811 | |     F: FnMut(CommonNodeState, CommonNodeIntegrals) -> Result<CommonNodeStage, NativeGroundError>,
+    | |_________________________________________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1190:12
+     |
+1190 |     rates: CommonNodeRates,
+     |            ^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&CommonNodeRates`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+     = note: `-D clippy::large-types-passed-by-value` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::large_types_passed_by_value)]`
+
+error: this function has too many lines (106/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1512:1
+     |
+1512 | / pub(super) fn project_finite(
+1513 | |     state: CommonNodeState,
+1514 | |     dt_s: f64,
+1515 | |     q_si: f64,
+...    |
+1519 | |     parameters: &NativeGroundParameters,
+1520 | | ) -> Result<CommonNodeProjection, NativeGroundError> {
+     | |____________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (102/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs:737:5
+    |
+737 | /     pub fn from_actual_longwave(
+738 | |         basis: ColdRawBasis,
+739 | |         cover_fraction: f64,
+740 | |         lw_down_w_m2: f64,
+741 | |     ) -> Result<Self, ColdRawOpticsError> {
+    | |_________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (103/100)
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:50:5
+   |
+50 | /     fn stage(
+51 | |         &self,
+52 | |         node: CommonNodeState,
+53 | |         cumulative: CommonNodeIntegrals,
+54 | |     ) -> Result<super::super::common_node::CommonNodeStage, Error> {
+   | |__________________________________________________________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (105/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:894:5
+    |
+894 | /     fn stage_with_endpoint(
+895 | |         &self,
+896 | |         y: &Ledger,
+897 | |         segment: Segment,
+...   |
+900 | |         rates: &mut Ledger,
+901 | |     ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+    | |_________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many arguments (8/7)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1247:5
+     |
+1247 | /     fn mass_stage(
+1248 | |         &self,
+1249 | |         start: &Ledger,
+1250 | |         segment: Segment,
+...    |
+1255 | |         result: &mut Ledger,
+1256 | |     ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
+     | |____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+     = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many lines (110/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1618:5
+     |
+1618 | /     fn integrate_outcome(
+1619 | |         &self,
+1620 | |         segment: Segment,
+1621 | |         start: &Ledger,
+1622 | |         counts: &mut Counts,
+1623 | |     ) -> Result<IntegrateOutcome, Error> {
+     | |________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (219/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2087:1
+     |
+2087 | / pub(super) fn generic_cold_clock(
+2088 | |     owner: &NativeGroundConsumer,
+2089 | |     interval: &NativeGroundRunRequest,
+2090 | |     deposit: &NativeGroundDrySnow,
+...    |
+2093 | |     solar_prepared: &ColdSolarPrepared,
+2094 | | ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), Error> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 11 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: field assignment outside of initializer for an instance created with Default::default()
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1700:9
+     |
+1700 |         coarse.snow_ice_vapor_in = 0.5e-9;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: consider initializing the variable with `native_ground::common_node::CommonNodeIntegrals { snow_ice_vapor_in: 0.5e-9, ..Default::default() }` and removing relevant reassignments
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1699:9
+     |
+1699 |         let mut coarse = CommonNodeIntegrals::default();
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#field_reassign_with_default
+     = note: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+error: struct update has no effect, all the fields in the struct have already been specified
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs:1729:15
+     |
+1729 |             ..CommonNodeRates::default()
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_update
+     = note: `-D clippy::needless-update` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_update)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 13 previous errors

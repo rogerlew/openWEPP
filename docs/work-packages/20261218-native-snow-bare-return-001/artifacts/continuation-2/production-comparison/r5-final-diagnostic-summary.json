@@ -1,0 +1,150 @@
+{
+  "evidence": "Ran",
+  "status": "FAIL",
+  "command": ".venv/bin/python docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/compare_v6.py --days docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-cold-support-candidate-r5/run/native-days/20240501/lane-000 --out docs/work-packages/20261218-native-snow-bare-return-001/artifacts/continuation-2/production-comparison/r5-v6",
+  "exit_code": 1,
+  "arms": {
+    "10": {
+      "coordinates": 21515,
+      "failed": 1,
+      "worst_other": {
+        "H": {
+          "path": "clock52/bare/gross/q_lw_j_m2",
+          "actual": -43854.80109952741,
+          "reference": -43854.80109969241,
+          "delta": 1.6500416677445173e-07,
+          "limit": 1e-06,
+          "unit": "H",
+          "pass": true
+        },
+        "M": {
+          "path": "clock29/post_cover/history_kg_m2",
+          "actual": 299602.2843963317,
+          "reference": 299602.28439633193,
+          "delta": -2.3283064365386963e-10,
+          "limit": 1e-09,
+          "unit": "M",
+          "pass": true
+        },
+        "f": {
+          "path": "clock0/post_cover/fraction",
+          "actual": 0.0,
+          "reference": 0.0,
+          "delta": 0.0,
+          "limit": 1e-12,
+          "unit": "f",
+          "pass": true
+        },
+        "t": {
+          "path": "clock52/prefix_elapsed_s",
+          "actual": 1304.2598467529235,
+          "reference": 1304.2598467511707,
+          "delta": 1.752823663991876e-09,
+          "limit": 1e-06,
+          "unit": "t",
+          "pass": true
+        }
+      },
+      "schema_failures": [
+        {
+          "path": "clock52",
+          "reason": "Historical V4 lacks explicit joint merge/retirement energy-owner receipts; common_ground falsely assigns joint H to ordinary litter",
+          "synthetic_contact_j_m2": 3572.9020554991625
+        }
+      ],
+      "missing": [
+        {
+          "path": "clock52/merge",
+          "reason": "SC47 owner receipt absent; never synthesized"
+        },
+        {
+          "path": "clock52/retirement",
+          "reason": "SC47 owner receipt absent; never synthesized"
+        },
+        {
+          "path": "clock52/common_ground separate litter energy ownership",
+          "reason": "Material/soil state aliases checked, but physical energy ownership requires SC47 receipts"
+        },
+        {
+          "path": "root.authoritative",
+          "reason": "Published global daily owner totals cannot be qualified with incompatible historical common owner"
+        },
+        {
+          "path": "period/system_external_and_owner_folds",
+          "reason": "SC47 joint owner mapping required before full published daily balance reconstruction; mapped ground channels are folded separately"
+        }
+      ]
+    },
+    "3": {
+      "coordinates": 21515,
+      "failed": 1,
+      "worst_other": {
+        "H": {
+          "path": "period/two_day/face8",
+          "actual": 294754.80219429417,
+          "reference": 294754.802194122,
+          "delta": 1.721782609820366e-07,
+          "limit": 1e-06,
+          "unit": "H",
+          "pass": true
+        },
+        "M": {
+          "path": "clock25/post_cover/history_kg_m2",
+          "actual": 449437.65021489013,
+          "reference": 449437.6502148904,
+          "delta": -2.9103830456733704e-10,
+          "limit": 1e-09,
+          "unit": "M",
+          "pass": true
+        },
+        "f": {
+          "path": "clock0/post_cover/fraction",
+          "actual": 0.0,
+          "reference": 0.0,
+          "delta": 0.0,
+          "limit": 1e-12,
+          "unit": "f",
+          "pass": true
+        },
+        "t": {
+          "path": "clock52/prefix_elapsed_s",
+          "actual": 1304.2598467529235,
+          "reference": 1304.2598467512726,
+          "delta": 1.650960257393308e-09,
+          "limit": 1e-06,
+          "unit": "t",
+          "pass": true
+        }
+      },
+      "schema_failures": [
+        {
+          "path": "clock52",
+          "reason": "Historical V4 lacks explicit joint merge/retirement energy-owner receipts; common_ground falsely assigns joint H to ordinary litter",
+          "synthetic_contact_j_m2": 3572.9020554991625
+        }
+      ],
+      "missing": [
+        {
+          "path": "clock52/merge",
+          "reason": "SC47 owner receipt absent; never synthesized"
+        },
+        {
+          "path": "clock52/retirement",
+          "reason": "SC47 owner receipt absent; never synthesized"
+        },
+        {
+          "path": "clock52/common_ground separate litter energy ownership",
+          "reason": "Material/soil state aliases checked, but physical energy ownership requires SC47 receipts"
+        },
+        {
+          "path": "root.authoritative",
+          "reason": "Published global daily owner totals cannot be qualified with incompatible historical common owner"
+        },
+        {
+          "path": "period/system_external_and_owner_folds",
+          "reason": "SC47 joint owner mapping required before full published daily balance reconstruction; mapped ground channels are folded separately"
+        }
+      ]
+    }
+  }
+}

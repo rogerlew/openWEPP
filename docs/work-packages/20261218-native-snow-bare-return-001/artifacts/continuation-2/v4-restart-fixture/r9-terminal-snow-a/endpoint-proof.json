@@ -1,0 +1,72 @@
+{
+  "day1_bytes_unchanged": true,
+  "prior47_day2_clocks_unchanged": true,
+  "last_ground_and_forcing_unchanged": true,
+  "terminal_ground_unchanged": true,
+  "receipt": {
+    "area_id": "OFE-ground",
+    "caloric_model_id": "EXTERNAL_DRY_SNOW_V1",
+    "clock_ordinal": 95,
+    "day_ordinal": 1,
+    "end_epoch_s": 172800,
+    "enthalpy_j_m2": -4872.391480642924,
+    "mass_kg_m2": 1.0,
+    "phase": "dry_snow_v1",
+    "producer_profile": "EXTERNAL_HP_CALORIC_V1",
+    "provenance": {
+      "conversion_method": "prescribed direct vapor pressure; reuse admitted mass-independent HP temperature witness",
+      "conversion_reference": "SC-PRECIPCALORIC-001; source three-day-dry-restart-v2.json clock9 witness; mechanical control, not observed midnight weather",
+      "humidity_convention": "DirectVaporPressure",
+      "source_identity": "sc49-mechanical-midnight-positive-snow-95",
+      "support": "run:20240501:tile-slot:0:provider-slot:0:clock:95:end:172800:kg_m2_tile;ASSUMED_FOR_EXECUTION;SC49-midnight-custody-only",
+      "units": "Pa"
+    },
+    "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+    "receipt_id": "sc49-mechanical-midnight-positive-snow-95",
+    "receiver_lineage": "sc49-mechanical-midnight-snow-material-95",
+    "run_id": 20240501,
+    "solver_witness": {
+      "absolute_residual_kg_m3": 3.279117428978129e-13,
+      "actual_vapor_pressure_pa": 361.63320359603375,
+      "air_temperature_k": 273.7,
+      "evaluations": 35,
+      "half_width_k": 1.3475016658048844e-09,
+      "midpoint_evaluations": 33
+    },
+    "source_id": "native-b-prescribed-20240501",
+    "start_epoch_s": 171000,
+    "temperature_k": 270.83642379836516,
+    "tile_id": "RME-DouglasFir-NRP1-native-ground",
+    "utc_date": "2024-05-02"
+  },
+  "terminal_snow": {
+    "age_days": 0.0,
+    "density_kg_m3": 100.0,
+    "enthalpy_j_m2": -4872.391480642924,
+    "mass_kg_m2": 1.0,
+    "temperature_k": 270.8298135806462,
+    "thickness_m": 0.01
+  },
+  "terminal_cover": {
+    "fraction": 0.09966799462495582,
+    "history_kg_m2": 2385.4297354845826,
+    "next_clock": {
+      "exact_end_seconds": 174600,
+      "exact_start_seconds": 172800,
+      "ordinal": 96,
+      "provider": 0,
+      "tile": 0
+    },
+    "prior_drainage_kg_m2": 0.0,
+    "shape_exponent": 8.0,
+    "sigma_topo_m": 25.0
+  },
+  "historical_common_node": {
+    "enthalpy_j_m2": 54505.15933031815,
+    "litter_ice_kg_m2": 0.0,
+    "litter_liquid_kg_m2": 0.1633847701748146,
+    "litter_total_kg_m2": 0.1633847701748146,
+    "snow_ice_kg_m2": 0.0,
+    "temperature_k": 273.15
+  }
+}

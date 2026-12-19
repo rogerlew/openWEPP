@@ -1,0 +1,54 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-build-r2
+  scratch: /tmp/openwepp-roger-bare-return-build-r2
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.77s
+────────────
+ Nextest run ID a75668c9-f411-46b4-aa41-6489c98563f0 with nextest profile: default
+    Starting 48 tests across 22 binaries (1360 tests skipped)
+        FAIL [   0.053s] (26/48) openwepp-hillslope-orchestrator native_energy_v4::tests::sc47_projection_joint_scope_and_transport_poison
+  stdout ───
+
+    running 1 test
+    test native_energy_v4::tests::sc47_projection_joint_scope_and_transport_poison ... FAILED
+
+    failures:
+
+    failures:
+        native_energy_v4::tests::sc47_projection_joint_scope_and_transport_poison
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 920 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'native_energy_v4::tests::sc47_projection_joint_scope_and_transport_poison' (2244908) panicked at crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:1226:14:
+    called `Option::unwrap()` on a `None` value
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 6 tests still running
+────────────
+     Summary [   8.534s] 32/48 tests run: 31 passed, 1 failed, 1360 skipped
+        FAIL [   0.053s] (26/48) openwepp-hillslope-orchestrator native_energy_v4::tests::sc47_projection_joint_scope_and_transport_poison
+  stdout ───
+
+    running 1 test
+    test native_energy_v4::tests::sc47_projection_joint_scope_and_transport_poison ... FAILED
+
+    failures:
+
+    failures:
+        native_energy_v4::tests::sc47_projection_joint_scope_and_transport_poison
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 920 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'native_energy_v4::tests::sc47_projection_joint_scope_and_transport_poison' (2244908) panicked at crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs:1226:14:
+    called `Option::unwrap()` on a `None` value
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 16/48 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

@@ -1,0 +1,55 @@
+{
+  "schema": "openwepp.wet-bare-canonical-arm-comparison",
+  "status": "FAIL",
+  "first_failure": [
+    "status",
+    "incomplete",
+    "FIRST_FAILURE",
+    "FIRST_FAILURE"
+  ],
+  "failure_count": 6,
+  "physical_delta_count": 0,
+  "protocol_failure_count": 6,
+  "physical_deltas": [],
+  "protocol_failures": [
+    [
+      "status",
+      "incomplete",
+      "FIRST_FAILURE",
+      "FIRST_FAILURE"
+    ],
+    [
+      "rows",
+      "required-cardinality",
+      0,
+      0
+    ],
+    [
+      "identity.method",
+      "missing",
+      false,
+      false
+    ],
+    [
+      "identity.raw_solar_sha256",
+      "missing",
+      false,
+      false
+    ],
+    [
+      "next_clock_witness.arm10",
+      "missing",
+      null,
+      null
+    ],
+    [
+      "next_clock_witness.arm3",
+      "missing",
+      null,
+      null
+    ]
+  ],
+  "mass_tolerance_kg_m2": 1e-09,
+  "energy_tolerance_j_m2": 1e-06,
+  "event_time_tolerance_s": 1e-06
+}

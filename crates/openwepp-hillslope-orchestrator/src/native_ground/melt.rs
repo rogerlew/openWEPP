@@ -498,6 +498,163 @@ impl Prefix {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::snow_cover::SnowCoverClockIdentity;
+    use crate::{NativeGroundBoundary, NativeGroundForcing, NativeGroundInterval};
+    use openwepp_unit_boundary::TemperatureKelvin;
+
+    fn june_prefix_request(ice: f64) -> (NativeGroundConsumer, NativeGroundSnowMeltRequest) {
+        let model = crate::produce_rme_modeled_native_initial_column_for_analysis(
+            "20240630T00Z",
+            "1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1",
+        )
+        .expect("adopted June column");
+        let mut state = model.state().clone();
+        state.litter.temperature = TemperatureKelvin::try_new(TF).expect("Tf litter");
+        state.litter.enthalpy = AreaEnergy::try_new(0.0).expect("zero litter enthalpy");
+        let consumer = NativeGroundConsumer::new(model.provider().parameters().clone(), state)
+            .expect("June prefix consumer");
+        let bare = NativeGroundRunRequest {
+            interval: NativeGroundInterval {
+                interval_id: 1,
+                provider_id: "provider:2".to_string(),
+                area_id: "tile:1".to_string(),
+            },
+            start_time_s: 0.0,
+            duration_s: 1800.0,
+            forcing: NativeGroundForcing {
+                boundary_temperature: TemperatureKelvin::try_new(298.900_000_000_000_03)
+                    .expect("June boundary temperature"),
+                specific_humidity_kg_kg: 0.005_375_398_786_315_919,
+                sw_direct_vis_w_m2: 22.184,
+                sw_diffuse_vis_w_m2: 175.0,
+                sw_direct_nir_w_m2: 26.752,
+                sw_diffuse_nir_w_m2: 163.808,
+                lw_down_w_m2: 369.2,
+                rain_kg_m2_s: 0.0,
+                ground_snow_kg_m2: 0.0,
+                terminal_packet: false,
+            },
+            boundary: NativeGroundBoundary {
+                provider_id: "provider:2".to_string(),
+                area_id: "tile:1".to_string(),
+                pai: 0.0,
+                canopy_provider_id: None,
+                pressure_pa: 82_034.731_250_000_01,
+                wind_m_s: (-1.7_f64).hypot(-2.49),
+                reference_height_m: 10.0,
+                displacement_m: 0.0,
+                momentum_roughness_m: 0.01,
+                ground_roughness_m: 0.01,
+                vis_albedo: 0.10,
+                nir_albedo: 0.18,
+                emissivity: 0.96,
+                neutral: true,
+            },
+            trace: false,
+        };
+        (
+            consumer,
+            NativeGroundSnowMeltRequest {
+                event_id: 25,
+                source: super::SnowReceiptIdentity {
+                    clock: SnowCoverClockIdentity {
+                        tile: 1,
+                        provider: 2,
+                        ordinal: 0,
+                        exact_start_seconds: 0,
+                        exact_end_seconds: 1800,
+                    },
+                    receipt_id: "manufactured-unresolved".to_string(),
+                },
+                ice: AreaMass::try_new(ice).expect("June ice"),
+                bare,
+            },
+        )
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines, clippy::unreadable_literal, clippy::float_cmp)]
+    fn june_melt_prefix_retains_event_condensation_soil_and_energy_benchmarks() {
+        for (ice, time, soil) in [
+            (
+                0.001,
+                0.1561862192170969,
+                [
+                    -11.96957361165545,
+                    -24.244761338499103,
+                    24.244853083714588,
+                    -2.274136694369003,
+                    0.36996185456356495,
+                    1.904285947297772,
+                    -1.7675074049257706,
+                    -1.9870270522793168,
+                    3.7545329636468603,
+                    6.984993962387892e-06,
+                ],
+            ),
+            (
+                0.000321,
+                0.05013271654027977,
+                [
+                    -3.841946705439401,
+                    -7.782227048668834,
+                    7.782236501580265,
+                    -0.7299804071649821,
+                    0.11875174684763783,
+                    0.6112401076785838,
+                    -0.5673361731572746,
+                    -0.6377997405478868,
+                    1.2051357598248427,
+                    7.196551006678704e-07,
+                ],
+            ),
+            (
+                1e-06,
+                0.00015617215227684326,
+                [
+                    -0.011968257564405586,
+                    -0.024243190209306934,
+                    0.024243190301043546,
+                    -0.002274055989654776,
+                    0.0003699342144239226,
+                    0.0019041218863200923,
+                    -0.0017673524453865734,
+                    -0.0019868617684021435,
+                    0.0037542142122955016,
+                    6.983672391993153e-12,
+                ],
+            ),
+        ] {
+            let (consumer, request) = june_prefix_request(ice);
+            let before = consumer.state().clone();
+            let (prefix, _, _) = consumer.integrate_melt(&request).expect("June prefix");
+            let receipt = prefix.close(&before, ice).expect("June prefix closure");
+            assert!((prefix.time - time).abs() < 1e-6);
+            assert_eq!(prefix.state.soil.len(), 10);
+            assert_eq!(receipt.soil_faces.len(), 10);
+            assert_eq!(receipt.melt_mass.as_kg_m2(), ice);
+            let condensation = 4.396509895443074e-5 * prefix.time;
+            assert!((condensation - receipt.condensation.as_kg_m2()).abs() < 1e-9);
+            assert!((prefix.state.litter.liquid.as_kg_m2() - ice - condensation).abs() < 1e-9);
+            assert!(
+                (receipt.internal_litter_to_snow.as_j_m2()
+                    + receipt.snow_shortwave.as_j_m2()
+                    + receipt.snow_longwave.as_j_m2()
+                    - LF * ice)
+                    .abs()
+                    < 1e-6
+            );
+            for (index, expected) in soil.into_iter().enumerate() {
+                let observed = prefix.state.soil[index].enthalpy.as_j_m2()
+                    - before.soil[index].enthalpy.as_j_m2();
+                assert!(
+                    (observed - expected).abs() < 1e-6,
+                    "layer {index} observed {observed} expected {expected}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn snow_melt_optical_values_and_endpoints() {
         assert!(response(0.).unwrap().iter().all(|&x| x == 0.));

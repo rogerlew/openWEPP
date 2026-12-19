@@ -1,0 +1,2124 @@
+{
+  "arm_s": 10.0,
+  "missing_operands": [
+    "litter_longwave_j_m2",
+    "litter_sensible_j_m2",
+    "litter_shortwave_j_m2",
+    "soil_face_0_j_m2",
+    "soil_face_1_j_m2",
+    "soil_face_2_j_m2",
+    "soil_face_3_j_m2",
+    "soil_face_4_j_m2",
+    "soil_face_5_j_m2",
+    "soil_face_6_j_m2",
+    "soil_face_7_j_m2",
+    "soil_face_8_j_m2",
+    "soil_face_9_j_m2"
+  ],
+  "raw_sha256": "f7243204511b37da20f306f5ec36943aa6e8434ce3eb3b96e1e97aa60f3920b0",
+  "reason": "R11 full_clock_closure.operands lacks required litter atmospheric and per-face signed transfers; residuals are not substituted.",
+  "rows": [
+    {
+      "gross_operands": {
+        "contact_j_m2": 6.284373168738048,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -46.30096082905893,
+        "snow_sensible_j_m2": 31.116426380749164,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 4.421579523234081e-06,
+        "sublimation_vapor_j_m2": 12.500340138441581
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 10,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -5603.25325505999,
+        "snow_h_post": -38.94111074832778,
+        "snow_h_pre": -17.540609330314524,
+        "snow_post": -4.421579523234081e-06,
+        "snow_pre": 0.0036,
+        "soil_h_post": [
+          5552041.723458082,
+          6015475.515107203,
+          11988379.02872578,
+          11488313.971250203,
+          23938347.46264016,
+          20821938.401256368,
+          20426873.959980592,
+          12059956.596804036,
+          13698305.39729917,
+          14231878.297523681
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 8.119205244521403,
+        "endpoint_enthalpy_j_m2": -5.0267116295411896,
+        "endpoint_mass_kg_m2": 0.0007199999999999999,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -41.947545437267706,
+        "snow_sensible_j_m2": 39.31211636833525,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 2.1955194769762236e-06,
+        "sublimation_vapor_j_m2": 6.202227894922105
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 11,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -5616.92753640052,
+        "snow_h_post": -44.68627409720213,
+        "snow_h_pre": -38.94111074832778,
+        "snow_post": 0.0007133829009997897,
+        "snow_pre": 0.0035955784204767657,
+        "soil_h_post": [
+          5533504.4779786635,
+          6002142.835754201,
+          11976248.084492546,
+          11484646.97020372,
+          23939065.466921788,
+          20826089.320949256,
+          20426277.913630936,
+          12059547.352865638,
+          13700830.764066972,
+          14233622.163301473
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 8.679417274077426,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -57.2350614329775,
+        "snow_sensible_j_m2": 52.98717715477952,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 3.9095626552929366e-06,
+        "sublimation_vapor_j_m2": 11.042671702340906
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 12,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -7083.137117648689,
+        "snow_h_post": -51.29741280366357,
+        "snow_h_pre": -44.68627409720213,
+        "snow_post": 0.0007094733383444968,
+        "snow_pre": 0.00431338290099979,
+        "soil_h_post": [
+          5514901.750338881,
+          5988614.057759546,
+          11963137.47355671,
+          11480405.198958868,
+          23939578.124473136,
+          20829983.05259104,
+          20425842.25349644,
+          12059269.154173082,
+          13703182.216810908,
+          14235405.266679017
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 9.144613411442151,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -56.034954785468905,
+        "snow_sensible_j_m2": 55.816528257063354,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 3.200928712661377e-06,
+        "sublimation_vapor_j_m2": 9.039784886608778
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 13,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -7093.939141839057,
+        "snow_h_post": -51.41101080723574,
+        "snow_h_pre": -51.29741280366357,
+        "snow_post": 0.0007062724096318356,
+        "snow_pre": 0.004309473338344497,
+        "soil_h_post": [
+          5498599.600255597,
+          5975271.070490828,
+          11949181.714422274,
+          11475587.4744532,
+          23939850.963516746,
+          20833634.33391089,
+          20425553.098270033,
+          12059107.540427802,
+          13705382.44959962,
+          14237219.353388157
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 8.290484493078214,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -53.262285419730745,
+        "snow_sensible_j_m2": 58.475076612297656,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 4.236129177787481e-06,
+        "sublimation_vapor_j_m2": 11.96430237708843
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 14,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -7539.654685847355,
+        "snow_h_post": -49.87203749867901,
+        "snow_h_pre": -51.41101080723574,
+        "snow_post": 0.000702036280454048,
+        "snow_pre": 0.004306272409631835,
+        "soil_h_post": [
+          5483216.634576354,
+          5962392.879678361,
+          11934591.592277111,
+          11470208.31239441,
+          23939852.48093907,
+          20837055.602654602,
+          20425397.362798885,
+          12059049.929211833,
+          13707451.223201433,
+          14239057.360630384
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 8.178815135320171,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -53.52108830962525,
+        "snow_sensible_j_m2": 57.82771328020094,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 4.397300832210512e-06,
+        "sublimation_vapor_j_m2": 12.41978961918021
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 15,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -7548.113519724837,
+        "snow_h_post": -49.80638701196338,
+        "snow_h_pre": -49.87203749867901,
+        "snow_post": 0.0006976389796218376,
+        "snow_pre": 0.0043020362804540475,
+        "soil_h_post": [
+          5469292.86586044,
+          5950064.327712708,
+          11919560.89257376,
+          11464298.082032282,
+          23939555.054512247,
+          20840257.262419794,
+          20425362.713279206,
+          12059085.334787734,
+          13709405.747965662,
+          14240913.258640477
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 6.592011111619718,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -59.013558283405025,
+        "snow_sensible_j_m2": 52.80164799433036,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 1.7871953371979295e-06,
+        "sublimation_vapor_j_m2": 5.046576296724466
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 16,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -9836.622777849938,
+        "snow_h_post": -54.4728624861428,
+        "snow_h_pre": -49.80638701196338,
+        "snow_post": 0.0006958517842846396,
+        "snow_pre": 0.004297638979621838,
+        "soil_h_post": [
+          5452682.908718305,
+          5937716.4255418135,
+          11904216.077632137,
+          11457897.58078781,
+          23938935.578669008,
+          20843247.953252,
+          20425437.521920923,
+          12059204.129334325,
+          13711261.014909111,
+          14242781.912996428
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 6.855347175079968,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -58.313691477577045,
+        "snow_sensible_j_m2": 54.97776058603795,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 1.2600016800864714e-06,
+        "sublimation_vapor_j_m2": 3.557545306422515
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 17,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -9845.21949289565,
+        "snow_h_post": -54.510991509024436,
+        "snow_h_pre": -54.4728624861428,
+        "snow_post": 0.0006945917826045539,
+        "snow_pre": 0.00429585178428464,
+        "soil_h_post": [
+          5437989.892641717,
+          5925322.154662531,
+          11888535.725116992,
+          11451043.656212611,
+          23937975.399761967,
+          20846034.813509025,
+          20425610.823005777,
+          12059397.840224633,
+          13713030.082201144,
+          14244658.964898085
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 6.041705686938437,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 3.3595398726596374e-07,
+        "frost_vapor_j_m2": 0.9500315479333019,
+        "snow_lw_j_m2": -60.454568781073206,
+        "snow_sensible_j_m2": 50.88358654952259,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 7.371856011212288e-08,
+        "sublimation_vapor_j_m2": 0.20813074006114043
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 18,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -11118.970175861125,
+        "snow_h_post": -57.29836724576442,
+        "snow_h_pre": -54.510991509024436,
+        "snow_post": 0.0006948540180317086,
+        "snow_pre": 0.004294591782604554,
+        "soil_h_post": [
+          5422523.824887917,
+          5912981.2731479425,
+          11872571.823839532,
+          11443768.313224563,
+          23936659.54816977,
+          20848623.709551,
+          20425872.271184787,
+          12059658.977947278,
+          13714724.323221471,
+          14246540.727018766
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 6.1927493157401905,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 5.707438226813934e-07,
+        "frost_vapor_j_m2": 1.6139848249698319,
+        "snow_lw_j_m2": -60.042924475628766,
+        "snow_sensible_j_m2": 52.1951285968262,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 19,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -11127.02833510462,
+        "snow_h_post": -57.33942898385699,
+        "snow_h_pre": -57.29836724576442,
+        "snow_post": 0.0006954247618543907,
+        "snow_pre": 0.004294854018031709,
+        "soil_h_post": [
+          5408631.621828986,
+          5900811.873856644,
+          11856355.508833164,
+          11436101.718609184,
+          23934976.315087363,
+          20851019.432486165,
+          20426212.10206552,
+          12059980.89008517,
+          13716353.64149457,
+          14248424.092861755
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 5.932682651952166,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 1.622313679336783e-06,
+        "frost_vapor_j_m2": 4.58708040989763,
+        "snow_lw_j_m2": -60.42125152305174,
+        "snow_sensible_j_m2": 48.23293496024069,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 20,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -11688.136360521235,
+        "snow_h_post": -59.0079824848183,
+        "snow_h_pre": -57.33942898385699,
+        "snow_post": 0.0006970470755337272,
+        "snow_pre": 0.00429542476185439,
+        "soil_h_post": [
+          5394958.364779202,
+          5888942.413984443,
+          11839971.041881777,
+          11428074.507396871,
+          23932916.925057642,
+          20853225.8708994,
+          20426621.095185474,
+          12060357.637447244,
+          13717926.657058002,
+          14250306.457836049
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 6.024406810327226,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 1.7999823419742168e-06,
+        "frost_vapor_j_m2": 5.08943729205747,
+        "snow_lw_j_m2": -60.16602642636223,
+        "snow_sensible_j_m2": 49.00154699365756,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 21,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -11695.623941376967,
+        "snow_h_post": -59.05861781513822,
+        "snow_h_pre": -59.0079824848183,
+        "snow_post": 0.0006988470578757014,
+        "snow_pre": 0.004297047075533727,
+        "soil_h_post": [
+          5382421.837952078,
+          5877434.3446581215,
+          11823491.75205217,
+          11419719.600737385,
+          23930475.472019177,
+          20855246.16631779,
+          20427090.539500423,
+          12060783.889035137,
+          13719450.868182,
+          14252185.650508348
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 5.248574790890775,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 3.684786633752136e-06,
+        "frost_vapor_j_m2": 10.416667410111303,
+        "snow_lw_j_m2": -61.60004047353793,
+        "snow_sensible_j_m2": 45.772302449672026,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 22,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -12411.16312724747,
+        "snow_h_post": -59.221113638002045,
+        "snow_h_pre": -59.05861781513822,
+        "snow_post": 0.0007025318445094534,
+        "snow_pre": 0.004298847057875701,
+        "soil_h_post": [
+          5369576.502840719,
+          5866197.418592338,
+          11806991.217189988,
+          11411071.72857742,
+          23927648.852519926,
+          20857082.85643726,
+          20427612.201594155,
+          12061254.833029019,
+          13720932.791809848,
+          14254059.872697271
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 5.23774963942945,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 3.700626699546628e-06,
+        "frost_vapor_j_m2": 10.461446311452313,
+        "snow_lw_j_m2": -61.596860446548206,
+        "snow_sensible_j_m2": 45.84113561821948,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 23,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -12418.05472029966,
+        "snow_h_post": -59.277642515449024,
+        "snow_h_pre": -59.221113638002045,
+        "snow_post": 0.000706232471209,
+        "snow_pre": 0.004302531844509454,
+        "soil_h_post": [
+          5357757.024093548,
+          5855236.158587833,
+          11790501.761786664,
+          11402164.610697266,
+          23924436.628677137,
+          20858738.005980514,
+          20428178.29673278,
+          12061766.10140644,
+          13722378.085618062,
+          14255927.647255925
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 5.579515442217525,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 3.6659683744072627e-06,
+        "frost_vapor_j_m2": 10.363469336975326,
+        "snow_lw_j_m2": -59.75822222389561,
+        "snow_sensible_j_m2": 41.5053706461623,
+        "snow_sw_j_m2": 0.0,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 24,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -12554.78493725274,
+        "snow_h_post": -61.587509313989486,
+        "snow_h_pre": -59.277642515449024,
+        "snow_post": 0.0007098984395834068,
+        "snow_pre": 0.004306232471209,
+        "soil_h_post": [
+          5346506.965468514,
+          5844644.242434963,
+          11774078.554825287,
+          11393030.640021369,
+          23920840.726747315,
+          20860213.321783375,
+          20428781.462715138,
+          12062313.706169894,
+          13723791.654193265,
+          14257787.77254421
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 5.795940318061974,
+        "endpoint_enthalpy_j_m2": -14.557088809674324,
+        "endpoint_mass_kg_m2": 0.0014399999999999999,
+        "frost_kg_m2": 3.844368791477775e-06,
+        "frost_vapor_j_m2": 10.867796451448276,
+        "snow_lw_j_m2": -59.3369155371038,
+        "snow_sensible_j_m2": 42.29152119265785,
+        "snow_sw_j_m2": 0.4427120155032712,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 25,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -12468.819227724307,
+        "snow_h_post": -76.08354368309627,
+        "snow_h_pre": -61.587509313989486,
+        "snow_post": 0.0021537428083748845,
+        "snow_pre": 0.0043098984395834065,
+        "soil_h_post": [
+          5336108.209039752,
+          5834466.229891876,
+          11757777.848765092,
+          11383702.433718594,
+          23916865.260728702,
+          20861510.252871677,
+          20429414.73630506,
+          12062893.9854599,
+          13725177.741476344,
+          14259639.282725854
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 12.247294853512265,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -75.22686900218035,
+        "snow_sensible_j_m2": 49.916505832055094,
+        "snow_sw_j_m2": 13.779579584606314,
+        "sublimation_kg_m2": 3.1907432665515164e-07,
+        "sublimation_vapor_j_m2": 0.9007297416404572
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 26,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -8335.419493954065,
+        "snow_h_post": -76.26776215674337,
+        "snow_h_pre": -76.08354368309627,
+        "snow_post": 0.00215342373404823,
+        "snow_pre": 0.0057537428083748845,
+        "soil_h_post": [
+          5333170.807694136,
+          5825876.620141432,
+          11741758.734153315,
+          11374215.58808961,
+          23912516.448039796,
+          20862630.07979207,
+          20430071.53208395,
+          12063503.558085425,
+          13726540.01132776,
+          14261481.413140995
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 12.343556197544713,
+        "endpoint_enthalpy_j_m2": -13.65576296022361,
+        "endpoint_mass_kg_m2": 0.0014399999999999999,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -75.12347405332872,
+        "snow_sensible_j_m2": 49.909079027897086,
+        "snow_sw_j_m2": 13.7795015330487,
+        "sublimation_kg_m2": 3.208150385321432e-07,
+        "sublimation_vapor_j_m2": 0.9056439330518745
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 27,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": -8338.502458285564,
+        "snow_h_post": -89.92050634485709,
+        "snow_h_pre": -76.26776215674337,
+        "snow_post": 0.0035931029190097,
+        "snow_pre": 0.00575342373404823,
+        "soil_h_post": [
+          5328940.539021621,
+          5818861.3592685,
+          11726382.365141932,
+          11364627.746429939,
+          23907803.29913817,
+          20863574.003503334,
+          20430745.62369128,
+          12064139.285223572,
+          13727881.617812272,
+          14263313.570104478
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 26.547701330032588,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -88.5444921372768,
+        "snow_sensible_j_m2": 53.63950249214986,
+        "snow_sw_j_m2": 58.28278552501039,
+        "sublimation_kg_m2": 9.584720133530483e-06,
+        "sublimation_vapor_j_m2": 27.083995020863423
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 28,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 328.45574376096454,
+        "snow_h_post": -67.07900415580444,
+        "snow_h_pre": -89.92050634485709,
+        "snow_post": 0.003583518198876171,
+        "snow_pre": 0.0071931029190097,
+        "soil_h_post": [
+          5338588.569864223,
+          5814899.507382731,
+          11711953.594675858,
+          11355015.157970255,
+          23902739.03578225,
+          20864343.262580972,
+          20431431.128080636,
+          12064798.23824183,
+          13729205.266582536,
+          14265135.304566534
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 24.917248493212632,
+        "endpoint_enthalpy_j_m2": -11.964171531492223,
+        "endpoint_mass_kg_m2": 0.0014399999999999999,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -93.55126356032072,
+        "snow_sensible_j_m2": 45.05429543117026,
+        "snow_sw_j_m2": 58.27497440792357,
+        "sublimation_kg_m2": 1.1848511281603378e-05,
+        "sublimation_vapor_j_m2": 33.489684834896856
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 29,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 332.9920334068024,
+        "snow_h_post": -77.83760575020777,
+        "snow_h_pre": -67.07900415580444,
+        "snow_post": 0.005011669687594568,
+        "snow_pre": 0.007183518198876171,
+        "soil_h_post": [
+          5344299.5682233935,
+          5813707.0165852485,
+          11699083.450214826,
+          11345490.129259333,
+          23897342.498622123,
+          20864939.278580222,
+          20432122.493863177,
+          12065477.67179588,
+          13730513.26855375,
+          14266946.289146593
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 41.67308081127947,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -103.71947256895541,
+        "snow_sensible_j_m2": 67.89400633703072,
+        "snow_sw_j_m2": 123.9659142425971,
+        "sublimation_kg_m2": 3.311642091323201e-05,
+        "sublimation_vapor_j_m2": 93.70536842440897
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 30,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 8108.263070683103,
+        "snow_h_post": -41.729445352664975,
+        "snow_h_pre": -77.83760575020777,
+        "snow_post": 0.0049785532666813325,
+        "snow_pre": 0.008611669687594567,
+        "soil_h_post": [
+          5360763.0177682545,
+          5815424.171108955,
+          11688011.563266924,
+          11336184.814286426,
+          23891640.18460436,
+          20865363.84750276,
+          20432814.494857173,
+          12066175.001530759,
+          13731807.586903429,
+          14268746.298115715
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 39.35849832016448,
+        "endpoint_enthalpy_j_m2": -48.2462825558352,
+        "endpoint_mass_kg_m2": 0.0072,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -110.22478874554433,
+        "snow_sensible_j_m2": 53.82534864473725,
+        "snow_sw_j_m2": 123.91862434300025,
+        "sublimation_kg_m2": 3.7449813351976305e-05,
+        "sublimation_vapor_j_m2": 105.99716510436056
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 31,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 8116.385453713974,
+        "snow_h_post": -89.09521045050309,
+        "snow_h_pre": -41.729445352664975,
+        "snow_post": 0.012141103453329354,
+        "snow_pre": 0.008578553266681332,
+        "soil_h_post": [
+          5372534.228151849,
+          5819387.8835247485,
+          11679098.03141849,
+          11327241.800833486,
+          23885666.47820638,
+          20865619.349171314,
+          20433502.22995715,
+          12066887.785873223,
+          13733089.878295802,
+          14270535.189959047
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 91.76684999581418,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -130.0868707346261,
+        "snow_sensible_j_m2": 178.9673437941831,
+        "snow_sw_j_m2": 272.0717188253442,
+        "sublimation_kg_m2": 0.0001255986417102778,
+        "sublimation_vapor_j_m2": 355.7282425953312
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 32,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 13933.953077041317,
+        "snow_h_post": -32.10441116511894,
+        "snow_h_pre": -89.09521045050309,
+        "snow_post": 0.012015504811619077,
+        "snow_pre": 0.015741103453329353,
+        "soil_h_post": [
+          5391206.066303396,
+          5825303.527108393,
+          11672331.92638031,
+          11318796.11941871,
+          23879463.597186375,
+          20865708.948043644,
+          20434181.129050713,
+          12067613.711507408,
+          13734361.52911758,
+          14272312.892198555
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 88.98732110801922,
+        "endpoint_enthalpy_j_m2": -164.63395693885315,
+        "endpoint_mass_kg_m2": 0.03168,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -137.94118506965668,
+        "snow_sensible_j_m2": 155.89422600058444,
+        "snow_sw_j_m2": 271.8228138478391,
+        "sublimation_kg_m2": 0.0001335104896919972,
+        "sublimation_vapor_j_m2": 378.2092671888735
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 33,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 13942.337282139642,
+        "snow_h_post": -196.18445940605966,
+        "snow_h_pre": -32.10441116511894,
+        "snow_post": 0.04356199432192708,
+        "snow_pre": 0.015615504811619076,
+        "soil_h_post": [
+          5405501.9691538615,
+          5832556.859001513,
+          11667780.401722278,
+          11310966.76042977,
+          23873079.986727256,
+          20865636.75583701,
+          20434846.964052003,
+          12068350.58217612,
+          13735623.687412743,
+          14274079.388198894
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 335.72691068868704,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -409.3644663868325,
+        "snow_sensible_j_m2": 608.9963952890375,
+        "snow_sw_j_m2": 1108.0519789038701,
+        "sublimation_kg_m2": 0.0002200748709221029,
+        "sublimation_vapor_j_m2": 623.5996157535226
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 34,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 19687.037342756415,
+        "snow_h_post": 0.0,
+        "snow_h_pre": -196.18445940605966,
+        "snow_post": 0.04293510909543647,
+        "snow_pre": 0.04716199432192708,
+        "soil_h_post": [
+          5426563.427690639,
+          5841306.784447456,
+          11665296.780888544,
+          11303849.148986999,
+          23866568.7849692,
+          20865407.940170772,
+          20435495.86314145,
+          12069096.31045832,
+          13736877.291117853,
+          14275834.7057164
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 329.4580615297514,
+        "endpoint_enthalpy_j_m2": -139.651009103701,
+        "endpoint_mass_kg_m2": 0.03456,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -429.69943272604274,
+        "snow_sensible_j_m2": 545.8198869148436,
+        "snow_sw_j_m2": 1106.2127836786024,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 35,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 19787.095620336622,
+        "snow_h_post": -139.651009103701,
+        "snow_h_pre": 0.0,
+        "snow_post": 0.033794118023704765,
+        "snow_pre": 0.04653510909543647,
+        "soil_h_post": [
+          5443245.65679416,
+          5851126.771058573,
+          11664900.709584713,
+          11297521.510673454,
+          23859985.889251962,
+          20865028.7749408,
+          20436124.326300327,
+          12069848.912156869,
+          13738123.093120692,
+          14277578.90698327
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 2847.2760774631943,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -2285.5038182803482,
+        "snow_sensible_j_m2": 4256.630883728406,
+        "snow_sw_j_m2": 6508.323839732158,
+        "sublimation_kg_m2": 0.0001021427164804853,
+        "sublimation_vapor_j_m2": 289.46411442934505
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 36,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 27414.03059232776,
+        "snow_h_post": 0.0,
+        "snow_h_pre": -139.651009103701,
+        "snow_post": 0.02340482210822789,
+        "snow_pre": 0.08032922711914123,
+        "soil_h_post": [
+          5464738.42570146,
+          5861960.034487158,
+          11666410.00400355,
+          11292042.17269398,
+          23853388.77664572,
+          20864506.646085035,
+          20436729.240346454,
+          12070606.502916045,
+          13739361.683593335,
+          14279312.080147665
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 3355.034185570212,
+        "endpoint_enthalpy_j_m2": -190.77100164076649,
+        "endpoint_mass_kg_m2": 0.06047999999999999,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -2623.551159779399,
+        "snow_sensible_j_m2": 4874.674978560489,
+        "snow_sw_j_m2": 7029.889113950472,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 37,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 30694.32797440638,
+        "snow_h_post": -190.77100164076649,
+        "snow_h_pre": 0.0,
+        "snow_post": 0.04839265167740291,
+        "snow_pre": 0.06917404922736912,
+        "soil_h_post": [
+          5482326.452366397,
+          5873433.619592922,
+          11669765.489431622,
+          11287452.177970905,
+          23846834.920570303,
+          20863850.016958587,
+          20437307.8923045,
+          12071367.296688274,
+          13740593.509986425,
+          14281034.331913855
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 4151.29721881525,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -2763.247733987553,
+        "snow_sensible_j_m2": 6719.507143700696,
+        "snow_sw_j_m2": 9745.489822763704,
+        "sublimation_kg_m2": 8.573896229101038e-05,
+        "sublimation_vapor_j_m2": 242.97887223338876
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 38,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 41951.871252542136,
+        "snow_h_post": 0.0,
+        "snow_h_pre": -190.77100164076649,
+        "snow_post": 0.03647018430585163,
+        "snow_pre": 0.11756670090477203,
+        "soil_h_post": [
+          5503144.530590655,
+          5885465.170290387,
+          11674754.747029925,
+          11283773.90046205,
+          23840380.761353157,
+          20863068.36032457,
+          20437857.97999358,
+          12072129.605679492,
+          13741818.895013032,
+          14282745.781247642
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 4629.697345264196,
+        "endpoint_enthalpy_j_m2": -181.21004347874313,
+        "endpoint_mass_kg_m2": 0.07488,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -2984.5992137548596,
+        "snow_sensible_j_m2": 7265.3290311809815,
+        "snow_sw_j_m2": 9879.934683756137,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 39,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 49891.85685716702,
+        "snow_h_post": -181.21004347874313,
+        "snow_h_pre": 0.0,
+        "snow_post": 0.04994417862319761,
+        "snow_pre": 0.09355688521062368,
+        "soil_h_post": [
+          5520617.360283147,
+          5897771.239676234,
+          11681268.835531186,
+          11281013.976318887,
+          23834080.426451158,
+          20862172.06108261,
+          20438377.61913577,
+          12072891.841418106,
+          13743038.05289872,
+          14284446.554029837
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 5097.750666186688,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -2974.8200622452514,
+        "snow_sensible_j_m2": 9291.9429987389,
+        "snow_sw_j_m2": 11370.077077160428,
+        "sublimation_kg_m2": 8.891813381443529e-05,
+        "sublimation_vapor_j_m2": 252.00093080569724
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 40,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 60838.505673992906,
+        "snow_h_post": 0.0,
+        "snow_h_pre": -181.21004347874313,
+        "snow_post": 0.04485863136747227,
+        "snow_pre": 0.14350106383382127,
+        "soil_h_post": [
+          5537898.9980008565,
+          5909908.691761666,
+          11689060.32775787,
+          11279162.797220929,
+          23827984.949909233,
+          20861172.296898857,
+          20438865.346357998,
+          12073652.516613603,
+          13744251.104129314,
+          14286136.77855528
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 5324.964474534523,
+        "endpoint_enthalpy_j_m2": -5.6294710305021765,
+        "endpoint_mass_kg_m2": 0.0024000000000000002,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -3025.1411209328894,
+        "snow_sensible_j_m2": 9460.154522600786,
+        "snow_sw_j_m2": 10991.773345439107,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 41,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 70275.4053535572,
+        "snow_h_post": -5.6294710305021765,
+        "snow_h_pre": 0.0,
+        "snow_post": -0.027312196824459206,
+        "snow_pre": 0.11347969520129356,
+        "soil_h_post": [
+          5552943.121532189,
+          5921667.881824493,
+          11697899.117484247,
+          11278191.340395035,
+          23822141.133041088,
+          20860080.89931571,
+          20439320.117805734,
+          12074410.247496692,
+          13745458.088886786,
+          14287816.581787825
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 4568.302644341208,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -2152.637801427701,
+        "snow_sensible_j_m2": 8671.44828396993,
+        "snow_sw_j_m2": 7586.5751985736915,
+        "sublimation_kg_m2": 4.968276065926488e-06,
+        "sublimation_vapor_j_m2": 14.082933512982997
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 42,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 73931.72389309105,
+        "snow_h_post": 0.0,
+        "snow_h_pre": -5.6294710305021765,
+        "snow_post": -0.016973088167452605,
+        "snow_pre": 0.08616749837683435,
+        "soil_h_post": [
+          5563658.998731227,
+          5932313.8907114845,
+          11707481.082152225,
+          11278052.564980555,
+          23816590.58426182,
+          20858910.192845646,
+          20439741.302958567,
+          12075163.756358447,
+          13746658.979330093,
+          14289486.086291904
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 3992.3024087688163,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1869.3416799248505,
+        "snow_sensible_j_m2": 7526.391218987498,
+        "snow_sw_j_m2": 6408.775762539778,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 43,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 78548.40896736096,
+        "snow_h_post": 0.0,
+        "snow_h_pre": 0.0,
+        "snow_post": -0.01638057273660657,
+        "snow_pre": 0.06679441020938175,
+        "soil_h_post": [
+          5573719.578436913,
+          5941788.08765612,
+          11717435.100568118,
+          11278675.080153087,
+          23811368.568817154,
+          20857672.815217394,
+          20440128.67335418,
+          12075911.874026164,
+          13747853.690846484,
+          14291145.407770298
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 3176.6653782595276,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1323.6441813448157,
+        "snow_sensible_j_m2": 6278.001299397707,
+        "snow_sw_j_m2": 3693.271630533755,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 44,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 76682.42389026549,
+        "snow_h_post": 0.0,
+        "snow_h_pre": 0.0,
+        "snow_post": -0.008120694494949357,
+        "snow_pre": 0.050413837472775176,
+        "soil_h_post": [
+          5578216.282442708,
+          5949661.139718669,
+          11727461.307512457,
+          11279969.746291177,
+          23806502.861289866,
+          20856381.51333702,
+          20440482.38584497,
+          12076653.542033141,
+          13749042.092373203,
+          14292794.653144928
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 2764.4211304707887,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1155.8168469147558,
+        "snow_sensible_j_m2": 5463.340117826408,
+        "snow_sw_j_m2": 3184.1967401105767,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 45,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 78101.9383974013,
+        "snow_h_post": 0.0,
+        "snow_h_pre": 0.0,
+        "snow_post": -0.00696565727476138,
+        "snow_pre": 0.04229314297782582,
+        "soil_h_post": [
+          5583276.867942865,
+          5956094.411442856,
+          11737206.913845219,
+          11281830.439631477,
+          23802013.093486257,
+          20855048.927104216,
+          20440802.96011682,
+          12077387.814252988,
+          13750224.01586604,
+          14294433.919123596
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 2272.711570787225,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1164.045750488012,
+        "snow_sensible_j_m2": 4347.6758455455965,
+        "snow_sw_j_m2": 2057.7370501346263,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 46,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 75110.1431776936,
+        "snow_h_post": 0.0,
+        "snow_h_pre": 0.0,
+        "snow_post": -0.0033531032317272932,
+        "snow_pre": 0.03532748570306444,
+        "soil_h_post": [
+          5583992.101374168,
+          5961086.236803613,
+          11746481.078645667,
+          11284144.121820057,
+          23797910.29122009,
+          20853687.368246086,
+          20441091.25060464,
+          12078113.857793236,
+          13751399.264971731,
+          14296063.291200334
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 2075.4810287712207,
+        "endpoint_enthalpy_j_m2": -1.465084826560739,
+        "endpoint_mass_kg_m2": 0.00048,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1068.169371233951,
+        "snow_sensible_j_m2": 3977.0465837660918,
+        "snow_sw_j_m2": 1877.5585602324293,
+        "sublimation_kg_m2": 0.0,
+        "sublimation_vapor_j_m2": 0.0
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 47,
+      "outcome": "PhaseCandidate",
+      "owners": {
+        "litter_h_post": 75366.29033596751,
+        "snow_h_post": -1.465084826560739,
+        "snow_h_pre": 0.0,
+        "snow_post": -0.0025524743014554894,
+        "snow_pre": 0.031974382471337146,
+        "soil_h_post": [
+          5585747.832039352,
+          5964905.4042235715,
+          11755077.85054848,
+          11286796.680981029,
+          23794197.251051955,
+          20852308.61179034,
+          20441348.41324302,
+          12078830.952975884,
+          13752567.622944249,
+          14297682.843040971
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 1516.8850811025593,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1205.164518950081,
+        "snow_sensible_j_m2": 6265.442328471806,
+        "snow_sw_j_m2": 1128.151386398245,
+        "sublimation_kg_m2": 0.0027405271662309296,
+        "sublimation_vapor_j_m2": 7763.106745979316
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 48,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 65635.39643869399,
+        "snow_h_post": -59.25755378334282,
+        "snow_h_pre": -1.465084826560739,
+        "snow_post": -0.002260527166230929,
+        "snow_pre": 0.029421908169881657,
+        "soil_h_post": [
+          5574766.761351316,
+          5966034.213755857,
+          11762795.278498098,
+          11289677.003597723,
+          23790869.0721029,
+          20850923.71226222,
+          20441575.868069544,
+          12079538.49228071,
+          13753728.859832473,
+          14299292.636208778
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 1452.890716847299,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1151.551661552967,
+        "snow_sensible_j_m2": 6034.1648143467,
+        "snow_sw_j_m2": 1065.5996806697285,
+        "sublimation_kg_m2": 0.0026108114637364657,
+        "sublimation_vapor_j_m2": 7395.506113151027
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 49,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 65632.134790129,
+        "snow_h_post": -53.66011662360762,
+        "snow_h_pre": -59.25755378334282,
+        "snow_post": -0.004871338629967394,
+        "snow_pre": 0.026681381003650726,
+        "soil_h_post": [
+          5567418.383013393,
+          5964698.892203033,
+          11769113.458091835,
+          11292652.761398455,
+          23787913.172229655,
+          20849542.842940528,
+          20441775.258771736,
+          12080235.978182625,
+          13754882.738957845,
+          14300892.72018755
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 1215.843336670844,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1720.7265091838392,
+        "snow_sensible_j_m2": 5273.895189199524,
+        "snow_sw_j_m2": 469.3830017320002,
+        "sublimation_kg_m2": 0.0018641776841383047,
+        "sublimation_vapor_j_m2": 5277.445796007886
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 50,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 59231.078831260296,
+        "snow_h_post": -92.71089421295741,
+        "snow_h_pre": -53.66011662360762,
+        "snow_post": -0.0067355163141057045,
+        "snow_pre": 0.024070569539914263,
+        "soil_h_post": [
+          5553435.146290625,
+          5961276.667597676,
+          11773880.710233418,
+          11295582.210951563,
+          23785308.234917916,
+          20848175.12192559,
+          20441948.409553774,
+          12080923.019855041,
+          13756029.022694968,
+          14302483.13266181
+        ]
+      }
+    },
+    {
+      "gross_operands": {
+        "contact_j_m2": 1218.77611662507,
+        "endpoint_enthalpy_j_m2": 0.0,
+        "endpoint_mass_kg_m2": 0.0,
+        "frost_kg_m2": 0.0,
+        "frost_vapor_j_m2": 0.0,
+        "snow_lw_j_m2": -1718.0511018430154,
+        "snow_sensible_j_m2": 5299.786862650622,
+        "snow_sw_j_m2": 459.93840493052465,
+        "sublimation_kg_m2": 0.0018555061444435238,
+        "sublimation_vapor_j_m2": 5252.804050641214
+      },
+      "missing_owner_operands": [
+        "litter_longwave_j_m2",
+        "litter_sensible_j_m2",
+        "litter_shortwave_j_m2",
+        "soil_face_0_j_m2",
+        "soil_face_1_j_m2",
+        "soil_face_2_j_m2",
+        "soil_face_3_j_m2",
+        "soil_face_4_j_m2",
+        "soil_face_5_j_m2",
+        "soil_face_6_j_m2",
+        "soil_face_7_j_m2",
+        "soil_face_8_j_m2",
+        "soil_face_9_j_m2"
+      ],
+      "ordinal": 51,
+      "outcome": "ColdComplete",
+      "owners": {
+        "litter_h_post": 59225.20550239955,
+        "snow_h_post": -85.06466249097059,
+        "snow_h_pre": -92.71089421295741,
+        "snow_post": -0.008591022458549227,
+        "snow_pre": 0.022206391855775953,
+        "soil_h_post": [
+          5542933.34972562,
+          5956374.022425798,
+          11776924.846912496,
+          11298329.313876739,
+          23783024.885777984,
+          20846828.442535315,
+          20442097.279070042,
+          12081599.328709455,
+          13757167.477564292,
+          14304063.90001552
+        ]
+      }
+    }
+  ],
+  "schema": "openwepp.r11-owner-operand-extract",
+  "status": "BLOCKED_MISSING_OWNER_OPERANDS"
+}

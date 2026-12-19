@@ -23,25 +23,17 @@ also completes and has bounded scientific/workflow qualification.
 
 ## Functional model recovery
 
-**Principal execution review, 2026-12-18 UTC.** The
-[snowy restart package](work-packages/20261217-native-snow-restart-001/package.md#executed-disposition-2026-12-18-utc)
-delivers supplied-V2 committed-day restart, independently retained digest trust,
-seven-boundary process-loss recovery and a completing dry two-day CLI control.
-The final regression passes 3,025 tests with 41 inherited skips and strict
-workspace lint. The snowy job preserves May day one exactly and resumes to
-the same clock-52 covered-mass support failure; full snowy completion remains
-HOLD. Default and ten inherited dependency holds are unchanged. The restart execution
-used 3.8899 active hours, bringing the shared recovery total to 39.5667 hours.
+**Current execution, 2026-12-19 UTC.** The
+[cold snow depletion package](work-packages/20261218-native-snow-bare-return-001/package.md)
+completes the unchanged96-clock snowy job through bare return. Independent
+mass/energy reconstruction and fresh-process restart comparisons pass, including
+V4 chained checkpoints and atomic failure recovery. Full critical regression
+passes3105 tests with42 documented skips and strict workspace lint. Exact
+commit qualification and publication are being finalized in the package record.
+Legacy defaults and the ten inherited dependency adoption/release holds remain.
 
-**Principal direction, 2026-12-18.** Both independent integrations
-reach the lower covered-mass limit with snow still cold near 269.70 K.
-The existing draining calculation assumes zero cold content. The next
-decision depends on how much heat the litter can transfer at contact.
-
-1. Execute the [cold snow depletion ExecPlan](work-packages/20261218-native-snow-bare-return-001/package.md)
-   within the proposed eight active hours. Complete the frozen modeled
-   96-clock job through uninterrupted and fresh-process execution. Require
-   independent closure whether residual ice survives or melts completely.
+1. Finish qualification and publication of the completed cold-snow increment.
+   Preserve the frozen forcing, independent evidence and historical failures.
 2. Use the resulting trajectory to identify remaining lifecycle gaps.
    Demonstrate bare return, refreeze and exact-boundary behavior where
    still unproven. Preserve qualified forcing and cover limits. Avoid

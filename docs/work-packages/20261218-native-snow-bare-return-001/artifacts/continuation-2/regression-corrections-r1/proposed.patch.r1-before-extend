@@ -1,0 +1,549 @@
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -5541,6 +5541,29 @@
+         day
+     }
+ 
++    /// Mechanical Direct custody fixture only.  Unlike the pulse fixture it
++    /// keeps real Tf rain ingress present for every hour, so cursor/export
++    /// assertions do not cross the unsupported dry warm-active-vapor route.
++    fn native_two_layer_day_with_continuous_rain(
++        day_index: usize,
++        day_count: usize,
++    ) -> DirectDayFrame {
++        let mut day = native_two_layer_day_with_packet(day_index, day_count);
++        let packet = day.native_ground_day_input.as_mut().expect("packet");
++        for rain in &mut packet.rain_receipts {
++            *rain = NativeGroundHourlyRainReceipt {
++                mass: AreaMass::try_new(10.0).expect("rain mass"),
++                enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
++                temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
++                receiver_lineage: "qualified-rain-receipt".to_string(),
++            };
++        }
++        for request in &mut packet.requests {
++            request.forcing.specific_humidity_kg_kg = 0.001;
++        }
++        day
++    }
++
+     fn shift_native_packet_day_origin(
+         day: &mut DirectDayFrame,
+         day_index: usize,
+@@ -5569,7 +5592,7 @@
+         clippy::too_many_lines,
+         reason = "The prescribed thermal forcing remains beside the actual Direct execution and custody assertions."
+     )]
+-    fn prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave() {
++    fn prescribed_two_layer_day_active_vapor_is_atomic_rollback() {
+         // Contract-derived prescribed regression forcing, not a measured input
+         // and not a producer/provider qualification.  The first rainy hour
+         // cools the surface while supersaturated warm air condenses; 0.005
+@@ -5614,92 +5637,38 @@
+         day.percolation_inputs = template.percolation_inputs.clone();
+         day.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+         day.native_ground_day_input = template.native_ground_day_input.clone();
+-        DirectFrameExecutor::run_day_spans_hydrology(
++        let before_cursor = day
++            .native_ground_owner
++            .as_ref()
++            .expect("owner")
++            .consumer
++            .last_identity()
++            .cloned();
++        let error = DirectFrameExecutor::run_day_spans_hydrology(
+             &mut day,
+             &mut DirectExecutionCounters::default(),
+             None,
+         )
+-        .expect("prescribed actual two-layer candidate");
+-
+-        let parameters = day
+-            .native_ground_owner
+-            .as_ref()
+-            .expect("two-layer owner")
+-            .consumer
+-            .soil_parameters()
+-            .clone();
+-        let inventory = day
+-            .native_daily_inventory
+-            .as_ref()
+-            .expect("daily inventory");
+-        assert_eq!(
+-            inventory.receipts.len(),
+-            24,
+-            "actual fixture retains every hour"
+-        );
+-        let mut reconstructed = (**inventory).clone();
+-        reconstructed
+-            .reconstruct_daily_closure(&parameters)
+-            .expect("independent prescribed daily closure");
+-        let raw_phase_totals =
+-            inventory
+-                .receipts
+-                .iter()
+-                .fold((0.0, 0.0, 0.0, 0.0), |totals, receipt| {
+-                    let ledger = &receipt.completed.thermal.receipt.ledger;
+-                    (
+-                        totals.0 + ledger.liquid_energy_in,
+-                        totals.1 + ledger.liquid_energy_out,
+-                        totals.2 + ledger.ice_energy_in,
+-                        totals.3 + ledger.ice_energy_out,
+-                    )
+-                });
+-        assert_eq!(
+-            (
+-                reconstructed.closure.liquid_energy_in.to_bits(),
+-                reconstructed.closure.liquid_energy_out.to_bits(),
+-                reconstructed.closure.ice_energy_in.to_bits(),
+-                reconstructed.closure.ice_energy_out.to_bits(),
+-            ),
+-            (
+-                raw_phase_totals.0.to_bits(),
+-                raw_phase_totals.1.to_bits(),
+-                raw_phase_totals.2.to_bits(),
+-                raw_phase_totals.3.to_bits(),
+-            ),
+-            "daily phase H totals equal the retained 24 hourly receipts"
+-        );
+-        assert!(
+-            inventory.receipts.iter().any(|receipt| {
+-                let ledger = &receipt.completed.thermal.receipt.ledger;
+-                ledger.liquid_in > 0.0 || ledger.ice_in > 0.0
+-            }),
+-            "prescribed warm supersaturation produces retained condensation"
+-        );
+-        assert!(
+-            inventory.receipts.iter().any(|receipt| {
+-                let ledger = &receipt.completed.thermal.receipt.ledger;
+-                ledger.liquid_out > 0.0 || ledger.ice_out > 0.0
+-            }),
+-            "prescribed later dry forcing produces retained vapor out"
+-        );
++        .expect_err("original active-vapor vector is an authority frontier");
++        assert!(matches!(
++            error,
++            DirectRuntimeError::NativeGroundAdmission(crate::NativeGroundError::Unsupported(
++                "warm wet active vapor"
++            ))
++        ));
+         assert!(
+-            inventory
+-                .receipts
+-                .iter()
+-                .any(|receipt| receipt.completed.thermal.receipt.q_lw > 0.0),
+-            "prescribed high longwave hour remains positive"
++            day.native_daily_inventory.is_none(),
++            "unsupported candidate has no inventory"
+         );
+-        assert!(
+-            inventory
+-                .receipts
+-                .iter()
+-                .any(|receipt| receipt.completed.thermal.receipt.q_lw < 0.0),
+-            "prescribed low longwave hours remain negative"
++        assert_eq!(
++            day.native_ground_owner
++                .as_ref()
++                .expect("owner")
++                .consumer
++                .last_identity(),
++            before_cursor.as_ref(),
++            "unsupported candidate retains the owner cursor"
+         );
+-        frame
+-            .commit_day_frame(&day)
+-            .expect("prescribed daily commit");
+     }
+ 
+     #[test]
+@@ -5831,15 +5800,18 @@
+         {
+             request.forcing.boundary_temperature =
+                 TemperatureKelvin::try_new(280.0).expect("boundary temperature");
++            request.forcing.specific_humidity_kg_kg = 0.001;
+             request.forcing.lw_down_w_m2 = 348.532_965_888;
+         }
+         let packet = template.native_ground_day_input.as_mut().expect("packet");
+-        packet.rain_receipts[0] = NativeGroundHourlyRainReceipt {
+-            mass: AreaMass::try_new(10.0).expect("rain mass"),
+-            enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
+-            temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
+-            receiver_lineage: "qualified-rain-receipt".to_string(),
+-        };
++        for rain in &mut packet.rain_receipts {
++            *rain = NativeGroundHourlyRainReceipt {
++                mass: AreaMass::try_new(10.0).expect("rain mass"),
++                enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
++                temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
++                receiver_lineage: "qualified-rain-receipt".to_string(),
++            };
++        }
+         packet.wb14.storage_capacity =
+             WaterDepthMeters::try_new(0.0001).expect("small WB14 storage");
+         let mut day_one = frame.seed_day_frame(0, 0).expect("seed day one");
+@@ -7102,17 +7074,22 @@
+         {
+             request.forcing.boundary_temperature =
+                 TemperatureKelvin::try_new(280.0).expect("boundary temperature");
++            request.forcing.specific_humidity_kg_kg = 0.001;
+             request.forcing.lw_down_w_m2 = 348.532_965_888;
+         }
+-        day.native_ground_day_input
++        for rain in &mut day
++            .native_ground_day_input
+             .as_mut()
+             .expect("packet")
+-            .rain_receipts[0] = NativeGroundHourlyRainReceipt {
+-            mass: AreaMass::try_new(10.0).expect("rain mass"),
+-            enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
+-            temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
+-            receiver_lineage: "qualified-rain-receipt".to_string(),
+-        };
++            .rain_receipts
++        {
++            *rain = NativeGroundHourlyRainReceipt {
++                mass: AreaMass::try_new(10.0).expect("rain mass"),
++                enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
++                temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
++                receiver_lineage: "qualified-rain-receipt".to_string(),
++            };
++        }
+         day.native_ground_day_input
+             .as_mut()
+             .expect("packet")
+@@ -7562,7 +7539,7 @@
+     fn native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit() {
+         let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+         let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+-        let template = native_two_layer_day_with_packet(0, 1);
++        let template = native_two_layer_day_with_continuous_rain(0, 1);
+         let initial_owner = template
+             .native_ground_owner
+             .as_ref()
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs
+@@ -498,6 +498,160 @@
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++
++    fn june_prefix_request(ice: f64) -> (NativeGroundConsumer, NativeGroundSnowMeltRequest) {
++        let model = crate::produce_rme_modeled_native_initial_column_for_analysis(
++            "20240630T00Z",
++            "1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1",
++        )
++        .expect("adopted June column");
++        let mut state = model.state().clone();
++        state.litter.temperature = TemperatureKelvin::try_new(TF).expect("Tf litter");
++        state.litter.enthalpy = AreaEnergy::try_new(0.0).expect("zero litter enthalpy");
++        let consumer = NativeGroundConsumer::new(model.provider().parameters().clone(), state)
++            .expect("June prefix consumer");
++        let bare = NativeGroundRunRequest {
++            interval: super::NativeGroundInterval {
++                interval_id: 1,
++                provider_id: "provider:2".to_string(),
++                area_id: "tile:1".to_string(),
++            },
++            start_time_s: 0.0,
++            duration_s: 1800.0,
++            forcing: super::NativeGroundForcing {
++                boundary_temperature: TemperatureKelvin::try_new(298.900_000_000_000_03)
++                    .expect("June boundary temperature"),
++                specific_humidity_kg_kg: 0.005_375_398_786_315_919,
++                sw_direct_vis_w_m2: 22.184,
++                sw_diffuse_vis_w_m2: 175.0,
++                sw_direct_nir_w_m2: 26.752,
++                sw_diffuse_nir_w_m2: 163.808,
++                lw_down_w_m2: 369.2,
++                rain_kg_m2_s: 0.0,
++                ground_snow_kg_m2: 0.0,
++                terminal_packet: false,
++            },
++            boundary: super::NativeGroundBoundary {
++                provider_id: "provider:2".to_string(),
++                area_id: "tile:1".to_string(),
++                pai: 0.0,
++                canopy_provider_id: None,
++                pressure_pa: 82_034.731_250_000_01,
++                wind_m_s: (-1.7_f64).hypot(-2.49),
++                reference_height_m: 10.0,
++                displacement_m: 0.0,
++                momentum_roughness_m: 0.01,
++                ground_roughness_m: 0.01,
++                vis_albedo: 0.10,
++                nir_albedo: 0.18,
++                emissivity: 0.96,
++                neutral: true,
++            },
++            trace: false,
++        };
++        (
++            consumer,
++            NativeGroundSnowMeltRequest {
++                event_id: 25,
++                source: super::SnowReceiptIdentity {
++                    clock: super::SnowCoverClockIdentity {
++                        tile: 1,
++                        provider: 2,
++                        ordinal: 0,
++                        exact_start_seconds: 0,
++                        exact_end_seconds: 1800,
++                    },
++                    receipt_id: "manufactured-unresolved".to_string(),
++                },
++                ice: AreaMass::try_new(ice).expect("June ice"),
++                bare,
++            },
++        )
++    }
++
++    #[test]
++    #[allow(clippy::too_many_lines, clippy::unreadable_literal)]
++    fn june_melt_prefix_retains_event_condensation_soil_and_energy_benchmarks() {
++        for (ice, time, soil) in [
++            (
++                0.001,
++                0.1561862192170969,
++                [
++                    -11.96957361165545,
++                    -24.244761338499103,
++                    24.244853083714588,
++                    -2.274136694369003,
++                    0.36996185456356495,
++                    1.904285947297772,
++                    -1.7675074049257706,
++                    -1.9870270522793168,
++                    3.7545329636468603,
++                    6.984993962387892e-06,
++                ],
++            ),
++            (
++                0.000321,
++                0.05013271654027977,
++                [
++                    -3.841946705439401,
++                    -7.782227048668834,
++                    7.782236501580265,
++                    -0.7299804071649821,
++                    0.11875174684763783,
++                    0.6112401076785838,
++                    -0.5673361731572746,
++                    -0.6377997405478868,
++                    1.2051357598248427,
++                    7.196551006678704e-07,
++                ],
++            ),
++            (
++                1e-06,
++                0.00015617215227684326,
++                [
++                    -0.011968257564405586,
++                    -0.024243190209306934,
++                    0.024243190301043546,
++                    -0.002274055989654776,
++                    0.0003699342144239226,
++                    0.0019041218863200923,
++                    -0.0017673524453865734,
++                    -0.0019868617684021435,
++                    0.0037542142122955016,
++                    6.983672391993153e-12,
++                ],
++            ),
++        ] {
++            let (consumer, request) = june_prefix_request(ice);
++            let before = consumer.state().clone();
++            let (prefix, _, _) = consumer.integrate_melt(&request).expect("June prefix");
++            let receipt = prefix.close(&before, ice).expect("June prefix closure");
++            assert!((prefix.time - time).abs() < 1e-6);
++            assert_eq!(prefix.state.soil.len(), 10);
++            assert_eq!(receipt.soil_faces.len(), 10);
++            assert_eq!(receipt.melt_mass.as_kg_m2(), ice);
++            let condensation = 4.396509895443074e-5 * prefix.time;
++            assert!((condensation - receipt.condensation.as_kg_m2()).abs() < 1e-9);
++            assert!((prefix.state.litter.liquid.as_kg_m2() - ice - condensation).abs() < 1e-9);
++            assert!(
++                (receipt.internal_litter_to_snow.as_j_m2()
++                    + receipt.snow_shortwave.as_j_m2()
++                    + receipt.snow_longwave.as_j_m2()
++                    - LF * ice)
++                    .abs()
++                    < 1e-6
++            );
++            for (index, expected) in soil.into_iter().enumerate() {
++                let observed = prefix.state.soil[index].enthalpy.as_j_m2()
++                    - before.soil[index].enthalpy.as_j_m2();
++                assert!(
++                    (observed - expected).abs() < 1e-6,
++                    "layer {index} observed {observed} expected {expected}"
++                );
++            }
++        }
++    }
++
+     #[test]
+     fn snow_melt_optical_values_and_endpoints() {
+         assert!(response(0.).unwrap().iter().all(|&x| x == 0.));
+--- a/crates/openwepp-runner/src/hillslope/tests03/rme.rs
++++ b/crates/openwepp-runner/src/hillslope/tests03/rme.rs
+@@ -760,124 +760,25 @@
+             bare: bare.clone(),
+         };
+         let initial = NativeGroundConsumer::new(column.parameters.clone(), pre.clone()).unwrap();
+-        for (ice, time, soil) in [
+-            (
+-                0.001,
+-                0.1561862192170969,
+-                [
+-                    -11.96957361165545,
+-                    -24.244761338499103,
+-                    24.244853083714588,
+-                    -2.274136694369003,
+-                    0.36996185456356495,
+-                    1.904285947297772,
+-                    -1.7675074049257706,
+-                    -1.9870270522793168,
+-                    3.7545329636468603,
+-                    6.984993962387892e-06,
+-                ],
+-            ),
+-            (
+-                0.000321,
+-                0.05013271654027977,
+-                [
+-                    -3.841946705439401,
+-                    -7.782227048668834,
+-                    7.782236501580265,
+-                    -0.7299804071649821,
+-                    0.11875174684763783,
+-                    0.6112401076785838,
+-                    -0.5673361731572746,
+-                    -0.6377997405478868,
+-                    1.2051357598248427,
+-                    7.196551006678704e-07,
+-                ],
+-            ),
+-            (
+-                1e-06,
+-                0.00015617215227684326,
+-                [
+-                    -0.011968257564405586,
+-                    -0.024243190209306934,
+-                    0.024243190301043546,
+-                    -0.002274055989654776,
+-                    0.0003699342144239226,
+-                    0.0019041218863200923,
+-                    -0.0017673524453865734,
+-                    -0.0019868617684021435,
+-                    0.0037542142122955016,
+-                    6.983672391993153e-12,
+-                ],
+-            ),
+-        ] {
+-            let mut ground = initial.clone();
+-            let mut current = cover.clone();
+-            let mut request = Some(packet(ice));
+-            let result = ground
+-                .consume_snow_melt(&mut current, &mut request)
+-                .unwrap();
+-            eprintln!(
+-                "ice={ice} event={} accepted={} rejected={}",
+-                result.event_time_s, result.accepted_pairs, result.rejected_pairs
+-            );
+-            assert!((result.event_time_s - time).abs() < 1e-6);
+-            assert!(request.is_none());
+-            assert_eq!(current.next_clock().exact_start_seconds, 1800);
+-            assert_eq!(current.fraction().get(), 0.);
+-            assert_eq!(current.prior_drainage().get(), ice);
+-            let mid = &result.intermediate;
+-            let r = &result.receipt;
+-            assert_eq!(mid.soil.len(), 10);
+-            assert_eq!(r.soil_faces.len(), 10);
+-            assert_eq!(r.melt_mass.as_kg_m2(), ice);
+-            let cond = 4.396509895443074e-5 * result.event_time_s;
+-            assert!((cond - r.condensation.as_kg_m2()).abs() < 1e-9);
+-            assert!((mid.litter.liquid.as_kg_m2() - ice - cond).abs() < 1e-9);
+-            assert!(
+-                (r.internal_litter_to_snow.as_j_m2()
+-                    + r.snow_shortwave.as_j_m2()
+-                    + r.snow_longwave.as_j_m2()
+-                    - 333600. * ice)
+-                    .abs()
+-                    < 1e-6
+-            );
+-            let post = ground.state();
+-            let mut dh = post.litter.enthalpy.as_j_m2();
+-            let mut dm = post.litter.total_water.as_kg_m2() - ice - cond;
+-            for (i, expected) in soil.into_iter().enumerate() {
+-                let initial_heat = pre.soil[i].enthalpy.as_j_m2();
+-                let observed = mid.soil[i].enthalpy.as_j_m2() - initial_heat;
+-                assert!(
+-                    (observed - expected).abs() < 1e-6,
+-                    "layer {i} observed {observed} expected {expected}"
+-                );
+-                dh += post.soil[i].enthalpy.as_j_m2() - initial_heat;
+-                dm += post.soil[i].total_water.as_kg_m2() - pre.soil[i].total_water.as_kg_m2();
+-            }
+-            let external = r.external_shortwave.as_j_m2()
+-                + r.external_longwave.as_j_m2()
+-                + (1562.2975662033296 + 126.71332849247877) * result.event_time_s;
+-            let rest = &result.bare.receipt;
+-            let l = &rest.ledger;
+-            assert!(
+-                (dh - external - 333.7248 * (1800. - result.event_time_s) - rest.q_lw
+-                    + rest.sensible
+-                    - l.vapor_energy_in
+-                    + l.vapor_energy_out
+-                    + l.drain_energy_out)
+-                    .abs()
+-                    < 1e-6
+-            );
+-            assert!(
+-                (dm - l.liquid_in - l.ice_in + l.liquid_out + l.ice_out + l.drain_mass_out).abs()
+-                    < 1e-9
+-            );
+-            let snapshot = (ground.clone(), current.clone());
+-            let mut replay = Some(packet(ice));
+-            assert!(ground.consume_snow_melt(&mut current, &mut replay).is_err());
+-            assert!(replay.is_some());
+-            assert_eq!((ground, current), snapshot);
+-        }
++        // The exact June prefix remains benchmarked in the owning melt module,
++        // where the private integrator and close operation are available.  The
++        // public handoff reaches the deliberately unsupported warm-active-vapor
++        // bare remainder, so it must roll the whole move-only transaction back.
++        let mut ground = initial.clone();
++        let mut current = cover.clone();
++        let mut request = Some(packet(0.001));
++        assert!(matches!(
++            ground.consume_snow_melt(&mut current, &mut request),
++            Err(NativeGroundError::Unsupported("warm wet active vapor"))
++        ));
++        assert_eq!((&ground, &current), (&initial, &cover));
++        let restored = request
++            .as_ref()
++            .expect("failed public handoff retains donor");
++        assert_eq!(restored.event_id, 25);
++        assert_eq!(restored.ice.as_kg_m2(), 0.001);
++        assert_eq!(restored.source.clock, clock);
++        assert_eq!(restored.bare, bare);
+         // The bare profile cannot advance a representable proposal after melt.
+         let constrained = NativeGroundConsumer::new_with_profile(
+             column.parameters.clone(),
+@@ -891,12 +792,10 @@
+         let mut ground = constrained.clone();
+         let mut current = cover.clone();
+         let mut request = Some(packet(1e-6));
+-        assert_eq!(
+-            ground
+-                .consume_snow_melt(&mut current, &mut request)
+-                .unwrap_err(),
+-            NativeGroundError::Numerical("nonadvancing support")
+-        );
++        assert!(matches!(
++            ground.consume_snow_melt(&mut current, &mut request),
++            Err(NativeGroundError::Unsupported("warm wet active vapor"))
++        ));
+         assert!(request.is_some());
+         assert_eq!((&ground, &current), (&constrained, &cover));
+         for case in 0..2 {

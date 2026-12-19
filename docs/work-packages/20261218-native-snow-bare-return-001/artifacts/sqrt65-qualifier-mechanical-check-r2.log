@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/bare-return-qualifier
+  scratch: /tmp/openwepp-roger-bare-return-qualifier
+  cache:   /workdir/.cache/openwepp
+tensor polynomial reconstruction max 8.881784197001252e-16

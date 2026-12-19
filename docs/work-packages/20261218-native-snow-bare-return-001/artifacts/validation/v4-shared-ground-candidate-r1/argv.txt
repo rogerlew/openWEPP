@@ -1,0 +1,9 @@
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-shared-ground-candidate-r1/openwepp-cli-hill
+--run-dir
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-shared-ground-candidate-r1/run
+--run-file
+case.run
+--output-dir
+docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-shared-ground-candidate-r1/run/output
+--policy
+compat

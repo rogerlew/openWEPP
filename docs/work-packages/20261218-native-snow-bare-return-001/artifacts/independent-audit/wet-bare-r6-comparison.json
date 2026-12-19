@@ -1,0 +1,14 @@
+{
+  "schema": "openwepp.wet-bare-canonical-arm-comparison",
+  "status": "FAIL",
+  "first_failure": [
+    "rows[0].bare_closure.arm10.liquid_phase_residual_kg_m2",
+    "missing",
+    null,
+    null
+  ],
+  "failure_count": 43,
+  "mass_tolerance_kg_m2": 1e-09,
+  "energy_tolerance_j_m2": 1e-06,
+  "event_time_tolerance_s": 1e-06
+}

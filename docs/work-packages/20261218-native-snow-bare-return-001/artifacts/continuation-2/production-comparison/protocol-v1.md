@@ -1,0 +1,9 @@
+# Frozen production comparison protocol v1
+
+Prospective before numerical comparison. References are immutable v5 arm10/arm3 normalized operands and original R16/R20 inputs; production is never a reference seed. New output directories only; freeze source/protocol/input hashes before measurement.
+
+Compare all96 clock identities, pre/post snow/litter/ten-soil M/W/I/H, f/A/D history, endpoint snowfall once, individually named directional/material/radiation/contact/face operands. Prefix fine-half increments are summed by identical owner/channel within clock; opposing directions remain separate. R16 phase integrals/timing receive separate comparisons. Clock52 retains resolved/projection/joint/bare distinctions. Historical common_ground H can be inspected as a joint H alias, but nonzero synthetic common contact and missing merge/retirement receipts fail schema qualification.
+
+Trajectory predicates inherit executable `_comparison_tolerance` from frozen native_b_phase_reference.py: named energy1e-6, mass/history1e-9, fraction1e-12, eventtime1e-6, identities exact. Its SHA equals R16 manifest phase_reference; no relative tolerance appears in that closed-field comparator. These are trajectory comparison predicates, not inferred from independently identical closure constants. Solver LTE relative tolerances govern mesh acceptance and are not substituted for comparison. Principal confirmed executable inherited predicates are machine-readable authority.
+
+Preserve all missing/unmapped requirements and quantify mismatches. Period folds compare original per-channel signed gross terms and endpoint deltas, never residual sums. Mapped numerical PASS cannot override incompatible schema. R6 additions require a new frozen mapping version before measurement.

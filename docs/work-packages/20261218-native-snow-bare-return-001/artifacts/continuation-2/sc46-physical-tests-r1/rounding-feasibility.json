@@ -1,0 +1,12 @@
+{
+  "evidence_class": "Source-backed binary64 arithmetic plus executed pre-rounding controlled-revert PASS; no parameter/forcing search",
+  "deficit_j_m2": -2.1640675362810669e-16,
+  "capacity_j_m2_k": 110000.00004218002,
+  "quotient_k": -1.9673341231374955e-21,
+  "warm_temperature_k": 273.15,
+  "half_ulp_tf_k": 2.842170943040401e-14,
+  "minimum_strict_deficit_j_m2": 3.126388038543269e-09,
+  "threshold_over_actual_deficit": 14446813.632794209,
+  "normal_arithmetic_bound_k": 2.163154277165194e-14,
+  "old_review_witness_warm_temperature_k": 363.3661482146277
+}
