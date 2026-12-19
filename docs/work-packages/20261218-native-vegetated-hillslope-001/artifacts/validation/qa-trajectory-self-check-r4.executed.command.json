@@ -1,0 +1,9 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py",
+    "--self-check"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "script_sha256": "64d36d65c3e7c468fc674b1654a6ee7fe29a6f9e5937a7b840e6301f9f312b50"
+}

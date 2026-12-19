@@ -1,0 +1,105 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: struct `DirectNativeCroplandResidueCustodyV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:587:8
+    |
+587 | struct DirectNativeCroplandResidueCustodyV3Dto {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `export_v3_dto` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:607:8
+    |
+606 | impl DirectNativeCroplandResidueCustody {
+    | --------------------------------------- method in this implementation
+607 |     fn export_v3_dto(&self) -> Result<DirectNativeCroplandResidueCustodyV3Dto, DirectRuntimeError> {
+    |        ^^^^^^^^^^^^^
+
+warning: struct `NativeMaterialCustodyV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:118:19
+    |
+118 | pub(crate) struct NativeMaterialCustodyV3Dto {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `history_len`, `export_v3_dto`, `restore_v3_dto`, `serialize_v3_checkpoint`, and `restore_v3_checkpoint` are never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:142:19
+    |
+125 | impl NativeMaterialCustody {
+    | -------------------------- associated items in this implementation
+...
+142 |     pub(crate) fn history_len(&self) -> usize {
+    |                   ^^^^^^^^^^^
+...
+195 |     pub(crate) fn export_v3_dto(&self) -> Result<NativeMaterialCustodyV3Dto, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^
+...
+208 |     pub(crate) fn restore_v3_dto(
+    |                   ^^^^^^^^^^^^^^
+...
+226 |     pub(crate) fn serialize_v3_checkpoint(&self) -> Result<Vec<u8>, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+...
+234 |     pub(crate) fn restore_v3_checkpoint(bytes: &[u8]) -> Result<Self, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+warning: `openwepp-hillslope-orchestrator` (lib) generated 4 warnings
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.74s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/debug/deps/openwepp_runner-41b733172f7e346a)
+
+running 1 test
+
+running 1 test
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 11.88s
+
+
+running 1 test
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 11.96s
+
+
+running 1 test
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 11.86s
+
+
+running 1 test
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay has been running for over 60 seconds
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 11.89s
+
+
+running 1 test
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 11.87s
+
+
+running 1 test
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 11.85s
+
+
+running 1 test
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 11.91s
+
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 105.14s
+
+start=2026-12-19T11:43:44Z
+end=2026-12-19T11:45:54Z
+exit=0

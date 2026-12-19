@@ -1,0 +1,4 @@
+qa-material-reference.py completed
+two_day case, rounded-one, source-operator-only numerical case, underflow-reject, warm/cold Q, nonexact geometry, corrupt-history reject, valid receiver history generated
+underflow rill physical_loss=0.0
+nonexact Rprojection=3.469446951953614e-18

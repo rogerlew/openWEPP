@@ -1,0 +1,19 @@
+error: let chains are only allowed in Rust 2024 or later
+   --> /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:181:8
+    |
+181 |     if let Some(exact_day_index) = config.exact_day_index
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: let chains are only allowed in Rust 2024 or later
+   --> /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:186:8
+    |
+186 |     if let Some(exact_lane_index) = config.exact_lane_index
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: let chains are only allowed in Rust 2024 or later
+   --> /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:523:20
+    |
+523 |                 && let Some(index) = layer_uptake_actual_m.iter().rposition(|value| *value > 0.0)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Error writing files: failed to resolve mod `evapotranspiration`: cannot parse /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs

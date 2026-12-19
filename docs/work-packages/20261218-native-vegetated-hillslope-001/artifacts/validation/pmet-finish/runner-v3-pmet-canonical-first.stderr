@@ -1,0 +1,4 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.15s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/debug/deps/openwepp_runner-41b733172f7e346a)
+error: test failed, to rerun pass `-p openwepp-runner --lib`

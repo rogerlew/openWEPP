@@ -1,0 +1,9 @@
+previous_script_sha256=4fc814e6e36b62acb6dc64008b19123c9bf09b60d14bcc3e0f6ca181b7b35181
+command=python3 -m py_compile docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py && python3 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py --self-check
+stdout={
+  "status": "ORACLE SELF-CHECK ONLY: independent golden vectors plus NG50 replay/underflow perturbation rejection; not runtime qualification"
+}
+stderr=
+exit=0
+current_script_sha256=01140af3b1393511100ea80c352dad42823a153e9e5139ba2fd4887a6f148378
+scope=Static complete InitialBiologyV5 custody self-check rejects day-two current-date relabel, management SHA substitution and binding mismatch; no actual V5 trajectory supplied.

@@ -1,0 +1,4 @@
+# Retain local executable recovery copies without adding them to Git.
+/runs/**/openwepp-cli-hill
+/artifacts/**/openwepp-cli-hill
+__pycache__/

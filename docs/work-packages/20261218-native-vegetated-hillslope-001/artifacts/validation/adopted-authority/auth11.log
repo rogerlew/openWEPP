@@ -1,0 +1,187 @@
+   Compiling syn v2.0.117
+   Compiling serde_core v1.0.228
+   Compiling serde v1.0.228
+   Compiling libc v0.2.186
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.8.0
+   Compiling ahash v0.8.12
+   Compiling stable_deref_trait v1.2.1
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.9
+   Compiling pkg-config v0.3.33
+   Compiling zstd-safe v7.2.4
+   Compiling alloc-no-stdlib v2.0.4
+   Compiling alloc-stdlib v0.2.2
+   Compiling litemap v0.8.2
+   Compiling smallvec v1.15.2
+   Compiling writeable v0.6.3
+   Compiling brotli-decompressor v4.0.3
+   Compiling twox-hash v2.1.2
+   Compiling icu_properties_data v2.2.0
+   Compiling utf8_iter v1.0.4
+   Compiling icu_normalizer_data v2.2.0
+   Compiling lz4_flex v0.11.6
+   Compiling simdutf8 v0.1.5
+   Compiling parking_lot_core v0.9.12
+   Compiling ref-cast v1.0.25
+   Compiling getrandom v0.3.4
+   Compiling jobserver v0.1.34
+   Compiling cc v1.2.62
+   Compiling brotli v7.0.0
+   Compiling aho-corasick v1.1.4
+   Compiling scopeguard v1.2.0
+   Compiling regex-syntax v0.8.11
+   Compiling num-integer v0.1.46
+   Compiling num-complex v0.4.6
+   Compiling num-bigint v0.4.6
+   Compiling num-iter v0.1.45
+   Compiling chrono v0.4.44
+   Compiling serde_json v1.0.157
+   Compiling zstd-sys v2.0.16+zstd.1.5.7
+   Compiling synstructure v0.13.2
+   Compiling num-rational v0.4.2
+   Compiling num v0.4.3
+   Compiling ordered-float v2.10.1
+   Compiling atoi v2.0.0
+   Compiling regex-automata v0.4.15
+   Compiling lock_api v0.4.14
+   Compiling thrift v0.17.0
+   Compiling foldhash v0.2.0
+   Compiling pulldown-cmark v0.13.4
+   Compiling allocator-api2 v0.2.21
+   Compiling borrow-or-share v0.2.4
+   Compiling bit-vec v0.8.0
+   Compiling unicode-general-category v1.1.0
+   Compiling hashbrown v0.16.1
+   Compiling bit-set v0.8.0
+   Compiling serde_derive v1.0.228
+   Compiling zerocopy-derive v0.8.48
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling zerovec-derive v0.11.3
+   Compiling displaydoc v0.2.6
+   Compiling ref-cast-impl v1.0.25
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.3
+   Compiling zerotrie v0.2.4
+   Compiling parking_lot v0.12.5
+   Compiling zerovec v0.11.6
+   Compiling zerocopy v0.8.48
+   Compiling vsimd v0.8.0
+   Compiling unicase v2.9.0
+   Compiling outref v0.5.2
+   Compiling tinystr v0.8.3
+   Compiling potential_utf v0.1.5
+   Compiling percent-encoding v2.3.2
+   Compiling bitflags v2.13.0
+   Compiling icu_collections v2.2.0
+   Compiling icu_locale_core v2.2.0
+   Compiling uuid-simd v0.8.0
+   Compiling regex v1.13.0
+   Compiling fancy-regex v0.17.0
+   Compiling icu_provider v2.2.0
+   Compiling icu_normalizer v2.2.0
+   Compiling icu_properties v2.2.0
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling toml_edit v0.22.27
+   Compiling idna_adapter v1.2.2
+   Compiling fluent-uri v0.4.1
+   Compiling idna v1.1.0
+   Compiling email_address v0.2.9
+   Compiling half v2.7.1
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling arrow-buffer v54.3.1
+   Compiling referencing v0.42.2
+   Compiling fraction v0.15.4
+   Compiling arrow-data v54.3.1
+   Compiling quick-xml v0.41.0
+   Compiling toml v0.8.23
+   Compiling bytecount v0.6.9
+   Compiling num-cmp v0.1.0
+   Compiling arrow-array v54.3.1
+   Compiling data-encoding v2.11.0
+   Compiling openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)
+   Compiling jsonschema v0.42.2
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling arrow-select v54.3.1
+   Compiling arrow-ipc v54.3.1
+   Compiling zstd v0.13.3
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-landuse-migrate)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling arrow-cast v54.3.1
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling parquet v54.3.1
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: field `lane` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1207:9
+     |
+1203 | pub(crate) struct SuppliedNativeGroundRunV3 {
+     |                   ------------------------- field in this struct
+...
+1207 |     pub lane: Lane,
+     |         ^^^^
+     |
+     = note: `SuppliedNativeGroundRunV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `provenance` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1220:9
+     |
+1216 | pub(crate) struct VegetatedV3 {
+     |                   ----------- field in this struct
+...
+1220 |     pub provenance: Provenance,
+     |         ^^^^^^^^^^
+     |
+     = note: `VegetatedV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `forcing_source` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1227:9
+     |
+1225 | pub(crate) struct DayV3 {
+     |                   ----- field in this struct
+1226 |     pub identity: DayIdentity,
+1227 |     pub forcing_source: Provenance,
+     |         ^^^^^^^^^^^^^^
+     |
+     = note: `DayV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1251:9
+     |
+1248 | pub(crate) struct CanopyBoundaryV3 {
+     |                   ---------------- field in this struct
+...
+1251 |     pub provenance: Provenance,
+     |         ^^^^^^^^^^
+     |
+     = note: `CanopyBoundaryV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1260:9
+     |
+1256 | pub(crate) struct PmetAtmosphereV3 {
+     |                   ---------------- field in this struct
+...
+1260 |     pub provenance: Provenance,
+     |         ^^^^^^^^^^
+     |
+     = note: `PmetAtmosphereV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+warning: `openwepp-runner` (lib) generated 5 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 35.71s
+────────────
+ Nextest run ID e6642322-f213-4cc1-a7d0-bee02f616b00 with nextest profile: default
+    Starting 3 tests across 1 binary
+        PASS [   0.005s] (1/3) openwepp::auth11_required_suite_obligation_guards_contract auth11_registry_posture_and_protocol_guard_paths_exist
+        PASS [   0.005s] (2/3) openwepp::auth11_required_suite_obligation_guards_contract auth11_obligations_schema_and_anchor_bindings_are_enforced
+        PASS [   0.005s] (3/3) openwepp::auth11_required_suite_obligation_guards_contract auth11_all_active_required_suite_targets_exist_and_are_registered
+────────────
+     Summary [   0.006s] 3 tests run: 3 passed, 0 skipped

@@ -1,0 +1,231 @@
+diff --git a/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md b/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+index 0f2793bbe..c7bb2a9f9 100644
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+@@ -3184,6 +3184,18 @@ grazing, tillage, litter transfer) fails.  A positive gross physical loss is
+ admissible only through the matched receiver specified below; it is never
+ rejected merely because a rounded persisted source value is unchanged.
+ 
++The water and temperature factors are printed, not inferred: from
++`decomp.for:381-551`, `TFC=0` outside `-6.1<tave<49.2`, otherwise with
++`t1=(tave+6.1)^2`, `t2=1528.81`,
++`TFC=fl(t1*(2*t2-t1)/t2^2)`. `standingSWATFC=0` when `tave<=0`,
++`prcp/.004` when `tave>0 and prcp<.004`, else `1`; standing is
++`min(TFC,standingSWATFC)`. Flat and buried are `min(TFC,WCF)`, where physical
++top-.20-m support is four aligned .05-m cells: total water divided by `.20`,
++`avpor=sum(porosity_i*dz_i)/.20`, `optwat=.60*avpor`, and WCF is source
++`sumwat/optwat` below/equal optimum or `optwat/sumwat` above. These are not
++standing aliases. FI and PS are both `1` for the selected source route and
++are retained factors, including in root `x`.
++
+ Where the selected active crop has post-growth root depth below `0.10 m`, an
+ aligned four-cell `0.05 m` refinement may be required to represent the actual
+ root overlap. It preserves, rather than aliases, the physical upper `0.20 m`
+@@ -3202,22 +3214,25 @@ and its cohort-one recipients only,
+ 
+ ```text
+ Tdec=fl(Tbefore*f); Pdec=fl(Pbefore*f); Ndec=fl(Nbefore*f)
+-Tfloor=max(Tdec,1e-5); F=fl(Tfloor-Tdec)
+-Pfloor=Pdec; Nfloor=fl(Ndec+F)
+-Tpost=fl(Tfloor*FACT); Ppost=Pfloor; Npost=Nfloor
++Tfloor=max(Tdec,1e-5); Pfloor=max(Pdec,0); Nfloor=max(Ndec,0)
++F_T=fl(Tfloor-Tdec); F_P=fl(Pfloor-Pdec); F_N=fl(Nfloor-Ndec)
++Tpost=fl(Tfloor*FACT); Ppost=fl(Pfloor*FACT); Npost=fl(Nfloor*FACT)
+ D=fl(Tfloor-Tpost); Dp=fl(Pfloor-Ppost); Dn=fl(Nfloor-Npost)
+ Ridge_credit_T=fl(D); Ridge_credit_P=fl(Dp); Ridge_credit_N=fl(Dn)
+ Rill_credit_T=fl(D); Rill_credit_P=fl(Dp); Rill_credit_N=fl(Dn)
+ L=fl(Pbefore*g)
+ ```
+ 
+-`F` is the actual TOTAL floor addition and enters `N` only. `P` and `N` have
+-independent custody; `N` is never `T-P`, and `T` is never replaced by `P+N`.
+-FACT applies only to post-floor standing. Its before-minus-after debit credits
+-cohort-one Ridge and Rill once each; no flat pool is multiplied by FACT.
+-Credits use pinned local bases and `M_flat=fl(fl(w*P_Ridge)+fl((1-w)*P_Rill))`.
+-No floor, FACT or residual is tissue or a native heat credit. `L>=0`; reject a
+-positive `Pbefore,x,g` when `fl(Pbefore*g)==0`, never zero-alias a positive loss.
++The source TOTAL is preserved independently. `F_T,F_P,F_N` are recorded as
++their respective floor increments; `N` is never `T-P`, and `T` is never
++replaced by `P+N`. FACT applies independently to every post-floor standing
++component, including numerical standing. Each credit is its own before-minus-
++after amount on the corresponding component; physical standing remains zero
++for this route but its numerical transfer remains a numerical transfer. The
++source order is standing decay/floor, then FACT debit/credits, then flat
++Ridge/Rill decay/floor and weighted projection. No flat pool is FACT-multiplied.
++`L>=0`; reject a positive `Pbefore,x,g` when `fl(Pbefore*g)==0`, never
++zero-alias a positive loss.
+ 
+ Retain signed diagnostics
+ 
+@@ -3227,13 +3242,15 @@ Rsplit=fl(Tpost-fl(Ppost+Npost)); Rdecay=fl(fl(Pdec-Pbefore)+L)
+ 
+ as diagnostics only: neither becomes `N`, physical material, geometry, water,
+ or heat. `L` remains the stable physical loss when `exp(-x)` rounds to one.
+-Cumulative residuals retain prior custody and telescope across days/restart.
+-They cannot validate themselves: admission replays this fixed order from the
+-authenticated PRESTATE and retained operands, then compares reconstructed
+-residuals. If `f/g` are re-evaluated on restore, math implementation identity is
+-pinned and bits must match; high-precision vectors validate `exp/expm1` outside
+-runtime. Enforce unchanged mass closure `1e-9+1e-8*sum_abs` kg m^-2 and energy
+-closure `1e-6+1e-8*sum_abs` J m^-2 in addition to replay.
++Flat recurrence is separately `Pdec=fl(Pbefore*f), Ndec=fl(Nbefore*f),
++Tdec=fl(Tbefore*f)`, followed by its own floors and no FACT; only then is
++`M_flat=fl(fl(w*P_Ridge)+fl((1-w)*P_Rill))` formed. Every residual is
++independently reconstructed bit-for-bit from authenticated prestate, retained
++factors, debits, credits, exports and prior residual history, and is telescoped
++across restart; no residual may validate itself or enter a generic error-bound
++tree. High-precision vectors are separate non-runtime checks of `exp/expm1`.
++Enforce unchanged mass closure `1e-9+1e-8*sum_abs` kg m^-2 and energy closure
++`1e-6+1e-8*sum_abs` J m^-2 in addition to replay.
+ 
+ ### Native projection, receiver and thermal boundary
+ 
+@@ -3242,13 +3259,14 @@ Project only physical flat pools once:
+ ```text
+ M_flat=fl(fl(w*P_Ridge)+fl((1-w)*P_Rill)); dz=fl(M_flat/rho)
+ Md=fl(dz*rho); Cd=fl(Md*c); Rprojection=fl(Md-M_flat)
+-Rmass=fl(fl(Mdnext-Mdbefore)+fl(weighted_sum(Pbefore*g)))
++Rmass=fl(fl(Mdnext-Mdbefore)+fl(sum_authenticated_physical_exports))
+ Q=fl(fl(L*c)*fl(Tdonor-Tf)); Hnext=fl(Hbefore-Q); Renergy=fl(fl(Hnext-Hbefore)+Q)
+ ```
+ 
+ `M_flat` is a source projection intermediate, not a conductive flux. RESIDUE
+-remains sole owner of dry material and geometry: native caches and consumes the
+-sealed `dz,Md,Cd,optics` identity only. A successor pre-owner compares sealed
++remains sole owner of dry material and geometry; native holds only a readonly
++sealed cache of `dz,Md,Cd,optics`, never an ownership transfer. A successor
++pre-owner compares sealed
+ `Md`, not a recomputed `M_flat` or `fl(Md-L)`. Native solely owns wet `W`, ice
+ `I`, enthalpy `H`, phase/temperature inversion and capacity checks. `W/I` bits
+ are preserved by dry material transition. A
+@@ -3257,22 +3275,19 @@ state, zero/negative required dry geometry, identity/cache mismatch, or
+ unsupported physical incoming material fails atomically; it never discards
+ water or heat.
+ 
+-The exactly-once external decomposition-product receiver has the same logical
+-date, source/calendar identity, source pool, local/ground area conversion,
+-support, nonnegative mass `L` and signed sensible enthalpy `Q`. `Q` may be warm or
+-cold and uses the actual pre-transition donor temperature, never an inferred
+-post-inversion temperature.  It is an open-system boundary, not a chemical
+-reaction-energy claim or permission to replace absent heat with zero. Buried
+-uses the flat `ENV*FI*PS*oratea` recurrence; root uses its baseline
+-`benvin*orater` recurrence. For `j in {buried,root}`, replay
+-`fj=exp(-xj); Pdecj=fl(Pbeforej*fj); Ndecj=fl(Nbeforej*fj);`
+-`Tdecj=fl(Tbeforej*fj); Tfloorj=max(Tdecj,1e-5); Fj=fl(Tfloorj-Tdecj);`
+-`Ppostj=Pdecj; Npostj=fl(Ndecj+Fj); Lexportj=fl(Pbeforej*(-expm1(-xj)))`,
+-where `xburied=ENV_flat*FI*PS*oratea` and `xroot=benvin*orater`.
+-Each retains initialized source pool identity, T/P/N, floors and its exact
+-MASS export. Both are excluded from native
+-soil-solid thermal inventory; this neither asserts zero root heat nor requires
+-a fictional native donor heat. Missing root/buried source custody fails.
++The exactly-once standing/flat product receiver has the same logical date,
++source/calendar identity, source pool, local/ground area conversion, support,
++nonnegative mass `L` and signed sensible enthalpy `Q`; `Q` uses the actual
++pre-transition donor temperature. Buried uses `xburied=ENV_flat*FI*PS*oratea`;
++root uses `xroot=benvin*FI*PS*orater`. For each `j in {buried,root}`, fixed-
++order replay is `fj=exp(-xj); gj=-expm1(-xj); Tdecj=fl(Tbeforej*fj);
++Pdecj=fl(Pbeforej*fj); Ndecj=fl(Nbeforej*fj); Tfloorj=max(Tdecj,1e-5);
++Pfloorj=max(Pdecj,0); Nfloorj=max(Ndecj,0); F_Tj=fl(Tfloorj-Tdecj);
++F_Pj=fl(Pfloorj-Pdecj); F_Nj=fl(Nfloorj-Ndecj); Tpostj=Tfloorj;
++Ppostj=Pfloorj; Npostj=Nfloorj; Lexportj=fl(Pbeforej*gj)` with the same
++rounded-one underflow guard. Each retains T/P/N, floors, `x,f,g` and its exact
++MASS-only export. Root/buried have no invented zero heat receiver; both remain
++outside native soil-solid thermal inventory. Missing custody fails.
+ 
+ ### Chronology, restart and failure posture
+ 
+diff --git a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+index d37866679..cc68a23d6 100644
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+@@ -1311,21 +1311,27 @@ demand, actual layer withdrawals, transpiration and sealed stress with units
+ and source/provenance identifiers; they are model results, not observations.
+ 
+ `pmet_atmosphere` binds closed `PmetSource={sidecar_utf8,sidecar_sha256,
+-crop_key:"WHEAT",management_crop_key:"Whe_27068",line_index:u32=2,
+-atmosphere}`. The sidecar bytes/hash are mandatory; `line_index` is informational
+-only, not a mode, and `iflget2` follows sidecar presence. No first-row fallback
+-is allowed. `atmosphere={latitude_deg,elevation_m,tmax_c,tmin_c,wind_m_s,
+-relative_humidity_pct,solar_mj_m2,pressure_kpa}` has finite source units and
+-support identity. Existing pure source equations derive ETo and adjusted Kcb
+-from these raw inputs and actual post-growth canopy height; V3 cannot prescribe
+-adjusted Kcb, ETo, potential demand or tomorrow's plant state.
++source_crop_association,atmosphere}`. The sidecar bytes/hash are mandatory;
++`source_crop_association={management_crop_identity,matched_sidecar_record,
++line_index}` binds the parsed management crop to the selected parsed sidecar
++record without fixture selectors; `line_index` is informational only. Mode is
++derived solely from sidecar presence. `atmosphere={dated_day,raw_ly_or_mj,
++dew_point_c,tmax_c,tmin_c,wind10m_m_s,latitude_deg,elevation_m}` plus the
++day/run/OFE/area/support identity has enough raw operands for the pure PMET
++algorithm at `evapotranspiration.rs:605-619,707-740,996`. `raw_ly_or_mj` is
++either legacy raw Ly or truthful MJ with the sole V3 `/0.04184` bridge; the
++unchanged legacy `.02092` conversion follows. Pressure, RH, ETo and adjusted
++Kcb are derived internally from these operands, parsed coefficients and actual
++post-growth height; they are never caller fields. Actual-radiation test vectors
++retain their explicit raw radiation operands.
+ 
+ The same parsed management/OFE receipt binds raw `rspace,width,rtyp,covers,cf,
+ oratea,orater,FACT,dead_root,bury` and source pool identities. Apply pinned
+-`infile.for:1381-1424,1442-1444` normalization exactly: `rspace<=0` becomes
+-`1 m`; width is `.15 m` for temporary ridges and `rspace` for permanent ridges;
+-clamp width to `[0,rspace]`; cap each cover at `.999`; select the mandatory
+-`rtyp` branch. Missing/foreign receipt, unsupported `rtyp`, or an arbitrary
++`infile.for:1381-1424,1442-1444` normalization exactly: first negative width
++clips to zero and `rspace<=0` becomes `1 m`; only if width remains `<=0`, use
++`.15 m` for temporary `rtyp1=1` or `rspace` for permanent type `2`. A positive
++input width is retained, then clipped only to the source upper bound `rspace`.
++`covers>=.999` becomes `.999`. Missing/foreign receipt, unsupported `rtyp`, or an arbitrary
+ public seed/rate fails before parse-derived biology.
+ 
+ V3 material admission executes the existing decomposition operator against the
+@@ -1346,11 +1352,11 @@ required fields only, and no field is null.
+ | Type | Exact fields and types |
+ |---|---|
+ | `Bio9` | `{sumgdd:finite degC-d,live_biomass_kg_m2:nonnegative,interception_live_biomass_kg_m2:nonnegative,canopy_height_m:nonnegative,canopy_cover_fraction:[0,1],leaf_area_index:nonnegative,root_mass_kg_m2:nonnegative,root_depth_m:nonnegative,harvest_index:[0,1]}` |
+-| `SourceId` | `{run_binding:sha256,management_sha256:sha256,management_ofe_index:u32=1,date:ISO-8601,calendar:string,area_id:string,support_id:string,initial_receipt_id:string,sidecar_sha256:sha256}` |
++| `SourceId` | `{run_binding:RunBindingV1Reference,management_sha256:sha256,management_ofe_index:u32,date:ISO-8601,calendar:string,area_id:string,support_id:string,initial_receipt_id:string,sidecar_sha256:sha256,layer_count:u32,layer_digest:sha256,layer_order:[u32;layer_count],day_digest:sha256}`; existing V1 `RunBinding` object is preserved by this named reference, not replaced by an unexplained SHA. |
+ | `LayerUptake` | `{layer_id:u32,overlap_m:nonnegative,potential_kg_m2:nonnegative,actual_kg_m2:nonnegative,plant_heat_j_m2:finite}` |
+-| `MaterialPool` | `{pool_id:enum[standing,ridge,rill,buried,root],total_kg_m2:nonnegative,physical_kg_m2:nonnegative,numerical_kg_m2:nonnegative,decay_factor:f64>=0,floor_kg_m2:nonnegative,fact:f64[0,1],pre_kg_m2:nonnegative,post_kg_m2:nonnegative,export_kg_m2:nonnegative}` |
+-| `MaterialStep` | `{ordinal:u8[1,5],pool_id:enum[standing,ridge,rill,buried,root],operation:enum[decay,floor,fact_debit,ridge_credit,rill_credit,export],pre_kg_m2:nonnegative,post_kg_m2:nonnegative,delta_kg_m2:finite,operator_id:string}` |
+-| `Receiver` | `{receiver_id:string,source_pool_id:string,mass_kg_m2:nonnegative,enthalpy_j_m2:finite,date:ISO-8601,area_id:string,support_id:string,consumed:bool}` |
++| `MaterialPool` | `{pool_id,cohort_id,source_pool_identity,pre:{T,P,N},post:{T,P,N},x,f,g,floor:{T,P,N},FACT,debits:{T,P,N},credits:{T,P,N},export:{mass_kg_m2,kind},residuals:{split,decay,projection,mass,energy}}`; all values and units are explicit and independently replayable. |
++| `MaterialStep` | `{ordinal:u32,pool_id,cohort_id,source_pool_identity,operation,pre:{T,P,N},post:{T,P,N},operands,receiver_id}`; ordinal is exactly the actual emitted cardinality, not an accidental `[1,5]` bound. |
++| `Receiver` | standing/flat receiver `{receiver_id,source_pool_identity,mass_kg_m2,enthalpy_j_m2,date,area_id,support_id,consumed:true}` and separate root/buried `{receiver_id,source_pool_identity,mass_kg_m2,date,area_id,support_id,consumed:true}` MASS-only exports; no invented zero heat. |
+ | `NativeLayer` | `{layer_id:u32,dz_m:positive,porosity:[0,1],M_kg_m2:nonnegative,W_kg_m2:nonnegative,I_kg_m2:nonnegative,H_j_m2:finite,T_k:finite,phase:enum[liquid,ice,mixed]}` |
+ | `Receipt` | `{ordinal:u8[1,24],receipt_id:string,mass_kg_m2:nonnegative,enthalpy_j_m2:finite,start_s:nonnegative,end_s:positive,support_id:string,phase:enum[liquid,ice,mixed,none]}` |
+ | `ClosureTerm` | `{term_id:string,kind:enum[mass,energy],value:finite,unit:enum[kg_m2,j_m2],receiver_id:string}` |
+@@ -1367,6 +1373,19 @@ uptake:[LayerUptake;N],material:{pools:[MaterialPool;5],steps:[MaterialStep;5..2
+ match their IDs/order. No caller result, fake plant-free witness or legacy
+ projection can mint V5.
+ 
++V5 and checkpoint are recursively closed: their native pre/post states retain
++all material parameters, 24 hourly receipts, closure operands and retained
++residual history needed for independent replay, not only aggregate residuals.
++Their biology records retain exactly the nine named biological fields (`Bio9`),
++potential and actual production/delta distinctly, source weather/PAR/Ts/REG,
++prior Ws and final Ws, and the day-three seed. `full_restart` retains the
++canonical state, input digests, publications and consumed identities; committed
++publication/receiver records require `committed:true, consumed:true`. Each
++closure lists concrete named operands and signed terms sufficient to reconstruct
++mass and energy, rather than generic categories or ellipses. There is no
++unjustified cohort-count limit beyond one cold-start cohort where explicitly
++declared.
++
+ The V3 checkpoint is closed V3-only:
+ `CheckpointV3={schema:"openwepp.supplied-native-ground.checkpoint",version:3,
+ input:{runfile_sha256:sha256,run_binding:sha256,management_sha256:sha256,
+@@ -1389,6 +1408,14 @@ unchanged. This is a bounded modeled demonstration only; it authorizes neither
+ empirical canopy claims, a general canopy solver, multi-OFE execution nor a
+ default change.
+ 
++The checkpoint additionally retains `full_restart={canonical_state,
++input_digests,publications,consumed_identities,residual_history}` with each
++field expanded by the closed V5 types above; it is not a digest-only substitute.
++`SourceId.layer_count`, `layer_digest` and `layer_order` are checked against
++every native/hydraulic array before mutation. The same parsed management/OFE
++receipt binds every raw genesis field/rate and root/buried source identity;
++arbitrary public seeds are forbidden.
++
+ `INV-NATIVEPARAM-023`: V3 tests must reject caller-selected biology/demand,
+ source or OFE substitution, stale/ambiguous state, root/LAI mismatch, legacy
+ ET attachment, gross-transfer omission, rounded net-zero aliases, duplicate

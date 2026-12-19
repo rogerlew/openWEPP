@@ -1,0 +1,24 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0425]: cannot find type `DirectSuppliedNativeAnnualBiology` in crate `openwepp_hillslope_orchestrator`
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:357:53
+    |
+357 |     biology_seal: &openwepp_hillslope_orchestrator::DirectSuppliedNativeAnnualBiology,
+    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in `openwepp_hillslope_orchestrator`
+
+error[E0063]: missing field `v3_weather_binding` in initializer of `DirectNativeGroundHourlyDayInput`
+   --> crates/openwepp-runner/src/hillslope/rme_plant_free.rs:570:49
+    |
+570 |     day.native_ground_day_input = Some(Box::new(DirectNativeGroundHourlyDayInput {
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `v3_weather_binding`
+
+error[E0063]: missing field `v3_weather_binding` in initializer of `DirectNativeGroundHourlyDayInput`
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:584:52
+    |
+584 |     packet.native_ground_day_input = Some(Box::new(DirectNativeGroundHourlyDayInput {
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `v3_weather_binding`
+
+Some errors have detailed explanations: E0063, E0425.
+For more information about an error, try `rustc --explain E0063`.
+error: could not compile `openwepp-runner` (lib) due to 3 previous errors

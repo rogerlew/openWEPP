@@ -1,0 +1,9 @@
+previous_script_sha256=f749c0d898c0eb636bc5a9a71ecb8c9425c0156132c3b2d80328ec2afbc38a98
+command=python3 -m py_compile docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py && python3 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py --self-check
+stdout={
+  "status": "ORACLE SELF-CHECK ONLY: independent golden vectors plus NG50 replay/underflow perturbation rejection; not runtime qualification"
+}
+stderr=
+exit=0
+current_script_sha256=341062558309892384b23443de6b29e4a5bc70c782c834c9d59b9c7944b31fd5
+scope=Warm/phase-free only PMET stage replay. Every hourly melt/freeze vector is exactly +0 and pre/post soil ice bits agree; phase-active V5 rejects pending an explicit retained thermal-post phase witness.

@@ -1,0 +1,65 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0425]: cannot find type `NativeMaterialCustodyV3Dto` in module `crate::direct_runtime`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:590:38
+    |
+590 |     material: crate::direct_runtime::NativeMaterialCustodyV3Dto,
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:104:1
+    |
+104 | pub struct NativeMaterialCustody {
+    | -------------------------------- similarly named struct `NativeMaterialCustody` defined here
+    |
+help: a struct with a similar name exists
+    |
+590 -     material: crate::direct_runtime::NativeMaterialCustodyV3Dto,
+590 +     material: crate::direct_runtime::NativeMaterialCustody,
+    |
+help: consider importing this struct
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:1:1
+    |
+  1 + use crate::direct_runtime::decomposition::NativeMaterialCustodyV3Dto;
+    |
+help: if you import `NativeMaterialCustodyV3Dto`, refer to it directly
+    |
+590 -     material: crate::direct_runtime::NativeMaterialCustodyV3Dto,
+590 +     material: NativeMaterialCustodyV3Dto,
+    |
+
+error[E0277]: can't compare `u16` with `std::option::Option<u16>`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3608:36
+     |
+3608 |         return current.day_of_year == previous.day_of_year.checked_add(1);
+     |                                    ^^ no implementation for `u16 == std::option::Option<u16>`
+     |
+     = help: the trait `PartialEq<std::option::Option<u16>>` is not implemented for `u16`
+help: the following other types implement trait `PartialEq<Rhs>`
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1876:12
+     |
+     = note: `u16` implements `PartialEq`
+    ::: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1900:5
+     |
+     = note: in this macro invocation
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.157/src/value/partial_eq.rs:76:13
+     |
+  76 |               impl PartialEq<Value> for $ty {
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `u16` implements `PartialEq<Value>`
+...
+  97 | / partialeq_numeric! {
+  98 | |     eq_i64[i8 i16 i32 i64 isize]
+  99 | |     eq_u64[u8 u16 u32 u64 usize]
+ 100 | |     eq_f32[f32]
+ 101 | |     eq_f64[f64]
+ 102 | |     eq_bool[bool]
+ 103 | | }
+     | |_- in this macro invocation
+     = note: this error originates in the macro `partial_eq_impl` which comes from the expansion of the macro `partialeq_numeric` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+Some errors have detailed explanations: E0277, E0425.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors

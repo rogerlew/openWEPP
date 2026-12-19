@@ -1,0 +1,6 @@
+[
+  "tools/dev/develop",
+  "bash",
+  "-c",
+  "export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; tools/dev/heavy cargo nextest run -p openwepp-runner --lib -E 'test(v3_) | test(frozen_limited_and_sufficient_v3_headers_qualify_without_execution)' --status-level fail"
+]

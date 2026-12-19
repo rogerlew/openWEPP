@@ -1,0 +1,12 @@
+{
+  "utc": "2026-12-19T11:54:33.459822+00:00",
+  "development_worktree": "/workdir/openWEPP-ecohydrology-reset",
+  "development_head": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "publication_worktree": "/workdir/openWEPP-vegetated-evidence-publication",
+  "publication_base": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "method": "Detached evidence-only checkout; no development index, branch, or source changes. GIT_LFS_SKIP_SMUDGE=1 avoids hydrating unrelated baseline LFS objects.",
+  "staged_fixture_entries": [
+    "100644 4b85895171f16185a07a0e15db5cd22c732e0c1d 0\ttests/fixtures/native_supplied/README.md",
+    "100644 b2aed55399768dbbeac9ee2c8b691bbb71d7d8db 0\ttests/fixtures/native_supplied/v3_engineering_forcing.json"
+  ]
+}

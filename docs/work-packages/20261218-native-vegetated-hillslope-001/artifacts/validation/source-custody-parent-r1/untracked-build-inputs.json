@@ -1,0 +1,9 @@
+{
+  "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/native-material-golden.json": "96390af49fa90950fa2cfad989983976337f71225a4c30fae4899889cb7679de",
+  "docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited/case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+  "docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited/input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+  "docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient/case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+  "docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient/input.json": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+  "tests/fixtures/native_supplied/README.md": "7d60257224a3e05aa83a1b83a906056d061bea3d858b2e75281acd439af8cb0e",
+  "tests/fixtures/native_supplied/v3_engineering_forcing.json": "50654d26d2fc9dd5c4550e5e3566915a9ef35f80a1e270e8bb8c903a9143619d"
+}

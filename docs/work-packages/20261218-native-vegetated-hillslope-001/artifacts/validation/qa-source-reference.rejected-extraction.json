@@ -1,0 +1,132 @@
+{
+  "blockers": [
+    "The recorded prospective day2 temperature stress 0.9469301 conflicts with selected weather/crop source arithmetic: 0.3753432584789536. Correct the prospective claim or its documented equation before it is used as acceptance evidence; do not retune source inputs."
+  ],
+  "evidence_class": "Static: independent source-file and arithmetic reference; not runtime, trajectory, or acceptance evidence.",
+  "external_boundary": [
+    {
+      "all_match": true,
+      "checks": {
+        "air_temperature": true,
+        "lw_down": true,
+        "pressure": true,
+        "specific_humidity": true,
+        "sw_nir_diffuse": true,
+        "sw_vis_diffuse": true
+      },
+      "date": "1990-05-05",
+      "recomputed": {
+        "lw_down_w_m2": 367.4142858123247,
+        "pressure_pa": 97964.67119656302,
+        "specific_humidity_kg_kg": 0.00674657643897421,
+        "sw_half_w_m2": 77.8688888888889
+      }
+    },
+    {
+      "all_match": true,
+      "checks": {
+        "air_temperature": true,
+        "lw_down": true,
+        "pressure": true,
+        "specific_humidity": true,
+        "sw_nir_diffuse": true,
+        "sw_vis_diffuse": true
+      },
+      "date": "1990-05-06",
+      "recomputed": {
+        "lw_down_w_m2": 343.70268213570523,
+        "pressure_pa": 97964.67119656302,
+        "specific_humidity_kg_kg": 0.005635535670988271,
+        "sw_half_w_m2": 116.99703703703706
+      }
+    }
+  ],
+  "finite_precision_vectors": {
+    "exp_neg_x": 1.0,
+    "loss_minus_expm1_neg_x": 2.7755575615628914e-17,
+    "physical_floor_kg_m2": 1e-05,
+    "positive_loss_with_rounded_exp": true,
+    "x": 2.7755575615628914e-17
+  },
+  "growth": {
+    "btemp_c": 5.2,
+    "day1_par_match": true,
+    "day2_temperature_stress_match": false,
+    "documented_day2_temperature_stress": 0.9469301,
+    "expected_day1_par": 2.419638565701227,
+    "extinction": 0.65,
+    "initial_lai": 0.4719652443710125,
+    "legacy_equation_operand": "raw Langleys: 0.02092 * Ly * (1-exp(-extinction*(LAI+0.05)))",
+    "otemp_c": 35.00196,
+    "par_mj_m2": [
+      2.419638565701227,
+      3.6354768499590575
+    ],
+    "source_crop": "Whe_27068",
+    "source_radiation_ly": [
+      402.0,
+      604.0
+    ],
+    "source_radiation_mj_m2": [
+      16.81968,
+      25.27136
+    ],
+    "temperature_stress": [
+      0.41647875263188555,
+      0.3753432584789536
+    ],
+    "v3_bridge": "true MJ / 0.04184 exactly once before the legacy raw-Ly equation"
+  },
+  "runtime_hold": "No actual vegetated execution, restart/fault/retry, receipt reconstruction, or validation gate was run by this artifact.",
+  "scope": "Selected two-day prospective V3 inputs only; no production output is consumed.",
+  "source_association": {
+    "cold_start": "Prospective modeled first supplied day only; no January-to-May biological history was inferred.",
+    "management_contains_wheat": true,
+    "pmet_sidecar_mode": 2,
+    "pmet_wheat_sidecar_row_present": true,
+    "weather_raw_lines_present": [
+      true,
+      true
+    ]
+  },
+  "source_hashes": {
+    "management": {
+      "actual": "45b9d4e249c8371344c396ec05a9ca24ede4d59d0631e3b1c56907d2a011fd1d",
+      "match": true,
+      "recorded": "45b9d4e249c8371344c396ec05a9ca24ede4d59d0631e3b1c56907d2a011fd1d"
+    },
+    "p4.cli": {
+      "actual": "d8383269904154c75e1e2fb1180522ae33c2cbb11c0659112c5653d2343d5a49",
+      "match": true,
+      "recorded": "d8383269904154c75e1e2fb1180522ae33c2cbb11c0659112c5653d2343d5a49"
+    },
+    "pmetpara.txt": {
+      "actual": "c1ab053eedca5f4a4df3b05746e3a8660dbe44c00d92b54de60a71789742c8fa",
+      "match": true,
+      "recorded": "c1ab053eedca5f4a4df3b05746e3a8660dbe44c00d92b54de60a71789742c8fa"
+    }
+  },
+  "wcf_four_cell_support": {
+    "limited": {
+      "avpor": 0.45,
+      "optwat": 0.27,
+      "st_per_cell_m": 0.0004999999999999998,
+      "sumwat": 0.06,
+      "support_m": 0.2,
+      "theta": 0.06,
+      "total_per_cell_m": 0.003,
+      "wcf": 0.2222222222222222
+    },
+    "sufficient": {
+      "avpor": 0.45,
+      "optwat": 0.27,
+      "st_per_cell_m": 0.010000000000000002,
+      "sumwat": 0.25000000000000006,
+      "support_m": 0.2,
+      "theta": 0.25,
+      "total_per_cell_m": 0.012500000000000002,
+      "wcf": 0.925925925925926
+    },
+    "thermal_inventory_scope": "Mineral solid inventory only; dead-root and buried pools excluded without asserting zero biological heat."
+  }
+}

@@ -1,0 +1,1 @@
+["bash", "tools/release/check_science_contract_admission.sh", "--base-ref", "44f07f194e4905eba2d18ee423701b548e5ce2ac", "--worktree"]

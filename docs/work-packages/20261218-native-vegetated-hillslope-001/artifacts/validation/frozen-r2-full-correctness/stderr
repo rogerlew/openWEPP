@@ -1,0 +1,32 @@
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-sim-contract)
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-unit-boundary)
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-management-schema)
+   Compiling openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-comparator-metadata)
+   Compiling openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-legacy-bridge)
+   Compiling openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-plant-phenology)
+   Compiling openwepp-assurance v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-assurance)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-meteorology)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-topology)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-kernel-contract)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-summary-accumulator)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-landuse-migrate)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-runner)
+error: couldn't read `crates/openwepp-runner/src/hillslope/../../../../docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/limited/native-days/2026121801/lane-000/day-1.json`: No such file or directory (os error 2)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:6763:38
+     |
+6763 |       const ACTUAL_V5_DAY_ONE: &[u8] = include_bytes!(
+     |  ______________________________________^
+6764 | |         "../../../../docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/limited/native-days/20261...
+6765 | |     );
+     | |_____^
+
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-vegetated-r2-validation)
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --workspace` exited with code 101

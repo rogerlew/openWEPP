@@ -1,0 +1,21 @@
+{
+  "evidence": "Arithmetic inspection of rejected-forcing engineering outputs only; not independent physiological qualification",
+  "rows": [
+    {
+      "file": "native-days/2026121801/lane-000/day-1.json",
+      "published_daily_increment": 0.000354309578776796,
+      "actual_state_increment": 0.00034607750797434333,
+      "published_increment_times_reg": 0.0003460775079743442,
+      "arithmetic_difference": -8.673617379884035e-19,
+      "finding": "Current public daily_biomass_increment field is unregulated potential, not actual growth."
+    },
+    {
+      "file": "native-days/2026121801/lane-000/day-2.json",
+      "published_daily_increment": 0.000536144050595033,
+      "actual_state_increment": 0.000507690955257982,
+      "published_increment_times_reg": 0.000507690955257985,
+      "arithmetic_difference": -3.0357660829594124e-18,
+      "finding": "Current public daily_biomass_increment field is unregulated potential, not actual growth."
+    }
+  ]
+}

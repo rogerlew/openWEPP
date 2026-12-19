@@ -1,0 +1,16 @@
+{
+  "purpose": "Raw execution evidence gap: diagnostic copies only, not runtime acceptance",
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py",
+    "--limited",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-full-v5-reconstruction-r1-diagnostic-fact-id-only/limited.json",
+    "--sufficient",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-full-v5-reconstruction-r1-diagnostic-fact-id-only/sufficient.json"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "utc": "2026-12-19T10:48:30.794365+00:00",
+  "exit": 0,
+  "oracle_sha256": "58d1a7a0498f224b261ba6401eb314d4aea89a1eeabfd17d48b0626eab1b8d94",
+  "oracle_unchanged": true
+}

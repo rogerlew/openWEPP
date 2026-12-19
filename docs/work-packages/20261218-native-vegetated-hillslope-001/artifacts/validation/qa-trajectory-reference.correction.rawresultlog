@@ -1,0 +1,5 @@
+preserved_incomplete_sha256=70963291641bb5e9c13821a3bc3db7c0b90d8c248799f7c22d22d1b224792600
+preserved_copy=qa-trajectory-reference.incomplete-70963291641bb5e9.py
+command=python3 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py --self-check
+command=python3 -m py_compile docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py
+status=ORACLE_SELF_CHECK_ONLY; no V5 trajectory inputs supplied

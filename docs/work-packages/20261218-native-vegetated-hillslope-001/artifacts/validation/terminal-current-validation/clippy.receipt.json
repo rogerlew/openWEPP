@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-c",
+    "export TMPDIR=\"$1\"\nexport CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery\nshift\nexec tools/dev/heavy \"$@\"",
+    "bash",
+    "/workdir/owv3.0trywi2s",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T11:49:29.604573+00:00",
+  "source_recovery": "../terminal-source-capture/recovery/recovery.json",
+  "end_utc": "2026-12-19T11:49:55.723241+00:00",
+  "exit": 101
+}

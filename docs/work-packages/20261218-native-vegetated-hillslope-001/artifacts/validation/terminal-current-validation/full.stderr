@@ -1,0 +1,80 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)
+   Compiling openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-landuse-migrate)
+   Compiling openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-legacy-bridge)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-plant-phenology)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+   Compiling openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-comparator-metadata)
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+warning: struct `DirectNativeCroplandResidueCustodyV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:587:8
+    |
+587 | struct DirectNativeCroplandResidueCustodyV3Dto {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `export_v3_dto` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:607:8
+    |
+606 | impl DirectNativeCroplandResidueCustody {
+    | --------------------------------------- method in this implementation
+607 |     fn export_v3_dto(&self) -> Result<DirectNativeCroplandResidueCustodyV3Dto, DirectRuntimeError> {
+    |        ^^^^^^^^^^^^^
+
+warning: struct `NativeMaterialCustodyV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:118:19
+    |
+118 | pub(crate) struct NativeMaterialCustodyV3Dto {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `history_len`, `export_v3_dto`, `restore_v3_dto`, `serialize_v3_checkpoint`, and `restore_v3_checkpoint` are never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:142:19
+    |
+125 | impl NativeMaterialCustody {
+    | -------------------------- associated items in this implementation
+...
+142 |     pub(crate) fn history_len(&self) -> usize {
+    |                   ^^^^^^^^^^^
+...
+195 |     pub(crate) fn export_v3_dto(&self) -> Result<NativeMaterialCustodyV3Dto, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^
+...
+208 |     pub(crate) fn restore_v3_dto(
+    |                   ^^^^^^^^^^^^^^
+...
+226 |     pub(crate) fn serialize_v3_checkpoint(&self) -> Result<Vec<u8>, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+...
+234 |     pub(crate) fn restore_v3_checkpoint(bytes: &[u8]) -> Result<Self, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: `openwepp-hillslope-orchestrator` (lib) generated 4 warnings
+warning: method `history_len` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:142:19
+    |
+125 | impl NativeMaterialCustody {
+    | -------------------------- method in this implementation
+...
+142 |     pub(crate) fn history_len(&self) -> usize {
+    |                   ^^^^^^^^^^^
+
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 3 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 11s
+────────────
+ Nextest run ID 339ee298-1072-4754-ac7b-fc0e7ccab0e5 with nextest profile: full
+    Starting 3135 tests across 224 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [1362.831s] 3135 tests run: 3135 passed (9 slow), 42 skipped

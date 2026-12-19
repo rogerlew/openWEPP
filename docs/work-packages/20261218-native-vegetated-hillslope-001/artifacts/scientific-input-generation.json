@@ -1,0 +1,9 @@
+{
+  "evidence_class": "Generated prospective inputs; no runtime acceptance claim",
+  "files": {
+    "inputs/limited/input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+    "inputs/limited/case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "inputs/sufficient/input.json": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+    "inputs/sufficient/case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8"
+  }
+}

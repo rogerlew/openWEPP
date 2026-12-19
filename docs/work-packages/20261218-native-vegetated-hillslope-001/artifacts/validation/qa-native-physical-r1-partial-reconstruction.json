@@ -1,0 +1,44 @@
+{
+  "evidence_class": "Ran limited scalar development reconstruction; not NativeDailySinkV5 qualification or package acceptance.",
+  "candidate": {
+    "source_base_and_head": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+    "binary_sha256": "08530e462bafc74d8d10ca479adbbf26a7f47465471781c95ed6acdcaac15025",
+    "execution_sha256": "cfd7bda52848e11d7d7be35cdc99843a82e03973b6d1af36b8391f52ca07e9de",
+    "build_sha256": "e04a9ce862373fe7cf56dd93056d7b8554cc7a109a760556fff81c65ab58ec6b",
+    "comparison_sha256": "02e27f39e604f9177f6c1c22622e0ac6bb84477539086573d65ace42963415fb",
+    "source_diff_sha256": "3f88439b001dfa2e528c275de8b58ed22825d3af3da25f9a322566fdeeaa9b03",
+    "inputs": {
+      "limited_input_json_sha256": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+      "sufficient_input_json_sha256": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+      "shared_case_run_sha256": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8"
+    },
+    "commands": {
+      "build": "artifacts/validation/native-physical-build-r1/build.json",
+      "limited": "runs/native-physical-r1/limited/command.json",
+      "sufficient": "runs/native-physical-r1/sufficient/command.json",
+      "independent_scalar_replay": "python3 importlib load qa-trajectory-reference.py; expected_growth from frozen FROZEN_DAYS and prior LAI/Ws"
+    }
+  },
+  "source_reconstruction": {
+    "day1": {"par_mj_m2": 2.419638565701227, "temperature_stress": 0.9767658813208724, "potential_biomass_increment_kg_m2": 0.008469209229113171, "actual_biomass_delta_kg_m2": 0.008272434616765592},
+    "day2": {"par_mj_m2": 4.251526582856742, "temperature_stress": 0.9469301294951056, "potential_biomass_increment_kg_m2": 0.014881176339208834},
+    "rows": [
+      {"arm":"limited","day":1,"prior_ws":1.0,"regulator":0.9767658813208724,"actual_delta":0.008272434616765592,"scalar_replay_match":true},
+      {"arm":"limited","day":2,"prior_ws":0.17877188200088326,"regulator":0.17877188200088326,"actual_delta":0.0026603359005473795,"scalar_replay_match":true},
+      {"arm":"sufficient","day":1,"prior_ws":1.0,"regulator":0.9767658813208724,"actual_delta":0.008272434616765592,"scalar_replay_match":true},
+      {"arm":"sufficient","day":2,"prior_ws":1.0,"regulator":0.9469301294951056,"actual_delta":0.014091434237926519,"scalar_replay_match":true}
+    ],
+    "observed_transpiration_m": {"limited":[0.000015101890242969733,0.00001871251788405193],"sufficient":[0.0008372506945835445,0.0014609758449591929]},
+    "observed_final_ws": {"limited":[0.17877188200088326,0.17378376159635545],"sufficient":[1.0,1.0]},
+    "conclusion": "No source contradiction in the emitted scalar growth/REG/prior-Ws trajectory. Exact transpiration/WS hydraulics cannot be independently reconstructed from this output."
+  },
+  "mandatory_missing_evidence": [
+    "Closed NativeDailySinkV5 root grammar and all Bio9 initial/prior/post/seed records",
+    "hour24 per-layer pre-SWU liquid/ice, R0/FC/UL, root overlaps, potential and actual uptake",
+    "Plant donor thermal pre-state, phase-caloric enthalpy operands and receipt/edge identities",
+    "five-pool complete material history, WCF cells/R0 projection, receiver custody and residuals",
+    "24-hour gross water/ice/energy ledgers, uncancelled closure scales and authoritative residual replay",
+    "restart/fault/retry readback and V5 parser/consumer acceptance"
+  ],
+  "disposition": "HOLD: prototype scalar output is explicitly insufficient; qa-trajectory-reference.py must reject it rather than adapt to it."
+}

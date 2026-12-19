@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-c",
+    "export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; printenv CARGO_TARGET_DIR; tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator --lib native_pmet --status-level fail"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "scope": "focused development feedback, not terminal qualification"
+}

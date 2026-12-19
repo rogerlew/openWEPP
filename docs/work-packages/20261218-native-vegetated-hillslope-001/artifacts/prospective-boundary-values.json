@@ -1,0 +1,55 @@
+{
+  "status": "Generated input arithmetic, NOT runtime or independent acceptance evidence",
+  "source_record": "input-selection.json",
+  "scope": "Constant daily mean external scenario for each of24 hours; not a diurnal reconstruction; identical both arms",
+  "rows": [
+    {
+      "utc_date": "1990-05-05",
+      "day_of_year": 125,
+      "source_sunmap_radpot_ly": 897.1837003395165,
+      "source_rbo_mj_m2_day": 1.6540363761315386,
+      "source_vapor_pressure_kpa": 1.0582434147156987,
+      "prescribed_boundary": {
+        "air_temperature_k": 286.5,
+        "pressure_pa": 97964.67119656302,
+        "specific_humidity_kg_kg": 0.00674657643897421,
+        "sw_vis_diffuse_w_m2": 77.8688888888889,
+        "sw_nir_diffuse_w_m2": 77.8688888888889,
+        "sw_vis_direct_w_m2": 0.0,
+        "sw_nir_direct_w_m2": 0.0,
+        "lw_down_w_m2": 367.4142858123247,
+        "wind_m_s": 3.7,
+        "wind_reference_height_m": 10.0,
+        "displacement_m": 0.0,
+        "momentum_roughness_m": 0.01,
+        "ground_roughness_m": 0.01,
+        "neutral": true,
+        "pai_1": 1.0
+      }
+    },
+    {
+      "utc_date": "1990-05-06",
+      "day_of_year": 126,
+      "source_sunmap_radpot_ly": 901.3230041225389,
+      "source_rbo_mj_m2_day": 3.788018604369091,
+      "source_vapor_pressure_kpa": 0.8845644230819171,
+      "prescribed_boundary": {
+        "air_temperature_k": 285.65,
+        "pressure_pa": 97964.67119656302,
+        "specific_humidity_kg_kg": 0.005635535670988271,
+        "sw_vis_diffuse_w_m2": 116.99703703703706,
+        "sw_nir_diffuse_w_m2": 116.99703703703706,
+        "sw_vis_direct_w_m2": 0.0,
+        "sw_nir_direct_w_m2": 0.0,
+        "lw_down_w_m2": 343.70268213570523,
+        "wind_m_s": 3.7,
+        "wind_reference_height_m": 10.0,
+        "displacement_m": 0.0,
+        "momentum_roughness_m": 0.01,
+        "ground_roughness_m": 0.01,
+        "neutral": true,
+        "pai_1": 1.0
+      }
+    }
+  ]
+}

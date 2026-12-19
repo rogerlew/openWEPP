@@ -1,0 +1,9 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.33s
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.41s
+────────────
+ Nextest run ID 18064c3e-f65f-44e2-a077-f262f376e23a with nextest profile: default
+    Starting 1 test across 7 binaries (978 tests skipped)
+────────────
+     Summary [   0.007s] 1 test run: 1 passed, 978 skipped

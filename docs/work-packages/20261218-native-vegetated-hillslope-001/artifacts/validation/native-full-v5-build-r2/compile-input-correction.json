@@ -1,0 +1,8 @@
+{
+  "classification": "Previously omitted compile-time reader fixture; exact existing bytes, not a code or numerical correction",
+  "path": "docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/limited/native-days/2026121801/lane-000/day-1.json",
+  "sha256": "4dbc0d03e9d990ac88ac6c7d448118049dacc0378ff497459dfe6769832d4646",
+  "original_source_diff_sha256": "28173d056b0074fefb106c45d146f74f346a23f2769977fa241ca64d67332b6f",
+  "recovery": "base + original source diff + this exact retained fixture",
+  "initial_full_compile_exit": 101
+}

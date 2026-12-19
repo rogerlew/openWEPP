@@ -1,0 +1,42 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: struct `DirectNativeCroplandResidueCustodyV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:587:8
+    |
+587 | struct DirectNativeCroplandResidueCustodyV3Dto {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `export_v3_dto` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:607:8
+    |
+606 | impl DirectNativeCroplandResidueCustody {
+    | --------------------------------------- method in this implementation
+607 |     fn export_v3_dto(&self) -> Result<DirectNativeCroplandResidueCustodyV3Dto, DirectRuntimeError> {
+    |        ^^^^^^^^^^^^^
+
+warning: method `history_len` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:142:19
+    |
+125 | impl NativeMaterialCustody {
+    | -------------------------- method in this implementation
+...
+142 |     pub(crate) fn history_len(&self) -> usize {
+    |                   ^^^^^^^^^^^
+
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.98s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/debug/deps/openwepp_hillslope_orchestrator-d66caee3f208dcaa)
+
+running 1 test
+test direct_runtime::hourly_coupling_tests::supplied_native_v3_requires_retained_management_receipt_before_growth ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 953 filtered out; finished in 0.00s
+
+start=2026-12-19T11:40:12Z
+end=2026-12-19T11:40:28Z
+exit=0

@@ -1,0 +1,31 @@
+{
+  "base_commit": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "worktree": "/workdir/openWEPP-ecohydrology-reset",
+  "environment": {
+    "wrapper": "tools/dev/develop",
+    "heavy_wrapper": "tools/dev/heavy",
+    "cargo_target_dir_observed": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3",
+    "requested_target_dir": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery"
+  },
+  "argv": [
+    "cargo",
+    "nextest",
+    "run",
+    "-p",
+    "openwepp-hillslope-orchestrator",
+    "native_material_operator_tests"
+  ],
+  "result": {
+    "exit": 0,
+    "passed": 7,
+    "skipped": 968,
+    "raw_log": "native-material-unit-a-rerun-2.log"
+  },
+  "source_sha256": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs": "208427cdbc6b7330ced1cc02d04810b5d97fcee4b3734725921323bf2c30c19c",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "c4a61c1948ebd5544cd715e7968a22d7f0eda96b6688cd6ae8ce32aa6dd8ce02",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "182e01a71cffaba263ec6ab1369b09a00e93142e8907d1ff7a242562a7ae1fc3",
+    "crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs": "9cd5c06ee3e7e4ae035af69861404accb67a5c7070c673d86273cccc6dddfdef",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "6a76d4afc56af3180ced4b7134e619cff8d5fb07995ac95af34e7462e28ad5ae"
+  }
+}

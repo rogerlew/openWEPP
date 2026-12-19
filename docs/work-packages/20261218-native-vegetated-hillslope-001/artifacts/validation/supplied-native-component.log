@@ -1,0 +1,7 @@
+Raw-session recovery note: the session began before evidence-file authority;
+prior output chunks are unavailable as a contiguous capture. Observed terminal
+output from session 86823:
+
+test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact ... ok
+
+test result: ok. 102 passed; 0 failed; 1 ignored; 0 measured; 245 filtered out; finished in 476.92s

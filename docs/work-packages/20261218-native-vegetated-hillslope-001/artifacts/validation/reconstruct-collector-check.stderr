@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 820, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 791, in main
+    limited = [validate_sink(x, "limited") for x in json.loads(args.limited.read_text())]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 680, in validate_sink
+    validate_material(sink, arm)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 488, in validate_material
+    raise ValueError(f"{arm}: NG50 FACT/split replay differs for {name}")
+ValueError: limited: NG50 FACT/split replay differs for rill

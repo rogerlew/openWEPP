@@ -1,0 +1,22 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0063]: missing field `native_material_event` in initializer of `direct_runtime::DirectNativeGroundOwner`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6044:49
+     |
+6044 |         day.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
+     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^ missing `native_material_event`
+
+error[E0063]: missing field `native_material_event` in initializer of `direct_runtime::DirectNativeGroundOwner`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:9378:49
+     |
+9378 |         day.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
+     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^ missing `native_material_event`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 2 previous errors
+start=2026-12-19T11:39:34Z
+end=2026-12-19T11:39:44Z
+exit=101

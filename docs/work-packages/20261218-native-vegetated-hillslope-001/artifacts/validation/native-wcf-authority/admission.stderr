@@ -1,0 +1,1 @@
+ERROR: crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs requires at least one current SC contract binding

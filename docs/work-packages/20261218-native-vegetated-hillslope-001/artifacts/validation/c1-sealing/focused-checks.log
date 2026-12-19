@@ -1,0 +1,32 @@
+Source: working tree based on 44f07f194e4905eba2d18ee423701b548e5ce2ac; unrelated dirty work preserved.
+
+Command:
+tools/dev/develop bash -lc 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; tools/dev/heavy cargo check -p openwepp-runner'
+Exit: 0
+Result: openwepp-hillslope-orchestrator, openwepp-hillslope-output, and openwepp-runner checked successfully. Five existing dead-code warnings on the new V3 wire fields remained.
+
+Command:
+tools/dev/develop bash -lc 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; tools/dev/heavy cargo test -p openwepp-hillslope-orchestrator supplied_native_v3_requires_retained_management_receipt_before_growth --lib'
+Exit: 0
+Result: 1 passed, 0 failed, 937 filtered out.
+
+Command:
+tools/dev/develop bash -lc 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; tools/dev/heavy cargo test -p openwepp-runner v3_biology_seal --lib'
+Exit: 0
+Result: 2 passed, 0 failed, 348 filtered out. The package-owned V3 wheat fixture verifies retained source LAI 0.4719652443710125, exactly 16.81968 MJ/day / 0.04184 = 402 raw Ly/day, and PAR 2.419638565701227 (within 1e-6 of the stated 2.419637614 rounded reference). It rejects foreign-frame token injection, stale committed Ws, and a forged packet date.
+
+Type/API exclusion: DirectSuppliedNativeAnnualBiology has private fields, exposes only a biology getter, is not Clone/Copy, and is consumed by run_supplied_native_v3_daily_packet. The former public input/result pair is absent, so callers cannot inject a result or execute one token twice.
+
+Correction: the seal now snapshots and equality-checks the full retained
+DirectNativeInitialBiologyReceipt, not just run/lane/state. The same-run test
+changes a parsed-management coefficient, restores an identical public lane
+state/Ws, and is rejected specifically as a foreign management receipt. Day
+zero preparation also rejects lane state/Ws changed before token production.
+The runner supplies truthful MJ/day; the V3 source-bound producer alone divides
+by 0.04184 before filling the unchanged shared historical raw-Ly field.
+
+Raw stdout/stderr/exit for the final runner focused test are retained in
+`raw/runner.stdout`, `raw/runner.stderr`, and `raw/runner.exit` (exit 0).
+
+First relevant failure corrected:
+The initial focused test compile exposed four existing test-only DirectNativeGroundDayIdentity literals missing the already-present calendar_date field. Added the date to those fixture identities; rerun passed.

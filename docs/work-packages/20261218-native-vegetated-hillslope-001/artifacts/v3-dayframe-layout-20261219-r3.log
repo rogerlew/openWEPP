@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4pqz.rs:446:14
+    |
+446 |           Some(DirectEvapotranspirationComputeShadowProjection {
+    |  _________----_^
+    | |         |
+    | |         arguments to this enum variant are incorrect
+447 | |             lane_index,
+448 | |             day_index,
+449 | |             soil_water_before_root_uptake_m: 0.765_625,
+...   |
+463 | |             layer_state_after_root_uptake: vec![layer(0.5, 0.0625), layer(0.25, 0.03125)],
+464 | |         });
+    | |_________^ expected `Box<...>`, found `DirectEvapotranspirationComputeShadowProjection`
+    |
+    = note: expected struct `Box<DirectEvapotranspirationComputeShadowProjection>`
+               found struct `DirectEvapotranspirationComputeShadowProjection`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: the type constructed contains `DirectEvapotranspirationComputeShadowProjection` due to the type of the argument passed
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4pqz.rs:446:9
+    |
+446 |            Some(DirectEvapotranspirationComputeShadowProjection {
+    |   _________^    -
+    |  |______________|
+447 | ||             lane_index,
+448 | ||             day_index,
+449 | ||             soil_water_before_root_uptake_m: 0.765_625,
+...   ||
+463 | ||             layer_state_after_root_uptake: vec![layer(0.5, 0.0625), layer(0.25, 0.03125)],
+464 | ||         });
+    | ||_________-^
+    | |__________|
+    |            this argument influences the type of `Some`
+note: tuple variant defined here
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/option.rs:608:4
+help: store this in the heap by calling `Box::new`
+    |
+446 ~         Some(Box::new(DirectEvapotranspirationComputeShadowProjection {
+447 |             lane_index,
+...
+463 |             layer_state_after_root_uptake: vec![layer(0.5, 0.0625), layer(0.25, 0.03125)],
+464 ~         }));
+    |
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error

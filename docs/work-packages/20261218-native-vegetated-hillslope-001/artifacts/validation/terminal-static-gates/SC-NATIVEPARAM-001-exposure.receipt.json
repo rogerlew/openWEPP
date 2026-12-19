@@ -1,0 +1,12 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "tools/check_sc_binding_exposure.py",
+    "--strict",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T11:50:19.550425+00:00",
+  "end_utc": "2026-12-19T11:50:19.577971+00:00",
+  "exit": 0
+}

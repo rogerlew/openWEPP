@@ -1,0 +1,7 @@
+command=python3 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py --self-check
+stdout={
+  "status": "ORACLE SELF-CHECK ONLY: independent golden vectors plus NG50 replay/underflow perturbation rejection; not runtime qualification"
+}
+exit=0
+script_sha256=f7707f6df4ecaba4e84f67a04872a849352e46b6c0f617080bfd71d421a583a6
+scope=static component-oracle self-check only; no actual V5 sinks were supplied or qualified.

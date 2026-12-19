@@ -1,0 +1,25 @@
+{
+  "build_patch_sha256": "c4a64547a0574b71f32f52f6ccca967a0dc65e146ecf41f8b2e6224f4b67d7ca",
+  "recovery_patch_sha256": "a1ec788b44d6ca16d61f5f014d5e3304022c4906ce9652c4fee11b52354f3125",
+  "build_files": 29,
+  "recovery_files": 34,
+  "overlap_mismatches": [],
+  "build_only": [
+    "a/.gitattributes b/.gitattributes",
+    "a/docs/ROADMAP.md b/docs/ROADMAP.md",
+    "a/docs/work-packages/20261218-native-vegetated-hillslope-001/package.md b/docs/work-packages/20261218-native-vegetated-hillslope-001/package.md"
+  ],
+  "recovery_only": [
+    "a/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/native-material-golden.json b/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/native-material-golden.json",
+    "a/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited/case.run b/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited/case.run",
+    "a/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited/input.json b/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited/input.json",
+    "a/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient/case.run b/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient/case.run",
+    "a/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient/input.json b/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient/input.json",
+    "a/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/limited/native-days/2026121801/lane-000/day-1.json b/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/limited/native-days/2026121801/lane-000/day-1.json",
+    "a/tests/fixtures/native_supplied/README.md b/tests/fixtures/native_supplied/README.md",
+    "a/tests/fixtures/native_supplied/v3_engineering_forcing.json b/tests/fixtures/native_supplied/v3_engineering_forcing.json"
+  ],
+  "prior_complete_patch_sha256": "9cfbb60c4cec584790ab816b19a07284aafc9b77ec8be34291a03aaed1f310e5",
+  "supplemental_asset_mismatches": [],
+  "custody_correction": "The release-build bare Git diff omitted eight already-staged new assets. It is not a complete standalone source archive. Complete recovery is base plus terminal-source-capture/recovery/implementation.patch. Every omitted asset exactly matches the prior complete frozen-r2 source capture; all overlapping build/recovery source sections match. The actual r3 run also captures Git diff against HEAD including staged inputs."
+}

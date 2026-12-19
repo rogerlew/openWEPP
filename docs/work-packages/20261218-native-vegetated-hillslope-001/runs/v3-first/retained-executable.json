@@ -1,0 +1,8 @@
+{
+  "binary_sha256": "fadc143fb32170f87627f659e1f2a51ff79d71f0ca7f6d43884c1df6fe608feb",
+  "path": "openwepp-cli-hill",
+  "retention": "Local recoverable engineering-probe executable; not qualified for production or remote publication",
+  "owner": "20261218-native-vegetated-hillslope-001 principal",
+  "release_condition": "Qualified correction and acceptance evidence supersedes this failure, or owner releases recovery obligation",
+  "source_limit": "Base44f07f194 plus evolving uncommitted implementation; exact source diff at build was not captured. Binary and current failed input retained; do not claim an exact-source build seal."
+}

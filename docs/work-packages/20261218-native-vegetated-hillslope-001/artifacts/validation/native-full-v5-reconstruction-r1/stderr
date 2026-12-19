@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 811, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 782, in main
+    limited = [validate_sink(x, "limited") for x in json.loads(args.limited.read_text())]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 639, in validate_sink
+    demand_liquid = demand_stage_liquid(sink["diagnostics"]["hourly"], v["uptake"], arm)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 256, in demand_stage_liquid
+    raise ValueError(f"{arm}: phase-active PMET stage requires retained thermal-post phase proof")
+ValueError: limited: phase-active PMET stage requires retained thermal-post phase proof

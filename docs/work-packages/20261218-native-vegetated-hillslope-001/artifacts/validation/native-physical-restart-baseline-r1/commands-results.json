@@ -1,0 +1,24 @@
+[
+  {
+    "label": "limited-stop",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-physical-r1/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-physical-restart-baseline-r1/limited",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-physical-restart-baseline-r1/limited/output",
+      "--policy",
+      "compat",
+      "--supplied-native-stop-after-commit"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "expected_exit": 0,
+    "binary_sha256": "08530e462bafc74d8d10ca479adbbf26a7f47465471781c95ed6acdcaac15025",
+    "wall_s": 0.2671426250017248,
+    "user_cpu_s": 0.25483500000000003,
+    "system_cpu_s": 0.0010030000000000039
+  }
+]

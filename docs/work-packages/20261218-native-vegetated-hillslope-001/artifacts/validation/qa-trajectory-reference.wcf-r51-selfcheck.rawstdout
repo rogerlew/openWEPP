@@ -1,0 +1,7 @@
+command=python3 -m py_compile docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py && python3 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py --self-check
+stdout={
+  "status": "ORACLE SELF-CHECK ONLY: independent golden vectors plus NG50 replay/underflow perturbation rejection; not runtime qualification"
+}
+exit=0
+script_sha256=b883b8cdbc3a7512271303f885c618e29e3290e9bb05cc149156421db2463149
+scope=Static NG51/NP25 WCF oracle component replay (below/equal/above R0, positive-I and zero-W/positive-I); no actual V5 sink trajectory was supplied or qualified.

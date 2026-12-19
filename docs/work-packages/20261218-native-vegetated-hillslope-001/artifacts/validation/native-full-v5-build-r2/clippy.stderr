@@ -1,0 +1,251 @@
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+    Checking openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-comparator-metadata)
+    Checking openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-plant-phenology)
+    Checking openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-legacy-bridge)
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+    Checking openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+error: binding's name is too similar to existing binding
+   --> crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs:891:9
+    |
+891 |     let residue_orater = validate_projection_non_negative(
+    |         ^^^^^^^^^^^^^^
+    |
+note: existing binding defined here
+   --> crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs:885:9
+    |
+885 |     let residue_oratea = validate_projection_non_negative(
+    |         ^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+    = note: `-D clippy::similar-names` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::similar_names)]`
+
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs:240:18
+    |
+240 |         weather: DirectNativeAnnualGrowthWeather,
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+240 |         weather: &DirectNativeAnnualGrowthWeather,
+    |                  +
+
+error: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs:757:32
+    |
+757 |                         value: seed.rtyp as f64,
+    |                                ^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+    = note: `-D clippy::cast-precision-loss` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_precision_loss)]`
+
+error: this function has too many lines (104/100)
+   --> crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:813:5
+    |
+813 | /     fn validate_published_parts_mode(
+814 | |         binding: &Binding,
+815 | |         identity: &SuppliedNativeEnvelopeDayIdentity,
+816 | |         requests: &[SuppliedNativeEnvelopeRequest],
+817 | |         rain_receipts: &[SuppliedNativeEnvelopeRainReceipt],
+818 | |         vegetated: bool,
+819 | |     ) -> Result<(), SuppliedNativeDayEnvelopeError> {
+    | |___________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (139/100)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:175:1
+    |
+175 | / pub fn native_material_transition(
+176 | |     input: NativeMaterialTransitionInput,
+177 | | ) -> Result<NativeMaterialTransition, DirectRuntimeError> {
+    | |_________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (126/100)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:469:5
+    |
+469 | /     pub fn advance(
+470 | |         self,
+471 | |         standing_environment: f64,
+472 | |         flat_environment: f64,
+...   |
+476 | |         active_cohort_count: u8,
+477 | |     ) -> Result<CroplandResidueCustodyUpdate, DirectRuntimeError> {
+    | |_________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this boolean expression can be simplified
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:677:12
+    |
+677 |           if !liquid_m.is_finite()
+    |  ____________^
+678 | |             || liquid_m < 0.0
+679 | |             || !depth_m.is_finite()
+680 | |             || depth_m.to_bits() != 0.05_f64.to_bits()
+681 | |             || !porosity.is_finite()
+682 | |             || !(0.0 < porosity && porosity <= 1.0)
+    | |___________________________________________________^ help: try: `!(liquid_m.is_finite() && liquid_m >= 0.0 && depth_m.is_finite() && depth_m.to_bits() == 0.05_f64.to_bits() && porosity.is_finite() && 0.0 < porosity && porosity <= 1.0)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+    = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: casting `usize` to `u32` may truncate the value on targets with 64-bit wide pointers
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:716:26
+    |
+716 |             layer_index: index as u32,
+    |                          ^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+    = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+help: ... or use `try_from` and handle the error accordingly
+    |
+716 -             layer_index: index as u32,
+716 +             layer_index: u32::try_from(index),
+    |
+
+error: this function has too many arguments (13/7)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:638:1
+    |
+638 | / pub fn derive_pmet_atmospheric(
+639 | |     runtime_day_of_year: u16,
+640 | |     radiation_ly: f64,
+641 | |     wind_m_s: f64,
+...   |
+651 | |     radpot_ly: Option<f64>,
+652 | | ) -> Result<DirectPmetAtmosphericResult, DirectRuntimeError> {
+    | |____________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: manual implementation of `midpoint` which can overflow
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:683:11
+    |
+683 |         * (((temperature_max_c + 273.2).powi(4) + (temperature_min_c + 273.2).powi(4)) / 2.0)
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use `f64::midpoint` instead: `f64::midpoint((temperature_max_c + 273.2).powi(4), (temperature_min_c + 273.2).powi(4))`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_midpoint
+    = note: `-D clippy::manual-midpoint` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_midpoint)]`
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3472:13
+     |
+3472 |             use sha2::Digest;
+     |             ^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+     = note: `-D clippy::items-after-statements` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: this function has too many lines (162/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3632:5
+     |
+3632 | /     pub fn install_native_cropland_residue_seed(
+3633 | |         &mut self,
+3634 | |         seed: crate::runtime_inputs::DirectNativeCroplandResidueSeed,
+3635 | |     ) -> Result<(), DirectRuntimeError> {
+     | |_______________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this argument is passed by value, but not consumed in the function body
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3634:15
+     |
+3634 |         seed: crate::runtime_inputs::DirectNativeCroplandResidueSeed,
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: or consider marking this type as `Copy`
+    --> crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs:28:1
+     |
+  28 | pub struct DirectNativeCroplandResidueSeed {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+help: consider taking a reference instead
+     |
+3634 |         seed: &crate::runtime_inputs::DirectNativeCroplandResidueSeed,
+     |               +
+
+error: this function has too many lines (106/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1787:5
+     |
+1787 | /     pub fn prepare_supplied_native_annual_biology(
+1788 | |         frame: &DirectRunFrame,
+1789 | |         weather: crate::runtime_inputs::DirectNativeAnnualGrowthWeather,
+1790 | |     ) -> Result<DirectSuppliedNativeAnnualBiology, DirectRuntimeError> {
+     | |______________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (287/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1903:5
+     |
+1903 | /     pub fn run_supplied_native_v3_daily_packet(
+1904 | |         &self,
+1905 | |         frame: &mut DirectRunFrame,
+1906 | |         packet: &DirectPublicationDayInput,
+1907 | |         envelope: &crate::supplied_native_contract::SuppliedNativeDayEnvelope,
+1908 | |         biology_seal: DirectSuppliedNativeAnnualBiology,
+1909 | |     ) -> Result<crate::direct_runtime::DirectVegetatedNativeDailyResult, DirectRuntimeError> {
+     | |____________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this argument is passed by value, but not consumed in the function body
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1908:23
+     |
+1908 |         biology_seal: DirectSuppliedNativeAnnualBiology,
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+help: consider taking a reference instead
+     |
+1908 |         biology_seal: &DirectSuppliedNativeAnnualBiology,
+     |                       +
+
+error: assigning the result of `Clone::clone()` may be inefficient
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/native_pmet.rs:812:13
+    |
+812 |             audit.uptake = swu.audit_layers.clone();
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use `clone_from()`: `audit.uptake.clone_from(&swu.audit_layers)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#assigning_clones
+    = note: `-D clippy::assigning-clones` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::assigning_clones)]`
+
+error: this function has too many lines (141/100)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:2900:5
+     |
+2900 | /     pub(crate) fn consume_dry_residue_event(
+2901 | |         &mut self,
+2902 | |         event: &NativeGroundDryResidueEvent,
+2903 | |     ) -> Result<NativeGroundDryResidueEventReport, NativeGroundError> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 18 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 18 previous errors

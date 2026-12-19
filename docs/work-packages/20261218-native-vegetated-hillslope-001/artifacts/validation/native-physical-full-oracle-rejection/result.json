@@ -1,0 +1,4 @@
+{
+  "expected_incomplete_schema_rejection": true,
+  "exit": 1
+}

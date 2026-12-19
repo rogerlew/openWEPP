@@ -1,0 +1,6 @@
+{
+  "harness_exit": 1,
+  "first_failed_assertion": "Missing unique external checkpoint receipt",
+  "observed": "CLI stop flag returned exit0, emitted no checkpoint receipt, and published both days",
+  "claim": "V3 restart baseline FAIL; no resume attempted"
+}

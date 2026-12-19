@@ -1,0 +1,30 @@
+[
+  {
+    "label": "request-provider",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-physical-r1/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-physical-admission-baseline-r1/request-provider",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-physical-admission-baseline-r1/request-provider/output",
+      "--policy",
+      "compat"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "input_sha256": "ce855aa643e7dd5c17191da79fa02adf3e2fd95d6a997c1c57081a83cab528b7",
+    "binary_sha256": "08530e462bafc74d8d10ca479adbbf26a7f47465471781c95ed6acdcaac15025",
+    "exit": 1,
+    "typed_stderr": "CLIHILL-E-021 supplied-native Direct runtime failure: direct runtime field native_ground_day_input.provider_area violates its direct-domain constraints\n",
+    "published_files": [
+      "native-days/2026121801/lane-000/day-1.json",
+      "native-days/2026121801/lane-000/day-1.manifest.json"
+    ],
+    "final_manifest_exists": false,
+    "passed": false,
+    "wall_s": 0.13694679498439655,
+    "user_cpu_s": 0.129303,
+    "system_cpu_s": 0.002003999999999999
+  }
+]

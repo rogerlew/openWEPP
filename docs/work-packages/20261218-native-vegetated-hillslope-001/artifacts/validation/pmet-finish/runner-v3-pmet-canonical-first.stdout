@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+
+running 1 test
+test hillslope::supplied_native::tests::v3_pmet_source_demand_uses_the_canonical_atmospheric_producer ... FAILED
+
+failures:
+
+---- hillslope::supplied_native::tests::v3_pmet_source_demand_uses_the_canonical_atmospheric_producer stdout ----
+
+thread 'hillslope::supplied_native::tests::v3_pmet_source_demand_uses_the_canonical_atmospheric_producer' (3007943) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:2785:9:
+assertion `left == right` failed
+  left: 4605341696075943749
+ right: 4607387957344823202
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    hillslope::supplied_native::tests::v3_pmet_source_demand_uses_the_canonical_atmospheric_producer
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 353 filtered out; finished in 0.01s
+

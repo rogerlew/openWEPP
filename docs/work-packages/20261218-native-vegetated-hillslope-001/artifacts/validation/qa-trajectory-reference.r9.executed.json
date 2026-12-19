@@ -1,0 +1,11 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py",
+    "--self-check"
+  ],
+  "utc": "2026-12-19T10:38:40.300822+00:00",
+  "exit": 0,
+  "sha256": "01140af3b1393511100ea80c352dad42823a153e9e5139ba2fd4887a6f148378",
+  "unchanged": true
+}

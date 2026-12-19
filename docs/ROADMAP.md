@@ -33,15 +33,28 @@ source commit `2814d1370`. Source publication and all 14 remote LFS objects are
 verified; the package records the final evidence-only follow-up.
 Legacy defaults and the ten inherited dependency adoption/release holds remain.
 
-**Principal decision, 2026-12-18 Pacific.** Recovery has used 53.2167
-active hours including the publication reserve. Snow now reaches bare
-ground in the frozen two-day job. The ordinary supplied path still requires
-zero root depth and leaf area. A vegetated job is the next functional test.
+**Vegetated scientific checkpoint, 2026-12-19 UTC; implementation HOLD.** The
+[vegetated hillslope package](work-packages/20261218-native-vegetated-hillslope-001/package.md)
+completes both frozen two-day annual-wheat cases. Independent reconstruction
+passes growth, two-layer uptake, prior-day stress feedback, Plant heat, material
+history, all nine day-three seed values and mass/energy closure. Whole-run wall
+time is about 0.24 s limited and 0.55 s sufficient, without broader deployment
+qualification. The corrected CLI passes31/31 admission negatives; full regression
+passes3,135 tests with42 existing skips. Strict V5 readback, trusted V3 restart/
+failure recovery, source findings and red A0/format/lint gates remain unmet.
+The eight-hour attempt preserves evidence and a complete unqualified source patch;
+no vegetated runtime implementation is activated by the evidence-only publication.
 
-1. Execute the [vegetated hillslope ExecPlan](work-packages/20261218-native-vegetated-hillslope-001/package.md)
-   within the proposed eight active hours. Demonstrate nonzero growth and
-   water uptake, prior-day stress feedback and fresh-process restart on
-   one snow-free annual crop with an external canopy boundary.
+**Principal decision, 2026-12-19 UTC.** Recovery entered this attempt at53.2167
+active hours; the package records final charged effort. Qualified snow delivery
+and the bounded wheat scientific checkpoint are preserved separately from the
+remaining functional-delivery requirements.
+
+1. Continue the [vegetated hillslope ExecPlan](work-packages/20261218-native-vegetated-hillslope-001/package.md)
+   from verified recovery in a newly authorized bounded window. Complete strict
+   readback, trusted fresh-process restart/fault recovery, source corrections
+   and final qualification without weakening scientific acceptance.
+
 2. Close remaining management and residue transfers. Connect multiple OFEs
    with verified water and heat transfers, daily user outputs and restart
    through the CLI and supervised worker. Reforecast from the crop result.

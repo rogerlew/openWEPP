@@ -1,0 +1,11 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0063]: missing field `v3_weather_binding` in initializer of `openwepp_hillslope_orchestrator::DirectNativeGroundHourlyDayInput`
+    --> crates/openwepp-runner/src/hillslope/tests03/rme.rs:1056:53
+     |
+1056 |         day.native_ground_day_input = Some(Box::new(DirectNativeGroundHourlyDayInput {
+     |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `v3_weather_binding`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error

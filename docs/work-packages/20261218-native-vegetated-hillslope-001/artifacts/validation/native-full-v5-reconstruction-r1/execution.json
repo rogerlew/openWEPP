@@ -1,0 +1,35 @@
+{
+  "utc": "2026-12-19T10:42:31.713274+00:00",
+  "inputs": {
+    "limited": [
+      {
+        "path": "docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/limited/native-days/2026121801/lane-000/day-1.json",
+        "sha256": "4dbc0d03e9d990ac88ac6c7d448118049dacc0378ff497459dfe6769832d4646"
+      },
+      {
+        "path": "docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/limited/native-days/2026121801/lane-000/day-2.json",
+        "sha256": "71c1f5ba7518d5e731410a241e190d023b13c8e264b75ee872ac3dd89e1294ae"
+      }
+    ],
+    "sufficient": [
+      {
+        "path": "docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/sufficient/native-days/2026121801/lane-000/day-1.json",
+        "sha256": "1529b53b2a07ec34c2f7dce4236f41a529aeb3e2c20bc60d5d5f873dcd336538"
+      },
+      {
+        "path": "docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/sufficient/native-days/2026121801/lane-000/day-2.json",
+        "sha256": "535b5f5b071775a29ef99368f01c4f36963e0711adbc458c54b61fe4abd1f874"
+      }
+    ]
+  },
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py",
+    "--limited",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-full-v5-reconstruction-r1/limited.json",
+    "--sufficient",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-full-v5-reconstruction-r1/sufficient.json"
+  ],
+  "oracle_sha256": "01140af3b1393511100ea80c352dad42823a153e9e5139ba2fd4887a6f148378",
+  "exit": 1
+}

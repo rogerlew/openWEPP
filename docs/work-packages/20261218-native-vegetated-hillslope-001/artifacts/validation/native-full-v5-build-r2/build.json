@@ -1,0 +1,16 @@
+{
+  "base": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "build_command": "tools/dev/develop bash -c: CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill",
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "checks": {
+    "reader": 0,
+    "material": 0,
+    "clippy": 101,
+    "build": 0
+  },
+  "source_before_sha256": "28173d056b0074fefb106c45d146f74f346a23f2769977fa241ca64d67332b6f",
+  "source_after_sha256": "28173d056b0074fefb106c45d146f74f346a23f2769977fa241ca64d67332b6f",
+  "run_source_sha256": "28173d056b0074fefb106c45d146f74f346a23f2769977fa241ca64d67332b6f",
+  "binary_sha256": "f1f12dd7b47136771c631ec8dd5d1e480fb9962f966f9f0679ae4be860844931",
+  "source_unchanged_through_build_and_run": true
+}

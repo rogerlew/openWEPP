@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.51s
+────────────
+ Nextest run ID 351006af-17cf-4714-8a95-3b069916de59 with nextest profile: default
+    Starting 1 test across 7 binaries (962 tests skipped)
+       START [         ] (1/1) openwepp-hillslope-orchestrator runtime_inputs::cqr_row3_management_tests::canonical_winter_wheat_ofe_one_has_positive_source_bound_initial_biology
+
+running 1 test
+winter-wheat initial: biomass=0.04291222140657879 lai=0.47196524437101250 root_depth_m=0.03019893665638320 root_mass=0.01072805535164470 canopy_cover=0.20000000000000001
+test runtime_inputs::cqr_row3_management_tests::canonical_winter_wheat_ofe_one_has_positive_source_bound_initial_biology ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 935 filtered out; finished in 0.00s
+
+        PASS [   0.009s] (1/1) openwepp-hillslope-orchestrator runtime_inputs::cqr_row3_management_tests::canonical_winter_wheat_ofe_one_has_positive_source_bound_initial_biology
+────────────
+     Summary [   0.011s] 1 test run: 1 passed, 962 skipped

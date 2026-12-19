@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "bash",
+    "tools/release/check_science_contract_admission.sh",
+    "--base-ref",
+    "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+    "--worktree"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T11:50:16.585222+00:00",
+  "end_utc": "2026-12-19T11:50:16.856412+00:00",
+  "exit": 1
+}

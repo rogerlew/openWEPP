@@ -1,0 +1,149 @@
+{
+  "crop_fields": {
+    "cf": {
+      "bits": "0x401599ddc1e7967d",
+      "value": 5.40026
+    },
+    "fact": {
+      "bits": "0x3fefae147ae147ae",
+      "value": 0.99
+    },
+    "oratea_per_day": {
+      "bits": "0x3f816872b020c49c",
+      "value": 0.0085
+    },
+    "orater_per_day": {
+      "bits": "0x3f816872b020c49c",
+      "value": 0.0085
+    }
+  },
+  "dry_projection": {
+    "dry_capacity_j_m2_k": {
+      "bits": "0x4044a912ef5887ce",
+      "value": 41.32089034865167
+    },
+    "dry_density_kg_m3": {
+      "bits": "0x403e000000000000",
+      "value": 30.0
+    },
+    "dry_depth_m": {
+      "bits": "0x3f56911445bc95fa",
+      "value": 0.0013773630116217226
+    },
+    "flat_mass_kg_m2": {
+      "bits": "0x3fa528030160cc9a",
+      "value": 0.041320890348651676
+    },
+    "formula": "flat=w*ridge+(1-w)*rill; dz=flat/rho; Md=dz*rho; Cd=Md*c",
+    "projection_residual_kg_m2": {
+      "bits": "0x0000000000000000",
+      "value": 0.0
+    },
+    "sealed_md_kg_m2": {
+      "bits": "0x3fa528030160cc9a",
+      "value": 0.041320890348651676
+    }
+  },
+  "evidence_class": "Static independent source reconstruction; no production output, parser acceptance, or runtime qualification.",
+  "extraction_errors": [],
+  "generated_input_geometry_check": {
+    "bits_match": true,
+    "conclusion": "consistent: hollow-residue factor .3 in res_dp gives effective 30 kg m-3 and source flat mass produces the supplied depth.",
+    "input_litter_depth_m": {
+      "bits": "0x3f56911445bc95fa",
+      "value": 0.0013773630116217226
+    },
+    "source_reconstructed_depth_m": {
+      "bits": "0x3f56911445bc95fa",
+      "value": 0.0013773630116217226
+    }
+  },
+  "initial_pools_canonical_order": [
+    {
+      "physical_kg_m2": {
+        "bits": "0x0000000000000000",
+        "value": 0.0
+      },
+      "pool": "standing"
+    },
+    {
+      "physical_kg_m2": {
+        "bits": "0x3fa528030160cc9a",
+        "value": 0.041320890348651676
+      },
+      "pool": "rill"
+    },
+    {
+      "physical_kg_m2": {
+        "bits": "0x3fa528030160cc9a",
+        "value": 0.041320890348651676
+      },
+      "pool": "ridge"
+    },
+    {
+      "physical_kg_m2": {
+        "bits": "0x3fb999999999999a",
+        "value": 0.1
+      },
+      "pool": "buried"
+    },
+    {
+      "physical_kg_m2": {
+        "bits": "0x3fd999999999999a",
+        "value": 0.4
+      },
+      "pool": "root"
+    }
+  ],
+  "normalization": {
+    "imodel": 1,
+    "interrill_weight": {
+      "bits": "0x3feb333333333333",
+      "value": 0.85
+    },
+    "note": "imodel is execution mode, not a field in the management bytes; rspace/width raw values and normalization are separately retained.",
+    "ridge_cover": {
+      "bits": "0x3fc999999999999a",
+      "value": 0.2
+    },
+    "rill_cover": {
+      "bits": "0x3fc999999999999a",
+      "value": 0.2
+    },
+    "rspace_m": {
+      "bits": "0x3ff0000000000000",
+      "value": 1.0
+    },
+    "width_m": {
+      "bits": "0x3fc3333333333333",
+      "value": 0.15
+    }
+  },
+  "raw_initial_record": {
+    "buried_kg_m2": 0.1,
+    "dead_root_kg_m2": 0.4,
+    "imngm2": 1,
+    "iresd": 1,
+    "rfcum_mm": 175.0,
+    "rhini_m": 0.02,
+    "rill_cover": 0.2,
+    "rrini_m": 0.01,
+    "rspace_m": 0.0,
+    "rtyp": 1,
+    "snow_depth_m": 0.0,
+    "thaw_depth_m": 0.0,
+    "tillage_depth_1_m": 0.1,
+    "tillage_depth_2_m": 0.2,
+    "width_m": 0.0
+  },
+  "source": {
+    "crop": "Whe_27068",
+    "path": "tests/fixtures/infile/management/canonical_rotation_nonzero_98_4.man",
+    "pinned_infile_for": "infile.for:524-540,760-795,1338-1423",
+    "pinned_init1_for": "init1.for:131-134,295-300",
+    "pinned_res_dp_for": "res_dp.for:88-125",
+    "selected_ofe": 1,
+    "selected_year": 1,
+    "sha256": "45b9d4e249c8371344c396ec05a9ca24ede4d59d0631e3b1c56907d2a011fd1d"
+  }
+}

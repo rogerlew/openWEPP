@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 644, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 615, in main
+    limited = [validate_sink(x, "limited") for x in json.loads(args.limited.read_text())]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 464, in validate_sink
+    closed(sink, V5, arm)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 56, in closed
+    require(obj, fields, where)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py", line 52, in require
+    raise ValueError("missing required retained evidence: " + ", ".join(missing))
+ValueError: missing required retained evidence: limited.version, limited.sink_id, limited.binding, limited.requests, limited.rain_receipts, limited.initial_state, limited.final_state, limited.authoritative, limited.diagnostics, limited.residuals, limited.parameters_before, limited.parameters_after, limited.vegetation, limited.material, limited.next_day_seed

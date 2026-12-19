@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+
+running 2 tests
+test hillslope::supplied_native::tests::v3_biology_seal_uses_402_raw_ly_and_source_wheat_state ... ok
+test hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 348 filtered out; finished in 0.03s
+

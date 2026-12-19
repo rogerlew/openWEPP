@@ -1,0 +1,3951 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-vegetated-r2-validation/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-vegetated-r2-validation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 52.04s
+────────────
+ Nextest run ID 11f9187e-28c2-43ca-8fc7-5686c03b4b76 with nextest profile: full
+    Starting 3133 tests across 224 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   6.175s] (  97/3133) openwepp::assurance_v2_source_contract paths_symlinks_and_special_entries_fail_closed
+  stdout ───
+
+    running 1 test
+    test paths_symlinks_and_special_entries_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        paths_symlinks_and_special_entries_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 6.17s
+
+  stderr ───
+
+    thread 'paths_symlinks_and_special_entries_fail_closed' (3242313) panicked at tests/integration/assurance_v2_source_contract.rs:464:52:
+    bind result socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1475/3133) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::supplied_native_v3_requires_retained_management_receipt_before_growth
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::supplied_native_v3_requires_retained_management_receipt_before_growth ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::supplied_native_v3_requires_retained_management_receipt_before_growth
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 951 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::supplied_native_v3_requires_retained_management_receipt_before_growth' (3328985) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:11025:9:
+    assertion failed: matches!(DirectFrameExecutor::prepare_supplied_native_annual_biology(&frame,
+        weather),
+        Err(DirectRuntimeError::DirectDomainViolation
+        { field: "supplied_native_v3.management_receipt" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2063/3133) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+  stdout ───
+
+    running 1 test
+    R7B type sizes: DirectRunConstructorInputs=72; DirectLaneConstructorInputs=1216; DirectDayConstructorInputs=3968; DirectRunFrame=416; DirectLaneFrame=1768; DirectDayFrame=15664
+    test tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 951 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded' (3330389) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1593:5:
+    assertion failed: day_frame <= 15_600
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  39.640s] (2764/3133) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay
+  stdout ───
+
+    running 1 test
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 17.16s
+
+    test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 39.63s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay' (3332699) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3046:18:
+    checkpoint-ready receipt
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2765/3133) openwepp-runner hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn' (3332873) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3105:59:
+    file copy should succeed: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.008s] (2766/3133) openwepp-runner hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction' (3332877) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:230:33:
+    create WAT5 test output directory: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2775/3133) openwepp-runner hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges' (3332893) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2777/3133) openwepp-runner hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest' (3332897) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2778/3133) openwepp-runner hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest' (3332899) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2779/3133) openwepp-runner hillslope::tests::r7e_default_candidate_uses_direct_production_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_uses_direct_production_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_uses_direct_production_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_uses_direct_production_manifest' (3332901) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2787/3133) openwepp-runner hillslope::tests::r7g_runfile_mode_uses_sibling_snow_and_frost_sidecars
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7g_runfile_mode_uses_sibling_snow_and_frost_sidecars ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7g_runfile_mode_uses_sibling_snow_and_frost_sidecars
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7g_runfile_mode_uses_sibling_snow_and_frost_sidecars' (3332917) panicked at crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:173:35:
+    temp sidecar directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  21.868s] (2792/3133) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 21.86s
+
+  stderr ───
+
+    thread 'hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes' (3332721) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:4055:33:
+    actual opt-in p313 execution must complete the full trajectory: CLIHILL-E-016 failed writing manifest /tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/baseline_idat_tlive_p313_day74_1797679775737166048/baseline-idat-tlive-day74-output/.openwepp_hillslope_run_manifest.json.openwepp-3332720-1797679775751460670.stage: No space left on device (os error 28)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  29.605s] (2805/3133) openwepp-runner hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 29.60s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly' (3332710) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2068:18:
+    isolated test binary: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2806/3133) openwepp-runner hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding' (3332958) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3105:59:
+    file copy should succeed: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2811/3133) openwepp-runner hillslope::tests::selected_startup_tillage_oracle_pair_reaches_actual_residue_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::selected_startup_tillage_oracle_pair_reaches_actual_residue_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::selected_startup_tillage_oracle_pair_reaches_actual_residue_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::selected_startup_tillage_oracle_pair_reaches_actual_residue_consumer' (3332969) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2813/3133) openwepp-runner hillslope::tests::selected_startup_rejects_non_v9002_soil_instead_of_using_compatibility_seed
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::selected_startup_rejects_non_v9002_soil_instead_of_using_compatibility_seed ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::selected_startup_rejects_non_v9002_soil_instead_of_using_compatibility_seed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::selected_startup_rejects_non_v9002_soil_instead_of_using_compatibility_seed' (3332971) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2816/3133) openwepp-runner hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys' (3332977) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2817/3133) openwepp-runner hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful' (3332979) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.008s] (2818/3133) openwepp-runner hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes' (3332983) panicked at crates/openwepp-runner/src/hillslope/tests03/stage3_evaluation_publication_parity.rs:62:32:
+    create publication parity directory: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2822/3133) openwepp-runner hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set' (3332992) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2837/3133) openwepp-runner release::tests::lint_release_directory_accepts_valid_candidates_and_ignores_non_candidates
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_accepts_valid_candidates_and_ignores_non_candidates ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_accepts_valid_candidates_and_ignores_non_candidates
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_accepts_valid_candidates_and_ignores_non_candidates' (3333021) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2838/3133) openwepp-runner release::tests::lint_release_directory_reports_hbp_pair_mismatch_after_candidate_scan
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_hbp_pair_mismatch_after_candidate_scan ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_hbp_pair_mismatch_after_candidate_scan
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_hbp_pair_mismatch_after_candidate_scan' (3333023) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2839/3133) openwepp-runner release::tests::lint_release_directory_reports_invalid_binary_name_before_sidecar_read
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_invalid_binary_name_before_sidecar_read ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_invalid_binary_name_before_sidecar_read
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_invalid_binary_name_before_sidecar_read' (3333024) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2840/3133) openwepp-runner release::tests::lint_release_directory_reports_missing_sidecar_for_candidate
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_missing_sidecar_for_candidate ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_missing_sidecar_for_candidate
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_missing_sidecar_for_candidate' (3333025) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2841/3133) openwepp-runner release::tests::m09_public_sidecar_validation_preserves_fail_closed_priority
+  stdout ───
+
+    running 1 test
+    test release::tests::m09_public_sidecar_validation_preserves_fail_closed_priority ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::m09_public_sidecar_validation_preserves_fail_closed_priority
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::m09_public_sidecar_validation_preserves_fail_closed_priority' (3333029) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2842/3133) openwepp-runner release::tests::lint_release_directory_reports_sidecar_binary_name_mismatch
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_sidecar_binary_name_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_sidecar_binary_name_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_sidecar_binary_name_mismatch' (3333031) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2843/3133) openwepp-runner release::tests::lint_release_directory_reports_no_release_candidates_after_filtering
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_no_release_candidates_after_filtering ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_no_release_candidates_after_filtering
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_no_release_candidates_after_filtering' (3333032) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2846/3133) openwepp-runner release::tests::write_release_sidecar_reuses_fresh_sidecar_without_rewrite
+  stdout ───
+
+    running 1 test
+    test release::tests::write_release_sidecar_reuses_fresh_sidecar_without_rewrite ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::write_release_sidecar_reuses_fresh_sidecar_without_rewrite
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::write_release_sidecar_reuses_fresh_sidecar_without_rewrite' (3333039) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2847/3133) openwepp-runner release::tests::write_release_sidecar_rewrites_when_binary_is_newer
+  stdout ───
+
+    running 1 test
+    test release::tests::write_release_sidecar_rewrites_when_binary_is_newer ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::write_release_sidecar_rewrites_when_binary_is_newer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::write_release_sidecar_rewrites_when_binary_is_newer' (3333041) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2849/3133) openwepp-runner watershed_wat::tests::build_handles_absent_and_partial_wat_sibling_inventories
+  stdout ───
+
+    running 1 test
+    test watershed_wat::tests::build_handles_absent_and_partial_wat_sibling_inventories ... FAILED
+
+    failures:
+
+    failures:
+        watershed_wat::tests::build_handles_absent_and_partial_wat_sibling_inventories
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_wat::tests::build_handles_absent_and_partial_wat_sibling_inventories' (3333045) panicked at crates/openwepp-runner/src/watershed_wat.rs:1291:36:
+    fixture directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2850/3133) openwepp-runner watershed_wat::tests::build_rejects_non_finite_aggregated_area
+  stdout ───
+
+    running 1 test
+    test watershed_wat::tests::build_rejects_non_finite_aggregated_area ... FAILED
+
+    failures:
+
+    failures:
+        watershed_wat::tests::build_rejects_non_finite_aggregated_area
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_wat::tests::build_rejects_non_finite_aggregated_area' (3333047) panicked at crates/openwepp-runner/src/watershed_wat.rs:1384:36:
+    fixture directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2851/3133) openwepp-runner watershed_wat::tests::build_reads_wat_parquet_and_publishes_daily_rows
+  stdout ───
+
+    running 1 test
+    test watershed_wat::tests::build_reads_wat_parquet_and_publishes_daily_rows ... FAILED
+
+    failures:
+
+    failures:
+        watershed_wat::tests::build_reads_wat_parquet_and_publishes_daily_rows
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_wat::tests::build_reads_wat_parquet_and_publishes_daily_rows' (3333048) panicked at crates/openwepp-runner/src/watershed_wat.rs:1325:36:
+    fixture directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2857/3133) openwepp-runner watershed_wat::tests::read_wat_file_reports_open_read_and_schema_failures
+  stdout ───
+
+    running 1 test
+    test watershed_wat::tests::read_wat_file_reports_open_read_and_schema_failures ... FAILED
+
+    failures:
+
+    failures:
+        watershed_wat::tests::read_wat_file_reports_open_read_and_schema_failures
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_wat::tests::read_wat_file_reports_open_read_and_schema_failures' (3333061) panicked at crates/openwepp-runner/src/watershed_wat.rs:1355:36:
+    fixture directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2858/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress
+  stdout ───
+
+    running 1 test
+    test wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress' (3333063) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2859/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer
+  stdout ───
+
+    running 1 test
+    test mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer ... FAILED
+
+    failures:
+
+    failures:
+        mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer' (3333062) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2860/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11c_hourly_routing_sanity_matrix
+  stdout ───
+
+    running 1 test
+    test wshedw11c_hourly_routing_sanity_matrix ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11c_hourly_routing_sanity_matrix
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11c_hourly_routing_sanity_matrix' (3333068) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2861/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs
+  stdout ───
+
+    running 1 test
+    test wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs' (3333067) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2862/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting
+  stdout ───
+
+    running 1 test
+    test wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting' (3333071) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2863/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid
+  stdout ───
+
+    running 1 test
+    test wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid' (3333072) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2864/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed
+  stdout ───
+
+    running 1 test
+    test wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed' (3333074) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2865/3133) openwepp-runner::simimpl04_runner_kernel_execution_contract simimpl04_contract_requires_runner_kernel_execution_provenance_manifest
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_runner_kernel_execution_provenance_manifest ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_runner_kernel_execution_provenance_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_runner_kernel_execution_provenance_manifest' (3333075) panicked at crates/openwepp-runner/tests/simimpl04_runner_kernel_execution_contract.rs:141:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2866/3133) openwepp-runner::simimpl04_wb13_publication_contract simimpl04_contract_requires_simulation_owned_wb13_publication_provenance
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_simulation_owned_wb13_publication_provenance ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_simulation_owned_wb13_publication_provenance
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_simulation_owned_wb13_publication_provenance' (3333077) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:340:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2867/3133) openwepp-runner::simimpl04_wb13_publication_contract simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys
+  stdout ───
+
+    running 1 test
+    test simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys ... FAILED
+
+    failures:
+
+    failures:
+        simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys' (3333079) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:340:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2868/3133) openwepp-runner::simimpl04_wb13_publication_contract simimpl14_contract_requires_run_span_truthful_loss_output_summary
+  stdout ───
+
+    running 1 test
+    test simimpl14_contract_requires_run_span_truthful_loss_output_summary ... FAILED
+
+    failures:
+
+    failures:
+        simimpl14_contract_requires_run_span_truthful_loss_output_summary
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl14_contract_requires_run_span_truthful_loss_output_summary' (3333081) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:340:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (2869/3133) openwepp-runner::totalwatsed3_cli_contract aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly
+  stdout ───
+
+    running 1 test
+    test aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly ... FAILED
+
+    failures:
+
+    failures:
+        aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly' (3333084) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (2870/3133) openwepp-runner::simimpl04_wepp_ui_mode_closure_contract simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest' (3333085) panicked at crates/openwepp-runner/tests/simimpl04_wepp_ui_mode_closure_contract.rs:244:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2871/3133) openwepp-runner::totalwatsed3_cli_contract direct_writer_closes_required_empty_existing_read_and_write_paths
+  stdout ───
+
+    running 1 test
+    test direct_writer_closes_required_empty_existing_read_and_write_paths ... FAILED
+
+    failures:
+
+    failures:
+        direct_writer_closes_required_empty_existing_read_and_write_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_writer_closes_required_empty_existing_read_and_write_paths' (3333089) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:932:31:
+    base should exist: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2872/3133) openwepp-runner::totalwatsed3_cli_contract alternate_column_names_and_optional_defaults_preserve_output_identity
+  stdout ───
+
+    running 1 test
+    test alternate_column_names_and_optional_defaults_preserve_output_identity ... FAILED
+
+    failures:
+
+    failures:
+        alternate_column_names_and_optional_defaults_preserve_output_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'alternate_column_names_and_optional_defaults_preserve_output_identity' (3333091) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2873/3133) openwepp-runner::totalwatsed3_cli_contract every_pass_float_guard_rejects_nonfinite_and_negative_nonnegative_fields
+  stdout ───
+
+    running 1 test
+    test every_pass_float_guard_rejects_nonfinite_and_negative_nonnegative_fields ... FAILED
+
+    failures:
+
+    failures:
+        every_pass_float_guard_rejects_nonfinite_and_negative_nonnegative_fields
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'every_pass_float_guard_rejects_nonfinite_and_negative_nonnegative_fields' (3333092) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2874/3133) openwepp-runner::totalwatsed3_cli_contract every_wat_float_family_rejects_nonfinite_and_area_rejects_nonpositive
+  stdout ───
+
+    running 1 test
+    test every_wat_float_family_rejects_nonfinite_and_area_rejects_nonpositive ... FAILED
+
+    failures:
+
+    failures:
+        every_wat_float_family_rejects_nonfinite_and_area_rejects_nonpositive
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'every_wat_float_family_rejects_nonfinite_and_area_rejects_nonpositive' (3333095) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2875/3133) openwepp-runner::totalwatsed3_cli_contract optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions
+  stdout ───
+
+    running 1 test
+    test optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions ... FAILED
+
+    failures:
+
+    failures:
+        optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions' (3333097) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2876/3133) openwepp-runner::totalwatsed3_cli_contract optional_join_partial_coverage_uses_last_duplicate_wat_key_area
+  stdout ───
+
+    running 1 test
+    test optional_join_partial_coverage_uses_last_duplicate_wat_key_area ... FAILED
+
+    failures:
+
+    failures:
+        optional_join_partial_coverage_uses_last_duplicate_wat_key_area
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'optional_join_partial_coverage_uses_last_duplicate_wat_key_area' (3333098) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2877/3133) openwepp-runner::totalwatsed3_cli_contract optional_soil_element_outputs_are_independently_area_reconstructed
+  stdout ───
+
+    running 1 test
+    test optional_soil_element_outputs_are_independently_area_reconstructed ... FAILED
+
+    failures:
+
+    failures:
+        optional_soil_element_outputs_are_independently_area_reconstructed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'optional_soil_element_outputs_are_independently_area_reconstructed' (3333099) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2878/3133) openwepp-runner::totalwatsed3_cli_contract required_schema_type_and_null_failures_have_exact_priority
+  stdout ───
+
+    running 1 test
+    test required_schema_type_and_null_failures_have_exact_priority ... FAILED
+
+    failures:
+
+    failures:
+        required_schema_type_and_null_failures_have_exact_priority
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'required_schema_type_and_null_failures_have_exact_priority' (3333103) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2879/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery' (3333105) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:758:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2880/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_fails_closed_when_required_pass_input_is_missing
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_fails_closed_when_required_pass_input_is_missing ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_fails_closed_when_required_pass_input_is_missing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_fails_closed_when_required_pass_input_is_missing' (3333106) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:606:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2881/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces' (3333111) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:677:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2882/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_rejects_missing_explicit_optional_inputs
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_rejects_missing_explicit_optional_inputs ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_rejects_missing_explicit_optional_inputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_rejects_missing_explicit_optional_inputs' (3333113) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:807:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2883/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow' (3333117) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:636:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2886/3133) openwepp-runner::totalwatsed3_cli_contract two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases
+  stdout ───
+
+    running 1 test
+    test two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases ... FAILED
+
+    failures:
+
+    failures:
+        two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases' (3333121) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2887/3133) openwepp-runner::watershed_cli_behavior_contract hbp_latest_event_payload_exposes_groundwater_baseflow_and_deep_seepage
+  stdout ───
+
+    running 1 test
+    test hbp_latest_event_payload_exposes_groundwater_baseflow_and_deep_seepage ... FAILED
+
+    failures:
+
+    failures:
+        hbp_latest_event_payload_exposes_groundwater_baseflow_and_deep_seepage
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hbp_latest_event_payload_exposes_groundwater_baseflow_and_deep_seepage' (3333122) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2888/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none
+  stdout ───
+
+    running 1 test
+    test watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none' (3333124) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2889/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_emits_watershed_output_parquet_files
+  stdout ───
+
+    running 1 test
+    test watershed_cli_emits_watershed_output_parquet_files ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_emits_watershed_output_parquet_files
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_emits_watershed_output_parquet_files' (3333126) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2890/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior
+  stdout ───
+
+    running 1 test
+    test watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior' (3333128) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2891/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mf_accepts_valid_per_ofe_publication_metadata
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mf_accepts_valid_per_ofe_publication_metadata ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mf_accepts_valid_per_ofe_publication_metadata
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mf_accepts_valid_per_ofe_publication_metadata' (3333130) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2892/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs' (3333132) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2893/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_rejects_multiofe_contributor_manifest_shape_violation
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_rejects_multiofe_contributor_manifest_shape_violation ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_rejects_multiofe_contributor_manifest_shape_violation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_rejects_multiofe_contributor_manifest_shape_violation' (3333134) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2894/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_rejects_multiofe_contributor_without_manifest_metadata
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_rejects_multiofe_contributor_without_manifest_metadata ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_rejects_multiofe_contributor_without_manifest_metadata
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_rejects_multiofe_contributor_without_manifest_metadata' (3333136) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2895/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_rejects_multiofe_manifest_count_mismatch
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_rejects_multiofe_manifest_count_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_rejects_multiofe_manifest_count_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_rejects_multiofe_manifest_count_mismatch' (3333138) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2896/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_disallowed_perennial_stream_selector
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_disallowed_perennial_stream_selector ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_disallowed_perennial_stream_selector
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_disallowed_perennial_stream_selector' (3333140) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2897/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_legacy_totalwatsed3_output_binding
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_legacy_totalwatsed3_output_binding ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_legacy_totalwatsed3_output_binding
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_legacy_totalwatsed3_output_binding' (3333142) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2898/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_missing_applicability_selector_block
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_missing_applicability_selector_block ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_missing_applicability_selector_block
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_missing_applicability_selector_block' (3333144) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2899/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_negative_hbp_payload_via_ws10_domain_guards
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_negative_hbp_payload_via_ws10_domain_guards ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_negative_hbp_payload_via_ws10_domain_guards
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_negative_hbp_payload_via_ws10_domain_guards' (3333146) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2900/3133) openwepp-runner::watershed_cli_behavior_contract wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission
+  stdout ───
+
+    running 1 test
+    test wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission ... FAILED
+
+    failures:
+
+    failures:
+        wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission' (3333148) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.008s] (2901/3133) openwepp-runner::watershed_cli_behavior_contract wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature
+  stdout ───
+
+    running 1 test
+    test wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature ... FAILED
+
+    failures:
+
+    failures:
+        wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature' (3333150) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2902/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir' (3333152) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2903/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_rejects_ambiguous_reuse_block_with_run_file
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_rejects_ambiguous_reuse_block_with_run_file ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_rejects_ambiguous_reuse_block_with_run_file
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_rejects_ambiguous_reuse_block_with_run_file' (3333154) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2904/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_rejects_stale_generated_pass_when_child_does_not_publish
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_rejects_stale_generated_pass_when_child_does_not_publish ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_rejects_stale_generated_pass_when_child_does_not_publish
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_rejects_stale_generated_pass_when_child_does_not_publish' (3333156) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2905/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values' (3333158) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2906/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_requires_explicit_reuse_mode
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_requires_explicit_reuse_mode ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_requires_explicit_reuse_mode
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_requires_explicit_reuse_mode' (3333160) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2907/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes' (3333162) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2908/3133) openwepp-runner::watershed_cli_behavior_contract wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts
+  stdout ───
+
+    running 1 test
+    test wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts ... FAILED
+
+    failures:
+
+    failures:
+        wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts' (3333164) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2909/3133) openwepp-runner::watershed_cli_behavior_contract wshedw3_worker_pool_removes_stale_generated_passes_and_fails_inventory_before_routing
+  stdout ───
+
+    running 1 test
+    test wshedw3_worker_pool_removes_stale_generated_passes_and_fails_inventory_before_routing ... FAILED
+
+    failures:
+
+    failures:
+        wshedw3_worker_pool_removes_stale_generated_passes_and_fails_inventory_before_routing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw3_worker_pool_removes_stale_generated_passes_and_fails_inventory_before_routing' (3333166) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2910/3133) openwepp-runner::watershed_cli_behavior_contract wshedw3_worker_pool_stops_pending_jobs_after_child_failure_and_skips_routing
+  stdout ───
+
+    running 1 test
+    test wshedw3_worker_pool_stops_pending_jobs_after_child_failure_and_skips_routing ... FAILED
+
+    failures:
+
+    failures:
+        wshedw3_worker_pool_stops_pending_jobs_after_child_failure_and_skips_routing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw3_worker_pool_stops_pending_jobs_after_child_failure_and_skips_routing' (3333168) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2912/3133) openwepp-runner::watershed_cli_behavior_contract wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir
+  stdout ───
+
+    running 1 test
+    test wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir' (3333172) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (2913/3133) openwepp-runner::watershed_cli_behavior_contract wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+  stdout ───
+
+    running 1 test
+    test wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity' (3333174) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:399:9:
+    p102 sediment-active watershed run should complete for --jobs 1; stderr=CLIWAT-E-003 failed creating output directory /tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/wshedw7r_p102_jobs1_1797679787477266824: No space left on device (os error 28)
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2914/3133) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff' (3333177) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2915/3133) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_rejects_malformed_no_event_groundwater_payload
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_rejects_malformed_no_event_groundwater_payload ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_rejects_malformed_no_event_groundwater_payload
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_rejects_malformed_no_event_groundwater_payload' (3333179) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2916/3133) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload' (3333183) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2917/3133) openwepp-runner::wshedw10_chaninp_absent_default_contract wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults
+  stdout ───
+
+    running 1 test
+    test wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults ... FAILED
+
+    failures:
+
+    failures:
+        wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults' (3333182) panicked at crates/openwepp-runner/tests/wshedw10_chaninp_absent_default_contract.rs:47:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2919/3133) openwepp-runner::bin/open_wepp_runner tests::hillslope_command_launches_real_consumer_with_exact_argv
+  stdout ───
+
+    running 1 test
+    test tests::hillslope_command_launches_real_consumer_with_exact_argv ... FAILED
+
+    failures:
+
+    failures:
+        tests::hillslope_command_launches_real_consumer_with_exact_argv
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::hillslope_command_launches_real_consumer_with_exact_argv' (3333187) panicked at crates/openwepp-runner/src/bin/open_wepp_runner.rs:331:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.003s] (2921/3133) openwepp-runner::bin/open_wepp_runner tests::release_sidecar_command_rejects_unsupported_role_value
+  stdout ───
+
+    running 1 test
+    test tests::release_sidecar_command_rejects_unsupported_role_value ... FAILED
+
+    failures:
+
+    failures:
+        tests::release_sidecar_command_rejects_unsupported_role_value
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::release_sidecar_command_rejects_unsupported_role_value' (3333193) panicked at crates/openwepp-runner/src/bin/open_wepp_runner.rs:331:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2923/3133) openwepp-runner::bin/open_wepp_runner tests::release_sidecar_command_writes_sidecar_for_requested_role
+  stdout ───
+
+    running 1 test
+    test tests::release_sidecar_command_writes_sidecar_for_requested_role ... FAILED
+
+    failures:
+
+    failures:
+        tests::release_sidecar_command_writes_sidecar_for_requested_role
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::release_sidecar_command_writes_sidecar_for_requested_role' (3333195) panicked at crates/openwepp-runner/src/bin/open_wepp_runner.rs:331:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.009s] (2926/3133) openwepp-runner::bin/openwepp-cli-hill tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs
+  stdout ───
+
+    running 1 test
+    test tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs ... FAILED
+
+    failures:
+
+    failures:
+        tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs' (3333199) panicked at crates/openwepp-runner/src/bin/openwepp-cli-hill.rs:260:46:
+    fixture destination: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2931/3133) openwepp-runner::bin/openwepp-cli-watershed hb10_tests::source_area_arithmetic_and_errors_are_characterized
+  stdout ───
+
+    running 1 test
+    test hb10_tests::source_area_arithmetic_and_errors_are_characterized ... FAILED
+
+    failures:
+
+    failures:
+        hb10_tests::source_area_arithmetic_and_errors_are_characterized
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hb10_tests::source_area_arithmetic_and_errors_are_characterized' (3333213) panicked at crates/openwepp-runner/src/bin/openwepp-cli-watershed/hb10_tests.rs:167:31:
+    called `Result::unwrap()` on an `Err` value: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (3124/3133) openwepp-watershed-output writers::tests::hb09_writer_public_helpers_and_error_taxonomy_are_characterized
+  stdout ───
+
+    running 1 test
+    test writers::tests::hb09_writer_public_helpers_and_error_taxonomy_are_characterized ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::hb09_writer_public_helpers_and_error_taxonomy_are_characterized
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'writers::tests::hb09_writer_public_helpers_and_error_taxonomy_are_characterized' (3333597) panicked at crates/openwepp-watershed-output/src/writers.rs:2795:35:
+    temp directory: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.016s] (3125/3133) openwepp-watershed-output writers::tests::typed_publication_writer_keeps_unavailable_operands_null
+  stdout ───
+
+    running 1 test
+    test writers::tests::typed_publication_writer_keeps_unavailable_operands_null ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::typed_publication_writer_keeps_unavailable_operands_null
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'writers::tests::typed_publication_writer_keeps_unavailable_operands_null' (3333600) panicked at crates/openwepp-watershed-output/src/writers.rs:2594:14:
+    typed publication writer should emit watershed parquet outputs: Io { code: "OWSOUT-E-003", path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp_typed_publication_nulls_1797679787862824439", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.021s] (3126/3133) openwepp-watershed-output writers::tests::typed_publication_writer_reads_publication_frame_directly
+  stdout ───
+
+    running 1 test
+    test writers::tests::typed_publication_writer_reads_publication_frame_directly ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::typed_publication_writer_reads_publication_frame_directly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'writers::tests::typed_publication_writer_reads_publication_frame_directly' (3333602) panicked at crates/openwepp-watershed-output/src/writers.rs:2562:14:
+    typed publication writer should emit watershed parquet outputs: Io { code: "OWSOUT-E-003", path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp_typed_publication_1797679787866763046", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.021s] (3127/3133) openwepp-watershed-output writers::tests::writer_emits_all_required_watershed_parquet_outputs
+  stdout ───
+
+    running 1 test
+    test writers::tests::writer_emits_all_required_watershed_parquet_outputs ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::writer_emits_all_required_watershed_parquet_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'writers::tests::writer_emits_all_required_watershed_parquet_outputs' (3333603) panicked at crates/openwepp-watershed-output/src/writers.rs:2642:14:
+    writer should emit watershed parquet outputs: Io { code: "OWSOUT-E-003", path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp_watershed_output_1797679787867558361", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.013s] (3128/3133) openwepp-watershed-output writers::tests::writer_preserves_multiple_watershed_daily_rows_and_wat_fields
+  stdout ───
+
+    running 1 test
+    test writers::tests::writer_preserves_multiple_watershed_daily_rows_and_wat_fields ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::writer_preserves_multiple_watershed_daily_rows_and_wat_fields
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'writers::tests::writer_preserves_multiple_watershed_daily_rows_and_wat_fields' (3333605) panicked at crates/openwepp-watershed-output/src/writers.rs:2726:14:
+    multi-row writer should emit watershed parquet outputs: Io { code: "OWSOUT-E-003", path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp_watershed_output_multi_1797679787877632745", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  11.804s] (3130/3133) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 11.80s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer' (3332853) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:1216:10:
+    explicit unrepresented litter sources should remain executable and disclosed: ManifestWrite { path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/canopy_phenology_02_native_forest_direct_1797679777685730955/output-incomplete/.openwepp_hillslope_run_manifest.json.openwepp-3332851-1797679783650636064.stage", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [ 248.743s] (3132/3133) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 248.74s
+
+  stderr ───
+    {"checkpoint_sha256":"2476b29ff821b6db4bf4c24f7f16dda865bcb34194dff170bd406d508d02f777","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay' (3331888) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3733:78:
+    d8 stop: SuppliedNativeGroundAdmission { source: SinkCommit { field: "supplied_native_v1.sink_commit", detail: Some("native daily publication write stage /tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp-supplied-native-runfile-restart-d8-late-retry-3331887-0/native-days/20240501/lane-000/.native-final-3331887-1797679891251778646-0.stage: No space left on device (os error 28)") } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [ 248.996s] (3133/3133) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 248.99s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact' (3331896) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3118:48:
+    frozen May Direct run: SuppliedNativeGroundAdmission { source: SinkCommit { field: "supplied_native_v2.sink_commit", detail: Some("native daily publication write stage /tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp-supplied-native-runfile-frozen-may-v2-direct-reader-retry-3331895-0/native-days/20240501/lane-000/.native-day-3331895-1797679897553924463-0.stage: No space left on device (os error 28)") } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [1144.392s] 3133 tests run: 3030 passed (6 slow), 103 failed, 42 skipped
+        FAIL [   6.175s] (  97/3133) openwepp::assurance_v2_source_contract paths_symlinks_and_special_entries_fail_closed
+  stdout ───
+
+    running 1 test
+    test paths_symlinks_and_special_entries_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        paths_symlinks_and_special_entries_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 6.17s
+
+  stderr ───
+
+    thread 'paths_symlinks_and_special_entries_fail_closed' (3242313) panicked at tests/integration/assurance_v2_source_contract.rs:464:52:
+    bind result socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1475/3133) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::supplied_native_v3_requires_retained_management_receipt_before_growth
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::supplied_native_v3_requires_retained_management_receipt_before_growth ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::supplied_native_v3_requires_retained_management_receipt_before_growth
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 951 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::supplied_native_v3_requires_retained_management_receipt_before_growth' (3328985) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:11025:9:
+    assertion failed: matches!(DirectFrameExecutor::prepare_supplied_native_annual_biology(&frame,
+        weather),
+        Err(DirectRuntimeError::DirectDomainViolation
+        { field: "supplied_native_v3.management_receipt" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2063/3133) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+  stdout ───
+
+    running 1 test
+    R7B type sizes: DirectRunConstructorInputs=72; DirectLaneConstructorInputs=1216; DirectDayConstructorInputs=3968; DirectRunFrame=416; DirectLaneFrame=1768; DirectDayFrame=15664
+    test tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 951 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded' (3330389) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1593:5:
+    assertion failed: day_frame <= 15_600
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  39.640s] (2764/3133) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay
+  stdout ───
+
+    running 1 test
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 355 filtered out; finished in 17.16s
+
+    test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 39.63s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay' (3332699) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3046:18:
+    checkpoint-ready receipt
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2765/3133) openwepp-runner hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn' (3332873) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3105:59:
+    file copy should succeed: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.008s] (2766/3133) openwepp-runner hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction' (3332877) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:230:33:
+    create WAT5 test output directory: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2775/3133) openwepp-runner hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges' (3332893) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2777/3133) openwepp-runner hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest' (3332897) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2778/3133) openwepp-runner hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest' (3332899) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2779/3133) openwepp-runner hillslope::tests::r7e_default_candidate_uses_direct_production_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_uses_direct_production_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_uses_direct_production_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_uses_direct_production_manifest' (3332901) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2787/3133) openwepp-runner hillslope::tests::r7g_runfile_mode_uses_sibling_snow_and_frost_sidecars
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7g_runfile_mode_uses_sibling_snow_and_frost_sidecars ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7g_runfile_mode_uses_sibling_snow_and_frost_sidecars
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7g_runfile_mode_uses_sibling_snow_and_frost_sidecars' (3332917) panicked at crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:173:35:
+    temp sidecar directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  21.868s] (2792/3133) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 21.86s
+
+  stderr ───
+
+    thread 'hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes' (3332721) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:4055:33:
+    actual opt-in p313 execution must complete the full trajectory: CLIHILL-E-016 failed writing manifest /tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/baseline_idat_tlive_p313_day74_1797679775737166048/baseline-idat-tlive-day74-output/.openwepp_hillslope_run_manifest.json.openwepp-3332720-1797679775751460670.stage: No space left on device (os error 28)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  29.605s] (2805/3133) openwepp-runner hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 29.60s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly' (3332710) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2068:18:
+    isolated test binary: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2806/3133) openwepp-runner hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding' (3332958) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3105:59:
+    file copy should succeed: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2811/3133) openwepp-runner hillslope::tests::selected_startup_tillage_oracle_pair_reaches_actual_residue_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::selected_startup_tillage_oracle_pair_reaches_actual_residue_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::selected_startup_tillage_oracle_pair_reaches_actual_residue_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::selected_startup_tillage_oracle_pair_reaches_actual_residue_consumer' (3332969) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2813/3133) openwepp-runner hillslope::tests::selected_startup_rejects_non_v9002_soil_instead_of_using_compatibility_seed
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::selected_startup_rejects_non_v9002_soil_instead_of_using_compatibility_seed ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::selected_startup_rejects_non_v9002_soil_instead_of_using_compatibility_seed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::selected_startup_rejects_non_v9002_soil_instead_of_using_compatibility_seed' (3332971) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2816/3133) openwepp-runner hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys' (3332977) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2817/3133) openwepp-runner hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful' (3332979) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.008s] (2818/3133) openwepp-runner hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes' (3332983) panicked at crates/openwepp-runner/src/hillslope/tests03/stage3_evaluation_publication_parity.rs:62:32:
+    create publication parity directory: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2822/3133) openwepp-runner hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set' (3332992) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3096:41:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2837/3133) openwepp-runner release::tests::lint_release_directory_accepts_valid_candidates_and_ignores_non_candidates
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_accepts_valid_candidates_and_ignores_non_candidates ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_accepts_valid_candidates_and_ignores_non_candidates
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_accepts_valid_candidates_and_ignores_non_candidates' (3333021) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2838/3133) openwepp-runner release::tests::lint_release_directory_reports_hbp_pair_mismatch_after_candidate_scan
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_hbp_pair_mismatch_after_candidate_scan ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_hbp_pair_mismatch_after_candidate_scan
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_hbp_pair_mismatch_after_candidate_scan' (3333023) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2839/3133) openwepp-runner release::tests::lint_release_directory_reports_invalid_binary_name_before_sidecar_read
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_invalid_binary_name_before_sidecar_read ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_invalid_binary_name_before_sidecar_read
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_invalid_binary_name_before_sidecar_read' (3333024) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2840/3133) openwepp-runner release::tests::lint_release_directory_reports_missing_sidecar_for_candidate
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_missing_sidecar_for_candidate ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_missing_sidecar_for_candidate
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_missing_sidecar_for_candidate' (3333025) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2841/3133) openwepp-runner release::tests::m09_public_sidecar_validation_preserves_fail_closed_priority
+  stdout ───
+
+    running 1 test
+    test release::tests::m09_public_sidecar_validation_preserves_fail_closed_priority ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::m09_public_sidecar_validation_preserves_fail_closed_priority
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::m09_public_sidecar_validation_preserves_fail_closed_priority' (3333029) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2842/3133) openwepp-runner release::tests::lint_release_directory_reports_sidecar_binary_name_mismatch
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_sidecar_binary_name_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_sidecar_binary_name_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_sidecar_binary_name_mismatch' (3333031) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2843/3133) openwepp-runner release::tests::lint_release_directory_reports_no_release_candidates_after_filtering
+  stdout ───
+
+    running 1 test
+    test release::tests::lint_release_directory_reports_no_release_candidates_after_filtering ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::lint_release_directory_reports_no_release_candidates_after_filtering
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::lint_release_directory_reports_no_release_candidates_after_filtering' (3333032) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2846/3133) openwepp-runner release::tests::write_release_sidecar_reuses_fresh_sidecar_without_rewrite
+  stdout ───
+
+    running 1 test
+    test release::tests::write_release_sidecar_reuses_fresh_sidecar_without_rewrite ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::write_release_sidecar_reuses_fresh_sidecar_without_rewrite
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::write_release_sidecar_reuses_fresh_sidecar_without_rewrite' (3333039) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2847/3133) openwepp-runner release::tests::write_release_sidecar_rewrites_when_binary_is_newer
+  stdout ───
+
+    running 1 test
+    test release::tests::write_release_sidecar_rewrites_when_binary_is_newer ... FAILED
+
+    failures:
+
+    failures:
+        release::tests::write_release_sidecar_rewrites_when_binary_is_newer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'release::tests::write_release_sidecar_rewrites_when_binary_is_newer' (3333041) panicked at crates/openwepp-runner/src/release.rs:554:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2849/3133) openwepp-runner watershed_wat::tests::build_handles_absent_and_partial_wat_sibling_inventories
+  stdout ───
+
+    running 1 test
+    test watershed_wat::tests::build_handles_absent_and_partial_wat_sibling_inventories ... FAILED
+
+    failures:
+
+    failures:
+        watershed_wat::tests::build_handles_absent_and_partial_wat_sibling_inventories
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_wat::tests::build_handles_absent_and_partial_wat_sibling_inventories' (3333045) panicked at crates/openwepp-runner/src/watershed_wat.rs:1291:36:
+    fixture directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2850/3133) openwepp-runner watershed_wat::tests::build_rejects_non_finite_aggregated_area
+  stdout ───
+
+    running 1 test
+    test watershed_wat::tests::build_rejects_non_finite_aggregated_area ... FAILED
+
+    failures:
+
+    failures:
+        watershed_wat::tests::build_rejects_non_finite_aggregated_area
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_wat::tests::build_rejects_non_finite_aggregated_area' (3333047) panicked at crates/openwepp-runner/src/watershed_wat.rs:1384:36:
+    fixture directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2851/3133) openwepp-runner watershed_wat::tests::build_reads_wat_parquet_and_publishes_daily_rows
+  stdout ───
+
+    running 1 test
+    test watershed_wat::tests::build_reads_wat_parquet_and_publishes_daily_rows ... FAILED
+
+    failures:
+
+    failures:
+        watershed_wat::tests::build_reads_wat_parquet_and_publishes_daily_rows
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_wat::tests::build_reads_wat_parquet_and_publishes_daily_rows' (3333048) panicked at crates/openwepp-runner/src/watershed_wat.rs:1325:36:
+    fixture directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2857/3133) openwepp-runner watershed_wat::tests::read_wat_file_reports_open_read_and_schema_failures
+  stdout ───
+
+    running 1 test
+    test watershed_wat::tests::read_wat_file_reports_open_read_and_schema_failures ... FAILED
+
+    failures:
+
+    failures:
+        watershed_wat::tests::read_wat_file_reports_open_read_and_schema_failures
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_wat::tests::read_wat_file_reports_open_read_and_schema_failures' (3333061) panicked at crates/openwepp-runner/src/watershed_wat.rs:1355:36:
+    fixture directory should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2858/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress
+  stdout ───
+
+    running 1 test
+    test wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress' (3333063) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2859/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer
+  stdout ───
+
+    running 1 test
+    test mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer ... FAILED
+
+    failures:
+
+    failures:
+        mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer' (3333062) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2860/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11c_hourly_routing_sanity_matrix
+  stdout ───
+
+    running 1 test
+    test wshedw11c_hourly_routing_sanity_matrix ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11c_hourly_routing_sanity_matrix
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11c_hourly_routing_sanity_matrix' (3333068) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2861/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs
+  stdout ───
+
+    running 1 test
+    test wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs' (3333067) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2862/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting
+  stdout ───
+
+    running 1 test
+    test wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting' (3333071) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2863/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid
+  stdout ───
+
+    running 1 test
+    test wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid' (3333072) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2864/3133) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed
+  stdout ───
+
+    running 1 test
+    test wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed' (3333074) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:970:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2865/3133) openwepp-runner::simimpl04_runner_kernel_execution_contract simimpl04_contract_requires_runner_kernel_execution_provenance_manifest
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_runner_kernel_execution_provenance_manifest ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_runner_kernel_execution_provenance_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_runner_kernel_execution_provenance_manifest' (3333075) panicked at crates/openwepp-runner/tests/simimpl04_runner_kernel_execution_contract.rs:141:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (2866/3133) openwepp-runner::simimpl04_wb13_publication_contract simimpl04_contract_requires_simulation_owned_wb13_publication_provenance
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_simulation_owned_wb13_publication_provenance ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_simulation_owned_wb13_publication_provenance
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_simulation_owned_wb13_publication_provenance' (3333077) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:340:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2867/3133) openwepp-runner::simimpl04_wb13_publication_contract simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys
+  stdout ───
+
+    running 1 test
+    test simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys ... FAILED
+
+    failures:
+
+    failures:
+        simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys' (3333079) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:340:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2868/3133) openwepp-runner::simimpl04_wb13_publication_contract simimpl14_contract_requires_run_span_truthful_loss_output_summary
+  stdout ───
+
+    running 1 test
+    test simimpl14_contract_requires_run_span_truthful_loss_output_summary ... FAILED
+
+    failures:
+
+    failures:
+        simimpl14_contract_requires_run_span_truthful_loss_output_summary
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl14_contract_requires_run_span_truthful_loss_output_summary' (3333081) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:340:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (2869/3133) openwepp-runner::totalwatsed3_cli_contract aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly
+  stdout ───
+
+    running 1 test
+    test aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly ... FAILED
+
+    failures:
+
+    failures:
+        aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly' (3333084) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (2870/3133) openwepp-runner::simimpl04_wepp_ui_mode_closure_contract simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest' (3333085) panicked at crates/openwepp-runner/tests/simimpl04_wepp_ui_mode_closure_contract.rs:244:37:
+    destination directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2871/3133) openwepp-runner::totalwatsed3_cli_contract direct_writer_closes_required_empty_existing_read_and_write_paths
+  stdout ───
+
+    running 1 test
+    test direct_writer_closes_required_empty_existing_read_and_write_paths ... FAILED
+
+    failures:
+
+    failures:
+        direct_writer_closes_required_empty_existing_read_and_write_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_writer_closes_required_empty_existing_read_and_write_paths' (3333089) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:932:31:
+    base should exist: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2872/3133) openwepp-runner::totalwatsed3_cli_contract alternate_column_names_and_optional_defaults_preserve_output_identity
+  stdout ───
+
+    running 1 test
+    test alternate_column_names_and_optional_defaults_preserve_output_identity ... FAILED
+
+    failures:
+
+    failures:
+        alternate_column_names_and_optional_defaults_preserve_output_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'alternate_column_names_and_optional_defaults_preserve_output_identity' (3333091) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2873/3133) openwepp-runner::totalwatsed3_cli_contract every_pass_float_guard_rejects_nonfinite_and_negative_nonnegative_fields
+  stdout ───
+
+    running 1 test
+    test every_pass_float_guard_rejects_nonfinite_and_negative_nonnegative_fields ... FAILED
+
+    failures:
+
+    failures:
+        every_pass_float_guard_rejects_nonfinite_and_negative_nonnegative_fields
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'every_pass_float_guard_rejects_nonfinite_and_negative_nonnegative_fields' (3333092) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2874/3133) openwepp-runner::totalwatsed3_cli_contract every_wat_float_family_rejects_nonfinite_and_area_rejects_nonpositive
+  stdout ───
+
+    running 1 test
+    test every_wat_float_family_rejects_nonfinite_and_area_rejects_nonpositive ... FAILED
+
+    failures:
+
+    failures:
+        every_wat_float_family_rejects_nonfinite_and_area_rejects_nonpositive
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'every_wat_float_family_rejects_nonfinite_and_area_rejects_nonpositive' (3333095) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2875/3133) openwepp-runner::totalwatsed3_cli_contract optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions
+  stdout ───
+
+    running 1 test
+    test optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions ... FAILED
+
+    failures:
+
+    failures:
+        optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions' (3333097) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2876/3133) openwepp-runner::totalwatsed3_cli_contract optional_join_partial_coverage_uses_last_duplicate_wat_key_area
+  stdout ───
+
+    running 1 test
+    test optional_join_partial_coverage_uses_last_duplicate_wat_key_area ... FAILED
+
+    failures:
+
+    failures:
+        optional_join_partial_coverage_uses_last_duplicate_wat_key_area
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'optional_join_partial_coverage_uses_last_duplicate_wat_key_area' (3333098) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2877/3133) openwepp-runner::totalwatsed3_cli_contract optional_soil_element_outputs_are_independently_area_reconstructed
+  stdout ───
+
+    running 1 test
+    test optional_soil_element_outputs_are_independently_area_reconstructed ... FAILED
+
+    failures:
+
+    failures:
+        optional_soil_element_outputs_are_independently_area_reconstructed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'optional_soil_element_outputs_are_independently_area_reconstructed' (3333099) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2878/3133) openwepp-runner::totalwatsed3_cli_contract required_schema_type_and_null_failures_have_exact_priority
+  stdout ───
+
+    running 1 test
+    test required_schema_type_and_null_failures_have_exact_priority ... FAILED
+
+    failures:
+
+    failures:
+        required_schema_type_and_null_failures_have_exact_priority
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'required_schema_type_and_null_failures_have_exact_priority' (3333103) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2879/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery' (3333105) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:758:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2880/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_fails_closed_when_required_pass_input_is_missing
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_fails_closed_when_required_pass_input_is_missing ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_fails_closed_when_required_pass_input_is_missing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_fails_closed_when_required_pass_input_is_missing' (3333106) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:606:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2881/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces' (3333111) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:677:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2882/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_rejects_missing_explicit_optional_inputs
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_rejects_missing_explicit_optional_inputs ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_rejects_missing_explicit_optional_inputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_rejects_missing_explicit_optional_inputs' (3333113) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:807:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2883/3133) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow' (3333117) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:636:36:
+    input dir should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2886/3133) openwepp-runner::totalwatsed3_cli_contract two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases
+  stdout ───
+
+    running 1 test
+    test two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases ... FAILED
+
+    failures:
+
+    failures:
+        two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases' (3333121) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:24:10:
+    fixture parent should be created: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2887/3133) openwepp-runner::watershed_cli_behavior_contract hbp_latest_event_payload_exposes_groundwater_baseflow_and_deep_seepage
+  stdout ───
+
+    running 1 test
+    test hbp_latest_event_payload_exposes_groundwater_baseflow_and_deep_seepage ... FAILED
+
+    failures:
+
+    failures:
+        hbp_latest_event_payload_exposes_groundwater_baseflow_and_deep_seepage
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hbp_latest_event_payload_exposes_groundwater_baseflow_and_deep_seepage' (3333122) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2888/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none
+  stdout ───
+
+    running 1 test
+    test watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none' (3333124) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2889/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_emits_watershed_output_parquet_files
+  stdout ───
+
+    running 1 test
+    test watershed_cli_emits_watershed_output_parquet_files ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_emits_watershed_output_parquet_files
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_emits_watershed_output_parquet_files' (3333126) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2890/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior
+  stdout ───
+
+    running 1 test
+    test watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior' (3333128) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2891/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mf_accepts_valid_per_ofe_publication_metadata
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mf_accepts_valid_per_ofe_publication_metadata ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mf_accepts_valid_per_ofe_publication_metadata
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mf_accepts_valid_per_ofe_publication_metadata' (3333130) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2892/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs' (3333132) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2893/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_rejects_multiofe_contributor_manifest_shape_violation
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_rejects_multiofe_contributor_manifest_shape_violation ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_rejects_multiofe_contributor_manifest_shape_violation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_rejects_multiofe_contributor_manifest_shape_violation' (3333134) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2894/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_rejects_multiofe_contributor_without_manifest_metadata
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_rejects_multiofe_contributor_without_manifest_metadata ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_rejects_multiofe_contributor_without_manifest_metadata
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_rejects_multiofe_contributor_without_manifest_metadata' (3333136) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2895/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_rejects_multiofe_manifest_count_mismatch
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_rejects_multiofe_manifest_count_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_rejects_multiofe_manifest_count_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_rejects_multiofe_manifest_count_mismatch' (3333138) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2896/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_disallowed_perennial_stream_selector
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_disallowed_perennial_stream_selector ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_disallowed_perennial_stream_selector
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_disallowed_perennial_stream_selector' (3333140) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2897/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_legacy_totalwatsed3_output_binding
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_legacy_totalwatsed3_output_binding ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_legacy_totalwatsed3_output_binding
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_legacy_totalwatsed3_output_binding' (3333142) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2898/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_missing_applicability_selector_block
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_missing_applicability_selector_block ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_missing_applicability_selector_block
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_missing_applicability_selector_block' (3333144) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2899/3133) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_negative_hbp_payload_via_ws10_domain_guards
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_negative_hbp_payload_via_ws10_domain_guards ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_negative_hbp_payload_via_ws10_domain_guards
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_negative_hbp_payload_via_ws10_domain_guards' (3333146) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2900/3133) openwepp-runner::watershed_cli_behavior_contract wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission
+  stdout ───
+
+    running 1 test
+    test wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission ... FAILED
+
+    failures:
+
+    failures:
+        wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission' (3333148) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.008s] (2901/3133) openwepp-runner::watershed_cli_behavior_contract wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature
+  stdout ───
+
+    running 1 test
+    test wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature ... FAILED
+
+    failures:
+
+    failures:
+        wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature' (3333150) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2902/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir' (3333152) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2903/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_rejects_ambiguous_reuse_block_with_run_file
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_rejects_ambiguous_reuse_block_with_run_file ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_rejects_ambiguous_reuse_block_with_run_file
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_rejects_ambiguous_reuse_block_with_run_file' (3333154) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2904/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_rejects_stale_generated_pass_when_child_does_not_publish
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_rejects_stale_generated_pass_when_child_does_not_publish ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_rejects_stale_generated_pass_when_child_does_not_publish
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_rejects_stale_generated_pass_when_child_does_not_publish' (3333156) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (2905/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values' (3333158) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2906/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_requires_explicit_reuse_mode
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_requires_explicit_reuse_mode ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_requires_explicit_reuse_mode
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_requires_explicit_reuse_mode' (3333160) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2907/3133) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes' (3333162) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2908/3133) openwepp-runner::watershed_cli_behavior_contract wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts
+  stdout ───
+
+    running 1 test
+    test wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts ... FAILED
+
+    failures:
+
+    failures:
+        wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts' (3333164) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2909/3133) openwepp-runner::watershed_cli_behavior_contract wshedw3_worker_pool_removes_stale_generated_passes_and_fails_inventory_before_routing
+  stdout ───
+
+    running 1 test
+    test wshedw3_worker_pool_removes_stale_generated_passes_and_fails_inventory_before_routing ... FAILED
+
+    failures:
+
+    failures:
+        wshedw3_worker_pool_removes_stale_generated_passes_and_fails_inventory_before_routing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw3_worker_pool_removes_stale_generated_passes_and_fails_inventory_before_routing' (3333166) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2910/3133) openwepp-runner::watershed_cli_behavior_contract wshedw3_worker_pool_stops_pending_jobs_after_child_failure_and_skips_routing
+  stdout ───
+
+    running 1 test
+    test wshedw3_worker_pool_stops_pending_jobs_after_child_failure_and_skips_routing ... FAILED
+
+    failures:
+
+    failures:
+        wshedw3_worker_pool_stops_pending_jobs_after_child_failure_and_skips_routing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw3_worker_pool_stops_pending_jobs_after_child_failure_and_skips_routing' (3333168) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2912/3133) openwepp-runner::watershed_cli_behavior_contract wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir
+  stdout ───
+
+    running 1 test
+    test wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir' (3333172) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (2913/3133) openwepp-runner::watershed_cli_behavior_contract wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+  stdout ───
+
+    running 1 test
+    test wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity' (3333174) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:399:9:
+    p102 sediment-active watershed run should complete for --jobs 1; stderr=CLIWAT-E-003 failed creating output directory /tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/wshedw7r_p102_jobs1_1797679787477266824: No space left on device (os error 28)
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2914/3133) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff' (3333177) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2915/3133) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_rejects_malformed_no_event_groundwater_payload
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_rejects_malformed_no_event_groundwater_payload ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_rejects_malformed_no_event_groundwater_payload
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_rejects_malformed_no_event_groundwater_payload' (3333179) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2916/3133) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload' (3333183) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1959:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2917/3133) openwepp-runner::wshedw10_chaninp_absent_default_contract wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults
+  stdout ───
+
+    running 1 test
+    test wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults ... FAILED
+
+    failures:
+
+    failures:
+        wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults' (3333182) panicked at crates/openwepp-runner/tests/wshedw10_chaninp_absent_default_contract.rs:47:38:
+    fixture directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2919/3133) openwepp-runner::bin/open_wepp_runner tests::hillslope_command_launches_real_consumer_with_exact_argv
+  stdout ───
+
+    running 1 test
+    test tests::hillslope_command_launches_real_consumer_with_exact_argv ... FAILED
+
+    failures:
+
+    failures:
+        tests::hillslope_command_launches_real_consumer_with_exact_argv
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::hillslope_command_launches_real_consumer_with_exact_argv' (3333187) panicked at crates/openwepp-runner/src/bin/open_wepp_runner.rs:331:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.003s] (2921/3133) openwepp-runner::bin/open_wepp_runner tests::release_sidecar_command_rejects_unsupported_role_value
+  stdout ───
+
+    running 1 test
+    test tests::release_sidecar_command_rejects_unsupported_role_value ... FAILED
+
+    failures:
+
+    failures:
+        tests::release_sidecar_command_rejects_unsupported_role_value
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::release_sidecar_command_rejects_unsupported_role_value' (3333193) panicked at crates/openwepp-runner/src/bin/open_wepp_runner.rs:331:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2923/3133) openwepp-runner::bin/open_wepp_runner tests::release_sidecar_command_writes_sidecar_for_requested_role
+  stdout ───
+
+    running 1 test
+    test tests::release_sidecar_command_writes_sidecar_for_requested_role ... FAILED
+
+    failures:
+
+    failures:
+        tests::release_sidecar_command_writes_sidecar_for_requested_role
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::release_sidecar_command_writes_sidecar_for_requested_role' (3333195) panicked at crates/openwepp-runner/src/bin/open_wepp_runner.rs:331:34:
+    temp directory should be creatable: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.009s] (2926/3133) openwepp-runner::bin/openwepp-cli-hill tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs
+  stdout ───
+
+    running 1 test
+    test tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs ... FAILED
+
+    failures:
+
+    failures:
+        tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs' (3333199) panicked at crates/openwepp-runner/src/bin/openwepp-cli-hill.rs:260:46:
+    fixture destination: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2931/3133) openwepp-runner::bin/openwepp-cli-watershed hb10_tests::source_area_arithmetic_and_errors_are_characterized
+  stdout ───
+
+    running 1 test
+    test hb10_tests::source_area_arithmetic_and_errors_are_characterized ... FAILED
+
+    failures:
+
+    failures:
+        hb10_tests::source_area_arithmetic_and_errors_are_characterized
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hb10_tests::source_area_arithmetic_and_errors_are_characterized' (3333213) panicked at crates/openwepp-runner/src/bin/openwepp-cli-watershed/hb10_tests.rs:167:31:
+    called `Result::unwrap()` on an `Err` value: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (3124/3133) openwepp-watershed-output writers::tests::hb09_writer_public_helpers_and_error_taxonomy_are_characterized
+  stdout ───
+
+    running 1 test
+    test writers::tests::hb09_writer_public_helpers_and_error_taxonomy_are_characterized ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::hb09_writer_public_helpers_and_error_taxonomy_are_characterized
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'writers::tests::hb09_writer_public_helpers_and_error_taxonomy_are_characterized' (3333597) panicked at crates/openwepp-watershed-output/src/writers.rs:2795:35:
+    temp directory: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.016s] (3125/3133) openwepp-watershed-output writers::tests::typed_publication_writer_keeps_unavailable_operands_null
+  stdout ───
+
+    running 1 test
+    test writers::tests::typed_publication_writer_keeps_unavailable_operands_null ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::typed_publication_writer_keeps_unavailable_operands_null
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'writers::tests::typed_publication_writer_keeps_unavailable_operands_null' (3333600) panicked at crates/openwepp-watershed-output/src/writers.rs:2594:14:
+    typed publication writer should emit watershed parquet outputs: Io { code: "OWSOUT-E-003", path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp_typed_publication_nulls_1797679787862824439", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.021s] (3126/3133) openwepp-watershed-output writers::tests::typed_publication_writer_reads_publication_frame_directly
+  stdout ───
+
+    running 1 test
+    test writers::tests::typed_publication_writer_reads_publication_frame_directly ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::typed_publication_writer_reads_publication_frame_directly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'writers::tests::typed_publication_writer_reads_publication_frame_directly' (3333602) panicked at crates/openwepp-watershed-output/src/writers.rs:2562:14:
+    typed publication writer should emit watershed parquet outputs: Io { code: "OWSOUT-E-003", path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp_typed_publication_1797679787866763046", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.021s] (3127/3133) openwepp-watershed-output writers::tests::writer_emits_all_required_watershed_parquet_outputs
+  stdout ───
+
+    running 1 test
+    test writers::tests::writer_emits_all_required_watershed_parquet_outputs ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::writer_emits_all_required_watershed_parquet_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'writers::tests::writer_emits_all_required_watershed_parquet_outputs' (3333603) panicked at crates/openwepp-watershed-output/src/writers.rs:2642:14:
+    writer should emit watershed parquet outputs: Io { code: "OWSOUT-E-003", path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp_watershed_output_1797679787867558361", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.013s] (3128/3133) openwepp-watershed-output writers::tests::writer_preserves_multiple_watershed_daily_rows_and_wat_fields
+  stdout ───
+
+    running 1 test
+    test writers::tests::writer_preserves_multiple_watershed_daily_rows_and_wat_fields ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::writer_preserves_multiple_watershed_daily_rows_and_wat_fields
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'writers::tests::writer_preserves_multiple_watershed_daily_rows_and_wat_fields' (3333605) panicked at crates/openwepp-watershed-output/src/writers.rs:2726:14:
+    multi-row writer should emit watershed parquet outputs: Io { code: "OWSOUT-E-003", path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp_watershed_output_multi_1797679787877632745", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  11.804s] (3130/3133) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 11.80s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer' (3332853) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:1216:10:
+    explicit unrepresented litter sources should remain executable and disclosed: ManifestWrite { path: "/tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/canopy_phenology_02_native_forest_direct_1797679777685730955/output-incomplete/.openwepp_hillslope_run_manifest.json.openwepp-3332851-1797679783650636064.stage", source: Os { code: 28, kind: StorageFull, message: "No space left on device" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [ 248.743s] (3132/3133) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 248.74s
+
+  stderr ───
+    {"checkpoint_sha256":"2476b29ff821b6db4bf4c24f7f16dda865bcb34194dff170bd406d508d02f777","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay' (3331888) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3733:78:
+    d8 stop: SuppliedNativeGroundAdmission { source: SinkCommit { field: "supplied_native_v1.sink_commit", detail: Some("native daily publication write stage /tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp-supplied-native-runfile-restart-d8-late-retry-3331887-0/native-days/20240501/lane-000/.native-final-3331887-1797679891251778646-0.stage: No space left on device (os error 28)") } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [ 248.996s] (3133/3133) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 355 filtered out; finished in 248.99s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact' (3331896) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3118:48:
+    frozen May Direct run: SuppliedNativeGroundAdmission { source: SinkCommit { field: "supplied_native_v2.sink_commit", detail: Some("native daily publication write stage /tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a/openwepp-supplied-native-runfile-frozen-may-v2-direct-reader-retry-3331895-0/native-days/20240501/lane-000/.native-day-3331895-1797679897553924463-0.stage: No space left on device (os error 28)") } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,9 @@
+previous_script_sha256=341062558309892384b23443de6b29e4a5bc70c782c834c9d59b9c7944b31fd5
+command=python3 -m py_compile docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py && python3 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py --self-check
+stdout={
+  "status": "ORACLE SELF-CHECK ONLY: independent golden vectors plus NG50 replay/underflow perturbation rejection; not runtime qualification"
+}
+stderr=
+exit=0
+current_script_sha256=fcaf90a3894f6892b22b78901708162087fddb6f1a9683d65fc48efa419f61ab
+scope=Stage custody uses existing physical mass bound, not binary64 kg/m conversion round-trip. Self-check proves .1 kg minus 1e-10 m fails exact round-trip but passes the unchanged physical bound. Phase-free vectors accept numeric signed zero.

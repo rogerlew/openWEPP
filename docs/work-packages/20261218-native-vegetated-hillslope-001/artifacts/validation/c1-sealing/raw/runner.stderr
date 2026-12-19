@@ -1,0 +1,59 @@
+warning: field `lane` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1207:9
+     |
+1203 | pub(crate) struct SuppliedNativeGroundRunV3 {
+     |                   ------------------------- field in this struct
+...
+1207 |     pub lane: Lane,
+     |         ^^^^
+     |
+     = note: `SuppliedNativeGroundRunV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `provenance` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1220:9
+     |
+1216 | pub(crate) struct VegetatedV3 {
+     |                   ----------- field in this struct
+...
+1220 |     pub provenance: Provenance,
+     |         ^^^^^^^^^^
+     |
+     = note: `VegetatedV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `forcing_source` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1227:9
+     |
+1225 | pub(crate) struct DayV3 {
+     |                   ----- field in this struct
+1226 |     pub identity: DayIdentity,
+1227 |     pub forcing_source: Provenance,
+     |         ^^^^^^^^^^^^^^
+     |
+     = note: `DayV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1251:9
+     |
+1248 | pub(crate) struct CanopyBoundaryV3 {
+     |                   ---------------- field in this struct
+...
+1251 |     pub provenance: Provenance,
+     |         ^^^^^^^^^^
+     |
+     = note: `CanopyBoundaryV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1260:9
+     |
+1256 | pub(crate) struct PmetAtmosphereV3 {
+     |                   ---------------- field in this struct
+...
+1260 |     pub provenance: Provenance,
+     |         ^^^^^^^^^^
+     |
+     = note: `PmetAtmosphereV3` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: `openwepp-runner` (lib test) generated 5 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/debug/deps/openwepp_runner-41b733172f7e346a)

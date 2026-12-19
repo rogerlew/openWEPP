@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:464:13
+    |
+464 |           let (standing_environment, flat_environment) = openwepp_hillslope_orchestrator::cropland_residue_environments(
+    |  _____________^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^___-
+    | |             |
+    | |             expected `CroplandResidueEnvironments`, found `(_, _)`
+465 | |             forcing.tmax_c, forcing.tmin_c, forcing.prcp_m, flat_water_factor,
+466 | |         ).map_err(|source| direct_publication_runtime_error(&source))?;
+    | |______________________________________________________________________- this expression has type `openwepp_hillslope_orchestrator::direct_runtime::decomposition::CroplandResidueEnvironments`
+    |
+    = note: expected struct `openwepp_hillslope_orchestrator::direct_runtime::decomposition::CroplandResidueEnvironments`
+                found tuple `(_, _)`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+exit=101

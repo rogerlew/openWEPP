@@ -1,0 +1,247 @@
+{
+  "recorded_utc": "2026-12-19T05:21:52.719607+00:00",
+  "source_base": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "source_directory": "docs/work-packages/20260707-laned-router-d16-rowcrop-canhgt-active-runtime-publication-001/artifacts/selected-cohort-runs/mn_corn_h4",
+  "source_hashes": {
+    "p4.cli": "d8383269904154c75e1e2fb1180522ae33c2cbb11c0659112c5653d2343d5a49",
+    "p4.sol": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be"
+  },
+  "criterion": "First chronological consecutive pair in source year 1990, after March 1, before DOY227, precip exactly0 each day, Tmin>2C, mean temperature in[12,18]C. Declared before all crop result-bearing runs.",
+  "station": "PRESTON MN",
+  "latitude_degrees": 43.67,
+  "longitude_degrees": -92.08,
+  "elevation_m": 286,
+  "evidence_class": "Source CLIGEN weather records for modeled execution; not empirical validation.",
+  "days": [
+    {
+      "utc_date": "1990-05-05",
+      "day_of_year": 125,
+      "raw_line": "  5  5 1990   0.0   0.0  0.0    0.0  18.9   7.8  402  3.7   295   7.8",
+      "precip_mm": 0.0,
+      "duration_h": 0.0,
+      "tmax_c": 18.9,
+      "tmin_c": 7.8,
+      "radiation_langleys_per_day": 402.0,
+      "wind_m_s": 3.7,
+      "wind_direction_degrees": 295.0,
+      "dewpoint_c": 7.8
+    },
+    {
+      "utc_date": "1990-05-06",
+      "day_of_year": 126,
+      "raw_line": "  6  5 1990   0.0   0.0  0.0    0.0  20.0   5.0  604  3.7   204   5.2",
+      "precip_mm": 0.0,
+      "duration_h": 0.0,
+      "tmax_c": 20.0,
+      "tmin_c": 5.0,
+      "radiation_langleys_per_day": 604.0,
+      "wind_m_s": 3.7,
+      "wind_direction_degrees": 204.0,
+      "dewpoint_c": 5.2
+    }
+  ],
+  "initial_condition_scope": "Parsed winter-wheat initial scenario must be explicitly dated as modeled cold-start at first supplied day; NOT January-to-May evolved history. Exact date-binding authority/qualification required.",
+  "not_yet_frozen": [
+    "Implemented immutable atmospheric/source qualification and exact canonical hydraulic projection",
+    "Final versioned input bytes after adopted grammar and source-owned genesis are implemented"
+  ],
+  "monthly_temperature_max_c": [
+    -4.1,
+    -1.1,
+    5.6,
+    14.2,
+    20.8,
+    26.0,
+    28.6,
+    27.0,
+    22.8,
+    15.7,
+    6.4,
+    -1.7
+  ],
+  "monthly_temperature_min_c": [
+    -15.1,
+    -12.5,
+    -5.6,
+    1.1,
+    7.1,
+    12.4,
+    15.1,
+    13.5,
+    8.5,
+    1.8,
+    -4.4,
+    -11.9
+  ],
+  "pmet_coefficient_source": {
+    "path": "tests/fixtures/cli01/hillslope_run_dir/pmetpara.txt",
+    "sha256": "c1ab053eedca5f4a4df3b05746e3a8660dbe44c00d92b54de60a71789742c8fa",
+    "row": "WHEAT,1.05,0.45,2,cover",
+    "kcb": 1.05,
+    "rawp": 0.45,
+    "qualification": "Principal adopted actual tracked fixture row for modeled wheat; bind exact row/crop mapping and derive adjustment using actual post-growth height. Not empirical site calibration.",
+    "informational_line_index": 2,
+    "iflget2": 2,
+    "iflget2_basis": "Sidecar presence selects PMET mode; row line_index is informational only."
+  },
+  "source_augmentation_utc": "2026-12-19T06:15:47.754304+00:00",
+  "atmospheric_derivation_authority": {
+    "rust": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:707-740",
+    "legacy": "pinned baseline evappm.for:207-290",
+    "wind_source_reference_height_m": 10,
+    "day_eto_approx_mm": [
+      3.4434865372,
+      4.5943093846
+    ],
+    "status": "Static adviser expectations, not executed producer evidence or prescribed actual uptake."
+  },
+  "prospective_water_contrast": {
+    "adopted_utc": "2026-12-19T06:25:15.633164+00:00",
+    "evidence": "Source-equation arithmetic only; no scientific comparison trajectory executed",
+    "layer_depths_m": [
+      0.05,
+      0.05,
+      0.05,
+      0.05
+    ],
+    "physical_wcf_support_m": 0.2,
+    "porosity": 0.45,
+    "residual_theta": 0.05,
+    "absolute_field_capacity_theta": 0.25,
+    "management_pltol": 0.25,
+    "limited_total_liquid_theta": 0.06,
+    "sufficient_total_liquid_theta": 0.25,
+    "limited_selection_formula": "theta_res + 0.1 * PLTOL * (porosity - theta_res)",
+    "above_residual_fc_formula": "(absolute_field_capacity_theta - residual_theta) * dz",
+    "prediction": {
+      "day1_ws_limited_approx": 0.1787719,
+      "day1_ws_sufficient": 1.0,
+      "day2_temperature_stress_approx": 0.9469301,
+      "growth": "Identical first-day growth from initial Ws1; positive but lower second-day actual growth in limited arm; two rooted .05m cells on both days"
+    },
+    "limits": "Conditional on actual hour24 state, inactive availability caps and typed domains; preserve failure rather than retune. No empirical site or runtime qualification claim."
+  },
+  "growth_radiation_bridge": {
+    "source_units": "Langleys per day",
+    "v3_si_units": "MJ m^-2 day^-1",
+    "ly_to_mj": 0.04184,
+    "source_day_values_ly": [
+      402.0,
+      604.0
+    ],
+    "v3_day_values_mj_m2": [
+      16.81968,
+      25.27136
+    ],
+    "native_v3_bridge": "Convert true MJ to Ly once before existing .02092*radly shared equation; historical shared field name radiation_mj_m2 is a legacy alias, not the actual operand unit. Preserve existing callers.",
+    "legacy_caller": "crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:1529",
+    "day1_par_approx_mj_m2": 2.419638565701227,
+    "prior_probe": "Double conversion plus day1 MJ typo16.81768; rejected scientific evidence.",
+    "reference_correction": "Independent pinned source extraction: btemp3, otemp15, extnct.65; earlier approximate PAR2.419637614 superseded, no forcing/acceptance change."
+  },
+  "external_canopy_scenario": {
+    "status": "Prospective principal-adopted controlled daily-mean boundary; final generated bytes and initial-state mapping still pending",
+    "claim": "ASSUMED_FOR_EXECUTION; not observed/reconstructed hourly wheat microclimate or leaf-energy closure",
+    "opaque_mosaic_fraction": 0.2,
+    "mosaic_fraction_source": "Parsed initial canopy cover; held fixed as external scenario geometry",
+    "prescribed_total_pai": 1.0,
+    "pai_basis": "Independent conservative source-growth bound with REG1 and HI0 gives LAI1<=.583825067 and LAI2<=.794304235; actual crop LAI remains engine-owned",
+    "sw_formula": "(1-f)*source_Ly*.04184*1e6/86400",
+    "spectral_partition": "Half VIS, half NIR; all diffuse, direct components zero, idealized external scenario",
+    "air_temperature_formula": "(Tmax+Tmin)/2+273.15",
+    "pressure_formula_pa": "101300*(1-.0065*elevation_m/293)^5.26",
+    "specific_humidity_formula": "epsilon*e/(P-(1-epsilon)*e), epsilon=.622; e from source PMET dewpoint relation in consistent Pa",
+    "reference_height_m": 10.0,
+    "wind_m_s": 3.7,
+    "displacement_m": 0.0,
+    "momentum_roughness_m": 0.01,
+    "ground_roughness_m": 0.01,
+    "neutral": true,
+    "roughness_basis": "Prescribed idealized sparse-canopy external configuration, not measured crop properties",
+    "lw_sky_formula": "sigma*mean((Tmax+273.15)^4,(Tmin+273.15)^4)-source_Rbo_MJ_day*1e6/86400",
+    "lw_ground_formula": "(1-f)*LW_sky+f*sigma*Tair^4",
+    "longwave_scope": "Prescribed isothermal black opaque external canopy; external environmental reservoir not modeled as closed leaf energy",
+    "guard": "Reject invalid derived irradiance; no clipping/fallback. Both water arms have identical external forcing bytes. Above-canopy PMET radiation is not attenuated."
+  },
+  "initial_thermal_and_soil_scenario": {
+    "status": "Prospective principal adoption before scientific trajectories; ASSUMED_FOR_EXECUTION",
+    "parameter_basis_path": "tests/fixtures/native_supplied/two_days.json",
+    "parameter_basis_sha256": "4841937dcc60f1580c3493091d1abc6bc60ae138f778225fdedafca042bc01ed",
+    "claim": "Controlled generic mineral soil using existing native supplied fixture values, not soil parameters derived from p4.sol or an observed Preston wheat site.",
+    "soil_depths_m": [
+      0.05,
+      0.05,
+      0.05,
+      0.05
+    ],
+    "soil_porosity": [
+      0.45,
+      0.45,
+      0.45,
+      0.45
+    ],
+    "soil_solid_heat_capacity_j_m3_k": [
+      2000000.0,
+      2000000.0,
+      2000000.0,
+      2000000.0
+    ],
+    "soil_suction_m": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "soil_b": [
+      4.0,
+      4.0,
+      4.0,
+      4.0
+    ],
+    "soil_solid_k_w_m_k": [
+      2.0,
+      2.0,
+      2.0,
+      2.0
+    ],
+    "soil_dry_k_w_m_k": [
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "litter_specific_heat_j_kg_k": 1000.0,
+    "litter_dry_density_kg_m3": 30.0,
+    "litter_density_basis": "Pinned cropland res_dp hollow factor .3 times100; physical dry mass and geometry derived internally from parsed source regional pools, not a supplied replacement.",
+    "thermal_inventory_basis": "Soil solid heat capacity describes mineral matrix only; separately tracked dead-root and buried residues excluded from this caloric inventory, without a zero biological heat claim.",
+    "initial_temperature_k": 286.5,
+    "initial_temperature_basis": "All litter/soil at first source daily mean; modeled cold-start, no prior thermal history assertion.",
+    "initial_litter_total_water_kg_m2": 0.0,
+    "initial_soil_liquid_theta_by_arm": {
+      "limited": 0.06,
+      "sufficient": 0.25
+    },
+    "initial_ice_kg_m2": 0.0,
+    "hydraulic_assumptions": {
+      "conductivity_m_s": 1e-06,
+      "lateral_conductivity_m_s": 1e-06,
+      "coca_1": 1.0,
+      "avg_slope_1": 0.1,
+      "slope_length_m": 1.0,
+      "lateral_anisotropy_ratio_1": 1.0,
+      "drain_enabled": false,
+      "restrictive_layer_enabled": false
+    },
+    "epoch_utc": "1990-05-05T00:00:00Z",
+    "controls": "Same modeled parameters, initial thermal state and forcing both arms; only prospective liquid-water contrast differs."
+  },
+  "management_source": {
+    "path": "tests/fixtures/infile/management/canonical_rotation_nonzero_98_4.man",
+    "sha256": "45b9d4e249c8371344c396ec05a9ca24ede4d59d0631e3b1c56907d2a011fd1d",
+    "management_ofe_index": 1,
+    "management_year_index": 1,
+    "crop_name": "Whe_27068",
+    "scope": "Parse complete original bytes; selected one-based OFE1/year1 as modeled cold-start on1990-05-05; no crop coefficient override."
+  },
+  "soil_source_candidate_disposition": "p4.sol is retained as a considered source, not the adopted generic modeled thermal/hydraulic profile."
+}

@@ -1,0 +1,4150 @@
+{
+  "authority": "SC-NATIVEGROUND-001 Revision 50 accepted operation order; all floors precede standing-only FACT.",
+  "cases": {
+    "corrupt_receiver_history": {
+      "case": {
+        "days": [
+          {
+            "h_after": {
+              "bits": "0x4058600000000000",
+              "value": 97.5
+            },
+            "h_before": {
+              "bits": "0x4059000000000000",
+              "value": 100.0
+            },
+            "l_flat": {
+              "bits": "0x3f70624dd2f1a9fc",
+              "value": 0.004
+            },
+            "md_after": {
+              "bits": "0x3f9ffac1d29dc727",
+              "value": 0.031230000000000004
+            },
+            "md_before": {
+              "bits": "0x3fb47ae147ae147b",
+              "value": 0.08
+            },
+            "q_flat": {
+              "bits": "0x4004000000000000",
+              "value": 2.5
+            },
+            "renergy": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rmass": {
+              "bits": "0xbfa6ec17ebaf1022",
+              "value": -0.04476999999999999
+            }
+          },
+          {
+            "h_after": {
+              "bits": "0x4058900000000000",
+              "value": 98.25
+            },
+            "h_before": {
+              "bits": "0x4058600000000000",
+              "value": 97.5
+            },
+            "l_flat": {
+              "bits": "0x3f689374bc6a7efa",
+              "value": 0.003
+            },
+            "md_after": {
+              "bits": "0x3f947ae147ae147b",
+              "value": 0.02
+            },
+            "md_before": {
+              "bits": "0x3f9ffac1d29dc727",
+              "value": 0.031230000000000004
+            },
+            "q_flat": {
+              "bits": "0xbfe8000000000000",
+              "value": -0.75
+            },
+            "renergy": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rmass": {
+              "bits": "0xbf80dae3e6c4c59a",
+              "value": -0.008230000000000005
+            }
+          }
+        ],
+        "endpoint_reconstruction": {
+          "energy": {
+            "bits": "0x0000000000000000",
+            "value": 0.0
+          },
+          "energy_sum_of_daily_residuals": {
+            "bits": "0x0000000000000000",
+            "value": 0.0
+          },
+          "mass": {
+            "bits": "0xbfab22d0e5604188",
+            "value": -0.05299999999999999
+          },
+          "mass_sum_of_daily_residuals": {
+            "bits": "0xbfab22d0e5604188",
+            "value": -0.05299999999999999
+          }
+        },
+        "initial": {
+          "enthalpy": {
+            "bits": "0x4059000000000000",
+            "value": 100.0
+          },
+          "md": {
+            "bits": "0x3fb47ae147ae147b",
+            "value": 0.08
+          }
+        }
+      },
+      "expect": "reject: arbitrary Md/Q history violates NG50 receiver equation and unchanged closure"
+    },
+    "nonexact_geometry": {
+      "case": {
+        "density": {
+          "bits": "0x401c000000000000",
+          "value": 7.0
+        },
+        "depth": {
+          "bits": "0x3f7246259cec71cd",
+          "value": 0.004461428571428572
+        },
+        "m_flat": {
+          "bits": "0x3f9ffac1d29dc726",
+          "value": 0.03123
+        },
+        "md": {
+          "bits": "0x3f9ffac1d29dc727",
+          "value": 0.031230000000000004
+        },
+        "rprojection": {
+          "bits": "0x3c50000000000000",
+          "value": 3.469446951953614e-18
+        },
+        "specific_heat": {
+          "bits": "0x408f400000000000",
+          "value": 1000.0
+        }
+      },
+      "expect": "arithmetic unit vector: nonzero Rprojection retained; it is not a receiver-history acceptance vector"
+    },
+    "numerical_only_standing_floor_fact": {
+      "case": {
+        "after": {
+          "buried": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          },
+          "ridge": {
+            "numerical": {
+              "bits": "0x3ee52e656e18e250",
+              "value": 1.0100000000000002e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee52e656e18e250",
+              "value": 1.0100000000000002e-05
+            }
+          },
+          "rill": {
+            "numerical": {
+              "bits": "0x3ee52e656e18e250",
+              "value": 1.0100000000000002e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee52e656e18e250",
+              "value": 1.0100000000000002e-05
+            }
+          },
+          "root": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          },
+          "standing": {
+            "numerical": {
+              "bits": "0x3ee4c305a3adef92",
+              "value": 9.9e-06
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4c305a3adef92",
+              "value": 9.9e-06
+            }
+          }
+        },
+        "operations": {
+          "buried": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3fdbc6a7ef9db22d",
+              "value": 0.434
+            },
+            "exp_factor": {
+              "bits": "0x3fefe1d5dbc7ec44",
+              "value": 0.9963177960011156
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f6e2a243813bc27",
+              "value": 0.0036822039988844315
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f6e3864cb5bb386",
+              "value": 0.0036890000000000004
+            }
+          },
+          "ridge": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee52e656e18e250",
+                "value": 1.0100000000000002e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee52e656e18e250",
+                "value": 1.0100000000000002e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3fdbc6a7ef9db22d",
+              "value": 0.434
+            },
+            "exp_factor": {
+              "bits": "0x3fefe1d5dbc7ec44",
+              "value": 0.9963177960011156
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f6e2a243813bc27",
+              "value": 0.0036822039988844315
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f6e3864cb5bb386",
+              "value": 0.0036890000000000004
+            }
+          },
+          "rill": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee52e656e18e250",
+                "value": 1.0100000000000002e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee52e656e18e250",
+                "value": 1.0100000000000002e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3fdbc6a7ef9db22d",
+              "value": 0.434
+            },
+            "exp_factor": {
+              "bits": "0x3fefe1d5dbc7ec44",
+              "value": 0.9963177960011156
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f6e2a243813bc27",
+              "value": 0.0036822039988844315
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f6e3864cb5bb386",
+              "value": 0.0036890000000000004
+            }
+          },
+          "root": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3fdbc6a7ef9db22d",
+              "value": 0.434
+            },
+            "exp_factor": {
+              "bits": "0x3fefe1d5dbc7ec44",
+              "value": 0.9963177960011156
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f6e2a243813bc27",
+              "value": 0.0036822039988844315
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f6e3864cb5bb386",
+              "value": 0.0036890000000000004
+            }
+          },
+          "standing": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4c305a3adef92",
+                "value": 9.9e-06
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4c305a3adef92",
+                "value": 9.9e-06
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3fdbc6a7ef9db22d",
+              "value": 0.434
+            },
+            "exp_factor": {
+              "bits": "0x3fefe1d5dbc7ec44",
+              "value": 0.9963177960011156
+            },
+            "fact": {
+              "bits": "0x3fefae147ae147ae",
+              "value": 0.99
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f6e2a243813bc27",
+              "value": 0.0036822039988844315
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f6e3864cb5bb386",
+              "value": 0.0036890000000000004
+            }
+          }
+        }
+      },
+      "expect": "SOURCE-OPERATOR-ONLY: standing floor is numerical custody, then standing-only FACT credits rill and ridge; native geometry must reject zero Md."
+    },
+    "positive_loss_when_exp_rounds_one": {
+      "case": {
+        "after": {
+          "buried": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          },
+          "ridge": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          },
+          "rill": {
+            "numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "physical": {
+              "bits": "0x3fd999999999999a",
+              "value": 0.4
+            },
+            "total": {
+              "bits": "0x3fd999999999999a",
+              "value": 0.4
+            }
+          },
+          "root": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          },
+          "standing": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          }
+        },
+        "operations": {
+          "buried": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          },
+          "ridge": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          },
+          "rill": {
+            "after": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              },
+              "total": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              },
+              "total": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              }
+            },
+            "decay_residual": {
+              "bits": "0x3c6999999999999a",
+              "value": 1.1102230246251566e-17
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              },
+              "total": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              },
+              "total": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x3c6999999999999a",
+              "value": 1.1102230246251566e-17
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          },
+          "root": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          },
+          "standing": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          }
+        }
+      },
+      "expect": "accept: rill physical_loss is positive although exp_factor is exactly one",
+      "x": {
+        "bits": "0x3c80000000000000",
+        "value": 2.7755575615628914e-17
+      }
+    },
+    "two_day_tpn_floor_fact": {
+      "day1": {
+        "after": {
+          "buried": {
+            "numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "physical": {
+              "bits": "0x3fb98d3b8fb7e968",
+              "value": 0.09981128939390305
+            },
+            "total": {
+              "bits": "0x3fb98d3b8fb7e968",
+              "value": 0.09981128939390305
+            }
+          },
+          "ridge": {
+            "numerical": {
+              "bits": "0x3e7ad7f29abcaf80",
+              "value": 1.0000000000000074e-07
+            },
+            "physical": {
+              "bits": "0x3f9faf20e5692baa",
+              "value": 0.030941499712109945
+            },
+            "total": {
+              "bits": "0x3f9faf279b65d259",
+              "value": 0.030941599712109944
+            }
+          },
+          "rill": {
+            "numerical": {
+              "bits": "0x3eca1d9127df5b1a",
+              "value": 3.1132097424267886e-06
+            },
+            "physical": {
+              "bits": "0x3edd4e0248421713",
+              "value": 6.986790257573213e-06
+            },
+            "total": {
+              "bits": "0x3ee52e656e18e250",
+              "value": 1.0100000000000002e-05
+            }
+          },
+          "root": {
+            "numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "physical": {
+              "bits": "0x3fd98d3b8fb7e968",
+              "value": 0.3992451575756122
+            },
+            "total": {
+              "bits": "0x3fd98d3b8fb7e968",
+              "value": 0.3992451575756122
+            }
+          },
+          "standing": {
+            "numerical": {
+              "bits": "0x3ee4c305a3adef92",
+              "value": 9.9e-06
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4c305a3adef92",
+              "value": 9.9e-06
+            }
+          }
+        },
+        "operations": {
+          "buried": {
+            "after": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fb98d3b8fb7e968",
+                "value": 0.09981128939390305
+              },
+              "total": {
+                "bits": "0x3fb98d3b8fb7e968",
+                "value": 0.09981128939390305
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fb999999999999a",
+                "value": 0.1
+              },
+              "total": {
+                "bits": "0x3fb999999999999a",
+                "value": 0.1
+              }
+            },
+            "decay_residual": {
+              "bits": "0xbc4d000000000000",
+              "value": -3.144186300207963e-18
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fb98d3b8fb7e968",
+                "value": 0.09981128939390305
+              },
+              "total": {
+                "bits": "0x3fb98d3b8fb7e968",
+                "value": 0.09981128939390305
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fb98d3b8fb7e968",
+                "value": 0.09981128939390305
+              },
+              "total": {
+                "bits": "0x3fb98d3b8fb7e968",
+                "value": 0.09981128939390305
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x3f28bc13c360638c",
+              "value": 0.00018871060609695586
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          },
+          "ridge": {
+            "after": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x3f9faf20e5692baa",
+                "value": 0.030941499712109945
+              },
+              "total": {
+                "bits": "0x3f9faf279b65d259",
+                "value": 0.030941599712109944
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3f9fbe76c8b43958",
+                "value": 0.031
+              },
+              "total": {
+                "bits": "0x3f9fbe76c8b43958",
+                "value": 0.031
+              }
+            },
+            "decay_residual": {
+              "bits": "0x3c37000000000000",
+              "value": 1.2468324983583301e-18
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3f9faf20e5692baa",
+                "value": 0.030941499712109945
+              },
+              "total": {
+                "bits": "0x3f9faf20e5692baa",
+                "value": 0.030941499712109945
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3f9faf20e5692baa",
+                "value": 0.030941499712109945
+              },
+              "total": {
+                "bits": "0x3f9faf20e5692baa",
+                "value": 0.030941499712109945
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x3f0eabc6961b5cb8",
+              "value": 5.8500287890056316e-05
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          },
+          "rill": {
+            "after": {
+              "numerical": {
+                "bits": "0x3eca1d9127df5b1a",
+                "value": 3.1132097424267886e-06
+              },
+              "physical": {
+                "bits": "0x3edd4e0248421713",
+                "value": 6.986790257573213e-06
+              },
+              "total": {
+                "bits": "0x3ee52e656e18e250",
+                "value": 1.0100000000000002e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3edd5c31593e5fb7",
+                "value": 7e-06
+              },
+              "total": {
+                "bits": "0x3edd5c31593e5fb7",
+                "value": 7e-06
+              }
+            },
+            "decay_residual": {
+              "bits": "0xbb57800000000000",
+              "value": -7.77549775799846e-23
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3edd4e0248421713",
+                "value": 6.986790257573213e-06
+              },
+              "total": {
+                "bits": "0x3edd4e0248421713",
+                "value": 6.986790257573213e-06
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ec946d19309759e",
+              "value": 3.013209742426788e-06
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ec946d19309759e",
+                "value": 3.013209742426788e-06
+              },
+              "physical": {
+                "bits": "0x3edd4e0248421713",
+                "value": 6.986790257573213e-06
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x3e4c5e21f89147d1",
+              "value": 1.320974242678691e-08
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          },
+          "root": {
+            "after": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd98d3b8fb7e968",
+                "value": 0.3992451575756122
+              },
+              "total": {
+                "bits": "0x3fd98d3b8fb7e968",
+                "value": 0.3992451575756122
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              },
+              "total": {
+                "bits": "0x3fd999999999999a",
+                "value": 0.4
+              }
+            },
+            "decay_residual": {
+              "bits": "0xbc6d000000000000",
+              "value": -1.2576745200831851e-17
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd98d3b8fb7e968",
+                "value": 0.3992451575756122
+              },
+              "total": {
+                "bits": "0x3fd98d3b8fb7e968",
+                "value": 0.3992451575756122
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd98d3b8fb7e968",
+                "value": 0.3992451575756122
+              },
+              "total": {
+                "bits": "0x3fd98d3b8fb7e968",
+                "value": 0.3992451575756122
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x3f48bc13c360638c",
+              "value": 0.0007548424243878234
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          },
+          "standing": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4c305a3adef92",
+                "value": 9.9e-06
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4c305a3adef92",
+                "value": 9.9e-06
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3fefae147ae147ae",
+              "value": 0.99
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          }
+        }
+      },
+      "day2": {
+        "after": {
+          "buried": {
+            "numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "physical": {
+              "bits": "0x3fb980e37f58ed61",
+              "value": 0.09962293490473463
+            },
+            "total": {
+              "bits": "0x3fb980e37f58ed61",
+              "value": 0.09962293490473463
+            }
+          },
+          "ridge": {
+            "numerical": {
+              "bits": "0x3e8ad176b03aba2e",
+              "value": 1.9981128939390452e-07
+            },
+            "physical": {
+              "bits": "0x3f9f9fd26ab5f326",
+              "value": 0.030883109820467734
+            },
+            "total": {
+              "bits": "0x3f9f9fdfd3714b43",
+              "value": 0.030883309631757127
+            }
+          },
+          "rill": {
+            "numerical": {
+              "bits": "0x3ecae7b2f204f0d7",
+              "value": 3.207334785452786e-06
+            },
+            "physical": {
+              "bits": "0x3edd3fda117010a7",
+              "value": 6.973605443331424e-06
+            },
+            "total": {
+              "bits": "0x3ee559d9c5394489",
+              "value": 1.018094022878421e-05
+            }
+          },
+          "root": {
+            "numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "physical": {
+              "bits": "0x3fd980e37f58ed61",
+              "value": 0.3984917396189385
+            },
+            "total": {
+              "bits": "0x3fd980e37f58ed61",
+              "value": 0.3984917396189385
+            }
+          },
+          "standing": {
+            "numerical": {
+              "bits": "0x3ee4c305a3adef92",
+              "value": 9.9e-06
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4c305a3adef92",
+              "value": 9.9e-06
+            }
+          }
+        },
+        "operations": {
+          "buried": {
+            "after": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fb980e37f58ed61",
+                "value": 0.09962293490473463
+              },
+              "total": {
+                "bits": "0x3fb980e37f58ed61",
+                "value": 0.09962293490473463
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fb98d3b8fb7e968",
+                "value": 0.09981128939390305
+              },
+              "total": {
+                "bits": "0x3fb98d3b8fb7e968",
+                "value": 0.09981128939390305
+              }
+            },
+            "decay_residual": {
+              "bits": "0x3c58400000000000",
+              "value": 5.2583805365546965e-18
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fb980e37f58ed61",
+                "value": 0.09962293490473463
+              },
+              "total": {
+                "bits": "0x3fb980e37f58ed61",
+                "value": 0.09962293490473463
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fb980e37f58ed61",
+                "value": 0.09962293490473463
+              },
+              "total": {
+                "bits": "0x3fb980e37f58ed61",
+                "value": 0.09962293490473463
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x3f28b020bdf80ec2",
+              "value": 0.00018835448916842105
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          },
+          "ridge": {
+            "after": {
+              "numerical": {
+                "bits": "0x3e8ad176b03aba2e",
+                "value": 1.9981128939390452e-07
+              },
+              "physical": {
+                "bits": "0x3f9f9fd26ab5f326",
+                "value": 0.030883109820467734
+              },
+              "total": {
+                "bits": "0x3f9f9fdfd3714b43",
+                "value": 0.030883309631757127
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x3f9faf20e5692baa",
+                "value": 0.030941499712109945
+              },
+              "total": {
+                "bits": "0x3f9faf279b65d259",
+                "value": 0.030941599712109944
+              }
+            },
+            "decay_residual": {
+              "bits": "0x3bfe000000000000",
+              "value": 1.0164395367051604e-19
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x3e7acafac5b8c4dc",
+                "value": 9.981128939390379e-08
+              },
+              "physical": {
+                "bits": "0x3f9f9fd26ab5f326",
+                "value": 0.030883109820467734
+              },
+              "total": {
+                "bits": "0x3f9f9fd91d74a494",
+                "value": 0.030883209631757128
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3e7acafac5b8c4dc",
+                "value": 9.981128939390379e-08
+              },
+              "physical": {
+                "bits": "0x3f9f9fd26ab5f326",
+                "value": 0.030883109820467734
+              },
+              "total": {
+                "bits": "0x3f9f9fd91d74a494",
+                "value": 0.030883209631757128
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x3f0e9cf56671080f",
+              "value": 5.8389891642210525e-05
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          },
+          "rill": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ecae7b2f204f0d7",
+                "value": 3.207334785452786e-06
+              },
+              "physical": {
+                "bits": "0x3edd3fda117010a7",
+                "value": 6.973605443331424e-06
+              },
+              "total": {
+                "bits": "0x3ee559d9c5394489",
+                "value": 1.018094022878421e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x3eca1d9127df5b1a",
+                "value": 3.1132097424267886e-06
+              },
+              "physical": {
+                "bits": "0x3edd4e0248421713",
+                "value": 6.986790257573213e-06
+              },
+              "total": {
+                "bits": "0x3ee52e656e18e250",
+                "value": 1.0100000000000002e-05
+              }
+            },
+            "decay_residual": {
+              "bits": "0x3b6ec00000000000",
+              "value": 2.034864306880448e-22
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x3eca10f35d2f0b5b",
+                "value": 3.1073347854527854e-06
+              },
+              "physical": {
+                "bits": "0x3edd3fda117010a7",
+                "value": 6.973605443331424e-06
+              },
+              "total": {
+                "bits": "0x3ee52429e003cb2a",
+                "value": 1.0080940228784209e-05
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3eca10f35d2f0b5b",
+                "value": 3.1073347854527854e-06
+              },
+              "physical": {
+                "bits": "0x3edd3fda117010a7",
+                "value": 6.973605443331424e-06
+              },
+              "total": {
+                "bits": "0x3ee52429e003cb2a",
+                "value": 1.0080940228784209e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x3e4c506da40cd87b",
+              "value": 1.3184814241789473e-08
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          },
+          "root": {
+            "after": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd980e37f58ed61",
+                "value": 0.3984917396189385
+              },
+              "total": {
+                "bits": "0x3fd980e37f58ed61",
+                "value": 0.3984917396189385
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd98d3b8fb7e968",
+                "value": 0.3992451575756122
+              },
+              "total": {
+                "bits": "0x3fd98d3b8fb7e968",
+                "value": 0.3992451575756122
+              }
+            },
+            "decay_residual": {
+              "bits": "0x3c78400000000000",
+              "value": 2.1033522146218786e-17
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd980e37f58ed61",
+                "value": 0.3984917396189385
+              },
+              "total": {
+                "bits": "0x3fd980e37f58ed61",
+                "value": 0.3984917396189385
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x3fd980e37f58ed61",
+                "value": 0.3984917396189385
+              },
+              "total": {
+                "bits": "0x3fd980e37f58ed61",
+                "value": 0.3984917396189385
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x3f48b020bdf80ec2",
+              "value": 0.0007534179566736842
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          },
+          "standing": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4c305a3adef92",
+                "value": 9.9e-06
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4c305a3adef92",
+                "value": 9.9e-06
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x3ee4c305a3adef92",
+                "value": 9.9e-06
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4c305a3adef92",
+                "value": 9.9e-06
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x3ee4b8fdf4ece817",
+                "value": 9.881317649996402e-06
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4b8fdf4ece817",
+                "value": 9.881317649996402e-06
+              }
+            },
+            "environment": {
+              "bits": "0x3fcc71c71c71c71c",
+              "value": 0.2222222222222222
+            },
+            "exp_factor": {
+              "bits": "0x3feff08a73a5e3c2",
+              "value": 0.9981128939390305
+            },
+            "fact": {
+              "bits": "0x3fefae147ae147ae",
+              "value": 0.99
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3e7ad7f29abcaf80",
+                "value": 1.0000000000000074e-07
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3e7fdbc9fb406d00",
+              "value": 1.1868235000359899e-07
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3f5eeb18b4387c6f",
+              "value": 0.0018871060609695586
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3f816872b020c49c",
+              "value": 0.0085
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3f5ef293003a4115",
+              "value": 0.001888888888888889
+            }
+          }
+        }
+      },
+      "environment": {
+        "buried": {
+          "bits": "0x3fcc71c71c71c71c",
+          "value": 0.2222222222222222
+        },
+        "rate_area": {
+          "bits": "0x3f816872b020c49c",
+          "value": 0.0085
+        },
+        "rate_root": {
+          "bits": "0x3f816872b020c49c",
+          "value": 0.0085
+        },
+        "ridge": {
+          "bits": "0x3fcc71c71c71c71c",
+          "value": 0.2222222222222222
+        },
+        "rill": {
+          "bits": "0x3fcc71c71c71c71c",
+          "value": 0.2222222222222222
+        },
+        "root": {
+          "bits": "0x3fcc71c71c71c71c",
+          "value": 0.2222222222222222
+        },
+        "standing": {
+          "bits": "0x3fcc71c71c71c71c",
+          "value": 0.2222222222222222
+        }
+      },
+      "fact": {
+        "bits": "0x3fefae147ae147ae",
+        "value": 0.99
+      },
+      "initial": {
+        "buried": {
+          "numerical": {
+            "bits": "0x0000000000000000",
+            "value": 0.0
+          },
+          "physical": {
+            "bits": "0x3fb999999999999a",
+            "value": 0.1
+          },
+          "total": {
+            "bits": "0x3fb999999999999a",
+            "value": 0.1
+          }
+        },
+        "ridge": {
+          "numerical": {
+            "bits": "0x0000000000000000",
+            "value": 0.0
+          },
+          "physical": {
+            "bits": "0x3f9fbe76c8b43958",
+            "value": 0.031
+          },
+          "total": {
+            "bits": "0x3f9fbe76c8b43958",
+            "value": 0.031
+          }
+        },
+        "rill": {
+          "numerical": {
+            "bits": "0x0000000000000000",
+            "value": 0.0
+          },
+          "physical": {
+            "bits": "0x3edd5c31593e5fb7",
+            "value": 7e-06
+          },
+          "total": {
+            "bits": "0x3edd5c31593e5fb7",
+            "value": 7e-06
+          }
+        },
+        "root": {
+          "numerical": {
+            "bits": "0x0000000000000000",
+            "value": 0.0
+          },
+          "physical": {
+            "bits": "0x3fd999999999999a",
+            "value": 0.4
+          },
+          "total": {
+            "bits": "0x3fd999999999999a",
+            "value": 0.4
+          }
+        },
+        "standing": {
+          "numerical": {
+            "bits": "0x0000000000000000",
+            "value": 0.0
+          },
+          "physical": {
+            "bits": "0x0000000000000000",
+            "value": 0.0
+          },
+          "total": {
+            "bits": "0x0000000000000000",
+            "value": 0.0
+          }
+        }
+      },
+      "projection_cold": {
+        "density": {
+          "bits": "0x403e000000000000",
+          "value": 30.0
+        },
+        "donor_temperature_k": {
+          "bits": "0x4070e00000000000",
+          "value": 270.0
+        },
+        "dry_capacity": {
+          "bits": "0x4026e7cfb595ef23",
+          "value": 11.45275657134295
+        },
+        "dry_depth": {
+          "bits": "0x3f3904d87f57b80f",
+          "value": 0.00038175855237809834
+        },
+        "l_flat": {
+          "bits": "0x3ef6b48c496f2ec6",
+          "value": 2.1653428657049713e-05
+        },
+        "m_flat": {
+          "bits": "0x3f87748af7623c8e",
+          "value": 0.01145275657134295
+        },
+        "md": {
+          "bits": "0x3f87748af7623c8e",
+          "value": 0.01145275657134295
+        },
+        "projection_residual": {
+          "bits": "0x0000000000000000",
+          "value": 0.0
+        },
+        "q_flat": {
+          "bits": "0xbfb1761962f960f5",
+          "value": -0.0682083002697061
+        },
+        "specific_heat": {
+          "bits": "0x408f400000000000",
+          "value": 1000.0
+        },
+        "w": {
+          "bits": "0x3fd7ae147ae147ae",
+          "value": 0.37
+        }
+      },
+      "projection_warm": {
+        "density": {
+          "bits": "0x403e000000000000",
+          "value": 30.0
+        },
+        "donor_temperature_k": {
+          "bits": "0x4071800000000000",
+          "value": 280.0
+        },
+        "dry_capacity": {
+          "bits": "0x4026e7cfb595ef23",
+          "value": 11.45275657134295
+        },
+        "dry_depth": {
+          "bits": "0x3f3904d87f57b80f",
+          "value": 0.00038175855237809834
+        },
+        "l_flat": {
+          "bits": "0x3ef6b48c496f2ec6",
+          "value": 2.1653428657049713e-05
+        },
+        "m_flat": {
+          "bits": "0x3f87748af7623c8e",
+          "value": 0.01145275657134295
+        },
+        "md": {
+          "bits": "0x3f87748af7623c8e",
+          "value": 0.01145275657134295
+        },
+        "projection_residual": {
+          "bits": "0x0000000000000000",
+          "value": 0.0
+        },
+        "q_flat": {
+          "bits": "0x3fc2fc588e27881e",
+          "value": 0.14832598630079102
+        },
+        "specific_heat": {
+          "bits": "0x408f400000000000",
+          "value": 1000.0
+        },
+        "w": {
+          "bits": "0x3fd7ae147ae147ae",
+          "value": 0.37
+        }
+      }
+    },
+    "underflow_positive_physical_loss": {
+      "case": {
+        "after": {
+          "buried": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          },
+          "ridge": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          },
+          "rill": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000001",
+              "value": 5e-324
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          },
+          "root": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          },
+          "standing": {
+            "numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "physical": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "total": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            }
+          }
+        },
+        "operations": {
+          "buried": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          },
+          "ridge": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          },
+          "rill": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000001",
+                "value": 5e-324
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000001",
+                "value": 5e-324
+              },
+              "total": {
+                "bits": "0x0000000000000001",
+                "value": 5e-324
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000001",
+                "value": 5e-324
+              },
+              "total": {
+                "bits": "0x0000000000000001",
+                "value": 5e-324
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000001",
+                "value": 5e-324
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          },
+          "root": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          },
+          "standing": {
+            "after": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "before": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "decay_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "decayed": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "environment": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "exp_factor": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact": {
+              "bits": "0x3ff0000000000000",
+              "value": 1.0
+            },
+            "fact_credit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "fact_debit": {
+              "numerical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              }
+            },
+            "floor_addition_total_to_numerical": {
+              "bits": "0x3ee4f8b588e368f1",
+              "value": 1e-05
+            },
+            "floored": {
+              "numerical": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              },
+              "physical": {
+                "bits": "0x0000000000000000",
+                "value": 0.0
+              },
+              "total": {
+                "bits": "0x3ee4f8b588e368f1",
+                "value": 1e-05
+              }
+            },
+            "loss_factor": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "physical_loss": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "rate": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            },
+            "split_residual": {
+              "bits": "0x0000000000000000",
+              "value": 0.0
+            },
+            "x": {
+              "bits": "0x3c80000000000000",
+              "value": 2.7755575615628914e-17
+            }
+          }
+        }
+      },
+      "expect": "reject: positive physical and x yield physical_loss rounded to zero",
+      "x": {
+        "bits": "0x3c80000000000000",
+        "value": 2.7755575615628914e-17
+      }
+    },
+    "valid_two_day_receiver_history": {
+      "case": {
+        "days": [
+          {
+            "energy_scale": {
+              "bits": "0x4063a6619fc2a898",
+              "value": 157.1994170000005
+            },
+            "h_after": {
+              "bits": "0x40539ce3737b94d4",
+              "value": 78.45138251369946
+            },
+            "h_before": {
+              "bits": "0x4053a6619fc2a898",
+              "value": 78.59970850000025
+            },
+            "l_flat": {
+              "bits": "0x3ef6b48c496f2ec6",
+              "value": 2.1653428657049713e-05
+            },
+            "mass_scale": {
+              "bits": "0x3f977fe53d86f426",
+              "value": 0.02294882
+            },
+            "md_after": {
+              "bits": "0x3f87748af7623c8e",
+              "value": 0.01145275657134295
+            },
+            "md_before": {
+              "bits": "0x3f877fe53d86f425",
+              "value": 0.011474409999999999
+            },
+            "q_flat": {
+              "bits": "0x3fc2fc588e27881e",
+              "value": 0.14832598630079102
+            },
+            "renergy": {
+              "bits": "0x3cce000000000000",
+              "value": 8.326672684688674e-16
+            },
+            "rmass": {
+              "bits": "0x3c28c00000000000",
+              "value": 6.708500942254059e-19
+            },
+            "t_donor_k": {
+              "bits": "0x4071800000000000",
+              "value": 280.0
+            }
+          },
+          {
+            "energy_scale": {
+              "bits": "0x40639ce3737b94d4",
+              "value": 156.9027650273989
+            },
+            "h_after": {
+              "bits": "0x40539369dd383702",
+              "value": 78.30333643426641
+            },
+            "h_before": {
+              "bits": "0x40539ce3737b94d4",
+              "value": 78.45138251369946
+            },
+            "l_flat": {
+              "bits": "0x3ef6a9943ff60093",
+              "value": 2.161256634059022e-05
+            },
+            "mass_scale": {
+              "bits": "0x3f97748af7623c8e",
+              "value": 0.0229055131426859
+            },
+            "md_after": {
+              "bits": "0x3f8769362d42418e",
+              "value": 0.01143114400500236
+            },
+            "md_before": {
+              "bits": "0x3f87748af7623c8e",
+              "value": 0.01145275657134295
+            },
+            "q_flat": {
+              "bits": "0x3fc2f32c86bba3ed",
+              "value": 0.14804607943304351
+            },
+            "renergy": {
+              "bits": "0xbcc3000000000000",
+              "value": -5.273559366969494e-16
+            },
+            "rmass": {
+              "bits": "0x3c22600000000000",
+              "value": 4.980553729855286e-19
+            },
+            "t_donor_k": {
+              "bits": "0x4071800000000000",
+              "value": 280.0
+            }
+          }
+        ],
+        "endpoint_reconstruction": {
+          "energy": {
+            "bits": "0x3cb6000000000000",
+            "value": 3.0531133177191805e-16
+          },
+          "energy_sum_of_daily_residuals": {
+            "bits": "0x3cb6000000000000",
+            "value": 3.0531133177191805e-16
+          },
+          "mass": {
+            "bits": "0x3c35900000000000",
+            "value": 1.1689054672109345e-18
+          },
+          "mass_sum_of_daily_residuals": {
+            "bits": "0x3c35900000000000",
+            "value": 1.1689054672109345e-18
+          }
+        },
+        "initial": {
+          "enthalpy": {
+            "bits": "0x4053a6619fc2a898",
+            "value": 78.59970850000025
+          },
+          "md": {
+            "bits": "0x3f877fe53d86f425",
+            "value": 0.011474409999999999
+          },
+          "temperature_k": {
+            "bits": "0x4071800000000000",
+            "value": 280.0
+          }
+        }
+      },
+      "expect": "accept: raw weighted P/L, sealed Md, and Q=L*c*(Tdonor-Tf) reconstruct each day and endpoint within unchanged closure limits"
+    }
+  },
+  "evidence_class": "Static independent A1 oracle; Python binary64 recurrence plus Decimal(96) transcendental observations. Not production output or runtime qualification.",
+  "floor_kg_m2": {
+    "bits": "0x3ee4f8b588e368f1",
+    "value": 1e-05
+  },
+  "pool_order": [
+    "standing",
+    "rill",
+    "ridge",
+    "buried",
+    "root"
+  ],
+  "runtime_hold": "No implementation, execution, restart, receipt, or closure evidence is represented here.",
+  "transcendental_accuracy_observation": [
+    {
+      "exp": {
+        "absolute_error": "0",
+        "binary64": {
+          "bits": "0x3ff0000000000000",
+          "value": 1.0
+        },
+        "ulp_error": "0E+52"
+      },
+      "minus_expm1": {
+        "absolute_error": "0",
+        "binary64": {
+          "bits": "0x0000000000000000",
+          "value": 0.0
+        },
+        "ulp_error": "0E+1074"
+      },
+      "true_exp_neg_x_decimal": "1",
+      "true_loss_decimal": "0",
+      "x": {
+        "bits": "0x0000000000000000",
+        "value": 0.0
+      }
+    },
+    {
+      "exp": {
+        "absolute_error": "2.7755575615628913125404802824823340764990691605942039751720621976089098428908723E-17",
+        "binary64": {
+          "bits": "0x3ff0000000000000",
+          "value": 1.0
+        },
+        "ulp_error": "0.124999999999999998265276524023192921637491721835058592486703267699576350162852717531363287236608"
+      },
+      "minus_expm1": {
+        "absolute_error": "3.85185988877447167047509308394057960248279378023910901571091277E-34",
+        "binary64": {
+          "bits": "0x3c80000000000000",
+          "value": 2.7755575615628914e-17
+        },
+        "ulp_error": "0.062499999999999999421758841341064305875045890342772425499831462981119037266921747023894157459456"
+      },
+      "true_exp_neg_x_decimal": "0.999999999999999972244424384371086874595197175176659235009308394057960248279378023910901571091277",
+      "true_loss_decimal": "2.7755575615628913125404802824823340764990691605942039751720621976089098428908723E-17",
+      "x": {
+        "bits": "0x3c80000000000000",
+        "value": 2.7755575615628914e-17
+      }
+    },
+    {
+      "exp": {
+        "absolute_error": "2.3971787068064509650578321265408450106144598351246212148227604350438103105038561E-17",
+        "binary64": {
+          "bits": "0x3feff08a73a5e3c2",
+          "value": 0.9981128939390305
+        },
+        "ulp_error": "0.215918662614280400991704113105360659232459385346526810253328048559612705863718241176442227392512"
+      },
+      "minus_expm1": {
+        "absolute_error": "9.7501161113688784387130913904255887507745398753787851772395649561896894961439E-20",
+        "binary64": {
+          "bits": "0x3f5eeb18b4387c6f",
+          "value": 0.0018871060609695586
+        },
+        "ulp_error": "0.449644741488434692247494090055342472980794702578273150296039137478294597776260517661579575033856"
+      },
+      "true_exp_neg_x_decimal": "0.998112893939030441545916237457935938725649071505612393855401648753787851772395649561896894961439",
+      "true_loss_decimal": "0.001887106060969558454083762542064061274350928494387606144598351246212148227604350438103105038561",
+      "x": {
+        "bits": "0x3f5ef293003a4115",
+        "value": 0.001888888888888889
+      }
+    },
+    {
+      "exp": {
+        "absolute_error": "1.6778477762564771537857449051292771944534434289252048785109502731105687394315047E-17",
+        "binary64": {
+          "bits": "0x3fefe1d5dbc7ec44",
+          "value": 0.9963177960011156
+        },
+        "ulp_error": "0.151127092398661717116708443044527330081818219576187533568071373441301970740959160693063233306624"
+      },
+      "minus_expm1": {
+        "absolute_error": "1.35076128209097632658814642278318753707753210747951214890497268894312605684953E-19",
+        "binary64": {
+          "bits": "0x3f6e2a243813bc27",
+          "value": 0.0036822039988844315
+        },
+        "ulp_error": "0.311464345942600418122638580601003499054535788495991406573728399026695490314454862575812273504256"
+      },
+      "true_exp_neg_x_decimal": "0.996317796001115568590756632765068943423831466285353055465565710747951214890497268894312605684953",
+      "true_loss_decimal": "0.003682203998884431409243367234931056576168533714646944534434289252048785109502731105687394315047",
+      "x": {
+        "bits": "0x3f6e3864cb5bb386",
+        "value": 0.0036890000000000004
+      }
+    },
+    {
+      "exp": {
+        "absolute_error": "1.2428753672788363167721882960765107165492163198302538504255100196642852725654080E-17",
+        "binary64": {
+          "bits": "0x3fd78b56362cef38",
+          "value": 0.36787944117144233
+        },
+        "ulp_error": "0.22389652163779742373138483176811071605822865038273849574893881785648350315970815352988837609472"
+      },
+      "minus_expm1": {
+        "absolute_error": "1.2428753672788363167721882960765107165492163198302538504255100196642852725654080E-17",
+        "binary64": {
+          "bits": "0x3fe43a54e4e98864",
+          "value": 0.6321205588285577
+        },
+        "ulp_error": "0.11194826081889871186569241588405535802911432519136924787446940892824175157985407676494418804736"
+      },
+      "true_exp_neg_x_decimal": "0.367879441171442321595523770161460867445811131031767834507836801697461495744899803357147274345920",
+      "true_loss_decimal": "0.632120558828557678404476229838539132554188868968232165492163198302538504255100196642852725654080",
+      "x": {
+        "bits": "0x3ff0000000000000",
+        "value": 1.0
+      }
+    }
+  ]
+}

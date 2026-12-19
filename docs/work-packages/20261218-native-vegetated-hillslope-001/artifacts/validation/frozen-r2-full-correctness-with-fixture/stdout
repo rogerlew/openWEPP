@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-vegetated-r2-validation-9abf427a824a
+  scratch: /tmp/openwepp-roger-openWEPP-vegetated-r2-validation-9abf427a824a
+  cache:   /workdir/.cache/openwepp

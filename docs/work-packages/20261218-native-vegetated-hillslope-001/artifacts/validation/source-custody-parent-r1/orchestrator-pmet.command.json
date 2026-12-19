@@ -1,0 +1,6 @@
+[
+  "tools/dev/develop",
+  "bash",
+  "-c",
+  "export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator --lib -E 'test(pmet)' --status-level fail"
+]

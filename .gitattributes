@@ -63,3 +63,11 @@ docs/work-packages/20261218-native-snow-bare-return-001/artifacts/review-correct
 docs/work-packages/20261218-native-snow-bare-return-001/artifacts/review-correctness/continuation-2-cold-implementation-review.md -whitespace
 docs/work-packages/20261218-native-snow-bare-return-001/artifacts/review-correctness/continuation-2-common-node-owner-review.md -whitespace
 docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/terminal-hold-r1/changed-compile-input-inventory.txt -whitespace
+
+# Preserve vegetated native execution evidence verbatim.
+docs/work-packages/20261218-native-vegetated-hillslope-001/**/*.log -whitespace
+docs/work-packages/20261218-native-vegetated-hillslope-001/**/*.command -whitespace
+docs/work-packages/20261218-native-vegetated-hillslope-001/**/*.stdout -whitespace
+docs/work-packages/20261218-native-vegetated-hillslope-001/**/*.stderr -whitespace
+docs/work-packages/20261218-native-vegetated-hillslope-001/**/*.patch -whitespace
+docs/work-packages/20261218-native-vegetated-hillslope-001/**/*.diff -whitespace

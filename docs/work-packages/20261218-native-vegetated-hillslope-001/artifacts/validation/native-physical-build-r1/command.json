@@ -1,0 +1,13 @@
+{
+  "base": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "head": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-c",
+    "export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; printenv CARGO_TARGET_DIR; tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill"
+  ],
+  "start_utc": "2026-12-19T09:17:19.080476+00:00",
+  "source_sha256": "3f88439b001dfa2e528c275de8b58ed22825d3af3da25f9a322566fdeeaa9b03",
+  "status": "Physical development candidate; full V5/history/restart remain unqualified"
+}

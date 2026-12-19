@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T11:51:34.148487+00:00",
+  "OPENWEPP_TASK_ID": "vegetated-terminal-fmt",
+  "reason": "First fmt did not execute: entry target lease held by full validation. Separate task identity for read-only formatting check.",
+  "end_utc": "2026-12-19T11:51:39.607838+00:00",
+  "exit": 1
+}

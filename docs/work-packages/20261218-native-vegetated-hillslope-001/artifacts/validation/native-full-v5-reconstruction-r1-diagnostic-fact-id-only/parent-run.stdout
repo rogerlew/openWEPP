@@ -1,0 +1,6 @@
+{
+  "status": "PARTIAL: structural/biology/material predicates passed; full PMET, caloric Plant enthalpy, and V1 gross closure replay require retained implementation operands listed in required_evidence",
+  "day1_delta": 0.008272434616765592,
+  "limited_day2_delta": 0.0026603359005473795,
+  "sufficient_day2_delta": 0.014091434237926519
+}

@@ -1,0 +1,41 @@
+{
+  "utc": "2026-12-19T10:52:12.187680+00:00",
+  "binary_sha256": "92bb1f5d6800cfe0f6fc8b042b11d507767dfa6c510791efce86021f9c9605ab",
+  "source_diff_sha256": "76c23d69b7e3cc72daa14b5e0a2ac2a6e780bce8dcb49508c8ce9e91dd4f0e7f",
+  "classification": "Actual unmodified runtime records; package acceptance remains separate",
+  "inputs": {
+    "limited": [
+      {
+        "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/limited/native-days/2026121801/lane-000/day-1.json",
+        "sha256": "4dbc0d03e9d990ac88ac6c7d448118049dacc0378ff497459dfe6769832d4646"
+      },
+      {
+        "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/limited/native-days/2026121801/lane-000/day-2.json",
+        "sha256": "71c1f5ba7518d5e731410a241e190d023b13c8e264b75ee872ac3dd89e1294ae"
+      }
+    ],
+    "sufficient": [
+      {
+        "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/sufficient/native-days/2026121801/lane-000/day-1.json",
+        "sha256": "1529b53b2a07ec34c2f7dce4236f41a529aeb3e2c20bc60d5d5f873dcd336538"
+      },
+      {
+        "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-full-v5-r1/sufficient/native-days/2026121801/lane-000/day-2.json",
+        "sha256": "535b5f5b071775a29ef99368f01c4f36963e0711adbc458c54b61fe4abd1f874"
+      }
+    ]
+  },
+  "command": [
+    "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py",
+    "--limited",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-full-v5-reconstruction-r1-hardened/limited.json",
+    "--sufficient",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/native-full-v5-reconstruction-r1-hardened/sufficient.json"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 1,
+  "oracle_sha256": "a4c21d927f12b8c16f33ddb7f6b4fc85695e0e2c89fc1fafe312255044be53b3",
+  "oracle_unchanged": true,
+  "runtime_records_unchanged": true
+}

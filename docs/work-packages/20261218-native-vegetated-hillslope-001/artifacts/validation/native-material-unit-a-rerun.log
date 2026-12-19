@@ -1,0 +1,93 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.59s
+────────────
+ Nextest run ID f51186da-ebe8-44ef-a324-77ad977c0cdb with nextest profile: default
+    Starting 7 tests across 7 binaries (968 tests skipped)
+        FAIL [   0.004s] (2/7) openwepp-hillslope-orchestrator direct_runtime::decomposition::native_material_operator_tests::golden_valid_two_day_history_replays_and_corruption_is_rejected
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::native_material_operator_tests::golden_valid_two_day_history_replays_and_corruption_is_rejected ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::native_material_operator_tests::golden_valid_two_day_history_replays_and_corruption_is_rejected
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 947 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::native_material_operator_tests::golden_valid_two_day_history_replays_and_corruption_is_rejected' (3046495) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:2222:9:
+    assertion `left == right` failed
+      left: Err(DirectDomainViolation { field: "native_material.history_replay" })
+     right: Err(DirectDomainViolation { field: "native_material.history_prefix" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 5 tests still running
+        FAIL [   0.004s] (3/7) openwepp-hillslope-orchestrator direct_runtime::decomposition::native_material_operator_tests::omitted_history_prefix_is_rejected_against_authenticated_initial_pools
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::native_material_operator_tests::omitted_history_prefix_is_rejected_against_authenticated_initial_pools ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::native_material_operator_tests::omitted_history_prefix_is_rejected_against_authenticated_initial_pools
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 947 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::native_material_operator_tests::omitted_history_prefix_is_rejected_against_authenticated_initial_pools' (3046496) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:2239:9:
+    assertion `left == right` failed
+      left: Ok(())
+     right: Err(DirectDomainViolation { field: "native_material.history_replay" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.009s] 7 tests run: 5 passed, 2 failed, 968 skipped
+        FAIL [   0.004s] (2/7) openwepp-hillslope-orchestrator direct_runtime::decomposition::native_material_operator_tests::golden_valid_two_day_history_replays_and_corruption_is_rejected
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::native_material_operator_tests::golden_valid_two_day_history_replays_and_corruption_is_rejected ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::native_material_operator_tests::golden_valid_two_day_history_replays_and_corruption_is_rejected
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 947 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::native_material_operator_tests::golden_valid_two_day_history_replays_and_corruption_is_rejected' (3046495) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:2222:9:
+    assertion `left == right` failed
+      left: Err(DirectDomainViolation { field: "native_material.history_replay" })
+     right: Err(DirectDomainViolation { field: "native_material.history_prefix" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (3/7) openwepp-hillslope-orchestrator direct_runtime::decomposition::native_material_operator_tests::omitted_history_prefix_is_rejected_against_authenticated_initial_pools
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::native_material_operator_tests::omitted_history_prefix_is_rejected_against_authenticated_initial_pools ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::native_material_operator_tests::omitted_history_prefix_is_rejected_against_authenticated_initial_pools
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 947 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::native_material_operator_tests::omitted_history_prefix_is_rejected_against_authenticated_initial_pools' (3046496) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:2239:9:
+    assertion `left == right` failed
+      left: Ok(())
+     right: Err(DirectDomainViolation { field: "native_material.history_replay" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

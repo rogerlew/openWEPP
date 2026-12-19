@@ -1,0 +1,100 @@
+# Primary evidence/handoff review — raw reviewer record
+
+Reviewer: `/root/correctness`
+
+Evidence class: Static inspection and inspection of supplied primary receipts; commands explicitly identified below were not rerun by this reviewer.
+
+Scope: recovery tooling, evidence-only publication readiness, same-reviewer correction verification, and terminal recovery/evidence receipts. This record does not approve or qualify the unfinished implementation.
+
+## Advance evidence/recovery review — verbatim
+
+Static evidence/recovery review only; no Cargo or writes.
+
+Findings:
+
+1. High — evidence-only staging is not currently safe by default. The index already contains two active files under `tests/fixtures/native_supplied`. Before committing, the cached diff must contain only `.gitattributes`, `docs/ROADMAP.md`, and the package subtree.
+
+2. High — `capture_recovery.py` omits root `src/` and cannot fail closed on changed implementation/build inputs outside its fixed allowlist. Either expand coverage or independently prove the terminal diff contains no uncaptured production paths.
+
+3. Medium — the recovery patch is based on pre-publication `HEAD` and overlaps package inputs that the evidence commit will add. Record and verify the exact resume procedure; applying the patch directly atop the new evidence commit is not currently proven.
+
+4. Medium — retain command, cwd, timestamps, stdout/stderr, and exit status alongside `recovery.json`; the JSON alone lacks the complete execution receipt.
+
+5. Residual — ignored files evade the script’s untracked-input check. Current ignored package files are only local binaries and `__pycache__`, and current `include_*` dependencies are covered, but terminal inspection must reconfirm this.
+
+Verified:
+
+- QA classification matches the primary evidence: 3,133 tests, 103 failures, zero errors; 99 ENOSPC, one SUN_LEN, two code regressions, and one unresolved checkpoint receipt.
+- ROADMAP/package headings truthfully distinguish the bounded unchanged-r2 scientific PASS from implementation HOLD and failed broad regression.
+- `.gitattributes` changes affect evidence whitespace handling only.
+- The nonignored package payload is approximately 53.3 MiB across 863 files; no symlinks or special files found.
+
+No approval of the unfinished implementation or publication yet.
+
+## First recovery-tool fix verification — verbatim
+
+Static fix verification; no Cargo or writes.
+
+Two blockers remain:
+
+1. High — current capture fails on the actual tree. Newly added multiline literal macros at `supplied_native.rs:2910` and `supplied_native_publication.rs:6763` trigger the line-local rejection. Conversely, changing only an existing multiline macro’s continuation argument can evade detection. Include dependency validation must operate on complete affected invocations, not individual diff lines.
+
+2. Medium — the post-commit verifier proves scope and recovery hashes but not that the entire nonignored package evidence was committed. Require a frozen inventory comparison or a terminal check showing zero remaining nonignored untracked/modified package files.
+
+Verified:
+
+- Dynamic recovery currently captures all 34 implementation/build-input changes, including new files.
+- Old-base reconstruction and evidence overlay semantics are correctly separated.
+- Implementation deletions are checked.
+- The staged-fixture preservation procedure is acceptable if original blob/mode identities and restoration are recorded.
+- Evidence-commit cached-path allowlisting is appropriate.
+
+No publication approval until the include detector and package-completeness evidence are corrected.
+
+## Complete-invocation fix verification — verbatim
+
+One blocker remains.
+
+`capture_recovery.py` still fails on the current tree because changed `supplied_native_publication.rs` contains two unchanged baseline `include_bytes!(concat!(...))` invocations at live lines 8453 and 8578. The detector rejects every nonliteral invocation in any changed Rust file, even when that invocation is unchanged from `HEAD`.
+
+It must permit byte-identical baseline nonliteral invocations—or explicitly resolve and bind them—while rejecting added or modified nonliteral invocations. Complete-invocation parsing should remain so continuation-only edits fail.
+
+The package-completeness fix is accepted: the verifier now requires clean nonignored package status and exact package bytes before creating output. Keep its output outside the package and repeat the cached allowlist check for the follow-up commit.
+
+## Terminal recovery/evidence inspection — verbatim
+
+Static plus primary-evidence inspection; no commands rerun.
+
+Recovery tooling is accepted:
+
+- Capture receipt: exit 0, 11:49:06–11:49:07 UTC.
+- Patch SHA-256: `a1ec788b44d6ca16d61f5f014d5e3304022c4906ce9652c4fee11b52354f3125`.
+- Reconstructed tree: `913a0803b33019c9fa0887d5475aeb0a59ce838b`.
+- Independently verified all 34 current file hashes and all 45 embedded dependencies against the reconstructed tree: zero mismatches.
+- Manifest-relative `concat!` dependencies are correctly resolved and bound.
+- Admission evidence shows 31/31 typed failures, no publications or manifests.
+- Final oracle exits 0; all four daily hashes exactly match accepted r2.
+
+Evidence publication remains conditional on the post-commit scope/overlay verifier. Record these active HOLDs accurately:
+
+- Science-contract admission exits 1 for missing binding on `direct_runtime_r4pqz.rs`.
+- Formatting exits 1.
+- Strict Clippy exits 101 with seven distinct diagnostics.
+- Full suite is still running.
+- Strict reader and trusted restart remain incomplete.
+
+No implementation qualification or activation approval.
+
+## Formatting evidence correction — 2026-12-19 UTC
+
+The initial `terminal-static-gates/fmt.receipt.json` exit 1 was an infrastructure failure before formatting execution: the development-entry Cargo target lease was occupied. It must not be recorded as a source-format result.
+
+This reviewer inspected the later actual receipt `terminal-static-gates/fmt-r2.receipt.json`. It records:
+
+- argv `tools/dev/develop cargo fmt --all -- --check`;
+- cwd `/workdir/openWEPP-ecohydrology-reset`;
+- `OPENWEPP_TASK_ID=vegetated-terminal-fmt`;
+- start `2026-12-19T11:51:34.148487+00:00`, end `2026-12-19T11:51:39.607838+00:00`;
+- exit 1.
+
+That rerun did execute rustfmt and printed concrete diffs in `direct_runtime/evapotranspiration.rs` and `native_ground.rs`; therefore it is an actual source-format FAIL on the frozen source. Its stderr also records ENOSPC while creating the requested `/tmp` scratch directory, but the stdout demonstrates that rustfmt itself ran and found differences. The correct chronology is: initial attempt BLOCKED by the occupied target lease; separate-identity rerun executed and FAILed formatting. This correction does not alter the implementation HOLD or the accepted recovery-tool verdict above.

@@ -1,0 +1,9 @@
+previous_script_sha256=fcaf90a3894f6892b22b78901708162087fddb6f1a9683d65fc48efa419f61ab
+command=python3 -m py_compile docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py && python3 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py --self-check
+stdout={
+  "status": "ORACLE SELF-CHECK ONLY: independent golden vectors plus NG50 replay/underflow perturbation rejection; not runtime qualification"
+}
+stderr=
+exit=0
+current_script_sha256=5091eef737862a61dfe483d95b75554ad169233af080d8ff7167f1a2a9b26d7c
+scope=Static oracle self-check rejects corrupt day-three date/Bio9 seed and one-positive-layer uptake; no actual V5 trajectory was supplied or qualified.

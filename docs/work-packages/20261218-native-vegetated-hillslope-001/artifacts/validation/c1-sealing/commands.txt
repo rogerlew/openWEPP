@@ -1,0 +1,3 @@
+tools/dev/develop bash -lc 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; tools/dev/heavy cargo check -p openwepp-runner'
+tools/dev/develop bash -lc 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; tools/dev/heavy cargo test -p openwepp-hillslope-orchestrator supplied_native_v3_requires_retained_management_receipt_before_growth --lib'
+tools/dev/develop bash -lc 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery; tools/dev/heavy cargo test -p openwepp-runner v3_biology_seal --lib'

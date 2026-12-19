@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+
+running 2 tests
+test direct_runtime::cqr_row9_direct_runtime_tests::pmet_atmospheric_producer_rejects_invalid_domain_inputs ... ok
+test direct_runtime::cqr_row9_direct_runtime_tests::pmet_atmospheric_producer_exposes_the_ordinary_prefix_and_zero_root_and_lai_branches ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 938 filtered out; finished in 0.00s
+

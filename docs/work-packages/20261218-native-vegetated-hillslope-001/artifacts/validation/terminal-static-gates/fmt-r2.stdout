@@ -1,0 +1,27 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/vegetated-terminal-fmt
+  scratch: /tmp/openwepp-roger-vegetated-terminal-fmt
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:351:
+                     .layer_state_after_root_uptake
+                     .clone(),
+             };
+-        self.evapotranspiration_compute_shadow_projection =
+-            Some(Box::new(evapotranspiration_compute_shadow_projection.clone()));
++        self.evapotranspiration_compute_shadow_projection = Some(Box::new(
++            evapotranspiration_compute_shadow_projection.clone(),
++        ));
+         DIRECT_AUDIT.record_shadow_projection();
+         // Event construction clones six layer Vecs; build it only when the
+         // trace sink is configured.
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3887:
+         soil_dry_k_w_m_k: parameters.soil_dry_k_w_m_k.clone(),
+     }
+ }
+-pub(crate) fn state_from_dto(dto: NativeGroundStateDto) -> Result<NativeGroundState, NativeGroundError> {
++pub(crate) fn state_from_dto(
++    dto: NativeGroundStateDto,
++) -> Result<NativeGroundState, NativeGroundError> {
+     if !(250.0..=320.0).contains(&dto.litter.temperature)
+         || dto
+             .soil

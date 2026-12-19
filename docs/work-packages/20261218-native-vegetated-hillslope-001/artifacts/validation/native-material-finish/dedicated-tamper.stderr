@@ -1,0 +1,62 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.22s
+────────────
+ Nextest run ID cc2a69eb-0fa5-4a7f-b8b6-070e9fc24288 with nextest profile: default
+    Starting 1 test across 14 binaries (439 tests skipped)
+        FAIL [   0.027s] (1/1) openwepp-runner hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 353 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date' (3111302) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:2805:9:
+    assertion failed: matches!(executor.run_supplied_native_v3_daily_packet(&mut tampered,
+        &tampered_packet, tampered_seal),
+        Err(DirectRuntimeError::DirectDomainViolation
+        { field: "supplied_native_v3.material_hydraulic_references" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.029s] 1 test run: 0 passed, 1 failed, 439 skipped
+        FAIL [   0.027s] (1/1) openwepp-runner hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 353 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date' (3111302) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:2805:9:
+    assertion failed: matches!(executor.run_supplied_native_v3_daily_packet(&mut tampered,
+        &tampered_packet, tampered_seal),
+        Err(DirectRuntimeError::DirectDomainViolation
+        { field: "supplied_native_v3.material_hydraulic_references" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.37s
+────────────
+ Nextest run ID 9b47caf2-3596-42d7-8414-408cf46af163 with nextest profile: default
+    Starting 1 test across 7 binaries (978 tests skipped)
+────────────
+     Summary [   0.008s] 1 test run: 1 passed, 978 skipped

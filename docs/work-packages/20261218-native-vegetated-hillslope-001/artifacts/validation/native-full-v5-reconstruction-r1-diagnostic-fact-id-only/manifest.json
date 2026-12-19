@@ -1,0 +1,20 @@
+{
+  "status": "DIAGNOSTIC COPY ONLY — NOT runtime evidence or acceptance",
+  "source": {
+    "limited_sha256": "c5755dac75551d4e86076e91f01906701a68c6baf5c11f4bec300129564abeec",
+    "sufficient_sha256": "a88fca9374c72f0aaa5cf0d100d6eca808047e98e8169a1d5e4452c70b944070"
+  },
+  "copies": {
+    "limited_sha256": "80c71d7cb65b6d8b6a33c0249955794f000f65104ed15e8c5bf6cbc633e2724d",
+    "sufficient_sha256": "568f9c835992846227b9360e9811adbe84fa011ebe2472dc7e7a9264a1fe885f"
+  },
+  "exact_mutations": [
+    "For every retained MaterialDayV5 operation whose pool is not standing, replace fact:0.99 with fact:1.0; no arithmetic/debit/credit/after field changes.",
+    "For every retained MaterialDayV5 flat_receiver, replace source_pool_ids:[\"ridge\",\"rill\"] with [\"rill\",\"ridge\"]; no receiver mass/energy/identity changes."
+  ],
+  "oracle": {
+    "command": "python3 qa-trajectory-reference.py --limited limited.json --sufficient sufficient.json",
+    "exit": 0,
+    "result": "PARTIAL diagnostic traversal only; original records remain rejected and a corrected binary rerun is required."
+  }
+}

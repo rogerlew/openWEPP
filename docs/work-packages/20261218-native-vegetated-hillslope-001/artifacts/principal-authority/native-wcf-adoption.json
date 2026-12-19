@@ -1,0 +1,11 @@
+{
+  "reviewed_proposal_sha256": "f6e5f916f844122d88c657db470a3e301c2215a756bd6e1b000b8d7c8c5591fa",
+  "adopted_artifact_sha256": "cc20edce36d34696833bc60f2519425b87eaa8c69e2dc694908f8791f92e3098",
+  "correctness": "Accepted static authority; implementation unreviewed",
+  "qa": "Accepted with signed-zero diagnostic substitution clarification, incorporated verbatim in meaning",
+  "status": "Adopted NG51/NP25 static authority only; runtime/source/default HOLD",
+  "contract_sha256": {
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "28141d223cde18f7eadb93809cd64d92f6cd4165fd38e6c31fa4f0a38604edb2",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "956d7989f17476c89d30d6c6627405f87510296a42911e24a71b9ff0441e3cbb"
+  }
+}

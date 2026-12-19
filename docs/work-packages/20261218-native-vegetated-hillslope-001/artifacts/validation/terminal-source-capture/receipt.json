@@ -1,0 +1,11 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/capture_recovery.py",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/terminal-source-capture/recovery"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T11:49:06.164239+00:00",
+  "end_utc": "2026-12-19T11:49:07.332457+00:00",
+  "exit": 0
+}

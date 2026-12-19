@@ -1,0 +1,7 @@
+command=python3 -m py_compile docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py && python3 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py --self-check
+stdout={
+  "status": "ORACLE SELF-CHECK ONLY: independent golden vectors plus NG50 replay/underflow perturbation rejection; not runtime qualification"
+}
+exit=0
+script_sha256=f749c0d898c0eb636bc5a9a71ecb8c9425c0156132c3b2d80328ec2afbc38a98
+scope=Static PMET stage replay includes nonzero NativePoreCap, TopSaturation and Plant transfers; no actual V5 sink trajectory was supplied or qualified.
