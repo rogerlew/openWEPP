@@ -1,0 +1,85 @@
+QA/evidence review — frozen material and transaction receipts
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence review).
+Scope: receipt/test-adequacy disposition only. Read-only; no Cargo or workflow
+command was run by this reviewer. The biology author holds the sole source lease;
+no mutable biology changes were reviewed. This is not package acceptance.
+
+Findings
+
+- HIGH — strict ordinary V5 material semantic replay remains OPEN. As retained
+  by correctness-material-v5-1/fix1, public `validate_v5_material` accepts
+  constrained shape/selected tags but does not independently reconstruct the
+  adopted NP25 operation arithmetic, sources/cohorts/intermediates, WCF,
+  geometry, pre/post native state, all receivers, identity/date, residual, or
+  numeric-domain joins. The corrected typed checkpoint test proves fail-closed
+  private owner installation, not public V5 material semantic admission.
+
+- MEDIUM — V3 transaction quality remains HOLD beyond the receipt-tested
+  source-custody/schema paths. correctness-v3-transactions-fix1 retains the
+  unreviewed versioned-error taxonomy (duplicate V3 options, legacy-sidecar and
+  V3 preview/atomic sink error surfaces), duplicated V2/V3 state machines, and
+  missing mutation tests at markerless recovery/final publication. The 21-test
+  recovery receipt is good affected evidence for its selected paths; it is not
+  a parity/taxonomy campaign.
+
+- MEDIUM — the strict `cargo clippy --workspace --all-targets -- -D warnings`
+  gate is currently RED. Frozen receipt
+  root-material-transaction-clippy-fix2-20261219T201646Z records exit 101 with
+  source unchanged (reported 34 production and 41 test diagnostics). It includes
+  maintainability warnings in the touched reader such as excessive function
+  length and item placement, in addition to runner naming/ownership and test
+  literal readability. Until the pending correction is rerun green at a frozen
+  source, this required quality gate cannot support disposition.
+
+- MEDIUM — the exact-hourly AR/SWU material witness remains OPEN. No reviewed
+  receipt here establishes a genuine hourly material operation against the
+  adopted AR/SWU evidence, so the successful checkpoint/D1 parity tests must
+  not be represented as that witness.
+
+Accepted frozen evidence
+
+- root-v3-transaction-recovery-fix3-20261219T195854Z ran the declared focused
+  recovery/checkpoint/V5 slice to exit 0 (21 PASS) and froze identical
+  before/after source maps, diff SHA-256
+  `9ed09cae2397c558357956ed41932d76be36540a644a9a3ac33edab63364bd24`.
+  This supports the selected transaction recovery paths only.
+- root-typed-material-transaction-20261219T201054Z is a useful red witness:
+  compile succeeded and 20/21 tests passed, but its new mutation was intercepted
+  by the earlier binding guard rather than terminal witness. It is superseded
+  for that predicate by the terminal correction below, not a pass receipt.
+- root-material-correction-20261219T201508Z exited 0 with 13/13 selected tests,
+  source unchanged, and matching diff SHA-256
+  `c49b42127c006fe66935f110af96a3352568117e23480b281d9653d7ceb426e4`.
+  Its recorded source identities include material_history_v5.rs
+  `b4cf47ae559875a028017ad8f6c0e9000e06993c1edb8b0751787f3362cb66cb`,
+  supplied_native.rs
+  `644fe31863aeba03b553ac73b30d0c77ba32a39f0a48f3e66ff128d89318b06b`,
+  and supplied_native_publication.rs
+  `09aed4cc430d40176a8c80448701f83930ed7fbfc9f7c8902aabe57e6e6e1837`.
+  At those hashes it establishes the context-aligned terminal material guard,
+  complete-owner Debug/Eq failure atomicity, genuine checkpoint restore, and
+  both-arm D1 V5 byte parity. It also supports removal of the disabled duplicate
+  material projector, as accepted by correctness-material-v5-fix1.
+- root-typed-material-a0-fix1.log reports A0 admitted 48 contracts and 23
+  science surfaces for the stated worktree. This is a source/admission receipt,
+  not semantic replay or runtime validation.
+
+Non-blocking debt/follow-ups
+
+- Keep the primary review's distinction: private typed checkpoint custody is
+  stronger and accepted at its receipt hashes, whereas complete public V5
+  material reconstruction is a separate acceptance obligation.
+- Re-run strict clippy after the pending correction and bind it to exact source
+  hashes. Refactor rather than suppressing newly surfaced cohesion warnings
+  where practical.
+- Do not use any evidence here to qualify mutable biology work, external CLI
+  reruns after these changes, or whole-package acceptance.
+
+Static: inspected the listed receipts, primary reviews, A0 log, and clippy
+diagnostics. Ran: no command by this reviewer.
+
+QA pass: the frozen 21-PASS recovery and 13-PASS corrected private-material
+evidence are accepted within their explicit scope. Strict public V5 material
+semantic replay, exact hourly AR/SWU witness, transaction taxonomy/parity, and
+green strict clippy remain HOLD.

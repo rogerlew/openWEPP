@@ -1,0 +1,49 @@
+[
+  {
+    "label": "limited-stop",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-continuation-c1-r1/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/cli-restart-r1/limited",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/cli-restart-r1/limited/output",
+      "--policy",
+      "compat",
+      "--supplied-native-stop-after-commit"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "expected_exit": 0,
+    "binary_sha256": "3fa7f82ca2e6d74e48ceb9c63a971a1bddb5167c95e665fae84a9e2f33ed28f2",
+    "wall_s": 0.14466355805052444,
+    "user_cpu_s": 0.13647199999999998,
+    "system_cpu_s": 0.002006999999999995
+  },
+  {
+    "label": "limited-resume",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-continuation-c1-r1/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/cli-restart-r1/limited",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/cli-restart-r1/limited/output",
+      "--policy",
+      "compat",
+      "--supplied-native-resume",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/cli-restart-r1/limited/native-days/2026121801/lane-000/day-1.restart.json",
+      "--supplied-native-checkpoint-sha256",
+      "c9446b93650a4592f2d0b625d89b6a96959bd03500d59f46b38599910c2a1c06"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "expected_exit": 0,
+    "binary_sha256": "3fa7f82ca2e6d74e48ceb9c63a971a1bddb5167c95e665fae84a9e2f33ed28f2",
+    "wall_s": 0.13042274996405467,
+    "user_cpu_s": 0.121639,
+    "system_cpu_s": 0.005026000000000003
+  }
+]

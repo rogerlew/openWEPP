@@ -1,0 +1,42 @@
+Role: /root/hourly_reconstruction_advice_c1 — named in-package science/architecture adviser; not an independent reviewer.
+Source inspected: /workdir/openWEPP-ecohydrology-reset, HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus the then-current dirty implementation, 2026-12-19. Line references identify the inspected cut and may move with subsequent edits.
+Evidence limitation: Static source inspection only. No Cargo, simulation or validation workflow executed by this adviser; source files untouched. This file preserves the completed advisory verbatim below, not a later review of the implementation.
+
+Static: retained V5 operands suffice for hourly litter and per-soil-layer closure without invoking a solver, growth, or an accepted owner. No execution performed; this is design advice, not independent acceptance.
+
+The stage mismatch is confirmed:
+
+- `native_daily_sink.rs:638–649` publishes **thermal prestate → transport poststate**.
+- `supplied_native_publication.rs:7287` validates V3 transport using **thermal poststate → transport poststate**.
+- Consequently, copying that V3 bridge into V5 omits conductive energy.
+
+For soil layer `i`, using `ΔX=post−pre`, independently accumulated hydraulic incoming/outgoing packets, thermal phase conversions `tM,tF`, and transport conversions `uM,uF`:
+
+```text
+RM = ΔM − In_mass + Out_mass
+RW = ΔW − In_mass + Out_mass − tM + tF − uM + uF
+RI = ΔI + tM − tF + uM − uF
+RH = ΔH + C_in + C_out − In_energy + Out_energy
+```
+
+`C_in` is `top_soil_credit` for layer zero, otherwise `internal_receiver_credits[i−1]`. `C_out` is `internal_owner_debits[i]`, or zero at the bottom. Conductive credits are already signed negative residual operands.
+
+For litter:
+
+```text
+RM = ΔM − liquid_in − rain − ice_in
+        + liquid_out + ice_out + drain
+RW = ΔW − liquid_in − rain + liquid_out + drain − melt + freeze
+RI = ΔI − ice_in + ice_out + melt − freeze
+RH = ΔH − qsw − qlw + sensible + top_litter_debit
+        − liquid_energy_in − rain_energy_in + liquid_energy_out
+        − ice_energy_in + ice_energy_out + drain_energy_out
+```
+
+V5 inherits the snow-free V1 scope: require zero snow contact. `Q_flat` belongs to the pre-hour material event and daily equation, not hourly closure.
+
+Apply the existing NG005 bounds: mass `1e−9 + 1e−8*S`, energy `1e−6 + 1e−8*S`. Each local `S` retains absolute pre/post endpoints and **every separate gross operand**; never use the absolute net bridge. Reject nonfinite residuals/scales. Independently check the top conductive pair and every internal conductive pair with their own two-operand scales. Sources: `native_ground.rs:6100–6255`, SC-NATIVEGROUND lines 480–503 and 550–564.
+
+Smallest safe correction: reuse existing state/domain and edge validators; introduce a stage-neutral local residual/bound helper for these full-hour equations. Preserve V3’s transport-only semantics. Keep the existing daily ordered reconstruction and hourly WB14 checks.
+
+Acceptance remains pending corrected-source execution, nonzero-conduction/internal-transfer controls, local poison cases, and verification by the existing independent reviewers. The public operands establish full-hour closure; they do not independently establish closure at the unpublished thermal/transport intermediate boundary.

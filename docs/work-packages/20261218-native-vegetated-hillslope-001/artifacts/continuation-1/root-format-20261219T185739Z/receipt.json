@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/workdir/tmp-c1\nexport CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery\nexec tools/dev/heavy \"$@\"",
+    "bash",
+    "cargo",
+    "fmt",
+    "--all"
+  ],
+  "start_utc": "2026-12-19T18:57:39.736663+00:00",
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "TMPDIR": "/workdir/tmp-c1",
+  "exit": 0,
+  "end_utc": "2026-12-19T18:57:42.435211+00:00"
+}

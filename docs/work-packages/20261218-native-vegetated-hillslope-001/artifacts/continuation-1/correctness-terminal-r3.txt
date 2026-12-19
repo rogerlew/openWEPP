@@ -1,0 +1,41 @@
+Primary correctness review — terminal workspace, r3 CLI, and evidence-only disposition
+UTC: 2026-12-19
+
+Static: inspected the frozen terminal summary, full log/JUnit accounting, release-binary custody, source/index/HEAD/driver/untracked-input freezes, r3 scientific/oracle/admission/restart/custody/protected comparison records, r2-to-r3 daily-byte comparison, package terminal claims, ROADMAP checkpoint, recovery record, and the previously reviewed corrected evidence-commit verifier. Key reviewed identities are terminal-summary SHA-256 d8fd17f11a72f1fecc61a18c36acd9a4e45972f3172be8877e01ba03d0f465e8, r3 execution SHA-256 b30c46ecf05d297da9ba2e6719cb0b5a6af674f776b0a7468ad8241b43ea5095, and release binary SHA-256 1b7b92c9b917147988de5bf2ceaa04e1fd98690a642daf18dc2a2fda171d20dd.
+
+Ran: no reviewer Cargo, CLI, publication, or mutation command. This disposition independently inspected retained command receipts and outputs; it does not relabel a validator as a workflow or the workflow as scientific qualification.
+
+Findings
+
+HIGH — strict standalone public material-history reconstruction remains absent. The accepted private V3 replay and full typed V5-to-private comparison protect checkpoint installation and establish the reviewed frozen paths, but they do not make an arbitrary public V5 material history self-authenticating from fresh source/genesis, D0 initial-column state, D1 predecessor daily-final state, weather, and canonical WCF. Terminal and CLI success exercise genuine records, not the missing hostile public reconstruction. Production/package qualification remains blocked.
+
+HIGH — the exact original demand-stage Ar and representation-preserving pre-SWU operand custody remain unavailable to the public readback. The accepted PMET, biology, uptake, Plant-caloric, predecessor, and local conservation joins establish internal consistency for the frozen records, but cannot reconstruct the original demand-stage and pre-uptake inputs from an independent immutable witness. The oracle cannot turn derived/post-stage aliases into original-source provenance. Production/package qualification remains blocked.
+
+HIGH — ordinary no-resume retry after final-publication failure can still replay already completed day solvers. Authenticated completed-suffix recovery and markerless checkpoint recovery were accepted, including source restoration and retry, but an ordinary final retry lacks a safe admitted private checkpoint. The rejected public-only suffix scan would weaken admission while public material reconstruction is incomplete. Terminal/protected completed-replay rejection does not demonstrate zero solver replay for this distinct failure path. Production/package qualification remains blocked.
+
+MEDIUM — substantial V2/V3 transaction and final-manifest state-machine logic remains duplicated. Shared bounded helpers and parity/fault tests reduce immediate regression risk but do not remove the parallel protocol implementations; future changes can silently diverge in ordering, error taxonomy, or rollback. Consolidation or an explicit retained-duplication justification with continuing parity obligations is required before qualification.
+
+Accepted terminal evidence
+
+- The terminal workspace records 21/21 selected checks with exit zero at HEAD/base 823d7442ced6ee59328038b9a86593a600109a6f. Source diff SHA-256 ac20c93436f9b11e38222e9bc10453764c911eb9acfe1a99091b4b7b1100507e, staged-index identity, driver identity, HEAD, and the empty untracked-build-input set are equal before/after. The fresh release binary has the hash listed above.
+- The full nextest receipt accounts for 3,152 executed tests across 224 binaries, all passed, with 42 tests and five binaries excluded by the unchanged profile. The fresh JUnit contains 3,152 testcase nodes and zero failures/errors; JUnit SHA-256 is e3e8e1e01d9b12d87c5a1f3ccaf49153f90075c38d0d38c1dd6eb7505446f95d. The 42 profile skips are not counted as executed passes.
+- Both frozen r3 scientific arms exit zero and preserve source, driver, and retained-binary identity. The unchanged independent oracle, SHA-256 377fc217ef337691aad533fb2ef924ba772845ecb6af1d34af7764961260cd5e, exits zero and explicitly keeps package acceptance separate. All four r3 daily V5 files are byte-identical to r2.
+- The external matrices substantiate their bounded claims: 31/31 admission negatives reject without publication; both fresh-process restart arms preserve exact daily bytes and prefix bytes and reject completed replay; 20 custody negatives plus the positive controls pass; protected dry and 96-clock snow stop/resume controls preserve daily bytes and completion. These checks do not replace deep semantic reconstruction, as their own custody record correctly states.
+- Whole two-day /usr/bin/time records support 0.41/0.33/0.07 seconds wall/user/system for limited and 0.66/0.61/0.04 for sufficient. The package correctly labels these whole-run measurements and does not infer a broader deployment budget.
+
+Publication and documentation disposition
+
+Evidence-only publication is appropriate as a recoverability/documentation action, not as runtime implementation publication, qualification, activation, or deployment. The recovery record binds the exact unqualified implementation to base 823d7442ced6ee59328038b9a86593a600109a6f and a scoped 29-path implementation patch; the terminal driver-inclusive diff is intentionally a different scope and is separately frozen. The corrected verifier's exact inventory, blob/type, mode, path, copy-receipt, and isolated base-plus-patch overlay predicates were previously accepted at verifier SHA-256 e9792ca32fcce68baf52f9381149155bc8e9c94178fad6e99ebc91a4199fca79.
+
+Missing publication evidence: this review cut contains no retained full verifier receipt against the actual final detached evidence commit, copy receipt, complete inventory, recovery patch, and reconstructed build inputs. Evidence-only publication should be claimed complete only after that real-commit verification and remote/push custody succeed. This is a publication-custody condition, not authority to qualify or activate the Rust implementation.
+
+The package front matter and terminal section accurately retain the four blockers, distinguish whole-run cost from deployment qualification, and label the result unqualified. ROADMAP immediately retains the same blockers and non-activation. Its broad phrase that independent reconstruction passes “material history” must be read as the accepted private replay/typed comparison, not the still-missing standalone public reconstruction; making that qualifier explicit in a later documentary update would avoid ambiguity but does not change this HOLD.
+
+Residual risk and missing tests
+
+- No terminal or r3 receipt supplies the strict public material, original Ar/pre-SWU provenance, ordinary-final zero-replay, or protocol-consolidation evidence named above.
+- External wrapper mutations may reject at envelope integrity before deep semantics; retain the direct core semantic mutation evidence and do not substitute the external count for it.
+- The 15,600-byte bound is supported by the focused frame-bound checks (reported current 15,480 bytes), not independently remeasured by this reviewer.
+- Broader deployment cost/feasibility remains open; two frozen two-day cases are not a general deployment campaign.
+
+Bounded verdict: ACCEPT terminal workspace and fresh r3 evidence for the frozen functional checkpoint. ACCEPT evidence-only publication in principle and only with the actual final detached-commit verifier/push custody described above. HOLD production/package qualification and runtime activation on the four findings. No acceptance predicate is waived by the green terminal matrix.

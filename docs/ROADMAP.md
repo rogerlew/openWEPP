@@ -33,29 +33,38 @@ source commit `2814d1370`. Source publication and all 14 remote LFS objects are
 verified; the package records the final evidence-only follow-up.
 Legacy defaults and the ten inherited dependency adoption/release holds remain.
 
-**Vegetated scientific checkpoint, 2026-12-19 UTC; implementation HOLD.** The
+**Vegetated functional checkpoint, 2026-12-19 UTC; implementation HOLD.** The
 [vegetated hillslope package](work-packages/20261218-native-vegetated-hillslope-001/package.md)
-completes both frozen two-day annual-wheat cases. Independent reconstruction
-passes growth, two-layer uptake, prior-day stress feedback, Plant heat, material
-history, all nine day-three seed values and mass/energy closure. Whole-run wall
-time is about 0.24 s limited and 0.55 s sufficient, without broader deployment
-qualification. The corrected CLI passes31/31 admission negatives; full regression
-passes3,135 tests with42 existing skips. Strict V5 readback, trusted V3 restart/
-failure recovery, source findings and red A0/format/lint gates remain unmet.
-The eight-hour attempt preserves evidence and a complete unqualified source patch;
-no vegetated runtime implementation is activated. Evidence/recovery commit
-`d3df21212` is pushed and independently verified; publication receipts are retained
-in the package.
+completes both frozen two-day annual-wheat cases and trusted first-midnight
+fresh-process restarts with identical daily outputs. Independent reconstruction
+passes growth, two-layer uptake, prior-day stress feedback, Plant heat, all nine
+day-three seed values and mass/energy closure. Private material replay and typed
+history comparison are accepted; standalone public reconstruction remains open.
+Whole two-day
+wall/user/system CPU is 0.41/0.33/0.07 seconds limited and 0.66/0.61/0.04 seconds
+sufficient; broader deployment qualification remains open. The fresh release CLI
+passes 31 admission and 20 restart-custody negatives, and preserves protected dry
+and 96-clock snow daily bytes. Terminal full regression passes 3,152 tests with
+42 unchanged skips; all 21 selected checks, including A0 and strict lint, pass.
 
-**Principal decision, 2026-12-19 UTC.** Recovery entered this attempt at53.2167
-active hours; the package records final charged effort. Qualified snow delivery
-and the bounded wheat scientific checkpoint are preserved separately from the
-remaining functional-delivery requirements.
+Standalone public material-history reconstruction, exact original demand-stage
+and pre-uptake operand custody, ordinary final-publication retry without replay,
+and duplicated V2/V3 transaction state machines still block qualification.
+The authorized continuation preserves reviewed evidence and exact recoverable
+unqualified source; no vegetated runtime implementation is activated. Publication
+and source-recovery receipts are maintained in the package.
+
+**Principal decision, 2026-12-19 UTC.** Recovery entered this package at 53.2167
+active hours. The initial eight-hour attempt and additional bounded six-hour
+window are charged in the package, including review and publication. Qualified
+snow delivery and the bounded wheat functional checkpoint remain distinct from
+full vegetated qualification.
 
 1. Continue the [vegetated hillslope ExecPlan](work-packages/20261218-native-vegetated-hillslope-001/package.md)
-   from verified recovery in a newly authorized bounded window. Complete strict
-   readback, trusted fresh-process restart/fault recovery, source corrections
-   and final qualification without weakening scientific acceptance.
+   from its latest verified recovery when a subsequent window is authorized.
+   Complete strict public material reconstruction and original demand/uptake
+   custody, then safe ordinary final retry and protocol consolidation. Preserve
+   scientific acceptance and rerun affected validation before qualification.
 
 2. Close remaining management and residue transfers. Connect multiple OFEs
    with verified water and heat transfers, daily user outputs and restart

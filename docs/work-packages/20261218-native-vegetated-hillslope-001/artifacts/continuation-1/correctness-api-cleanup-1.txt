@@ -1,0 +1,31 @@
+Static: inspected only the API compatibility restoration and enumerated mechanical guard/clippy cleanup at the frozen hashes below. No Cargo or workflow command was run by this reviewer.
+
+Reviewed receipt-bound files (all hashes still matched at final inspection):
+- `direct_runtime/decomposition.rs` `f5cb9cab05e3d401c330700d3a672c5e4be29b65c870e6ede37b2bfa6de39304`
+- `direct_runtime/00_core_frames.rs` `a4409ce2875be6a828b9aacfeb264c391fc99cda924b2cdda34768e53c81fca4`
+- `direct_runtime/03_executor.rs` `4e0a3f7c45564288c7f64ff9ea22b4bb9a751a01a303f752b252fba7dc30c995`
+- `direct_runtime/evapotranspiration.rs` `263d12d1ad6bbe3ae7b1184139e8179ef94e4661b929b0f11696c60af26a65de`
+- `direct_runtime.rs` `171ae0af9699e88e2c8ded58909ee27aef5b4566eb8a35e68c6da2f22b922518`
+- `lib.rs` `795c4c357202e8e78955b0a30c707c4661246138409c945e510e1eec105ebb5d`
+- `native_ground.rs` `72cc61a55b7e1e7b901fc82a3d63d5d52e9973f5cd028e39eda78d522d2eebbb`
+- runner `00d_authority_runtime_impl.rs` `6789b7882eee49a6f10488f0298df83c1119f4f57683c1e20da478b0cc05a068`
+
+Findings
+
+LOW — `direct_runtime.rs:179-192` and `lib.rs:185-198` publicly re-export `cropland_residue_environment_audit`, but do not re-export its result type `CroplandResidueEnvironments`, which is declared inside the private `decomposition` module at `decomposition.rs:982-989`. This does not break the restored legacy tuple API or current inferred internal callers, but it leaves the newly exported audit API without a public nameable result type for downstream signatures. The public export surface should be internally consistent before claiming the new audit helper as a complete public API.
+
+No medium/high correctness blocker was found in the assigned cleanup:
+
+- `cropland_residue_environments` retains its original four parameters and `Result<(f64, f64), DirectRuntimeError>`. It delegates once to `cropland_residue_environment_audit`, whose validation, midpoint, rain saturation, temperature factor, min operations, field names, and operation order are the former canonical tuple body. The wrapper returns exactly the two former ordered outputs. There is no duplicated environmental-factor implementation.
+- `03_executor.rs:2164-2189` and checkpoint replay in `00_core_frames.rs:668-676` consume that same audited result; retained temperature, standing-water, and flat-water factors therefore come from the canonical calculation rather than a parallel formula.
+- Runner `00d_authority_runtime_impl.rs` is byte-identical to HEAD and still calls the tuple API. It contains no generic-draft A0 remap introduced by this cut.
+- `clone_from(&history)` preserves the former clone assignment value; borrowing the first weather entry preserves source custody; `f64::from(u32)` and `u16::from(bool/u8)` are exact; renamed locals do not alter operands; and the checked year successor now fails closed on `u16::MAX` instead of admitting a sentinel/wrap alias.
+- The WCF float-to-`u32` cast is locally allowed only after finite, nonnegative, non-`-0.0`, integral, and `<= u32::MAX` checks. Thus the lint allowance does not broaden the admitted numeric domain.
+- The Box/clone reuse changes preserve ownership and value semantics; no kernel equation, threshold, clamp, unit conversion, or error field was changed in the reviewed cleanup.
+
+Ran (reused evidence):
+- `root-api-cleanup-20261219T185755Z/receipt.json` SHA-256 `64ded5f3590f0f68f485bcc5c0252b64bdebae727068da67d2af0c87c6910ab9`: selected nextest 13/13 passed, 1412 skipped, exit 0, source unchanged. Compiling unchanged runner `00d` supplies an actual downstream legacy tuple-call witness.
+- `root-api-admission-20261219T185814Z/receipt.json` SHA-256 `57a1b6299dc3a4948b06700ba0a0c8b06df0a3f8931e4585827519bbae7348c6`: A0 admitted 48 contracts / 22 science surfaces, exit 0, source unchanged.
+- `root-clippy-20261219T185844Z/receipt.json` SHA-256 `2d332feb1d0054797b472fcf792321ff429283465a6054426f557b7c3cb1fe68`: not a passing gate (exit 101). Its log reaches and checks the orchestrator, then reports only two `too_many_arguments` errors in `openwepp-hillslope-output/src/native_daily_sink.rs`; it is adequate evidence that the nine assigned orchestrator lint findings were cleared, but must not be represented as a workspace/scoped-clippy pass.
+
+Bounded verdict: approved for restored legacy tuple compatibility, unchanged A0 authority mapping, and the listed mechanical cleanup. The low public-result-type export inconsistency remains. This review makes no finding or acceptance claim about concurrently changing publication/hourly accounting or any other substantive implementation.

@@ -1,0 +1,47 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.05s
+────────────
+ Nextest run ID 98db435e-9a15-435f-84b0-4bc1b00bf3b8 with nextest profile: default
+    Starting 13 tests across 21 binaries (1412 tests skipped)
+        FAIL [   2.453s] (13/13) openwepp-runner hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 356 filtered out; finished in 2.45s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink' (3675245) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3288:10:
+    actual day-two V5 re-admits against its current material day: InvalidRequest("sink V5 native accounting")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   2.463s] 13 tests run: 12 passed, 1 failed, 1412 skipped
+        FAIL [   2.453s] (13/13) openwepp-runner hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 356 filtered out; finished in 2.45s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink' (3675245) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3288:10:
+    actual day-two V5 re-admits against its current material day: InvalidRequest("sink V5 native accounting")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

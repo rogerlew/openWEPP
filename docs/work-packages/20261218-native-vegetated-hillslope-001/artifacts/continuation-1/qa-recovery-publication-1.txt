@@ -1,0 +1,51 @@
+QA/evidence review — terminal recovery and evidence-only publication custody
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence review).
+Scope: read-only static inspection of terminal-recovery-r1 and the evidence
+copy/verification tooling. No Cargo, source edit, publication action, or full
+validation run was performed by this reviewer.
+
+Findings
+
+- MEDIUM — evidence-commit verification omits file-mode custody. copy_evidence.py
+  correctly records and checks both SHA-256 and `stat.S_IMODE` while copying,
+  but verify_evidence_commit.py subsequently validates only blob SHA-256 for the
+  copied inventory. A post-copy evidence-only commit can therefore flip a
+  tracked regular file's executable mode without changing its bytes and still
+  satisfy `Committed evidence bytes differ`. This is relevant to executable
+  validation scripts/receipts retained in the package. Verify each committed
+  tree entry's mode against `copied["files"][name]["mode"]`, or explicitly
+  state mode as out of custody if that is the adopted policy.
+
+- No concrete byte/provenance gap found in the stated base-plus-patch recovery
+  route. terminal-recovery-r1/recovery.json binds base
+  `823d7442ced6ee59328038b9a86593a600109a6f`, patch SHA-256
+  `cee85518abb1250c231cf67d7589760c93fee36061d7865543c7b821a475f545`,
+  29 changed paths, and the isolated-index reconstructed tree
+  `585c2e9962c318e32d537c206ac8b7236955c49f`. It records exact patch bytes
+  plus SHA-256 checks for every changed path and explicit literal embedded build
+  inputs. execution.json preserves the actual capture argv/cwd/result (exit 0).
+
+Non-blocking debt/follow-ups
+
+- The recovery record itself properly declares `RECOVERABLE_UNQUALIFIED_
+  IMPLEMENTATION`: it proves recoverability, not compilation, scientific
+  correctness, full validation, or fresh CLI behavior. All such claims remain
+  HOLD pending their dedicated frozen receipts.
+- copy_evidence.py has useful custody controls: narrow `.gitattributes`,
+  ROADMAP, and package allowlist; no symlinks; regular-file-only inventory;
+  source/destination byte and mode checks; and pre/post file-set checks. The
+  verifier further rejects paths outside that evidence scope and overlays the
+  evidence commit onto an isolated base-plus-patch index without applying the
+  overlapping implementation patch to the evidence commit. Retain this route.
+- The verifier accepts additional package-scope evidence paths beyond the copied
+  inventory. That is compatible with the stated package allowlist, but a future
+  publication policy seeking an exact artifact set should compare commit path
+  inventory with the copy receipt rather than merely checking the allowed prefix.
+
+Static: inspected recovery.json, execution.json, copy_evidence.py, and
+verify_evidence_commit.py. Ran: no command by this reviewer.
+
+QA pass: byte-level recovery and scoped evidence overlay are acceptable subject
+to the recorded unqualified status. Evidence-publication mode custody requires
+the bounded correction above; no package or validation acceptance is claimed.

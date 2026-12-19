@@ -1,0 +1,23 @@
+Static: inspected the receipt-bound V5 accounting implementation and its canonical producer; no Cargo or workflow command run by this reviewer.
+Ran (reused evidence): `root-v5-canonical-scale-20261219T185529Z/receipt.json` (SHA-256 `597a8ab23030984b61002f49c1222715d2523f25b9464e1c705f761023d686d3`) records 13/13 selected tests passing, 1412 skipped, exit 0, and `source_unchanged=true`. It binds `supplied_native_publication.rs` to `d9535e2c687b692d80ab02bf87b17a457915825c30dad39ab85f905c643d8fae` and canonical `native_daily_sink.rs` to `aa923e44a397fe0f72f71e58d891b559ae810e8e8fc18644095035edcd44ed0a`. Those hashes matched the files inspected. The preceding diagnostic receipt (`root-v5-numeric-diagnostic-20261219T185400Z/receipt.json`, SHA-256 `beda6030f5a19c03a22c27229df6459aaba18db392fe113d961fa523b1219571`) is a valid red witness: energy residual bits matched while the reconstructed scale was one ULP low.
+
+Post-binding drift note: after the receipt-bound inspection, `supplied_native_publication.rs` moved to SHA-256 `f50edf4faa33c0655b5053c9705958c1e9a87a60f794322272795bc1ab5e7812`. Direct reinspection showed the anticipated removal of the two `#[cfg(test)] eprintln!` diagnostic blocks at the final closure/footer failures; the reviewed numeric expressions at lines 1520-1571 remain unchanged. No executed evidence is claimed for that later hash.
+
+Findings for the assigned numeric-grouping correction: none.
+
+The actual corrected production expressions now preserve the producer's binary64 grouping in the affected paths:
+
+- `supplied_native_publication.rs:1520-1533` performs the complete hourly energy-scale operand sequence in one `scale[3] += RHS`, matching `native_daily_sink.rs:2360-2376`, including separate ordered sums for internal owner and receiver arrays.
+- `supplied_native_publication.rs:1565-1571` reconstructs uncancelled initial/final owner energy operands and applies them, the V3 no-inward-snow `0.0`, and material-product enthalpy in one endpoint `+= RHS`, matching `closure_scoped` at `native_daily_sink.rs:2645-2656`. It no longer uses `abs(total-column enthalpy)` or multiple endpoint additions.
+- `v5_state_totals` uses `litter + soil.sum`, matching `closure_scoped:2632-2638`; the mass/liquid/ice endpoint additions at reader lines 1562-1564 are each one ordered RHS matching producer lines 2642-2644.
+
+Bounded verdict: the numeric grouping / uncancelled endpoint-scale part of finding 1 in `correctness-v5-accounting-1.txt` is closed at the receipt-bound hash. The red one-ULP diagnostic followed by the frozen D0/D1 both-arm green run is adequate executed evidence for this narrow fix, and no closure threshold changed.
+
+Residual blockers retained unchanged from the original review:
+
+1. HIGH: daily/global-only reconstruction still permits compensated hourly mutations and lacks the required hourly state-ledger and per-layer edge/phase bridge.
+2. HIGH: exact phase/conductive/uptake cardinalities and fail-closed mass-ledger domain guards remain unproved/absent, including balanced negative aliases.
+3. HIGH: Plant credit is still inferred from Plant debit rather than independently reconstructed and bijected to uptake rows, identities, mass, and enthalpy.
+4. HIGH: the detailed V5 reducer remains duplicated from both canonical producer accounting and the V3 raw reducer; the demonstrated one-ULP drift is concrete divergence evidence. Centralization or explicit justified retention remains required.
+
+Accordingly this is not full V5-accounting acceptance; it is approval only of the assigned grouping correction.

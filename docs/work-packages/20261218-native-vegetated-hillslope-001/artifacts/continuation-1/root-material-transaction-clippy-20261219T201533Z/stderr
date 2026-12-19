@@ -1,0 +1,57 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this method could have a `#[must_use]` attribute
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:1638:12
+     |
+1638 |     pub fn permits_layer_pair(self, donor: usize, receiver: usize, layers: usize) -> bool {
+     |            ^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#must_use_candidate
+     = note: `-D clippy::must-use-candidate` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::must_use_candidate)]`
+help: add the attribute
+     |
+1638 ~     #[must_use] 
+1639 ~     pub fn permits_layer_pair(self, donor: usize, receiver: usize, layers: usize) -> bool {
+     |
+
+error: usage of wildcard import
+ --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs:6:5
+  |
+6 | use super::*;
+  |     ^^^^^^^^ help: try: `super::{NativeMaterialSplitMass, NativeMaterialPool, DirectRuntimeError, DirectNativeMaterialGenesis, DirectNativeMaterialDay}`
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#wildcard_imports
+  = note: `-D clippy::wildcard-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(clippy::wildcard_imports)]`
+
+error: all fields have the same postfix: `kg_m2`
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs:44:1
+   |
+44 | / pub struct SplitMassV5 {
+45 | |     pub total_kg_m2: f64,
+46 | |     pub physical_kg_m2: f64,
+47 | |     pub numerical_kg_m2: f64,
+48 | | }
+   | |_^
+   |
+   = help: remove the postfixes
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+   = note: `-D clippy::struct-field-names` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::struct_field_names)]`
+
+error: this function has too many lines (174/100)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs:258:1
+    |
+258 | / pub fn project_material_history_v5(
+259 | |     genesis: &DirectNativeMaterialGenesis,
+260 | |     history: &[DirectNativeMaterialDay],
+261 | | ) -> Result<MaterialHistoryV5, DirectRuntimeError> {
+    | |__________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 3 previous errors

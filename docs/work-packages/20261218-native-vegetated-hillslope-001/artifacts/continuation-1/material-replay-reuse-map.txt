@@ -1,0 +1,66 @@
+# Material replay/reuse map (static extraction, 2026-12-19)
+
+Source hashes (current worktree):
+
+- `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` — `b0677760b9c909249dfa0634ee25ed7c808c69843ff5667198e63a83d448cace`
+- `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs` — `2e43509692d5c1f8a8c19479a0bf2eb1ede210e6ed0d84107ba188a0329aa6fb`
+- `crates/openwepp-hillslope-output/src/native_daily_sink.rs` — `aa923e44a397fe0f72f71e58d891b559ae810e8e8fc18644095035edcd44ed0a`
+- `crates/openwepp-runner/src/hillslope/supplied_native_publication.rs` — `d0e38640343c5ca04080fdba1eeddb0b9c99dcd6c0f120ab44afb49be32e626cfd`
+
+## 1. Pure report-validation reuse (NG50)
+
+`NativeGroundDryResidueEvent` input and `NativeGroundDryResidueEventReport` output are declared at `native_ground.rs:559-610`; the private DTO mirrors all report/event operands at `3545-3571`. The existing owner transition is `NativeGroundConsumer::consume_dry_residue_event` at `2933-3082`. Do **not** call it for history admission: it mutates `self.parameters`, `self.state`, and custody sets at `3039-3048`.
+
+Reusable pure equations/boundaries, with no growth/solver/replay:
+
+- Preconditions/identity: event time must equal prior owner end (or zero), IDs/lineages/nonzero residue and nonnegative finite losses; provider/area must match owner binding (`2937-2973`). A pure validator should take these as explicit sealed inputs and return typed failure.
+- Sealed pre-geometry: `dry_mass_before = parameters.litter_depth_m * parameters.litter_dry_density_kg_m3`; exact-bit equality to `event.source_dry_mass_before_kg_m2`; source post-mass must be positive; loss cannot exceed dry-before (`2977-2985`). Report fields: `dry_mass_before_kg_m2`, `depth_before_m`, `dry_density_kg_m3` (`3049-3053`, `3072-3078`).
+- Geometry: `depth_after = event.source_dry_mass_after_kg_m2 / dry_density`; `dry_mass_after = depth_after * dry_density`; report `source_flat_mass_after_kg_m2` is the event post mass, and `projection_residual = dry_mass_after - event.source_dry_mass_after_kg_m2` (`2992-2999`, `3021-3023`, `3051-3054`).
+- Thermal closure: donor temperature is sealed prestate litter temperature; donor specific heat and density are parameter endpoints; `external_energy = physical_loss * specific_heat * (temperature - TF)`; `h = prestate litter enthalpy - external_energy`; phase liquid/ice must remain exact-bit unchanged after inverse; report post enthalpy/temp are the resulting inverse (`2987-3019`, `3074-3079`). Pure validation must recompute `Q`, not trust `external_energy_j_m2` or duplicate flat enthalpy.
+- Residuals/limits: `mass_residual = dry_after - dry_before + physical_loss`; `energy_residual = (h - pre_enthalpy) + external_energy`; closure uses `1e-9 + 1e-8*mass_scale` and `1e-6 + 1e-8*energy_scale`, with finite checks (`3021-3037`). Preserve these exact bounds and operand order.
+- Receiver report: flat ID/lineage/mass = event custody/flat lineage/physical loss; root and buried report IDs/lineages/masses = event root/buried values (`3049-3070`). These are report joins only; canonical lineage construction still needs separate source/day identity validation.
+- Poststate: `poststate` is built from prestate, inverse-caloric `h`, unchanged liquid/ice/total water, then validated against post parameters (`3000-3020`). A pure validator can reconstruct and compare this endpoint without installing it.
+
+The current DTO admission `dry_residue_report_from_v3_dto` at `3978-3984` only checks finite report scalars/nonempty event strings, converts, and validates state DTO domains. It does not replay the above equations. `dry_residue_report_to_v3_dto` emits the complete report at `3970-3976`. Thus the safe reuse shape is a new pure report validator fed by sealed prestate/parameters/event, followed by exact-bit comparison of every DTO report field; no owner mutation, growth, solver, or biology rerun.
+
+## 2. V3 private material DTO vs emitted V5 history
+
+V3 custody owns the complete private history. `DirectNativeMaterialGenesis` fields are `00_core_frames.rs:554-580`; `DirectNativeMaterialDay` carries identity, event, weather/factors, five operations, before/after pools, and receivers at `506-550`. DTO serialization maps those fields at `697-701`; restore parses and validates them at `651-720`.
+
+Per-day V3 payload (the candidate source for a full witness) includes:
+
+- identity: source/provider/tile/area/date/day-index/start/end;
+- event report: full event, source-flat/dry masses, three residuals, three receiver records, depth/density/specific heat/capacities, external energy/donor temperature, pre/post native states;
+- event parameters before/after, pre/post soil phases, four WCF cells + flat factor, event genesis;
+- precipitation, Tmax/Tmin, temperature/standing/flat factors, five environment values;
+- five typed operations (all operands), five pools-before and five pools-after;
+- receiver IDs/lineages/source pools/masses/flat enthalpy.
+
+Existing V3 restore already recomputes WCF/environment, genesis encoding, operation/pool recurrence, and receiver masses/exports (`668-693`); DTO conversion joins phases/report and receiver fields (`709-720`). Missing V3 restore comparisons still called out by correctness review: raw outer `raw_dead_root_kg_m2`/`raw_buried_kg_m2` are only finite/range checked and installed (`653-659`, `694`); report dry geometry/thermal/residual operands and report poststate are not replayed; support/receiver lineage literals are not fully source-derived (`719`).
+
+V5 emission is `native_daily_sink.rs:522-549`. It emits genesis (but **omits** `source_flat_mass_kg_m2`), and each day emits identity, implementation/tave/precipitation/factors, WCF cells, operations, before/after geometry, pre/post native projections, donor/reference temperature, flat/root/buried receivers, and mass/energy residuals (`531-548`). Its `before` projection residual is freshly computed as `report.dry_mass_before - report.event.source_dry_mass_before`; `after` uses report projection residual (`544`).
+
+Exact V3→V5 mapping gaps for a typed entire-history witness:
+
+- V5 `genesis` lacks V3 `source_flat_mass_kg_m2`; compare it against V3 genesis/source seed internally, not from V5.
+- V5 day identity renames `calendar_date→utc_date`, `day_index→day_ordinal`, and derives `day_interval_id=ordinal+1`; compare all source/provider/tile/area/date/start/end and derived ID, not only first-day receiver IDs.
+- V5 omits V3 event `custody_id`, `receiver_lineage`, root/buried event lineages/IDs/loss aliases, `support_id`, and `residue_id`; derive/compare these against V3 event plus canonical day identity.
+- V5 `before/after` omit V3 `source_dry_mass_after` event alias, `dry_heat_capacity`/density/specific heat endpoint provenance as distinct event fields are flattened, and omit `depth_before/after` provenance distinctions unless compared to the V3 report. Reconstruct all from V3 report/parameters and exact-bit join.
+- V5 `pre_native/post_native` are projected state views; V3 retains full report states plus explicit `pre_soil_phases/post_soil_phases`. Compare projected phases and full state fields, not only V5 shape.
+- V5 WCF cell output omits `residual_anchor_m`; V3 DTO preserves it (`700`, `708`). It cannot be authenticated from V5 alone; compare V5 cells to V3 and re-derived WCF.
+- V5 operations include all serialized operation operands, but V5 `before/after` are report geometry rather than the five `pools_before/pools_after`; compare both operation/pool arrays to V3 recurrence.
+- V5 receivers omit V3 receiver lineages/source-pool enums as explicit typed fields (source pool is rendered as string); compare IDs, lineages, source pools, masses, flat enthalpy and event aliases.
+- V5 only exposes `mass_residual` and `energy_residual`; V3 also has projection residual and report thermal fields. Recompute NG50 equations and compare all retained values.
+
+The current terminal witness is only nine biology fields + final state/parameters, management digest, three receiver IDs and next date (`00_core_frames.rs:2955-2979`; runner extraction `supplied_native_publication.rs:1557-1597`). It is therefore insufficient for entire-history comparison. `validate_v5_material` admits grammar/pool names and standing/fact literals only (`supplied_native_publication.rs:931-1020`), not semantic source joins.
+
+## 3. Canonical genesis validation entrypoints
+
+Use these existing entrypoints in the runner restore path, in this order:
+
+1. `DirectNativeCroplandResidueCustody::restore_v3_dto` (`00_core_frames.rs:651-695`) for typed DTO/domain, history cardinality/recurrence, WCF/environment, operation/pool, receiver and cumulative export checks.
+2. `v3_source_genesis_matches` (`00_core_frames.rs:2920-2939`) as the canonical exact-bit source-seed join: management digest, initial source index, residue ID, rtyp, all cover/geometry factors, rates/fact, raw root/buried masses, and physical flat mass.
+3. Fresh-owner restore invokes both the external source join and fresh-owner genesis/initial-pool/hydraulic joins at `00_core_frames.rs:4826-4833`, then anchors first-day parameters/prestate/weather/rain at `4834-4841`. Keep this as the runner’s authoritative install boundary.
+4. Runner obtains the fresh residue seed at `supplied_native_runfile.rs:392-395` and passes it through `DirectSuppliedNativeV3RestoreInputs`; the fresh source/material path is created from the supplied surfaces in `supplied_native_runfile.rs:432-437`.
+
+For V5 bytes, `authenticated_v5_checkpoint_witness` (`supplied_native_publication.rs:1560-1572`) is the existing digest + duplicate-free JSON + V5 grammar entrypoint, but its `v5_terminal_witness_from_value` extracts only terminal fields and three first-day receiver IDs (`1574-1597`). Extend the runner-side typed witness to carry the complete parsed V5 `material` history and compare it to the already-restored V3 custody; do not use the V5 bytes to select owner state or replay accepted growth/solver.

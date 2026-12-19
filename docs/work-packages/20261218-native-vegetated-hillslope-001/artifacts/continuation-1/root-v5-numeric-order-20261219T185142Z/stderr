@@ -1,0 +1,47 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.31s
+────────────
+ Nextest run ID 49776fc1-77a3-4507-bc03-c58d0411d329 with nextest profile: default
+    Starting 13 tests across 21 binaries (1412 tests skipped)
+        FAIL [   0.718s] (13/13) openwepp-runner hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 356 filtered out; finished in 0.71s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink' (3679752) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3093:172:
+    typed V5 terminal: InvalidRequest("sink V5 native accounting")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.727s] 13 tests run: 12 passed, 1 failed, 1412 skipped
+        FAIL [   0.718s] (13/13) openwepp-runner hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 356 filtered out; finished in 0.71s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink' (3679752) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3093:172:
+    typed V5 terminal: InvalidRequest("sink V5 native accounting")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

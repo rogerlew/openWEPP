@@ -1,0 +1,31 @@
+Primary correctness review — typed MaterialHistoryV5 correction verification 1
+UTC: 2026-12-19
+
+Static: same-review verification of only the two correctable findings in `correctness-material-v5-1.txt`: the context-aligned terminal-history negative/whole-owner atomicity assertion and removal of the disabled duplicate projector. The public V5 semantic-history limitation remains an explicit open blocker. This is not a full V5, biology, transaction, or package review.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus the frozen dirty cut:
+
+- `material_history_v5.rs` b4cf47ae559875a028017ad8f6c0e9000e06993c1edb8b0751787f3362cb66cb
+- `direct_runtime.rs` 852ab0e752f6a856b035282d9591ae594ba855627caf565fa1ad73a98afc7094
+- `00_core_frames.rs` 78a334dc8d9a292fc4b0995c494c324587cfe3336c424a86a28198ec7f21e969
+- `native_daily_sink.rs` 74d1f662f8b56bf1fc78204dc88bda2930b21d8a8e8cd7d9fec230f1e87e8878
+- `supplied_native_publication.rs` 09aed4cc430d40176a8c80448701f83930ed7fbfc9f7c8902aabe57e6e6e1837
+- `supplied_native.rs` 644fe31863aeba03b553ac73b30d0c77ba32a39f0a48f3e66ff128d89318b06b
+
+Ran: no reviewer Cargo command. Inspected `root-material-correction-20261219T201508Z`: 13/13 selected tests passed, including both frozen arms of the full checkpoint/material-witness rejection followed by fresh D1 byte parity. Receipt SHA-256 00ef058fe4451032bb3145a6cd6e87e5d6741a78734de334f3fd91096c10b89d; source-before and source-after hashes match this reviewed cut and `source_unchanged` is true. Parent additionally reports A0 passed 48 contracts/23 surfaces; that separate receipt was not independently inspected here.
+
+Findings
+
+1. HIGH — OPEN, unchanged from the original review: ordinary public V5 material admission remains semantic-shape admission rather than complete NP25 reconstruction. `supplied_native_publication.rs:931-1047` validates selected genesis tags, operation pool order/fact, and part of the flat receiver, but does not independently close the operation arithmetic/source/cohort/intermediates, WCF, geometry, pre/post state, root/buried receivers, dates/identities, residuals, or most numeric domains. Typed full material deserialization at `:2951-2954` closes shape for the restart witness; it does not prove these equations. The corrected test deliberately rehashes a changed `material.days[0].after.dry_mass_kg_m2` and obtains an authenticated witness. Private Direct comparison rejects installation, but strict public material readback remains unqualified.
+
+Verified corrections
+
+- The former red terminal-history negative is corrected. `supplied_native.rs:3178-3184` constructs a re-authenticated typed witness with the altered retained primitive. At `:3400-3404`, both trusted restart context and checkpoint committed sink digest are aligned to that witness, so the earlier binding predicate no longer intercepts the case. The asserted error is exactly `supplied_native_v3.checkpoint.terminal_witness`.
+- Whole-owner failure atomicity is explicit at `supplied_native.rs:3397-3406`: complete `Debug` rendering and derived `Eq` are compared before/after failed restore. The same test then restores the genuine checkpoint and proves fresh D1 V5 byte parity against uninterrupted execution (`:3407-3411`). The focused 13/13 receipt executes both frozen arms at these hashes.
+- The disabled `material_history_v5_legacy` implementation is absent. `native_daily_sink.rs` contains one production `material_history_v5` adapter at `:531`, calling shared `project_material_history_v5`; no `#[cfg(any())]` projector remains. The material-projection duplication finding is closed.
+
+Residual risk and missing tests
+
+Complete public material history still requires independent canonical semantic reconstruction/domain validation before strict V5 readback can be qualified. Transaction error taxonomy, state-machine duplication, and requested transaction mutation/taxonomy tests remain open in `correctness-v3-transactions-fix1.txt`; this material run does not close them. No full material biology or package acceptance is claimed.
+
+Bounded verdict: the context-aligned private full-history rejection/atomicity evidence and sole shared projector correction are ACCEPTED at the listed hashes. Package verdict remains HOLD because complete public V5 material semantic readback and separate transaction findings remain open.

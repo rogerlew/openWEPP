@@ -1,0 +1,15 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/check_vegetated_restart_custody.py",
+    "--help"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T16:41:44.092066+00:00",
+  "end_utc": "2026-12-19T16:41:44.131214+00:00",
+  "exit": 0,
+  "stdout": "usage: check_vegetated_restart_custody.py [-h]\n                                          candidate positive_restart\n                                          destination\n\nExternal V3 rejection/file atomicity, not deep semantic-guard coverage.\n\npositional arguments:\n  candidate\n  positive_restart\n  destination\n\noptions:\n  -h, --help        show this help message and exit\n",
+  "stderr": "",
+  "driver_sha256": "2a2496e8867cb14fa3fd323e71da446542c24eb5cbdf1c35fa5461ea123347ee",
+  "limits": "AST and argument-parser check only. No CLI simulation or rejection case has run."
+}

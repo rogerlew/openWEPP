@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+/workdir/tmp-c1/nix-shell.vRkdag: line 2355: exec: --: invalid option
+exec: usage: exec [-cl] [-a name] [command [argument ...]] [redirection ...]

@@ -1,0 +1,557 @@
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: binding's name is too similar to existing binding
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:504:18
+    |
+504 |     let (oratea, orater) = residue.decomposition_rates_per_day();
+    |                  ^^^^^^
+    |
+note: existing binding defined here
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:504:10
+    |
+504 |     let (oratea, orater) = residue.decomposition_rates_per_day();
+    |          ^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+    = note: `-D clippy::similar-names` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::similar_names)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3553:13
+     |
+3553 |             0.4719652443710125_f64.to_bits()
+     |             ^^^^^^^^^^^^^^^^^^^^^^ help: consider: `0.471_965_244_371_012_5_f64`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3557:37
+     |
+3557 |             (seal.biology().par() - 2.419638565701227).abs() < 1.0e-12,
+     |                                     ^^^^^^^^^^^^^^^^^ help: consider: `2.419_638_565_701_227`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3562:37
+     |
+3562 |             (seal.biology().par() - 2.419637614).abs() < 1.0e-6,
+     |                                     ^^^^^^^^^^^ help: consider: `2.419_637_614`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:180:19
+    |
+180 |     residue_seed: openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeCroplandResidueSeed,
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+180 |     residue_seed: &openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeCroplandResidueSeed,
+    |                   +
+
+error: this function has too many lines (119/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:442:1
+    |
+442 | / pub(crate) fn v3_day_packet(
+443 | |     input: &SuppliedNativeGroundRunV3,
+444 | |     day_index: usize,
+445 | |     biology_seal: &openwepp_hillslope_orchestrator::DirectSuppliedNativeAnnualBiology,
+446 | |     residue: openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeCroplandResidueSeed,
+447 | | ) -> Result<DirectPublicationDayInput, SuppliedNativeConversionError> {
+    | |_____________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:446:14
+    |
+446 |     residue: openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeCroplandResidueSeed,
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+help: consider taking a reference instead
+    |
+446 |     residue: &openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeCroplandResidueSeed,
+    |              +
+
+error: this function has too many lines (101/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:574:1
+    |
+574 | / pub(crate) fn day_packet(
+575 | |     input: &SuppliedNativeGroundRunV1,
+576 | |     day_index: usize,
+577 | | ) -> Result<DirectPublicationDayInput, SuppliedNativeConversionError> {
+    | |_____________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (229/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1943:1
+     |
+1943 | / pub(crate) fn validate_v3_header(
+1944 | |     input: &SuppliedNativeGroundRunV3,
+1945 | | ) -> Result<(), SuppliedNativeConversionError> {
+     | |______________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (109/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:673:1
+    |
+673 | / fn validate_v5_nested(
+674 | |     vegetation: &serde_json::Map<String, serde_json::Value>,
+675 | |     material: &serde_json::Map<String, serde_json::Value>,
+676 | |     before: Option<&serde_json::Value>,
+677 | |     after: Option<&serde_json::Value>,
+678 | | ) -> Result<(), NativeDayPublicationError> {
+    | |__________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (114/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:931:1
+    |
+931 | / fn validate_v5_material(
+932 | |     material: &serde_json::Map<String, serde_json::Value>,
+933 | | ) -> Result<(), NativeDayPublicationError> {
+    | |__________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1012:9
+     |
+1012 |         const POOLS: [&str; 5] = ["standing", "rill", "ridge", "buried", "root"];
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+     = note: `-D clippy::items-after-statements` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: this function has too many lines (181/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1225:1
+     |
+1225 | / fn validate_v5_vegetated_sink(
+1226 | |     value: &serde_json::Value,
+1227 | |     request: &NativeDayPublication<'_>,
+1228 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1249:5
+     |
+1249 | /     const FIELDS: &[&str] = &[
+1250 | |         "schema",
+1251 | |         "version",
+1252 | |         "sink_id",
+...    |
+1266 | |         "next_day_seed",
+1267 | |     ];
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1344:5
+     |
+1344 | /     const VEGETATION: &[&str] = &[
+1345 | |         "initial_source",
+1346 | |         "prior",
+1347 | |         "post",
+...    |
+1358 | |         "final_water_stress",
+1359 | |     ];
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: this function has too many lines (148/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1415:1
+     |
+1415 | / fn validate_v5_native_accounting(
+1416 | |     value: &serde_json::Value,
+1417 | |     day_ordinal: u64,
+1418 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1429:5
+     |
+1429 | /     const V5_AUTH: &[&str] = &[
+1430 | |         "external_egress_energy_j_m2",
+1431 | |         "external_egress_mass_kg_m2",
+1432 | |         "external_ingress_energy_j_m2",
+...    |
+1457 | |         "vapor_liquid_mass_out_kg_m2",
+1458 | |     ];
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: this function has too many lines (344/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1581:1
+     |
+1581 | / fn validate_v5_hour_transport(
+1582 | |     hour: &serde_json::Map<String, serde_json::Value>,
+1583 | |     layers: usize,
+1584 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (106/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1932:1
+     |
+1932 | / fn validate_v5_plant_readback(
+1933 | |     value: &serde_json::Value,
+1934 | |     layers: usize,
+1935 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (331/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2073:1
+     |
+2073 | / fn validate_v5_numeric_accounting(
+2074 | |     value: &serde_json::Value,
+2075 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2494:13
+     |
+2494 |       number: &dyn Fn(
+     |  _____________^
+2495 | |         &serde_json::Map<String, serde_json::Value>,
+2496 | |         &str,
+2497 | |     ) -> Result<f64, NativeDayPublicationError>,
+     | |_______________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#type_complexity
+     = note: `-D clippy::type-complexity` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: unnecessary closure used to substitute value for `Option::None`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2499:17
+     |
+2499 |       let state = value
+     |  _________________^
+2500 | |         .as_object()
+2501 | |         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     | |______________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_lazy_evaluations
+     = note: `-D clippy::unnecessary-lazy-evaluations` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unnecessary_lazy_evaluations)]`
+help: use `ok_or` instead
+     |
+2501 -         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+2501 +         .ok_or(NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     |
+
+error: unnecessary closure used to substitute value for `Option::None`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2502:18
+     |
+2502 |       let litter = state
+     |  __________________^
+2503 | |         .get("litter")
+2504 | |         .and_then(serde_json::Value::as_object)
+2505 | |         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     | |______________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_lazy_evaluations
+help: use `ok_or` instead
+     |
+2505 -         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+2505 +         .ok_or(NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     |
+
+error: unnecessary closure used to substitute value for `Option::None`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2506:16
+     |
+2506 |       let soil = state
+     |  ________________^
+2507 | |         .get("soil")
+2508 | |         .and_then(serde_json::Value::as_array)
+2509 | |         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     | |______________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_lazy_evaluations
+help: use `ok_or` instead
+     |
+2509 -         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+2509 +         .ok_or(NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     |
+
+error: unnecessary closure used to substitute value for `Option::None`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2514:17
+     |
+2514 | /                 layer
+2515 | |                     .as_object()
+2516 | |                     .ok_or_else(|| {
+2517 | |                         NativeDayPublicationError::InvalidRequest("sink V5 native accounting")
+2518 | |                     })
+     | |______________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_lazy_evaluations
+help: use `ok_or` instead
+     |
+2516 ~                     .ok_or({
+2517 +                         NativeDayPublicationError::InvalidRequest("sink V5 native accounting")
+2518 +                     })
+     |
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2528:13
+     |
+2528 |       number: &dyn Fn(
+     |  _____________^
+2529 | |         &serde_json::Map<String, serde_json::Value>,
+2530 | |         &str,
+2531 | |     ) -> Result<f64, NativeDayPublicationError>,
+     | |_______________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#type_complexity
+
+error: unnecessary closure used to substitute value for `Option::None`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2533:17
+     |
+2533 |       let state = value
+     |  _________________^
+2534 | |         .as_object()
+2535 | |         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     | |______________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_lazy_evaluations
+help: use `ok_or` instead
+     |
+2535 -         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+2535 +         .ok_or(NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     |
+
+error: unnecessary closure used to substitute value for `Option::None`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2536:18
+     |
+2536 |       let litter = state
+     |  __________________^
+2537 | |         .get("litter")
+2538 | |         .and_then(serde_json::Value::as_object)
+2539 | |         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     | |______________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_lazy_evaluations
+help: use `ok_or` instead
+     |
+2539 -         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+2539 +         .ok_or(NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     |
+
+error: unnecessary closure used to substitute value for `Option::None`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2540:16
+     |
+2540 |       let soil = state
+     |  ________________^
+2541 | |         .get("soil")
+2542 | |         .and_then(serde_json::Value::as_array)
+2543 | |         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     | |______________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_lazy_evaluations
+help: use `ok_or` instead
+     |
+2543 -         .ok_or_else(|| NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+2543 +         .ok_or(NativeDayPublicationError::InvalidRequest("sink V5 native accounting"))?;
+     |
+
+error: unnecessary closure used to substitute value for `Option::None`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2555:21
+     |
+2555 | /                     layer
+2556 | |                         .as_object()
+2557 | |                         .ok_or_else(|| {
+2558 | |                             NativeDayPublicationError::InvalidRequest("sink V5 native accounting")
+2559 | |                         })
+     | |__________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_lazy_evaluations
+help: use `ok_or` instead
+     |
+2557 ~                         .ok_or({
+2558 +                             NativeDayPublicationError::InvalidRequest("sink V5 native accounting")
+2559 +                         })
+     |
+
+error: this function has too many lines (171/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2569:1
+     |
+2569 | / fn validate_v5_edges(
+2570 | |     value: &serde_json::Value,
+2571 | |     layers: usize,
+2572 | |     hour_index: usize,
+2573 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2799:5
+     |
+2799 | /     const LITTER: &[&str] = &[
+2800 | |         "total_water_kg_m2",
+2801 | |         "capacity_state",
+2802 | |         "liquid_kg_m2",
+...    |
+2805 | |         "temperature_k",
+2806 | |     ];
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2839:13
+     |
+2839 | /             const SOIL: &[&str] = &[
+2840 | |                 "total_water_kg_m2",
+2841 | |                 "liquid_kg_m2",
+2842 | |                 "ice_kg_m2",
+2843 | |                 "enthalpy_j_m2",
+2844 | |                 "temperature_k",
+2845 | |             ];
+     | |______________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: this function has too many lines (168/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2940:1
+     |
+2940 | / fn v5_terminal_witness_from_value(
+2941 | |     value: &serde_json::Value,
+2942 | |     digest: &str,
+2943 | | ) -> Result<
+2944 | |     openwepp_hillslope_orchestrator::DirectSuppliedNativeV3ExpectedV5,
+2945 | |     NativeDayPublicationError,
+2946 | | > {
+     | |_^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this boolean expression can be simplified
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:474:12
+    |
+474 |         if (resume.is_some() && stop_after_commit) || (stop_after_commit && input.days.len() < 2) {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+    = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+help: try
+    |
+474 -         if (resume.is_some() && stop_after_commit) || (stop_after_commit && input.days.len() < 2) {
+474 +         if !(!stop_after_commit || resume.is_none() && input.days.len() >= 2) {
+    |
+474 -         if (resume.is_some() && stop_after_commit) || (stop_after_commit && input.days.len() < 2) {
+474 +         if (input.days.len() < 2 || resume.is_some()) && stop_after_commit {
+    |
+
+error: redundant closure
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:494:23
+    |
+494 |             .flat_map(|envelope| envelope.rain_receipts())
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeDayEnvelope::rain_receipts`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+    = note: `-D clippy::redundant-closure-for-method-calls` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::redundant_closure_for_method_calls)]`
+
+error: the function `supplied_native::v3_day_packet` doesn't need a mutable reference
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:903:72
+    |
+903 |             let packet = supplied_native::v3_day_packet(&input, index, &mut biology_seal, residue)
+    |                                                                        ^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_mut_passed
+    = note: `-D clippy::unnecessary-mut-passed` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_mut_passed)]`
+help: remove this `mut`
+    |
+903 -             let packet = supplied_native::v3_day_packet(&input, index, &mut biology_seal, residue)
+903 +             let packet = supplied_native::v3_day_packet(&input, index, &biology_seal, residue)
+    |
+
+error: could not compile `openwepp-runner` (lib) due to 34 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: an inclusive range would be more readable
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3007:32
+     |
+3007 |         changed.push_str(&text[..value_end + 1]);
+     |                                ^^^^^^^^^^^^^^^ help: use: `..=value_end`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#range_plus_one
+     = note: `-D clippy::range-plus-one` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::range_plus_one)]`
+
+error: this function has too many lines (275/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3141:5
+     |
+3141 |     fn v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: the function `v3_day_packet` doesn't need a mutable reference
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3454:47
+     |
+3454 |         let packet = v3_day_packet(&input, 0, &mut seal, residue.clone()).expect("sealed packet");
+     |                                               ^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_mut_passed
+     = note: `-D clippy::unnecessary-mut-passed` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unnecessary_mut_passed)]`
+help: remove this `mut`
+     |
+3454 -         let packet = v3_day_packet(&input, 0, &mut seal, residue.clone()).expect("sealed packet");
+3454 +         let packet = v3_day_packet(&input, 0, &seal, residue.clone()).expect("sealed packet");
+     |
+
+error: the function `v3_day_packet` doesn't need a mutable reference
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3524:58
+     |
+3524 |         let mut forged_packet = v3_day_packet(&input, 0, &mut seal, residue).expect("packet");
+     |                                                          ^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_mut_passed
+help: remove this `mut`
+     |
+3524 -         let mut forged_packet = v3_day_packet(&input, 0, &mut seal, residue).expect("packet");
+3524 +         let mut forged_packet = v3_day_packet(&input, 0, &seal, residue).expect("packet");
+     |
+
+error: the function `supplied_native::v3_day_packet` doesn't need a mutable reference
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:903:72
+    |
+903 |             let packet = supplied_native::v3_day_packet(&input, index, &mut biology_seal, residue)
+    |                                                                        ^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_mut_passed
+help: remove this `mut`
+    |
+903 -             let packet = supplied_native::v3_day_packet(&input, index, &mut biology_seal, residue)
+903 +             let packet = supplied_native::v3_day_packet(&input, index, &biology_seal, residue)
+    |
+
+error: could not compile `openwepp-runner` (lib test) due to 41 previous errors

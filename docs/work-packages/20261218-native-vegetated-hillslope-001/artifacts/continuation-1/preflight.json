@@ -1,0 +1,9 @@
+{
+  "utc": "2026-12-19T16:08:31.456310+00:00",
+  "old_head": "44f07f194e4905eba2d18ee423701b548e5ce2ac",
+  "new_head": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "mode": "Fast-forward current branch reference to existing published evidence; reset only already-identical evidence index paths. No branch created/switched, no worktree file changed.",
+  "verified_evidence_files": 1094,
+  "source_and_dependency_hashes_preserved": 71,
+  "all_non_evidence_index_entries_preserved": true
+}

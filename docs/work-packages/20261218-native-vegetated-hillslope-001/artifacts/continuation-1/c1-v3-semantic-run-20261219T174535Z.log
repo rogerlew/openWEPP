@@ -1,0 +1,24 @@
+utc_start=2026-12-19T17:45:35Z
+cwd=/workdir/openWEPP-ecohydrology-reset
+argv=cargo nextest run -p openwepp-runner v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+TMPDIR=/workdir/tmp-c1
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.44s
+────────────
+ Nextest run ID 9f1dbf2d-8ec6-419e-9c62-38022dae4a7e with nextest profile: default
+    Starting 1 test across 14 binaries (442 tests skipped)
+────────────
+     Summary [   6.893s] 1 test run: 1 passed, 442 skipped
+utc_end=2026-12-19T17:46:01Z
+exit=0
+source_hashes:
+9c2b2d74323557b1ca8670b1bb2e8dbec0e6e7c82ed70dc728ee47e79288d38e  crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+b78e2a56f9369f6a4780f93f6ec03b374f4a81278b75f166b012478c554fab2b  crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
+d708747e03fc3a977f1ea31864c82f3b38ff5245ae320c2e136197f8d0c398b1  crates/openwepp-runner/src/hillslope/supplied_native.rs

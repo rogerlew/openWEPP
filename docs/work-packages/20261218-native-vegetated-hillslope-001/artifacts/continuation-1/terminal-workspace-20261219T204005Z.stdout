@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+whitespace exit=0
+admission exit=0
+A0_ADMITTED contracts=48 science_surfaces=23 base=823d7442ced6ee59328038b9a86593a600109a6f head=WORKTREE authority_sha256=72946d0fc480ae3bb84bb11c9f535548e333f0bf9cd509a6fea1f38d3e3946b6
+exposure-SC-NATIVEGROUND-001 exit=0
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 29 binding exposure row(s) fully consolidated
+units-SC-NATIVEGROUND-001 exit=0
+PASS: SC unit compliance lint found no findings
+exposure-SC-NATIVEPARAM-001 exit=0
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md: 23 binding exposure row(s) fully consolidated
+units-SC-NATIVEPARAM-001 exit=0
+PASS: SC unit compliance lint found no findings
+anti exit=0
+PASS: authority suite anti-evasion checks passed.
+fmt exit=0
+clippy exit=0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+doctests exit=0
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+auth11 exit=0
+    Starting 3 tests across 1 binary
+────────────
+     Summary [   0.006s] 3 tests run: 3 passed, 0 skipped
+physical exit=0
+    Starting 17 tests across 3 binaries
+────────────
+     Summary [   0.489s] 17 tests run: 17 passed, 0 skipped
+full exit=0
+    Starting 3152 tests across 224 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [1385.907s] 3152 tests run: 3152 passed (10 slow), 42 skipped
+assurance exit=0
+base_ref: 15763d7f6d5d4125333d9b7583424c714f5f5ea4
+current_generation: 9f7a6cd17fae8c396f1b55be0d87cd81559147e5f1b1ce11114762eecaea1b11
+transitions: 109
+placeholders exit=0
+build exit=0
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `release` profile [optimized] target(s) in 1m 20s
+untracked-input-freeze exit=0
+driver-freeze exit=0
+head-freeze exit=0
+source-freeze exit=0
+index-freeze exit=0

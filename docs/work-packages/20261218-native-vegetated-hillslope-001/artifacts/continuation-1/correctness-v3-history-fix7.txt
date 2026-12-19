@@ -1,0 +1,30 @@
+Primary correctness review — V3 private dry-material replay fix verification 7
+UTC: 2026-12-19
+
+Static: reviewed only the frozen private dry-report replay, shared source-event construction, raw source-alias guards, commit ordering, and their semantic negatives against the two fix6 findings. Reused all previously accepted V3 codec/source/history portions. Authenticated full-V5 material history and biology were not reviewed.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus dirty files at the exact focused-receipt hashes:
+
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs SHA-256 18bb92eab7224b25ce68fadd7617f82138a990554679fef965ff83ac73a58d48
+- crates/openwepp-hillslope-orchestrator/src/native_ground.rs SHA-256 52d641d094194057784b93e02fc54a7e8fc65221754b2900dbb61d882a5f5b02
+- crates/openwepp-runner/src/hillslope/supplied_native.rs SHA-256 2d522d7cc5220ddc44ef2474acfbece11e096a279eba9d8754c0f142f8454adf
+
+Ran: no reviewer Cargo command. Inspected `root-private-material-replay-20261219T194714Z/receipt.json`, SHA-256 0be2b93eb25a1761c534c46148495ecb27a02b3cb5a1b90afcbd9dea42147f28. It records the locked focused nextest command, exit 0, source unchanged, and 16/16 passed (1412 skipped).
+
+Findings
+
+No HIGH, MEDIUM, or LOW finding in the bounded fix.
+
+Accepted affected portions
+
+- `native_material_dry_event` is now the single source-event constructor used by both production consumption and restore replay. It reconstructs source identity, fixed support/lineages, all three receiver IDs, Ridge-first flat mass/loss, and root/buried losses from dated identity, residue ID, pools, and operations. This closes the source/receiver lineage aliases identified in fix6 without adding an alternate formula.
+- `calculate_dry_residue_event` is a pure extraction of the production NG50 projection: it clones prestate/parameters, retains the original arithmetic/order and closure limits, and returns candidate parameters/report. `consume_dry_residue_event` retains chronology, binding, uniqueness, and lineage checks and installs parameters, state, and three-receiver replay IDs only after the pure calculation succeeds.
+- Restore rebuilds the event, runs that same pure projection, and fail-closed compares the complete canonical report DTO and post-parameter DTO. The report DTO includes both states, all event/source/receiver aliases, geometry, Q operands/result, heat capacities, and projection/mass/energy residuals. First-day prestate and pre-parameters are separately exact-joined to the fresh owner before the restored owner is installed. This closes the dry geometry, canonical Q, closure, source-before/after, poststate, and report-lineage finding from fix6.
+- Top-level `raw_dead_root_kg_m2` and `raw_buried_kg_m2` are exact-bit joined to genesis in the initial custody guard, before material/history reconstruction. Their two coherent single-field negatives reach the typed genesis guard, and no owner installation has occurred at that point. This closes the raw-alias portion of fix6.
+- The semantic matrix changes 13 report scalars plus both source-dry event scalars while preserving canonical encoding, and changes both raw aliases. Each expected typed failure uses the shared complete-owner Debug/Eq before/after helper. Together with complete DTO equality, this is adequate bounded evidence for the replayed report surface; it does not depend on day-two byte parity alone.
+
+Residual risk and missing tests
+
+The previously known authenticated-full-V5-material-history blocker remains: this review does not establish that the external V5 reader compares every retained material-history identity, operation, receiver, and report primitive rather than only terminal witnesses. Full biology/Plant custody and runfile/transaction completion also remain outside this review.
+
+Bounded verdict: the two private fix6 findings are closed for this first-midnight V3 material slice. No blocker remains in the reviewed dry-report/source-alias correction itself; this is not full V3 or package acceptance.

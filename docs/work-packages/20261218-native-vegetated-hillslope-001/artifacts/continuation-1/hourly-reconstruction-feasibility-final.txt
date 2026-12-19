@@ -1,0 +1,27 @@
+Static: **an exact forward reconstruction route exists in the current canonical functions**, but it requires thermal reintegration. I found no hydraulic-only decoder that recovers the original anchor bits from the closed V5 diagnostics. My earlier missing-operands finding therefore does **not** establish impossibility from complete inputs.
+
+No source edits, Cargo or numerical execution performed. This is feasibility advice, not acceptance.
+
+The concrete route is:
+
+1. For each hour, take its authenticated V5 `pre_state`, verified `parameters_after`, and freshly admitted same-index request/rain receipt. Recompute on private scratch through `advance_native_ground_with_profile_and_rain` (`native_ground.rs:6743`), using the original practical numerical profile and trace setting. This is the function called by the accepted hourly consumer at `:2651`; it does not itself require a daily owner. The public advance wrappers pass **no rain** and cannot substitute.
+2. Project the resulting thermal soil phases with `project_native_ground_soil_phases`. Pass their original liquid/ice values to `anchor_native_pmet` (`native_pmet.rs:326`), with interval ID, one-based hour, and fresh source depth, porosity, residual mass-depth and field capacity.
+3. Reconstruct WB14 chronologically using `NativeWb14Receiver::new/propose_hour` (`runoff/native_wb14_receiver.rs:133–231`). Its inputs are the fresh WB14 witness and thermal floor-drain mass/energy receipts. Compute native ingress exactly as production does: **infiltration metres + retention metres**, not published mass divided by 1000.
+4. Call the existing sequence:
+   - `run_native_ingress_percolation` (`subsurface.rs:1771`);
+   - `bind_native_demand_and_pore_cap` (`:1880`);
+   - `seal_native_drainage_lateral_and_swu` (`:1989`).
+
+   Use verified post-growth root/LAI, canonical atmospheric demand inputs and management tolerance. Carry **one** `NativeDrainageLateralRun` through all 24 hours: daily drainage-capacity consumption prevents independently restarting the tail at hour 24.
+
+This reproduces the canonical composition in `NativeDirectHydraulicHour::advance_and_seal` (`03_executor.rs:1063–1125`). Original hydraulic depths, anchors, demand-stage Ar and pre-SWU working liquid are generated forward; no rounded mass conversion is inverted. Fresh hydraulic inputs already have the source-only adapter `v3_hydraulic_inputs` (`supplied_native.rs:401`).
+
+The smallest implementation would be an **internal readback-only verifier** composing these functions and comparing their generated receipt/audit projections with V5. It need not construct an accepted daily frame, mint transport completion capabilities, execute growth again, run caloric transport, install states or republish a day. The rain-aware thermal core is deliberately private to preserve rain/WB14 coupling; any verifier must preserve those bindings rather than expose detached rain advancement.
+
+This route is conditional on allowing canonical thermal equation reintegration for verification. If the earlier prohibition on solver replay still excludes that computation, it remains outside scope. It is also potentially expensive: full pre-SWU verification requires the chronological hydraulic tail, generally with 24 thermal reconstructions. Runtime feasibility and exact equivalence are **unmeasured**.
+
+If thermal reintegration remains excluded, a future versioned witness could retain the original **post-thermal soil phase snapshot for every hour**, bound to interval/source/parameters and the actual thermal receipt. Those liquid/ice bits suffice computationally to seed the existing anchor; WB14 and the hydraulic tail can then be regenerated forward from current source and retained drain receipts. For independent constitutive validation, retaining the typed thermal soil endpoint—including M/H/T—from which canonical phase projection reproduces those bits is stronger evidence.
+
+Ar alone would check demand arithmetic but would not establish its trajectory provenance or recover pre-SWU state. A pre-SWU snapshot alone would likewise omit the earlier demand stage. No new witness fields or implementation are authorized by this advice.
+
+Disposition note: The principal retains the no-solver-replay boundary. Canonical thermal reintegration on scratch is still solver replay and is not authorized in this increment, regardless of whether it avoids DirectFrameExecutor or observer counters. Source remains frozen.

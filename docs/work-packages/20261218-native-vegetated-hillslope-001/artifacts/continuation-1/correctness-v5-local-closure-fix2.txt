@@ -1,0 +1,25 @@
+Static: same-review verification limited to the remaining source-direction/duplication HIGH and uptake signed-zero MEDIUM from `correctness-v5-local-closure-fix1.txt`. No Cargo or workflow command was run by this reviewer.
+
+Reviewed frozen source / receipt binding:
+- `direct_runtime/subsurface.rs` SHA-256 `f1f1d121dec6d1f21e97ab140e0950b51156d86a13fb448012293151b4153f55`
+- `direct_runtime/00_core_frames.rs` SHA-256 `7dd24541333faa43c4246f2e0cf2176ad316bdf1b52e73a32f86aea517a1a8bb`
+- `direct_runtime.rs` SHA-256 `57cee9a5a62ff0c76fd743990a4d1912d196b95997ffa76eb62b058e0c35dab2`
+- `lib.rs` SHA-256 `716e482af8d6d2e0b172cc3f47395ddbb8f90f7e176c4bdbb04bf032cc9beb88`
+- `supplied_native_publication.rs` SHA-256 `ebbb2e62dd642a3a33dc077c68d12b4b972539127fbecedf950c4ec047d6ff08`
+- `supplied_native.rs` SHA-256 `b39ca3e356c25e2af0f1cc2af96caf85bd11bb53778d9b5bbb8f698ec5ffb4e7`
+- `root-direction-closure-20261219T193039Z/receipt.json` SHA-256 `ff580b39a99f7110ff69ec24a67a6cc4144c3e5f90c5ce268535cb5e6bf979c3`
+
+Findings for the assigned production corrections: none.
+
+- `DirectNativeHydraulicInternalSource::permits_layer_pair` first bounds both endpoints, then implements the canonical source-specific directions with checked arithmetic: Percolation is exactly `donor+1=receiver`; NativePoreCap is exactly `donor-1=receiver`. Both the owner validator (`00_core_frames.rs:2538-2550`) and strict V5 edge reader (`supplied_native_publication.rs:2697-2713`) call this same predicate. The prior reversed-source admission is closed, and the authoritative topology is no longer duplicated between those consumers.
+- The enum and method are publicly reachable through both orchestrator re-export surfaces. The focused predicate test covers accepted/rejected direction, out-of-bounds and overflow-safe endpoints.
+- The zero-uptake branch now requires `actual_uptake_m.to_bits() == +0.0.to_bits()` before accepting no Plant edge. The actual emitted V5 negative mutates a genuine zero row to `-0.0` and rejects at `sink V5 native accounting`. The signed-zero MEDIUM is closed.
+- The prior duplication HIGH is closed for the concrete divergence under review. The stable internal-edge topology predicate is shared by producer-owner and reader. Retaining separate reader residual equations remains justified: strict readback must independently reconstruct published operands, and V5 spans thermal-pre to transport-post while V3's bridge is transport-only. Within V5 the common finite/tolerance predicate is already centralized. No remaining silent divergence was found in this bounded slice.
+
+Ran (reused evidence): the bound focused run is RED, not a pass. It records `exit=100`, `source_unchanged=true`, and 15/16 tests passed. The actual two-arm readback, shared direction predicate test, and genuine emitted V5 uptake `-0.0` negative passed. The sole failure is the proposed positive `v5_hourly_reader_accepts_existing_internal_transfer_control`.
+
+That failure does not show a production equation regression. The reused file is a historical V2 analytical fixture, not a V5 full-hour receipt. Its selected hour has a transport-valid soil packet (layer 0 loses 0.25 kg/m2 and 100080 J/m2, layer 1 gains them with 0.05 kg/m2 transport melt), but its litter simultaneously changes from zero to 0.5 kg/m2 / 166800 J/m2 while every litter ledger and atmospheric operand is zero. It therefore cannot satisfy V5's required thermal-pre to transport-post whole-hour litter closure and is correctly rejected. Treating it as a V5 full-hour positive would weaken acceptance by ignoring the litter owner.
+
+Residual evidence gap: replace or scope that invalid positive with an actual full-hour record whose litter and soil owners both close, retain the compensated edge-enthalpy negative, then obtain a frozen green receipt. Until that exists, the production fixes are statically accepted and the actual two-arm controls remain useful, but the affected internal-transfer full-hour positive/negative execution claim is not established.
+
+Bounded verdict: prior direction HIGH, concrete duplication HIGH, and signed-zero MEDIUM are closed in production source. Validation disposition remains qualified because the only new full-hour internal-transfer control is invalid and the focused receipt is red. Full material-history authentication, wider biology/source joins, and outer transaction/CLI behavior remain outside this review and open as previously recorded. The concurrently changing V3 final-manifest/completed/stop-resume/source-seed work was not reviewed and requires a separately bound source/CLI receipt scope.

@@ -1,0 +1,32 @@
+Primary correctness review — V3 runfile transaction correction verification 3
+UTC: 2026-12-19
+
+Static: same-review verification of the final bounded source-restoration, marker/no-replay, and trusted-receipt fault corrections following `correctness-v3-transactions-fix2.txt`. Also inspected the current lint-only borrowing/style surface. No unsafe no-resume retained-suffix shortcut is present. This is not a full V5/science/package review.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus frozen `crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs` SHA-256 bef7183319ebbf3d34d5a7eae5087c4b5363c2b146d830d2ef6db11fff70f58d.
+
+Ran: no reviewer Cargo command.
+
+- Inspected `root-transaction-final-fix1-20261219T203824Z`: 20/20 selected tests passed, 1,420 skipped, with source unchanged at the reviewed hash. Receipt SHA-256 dc72dd6deaadaa1e0fffd07a538055faa8dcc8dfeb24e59db6e3bd96621c55ce.
+- The immediately preceding `root-transaction-final-20261219T203624Z` receipt was correctly retained as red: 19/20 passed and the markerless test compared a deliberately absent pre-retry marker to a correctly recreated post-retry marker. The corrected test narrows byte comparison to retained D0 sink/manifest and explicitly checks marker absence/presence.
+- Inspected `root-terminal-lint-20261219T203938Z`, receipt SHA-256 ada7569e964b15b6a3f931ae505ac054c26e2cbb6f88ad1e7e0343cb9742e2dd. Parent reports strict workspace/all-target lint passed at the final bytes. The runfile lint edits are import/borrow/style changes around the reviewed calls; no transaction predicate or visibility order changed.
+
+Findings
+
+1. HIGH — ordinary no-resume final-manifest retry still re-executes already published days. The authenticated-suffix fast path is intentionally available only after private V3 checkpoint admission (`start_index != 0`). If an ordinary full V3 run publishes D0/D1 and then final-manifest publication fails, retry starts from a fresh owner and reruns completed solvers before existing daily-byte validation. The new ordinary-final mutation test proves source restoration and byte preservation but deliberately has no no-replay assertion. A proposed scan of retained public days without private checkpoint admission was correctly rejected because complete public V5 material semantics remain open; applying it would weaken custody. Keep this as an explicit transaction blocker until a private-authenticated recovery route exists. Do not infer acceptance from the ordinary retry succeeding.
+
+2. MEDIUM — substantial V2/V3 protocol duplication remains unresolved. The two large transaction state machines and the near-identical V3/generic final-manifest writers remain independently maintained. Shared option/snapshot/error/receipt helpers and the expanded V3 fault matrix close demonstrated defects but do not centralize protocol transitions or constitute complete parity evidence. This retains the duplication-policy HOLD from `correctness-v3-transactions-fix2.txt`.
+
+Verified corrections
+
+- `emit_checkpoint_ready_to` is the single production/test `Write` path: ordered JSON bytes, newline and `flush` all map to the versioned receipt error. Test mode 1 fails the actual `write_all` path; mode 2 permits writes and fails the actual flush call. `emit_checkpoint_ready` invokes this before any envelope/checkpoint/stage/transaction/marker persistence. Both modes prove the lane is empty and no final manifest exists, then the identical stop operation succeeds after clearing the fault.
+- Markerless supplied/runfile mutation now proves: exact binding rejection, complete pre-retry transaction map unchanged, final absent, and marker still absent. After restoring the exact original runfile and supplied bytes, the same authenticated resume succeeds; retained D0 sink and manifest bytes are unchanged, marker and final manifest appear, and the invocation count remains two (initial D0 plus successor D1, with no D0 replay).
+- Authenticated-complete-suffix supplied/runfile mutation restores exact source bytes and retries the same checkpoint. D0/D1 bytes stay unchanged, final appears, and invocation count remains two, proving neither completed day is replayed.
+- Ordinary final-boundary source mutation restores exact bytes, successfully retries, and preserves published daily bytes. This is recoverability evidence only; the HIGH no-replay limitation above remains explicit.
+- The corrected 20/20 matrix also retains standalone transaction schema, versioned taxonomy, sink failure, abort-boundary, biology/material, and source-custody coverage from the prior accepted correction slices.
+
+Residual risk
+
+Complete public V5 material semantic reconstruction and exact Ar/demand-stage/pre-SWU custody remain separate HIGH scientific/readback blockers. They are also why public-day-only ordinary finalization cannot safely replace private checkpoint admission. Transaction protocol duplication remains MEDIUM. No global package acceptance follows from this bounded transaction correction.
+
+Bounded verdict: the final receipt write/flush, exact-source restoration, marker, and authenticated-suffix no-replay corrections are ACCEPTED at the listed hash. Transaction/package verdict remains HOLD for ordinary no-resume completed-day replay and substantial protocol duplication, alongside the separate public-material and Ar/SWU blockers.

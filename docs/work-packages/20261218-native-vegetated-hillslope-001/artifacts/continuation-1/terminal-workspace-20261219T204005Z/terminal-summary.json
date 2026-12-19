@@ -1,0 +1,37 @@
+{
+  "checks": {
+    "build": 0,
+    "full": 0,
+    "untracked-input-freeze": 0,
+    "fmt": 0,
+    "driver-freeze": 0,
+    "auth11": 0,
+    "assurance": 0,
+    "units-SC-NATIVEPARAM-001": 0,
+    "physical": 0,
+    "clippy": 0,
+    "units-SC-NATIVEGROUND-001": 0,
+    "exposure-SC-NATIVEPARAM-001": 0,
+    "admission": 0,
+    "source-freeze": 0,
+    "placeholders": 0,
+    "doctests": 0,
+    "exposure-SC-NATIVEGROUND-001": 0,
+    "whitespace": 0,
+    "head-freeze": 0,
+    "index-freeze": 0,
+    "anti": 0
+  },
+  "junit_sha256": "e3e8e1e01d9b12d87c5a1f3ccaf49153f90075c38d0d38c1dd6eb7505446f95d",
+  "junit_mtime_utc": "2026-12-19T21:04:37.177195+00:00",
+  "junit_attributes": {
+    "name": "openwepp-nextest-full",
+    "tests": "3152",
+    "failures": "0",
+    "errors": "0",
+    "uuid": "1791b6d5-1d52-4924-97ef-a5e17b6bdc47",
+    "timestamp": "2026-12-19T12:41:31.259-08:00",
+    "time": "1385.907"
+  },
+  "binary_sha256": "1b7b92c9b917147988de5bf2ceaa04e1fd98690a642daf18dc2a2fda171d20dd"
+}

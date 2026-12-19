@@ -1,0 +1,26 @@
+start=2026-12-19T17:16:59Z
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: associated items `serialize_v3_checkpoint` and `restore_v3_checkpoint` are never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:248:19
+    |
+125 | impl NativeMaterialCustody {
+    | -------------------------- associated items in this implementation
+...
+248 |     pub(crate) fn serialize_v3_checkpoint(&self) -> Result<Vec<u8>, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+...
+256 |     pub(crate) fn restore_v3_checkpoint(bytes: &[u8]) -> Result<Self, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 1 warning
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.10s
+end=2026-12-19T17:17:10Z
+exit=0

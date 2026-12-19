@@ -1,0 +1,41 @@
+{
+  "observed_utc": "2026-12-19T19:11:34.411559+00:00",
+  "classification": "FAIL: real limited-arm stop/fresh resume and daily byte parity succeeded; final manifest absent. No complete restart qualification.",
+  "candidate_execution_sha256": "284368b31a5dea437dbdec7b46e4d8dc83e63560cc961c59d5c7e6a406b92096",
+  "binary_sha256": "3fa7f82ca2e6d74e48ceb9c63a971a1bddb5167c95e665fae84a9e2f33ed28f2",
+  "driver_sha256": "a59e71bde8db30671fb94da87e6f5e86f9f9f11bb7e5e34c6c6459a1da3f6e58",
+  "source_unchanged": true,
+  "first_unmet_predicate": "Final manifests differ beyond argv/time/run root",
+  "failure": "FileNotFoundError: limited/output/openwepp_hillslope_run_manifest.json is absent in uninterrupted candidate",
+  "limited_daily_pairs": [
+    {
+      "path": "native-days/2026121801/lane-000/day-1.json",
+      "baseline_sha256": "0f23192ca91ee357c62f6bfdd387f2e33acc9df36d803a5047a68f363fcb60e6",
+      "resumed_sha256": "0f23192ca91ee357c62f6bfdd387f2e33acc9df36d803a5047a68f363fcb60e6",
+      "equal": true
+    },
+    {
+      "path": "native-days/2026121801/lane-000/day-1.manifest.json",
+      "baseline_sha256": "2a3644a36e815c7f5101ffcb274d879912a2007669ee67982e3e665d493c9f92",
+      "resumed_sha256": "2a3644a36e815c7f5101ffcb274d879912a2007669ee67982e3e665d493c9f92",
+      "equal": true
+    },
+    {
+      "path": "native-days/2026121801/lane-000/day-2.json",
+      "baseline_sha256": "f11198b60eed445451d145e7bdb709e8147b3044257328f73a53c120504481ee",
+      "resumed_sha256": "f11198b60eed445451d145e7bdb709e8147b3044257328f73a53c120504481ee",
+      "equal": true
+    },
+    {
+      "path": "native-days/2026121801/lane-000/day-2.manifest.json",
+      "baseline_sha256": "fa48599307dad51f5465fc15cc48aecd74f7b3106caf0362264c000986d5216f",
+      "resumed_sha256": "fa48599307dad51f5465fc15cc48aecd74f7b3106caf0362264c000986d5216f",
+      "equal": true
+    }
+  ],
+  "not_run": [
+    "limited completed replay",
+    "sufficient stop/resume/replay",
+    "successful terminal driver freeze checks"
+  ]
+}

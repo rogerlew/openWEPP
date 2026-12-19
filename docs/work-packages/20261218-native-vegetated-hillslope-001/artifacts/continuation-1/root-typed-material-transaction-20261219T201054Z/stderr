@@ -1,0 +1,53 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 35.13s
+────────────
+ Nextest run ID c8130848-de0e-4e3a-8da0-147600a153b3 with nextest profile: default
+    Starting 21 tests across 21 binaries (1412 tests skipped)
+        FAIL [   1.701s] (18/21) openwepp-runner hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 1.69s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink' (3761400) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3399:9:
+    assertion `left == right` failed
+      left: Err(DirectDomainViolation { field: "supplied_native_v3.checkpoint.binding" })
+     right: Err(DirectDomainViolation { field: "supplied_native_v3.checkpoint.terminal_witness" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 3 tests still running
+────────────
+     Summary [  91.938s] 21 tests run: 20 passed (1 slow), 1 failed, 1412 skipped
+        FAIL [   1.701s] (18/21) openwepp-runner hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 1.69s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink' (3761400) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3399:9:
+    assertion `left == right` failed
+      left: Err(DirectDomainViolation { field: "supplied_native_v3.checkpoint.binding" })
+     right: Err(DirectDomainViolation { field: "supplied_native_v3.checkpoint.terminal_witness" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

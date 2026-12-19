@@ -1,0 +1,67 @@
+QA/evidence same-review — V5 biology/source/predecessor correction
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence reviewer).
+Scope: bounded verification of the frozen biology correction only. No Cargo or
+workflow command was run by this reviewer. This review does not cover mutable
+biology work beyond the receipt source, transaction correction tests, exact
+Ar/demand-stage or pre-SWU reconstruction, Plant/uptake, ordinary public V5
+material semantic replay, or package acceptance.
+
+Findings
+
+- No new finding in the corrected biology slice. The prior raw-atmospheric,
+  witness-lineage, V3 date-compatibility, and executed-semantic-negative gaps
+  are closed at the frozen receipt hashes below. The negative matrix is robust:
+  it re-encodes and rehashes the altered document, and asserts the named
+  `sink V5 biology readback` guard, avoiding a false pass via a stale digest or
+  earlier shape check.
+
+- HIGH — retained package blocker, outside this correction: exact Ar/
+  demand-stage provenance and representation-preserving pre-SWU operands are
+  not established. Do not extrapolate the fresh-source biology acceptance to
+  those numerical/physiological joins.
+
+- HIGH — retained package blocker, outside this correction: ordinary public V5
+  material semantic replay remains open. The authenticated predecessor and
+  private checkpoint custody evidence do not independently reconstruct the full
+  NP25 material history.
+
+Accepted frozen evidence
+
+- root-biology-negative-20261219T202521Z exited 0 with 17/17 selected tests
+  passing, 1,417 skipped, and `source_unchanged:true`. It is bound to diff
+  SHA-256 `594b7a2662f7885cf2e1ac6ef55eb4bb2c3f00d47db0549d379b05f8e4dedc12`,
+  supplied_native.rs
+  `cfc80f3afc98afab6a95faafec635ccef89391a4d43c73261bc2fcf1332d6eaf`,
+  supplied_native_publication.rs
+  `c8153ddac5e68ca98f5897fe1b85002498254e43051e5634b68b1fdcb595fa7a`,
+  and runfile `87589cff576f45ba5ba3d342a866ec5a3aa00808250fe04a5a71c728eceaf93d`.
+- Both frozen arms execute authentic D0 publication and D1 predecessor
+  re-admission. Rehashed finite poison coverage includes current weather,
+  initial Bio9, derived pressure, each of latitude/elevation/dew-point/10m
+  wind, PMET witness lineage, coherent post-Bio9/seed/actual-delta, and a D1
+  prior mutation. This is meaningful source/readback evidence rather than only
+  a stale golden or in-process D0 check.
+- The V3-only date correction restores shared legacy `9999-12-31 ->
+  10000-01-01` behavior while filtering the successor in V3-specific header/
+  next-seed readback. The selected run covers legacy and V3 boundaries plus
+  ordinary, leap-century, and non-leap-century successors.
+
+Non-blocking debt/follow-ups
+
+- The original root-biology-readback receipt's 16/16 positive path is
+  superseded for the corrected omissions by this 17/17 receipt; do not cite the
+  former alone for raw source or witness custody.
+- Transaction recovery/taxonomy, state-machine parity, and pending transaction
+  correction test results are separate evidence streams. None are inferred from
+  this receipt.
+- Preserve the primary review's limits: the accepted slice is fresh-source pure
+  biology/atmosphere reconstruction and authenticated predecessor joining, not
+  a complete strict-V5 or scientific-package disposition.
+
+Static: inspected the frozen receipt and the primary original/fix reviews.
+Ran: no command by this reviewer; reused the 17/17 source-unchanged receipt.
+
+QA pass: accepted for the stated biology correction at its frozen hashes only.
+Full package acceptance remains HOLD for the retained material, Ar/SWU,
+Plant/uptake, and separate transaction obligations.

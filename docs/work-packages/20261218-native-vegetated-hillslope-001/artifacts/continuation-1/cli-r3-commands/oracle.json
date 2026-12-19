@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/reconstruct_candidate.py",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-continuation-c1-r3",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/cli-oracle-r3"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T21:06:23.769549+00:00",
+  "binary_sha256": "1b7b92c9b917147988de5bf2ceaa04e1fd98690a642daf18dc2a2fda171d20dd",
+  "exit": 0,
+  "end_utc": "2026-12-19T21:06:24.005857+00:00",
+  "binary_unchanged": true
+}

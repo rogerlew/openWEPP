@@ -1,0 +1,34 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error: this function has too many arguments (11/7)
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:556:1
+    |
+556 | / fn accumulate_native_daily_sink(
+557 | |     e: &openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeDayEnvelope,
+558 | |     run_id: u64,
+559 | |     lane_id: u32,
+...   |
+567 | |     material_product_enthalpy_out_j_m2: Option<f64>,
+568 | | ) -> Result<NativeDailySinkAccumulation, NativeDailySinkError> {
+    | |______________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many arguments (8/7)
+    --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:2617:1
+     |
+2617 | / fn closure_scoped(
+2618 | |     i: &State,
+2619 | |     f: &State,
+2620 | |     a: &Auth,
+...    |
+2625 | |     material_product_enthalpy_out_j_m2: Option<f64>,
+2626 | | ) -> Result<Residuals, NativeDailySinkError> {
+     | |____________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: could not compile `openwepp-hillslope-output` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

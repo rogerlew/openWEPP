@@ -1,0 +1,56 @@
+Role: /root/typed_material_v5_c1 — bounded read-only source extraction; not an independent reviewer.
+UTC: 2026-12-19
+Evidence: Static source inspection only. No source edits, Cargo commands, simulations, or validation workflow were run for this extraction. This is retained technical advice, not an acceptance claim.
+
+Strict standalone V5 MaterialHistory admission can reuse these existing canonical helpers:
+
+1. `native_material_transition` is public in
+   `crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:302`.
+   Feed it `NativeMaterialTransitionInput` with authenticated pools, the
+   recomputed five environment factors, `oratea_per_day`, `orater_per_day`,
+   `fact`, and source residue index.
+2. `native_cropland_flat_residue_water_factor` and
+   `cropland_residue_environment_audit` are the canonical WCF/environment
+   projections in the same module. The exact existing replay order and
+   bitwise comparisons are in
+   `direct_runtime/00_core_frames.rs:708-734`.
+3. `calculate_dry_residue_event` is the shared pure NG50 calculation in
+   `native_ground.rs:615`. It must receive a source-derived event from
+   `native_material_dry_event` (`00_core_frames.rs:629`), which currently is
+   private. That event builder creates the Ridge-first flat projection, all
+   three receiver IDs, support and lineage literals, and root/buried losses.
+
+Fresh source route:
+
+- `hillslope/supplied_native.rs:initial_frame_v3` strictly parses management,
+  builds management surfaces, and obtains the native cropland residue seed.
+- `initial_column_v3` supplies fresh initial native parameters/state; phases
+  are available from the canonical phase projector.
+- `DirectRunFrame::install_native_cropland_residue_seed`
+  (`00_core_frames.rs:4102-4260`) makes the authenticated genesis, initial
+  pools, and hydraulic references. Its current implementation mutates an
+  owner and has no reusable pure genesis projection.
+
+Consequences by date:
+
+- D0 can bind the fresh `initial_column_v3` state/parameters, projected
+  phases, qualified residue seed, and hydraulic references without owner
+  execution only after factoring/exposing a pure genesis projection. Reuse
+  the source `Tmax`, `Tmin`, and rain; V5 `tave` cannot regenerate them.
+- For D1 and later, a material record's `post_native` is that day's first
+  hourly prestate. A later material `pre_native` must instead bit-join the
+  prior immutable daily *final_state*, not the preceding material poststate.
+  Existing V5 reader/witness code has no retained-prefix typed API that
+  supplies prior V5 final state plus source-qualified daily operands.
+
+Required bounded future seam:
+
+Add a runner-owned strict V5 reader entrypoint which accepts retained prior
+immutable daily bytes (or an equivalent typed prior record) and freshly
+qualified source-day inputs. It must recompute WCF from the fresh/predecessor
+native phases, parameters, and hydraulic references; recompute environment
+from fresh Tmax/Tmin/rain; run transition; build the canonical dry event; run
+the pure dry calculation; and bit-compare every typed V5 primitive. Reported
+V5 prestate/WCF must never authenticate itself. The orchestrator also needs a
+pure/exposed material-genesis projector and canonical event-builder seam. No
+physics, tolerance, or source semantic closure is established by this advice.

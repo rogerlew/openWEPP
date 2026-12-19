@@ -1,0 +1,7 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.69s
+────────────
+ Nextest run ID 2f64df30-4155-4951-8b66-da2304d9be96 with nextest profile: default
+    Starting 18 tests across 21 binaries (1421 tests skipped)
+────────────
+     Summary [  23.115s] 18 tests run: 18 passed, 1421 skipped

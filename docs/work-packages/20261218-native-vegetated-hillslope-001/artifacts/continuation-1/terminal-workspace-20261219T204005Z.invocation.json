@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/workdir/tmp-c1\nexport CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery\nexec bash \"$@\"",
+    "bash",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run.sh",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/terminal-workspace-20261219T204005Z"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T20:40:05.707449+00:00",
+  "outer_TMPDIR": "/workdir/tmp-c1",
+  "driver_sha256": "f52f6a8fa0fb3fb4cdc8441a9a34dda2917782b2fbeb564d427dd2842a5c51c1",
+  "validation_script_sha256": "3464b487f239206f13305a6ea65b8d5079a1ff2f2e7924e55d3634aceb7be915",
+  "exit": 0,
+  "end_utc": "2026-12-19T21:05:58.414863+00:00"
+}

@@ -1,0 +1,61 @@
+QA/evidence same-review — final V3 transaction correction and terminal lint
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence reviewer).
+Scope: frozen transaction correction receipt and terminal lint only. No Cargo or
+workflow command was run by this reviewer. Full validation and fresh CLI evidence
+were still pending at review time; no completion is inferred.
+
+Findings
+
+- MEDIUM — ordinary-final retry still lacks a demonstrated zero-replay claim.
+  The corrected matrix distinguishes this from completed-suffix retry and does
+  not assert zero replay for ordinary final recovery. Retain this as an explicit
+  bounded evidence gap; do not advertise ordinary-final no-replay behavior.
+
+- MEDIUM — substantial V2/V3 transaction protocol duplication remains open.
+  The focused mutations/taxonomy coverage improves confidence in shared
+  boundaries, but does not constitute a full parity suite or a retained-
+  duplication justification for the independently maintained state machines.
+
+- HIGH — strict public V5 material semantic replay and exact Ar/SWU witness
+  remain outside this transaction correction and OPEN. Neither the 20-test
+  receipt nor lint result qualifies those scientific/readback obligations.
+
+Accepted frozen evidence
+
+- root-transaction-final-fix1-20261219T203824Z exited 0 with 20/20 selected
+  tests passing and source unchanged. It is bound to HEAD
+  `823d7442ced6ee59328038b9a86593a600109a6f`, diff SHA-256
+  `cee85518abb1250c231cf67d7589760c93fee36061d7865543c7b821a475f545`,
+  supplied_native_runfile.rs
+  `bef7183319ebbf3d34d5a7eae5087c4b5363c2b146d830d2ef6db11fff70f58d`,
+  and supplied_native.rs
+  `2e9c51362fc670467e7bc5d94532ec8277dc5c577c941e42c561832500b68476`.
+- The correction replaces the invalid markerless whole-directory equality with
+  the relevant D0 byte comparison, explicit absent/present marker checks, and
+  bounded replay-count assertions. The selected predicate includes snapshot
+  mutations, completed suffix, standalone transaction schema, V3 argument/
+  pointer taxonomy, publication fault, and receipt failure paths. Per the
+  receipt scope, it also covers exact source restoration/retry and does not
+  conflate receipt-write/flush failure with later persisted abort boundaries.
+- root-terminal-lint-20261219T203938Z ran strict workspace/all-targets clippy
+  with `-D warnings`, exited 0, and records source unchanged against the same
+  diff SHA. This closes the previously red lint gate at that frozen cut.
+
+Non-blocking debt/follow-ups
+
+- Keep the earlier 19/20 markerless receipt as a red witness only; its faulty
+  whole-directory predicate is not supporting positive evidence.
+- The selected transaction matrix is not full validation and does not establish
+  external fresh-process CLI behavior, comparator/oracle reruns, or package
+  release qualification.
+- Preserve separate evidence identities for future source changes; this review
+  is not an acceptance of changes after the frozen transaction/lint cut.
+
+Static: inspected the two raw receipts, their command predicates/source freezes,
+and the accepted transaction review history. Ran: no command by this reviewer.
+
+QA pass: the corrected 20/20 transaction slice and terminal strict-lint gate are
+accepted at the frozen hashes. Full validation, fresh CLI evidence, public V5
+material replay, exact Ar/SWU, ordinary-final no-replay, and protocol-duplication
+closure remain HOLD.

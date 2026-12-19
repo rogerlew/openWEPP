@@ -1,0 +1,30 @@
+Primary correctness review — V3 flat material-ID codec fix verification 5
+UTC: 2026-12-19
+
+Static: reviewed only the fix4 corrections: strict V1/V2 exclusion of both V3 dry-residue custody fields, explicit V3 field presence, the all-receiver versus flat-only custody guards and terminal joins, the WCF index-domain guard, and the new mutation tests. Previously accepted source/terminal portions and the separately moving private history/source joins were not re-reviewed.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus dirty production/test files:
+
+- crates/openwepp-hillslope-orchestrator/src/native_ground.rs SHA-256 b0677760b9c909249dfa0634ee25ed7c808c69843ff5667198e63a83d448cace (matches the tested receipt)
+- crates/openwepp-runner/src/hillslope/supplied_native.rs SHA-256 3c0dfc69e637ed2aad3ffdc2df155f84383c1e8210e105b9010ccdc650a93d6e (matches the tested receipt)
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs current SHA-256 0fcc4a600068f4de33ad232c56c7ef3c06f3d4a84e7325cd7f32a1cf3cf7882b; the focused passing receipt binds execution to earlier SHA-256 a8d93e42e71d6a074776c3d8244489d807a865f79e1524abe40e78d0bd395301. The current file moved for the separately assigned history/source work. This review inspected the current WCF guard but does not treat the receipt as execution evidence for unrelated later core changes.
+
+Ran: no reviewer Cargo command. Inspected `root-v3-codec-negatives-fix-20261219T180719Z/receipt.json`, SHA-256 f4f34dedac922acc16b985b69708ee5b6c04db84a57056db8a465172723f334e. It records the exact locked focused nextest selection, exit 0, source unchanged, and 12 passed/1413 skipped. Also inspected the preserved red run receipt, SHA-256 fd3a1820db5ea77f2a661c09c82871970887cce64d089bce1d8aa7003493255f: before the production correction, the new legacy-field negative failed because restore admitted the field. That is direct sensitivity evidence for the corrected guard. The red run's separate genesis failure belongs to the excluded history/source scope.
+
+Findings
+
+No remaining correctness finding in the affected fix4 scope.
+
+Closed findings
+
+1. CLOSED — legacy version grammar and round-trip isolation. `native_ground.rs:2179-2187` now rejects either `dry_residue_custody_ids` or `flat_dry_residue_custody_ids` whenever `version <= 2`; `:2188-2201` explicitly requires both fields for V3. The V1/V2 serializers still use their frozen DTOs and do not emit either V3 field. The test constructs valid V1 and valid V2 controls, then injects the new flat field as both empty and nonempty and requires the exact typed error while confirming the original owner bytes remain unchanged. The preserved red-to-green evidence demonstrates that this negative detects the former admission defect.
+
+2. CLOSED — dual-ID and WCF negative evidence. The positive production path retains global exactly-once collision protection in the all-receiver set and inserts only the flat custody ID into the flat-only set after all physics and closure checks succeed. Native restore rejects empty, blank, duplicate, or non-subset flat IDs and duplicate/blank all-receiver IDs. Direct independently derives `{flat, root, buried}` and `{flat}` from history and requires exact equality before installation.
+
+   The focused owner test mutates serializer-produced embedded consumer bytes without reordering the canonical outer document. It exercises duplicate flat and duplicate all-receiver vectors, empty flat, flat replaced by the root ID, omitted root from the all-receiver set, and a foreign all-receiver ID. Each asserts the exact semantic error and both Debug and complete `PartialEq` equality of the fresh owner before/after failure. This covers malformed native vectors and source/history disagreement without weakening the three-receiver custody contract.
+
+   The same test reaches the WCF semantic guard with `-0.0`, `-1.0`, `0.5`, and `4294967296.0`, requiring the exact `native_material.v3_checkpoint.wcf` error and unchanged owner. Production rejects nonfinite row members, negative-zero bits, negative/fractional indices, and values above `u32::MAX` before the cast; canonical WCF replay then binds admitted indices. JSON cannot encode a nonfinite scalar, so the static nonfinite guard plus fail-closed JSON decoding is the applicable coverage. Retired `water` and `subsurface_layers` fields are also rejected as unknown before installation.
+
+Residual risk and bounded verdict
+
+The current core-frame hash is newer than the focused receipt because out-of-scope history/source work resumed; therefore the receipt does not qualify those later edits. Within the frozen fix4 codec/test hashes and the current inspected WCF guard, both prior MEDIUM findings are closed. The V3 dual-set codec satisfies the distinct flat material-ID requirement while preserving all-receiver exactly-once custody, strict legacy wire grammar, typed failures, canonical semantic reach, and atomic failed restore. No blocker remains in this bounded scope. Previously known history/weather/factor/export/receiver-to-operation/full-V5 work remains outside this verdict.

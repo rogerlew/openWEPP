@@ -1,0 +1,92 @@
+QA/evidence review — current V3 restart and strict V5 readback coverage
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence review)
+Scope: read-only static test-adequacy review of the current V3 restart/runfile and
+V5 reader paths.  Earlier external-driver reviews are intentionally reused and
+not repeated here.
+Reviewed source identity: HEAD 823d7442ced6ee59328038b9a86593a600109a6f with
+the documented dirty implementation.  Current file SHA-256s:
+- crates/openwepp-runner/src/hillslope/supplied_native.rs:
+  8688fc64a4533a1d03f410a61c767abac4ca7f6e1a41aa0b34a8b677c20a3b66
+- crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:
+  37e311ed5578774cbdf0fbfff773c3173fe39b9dbcbba94e79014dd97df7caf7
+- crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:
+  d8d75e8e1d61fe2e81917f0efebb8d871a0e24dcad997a273c1a77acebea0dd9
+- crates/openwepp-hillslope-output/src/native_daily_sink.rs:
+  aa923e44a397fe0f72f71e58d891b559ae810e8e8fc18644095035edcd44ed0a
+
+Findings
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2582-2632,
+  2636-2715; crates/openwepp-runner/src/hillslope/supplied_native.rs:3003-3036.
+  There is no current V3 CLI/runfile fresh-process stop/resume acceptance vector.
+  The test named `r3_v3_day_publication_faults_rollback_day_one_and_retry_exactly`
+  invokes `write_native_v2_runfile(...r3_phase_fixture())`; the fresh-resume test
+  is explicitly `supplied_v2_*`.  The sole V3-specific restart test serializes a
+  Direct owner, constructs another owner in the same test process, restores it,
+  and compares only the day-two sink bytes.  It does not exercise V3 wrapper
+  emission/readback, CLI argument digest custody, persisted prefix/manifest, a
+  fresh OS process, normalized final output manifest, or completed-replay behavior.
+  This cannot satisfy the V3 requirement that restore begin from requalified
+  external input and never republish/reexecute the committed prefix.  Add a
+  V3-native fixture/runfile vector with uninterrupted versus stop/fresh-process
+  resume parity for both frozen arms, exact day files and normalized final output,
+  prefix preservation, and completed replay rejection.
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:374-392,
+  467-480; crates/openwepp-runner/src/hillslope/supplied_native.rs:3025-3032.
+  No test reaches the V3 CLI restore boundary with rehashed semantic checkpoint
+  mutations.  The one V3 direct test alters an inner material field and separately
+  alters a typed expected witness, but it bypasses JSON `SuppliedNativeV3Checkpoint`
+  parsing, the external digest/CLI boundary, persisted day-1 bytes and atomic
+  filesystem assertion.  The existing canonical mutation suite at runfile
+  lines 2762 onward is V2.  Required V3 vectors remain untested: substituted
+  biology/next seed, omitted or duplicate receiver/history ID, inconsistent
+  cursor or committed sink/parameters, and changed source custody, each with a
+  recomputed test digest and unchanged day-1/prefix on typed rejection.  Outer
+  unknown-key/wrong-version cases alone would be encoding checks, not substitutes
+  for these semantic mutations.
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:7394-7412.
+  The only V5 reader “acceptance” test does not admit the retained
+  `ACTUAL_V5_DAY_ONE` bytes: it first overwrites the four non-standing operation
+  `fact` values and `flat_receiver.source_pool_ids`, then validates that synthetic
+  serialization.  It never asserts that the exact emitted V5 day-one bytes
+  validate, nor does it call `authenticated_v5_checkpoint_witness` over those
+  exact bytes.  Consequently this passing test can coexist with failure of the
+  required strict readback of a real V5 publication.  Add exact raw limited and
+  sufficient emitted V5 acceptance through the checkpoint-witness reader before
+  treating strict V5 readback as covered.
+
+- MEDIUM — crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:671-1045,
+  7394-7412.  The V5 test's sole rejection changes negative radiation.  It does
+  not test the reader's semantic joins that are explicitly implemented here:
+  next-seed state/stress equality (1341-1343), PMET actual <= potential
+  (811-833), per-layer actual uptake <= potential plus ordered layer identity
+  (881-924), five-pool operation ordering/facts (1004-1020), or flat receiver
+  kind/source-pool/consumed custody (1022-1043).  Grammar-only mutations in the
+  V3 reader tests do not exercise V5 nested semantics.  Each should have a
+  one-field, still-well-formed V5 mutation rejected before publication/restore;
+  this is especially necessary for values that retain valid JSON and canonical
+  outer encoding.
+
+Non-blocking debt/follow-ups
+
+- The direct V3 owner round-trip is useful component evidence, but must be
+  described as in-process state/terminal-witness coverage, not fresh-process or
+  external-CLI parity.
+- The external comparator/custody-driver provenance and wrapper-envelope reviews
+  remain accepted as previously recorded.  This review neither reopens them nor
+  treats their syntax-only receipts as workflow execution.
+
+Static: checked SC-NATIVEPARAM-001 Revision 24, V3 trusted checkpoint and
+INV-NATIVEPARAM-023.  These require closed wrapper/typed bytes, all-source
+requalification, immutable prefix verification, typed atomic failures for changed
+restart custody, and no prefix replay; the reader requirements cited above are
+necessary test coverage of that acceptance rather than new predicates.
+
+Ran: no Cargo, CLI simulation, test, or heavy job was run by this reviewer.
+
+Bounded verdict: current coverage is insufficient for V3 restart or strict V5
+readback acceptance.  Resolve the three HIGH vectors, then obtain same-review
+verification on the actual test cut and retain real workflow evidence separately.

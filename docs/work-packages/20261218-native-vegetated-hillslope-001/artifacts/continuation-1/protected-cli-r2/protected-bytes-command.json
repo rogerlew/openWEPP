@@ -1,0 +1,9 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/compare_protected_bytes.py",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/protected-cli-r2"
+  ],
+  "exit": 0,
+  "utc": "2026-12-19T19:33:26.590247+00:00"
+}

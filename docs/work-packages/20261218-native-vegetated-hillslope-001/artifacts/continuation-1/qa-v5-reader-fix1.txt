@@ -1,0 +1,101 @@
+QA/evidence same-review — V5 reader integration cut
+
+Reviewer: /root/qa_c1 (same independent complementary QA/evidence reviewer).
+Scope: bounded verification of the V5 reader/source-envelope integration against
+qa-v5-reader-1.txt.  This is a moving accounting cut; no restart/package
+acceptance follows.
+Reviewed source identity: HEAD 823d7442ced6ee59328038b9a86593a600109a6f with
+dirty implementation.  Current SHA-256s:
+- supplied_native_publication.rs:
+  ce56e0cf4a12f5402def059080b6e45d7d7451b70caa61865dc92ced21f857c1
+- supplied_native.rs: 3d6aaad6f62690116870c759f131db81570db603b365cb088aec652f54328b48
+- supplied_native_runfile.rs:
+  77f011c15b98537574e579082ed37aae4f77a6afd3f054498a0fb0c99e149201
+
+Findings
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:671-1045,
+  1559-1579.  The prior material-history/receiver reconstruction finding remains
+  unresolved.  The new source-envelope and native-accounting readers do not alter
+  `validate_v5_material`: it still checks only the five operation pool names,
+  non-standing `fact==1`, and selected flat-receiver literals.  It does not
+  reconstruct or join genesis to fresh parsed management, material day identity,
+  WCF, before/after pools, pre/post native state, operations, root/buried
+  receivers, residuals, or receiver/event IDs.  The terminal witness still
+  extracts only genesis management SHA and three receiver IDs.  A syntactically
+  valid, source-foreign material history can therefore survive the new envelope
+  equality.  NP25 requires full V5 material history/identity agreement before
+  restore; retain this as a blocking reader defect.
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:671-927,
+  1398-1442,1559-1579.  Biological/PMET/uptake reconstruction remains local
+  domain checking.  No new code joins initial source date/binding/crop/state,
+  prior/post/seed progression, PMET parsed sidecar witness, or each uptake
+  donor/receiver/enthalpy to the fresh V3 source/Plant and native transactions.
+  The reader also permits an empty uptake array.  The exact V3 day envelope now
+  authenticates request/rain custody, but it does not authenticate these V5
+  biological and hydraulic-export claims.  This remains a blocking NP25
+  full-source/V5 semantic gap.
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1398-1442.
+  `validate_v5_native_accounting` improves state chronology and edge shape, but
+  `authoritative`, `residuals`, hourly `ledger`, and `wb14_partitions` are mainly
+  exact-key objects.  There is no reconstruction tying their numeric totals to
+  initial/final stores, hourly edges, rain, or gross plant/material operands.
+  `partition` is never semantically read after its key-set check.  Thus a
+  well-formed V5 document can retain chronological states while changing public
+  closure/ledger/partition values.  The adopted V5 readback requires real closure
+  and retained receiver/Plant operands, so shape checking is not sufficient.
+
+- HIGH — current positive reader path is not passing.  The latest retained run
+  `root-v5-native-reader-fix-20261219T183358Z` compiled but exited 100 because
+  `v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink`
+  rejected its genuinely rendered D0 bytes with `InvalidRequest("sink V5 native
+  accounting")`; 12 of 13 selected tests passed.  This is an expected useful
+  failure of the tightened reader, but it blocks positive V5/readback and all
+  restart claims until diagnosed and corrected on a new frozen source cut.
+
+Fixed / accepted in this bounded source review
+
+- RESOLVED (prior binding/identity/request/rain shape gap) —
+  supplied_native_publication.rs:1229-1237,1289-1320,1512-1539 now requires a
+  fresh `SuppliedNativeGroundRunV3`, constructs the source day's vegetated
+  envelope, decodes V5 binding/identity/24 requests/24 receipts through canonical
+  contract types, validates vegetated envelope grammar, and compares canonical
+  tuples exactly with the requalified source.  This closes the former null-array,
+  foreign binding/identity and source-envelope false-pass routes.
+- RESOLVED in source (prior untyped state-array grammar gap) —
+  supplied_native_publication.rs:1398-1509 now requires exact native accounting
+  objects, exact 24-hour chronology, typed state/parameter dimensions and phase
+  projection, and per-edge accounting shape/identity checks.  Its positive
+  behavior is NOT accepted because the genuine generated output currently fails
+  this boundary.
+- The old edited historical V5 fixture is explicitly asserted to remain rejected
+  (7559-7572); the owner test now feeds actual newly rendered bytes and rehashed
+  semantic mutations through the witness (supplied_native.rs:3072-3137).  The
+  listed mutations cover source-envelope area, radiation, null/unknown envelope
+  entries, and selected native accounting grammar/cache cases.  They do not
+  resolve the remaining material/biology/closure findings above.
+
+Non-blocking debt/follow-ups
+
+- The initial source-envelope attempt
+  `root-v5-source-envelope-20261219T182543Z` failed with `sink V5 envelope`; the
+  intermediate run at 18:33:14Z did not compile due to an inferred `collect()`
+  type.  Both failures are retained evidence, not superseded PASSes.
+
+Static: inspected the production reader, V3 runfile call sites (which now pass
+`v5_source: Some(&input)` for V5 publication and restore), current two-arm owner
+test, and the three supplied command receipts.  The adopted authority remains
+SC-NATIVEPARAM-001 Revision 24 trusted CheckpointV3 / INV-NATIVEPARAM-023, with
+Revision 25/NG51 WCF clarification; no scientific predicate was added here.
+
+Ran: no Cargo, CLI or simulation was run by this reviewer.  Inspected supplied
+execution evidence only.  The latest receipt has stable source before/after but
+is a focused FAIL, not a successful workflow.
+
+Bounded verdict: source-envelope and typed-native-accounting integration is a
+real improvement, but the current positive V5 path fails and three production
+semantic reader gaps remain.  Same-review verification is required after the
+accounting correction and material/biology/closure joins are implemented and
+their well-formed rehashed negative vectors pass.

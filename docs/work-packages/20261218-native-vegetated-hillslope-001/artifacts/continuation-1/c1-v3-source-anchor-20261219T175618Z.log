@@ -1,0 +1,32 @@
+utc_start=2026-12-19T17:56:18Z
+cwd=/workdir/openWEPP-ecohydrology-reset
+argv=cargo nextest run -p openwepp-runner v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+inner_TMPDIR=/workdir/tmp-c1
+inner_CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery
+source_before:
+21d9ff7c786c6cdd22c493714b2c926b16079e50f3508bca04f8e1497635a6bc  crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+8277091d0850e301e2cfce19d151826ca5e8b49cf411651e7cc7bb3cd38f1192  crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+b78e2a56f9369f6a4780f93f6ec03b374f4a81278b75f166b012478c554fab2b  crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
+b1f6b9eadc48bd37f0146d78f4055b88cdc7bda6ae9ad8dc76b79238f16d1ca5  crates/openwepp-runner/src/hillslope/supplied_native.rs
+688ed8c05afb83d9082cefd941d6da8d116af887a7bb8acf5ce77fb97d723af1  crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.02s
+────────────
+ Nextest run ID a1fabcc2-53b2-4507-9f16-5b6a5946979f with nextest profile: default
+    Starting 1 test across 14 binaries (442 tests skipped)
+────────────
+     Summary [   6.991s] 1 test run: 1 passed, 442 skipped
+utc_end=2026-12-19T17:56:44Z
+exit=0
+source_after:
+21d9ff7c786c6cdd22c493714b2c926b16079e50f3508bca04f8e1497635a6bc  crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+8277091d0850e301e2cfce19d151826ca5e8b49cf411651e7cc7bb3cd38f1192  crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+b78e2a56f9369f6a4780f93f6ec03b374f4a81278b75f166b012478c554fab2b  crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
+b1f6b9eadc48bd37f0146d78f4055b88cdc7bda6ae9ad8dc76b79238f16d1ca5  crates/openwepp-runner/src/hillslope/supplied_native.rs
+688ed8c05afb83d9082cefd941d6da8d116af887a7bb8acf5ce77fb97d723af1  crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs

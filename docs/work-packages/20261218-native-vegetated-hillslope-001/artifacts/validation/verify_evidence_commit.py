@@ -30,12 +30,30 @@ allowed = [".gitattributes", "docs/ROADMAP.md", package]
 names = [os.fsdecode(p) for p in git("diff", "--name-only", "-z", record["base"], commit).split(b"\0") if p]
 if any(p not in allowed and not p.startswith(package + "/") for p in names):
     raise SystemExit("Commit contains paths outside evidence-only scope")
+def verify_file_mode(commit, name, recorded_mode):
+    rows = [row for row in git("ls-tree", "-z", commit, "--", name).split(b"\0") if row]
+    if len(rows) != 1:
+        raise SystemExit(f"Missing or ambiguous committed evidence path: {name}")
+    metadata, actual_name = rows[0].split(b"\t", 1)
+    mode, kind, _oid = metadata.split()
+    expected_mode = b"100755" if recorded_mode & 0o111 else b"100644"
+    if actual_name != os.fsencode(name) or kind != b"blob" or mode != expected_mode:
+        raise SystemExit(f"Committed evidence mode differs from source inventory: {name}")
+
+
 for name, expected in copied["files"].items():
     if hashlib.sha256(git("show", f"{commit}:{name}")).hexdigest() != expected["sha256"]:
         raise SystemExit(f"Committed evidence bytes differ from source inventory: {name}")
+    verify_file_mode(commit, name, expected["mode"])
 copy_relative = str(copy_receipt.resolve().relative_to(Path.cwd().resolve()))
+committed_names = {
+    os.fsdecode(name) for name in git("ls-tree", "-r", "--name-only", "-z", commit, "--", *allowed).split(b"\0") if name
+}
+if committed_names != set(copied["files"]) | {copy_relative}:
+    raise SystemExit("Committed evidence file set differs from the complete copy inventory")
 if git("show", f"{commit}:{copy_relative}") != copy_receipt.read_bytes():
     raise SystemExit("Committed copy receipt differs")
+verify_file_mode(commit, copy_relative, 0o644)
 patch = (recovery / "implementation.patch").read_bytes()
 if hashlib.sha256(patch).hexdigest() != record["patch_sha256"]:
     raise SystemExit("Recovery patch changed")

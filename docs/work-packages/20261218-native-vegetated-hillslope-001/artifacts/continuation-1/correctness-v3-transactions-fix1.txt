@@ -1,0 +1,24 @@
+Primary correctness review — V3 runfile transaction correction verification 1
+UTC: 2026-12-19
+
+Static: same-review verification of only the corrections requested by `correctness-v3-transactions-1.txt`. Reviewed current frozen `crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs` SHA-256 c29a9db311e278b7e56dc4f437a8da249f467b60426090d24cef4b7816d2dce9.
+
+Ran: no reviewer Cargo command. The integrated focused run is red in the separate material mutation test and began from an older runfile hash; no executed transaction-fix evidence is accepted. The requested new source-mutation, standalone-schema, and taxonomy tests were not present at review time.
+
+Findings
+
+1. MEDIUM — versioned error correction is incomplete. `supplied_restart_option` accepts a V3 surface parameter for missing/incomplete arguments, but duplicate `--supplied-native-resume` and duplicate `--supplied-native-checkpoint-sha256` still hard-code `supplied_native_v2.restart_argument` at `:370` and `:377`. V3 `--legacy-sidecar-discovery` falls through to `parse(...)`, hence the V1 surface, at `:427-435`. Within the V3 branch, generic `map_err(sink_commit)` still reports `supplied_native_v1.sink_commit` for preview/atomic operations at `:733`, `:798`, `:847`, `:953`, `:1033`, `:1043`, `:1054`, `:1068`, `:1084`, and `:1112`. The corrected V3 parse relabel, receipt field, and explicit V3 sink mapper do not cover these callsites.
+
+2. MEDIUM — the substantial V2/V3 transaction state machines remain duplicated without an explicit justification or a complete parity suite. The two source snapshot omissions have been corrected, reducing the demonstrated divergence, but the corrections still lack the requested V3 mutation tests. Separate schema/payload types justify distinct wire structs; they do not by themselves justify independently maintained copies of optional-read, stage, visibility, completion, and final-publication mechanics.
+
+Accepted affected corrections
+
+- The former HIGH source-custody predicates are present at the correct visibility boundaries: `recheck_snapshot` now runs immediately before markerless recovery at `:778-787` and immediately before `write_final_manifest_v3` at `:1154-1162`. Static control flow covers ordinary completion and authenticated-complete-suffix retry.
+- Standalone `transaction.json` now requires the exact V3 schema at `:589-592`, independent of envelope presence. The former foreign-schema admission is closed statically.
+- The protected legacy V1+V2 dual-pointer conflict again returns `supplied_native_v2.both_pointers` before the three-way selection check at `:421-425`. V3 parse relabeling, V3 receipt failures, and the explicit V3 sink mapper use V3 field names.
+
+Residual risk and missing tests
+
+Execute runfile and supplied mutations immediately before markerless recovery and final-manifest publication, assert no new visibility/final manifest and exact preservation of authenticated days, and retry after exact source restoration. Exercise envelope-absent foreign transaction schema. Cover duplicate V3 arguments, V3 legacy-sidecar rejection, each V3 preview/atomic sink failure class, and the protected V1+V2 pointer conflict.
+
+Bounded verdict: HOLD. Original source-custody and standalone-schema defects are closed statically; error taxonomy remains open, substantial protocol duplication remains unqualified, and requested correction tests are missing.

@@ -1,0 +1,46 @@
+Primary correctness review — V3 private history/source fix verification 6
+UTC: 2026-12-19
+
+Static: reviewed only the newly frozen private dated-history/source slice against the remaining fix1 findings. Reused the accepted genesis/recurrence/static-reference/ID/terminal portions from fix2 through fix5. The runner's in-progress authenticated full-V5 material reader was not reviewed.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus dirty files at the hashes recorded before and after the focused run:
+
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs SHA-256 2e43509692d5c1f8a8c19479a0bf2eb1ede210e6ed0d84107ba188a0329aa6fb
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs SHA-256 b78e2a56f9369f6a4780f93f6ec03b374f4a81278b75f166b012478c554fab2b
+- crates/openwepp-hillslope-orchestrator/src/native_ground.rs SHA-256 b0677760b9c909249dfa0634ee25ed7c808c69843ff5667198e63a83d448cace
+- crates/openwepp-runner/src/hillslope/supplied_native.rs SHA-256 56eb03767be6d0f5f85fbfba30a8125f5df25b1d1cbff8b011ff6ff238fec334
+- crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs SHA-256 fd462473d2161ff1202648e5b652a34e4c2d44b51e6280798b3247002d3592ed
+
+Ran: no reviewer Cargo command. Inspected `root-v3-history-source-20261219T181436Z/receipt.json`, SHA-256 c9a4123d960c963d8a06c32a2c5bd7c2645f03deed285279857eb894cd854de9. It records the exact locked focused nextest selection, exit 0, source unchanged, and 12 passed/1413 skipped.
+
+Findings
+
+1. HIGH — the private report still admits source-foreign dry geometry, thermal closure, and lineage aliases because it validates finiteness/self-consistency but does not replay the NG50 equations. `native_ground.rs:3978-3983` reconstructs the report after only broad finite/nonempty checks. `00_core_frames.rs:714-719` validates state domains/phases and receiver/report identities, but it does not reconstruct or exact-bit join:
+
+   - event `source_dry_mass_before_kg_m2` to the sealed pre-material native dry mass;
+   - event `source_dry_mass_after_kg_m2` and report `source_flat_mass_after_kg_m2` to the Ridge-first weighted physical post-pools;
+   - report `dry_mass_before_kg_m2`, `dry_mass_after_kg_m2`, `depth_before_m`, `depth_after_m`, density, specific heat and dry capacities to the actual parameter endpoints;
+   - `projection_residual_kg_m2`, `mass_residual_kg_m2`, `energy_residual_j_m2`, donor temperature and Q to the displayed NG50 equations;
+   - report poststate to the restored consumer/V5 final state (the prestate is independently anchored at `00_core_frames.rs:4835-4836` and post-parameters are indirectly terminal-bound, but report poststate itself is not);
+   - the fixed support and flat/root/buried receiver lineages to their canonical source literals; root/buried receiver IDs are mutually joined and externally exposed but are not reconstructed from day identity as the flat ID is at `:719`.
+
+   Concrete accepted single-field alterations include a finite change to `source_flat_mass_after_kg_m2`, `dry_mass_before_kg_m2`, `projection_residual_kg_m2`, `mass_residual_kg_m2`, `energy_residual_j_m2`, `depth_before_m`, donor temperature, or either dry heat capacity. Coordinated changes to report `external_energy_j_m2` and the duplicated flat enthalpy also pass because equality between those two views is checked, but canonical `Q=fl(fl(L*c)*fl(Tdonor-Tf))` is not replayed. A valid alternate report poststate plus matching retained post phases can likewise survive while the consumer terminal remains unchanged. These values are retained authoritative history and affect later V5 history/publication even if day-two physics happens to use terminal owner state.
+
+2. HIGH — two outer raw-source aliases and the complete external material-history comparison remain open. In `00_core_frames.rs:653-659`, `raw_dead_root_kg_m2` and `raw_buried_kg_m2` receive only finite/nonnegative checks; unlike rates, FACT, density and interrill weight, they are not exact-bit compared with `dto.genesis.raw_dead_root_kg_m2` and `dto.genesis.raw_buried_kg_m2`. Either finite value can be changed alone and is installed at `:694`. The requested residue-ID concern is closed: `dto.residue_id` is nonzero and equals genesis at `:652`, equals every recurrence input source index at `:678`, and the report event is joined to event/top-level genesis at `:719`/`:671`.
+
+   Separately, `DirectSuppliedNativeV3ExpectedV5` at `:2955-2967` still carries terminal native/biology fields and only the three terminal receiver IDs; `v3_terminal_witness_matches` at `:2969-2979` does not compare the full authenticated MaterialHistoryV5. Consequently source identity aliases not independently anchored in this slice (material `source_id`, provider, area, tile and start/end), report geometry/closure, and the complete operation/history payload are not yet compared with external V5 bytes. This is the previously known authenticated-full-V5-material-history blocker, not a new regression.
+
+Accepted affected portions
+
+- `restore_v3_dto` now compares each event genesis with the complete top-level genesis through fail-closed canonical encoding before installing history. The previously self-consistent per-event genesis substitution is closed.
+- Daily Tmax, Tmin, precipitation and WCF feed the canonical environment function. Displayed temperature/standing/flat factors and all five environment entries are compared by exact bits. At the enclosing restore, day-zero date/Tmax/Tmin are joined to the fresh qualified weather batch and precipitation is joined to the independently reconstructed D0 rain total.
+- Receiver masses are now reconstructed from exact replayed operations: flat uses the required Ridge-first weighted expression; root and buried equal their named operation loss bits. This is in addition to the existing report/event/day-receiver joins.
+- Root and buried cumulative exports are accumulated from replayed operations in date order and compared by exact bits with their outer totals. For the bounded first-midnight history cardinality of one, this still exercises the canonical accumulator path without trusting the stored total.
+- Exact recurrence operation/environment/pool replay, source genesis, initial pools, hydraulic references, consumer flat/all ID sets, and terminal native/Bio9/Ws comparisons remain accepted from earlier passes.
+- The semantic tests preserve serializer field order and prove the intended guards: mean-preserving Tmax/Tmin alteration reaches the fresh source-material guard; an independently changed expected precipitation total reaches the same guard; both cumulative exports reach `receiver_export`; coherent report/event/day root-mass changes reach `receiver_operation`; and a displayed factor mutation reaches `environment`. Each exercised negative compares the complete fresh owner before/after failure. The positive path still covers both limited and sufficient arms and exact day-two V5 bytes.
+
+Residual risk and compact remaining checklist
+
+Before private history custody can be accepted, exact-bit replay must cover: (a) outer raw root/buried aliases; (b) source dry mass before/after and post-flat source mass; (c) depth/density/specific-heat/dry-capacity projections; (d) projection, mass and energy residuals with unchanged closure limits; (e) canonical Q and report poststate endpoint; and (f) canonical support/receiver identity and lineage aliases. Negative evidence should mutate these semantic fields while preserving canonical encoding and prove complete-owner atomicity.
+
+The separate full-V5 reader must then compare the complete externally authenticated MaterialHistoryV5, including full day identity and every retained history primitive, rather than treating three receiver IDs as the history witness. The new dated weather/factor/receiver-operation/export/source joins are accepted, but findings 1-2 remain correctness blockers; this slice is not yet fully accepted.

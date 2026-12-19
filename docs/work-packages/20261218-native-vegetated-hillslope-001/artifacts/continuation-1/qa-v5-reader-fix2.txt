@@ -1,0 +1,58 @@
+QA/evidence same-review — V5 native chronology correction
+
+Reviewer: /root/qa_c1 (same independent complementary QA/evidence reviewer).
+Scope: verification only of the positive V5 native-accounting chronology blocker
+from qa-v5-reader-fix1.txt.  The three remaining material, biology/PMET/uptake,
+and aggregate closure HIGH findings remain open and are not re-reviewed here.
+
+Frozen reviewed source identity is the exact before/after state in
+`root-v5-native-chronology-20261219T183641Z/receipt.json`:
+- HEAD 823d7442ced6ee59328038b9a86593a600109a6f;
+- diff SHA-256 180e4a1923309291d0799f0370abf69a95706a351448c5f03c5931b3b8d746d8;
+- supplied_native_publication.rs SHA-256
+  bc302b81ff16794e4ecab1d7a2ded349b4f16e00d1f9ed43f683e29e67102176;
+- supplied_native.rs SHA-256
+  6cc8bcf95ea88b545840b3d76751c3c16ed190660cf95c2da01460ee97ce4b07;
+- supplied_native_runfile.rs SHA-256
+  77f011c15b98537574e579082ed37aae4f77a6afd3f054498a0fb0c99e149201.
+
+Findings
+
+- RESOLVED (prior positive native-accounting blocker) —
+  crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1398-1446;
+  crates/openwepp-runner/src/hillslope/supplied_native.rs:3072-3253.  The reader
+  now takes the actual request day ordinal, initializes the hourly predecessor
+  from `material.days[ordinal].post_native`, validates that seed and every hourly
+  post-state against `parameters_after`, and still validates the published
+  `initial_state` under `parameters_before`.  This matches the retained material
+  update before the native hourly progression, rather than incorrectly applying
+  pre-material parameters to every hourly state.  The test renders genuine D0
+  V5 bytes for both frozen limited/sufficient arms, re-admits D0 with the fresh
+  V3 source, restores a fresh owner, renders byte-identical D1 from original and
+  restored owners, and re-admits actual D1 using `day_ordinal:1` and its current
+  material day.  This closes the specific `sink V5 native accounting` positive
+  failure recorded in qa-v5-reader-fix1.txt for the frozen receipt source.
+
+Non-blocking debt/follow-ups
+
+- This is component/readback evidence, not a persisted CLI/fresh-process restart
+  workflow.  External comparator and negative-driver runs remain NOT RUN.
+- Do not extend this PASS to later numeric-closure edits: their source hashes are
+  outside the receipt above and require a new bounded review.
+- The three semantic HIGH findings retained from qa-v5-reader-fix1.txt remain
+  blocking: complete material-history/receiver reconstruction; biological,
+  PMET and uptake source/Plant joins; and numeric authoritative/residual/ledger/
+  WB14 partition closure reconstruction.
+
+Static: inspected the exact correction and the test's D0/D1 paths.  The code
+passes day ordinal into the native reader (1320), obtains the corresponding
+material post-native state (1417-1419), preserves hourly identity/rain/pre-state
+joins (1420-1438), and compares the last hourly state with final state (1445).
+
+Ran: no command was run by this reviewer.  Inspected the retained focused command
+receipt: `cargo nextest ...` completed exit 0 at 2026-12-19T18:37:02Z, with
+13/13 selected tests passed, 1,412 skipped, and `source_unchanged:true`.
+This result is evidence only for the exact frozen source identities above.
+
+QA pass: the targeted native chronology correction is accepted at the receipt
+source.  Full V5 reader, restart, and package acceptance remain HOLD.

@@ -1,0 +1,27 @@
+Primary correctness review — V5 biology/source/predecessor fix verification 1
+UTC: 2026-12-19
+
+Static: same-review verification of the four findings in `correctness-v5-biology-1.txt`: four raw atmospheric source joins, canonical PMET witness lineage, V3-only successor handling, and rehashed semantic poison execution. Reused the accepted pure biology/predecessor architecture from that review. Exact Ar/demand-stage and representation-preserving SWU reconstruction, Plant/uptake, and complete public material replay remain explicitly outside this correction acceptance.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus the frozen dirty cut:
+
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs SHA-256 1a64deb31a54555b8b6cc1ef10ba4449e9a46ecfad24830e4d775ee2cb8db2fb
+- crates/openwepp-runner/src/hillslope/supplied_native.rs SHA-256 cfc80f3afc98afab6a95faafec635ccef89391a4d43c73261bc2fcf1332d6eaf
+- crates/openwepp-runner/src/hillslope/supplied_native_publication.rs SHA-256 c8153ddac5e68ca98f5897fe1b85002498254e43051e5634b68b1fdcb595fa7a
+- crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs SHA-256 87589cff576f45ba5ba3d342a866ec5a3aa00808250fe04a5a71c728eceaf93d
+
+Ran: no reviewer Cargo command. Inspected `root-biology-negative-20261219T202521Z`: 17/17 selected tests passed, 1,417 skipped, with source unchanged at the hashes above. The focused test executes both frozen limited/sufficient arms, authentic D0 publication, D1 predecessor re-admission, and the new semantic poison cases.
+
+Verified corrections
+
+- `supplied_native_publication.rs:1616-1619` now compares published PMET source latitude, elevation, dew point, and 10 m wind against the freshly qualified PMET source with `same_bits`. Finite substitutions cannot retain a foreign displayed source tuple while preserving reconstructed atmosphere.
+- `supplied_native_publication.rs:1643-1644` now requires the exact canonical witness `v3-sidecar:{fresh sidecar sha256}`. It cannot be selected by the current document independently of fresh source custody.
+- Shared `next_date` behavior is restored: `9999-12-31` still produces `10000-01-01`. New `v3_next_date` filters the result through V3's four-digit `strict_date`, and only V3 header/next-seed readback call the filtered helper (`supplied_native.rs:2027,2544-2548`; `supplied_native_publication.rs:1678-1679`). The focused test covers the legacy boundary, V3 rejection, ordinary same-year, leap-century, and non-leap-century successors. No V1/V2 behavior moves.
+- The semantic poison matrix at `supplied_native.rs:3228-3244` re-encodes and rehashes finite current weather, initial Bio9, derived pressure, all four raw atmosphere primitives, witness lineage, and a coherent post-Bio9/seed/actual-delta mutation. Every case asserts the exact `sink V5 biology readback` guard, so digest and shape checks do not explain the rejection. Because it resides inside the two-arm checkpoint test, both frozen arms execute it.
+- The D1 case at `supplied_native.rs:3501-3508` coherently changes current prior biomass and actual delta, rehashes the document, and is rejected by the biology readback guard while the retained authenticated D0 predecessor remains unchanged. This directly exercises the predecessor rather than merely checking a D0 seed alias.
+
+Residual risk and missing tests
+
+The correction set closes the four findings from `correctness-v5-biology-1.txt`. The broader strict-V5 claim remains blocked by the already named exact Ar/demand-stage and pre-SWU operand limitations, Plant/uptake completion, and complete public material semantic replay. Transaction taxonomy/duplication and transaction negative coverage remain separate open findings. This focused run does not qualify those areas or the package globally.
+
+Bounded verdict: ACCEPTED for fresh-source pure biology/atmospheric reconstruction, canonical PMET source/witness custody, authenticated predecessor joining, and V3-only successor behavior at the listed hashes. Package remains HOLD for the explicit remaining scientific and transaction blockers.

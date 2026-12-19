@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "argv": [
+        ".venv/bin/python",
+        "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/compare_vegetated_restart.py",
+        "--help"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-19T16:45:14.102638+00:00",
+      "end_utc": "2026-12-19T16:45:14.138945+00:00",
+      "exit": 0,
+      "stdout": "usage: compare_vegetated_restart.py [-h] candidate destination\n\nCompare a new fresh-process restart against an existing frozen two-day run.\n\npositional arguments:\n  candidate    Completed run_scientific.py directory\n  destination  New restart evidence directory\n\noptions:\n  -h, --help   show this help message and exit\n",
+      "stderr": "",
+      "driver_sha256": "c8bbf3cb1a7675a85c0e88e84c291e1a24682556596d7ac606e8157f2f4d1c61"
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/check_vegetated_restart_custody.py",
+        "--help"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-19T16:45:14.138992+00:00",
+      "end_utc": "2026-12-19T16:45:14.174655+00:00",
+      "exit": 0,
+      "stdout": "usage: check_vegetated_restart_custody.py [-h]\n                                          candidate positive_restart\n                                          destination\n\nExternal V3 rejection/file atomicity, not deep semantic-guard coverage.\n\npositional arguments:\n  candidate\n  positive_restart\n  destination\n\noptions:\n  -h, --help        show this help message and exit\n",
+      "stderr": "",
+      "driver_sha256": "3a3e9a41355883016a083bfff983e571f4c6b3dfa5f83aeae62edff138a4f9a4"
+    }
+  ],
+  "limits": "AST and --help only; no restart execution"
+}

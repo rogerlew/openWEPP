@@ -1,0 +1,36 @@
+Primary correctness review — typed MaterialHistoryV5 custody slice
+UTC: 2026-12-19
+
+Static: reviewed the new shared MaterialHistoryV5 DTO/projector, output use, public V5 parse path, full private expected-history comparison, and mutation test. Reused accepted private V3 material replay findings. This is not a full V5, biology, or package review.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus the frozen dirty cut:
+
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs SHA-256 761e406d2166233b1e9ea287c4edf6658933266c13f40b826d749e201e491b72
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs SHA-256 ea8dd91e0d074e1f73287bc293621d2c922727cb68e83749207355dd5a103e3a
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs SHA-256 78a334dc8d9a292fc4b0995c494c324587cfe3336c424a86a28198ec7f21e969
+- crates/openwepp-hillslope-output/src/native_daily_sink.rs SHA-256 3a32e4ea742830d2ef65ac76a2d8795450e3255d1ab6fe8d21398ebeed70c762
+- crates/openwepp-runner/src/hillslope/supplied_native_publication.rs SHA-256 21b6367a494ec06e6352e03e145b52530af6bffc6fc8816a671937e6f2b7364e
+
+Ran: no reviewer Cargo command. Inspected `root-typed-material-transaction-20261219T201054Z`: compile succeeded and 20/21 selected tests passed, but `v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink` expected `terminal_witness` for the new material mutation and received the earlier `binding` guard. Its receipt SHA-256 is f7a6cd08d2e49585f4b4d0b3c9abb5ba7e7994fd63165d5bc1fe187e4b9dde20. The run began against older pre-format hashes and is not acceptance evidence for this reviewed cut.
+
+Findings
+
+1. HIGH — the typed decode closes the external material shape used by checkpoint restoration, but ordinary V5 material admission still does not enforce the NP25 material equations/domains. `supplied_native_publication.rs:931-1047` checks only selected genesis tags, five pool names/nonstanding FACT, and the flat receiver kind/pools/consumed flag. It does not close or reconstruct operation fields/cohort/source/rates/intermediates, WCF cardinality/domains, dry geometry/projection, pre/post native states, root/buried receivers, dates/identities, residuals, or most numeric domains. The shared DTO is deserialized only inside `v5_terminal_witness_from_value` at `:2951-2954`, after ordinary validation, and serde shape admission is not semantic reconstruction.
+
+   The new test demonstrates the gap at `supplied_native.rs:3175-3183`: changing `material.days[0].after.dry_mass_kg_m2` by +0.125, rehashing the V5 bytes, and calling `authenticated_v5_checkpoint_witness` succeeds. Direct's later private comparison protects owner installation, but the public V5 reader has admitted a record that violates the contract's exact DryProjection/NG50 history. This bounded slice improves restart custody but does not qualify strict public material readback or full V5 acceptance. Parent has retained this as an explicit open full-public-replay limitation, not waived it.
+
+2. MEDIUM — the new full-history mutation does not execute the comparison it claims to test. `supplied_native.rs:3178-3183` creates a rehashed witness whose `sink_sha256` differs from the committed context. Restore rejects at the earlier `inputs.expected_v5.sink_sha256 != context.committed_sink_sha256` binding predicate, as the focused run proves, rather than at `v3_terminal_witness_matches`. The static full-history comparison is present, but there is no executed negative proving that a context-consistent altered `MaterialHistoryV5` reaches that comparison and leaves the complete owner unchanged.
+
+3. MEDIUM — `native_daily_sink.rs:531-583` retains the entire former JSON material projector behind `#[cfg(any())]` beside the new canonical projector. It is not a production fallback, but it is substantial duplicated Rust logic for every material field and equation. It can silently drift, be accidentally re-enabled, and obscures the requirement that `project_material_history_v5` be the sole projection. No explicit retained-duplication justification exists; delete the dead implementation.
+
+Accepted affected portions
+
+- The DTO field set and order match the adopted NP25 material tables. Enums close the pool/capacity grammar and every nested struct denies unknown fields.
+- `project_material_history_v5` is a pure field-for-field projection of retained private history and preserves the adopted arithmetic/order: checked ordinal successor, midpoint Tave, fixed support/reference, operation intermediates, geometry/residual bits, native phases, and three receivers. Production output and private restore comparison call the same projector.
+- `DirectSuppliedNativeV3ExpectedV5` now carries the complete typed contract projection. `v3_terminal_witness_matches` reprojects restored private genesis/history and compares fail-closed canonical bytes before lane owner installation. This is statically sound for values that reach it and is stronger than the former three-ID witness.
+
+Residual risk and missing tests
+
+The strict reader still needs closed domain checks and independent canonical reconstruction for the complete material contract. The restart test must align trusted context/digest custody so the terminal-history predicate itself is observed, with full-owner Debug/Eq atomicity, followed by a genuine positive D0 restore/D1 byte-parity run at the same hashes. Remove the dead legacy projector and retain frozen output-byte/schema evidence.
+
+Bounded verdict: HOLD. The shared projection and static private full-history join are accepted, but strict public material admission remains explicitly open, executed comparison evidence is red, and duplicate removal is required. No global scientific or package acceptance is claimed.

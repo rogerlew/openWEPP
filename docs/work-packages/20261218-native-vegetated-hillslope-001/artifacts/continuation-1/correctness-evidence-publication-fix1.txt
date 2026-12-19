@@ -1,0 +1,19 @@
+Primary correctness review — evidence-publication mode/path verifier correction
+UTC: 2026-12-19
+
+Static: reviewed only `artifacts/validation/verify_evidence_commit.py` SHA-256 e9792ca32fcce68baf52f9381149155bc8e9c94178fad6e99ebc91a4199fca79. This verifier is outside the frozen runtime/full-driver input set. No Rust, runtime driver, evidence commit, or publication action was reviewed or changed here.
+
+Ran: no reviewer command. Inspected complementary QA artifact `qa-recovery-publication-fix1.txt`: its isolated real-Git helper check accepted a regular 100644 blob and rejected the same bytes committed as 100755 with the expected mode error. That helper run is bounded evidence, not a full detached evidence-commit verification.
+
+Findings
+
+- No correctness blocker found in the bounded correction. `verify_file_mode` requires exactly one `git ls-tree -z` row, exact byte path identity, `blob` object type, and Git mode 100755 iff any recorded POSIX execute bit is present, otherwise 100644. A symlink (120000), submodule/non-blob entry, missing path, ambiguous/nonexact path, or executable-bit drift therefore fails closed. Mapping other POSIX permission bits to Git's two regular-file modes is correct because Git does not retain those bits.
+- The copy receipt is byte-compared with its committed blob and independently required to be 100644. It is intentionally absent from its own copied inventory, then added as the sole extra required path.
+- Recursive committed names under `.gitattributes`, `docs/ROADMAP.md`, and the package must exactly equal the copied inventory union the copy receipt. The existing diff check separately rejects changed paths outside that allowlist. Thus an unexplained extra allowed-scope evidence file, a missing inventory file, or a receipt outside the selected committed set fails before recovery-overlay acceptance.
+- The correction preserves the isolated base-plus-implementation-patch index construction. Every allowed committed overlay entry is still required to be a blob, and build-input hashes/deletions are checked after overlay. The mode/path checks add custody without applying the implementation patch to the evidence-only commit.
+
+Residual risk and missing evidence
+
+The full verifier still must run against the actual detached evidence commit, recovery patch, copy receipt, and complete inventory, with its own receipt. The isolated QA helper proves the core regular-file mode predicate only. This correction does not qualify the recoverable implementation, runtime/science, full validation, or publication outcome.
+
+Bounded verdict: ACCEPTED with no blocker for the mode and exact-inventory correction at the listed hash. Broader package HOLD findings remain unchanged.

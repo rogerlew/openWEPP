@@ -1,0 +1,30 @@
+Primary correctness review — V5 genuine internal-transfer fixture verification 3
+UTC: 2026-12-19
+
+Static: reviewed the bounded genuine-hour fixture, its provenance, and the positive/compensated-negative test. Reused the accepted topology, finite/gross-scale, local closure, and signed-zero conclusions from fix1/fix2.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus the dirty cut recorded by the focused receipt:
+
+- crates/openwepp-runner/src/hillslope/supplied_native_publication.rs SHA-256 59079fd38a354417be4e891405e1db1de516d23f1cae86dc4481a8ee4dab2f5b
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs SHA-256 f1f1d121dec6d1f21e97ab140e0950b51156d86a13fb448012293151b4153f55
+- crates/openwepp-hillslope-output/src/native_daily_sink.rs SHA-256 aa923e44a397fe0f72f71e58d891b559ae810e8e8fc18644095035edcd44ed0a
+- tests/fixtures/native_supplied/v5_internal_transfer_hour.json SHA-256 c6027cee39812db01212b7b433d49c1a5d388970ee5338b2e5dccd85e9734191
+- tests/fixtures/native_supplied/README.md SHA-256 d57ae2d57a6d73361963827103f9af96dd9f8a27c51577d3eaf9616b6a9bc28a
+
+Ran: no reviewer Cargo command. Inspected `root-transaction-increment-20261219T194317Z/receipt.json`, SHA-256 24d73d8f8ba0b14ad5a22acf4d6fdf35dfb7a5df1f85f29a90e46a4d7bf8dc2b. It records the locked focused nextest command, exit 0, source unchanged, and 16/16 passed (1412 skipped). Independently normalized and compared the fixture with `diagnostics.hourly[0]` from the retained source daily file; they are identical. The retained daily SHA-256 is 9b08bea3a598958d8cfdfb17746d6ce36dac9dc9296f157da6a4c4ed3a117dfb, matching the README.
+
+Findings
+
+No HIGH, MEDIUM, or LOW finding in this bounded fix.
+
+Accepted affected portion
+
+- The former analytical fixture remains useful only for isolated edge grammar and is explicitly rejected by the full-hour validator, consistent with its unledgered litter/enthalpy transition.
+- The new fixture is an exact numeric/content extraction from a real four-layer R2-produced D0/hour0 record with three nonzero downward Percolation edges. It passes both edge grammar and the complete hourly transport reconstruction.
+- The negative changes the selected internal edge's enthalpy and both debit/credit aliases by +1000 J/m2. Thus side parity and edge grammar still pass, while the independently reconstructed per-layer/hour energy closure rejects the compensated mutation. This directly supplies the genuine-positive evidence missing from fix2 without changing tolerances or predicates.
+
+Residual risk and missing evidence
+
+The receipt's source inventory hashes the README and Rust sources but omits `v5_internal_transfer_hour.json` itself. I independently verified the present fixture hash and exact normalized equality to the retained source daily; the receipt alone does not prove that fixture bytes were unchanged during the run. This is an evidence-capture gap, not a demonstrated numerical defect.
+
+This closes the fix2 genuine-positive-fixture gap. It does not qualify full V5 material history, biology, transaction/runfile behavior, or any broader package acceptance.

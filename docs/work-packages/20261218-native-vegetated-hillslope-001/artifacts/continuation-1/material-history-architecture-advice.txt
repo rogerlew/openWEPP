@@ -1,0 +1,27 @@
+Role: /root/hourly_reconstruction_advice_c1 — named in-package science/architecture adviser; not an independent reviewer.
+Source inspected: /workdir/openWEPP-ecohydrology-reset, HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus the then-current dirty implementation, 2026-12-19. Line references identify the inspected cut and may move with subsequent edits.
+Evidence limitation: Static source inspection only. No Cargo, simulation or validation workflow executed by this adviser; source files untouched. Inspected supplied material-replay-reuse-map.txt, correctness-v3-history-fix6.txt and QA reader fix reports as attributed evidence, not adviser execution. This file preserves the completed advisory verbatim below, not a later review of the implementation.
+
+Static: recommend two shared pure components. No implementation or execution performed; this advice does not satisfy independent review.
+
+1. **Extract the existing dry-event calculation.** Factor `native_ground.rs:2978–3090` into a pure function taking prestate, parameters and event, returning post-parameters plus the complete `NativeGroundDryResidueEventReport`. Preserve its arithmetic, caloric inversion and guards exactly. The consumer retains time/binding/replay checks and commits only after success.
+
+   Private V3 admission should reconstruct the expected event from validated source identity and replayed operations, invoke that pure function, then compare the **entire report and parameter DTOs** using existing bit-preserving `v3_custody_bits_match`. This covers geometry, capacities, Q, residuals, receiver aliases and poststate.
+
+2. **Share a closed typed V5 material projection.** Put `MaterialHistoryV5` and its nested closed types in an orchestrator-owned module, accessible to output and runner. A single pure projector from genesis plus `DirectNativeMaterialDay` history replaces `native_daily_sink.rs:522–549` JSON construction and supplies the private-custody comparison. Carry this parsed full history in `DirectSuppliedNativeV3ExpectedV5`; compare every field before installation.
+
+   Preserve existing wire fields and omissions. Do not expose private `source_flat_mass` or WCF `residual_anchor` as new V5 fields. Reuse split-mass types, but use a V5-specific lowercase pool adapter: changing existing enum serialization would change private V3 bytes. `PartialEq` alone does not preserve signed-zero custody.
+
+The canonical event builder can be factored from `00_core_frames.rs:850–908`:
+
+- Before dry mass is sealed `depth*density`, not a newly weighted pool projection.
+- Post flat mass and flat loss use **Ridge-first** weighted expressions.
+- Root/buried losses come from their respective operations.
+- Derive all three receiver IDs, support `"source-upper-0.20m"` and existing receiver lineage literals from source/day identity.
+- Add missing bitwise comparisons of outer raw root/buried aliases with genesis.
+
+For independent V5 semantic admission, reuse source-only preparation from `supplied_native.rs:276–317`: strict management parsing, source surfaces and initial-column qualification. Factor genesis construction from `00_core_frames.rs:4160–4240`. Then, per historical date, reuse canonical WCF projection, environment calculation, `native_material_transition`, expected-event construction and the pure dry calculation. Compare the resulting typed V5 projection with every retained primitive. Use fresh Tmax/Tmin and rain; V5’s `tave` cannot reconstruct those source operands.
+
+**Stage joins:** material `post_native` equals that day’s first hourly prestate—not midnight final state. A later material `pre_native` equals the preceding immutable daily **final state**, not the preceding material poststate. Current V5 alone lacks earlier hourly endpoints; admission for D>0 therefore needs authenticated prior daily records. Private restart remains the existing first-midnight D0 boundary.
+
+Acceptance still requires the existing reviewers’ verification and executed positive/semantic-negative coverage. No new physics, tolerance, field authority or full-growth checkpoint is needed.

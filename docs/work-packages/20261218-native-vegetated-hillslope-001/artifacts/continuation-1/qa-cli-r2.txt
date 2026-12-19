@@ -1,0 +1,92 @@
+QA/evidence review — r2 external release workflow and V5 accounting boundary
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence reviewer).
+Scope: read-only review of frozen r2 CLI oracle/admission/restart/custody and
+protected-control artifacts, the release-build receipt, the supplemental actual
+internal-transfer control, and the current V5-accounting review record. No Cargo
+or workflow command was run by this reviewer. The material-history and
+biology/PMET/uptake findings from qa-v5-reader-fix1.txt remain open.
+
+Findings
+
+- HIGH — evidence boundary for post-r2 production edits, not a broken r2
+  binary/source binding. The completed r2 candidate execution is explicitly
+  bound to HEAD
+  `823d7442ced6ee59328038b9a86593a600109a6f`, source-diff SHA-256
+  `db6084b10d221fcaeb0c9e7db1d6cda9027f01a08b2756ac98d7bf17e8c4283f`,
+  and retained binary SHA-256
+  `f879923fc7897cefc02a8bd24b36eae04ebfa9962b1cb0177cf68b39f079775d`,
+  with source/driver/binary unchanged flags. The release completion build ended
+  at 19:23:14Z, before r2 began at 19:23:27Z, and recorded the identical binary
+  hash. Its `6ed806...` scalar comes from a different build-source capture
+  construction than run_scientific's canonical selected-path binary diff
+  (`db6084...`); their inequality does not establish source drift or invalidate
+  r2 custody. The source-direction predicate change was made after r2. Thus r2
+  does not qualify post-r2 V5 accounting/transaction edits, but it remains
+  properly bound evidence for the r2 candidate.
+
+- RESOLVED at frozen r2 source — real CLI continuation/custody workflow now
+  exists beyond syntax evidence. Both frozen arms completed, stopped after day
+  1, fresh-resumed, produced byte-identical daily outputs, preserved committed
+  prefix, and rejected completed replay. All six restart records have their
+  expected exit. Custody has a positive cloned control per arm and 20 negatives;
+  every negative has typed exit 1 and unchanged tracked files. The positive
+  comparison is bound by SHA-256
+  `89c73aa437773f3ee0c8b73b76ea1b4ad4ccf371c62dad90b0518a24ef081aec`.
+  Wrapper mutations remain envelope-integrity evidence rather than a claim that
+  each reached deep semantic guards.
+
+- RESOLVED at frozen r2 source — 31 CLI admission mutations all record typed
+  CLIHILL-E-020 exit 1 with no published files/final manifest. They cover
+  request, boundary, rain, WB14, PMET and growth input classes; this does not
+  replace strict V5 semantic reconstruction.
+
+- RESOLVED at frozen r2 source — protected regression controls retain exact
+  daily bytes for dry days 1/2 and snow days 1/2. Dry and 96-snow-clock
+  workflows each stop, fresh-resume, preserve day 1, reject completed replay,
+  and match continuation output. They use binary f8799 above.
+
+- RESOLVED at frozen r2 source — the predeclared supplemental internal-transfer
+  control has actual CLI exit 0 and emitted 72 Percolation edges in each 24-hour
+  day (144 total), from a distinct canonical-hydraulic-cache input whose SHA-256
+  is `b93edf044cf2b50b355421f88c0121b1ebbeeef930d72e337d0b2ecad017a7e5`.
+  It does not alter either frozen science input or the scientific comparison.
+  This is useful producer/readback control, not replacement for the invalid
+  synthetic full-hour fixture.
+
+- MEDIUM — current V5 local-closure execution remains qualified rather than
+  green. correctness-v5-local-closure-fix2.txt records 15/16 focused tests: the
+  failing historical V2 analytical fixture changes litter with zero litter
+  ledger/atmospheric operands and is correctly rejected by V5 whole-hour
+  closure. It is not a production equation regression, but a valid actual-hour
+  positive plus compensated-enthalpy negative and a green receipt are still
+  required. Do not cite that review as V5 accounting acceptance.
+
+Non-blocking debt/follow-ups
+
+- cli-oracle-r2/execution.json binds the four unchanged runtime-record hashes,
+  r2 binary/source identity, and frozen oracle SHA-256
+  `377fc217ef337691aad533fb2ef924ba772845ecb6af1d34af7764961260cd5e`.
+  Its exit-0 stdout reports structural, growth, PMET, SWU, Plant-caloric,
+  material, daily and whole-run closure predicates passed. This is independent
+  reconstruction evidence for r2, while its own classification correctly keeps
+  restart/fault/retry, strict reader/parser, and package acceptance separate.
+- Retain the still-unreviewed semantic V5 reader scopes: material-history/
+  receiver reconstruction and the biology/PMET/uptake source and Plant joins.
+  Numeric aggregate/hour-closure fixes are separately accepted by primary
+  review; only the genuine actual-hour internal-transfer positive and its
+  compensated-enthalpy negative receipt remain pending in this bounded slice.
+- The shared direction predicate and signed-zero uptake fixes are separately
+  documented source-level closures, but the red full-hour fixture must be
+  replaced/scoped before execution acceptance.
+
+Static: inspected exact artifacts, run_scientific digest construction, build/r2
+timestamps, and identities. Post-r2 source changes were deliberately not used
+to extend the frozen r2 conclusion during the active lease.
+
+Ran: no command was run by this reviewer. Reused receipts only.
+
+QA pass: r2 external workflow and independent oracle evidence are accepted for
+the frozen r2 candidate and binary f8799. Post-r2 V5 edits and full package
+acceptance remain HOLD pending their own bound evidence and the retained
+semantic-reader closures.

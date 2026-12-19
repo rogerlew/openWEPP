@@ -1,0 +1,18 @@
+{
+  "start_utc": "2026-12-19T16:18:47.755690+00:00",
+  "end_utc": "2026-12-19T16:18:47.837241+00:00",
+  "head": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "checks": [
+    "Python AST",
+    "shell bash -n",
+    "source diff contains staged fixture and runner changes",
+    "source diff excludes package narrative"
+  ],
+  "result": "PASS",
+  "patch_bytes": 608907,
+  "drivers": {
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run_scientific.py": "24c2990125e5b62b97891012c0fa295a2432f7b87d096b0d8a8382f8f15232fa",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run.sh": "6c8be57de15cab1b4294111051e507fda9c53effc7b497bf299552fb4211399a"
+  },
+  "limits": "Read-only syntax/capture check, not a simulation or source freeze while implementer is active"
+}

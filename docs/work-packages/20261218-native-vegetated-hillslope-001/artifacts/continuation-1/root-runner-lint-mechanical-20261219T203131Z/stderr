@@ -1,0 +1,75 @@
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+    Checking openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-comparator-metadata)
+    Checking openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-legacy-bridge)
+    Checking openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-plant-phenology)
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+    Checking openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+       Fixed crates/openwepp-runner/src/hillslope/supplied_native_publication.rs (2 fixes)
+warning: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1018:9
+     |
+1018 |         const POOLS: [&str; 5] = ["standing", "rill", "ridge", "buried", "root"];
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+     = note: `-D clippy::items-after-statements` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+warning: this function has too many lines (263/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1422:1
+     |
+1422 | / fn validate_v5_biology_readback(
+1423 | |     value: &serde_json::Value,
+1424 | |     request: &NativeDayPublication<'_>,
+1425 | |     source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
+1426 | |     day_index: usize,
+1427 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+warning: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3110:5
+     |
+3110 | /     const LITTER: &[&str] = &[
+3111 | |         "total_water_kg_m2",
+3112 | |         "capacity_state",
+3113 | |         "liquid_kg_m2",
+...    |
+3116 | |         "temperature_k",
+3117 | |     ];
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+warning: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:3150:13
+     |
+3150 | /             const SOIL: &[&str] = &[
+3151 | |                 "total_water_kg_m2",
+3152 | |                 "liquid_kg_m2",
+3153 | |                 "ice_kg_m2",
+3154 | |                 "enthalpy_j_m2",
+3155 | |                 "temperature_k",
+3156 | |             ];
+     | |______________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+warning: `openwepp-runner` (lib) generated 4 warnings
+       Fixed crates/openwepp-runner/src/hillslope/supplied_native.rs (1 fix)
+warning: `openwepp-runner` (lib test) generated 4 warnings (4 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 35.85s

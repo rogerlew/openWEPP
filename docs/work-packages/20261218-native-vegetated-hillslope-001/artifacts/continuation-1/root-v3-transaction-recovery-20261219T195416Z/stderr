@@ -1,0 +1,65 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:560:53
+    |
+560 |                 Err(error) if publication_not_found(&error) => custody
+    |                               --------------------- ^^^^^^ expected `&NativeDayPublicationError`, found `&Error`
+    |                               |
+    |                               arguments to this function are incorrect
+    |
+    = note: expected reference `&NativeDayPublicationError`
+               found reference `&std::io::Error`
+note: function defined here
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:236:4
+    |
+236 | fn publication_not_found(
+    |    ^^^^^^^^^^^^^^^^^^^^^
+237 |     error: &super::supplied_native_publication::NativeDayPublicationError,
+    |     ---------------------------------------------------------------------
+
+error[E0599]: no method named `kind` found for enum `NativeDayPublicationError` in the current scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:611:37
+    |
+611 |                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => custody
+    |                                     ^^^^ method not found in `NativeDayPublicationError`
+    |
+   ::: crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:39:1
+    |
+ 39 | pub(crate) enum NativeDayPublicationError {
+    | ----------------------------------------- method `kind` not found for this enum
+
+Some errors have detailed explanations: E0308, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `openwepp-runner` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:560:53
+    |
+560 |                 Err(error) if publication_not_found(&error) => custody
+    |                               --------------------- ^^^^^^ expected `&NativeDayPublicationError`, found `&Error`
+    |                               |
+    |                               arguments to this function are incorrect
+    |
+    = note: expected reference `&supplied_native_publication::NativeDayPublicationError`
+               found reference `&std::io::Error`
+note: function defined here
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:236:4
+    |
+236 | fn publication_not_found(
+    |    ^^^^^^^^^^^^^^^^^^^^^
+237 |     error: &super::supplied_native_publication::NativeDayPublicationError,
+    |     ---------------------------------------------------------------------
+
+error[E0599]: no method named `kind` found for enum `supplied_native_publication::NativeDayPublicationError` in the current scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:611:37
+    |
+611 |                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => custody
+    |                                     ^^^^ method not found in `supplied_native_publication::NativeDayPublicationError`
+    |
+   ::: crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:39:1
+    |
+ 39 | pub(crate) enum NativeDayPublicationError {
+    | ----------------------------------------- method `kind` not found for this enum
+
+error: could not compile `openwepp-runner` (lib test) due to 2 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --package openwepp-hillslope-orchestrator --locked` exited with code 101

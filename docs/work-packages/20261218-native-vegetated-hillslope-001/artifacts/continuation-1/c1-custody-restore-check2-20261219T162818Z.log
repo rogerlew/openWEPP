@@ -1,0 +1,24 @@
+start=2026-12-19T16:28:18Z
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0282]: type annotations needed for `Vec<_>`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:651:13
+    |
+651 | ... let mut history = Vec::with_capacity(dto.days.len());
+    |         ^^^^^^^^^^^
+...
+654 | ...     if day.identity.day_index != index || (index > 0 && day.identity.start.as_seconds().to_bits() != history[index - 1].identit...
+    |                                                                                                          ------------------ type must be known at this point
+    |
+help: consider giving `history` an explicit type, where the placeholders `_` are specified
+    |
+651 |         let mut history: Vec<T> = Vec::with_capacity(dto.days.len());
+    |                        ++++++++
+
+For more information about this error, try `rustc --explain E0282`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 1 previous error
+end=2026-12-19T16:28:21Z
+exit=101

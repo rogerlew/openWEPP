@@ -1,0 +1,15 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/compare_vegetated_restart.py",
+    "--help"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T16:59:02.200275+00:00",
+  "end_utc": "2026-12-19T16:59:02.231562+00:00",
+  "exit": 0,
+  "stdout": "usage: compare_vegetated_restart.py [-h] candidate destination\n\nCompare a new fresh-process restart against an existing frozen two-day run.\n\npositional arguments:\n  candidate    Completed run_scientific.py directory\n  destination  New restart evidence directory\n\noptions:\n  -h, --help   show this help message and exit\n",
+  "stderr": "",
+  "driver_sha256": "a59e71bde8db30671fb94da87e6f5e86f9f9f11bb7e5e34c6c6459a1da3f6e58",
+  "limits": "AST/help only; new external exact-wrapper check not yet exercised"
+}

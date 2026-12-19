@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "git",
+    "rev-parse",
+    "HEAD"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "start_utc": "2026-12-19T21:11:03.276147+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-19T21:11:03.277796+00:00"
+}

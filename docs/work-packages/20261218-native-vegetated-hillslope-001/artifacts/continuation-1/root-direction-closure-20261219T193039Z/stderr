@@ -1,0 +1,49 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.37s
+────────────
+ Nextest run ID 3a8eccf3-d9d0-48d4-b83d-847b61f952ad with nextest profile: default
+    Starting 16 tests across 21 binaries (1412 tests skipped)
+        FAIL [   0.018s] (14/16) openwepp-runner hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 359 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control' (3719293) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:9112:53:
+    whole-hour transfer closes: InvalidRequest("sink V5 native accounting")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 2 tests still running
+────────────
+     Summary [   8.201s] 16 tests run: 15 passed, 1 failed, 1412 skipped
+        FAIL [   0.018s] (14/16) openwepp-runner hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 359 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control' (3719293) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:9112:53:
+    whole-hour transfer closes: InvalidRequest("sink V5 native accounting")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

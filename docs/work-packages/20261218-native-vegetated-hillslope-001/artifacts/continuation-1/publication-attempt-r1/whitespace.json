@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--cached",
+    "--check"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "start_utc": "2026-12-19T21:11:05.288378+00:00",
+  "exit": 2,
+  "end_utc": "2026-12-19T21:11:05.464918+00:00"
+}

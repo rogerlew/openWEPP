@@ -1,0 +1,33 @@
+Primary correctness review — supplied-native V3 owner narrow fix verification 2
+UTC: 2026-12-19
+
+Static: reviewed only the newly assigned source-genesis, recurrence-initial-pool, exact material-reference/pool-endpoint, canonical mutation and unchanged-owner fixes. Previously reported material-ID/receipt-ID, dated weather/factor/export, receiver-to-operation and full-V5-material-history findings remain open and were not re-reviewed.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus dirty files at the exact hashes carried by the supplied receipt:
+
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs SHA-256 9c2b2d74323557b1ca8670b1bb2e8dbec0e6e7c82ed70dc728ee47e79288d38e
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs SHA-256 b78e2a56f9369f6a4780f93f6ec03b374f4a81278b75f166b012478c554fab2b
+- crates/openwepp-hillslope-orchestrator/src/native_ground.rs SHA-256 fe8333b66d13c1d76a2ca63b0d94e18ad77a39075f3cc5972f59269a83a6365d
+- crates/openwepp-runner/src/hillslope/supplied_native.rs SHA-256 77b3eb17df2ebe11ccab2ec8029d626ee2246f5fbc1acd1f239909ef946d6338
+
+Ran: no reviewer Cargo command. Inspected package artifact `c1-v3-semantic-run-20261219T174654Z.log`, SHA-256 ecac950a13e51158154125b7be40a5eceff247c20cbcc421d7f29c5ebe145373. It records exact argv `cargo nextest run -p openwepp-runner v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink`, cwd, bounded TMPDIR/target, source hashes above, exit 0 and 1 passed/442 skipped. The one test loops both limited and sufficient inputs.
+
+Findings
+
+No new blocker in the narrow fix2 scope.
+
+Verified corrections
+
+1. Complete fresh genesis is now an independent authority anchor. `restore_supplied_native_v3_checkpoint_bytes` obtains the preconstructed owner's material custody before installation and compares the complete serialized `DirectNativeMaterialGenesis` against it. This covers the previously omitted management OFE index, imodel, dry density, all initial pools and every other genesis member, while the separate parser-seed predicate continues to bind the source-derived fields. A checkpoint cannot make two duplicated forged genesis views authenticate each other.
+
+2. The actual private recurrence genesis is bound, not merely its displayed copy. `NativeMaterialCustody::initial_pools()` exposes the validated private initial pools read-only, and restore compares them bit-for-bit with the fresh owner's authenticated genesis initial pools. The test's canonical `+0` to `-0` mutation reaches and is rejected by `native_material.history_prefix`, confirming that private replay itself preserves signed-zero identity.
+
+3. Material hydraulic references and duplicated day terminal pools now use `v3_custody_bits_match` rather than derived `PartialEq`. The helper compares successful canonical serializations and returns false if either serialization fails, so two errors cannot become equality evidence. This preserves vector shape, field order and all binary64 spellings including signed zero. The semantic hydraulic mutation reaches `supplied_native_v3.checkpoint.source_material`; recomputed pools-after are likewise compared through the exact helper.
+
+4. The semantic tests no longer rely on `serde_json::Value` map reordering. `replace_canonical_number_after` edits one serializer-produced scalar in place, preserving object order, so canonical re-encoding succeeds and the expected semantic guard is observed. The tested guards are exact `source_material` for genesis/hydraulics, `history_prefix` for recurrence initial-pool signed zero, `terminal_witness` for Ws signed-zero bits, and `receiver_join` for receiver mass.
+
+5. Every canonical negative snapshots the complete fresh `DirectRunFrame`, asserts the exact typed error, then compares both full `Debug` text and `PartialEq` frame state. This materially establishes reject-before-install for the exercised semantic paths, including signed-zero visibility. The same test then restores valid bytes and retains both-arm day-two rendered V5 byte parity.
+
+Residual risk and bounded verdict
+
+The narrow fix2 candidates are accepted with no new finding. This does not close the package or supersede the still-open findings explicitly excluded from this pass: the NP25 flat-only material-ID representation and supplied receipt-ID join; dated weather/factor/cumulative-export and receiver-to-operation reconstruction; and complete authenticated V5 material-history comparison. Those remain blockers until their assigned corrections and evidence return to review.

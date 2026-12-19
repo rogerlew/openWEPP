@@ -1,0 +1,31 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0277]: can't compare `Vec<NativeGroundSoilPhase>` with `Box<[NativeGroundSoilPhase]>`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:687:402
+    |
+687 | ...iveGroundAdmission)? != pre_soil_phases || crate::native_ground::project_native_ground_soil_phases(&report.poststate, &parameter...
+    |                         ^^ no implementation for `Vec<NativeGroundSoilPhase> == Box<[NativeGroundSoilPhase]>`
+    |
+    = help: the trait `PartialEq<Box<[NativeGroundSoilPhase]>>` is not implemented for `Vec<NativeGroundSoilPhase>`
+help: consider dereferencing both sides of the expression
+    |
+687 |         if pre_soil_phases.len() != parameters_before.soil_depth_m.len() || post_soil_phases.len() != parameters_after.soil_depth_m.len() || report.prestate.validate(&parameters_before).is_err() || report.poststate.validate(&parameters_after).is_err() || *crate::native_ground::project_native_ground_soil_phases(&report.prestate, &parameters_before).map_err(DirectRuntimeError::NativeGroundAdmission)? != *pre_soil_phases || crate::native_ground::project_native_ground_soil_phases(&report.poststate, &parameters_after).map_err(DirectRuntimeError::NativeGroundAdmission)? != post_soil_phases { return Err(DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.phase_count" }); }
+    |                                                                                                                                                                                                                                                                +                                                                                                                                                     +
+
+error[E0277]: can't compare `Vec<NativeGroundSoilPhase>` with `Box<[NativeGroundSoilPhase]>`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:687:570
+    |
+687 | ...iveGroundAdmission)? != post_soil_phases { return Err(DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_che...
+    |                         ^^ no implementation for `Vec<NativeGroundSoilPhase> == Box<[NativeGroundSoilPhase]>`
+    |
+    = help: the trait `PartialEq<Box<[NativeGroundSoilPhase]>>` is not implemented for `Vec<NativeGroundSoilPhase>`
+help: consider dereferencing both sides of the expression
+    |
+687 |         if pre_soil_phases.len() != parameters_before.soil_depth_m.len() || post_soil_phases.len() != parameters_after.soil_depth_m.len() || report.prestate.validate(&parameters_before).is_err() || report.poststate.validate(&parameters_after).is_err() || crate::native_ground::project_native_ground_soil_phases(&report.prestate, &parameters_before).map_err(DirectRuntimeError::NativeGroundAdmission)? != pre_soil_phases || *crate::native_ground::project_native_ground_soil_phases(&report.poststate, &parameters_after).map_err(DirectRuntimeError::NativeGroundAdmission)? != *post_soil_phases { return Err(DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.phase_count" }); }
+    |                                                                                                                                                                                                                                                                                                                                                                                                                                        +                                                                                                                                                     +
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors

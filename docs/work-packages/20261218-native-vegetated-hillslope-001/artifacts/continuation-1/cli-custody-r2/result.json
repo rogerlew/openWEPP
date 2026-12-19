@@ -1,0 +1,24 @@
+{
+  "candidate_identity": {
+    "execution_sha256": "38164f1b302a784109f26d7e7e9878b207a19a13431704c53772f748d4c11549",
+    "base": "823d7442ced6ee59328038b9a86593a600109a6f",
+    "head": "823d7442ced6ee59328038b9a86593a600109a6f",
+    "source_diff_sha256": "db6084b10d221fcaeb0c9e7db1d6cda9027f01a08b2756ac98d7bf17e8c4283f",
+    "inputs": {
+      "limited": {
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+      },
+      "sufficient": {
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "input.json": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91"
+      }
+    }
+  },
+  "positive_comparison_sha256": "89c73aa437773f3ee0c8b73b76ea1b4ad4ccf371c62dad90b0518a24ef081aec",
+  "result": "PASS",
+  "negative_cases": 20,
+  "binary_sha256": "f879923fc7897cefc02a8bd24b36eae04ebfa9962b1cb0177cf68b39f079775d",
+  "driver_sha256": "3a3e9a41355883016a083bfff983e571f4c6b3dfa5f83aeae62edff138a4f9a4",
+  "limits": "External rejection/file atomicity only. Wrapper mutations may fail retained envelope integrity before deep semantics; core semantic mutations remain required."
+}

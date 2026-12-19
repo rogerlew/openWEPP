@@ -1,0 +1,79 @@
+Static reuse map (source hashes below; no Cargo run).
+
+Current source SHA-256:
+  supplied_native_publication.rs b9c3f3a999a3a9b6dc7bcb355a599059496037a380220189da9aeab21e34c351
+  supplied_native.rs d708747e03fc3a977f1ea31864c82f3b38ff5245ae320c2e136197f8d0c398b1
+  native_ground.rs fe8333b66d13c1d76a2ca63b0d94e18ad77a39075f3cc5972f59269a83a6365d
+  native_daily_sink.rs aa923e44a397fe0f72f71e58d891b559ae810e8e8fc18644095035edcd44ed0a
+  decomposition.rs b78e2a56f9369f6a4780f93f6ec03b374f4a81278b75f166b012478c554fab2b
+  native_pmet.rs 7d50f7e897f24000a8ebae837be0430395ce86a316ddbdb167580364f67a2d2d
+
+Inherited V1 sink components
+
+* Binding/day identity/request/receipt: public serde types are
+  `supplied_native_contract::{Binding,SuppliedNativeEnvelopeDayIdentity,
+  SuppliedNativeEnvelopeRequest,SuppliedNativeEnvelopeRainReceipt}` at
+  `crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs:515,549,597,611`.
+  Existing strict sink-side decode and joins are
+  `supplied_native_publication.rs:2682-2719`: `from_value` into those types,
+  `SuppliedNativeDayEnvelope::validate_published_parts`, then sink/day/plant
+  identity checks. Reuse this path for V5 inherited fields. Input-only whole-run
+  checks are `supplied_native.rs:2242-2351` (`validate_header`),
+  `1042-1081` (`validate_day`), and request/receipt domain checks
+  `2403-2430`; they do not validate emitted V5 JSON directly.
+
+* Native state/phase: public `NativeGroundState::validate` is
+  `native_ground.rs:6232-6301`; public phase reconstruction is
+  `project_native_ground_soil_phases` at `6409+` (re-exported by orchestrator
+  `lib.rs:43-47`). Public state types/capacity enum are
+  `native_ground.rs:3230-3255`, re-exported `lib.rs:20-48`.
+  Existing private DTO conversions (`state_from_dto`, `parameters_from_dto`)
+  are `native_ground.rs:3924-3996`, but DTO/functions are `pub(crate)`.
+  Current V5 witness DOES call `final_state.validate` and phase reconstruction,
+  with emitted soil liquid/ice bit comparison, at
+  `supplied_native_publication.rs:1413-1415`; do not report this as missing.
+
+* Hourly ledger/edges/closure: the strongest existing readback is the private
+  V3 wire/raw-ground validator family in `supplied_native_publication.rs`:
+  typed request/rain/binding decode `2634-2725`; states, ledgers, receivers
+  `4268-4485`; raw daily closure `5573-5680`; edge topology/lineage and gross
+  side equality `5852-5995`; all-clock closure `6210-6402`.
+  These are readback/reconstruction helpers and do not re-run the owner. They
+  are V3-shaped/private; V5 has the same inherited fields but no plant_free and
+  adds `AuthoritativeV5.material_product_enthalpy_out_j_m2`, so a narrow V5
+  adapter/generalization is required. Producer-only closure is
+  `native_daily_sink.rs:2617-2747` (`closure_scoped`) and is not callable from
+  runner.
+
+Growth/PMET/material reuse (historical operands; no D0 re-execution)
+
+* Biology: public `DirectGrowthStateSurface` fields/type are
+  `direct_runtime/growth.rs:335-346` (re-exported `lib.rs:109`), but its
+  canonical `validate` is `pub(crate)` at `growth.rs:364+`. The emitter's
+  producer-side uptake/Plant bijection is private
+  `native_daily_sink.rs:442-475`; no public historical BiologyV5 validator
+  exists. `supplied_native.rs:1891-1965` validates source V3 input/management,
+  not emitted biology.
+
+* PMET: public read-only audit types/accessors are
+  `direct_runtime/native_pmet.rs:149-177,179-263`.
+  PMET plan internals/domain methods are mostly `pub(crate)` (`397+`, `415+`),
+  and the only existing Plant-edge bijection is the private output helper above.
+  Runner `validate_v5_uptake` (`supplied_native_publication.rs:880-925`) is
+  local shape/domain only; it does not source-join or reconstruct Plant edges.
+
+* Material: public canonical operation replay is
+  `direct_runtime/decomposition.rs:284-431` (`native_material_transition`),
+  and `NativeMaterialCustody::validate_history` replays retained transitions at
+  `125-210`. It catches altered/omitted/reordered/discontinuous five-pool
+  history once typed `NativeMaterialTransitionInput` is reconstructed.
+  `NativeMaterialCustodyV3Dto` and history internals are `pub(crate)`
+  (`111-123,146-166`); private pool validator `434-442` is not directly
+  reusable. These APIs do not alone validate V5 day identity, WCF, native
+  pre/post state, receiver IDs, or dry/thermal projection fields.
+
+Current known reader gap remains the QA artifact's four HIGH classes:
+  inherited object identity/accounting, request/rain entry parsing and joins,
+  full material/WCF/history replay, and Biology/PMET/uptake source joins.
+  The already-present terminal state validation/phase bit check is excluded
+  from that gap list.

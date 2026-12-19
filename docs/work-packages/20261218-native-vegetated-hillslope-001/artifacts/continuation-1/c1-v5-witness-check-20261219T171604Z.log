@@ -1,0 +1,27 @@
+start=2026-12-19T17:16:04Z
+/workdir/openWEPP-ecohydrology-reset
+823d7442ced6ee59328038b9a86593a600109a6f
+68ee41153a87f8dbbd88e28806362d6cc430561109efc1ea12fb98d25619dc28  crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+68184c3c0d4459617ea44770a1cfd21f382f619ec7fbc894115097778e8bf534  crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+d2a8ae54501e74611cd37d8d30f081e918062fd5dfe0a5bf5a8c9fbc8fe028ff  crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+f230ed314ae6920ccdd3517ee652ef47e3fb3d446406de5cc769db69661380a0  crates/openwepp-runner/src/hillslope/supplied_native.rs
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0382]: borrow of partially moved value: `dto`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:4765:876
+     |
+4757 | ...to(dto.material)?;
+     |       ------------ value partially moved here
+...
+4765 | ...).any(|value| !value.is_finite()) || dto.subsurface_layers.iter().any(|layer| [layer.theta_m,layer.field_capacity_m,layer.upper_limit_m,layer.conductivity_m_s,layer.depth_m,layer.residual_theta,layer.frozen_depth_m,layer.frozen_water_m,layer.porosity,layer.field_capacity_theta,layer.coca,layer.lateral_conductivity_m_s].iter().any(|value| !value.is_finite())) || restored.serialize_checkpoint().map_err(DirectRuntimeError::NativeGroundAdmission)? != dto.consumer_checkpoint || restored.last_identity().map(|id| id.interval_id) != Some(24) || restored.last_end_time_s() != Some(86_400.0) || restored.consumed_interval_ids() != &expected_intervals || restored.dry_residue_custody_ids() != &expected_material_ids || material.history.len() != 1 || !v3_terminal_witness_matches(&inputs.expected_v5.terminal, &dto, &...
+     |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ^^^^ value borrowed here after partial move
+     |
+     = note: partial move occurs because `dto.material` has type `DirectNativeCroplandResidueCustodyV3Dto`, which does not implement the `Copy` trait
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 1 previous error
+end=2026-12-19T17:16:10Z
+exit=101

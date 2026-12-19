@@ -1,0 +1,66 @@
+QA/evidence review — continuation-1 restart custody driver
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence review)
+Scope: static review only of artifacts/validation/check_vegetated_restart_custody.py against
+compare_vegetated_restart.py, the Continuation 1 stated protocol, and
+SC-NATIVEPARAM-001 revision 24 / INV-NATIVEPARAM-023 V3 checkpoint requirements.
+Reviewed source identity: HEAD 823d7442ced6ee59328038b9a86593a600109a6f, with the
+documented dirty implementation present; the driver itself hashes to
+2a2496e8867cb14fa3fd323e71da446542c24eb5cbdf1c35fa5461ea123347ee.
+
+Static: inspected the full driver and comparator, current package continuation protocol,
+and the V3 trusted-checkpoint contract.  The driver correctly has a deliberately narrow
+claim: it demands successful candidate arms, a binary hash match, stop-after-commit with
+one external checkpoint-ready receipt, receipt-to-checkpoint digest equality, no successor
+day before resume, a fresh cloned-prefix positive control per arm, then 10 mutations per
+arm.  Each mutation snapshots all regular files in its run directory and requires exit 1,
+CLIHILL-E-020 or CLIHILL-E-021, and an unchanged snapshot.  Wrapper mutations recompute
+the supplied digest, so their rejection can legitimately be at wrapper/envelope admission;
+this is not evidence that deeper V3 semantic guards were reached.  The result limit states
+that boundary explicitly.  The snapshot is an appropriate file-atomicity predicate for this
+external driver, not a proof of in-memory rollback, final-state equality, fault/retry, or
+the core semantic mutation suite.
+
+Ran: no CLI simulation, rejection, or restart case was run by this reviewer.  The only
+available execution receipt is continuation-1/restart-custody-driver-syntax.json: --help
+exited 0 at 2026-12-19T16:41:44Z and records the same driver SHA.  Its stated limit is
+accurate: argument-parser/syntax evidence only.  It is not execution evidence for any of
+the 20 cases.
+
+Findings
+
+- MEDIUM — artifacts/validation/check_vegetated_restart_custody.py:33-42, 74-80.  The
+  required `positive_restart/comparison.json` is accepted solely on its binary SHA and two
+  booleans per arm.  `compare_vegetated_restart.py` writes neither candidate path/identity,
+  candidate execution-record hash, source/diff identity, nor the frozen input hashes into
+  that file.  Consequently a comparison from a different run with the same executable can
+  satisfy lines 39-42.  The subsequent clone control does compare daily day-1/day-2 bytes
+  against this candidate, but it does not compare its normalized final manifest/final-state
+  witness; the comparator's stronger manifest comparison is therefore not demonstrably the
+  comparison for this candidate.  This leaves a false-pass route for the stated prerequisite
+  “prior frozen positive candidate + fresh restart comparison,” and cannot support a
+  candidate-specific final-state parity claim.  Fix by emitting immutable candidate
+  provenance (at least execution.json hash, source/base/diff identity and both arm input
+  hashes) in comparison.json and requiring exact equality here; alternatively have this
+  driver independently verify the cloned control's normalized final manifest and a retained
+  final-state witness against the candidate.  Keep its narrow external-atomicity limit.
+
+Non-blocking debt/follow-ups
+
+- The generic typed-code predicate is appropriate for the explicitly limited external
+  harness, but actual results should retain the particular error detail per label.  It must
+  not be represented as proof that a specified deep V3 field/guard fired.
+- Empty-directory and metadata-only mutation is outside `snapshot()`'s file-hash predicate.
+  That is acceptable for the stated “unchanged files” claim; do not broaden the result to
+  full directory-tree or process-state atomicity without a stronger snapshot.
+- Actual V3 acceptance remains dependent on strict V5 readback, core semantic mutation
+  coverage, late hydraulic/publication/final-manifest rollback and exactly-one retry, and
+  the required fresh CLI workflows and dual review.  None is supplied by this syntax receipt.
+
+Bounded verdict
+
+REJECT AS-WRITTEN for candidate-specific use of the prior fresh-restart comparison; the
+MEDIUM provenance/final-state linkage finding needs correction and same-review QA
+verification.  Apart from that linkage, the driver’s declared external-trust/file-atomicity
+scope is readable, cohesive, and does not overclaim deep semantic proof.  No whole-package
+or restart acceptance is implied.

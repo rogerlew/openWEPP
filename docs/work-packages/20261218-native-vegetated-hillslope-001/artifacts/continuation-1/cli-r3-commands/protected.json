@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/cli_compare.py",
+    "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/release/openwepp-cli-hill",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/protected-cli-r3"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T21:06:32.609562+00:00",
+  "binary_sha256": "1b7b92c9b917147988de5bf2ceaa04e1fd98690a642daf18dc2a2fda171d20dd",
+  "exit": 0,
+  "end_utc": "2026-12-19T21:07:16.122426+00:00",
+  "binary_unchanged": true
+}

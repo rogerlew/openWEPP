@@ -1,0 +1,29 @@
+Primary correctness review — V3 runfile transaction correction verification 2
+UTC: 2026-12-19
+
+Static: same-review verification of the source-custody, standalone-schema, versioned-taxonomy, and protocol-duplication findings in `correctness-v3-transactions-1.txt` and `correctness-v3-transactions-fix1.txt`. Reviewed the current V3 runfile transaction slice only. This is not a full V5/science/package review.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus frozen `crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs` SHA-256 658a6404a714399019c6aa1115f58016a0b2b5c1a5c486c742798cd09971c649.
+
+Ran: no reviewer Cargo command. Inspected `root-transaction-review-fix1-20261219T202722Z`: 18/18 selected tests passed, 1,421 skipped, with source unchanged at the reviewed hash. Receipt SHA-256 bf74a470dd438921179eeeaf2049492bf8faebbd03f17d170f2fbf8626c41643. Receipt-output I/O failure is not in this matrix.
+
+Findings
+
+1. MEDIUM — substantial V2/V3 protocol duplication remains unresolved. The V3 branch (`supplied_native_runfile.rs:467-1190`) and V2 branch (`:1230-1970`) still independently implement hundreds of lines of envelope/marker/stage recovery, suffix admission, daily publication, and completion state transitions. `write_final_manifest_v3` at `:2330-2410` duplicates `write_final_manifest` at `:2413-2498` almost field-for-field. Shared argument, snapshot, error-mapping, existing-manifest and selected prefix helpers close demonstrated drift points, but they do not centralize the state machine or its visibility ordering. The targeted V3 tests are valuable; they are not a complete V2/V3 parity suite or an explicit justification for retaining two large protocol implementations. This finding remains blocking under the duplication policy because prior source-custody and taxonomy divergence already demonstrated the maintenance risk.
+
+2. MEDIUM — the new source-mutation tests prove rejection but do not yet prove recoverability from the same authenticated transaction. `supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility` (`:4212-4277`) mutates the runfile or supplied input, checks the binding error and visible-day/final state, but does not restore the exact original bytes and retry. The markerless arm also does not explicitly assert that the marker remains absent. `supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility` (`:4308-4345`) likewise stops after rejection. The original review explicitly required exact source restoration followed by successful retry. Add those retries, preserve the same authenticated daily bytes, assert final visibility only after restoration, and prove completed-suffix retry does not add solver/day execution.
+
+3. MEDIUM — trusted-receipt output failure remains an unexecuted transaction boundary. `emit_checkpoint_ready` runs before envelope/checkpoint/stage/transaction/marker persistence, which is the correct static order, but no fault injection forces receipt write/flush failure. Exercise that failure, prove no custody artifact or visible day is created and no candidate owner is installed, then retry successfully. The seven subprocess abort boundaries begin after the receipt and therefore do not cover this seam.
+
+Verified corrections
+
+- Snapshot rechecks are at both required visibility boundaries: immediately before markerless recovery/marker installation and immediately before final-manifest publication. The completed-suffix path returns through the same final recheck. Standalone `transaction.json` schema is checked even without an envelope.
+- `supplied_restart_option` now uses its caller-provided versioned surface for missing and duplicate resume/digest arguments. V3 legacy-sidecar rejection calls `parse_for(..., "supplied_native_v3")`. All V3 daily preview/publication and atomic persistence mappings in the reviewed branch use `sink_commit_wire(..., "supplied_native_v3")`; the remaining `map_err(sink_commit)` callsites are outside the V3 branch. The protected V1+V2 pointer conflict still reports `supplied_native_v2.both_pointers`.
+- The 18-test receipt executes markerless supplied/runfile mutation, ordinary final supplied/runfile mutation, authenticated-complete-suffix supplied/runfile mutation, envelope-absent foreign transaction schema, protected V1+V2 conflict, V3 duplicate/missing argument, V3 legacy-sidecar, and a V3 day-publication fault. Each rejection preserves the checked visible prefix/final state.
+- Existing abort/recovery and final-manifest stage/install tests still cover seven persisted boundaries, D0 restoration without replay, authenticated D1 completion, final retry without solver replay, and completed-run rejection.
+
+Residual risk and missing tests
+
+Complete the exact source-restoration retries and marker/no-replay assertions described above, and add the trusted-receipt I/O failure case. Substantial protocol duplication remains a separate maintainability/correctness blocker unless centralized or supported by an explicit retained-duplication justification and genuinely complete parity evidence. Later lint-only borrowing/style changes require their own hash/evidence identity; they do not alter this review's functional hash.
+
+Bounded verdict: the production source-custody, standalone-schema, and versioned-error corrections are ACCEPTED at the listed hash. Transaction acceptance remains HOLD for substantial V2/V3 duplication and the bounded recovery/receipt fault evidence gaps. No package acceptance is claimed.

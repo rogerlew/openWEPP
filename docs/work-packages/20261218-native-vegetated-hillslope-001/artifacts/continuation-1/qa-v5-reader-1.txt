@@ -1,0 +1,90 @@
+QA/evidence review — production V5 reader and checkpoint witness
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence review).
+Scope: static audit of production V5 reader/checkpoint-witness semantics in
+`supplied_native_publication.rs`; prior external-driver and test-coverage reviews
+are preserved and not repeated.
+Reviewed source identity: HEAD 823d7442ced6ee59328038b9a86593a600109a6f with
+the documented dirty implementation.  Current SHA-256s:
+- supplied_native_publication.rs:
+  b9c3f3a999a3a9b6dc7bcb355a599059496037a380220189da9aeab21e34c351
+- supplied_native_runfile.rs:
+  f657067ff5229a847430f31f6e706c12df2c45dc811085cc0844f74532de880c
+
+Findings
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1223-1372,
+  1377-1413.  V5 `binding`, `identity`, `initial_state`, `authoritative`,
+  `diagnostics`, and `residuals` are admitted merely as objects (1287-1289); the
+  V5 route does not deserialize or compare binding/identity to the publication
+  request, and the checkpoint witness never reads several of them.  A well-formed
+  V5 day can therefore substitute foreign run/date/source/binding custody or
+  arbitrary empty/contradictory accounting objects and pass `publish_native_day`;
+  most of those changes also pass `authenticated_v5_checkpoint_witness`.  This
+  violates NP25's closed full-V5 document, immutable published identity, and
+  compare-to-requalified-source requirement.  The reader must use a closed typed
+  grammar and bind all identity/source fields to the current requalified input and
+  wrapper/publication request, not only `sink_id`.
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1291-1299,
+  1377-1389.  V5 `requests` and `rain_receipts` receive only a length==24 check;
+  their entries, unique/chronological identities, forcing/provenance, receipt
+  mass/enthalpy/temperature, and association with the V5 day are never parsed or
+  reconstructed on this path.  An array of 24 JSON nulls passes this reader and
+  reaches the terminal witness, as do source-foreign but correctly sized entries.
+  That defeats complete source-day requalification and the retained external
+  request/receipt custody required before restore.  Reuse the strict envelope
+  readers or introduce equivalent V5 typed reconstruction and exact joins.
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:671-1045,
+  1391-1413.  `validate_v5_material` closes only a small subset of material
+  shape: pool names/order and non-standing `fact==1`, plus three flat-receiver
+  literals.  It does not type/domain-check or replay material `identity`, WCF
+  cells/support/factors, before/after pools, pre/post native state, operation
+  primitives, buried/root receivers, residuals, or receiver-to-operation/event
+  identities.  The checkpoint witness extracts only three receiver IDs and the
+  genesis management hash, so mutually inconsistent history or duplicated/omitted
+  receiver custody can reach restore under an otherwise valid JSON document.  This
+  is directly contrary to the NP25 requirement that full V5 material history and
+  material identities agree with the typed V3 checkpoint and the NG51/NP25
+  source-backed WCF/material reconstruction.  Require a closed material model and
+  independently reconstruct/join every retained material receiver/history operand
+  before returning the witness.
+
+- HIGH — crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:671-927,
+  1408-1413.  Biological/PMET/uptake validation is mostly local domain checking,
+  not the required cross-document custody.  For example, `initial_source.binding`,
+  date and crop strings are not validated or joined to `prior`/the requalified
+  management source; PMET source label/key/UTF-8/witness strings have no semantic
+  relationship to the selected source; uptake may be an empty array and is not
+  joined to native layer count, root overlap, Plant edges or external enthalpy;
+  and the reader does not compare the complete V5 post/prior/seed lineage against
+  the source day's biology.  The witness only carries post biology, seed Ws/date,
+  parameters/state and three IDs.  Thus a finite, locally in-range but
+  source-foreign V5 biology/PMET/uptake record can pass.  NP25 requires the parsed
+  biological source, shared PMET witness, actual layer withdrawals and exact
+  seed/source joins, so these need typed reconstruction and equality checks.
+
+Non-blocking debt/follow-ups
+
+- The existing duplicate-free JSON parser and top-level V5 field set are useful
+  syntax protections.  They do not close nested semantic grammar; do not describe
+  `validate_sink_header` as a strict V5 reader until the joins above are present.
+- The focused component test that feeds newly rendered D0 bytes to the witness is
+  useful positive evidence (subject to its separately recorded sufficient-arm
+  source-hash defect), but it cannot exercise the omitted semantic cases because
+  a producer-generated record is self-consistent.
+
+Static: reviewed SC-NATIVEPARAM-001 Revision 24's trusted CheckpointV3 and
+INV-NATIVEPARAM-023, with current Revision 25/NG51 WCF clarification.  The
+binding obligations require a closed V5 document, full parsed biological/material
+history, all-source requalification, immutable prefix verification, native codec
+and history/seed/receiver agreement before any restore.  These findings identify
+missing implementation joins, not new acceptance predicates.
+
+Ran: no Cargo, CLI workflow, reader test, or simulation was run by this reviewer.
+
+Bounded verdict: reject the present production V5 reader/checkpoint-witness path
+as strict V5 acceptance authority.  The four HIGH semantic gaps must be closed
+with well-formed semantic mutation tests and same-review verification before a
+restart can claim full V5 re-admission.

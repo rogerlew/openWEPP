@@ -1,0 +1,31 @@
+Primary correctness review — V3 flat material-ID codec fix verification 4
+UTC: 2026-12-19
+
+Static: reviewed only the frozen additive native-consumer flat-ID codec, Direct's dual-set history joins, legacy V1/V2 wire isolation, and WCF layer-index domain correction. Previously accepted source/terminal work and the separately assigned dated-history/full-V5 corrections were not re-reviewed.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus dirty files at the source hashes frozen in `root-v3-codec-20261219T180115Z/receipt.json`:
+
+- crates/openwepp-hillslope-orchestrator/src/native_ground.rs SHA-256 946f7861f76f8368f0b39a7652038387a493314347eec273917cfbdfe1e5170b
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs SHA-256 c66983655055f896a659aeae96689ffe0ec9ba745901da6dc4ef4fb6c8702f7a
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs SHA-256 b78e2a56f9369f6a4780f93f6ec03b374f4a81278b75f166b012478c554fab2b
+- crates/openwepp-runner/src/hillslope/supplied_native.rs SHA-256 b1f6b9eadc48bd37f0146d78f4055b88cdc7bda6ae9ad8dc76b79238f16d1ca5
+
+Ran: no reviewer Cargo command. Inspected package receipt SHA-256 f3f80afecb2145fa2261a8e5b5540f40a401006730488b8ca42e24c525705726. It records the exact locked nextest filter covering runner V3 first-midnight restore, native checkpoint tests, unoccupied legacy compatibility, dry-residue behavior and constructor-size layout; exit 0, source unchanged. Parent reports the selected run as 11 passed/1413 skipped. This is focused positive/legacy-regression evidence, not the missing/duplicate/foreign ID mutation matrix.
+
+Findings
+
+1. MEDIUM — V1/V2 restore admits the new V3-only `flat_dry_residue_custody_ids` field and then silently drops it on reserialization. In `native_ground.rs:2179-2183`, the version<=2 guard rejects only `dry_residue_custody_ids`; the new flat field is a known field of `NativeGroundCheckpointDto`, so `deny_unknown_fields` does not reject it. The V1 prohibited-field list at :2198-2205 also omits it, flat-set validation at :2308-2317 runs only for version 3, and the final version-custody guard at :2375-2383 checks only generic-cold state. Therefore a version-1 or version-2 document containing a nonempty flat-only set returns a consumer with hidden V3 custody at :2393. `serialize_checkpoint` then selects V1/V2 because the all-receiver set is empty and uses the frozen legacy DTO which omits the flat field, losing the accepted state. This is version-grammar drift and a non-roundtripping public codec even though ordinary producer-generated V1/V2 bytes remain unchanged. Require fail-closed rejection of the V3-only field for legacy versions and a focused negative; the current compatibility positives cannot detect this malformed-field admission.
+
+2. MEDIUM — executed mutation evidence for the new dual-ID semantics and WCF index boundary is absent. The frozen suite proves normal dry-event/checkpoint/owner paths and legacy positive bytes, but it does not demonstrate omitted/duplicate/source-foreign `flat_dry_residue_custody_ids`, mismatch between flat-only and all-receiver sets, unchanged owner after those failures, or WCF layer-index `-0.0`, fractional, nonfinite and out-of-u32-range rejection. Static guards are present, but the package request explicitly requires negative ID vectors before acceptance.
+
+Verified static portions
+
+- Runtime exactly-once custody is not weakened. `consume_dry_residue_event` checks the flat, root and buried IDs against the existing all-receiver set before mutation; after all physics/closure checks succeed it inserts the flat custody ID into both sets and root/buried IDs only into the all-receiver set. All three remain globally collision-protected, while the new set is exactly the NP25 flat identity view.
+- V3 serialization carries both ordered set projections. V3 restore rejects duplicate or empty entries in both sets and requires the flat-only set to be a subset of the all-receiver set. Direct then independently reconstructs all three receiver IDs and flat-only IDs from the validated material history and requires exact equality for each set before owner installation. Thus omitted, extra or source-foreign IDs cannot pass the enclosing V3 restore.
+- Missing V3 flat-only field fails closed despite its serde default: version 3 requires the reconstructed flat set to be nonempty. Duplicate entries fail the vector-versus-set cardinality check. Direct's full-frame transaction remains before-install for these checks.
+- Ordinary V1/V2 serialization remains byte-isolated through the pre-existing frozen `NativeGroundCheckpointV1Dto` and `NativeGroundCheckpointV2Dto`; the new member is emitted only through the V3 DTO path. The selected compatibility tests support producer-byte preservation. Finding 1 is specifically malformed legacy restore admission.
+- The WCF index correction closes the identified exact-domain risk. Before casting, restore rejects every nonfinite row member, index negative zero by bits, negative values, values above `u32::MAX`, and fractional values. Every remaining integer in the admitted range is exactly representable for this cast; canonical WCF replay subsequently requires the expected layer index. No fractional/truncation bypass remains statically.
+
+Residual risk and bounded verdict
+
+The additive V3 dual-set design satisfies NP25's distinct flat material-ID view while retaining NG50/NG51 all-receiver exactly-once protection, and the WCF index guard is statically correct. The frozen cut is not accepted because finding 1 leaves legacy version grammar non-roundtripping and finding 2 leaves the required ID/WCF negative evidence absent. Previously known out-of-scope history/full-V5 blockers remain unchanged.

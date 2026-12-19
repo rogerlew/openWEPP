@@ -1,0 +1,117 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.20s
+────────────
+ Nextest run ID bc280280-0ba0-48c4-9e38-b1763ea11b01 with nextest profile: default
+    Starting 21 tests across 21 binaries (1412 tests skipped)
+        FAIL [   2.566s] (18/21) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 2.56s
+
+  stderr ───
+    {"checkpoint_sha256":"521056d52784ec97eb4f503568dfe4c08b9a36258ece444b04185692520a06e9","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days' (3745150) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4073:13:
+    assertion failed: error.to_string().contains("injected final-manifest")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 3 tests still running
+        FAIL [  13.145s] (21/21) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_recovers_successor_without_day_zero_replay
+  stdout ───
+
+    running 1 test
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_child ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_child
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 0.06s
+
+    test hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_recovers_successor_without_day_zero_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_recovers_successor_without_day_zero_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 13.14s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_child' (3745168) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3960:18:
+    V3 child resume: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v3.restart_wrapper" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_recovers_successor_without_day_zero_replay' (3745152) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4024:13:
+    envelope resume succeeds
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  13.160s] 21 tests run: 19 passed, 2 failed, 1412 skipped
+        FAIL [   2.566s] (18/21) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 2.56s
+
+  stderr ───
+    {"checkpoint_sha256":"521056d52784ec97eb4f503568dfe4c08b9a36258ece444b04185692520a06e9","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days' (3745150) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4073:13:
+    assertion failed: error.to_string().contains("injected final-manifest")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  13.145s] (21/21) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_recovers_successor_without_day_zero_replay
+  stdout ───
+
+    running 1 test
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_child ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_child
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 0.06s
+
+    test hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_recovers_successor_without_day_zero_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_recovers_successor_without_day_zero_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 364 filtered out; finished in 13.14s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_child' (3745168) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3960:18:
+    V3 child resume: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v3.restart_wrapper" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_recovers_successor_without_day_zero_replay' (3745152) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4024:13:
+    envelope resume succeeds
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

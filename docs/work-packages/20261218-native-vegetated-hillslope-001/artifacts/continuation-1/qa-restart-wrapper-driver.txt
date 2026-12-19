@@ -1,0 +1,43 @@
+QA/evidence same-review addendum — positive V3 wrapper envelope
+
+Reviewer: /root/qa_c1 (same independent complementary QA/evidence reviewer)
+Scope: bounded review of the new wrapper-envelope predicate in
+artifacts/validation/compare_vegetated_restart.py only.  Earlier negative-harness
+fix acceptance in qa-restart-custody-driver-fix1.txt is unchanged.
+Reviewed source identity: HEAD 823d7442ced6ee59328038b9a86593a600109a6f with
+the documented dirty implementation.  Comparator SHA-256:
+a59e71bde8db30671fb94da87e6f5e86f9f9f11bb7e5e34c6c6459a1da3f6e58.
+
+Findings
+
+- None.  The exact 14-key set at
+  artifacts/validation/compare_vegetated_restart.py:89-92 equals the canonical
+  `CheckpointV3` outer wrapper in SC-NATIVEPARAM-001 Revision 24's V3 trusted
+  checkpoint section: `schema`, `version`, `binding`, `runfile_sha256`,
+  `supplied_json_sha256`, `management_sha256`, `sidecar_sha256`, `hydraulics`,
+  `committed_day`, `native_midnight_bytes`, `committed_daily`, `published`,
+  `next_day_seed`, and `committed`.  It additionally requires the canonical
+  schema literal, version 3, and JSON boolean `committed is True`, immediately
+  after the independently emitted external receipt hash matches the checkpoint
+  bytes and before the positive resume.  A current debug/invented outer envelope
+  cannot therefore be accepted by this positive comparator.
+
+Non-blocking debt/follow-ups
+
+- This is deliberately an outer-envelope assertion only.  It does not validate
+  nested field domains, the typed midnight codec, bindings, all-source
+  requalification, or other semantic restart requirements; those retain their
+  existing strict-reader/core/workflow obligations.
+
+Static: inspected the changed predicate, the actual SC-NATIVEPARAM-001 Revision
+24 CheckpointV3 definition and INV-NATIVEPARAM-023.  Revision 25's WCF
+clarification does not change this wrapper shape or add acceptance predicates.
+
+Ran: no restart pair, CLI simulation, Cargo, or wrapper rejection was run.
+Inspected continuation-1/restart-wrapper-driver-syntax.json: `--help` exited 0
+at 2026-12-19T16:59:02Z and records the exact comparator SHA above; its explicit
+limit is AST/help only and the new check is unexercised.
+
+QA pass: this bounded comparator addition correctly enforces the canonical closed
+outer CheckpointV3 envelope without claiming nested semantic validation or runtime
+acceptance.

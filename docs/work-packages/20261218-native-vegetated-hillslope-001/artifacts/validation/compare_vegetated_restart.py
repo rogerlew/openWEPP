@@ -27,6 +27,9 @@ def main():
     candidate = args.candidate.resolve()
     out = args.destination.resolve()
     record = json.loads((candidate / 'execution.json').read_text())
+    candidate_identity = dict(execution_sha256=sha(candidate / 'execution.json'), base=record['base'], head=record['head'], source_diff_sha256=record['source_diff_sha256'], inputs={arm: record['arms'][arm]['inputs'] for arm in ('limited', 'sufficient')})
+    driver = Path(__file__).resolve()
+    driver_sha = sha(driver)
     require(record['source_unchanged'] and record['retained_binary_unchanged'], 'Candidate source/binary freeze failed')
     require(all(record['arms'].get(arm, {}).get('exit') == 0 for arm in ('limited', 'sufficient')), 'Both uninterrupted arms must succeed')
     binary = candidate / 'openwepp-cli-hill'
@@ -83,6 +86,10 @@ def main():
         checkpoint = only(run, 'native-days/*/lane-000/day-1.restart.json')
         digest = receipt['checkpoint_sha256']
         require(sha(checkpoint) == digest, 'Checkpoint disagrees with external digest')
+        wrapper = json.loads(checkpoint.read_text())
+        required_fields = {'schema', 'version', 'binding', 'runfile_sha256', 'supplied_json_sha256', 'management_sha256', 'sidecar_sha256', 'hydraulics', 'committed_day', 'native_midnight_bytes', 'committed_daily', 'published', 'next_day_seed', 'committed'}
+        require(set(wrapper) == required_fields, 'CheckpointV3 closed wrapper fields differ from contract')
+        require(wrapper['schema'] == 'openwepp.supplied-native-ground.checkpoint' and wrapper['version'] == 3 and wrapper['committed'] is True, 'Wrong CheckpointV3 schema/version/commit state')
         require(not list(run.glob('native-days/*/lane-000/day-2*')), 'Stop executed successor day')
         prefix = {str(path.relative_to(run)): sha(path) for path in run.glob('native-days/*/lane-000/day-1*') if path.is_file()}
         extra = ['--supplied-native-resume', str(checkpoint), '--supplied-native-checkpoint-sha256', digest]
@@ -98,7 +105,8 @@ def main():
         require('restart_completed' in stderr, 'Replay failed for an unexpected reason')
         require(completed == snapshot(run), 'Completed replay mutated files')
         summary.append(dict(arm=arm, daily_bytes_equal=True, prefix_unchanged=True, completed_replay_rejected=True))
-    (out / 'comparison.json').write_text(json.dumps(dict(binary_sha256=binary_sha, results=summary, limits='Exact bytes establish successor state identity; scientific reconstruction and fault injection are separate checks'), indent=2) + '\n')
+    require(sha(candidate / 'execution.json') == candidate_identity['execution_sha256'] and sha(driver) == driver_sha, 'Candidate execution record or driver changed')
+    (out / 'comparison.json').write_text(json.dumps(dict(binary_sha256=binary_sha, candidate_identity=candidate_identity, driver_sha256=driver_sha, results=summary, limits='Exact bytes establish successor state identity; scientific reconstruction and fault injection are separate checks'), indent=2) + '\n')
     print(json.dumps(summary))
 
 

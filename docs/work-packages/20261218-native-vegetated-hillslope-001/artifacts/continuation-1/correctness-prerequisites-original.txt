@@ -1,0 +1,31 @@
+Static: Reviewed HEAD `823d7442ced6ee59328038b9a86593a600109a6f` plus dirty files at these hashes:
+
+- `00_core_frames.rs` `27f29c18…`
+- `supplied_native.rs` `4fabb289…`
+- `direct_runtime_r4pqz.rs` `5df4b9c2…`
+- `impact-map.json` `d720fa4a…`
+- `run_scientific.py` `24c29901…`
+- `run.sh` `6c8be57d…`
+
+Ran: JSON parse and duplicate impact-map entry-ID checks passed. No Cargo commands or edits.
+
+Findings:
+
+1. HIGH — validation-driver custody is not frozen. `run_scientific.py:15-22` excludes the package except selected fixtures, thereby excluding both validation drivers. It records only its own initial hash and never rechecks it (`:31,44-48`); `run.sh:49,76-80` freezes neither driver. An unstaged driver change during qualification can still produce `source_unchanged`/`source-freeze` PASS.
+
+2. MEDIUM — `run.sh:5-6` combines hardcoded gate base `823d7442…` with an unchecked dynamic `source_base=HEAD`. Invocation from another HEAD would capture against one base while whitespace/admission/placeholder gates assess another.
+
+3. MEDIUM — [00_core_frames.rs](/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3753) still performs a second physical-line PMET parse after canonical strict parsing. Blank lines accepted by the canonical parser are counted as invalid local rows, so the prior false-rejection/duplicated-grammar finding remains open.
+
+4. MEDIUM — [supplied_native.rs](/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1358) still computes `water_year` using unchecked `year + 1`. An October–December `i32::MAX` date can panic under checked overflow before returning the typed `utc_date` rejection.
+
+Verified corrections:
+
+- Runner PMET conversion now uses only the canonical strict parser and preserves exact Kcb/RAWp/line/label values.
+- V3 successor comparison uses `checked_add(1)`.
+- The new R4P/Q/Z impact-map binding is structurally valid, critical-risk, and bound to `SC-NATIVEGROUND-001` plus the native-ground hard-invariant gate.
+- The revised diff selection captures staged and unstaged production/build inputs while avoiding recursive capture of published package evidence.
+
+Residual tests needed: canonical PMET sidecar containing blank lines through core admission; upper-year typed calendar rejection; deliberate driver mutation and wrong-HEAD/base rejection tests.
+
+Bounded verdict: prerequisite acceptance remains blocked by findings 1–4. Known D stop/resume and strict-V5 holds were not re-reviewed.

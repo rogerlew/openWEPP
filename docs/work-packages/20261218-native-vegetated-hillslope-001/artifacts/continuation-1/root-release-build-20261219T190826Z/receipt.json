@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/workdir/tmp-c1\nexport CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery\nexec tools/dev/heavy \"$@\"",
+    "bash",
+    "cargo",
+    "build",
+    "--locked",
+    "--release",
+    "-p",
+    "openwepp-runner",
+    "--bin",
+    "openwepp-cli-hill"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-19T19:08:26.541647+00:00",
+  "head": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "source_before": "c3b087f2e8444ede8c6ee2be0b7b10fd49d64626ebeb5dc0d849aaf59fd405ba",
+  "outer_TMPDIR": "/workdir/tmp-c1",
+  "exit": 0,
+  "end_utc": "2026-12-19T19:09:44.326551+00:00",
+  "source_after": "c3b087f2e8444ede8c6ee2be0b7b10fd49d64626ebeb5dc0d849aaf59fd405ba",
+  "source_unchanged": true,
+  "binary": {
+    "path": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/release/openwepp-cli-hill",
+    "sha256": "3fa7f82ca2e6d74e48ceb9c63a971a1bddb5167c95e665fae84a9e2f33ed28f2",
+    "size": 108172680,
+    "mtime_ns": 1797707384248990929
+  }
+}

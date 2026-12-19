@@ -1,0 +1,16 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: mismatched closing delimiter: `}`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1588:74
+     |
+1586 |     for key in ["internal_owner_debits_j_m2", "internal_receiver_credits_j_m2"] {
+     |                                                                                 - closing delimiter possibly meant for this
+1587 |         let expected = layers.checked_sub(1).ok_or_else(bad)?;
+1588 |         if hour.get(key).and_then(serde_json::Value::as_array).is_none_or(|items| items.len() != expected || items.iter().any(|ite...
+     |                                                                          ^ unclosed delimiter
+1589 |     }
+     |     ^ mismatched closing delimiter
+
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --package openwepp-hillslope-orchestrator --locked` exited with code 101

@@ -1,0 +1,132 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: struct `DirectNativeCroplandResidueCustodyV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:587:8
+    |
+587 | struct DirectNativeCroplandResidueCustodyV3Dto {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `DirectNativeMaterialDayV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:610:8
+    |
+610 | struct DirectNativeMaterialDayV3Dto { identity: DirectNativeMaterialIdentityV3Dto, event: DirectNativeMaterialEventV3Dto, precipita...
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `DirectNativeMaterialReceiversV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:613:8
+    |
+613 | struct DirectNativeMaterialReceiversV3Dto { flat_id: String, flat_lineage: String, flat_mass: f64, flat_enthalpy: f64, flat_pools: ...
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `DirectNativeMaterialIdentityV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:616:8
+    |
+616 | struct DirectNativeMaterialIdentityV3Dto { source_id: String, provider_id: String, tile_id: String, area_id: String, calendar_date:...
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `DirectNativeMaterialEventV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:619:8
+    |
+619 | struct DirectNativeMaterialEventV3Dto { report: crate::native_ground::NativeGroundDryResidueEventReportV3Dto, parameters_before: cr...
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `export_v3_dto` and `restore_v3_dto` are never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:622:8
+    |
+621 | impl DirectNativeCroplandResidueCustody {
+    | --------------------------------------- associated items in this implementation
+622 |     fn export_v3_dto(&self) -> Result<DirectNativeCroplandResidueCustodyV3Dto, DirectRuntimeError> {
+    |        ^^^^^^^^^^^^^
+...
+647 |     fn restore_v3_dto(dto: DirectNativeCroplandResidueCustodyV3Dto) -> Result<Self, DirectRuntimeError> {
+    |        ^^^^^^^^^^^^^^
+
+warning: associated items `from_day` and `into_day` are never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:663:8
+    |
+662 | impl DirectNativeMaterialDayV3Dto {
+    | --------------------------------- associated items in this implementation
+663 |     fn from_day(day: &DirectNativeMaterialDay) -> Self {
+    |        ^^^^^^^^
+...
+668 |     fn into_day(self) -> Result<DirectNativeMaterialDay, DirectRuntimeError> {
+    |        ^^^^^^^^
+
+warning: struct `NativeMaterialCustodyV3Dto` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:118:19
+    |
+118 | pub(crate) struct NativeMaterialCustodyV3Dto {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:142:19
+    |
+125 | impl NativeMaterialCustody {
+    | -------------------------- associated items in this implementation
+...
+142 |     pub(crate) fn history_len(&self) -> usize {
+    |                   ^^^^^^^^^^^
+...
+146 |     pub(crate) fn history_input(&self, index: usize) -> Option<NativeMaterialTransitionInput> {
+    |                   ^^^^^^^^^^^^^
+...
+150 |     pub(crate) fn history_pools_after(&self, index: usize) -> Option<[NativeMaterialSplitMass; 5]> {
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+204 |     pub(crate) fn export_v3_dto(&self) -> Result<NativeMaterialCustodyV3Dto, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^
+...
+217 |     pub(crate) fn restore_v3_dto(
+    |                   ^^^^^^^^^^^^^^
+...
+235 |     pub(crate) fn serialize_v3_checkpoint(&self) -> Result<Vec<u8>, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+...
+243 |     pub(crate) fn restore_v3_checkpoint(bytes: &[u8]) -> Result<Self, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `NativeGroundDryResidueEventReportV3Dto` is never constructed
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3512:19
+     |
+3512 | pub(crate) struct NativeGroundDryResidueEventReportV3Dto {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `NativeGroundDryResidueEventV3Dto` is never constructed
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3528:19
+     |
+3528 | pub(crate) struct NativeGroundDryResidueEventV3Dto {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `NativeGroundMassOnlyMaterialReceiverV3Dto` is never constructed
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3538:19
+     |
+3538 | pub(crate) struct NativeGroundMassOnlyMaterialReceiverV3Dto { pub receiver_id: String, pub receiver_lineage: String, pub mass_kg_m...
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `parameters_from_dto` is never used
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3921:15
+     |
+3921 | pub(crate) fn parameters_from_dto(dto: NativeGroundParametersDto) -> Result<NativeGroundParameters, NativeGroundError> {
+     |               ^^^^^^^^^^^^^^^^^^^
+
+warning: function `dry_residue_report_to_v3_dto` is never used
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3937:15
+     |
+3937 | pub(crate) fn dry_residue_report_to_v3_dto(report: &NativeGroundDryResidueEventReport) -> NativeGroundDryResidueEventReportV3Dto {
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `dry_residue_report_from_v3_dto` is never used
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:3945:15
+     |
+3945 | pub(crate) fn dry_residue_report_from_v3_dto(dto: NativeGroundDryResidueEventReportV3Dto) -> Result<NativeGroundDryResidueEventRep...
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 15 warnings
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.15s

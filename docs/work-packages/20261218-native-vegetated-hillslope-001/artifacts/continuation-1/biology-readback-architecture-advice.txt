@@ -1,0 +1,68 @@
+Static — biology/PMET readback architectural advice, 2026-12-19.
+Role: /root/hourly_reconstruction_advice_c1, named in-package adviser; NOT independent acceptance review.
+Inspected /workdir/openWEPP-ecohydrology-reset source and the corrected biology-source-join-map.txt. Source references identify this moving working-tree cut. No Cargo, solver, growth workflow or accepted-day execution was run. Only this advisory artifact was written. Recommendations require principal adoption and existing independent review; they do not relax any required semantics.
+
+Recommendation: use a narrow pure historical verifier over a closed typed V5 biology record, fresh qualified source, and an authenticated predecessor seed. Do not manufacture an accepted Direct result/audit or add a full growth checkpoint.
+
+1. Pure reconstruction versus accepted-day replay
+
+NP24 requires the selected shared annual calculation from sealed prior state/Ws and parser-derived management/weather. NP25 requires initial-source, predecessor-seed, actual post-growth root/LAI, PMET and Plant correspondence. Its restart prohibition is against reexecuting/republishing an accepted prefix; its next-seed rule copies the actual poststate rather than advancing growth again. My architectural reading is that evaluating canonical pure equations solely to check historical operands is permitted. It neither advances the model clock nor replaces the authenticated actual poststate with a new trajectory. This is a recommendation interpreting the existing authority, not an acceptance verdict.
+
+Existing reusable path:
+- DirectNativeInitialBiologyReceipt::annual_growth_inputs(state_before, water_stress, qualified_weather), 00_core_frames.rs:376-400, selects the dated management source and constructs DeferredEtDemand inputs without changing an owner.
+- DirectGrowthInputs<DeferredEtDemand>::compute_annual_biology(), growth.rs:1283-1286, invokes the existing pure biological calculation at :1249-1277; it has no legacy ET attachment. Its returned nine-state surface and diagnostics are sufficient to check the published prior/post, PAR, potential biomass increment, temperature stress and regulator. Actual biomass delta remains post.live_biomass-prior.live_biomass; retain the adopted zero-senescence predicate and existing unsupported-action guards.
+- prepare_supplied_native_annual_biology(), 03_executor.rs:1872-1992, shows the canonical composition, but is a frame/seal API and should not be the fresh reader's entrypoint. Expose a narrow typed validation wrapper around the pure receipt/input functions, returning success or a historical verification value, not an accepted-day seal. Never call run_supplied_native_v3_daily_packet for readback, install reconstructed growth, consume IDs, or attach legacy downstream ET.
+
+2. Minimum source and previous-day API
+
+The verifier needs: the freshly parsed and bound initial management receipt; fresh qualified dated weather (including source year/day-of-year, all monthly temperatures and soil depth); parsed PMET sidecar/source association; a typed current V5 vegetation record; and a typed authenticated predecessor seed when day>0. Reuse strict source preparation in supplied_native.rs:276-317 and v3_pmet_source rather than add a caller RootDemand.
+
+Day0 prior Bio9/Ws must equal the fresh modeled-cold-start receipt, including binding, initial date, management digest/OFE/crop and unit stress. Day>0 prior Bio9/Ws must equal the immediately previous immutable V5 next_day_seed; check predecessor run/lane/date/day identity and current date against that seed. The predecessor must come from authenticated retained sink/manifest bytes, not a seed supplied by the current document and not a reconstructed accepted day. Current next_day_seed copies verified post/final Ws and the canonical next date bitwise. No predecessor argument is needed for the existing D0-only first-midnight restart, but publication/readback for D1 still needs the predecessor join.
+
+Suggested API shape (names illustrative): validate_v5_biology_history(source_receipt, qualified_weather, current_typed_record, predecessor: Option<&AuthenticatedV5Day>) -> Result<ValidatedV5Biology, TypedError>. This is a narrow internal typed admission boundary; no Value/digest-only witness and no newly serialized checkpoint fields. A shared typed projection can also serve publication-side checks against the real sealed result.
+
+3. PMET atmospheric numerics are reconstructable
+
+NP24 explicitly directs use of existing pure atmospheric equations and actual post-growth canopy height (SC-NATIVEPARAM-001:1348-1363). derive_pmet_atmospheric(), evapotranspiration.rs:643+, is already public and pure. Supply the source date-derived day-of-year, radiation_mj_m2/0.04184, source wind/dew/Tmax/Tmin/latitude/elevation/Kcb, and the VERIFIED post-growth height/LAI/root depth, exactly as 03_executor.rs:1950-1970 does. Compare radpot, pressure, vapor pressure, RH, reference wind, ETo, adjusted Kcb and radiation conversion. Bind all sidecar bytes/digest, selected record key, management crop, line index/label, Kcb/rawp and provenance. Bind management_pltol to the operative parsed input's plant_tolerance; do not substitute the V1/V2 RootDemand field. Preserve canonical witness lineage v3-sidecar:{sidecar_sha256}.
+
+The earlier join-map's corrected limitation remains true that fresh restore has no sealed accepted result. However, its suggestion that atmospheric values can only be compared with retained biology is too restrictive: once pure biology reconstruction verifies the poststate, the existing atmospheric function independently checks those derived values without an accepted owner.
+
+4. Uptake and demand have DIFFERENT hydraulic stages
+
+This is a material limitation, not permission to accept shape-only semantics. bind_native_demand_and_pore_cap (subsurface.rs:1880-1922) computes demand after ingress/percolation but BEFORE pore cap. Drain/lateral/top-saturation occur later; SWU occurs at :2080-2088. NativePmetLayerUptakeAudit.pre_liquid is the latter pre-SWU stage, explicitly documented at native_pmet.rs:1134-1140. pmet_demand/root_domain (:1020-1090) depends on water availability at the earlier demand stage. Therefore neither daily initial water nor published pre-SWU liquid is an interchangeable demand operand.
+
+Fresh input alone cannot independently predict potential_demand_m, pre-SWU liquid/ice, actual uptake or Plant enthalpy: these are actual evolved hydraulic results. Retained authenticated V5 operands are the historical evidence. They still require semantic joins:
+- all N aligned rows, source immutable depth/porosity/residual/FC/UL, phase/domain validation and correct source-reference conventions;
+- canonical root overlap from verified post-growth root depth and qualified geometry, respecting zero-demand/inactive branch behavior;
+- potential/actual SWU arithmetic in source order, using prior ACTUAL withdrawals, canonical management tolerance, tiny-uptake threshold and inactive-layer zero rules (native_pmet.rs:1105-1206); use a pure shared validator if source operands can be recovered faithfully;
+- actual transpiration is the canonical ordered uptake accumulation; final Ws follows the existing zero-demand threshold or actual/demand branch (:1201-1206), with no new threshold;
+- positive actual uptake iff one matching hour24 Plant egress, mass=actual*1000, correct donor/receiver/layer and retained packet enthalpy; zero uptake has no Plant edge and the emitted zero enthalpy convention;
+- complete native local/whole-day closures and packet debit/credit correspondence remain required independently of biology reconstruction.
+
+Do not call the staged PMET plan or a hydraulic solver merely to fabricate the missing expected audit. Do not infer exact upstream operands by unchecked reverse floating-point arithmetic (published pre_liquid was multiplied by1000; dividing back is not generally a bitwise inverse). A proof that retained ordered hydraulic edges and phases reconstruct the demand-stage and pre-SWU operands has NOT been established by this bounded inspection. If needed for the required claim, keep that specific semantic obligation open and derive it from existing retained operands under the canonical stage order; do not substitute pre-SWU water, add a new checkpoint, or claim source-independent demand/uptake qualification from internal equalities alone.
+
+Acceptance implications: pure biology plus atmospheric reconstruction can close substantially more than source/hash/shape joins, while predecessor and actual hydraulic custody necessarily bind authenticated historical V5 records. Full biology/PMET acceptance still needs current positive/poison execution and the existing independent reviewers. Remaining decision for root is the bounded implementation route for demand-stage/SWU operand reconstruction; missing evidence is not a contract waiver or proof of impossibility.
+
+Follow-up: exact accessible entrypoints and operand sufficiency
+
+Already public orchestrator APIs are DirectNativeInitialBiologyReceipt::from_managed_inputs(&management, ofe_index) (:234), bind_v3_management_source (:244), and DirectGrowthInputs<DeferredEtDemand>::compute_annual_biology(). The receipt's annual_growth_inputs(prior, Ws, &DirectNativeAnnualGrowthWeather) remains pub(crate), so a small orchestrator-owned historical verifier can call it without widening the raw-input API. The runner's existing pub(crate) v3_pmet_source(&PmetAtmosphereV3), supplied_native.rs:980, supplies the qualified PMET source. Reuse existing weather construction for source_year, runtime_day_of_year, calendar_date, day_index, true radiation, monthly vectors and soil depth; do not invent calendar/year mappings.
+
+One bounded orchestrator wrapper can take (&fresh_receipt, expected_prior: DirectGrowthStateSurface, expected_prior_ws: f64, &qualified_weather, &typed_record) and compare pure biological results plus atmosphere. The runner must establish expected_prior/expected_prior_ws from the source or authenticated predecessor BEFORE this call. The wrapper must also preserve the route's annual/action/senescence eligibility predicates; pure generic annual support alone is not authorization to broaden V3.
+
+Exact atmosphere call:
+derive_pmet_atmospheric(weather.runtime_day_of_year,
+    weather.radiation_mj_m2 / 0.04184,
+    source.wind10m_m_s, source.dew_point_c,
+    weather.temperature_max_c, weather.temperature_min_c,
+    source.latitude_degrees, source.elevation_m, source.kcb,
+    verified_post.canopy_height_m, verified_post.leaf_area_index,
+    verified_post.root_depth_m, None).
+Use None for radpot to preserve source sunmap computation. Compare all emitted atmospheric fields, not just ETo. Management pltol comes from the same constructed inputs.plant_tolerance.
+
+Closed V5 is NOT a demonstrated lossless encoding of the pre-cap demand view. It retains (a) whole-hour thermal-pre/transport-post endpoints, (b) integrated thermal/transport phase and conductive receipts, (c) hydraulic edges with mass/energy and source/sink labels, and (d) pre-SWU audit liquid converted from working metres to kg/m2. It does not retain the original anchored/scratch liquid bits at the demand boundary, nor root_domain.actual_mm (Ar) computed there. Edge source/sink labels help identify stages, but do not restore lost floating-point operands. Original hydraulic amount_m is published as mass=amount_m*1000; pre-SWU liquid is likewise multiplied by1000. Inverting these multiplications, subtracting later debits from rounded stage endpoints, or recovering an intermediate thermal endpoint from integrated receipts is not generally an exact binary64 inverse. No existing exact decoder was found or verified in this bounded task.
+
+The precise demand-stage missing witness for the pure pmet_demand calculation is its actual root-zone available water Ar (native_pmet.rs root_domain), or equivalently the original per-layer demand-stage working liquid/anchor operands with their ordered ingress/percolation updates. TAW is a separate source-geometry/FC/root-overlap calculation; it must not be confused with Ar. Binding Ar itself to the native trajectory additionally requires authenticated stage custody or a proven lossless derivation. NP24/25's prohibition on caller-selected demand and its full-source/actual-native semantics prevent calling a retained demand value independently reconstructed merely because its downstream actual/demand stress ratio matches.
+
+For SWU, published audit pre_liquid supports retained-stage checks but is not automatically the exact original liquid_m operand. Exact re-evaluation of source arithmetic therefore needs an established representation-preserving route for those operands too. Native_pmet.rs labels its planning arithmetic explicitly as unable to manufacture receipts/provenance. Do not fill this gap by replaying its stage plan from guessed intermediate state.
+
+Disposition of this follow-up: implement pure source/biology/atmosphere and predecessor joins now within adopted authority. Retain demand-stage numerical provenance and exact pre-SWU reconstruction as named OPEN obligations unless an exact existing-operand derivation is separately established. No extension of frozen V5 grammar, new audit checkpoint, tolerance relaxation or acceptance waiver is recommended here. Publication-side accepted audit comparisons and authenticated historical custody remain useful distinct evidence, but are not a fresh-process independent demand reconstruction.

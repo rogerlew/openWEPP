@@ -1,0 +1,18 @@
+cwd=/workdir/openWEPP-ecohydrology-reset
+start=2026-12-19T16:39:53Z
+argv=TMPDIR=/workdir/tmp-c1 tools/dev/develop env TMPDIR=/workdir/tmp-c1 CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery cargo test --locked -p openwepp-hillslope-orchestrator v3_checkpoint --lib
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/debug/deps/openwepp_hillslope_orchestrator-d66caee3f208dcaa)
+
+running 2 tests
+test direct_runtime::decomposition::native_material_operator_tests::v3_checkpoint_restore_rejects_changed_terminal_or_unknown_field ... ok
+test direct_runtime::decomposition::native_material_operator_tests::v3_checkpoint_round_trip_retains_complete_tpn_replay_custody ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 952 filtered out; finished in 0.00s
+
+end=2026-12-19T16:39:54Z
+exit=0

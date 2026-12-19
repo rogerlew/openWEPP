@@ -1,0 +1,32 @@
+{
+  "start_utc": "2026-12-19T16:23:38.122801+00:00",
+  "end_utc": "2026-12-19T16:23:38.301380+00:00",
+  "results": [
+    {
+      "synthetic_mutation": "run.sh",
+      "exit": 1,
+      "source_unchanged": false
+    },
+    {
+      "synthetic_mutation": "run_scientific.py",
+      "exit": 1,
+      "source_unchanged": false
+    },
+    {
+      "synthetic_mutation": "HEAD",
+      "exit": 1,
+      "source_unchanged": false
+    },
+    {
+      "wrong_base": "unrelated fixture repository",
+      "exit": 2,
+      "output_created": false
+    }
+  ],
+  "result": "PASS",
+  "drivers": {
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run.sh": "3464b487f239206f13305a6ea65b8d5079a1ff2f2e7924e55d3634aceb7be915",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run_scientific.py": "4e2312461ee9eed8bc2a0b2a0d8ac3fb60d965594679fe689097cab146fe6574"
+  },
+  "limits": "Isolated synthetic driver custody checks only; no simulation or scientific evidence"
+}

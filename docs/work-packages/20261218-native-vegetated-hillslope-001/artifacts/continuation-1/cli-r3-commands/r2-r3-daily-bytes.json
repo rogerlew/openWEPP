@@ -1,0 +1,33 @@
+{
+  "comparison": "Frozen inputs, previous r2 daily bytes versus current r3; no acceptance predicates changed",
+  "rows": [
+    {
+      "arm": "limited",
+      "day": 1,
+      "previous_sha256": "0f23192ca91ee357c62f6bfdd387f2e33acc9df36d803a5047a68f363fcb60e6",
+      "current_sha256": "0f23192ca91ee357c62f6bfdd387f2e33acc9df36d803a5047a68f363fcb60e6",
+      "exact_bytes_equal": true
+    },
+    {
+      "arm": "limited",
+      "day": 2,
+      "previous_sha256": "f11198b60eed445451d145e7bdb709e8147b3044257328f73a53c120504481ee",
+      "current_sha256": "f11198b60eed445451d145e7bdb709e8147b3044257328f73a53c120504481ee",
+      "exact_bytes_equal": true
+    },
+    {
+      "arm": "sufficient",
+      "day": 1,
+      "previous_sha256": "5d4ea43a292d2ba2898c460888761fdf652c6ce78ad3b28e429fdcefe9328eef",
+      "current_sha256": "5d4ea43a292d2ba2898c460888761fdf652c6ce78ad3b28e429fdcefe9328eef",
+      "exact_bytes_equal": true
+    },
+    {
+      "arm": "sufficient",
+      "day": 2,
+      "previous_sha256": "882bb97d61862175c2f5b6015f4db99b7b8043fdfa8a09597a7ac86d45665090",
+      "current_sha256": "882bb97d61862175c2f5b6015f4db99b7b8043fdfa8a09597a7ac86d45665090",
+      "exact_bytes_equal": true
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+QA/evidence same-review fix verification — continuation-1 restart custody driver
+
+Reviewer: /root/qa_c1 (same independent complementary QA/evidence reviewer)
+Scope: verification only of the MEDIUM finding in qa-restart-custody-driver-1.txt.
+Reviewed source identity: HEAD 823d7442ced6ee59328038b9a86593a600109a6f with the
+documented dirty implementation.  Current comparator SHA-256:
+c8bbf3cb1a7675a85c0e88e84c291e1a24682556596d7ac606e8157f2f4d1c61.
+Current custody-driver SHA-256:
+3a3e9a41355883016a083bfff983e571f4c6b3dfa5f83aeae62edff138a4f9a4.
+
+Findings
+
+- RESOLVED (prior MEDIUM) —
+  artifacts/validation/compare_vegetated_restart.py:29-32,104-105 and
+  artifacts/validation/check_vegetated_restart_custody.py:33-45,115-116.
+  The comparator now publishes `candidate_identity` containing the SHA-256 of the
+  actual execution.json bytes, base, head, source-diff SHA, and limited/sufficient
+  frozen input hashes.  It also records its own SHA and rechecks both its driver
+  bytes and the execution record before writing comparison.json.  The custody
+  driver reconstructs that identity from its supplied candidate and requires exact
+  dictionary equality before any run directory exists; it captures the prerequisite
+  comparison SHA and rechecks that SHA plus the candidate execution SHA immediately
+  before result.json publication.  The comparator's existing normalized final
+  manifest equality check remains in the same comparison whose identity is now
+  required.  A same-binary comparison from a different execution record, source
+  identity, or frozen arm inputs therefore cannot meet the prerequisite.
+
+Non-blocking debt/follow-ups
+
+- This binds an on-disk prerequisite record to the candidate; it does not turn the
+  external driver into a signature/trusted-storage scheme.  Result custody remains
+  the package's retained raw-evidence responsibility.
+- The result remains deliberately limited to external typed rejection and regular-file
+  atomicity.  Wrapper cases may be rejected at the retained envelope before deep
+  semantics; strict V5 reader, core semantic mutation, fault/retry, and full workflow
+  obligations remain separate.
+
+Static: inspected the exact changed source, its terminal-diff portion, and the V3
+checkpoint authority.  Attribution correction: the trusted CheckpointV3 and
+`INV-NATIVEPARAM-023` requirements are in SC-NATIVEPARAM-001 Revision 24
+(`ordinary-supplied-v3-vegetated`).  The document's current Revision 25 adoption
+clarifies phase-based WCF and does not replace those restart predicates.  Thus this
+record cites current Revision 25 metadata where relevant while retaining Revision 24
+as the actual checkpoint authority; the original raw review remains unchanged.
+
+Ran: no CLI simulation or Rust/Cargo command was run.  Inspected
+continuation-1/restart-driver-fix1-syntax.json (SHA-256
+5fddd76b494fc8070dd2367082b6abae95cbf9890bfaa227da4b0dbbdb418740): both
+Python `--help` invocations exited 0 at 2026-12-19T16:45:14Z and report the exact
+driver hashes above.  The receipt explicitly limits itself to AST/--help and states
+that no restart execution occurred.  No synthetic mismatch fixture was executed;
+the exact-equality predicate was verified statically.
+
+QA pass: the prior candidate-specific provenance/final-state linkage finding is
+resolved in this bounded driver scope.  This is not restart or package acceptance.

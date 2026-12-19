@@ -1,0 +1,20 @@
+{
+  "purpose": "Predeclared supplemental internal-transfer producer control; require actual nonzero internal edges and strict V5 reader admission, no changes to frozen science inputs or acceptance.",
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/native-continuation-c1-r2/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/internal-transfer-control-r2",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/internal-transfer-control-r2/output",
+    "--policy",
+    "compat"
+  ],
+  "source_candidate": "native-continuation-c1-r2",
+  "binary_sha256": "f879923fc7897cefc02a8bd24b36eae04ebfa9962b1cb0177cf68b39f079775d",
+  "input_sha256": "b93edf044cf2b50b355421f88c0121b1ebbeeef930d72e337d0b2ecad017a7e5",
+  "start_utc": "2026-12-19T19:34:41.582395+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-19T19:34:42.257847+00:00"
+}

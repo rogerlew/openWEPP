@@ -1,0 +1,54 @@
+QA/evidence clarification — owner-roundtrip exact V5 readback
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence review).
+Scope: bounded clarification of the current
+`v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink`
+test only; qa-v3-coverage-1.txt remains unchanged.
+Reviewed source identity: HEAD 823d7442ced6ee59328038b9a86593a600109a6f;
+current supplied_native.rs SHA-256
+f2f01072e1dedca3fbe6d78607311ee4eb31cf4ab2fc6a490511c3ae9b260833;
+current supplied_native_publication.rs SHA-256
+b15adca37909f0119bba1b5ebaac0a4d4c7b1a105a3cb0e326300a7d41d17b45.
+
+Findings
+
+- MEDIUM — crates/openwepp-runner/src/hillslope/supplied_native.rs:3004,3020-3024.
+  The newly two-armed test gives the sufficient arm a `supplied_sha256` computed
+  unconditionally from `inputs/limited/input.json`.  Thus the sufficient-arm
+  `NativeDayPublication` witness request is not bound to its own frozen input.
+  `authenticated_v5_checkpoint_witness` validates the supplied sink bytes and
+  expected sink digest, but this component invocation does not itself prove that
+  this request digest equals the supplied input used to render the arm.  Correct
+  the test context to hash the loop's `bytes` (and retain the expected per-arm
+  identity) before using it as two-arm source-custody evidence.
+
+Non-blocking debt/follow-ups
+
+- The existing `v5_nested_reader_accepts_corrected_actual...` stale-fixture
+  workaround finding remains open exactly as recorded in qa-v3-coverage-1.txt.
+  The newer component test does not make that fixture an exact accepted artifact.
+- The test remains in-process and renderer-to-reader: it neither publishes nor
+  rereads a persisted V5 day file, does not invoke the CLI, and does not exercise
+  external checkpoint digest/argument custody.  It is not fresh-process workflow
+  evidence, and the planned external comparator/negative drivers remain NOT RUN.
+
+Static: the test now loops over both frozen arm bytes, renders D0 with the
+production V3 packet path, computes the actual rendered `sink0` SHA, and passes
+that exact byte slice plus its digest to `authenticated_v5_checkpoint_witness`
+(supplied_native.rs:3004-3024).  That function duplicate-checks JSON, runs the
+V5 reader, and constructs the typed terminal witness.  Therefore it closes the
+narrow prior assertion that there was no component test admitting actual newly
+rendered D0 bytes through the V5 checkpoint-witness reader; it is not merely a
+stale golden/rewritten-fixture acceptance.  The preserved direct restore then
+uses that typed witness and compares rendered D1 bytes from original and fresh
+owners (3025-3035).
+
+Ran: this reviewer ran no Cargo or CLI command.  Inspected author evidence
+`c1-v3-both-arms-20261219T173023Z.log`: a focused nextest selection reports one
+test run/passed, 442 skipped, exit 0, from 17:30:23Z to 17:30:48Z.  The receipt
+is execution evidence for that focused component test only, not terminal-source,
+external CLI, or full restart qualification.
+
+Bounded verdict: partial positive-readback improvement accepted after correcting
+the sufficient-arm source-hash test defect; it does not close the strict persisted
+V5 reader or V3 fresh-process acceptance findings.

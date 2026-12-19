@@ -1,0 +1,22 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: associated items `serialize_v3_checkpoint` and `restore_v3_checkpoint` are never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:248:19
+    |
+125 | impl NativeMaterialCustody {
+    | -------------------------- associated items in this implementation
+...
+248 |     pub(crate) fn serialize_v3_checkpoint(&self) -> Result<Vec<u8>, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+...
+256 |     pub(crate) fn restore_v3_checkpoint(bytes: &[u8]) -> Result<Self, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/debug/openwepp-cli-hill --run-dir /workdir/tmp-c1/v3-typed-neg-170731 --run-file case.run --output-dir /workdir/tmp-c1/v3-typed-neg-170731/out --direct-production-executor --supplied-native-resume /workdir/tmp-c1/v3-typed-neg-170731/identity.json --supplied-native-checkpoint-sha256 13cf38b00af99c730a3456ea329ad3c3157d6fc02a2fd75dc342b3a954b15f0f`
+CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.schema: supplied_native_v3.restart_custody

@@ -1,0 +1,14 @@
+{
+  "status": "PASS_ISOLATED_MODE_NEGATIVE",
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/qa-mode-verification/reproduce.py"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 0,
+  "verifier_sha256": "e9792ca32fcce68baf52f9381149155bc8e9c94178fad6e99ebc91a4199fca79",
+  "ordinary_commit": "8639b145830c38f528566aa8d0a08671077e14b5",
+  "executable_commit": "23835784ad33775a930008edd148e56fad8318d6",
+  "expected_rejection": "Committed evidence mode differs from source inventory: docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/sample.txt",
+  "limits": "Direct AST-extracted helper test in a temporary Git repository only; not the full verifier or detached evidence commit."
+}

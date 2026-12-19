@@ -1,0 +1,42 @@
+Primary correctness prerequisite fix verification 1
+UTC: 2026-12-19
+
+Identity and scope
+
+Static same-review verification only at HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus dirty files. Reviewed:
+
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs SHA-256 4a8e3ce19ca3cb208fe7804a53128083feedb26f87971673b228400ddcb17eec
+- crates/openwepp-runner/src/hillslope/supplied_native.rs SHA-256 201da2f534c8cbb14951767b4b0dbcffa8996b5a6a10d20ce652db45a5c934b2
+- docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run_scientific.py SHA-256 4e2312461ee9eed8bc2a0b2a0d8ac3fb60d965594679fe689097cab146fe6574
+- docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run.sh SHA-256 3464b487f239206f13305a6ea65b8d5079a1ff2f2e7924e55d3634aceb7be915
+- artifacts/continuation-1/driver-mutation-check.json
+
+Ran: jq parsed driver-mutation-check.json. No Cargo command was run by this reviewer. The writer-reported runner/orchestrator cargo-check PASS is supplied evidence, not reviewer execution.
+
+Findings
+
+No remaining blocker in the four prerequisite findings at this reviewed cut.
+
+Same-review fix verification
+
+1. VERIFIED — core PMET grammar duplication is removed. 00_core_frames.rs:3742-3768 now obtains the selected record solely through parse_pmetpara_from_str plus strict lookup_record. The remaining finite/range/bit comparisons are semantic domain and custody checks, not a second row grammar. Canonical blank-line handling is therefore preserved.
+
+2. VERIFIED — shared calendar overflow is typed. supplied_native.rs:1358-1361 uses year.checked_add(1) before i16 conversion and maps overflow to Invalid("supplied_native_v1.utc_date"). The previously accepted V3 successor guard remains checked at lines 2030-2034.
+
+3. VERIFIED — validation-driver custody is now included and independently compared. run_scientific.py:9 includes both validation scripts in PACKAGE_BUILD_INPUTS, making their staged/unstaged bytes part of diff(base); lines 31 and 44-50 bind initial driver hash, HEAD, untracked inputs, final diff and final driver hash. run.sh:22 and 85-86 hash both drivers before and after; their dirty bytes are also selected by source_diff. A driver mutation therefore fails either the source comparison, explicit hash comparison, or both.
+
+4. VERIFIED — the two-base design is explicit and sound for pre- and post-source-commit qualification. run.sh:5-10 requires the continuation impact base 823d7442ced6ee59328038b9a86593a600109a6f to be an ancestor of the actual source-base HEAD; lines 20-21 record both identities. Impact gates deliberately assess the accumulated base-to-worktree change, while source capture binds current HEAD plus staged/unstaged build inputs. Equality of those refs is not required and would prevent exact-commit qualification after a source commit.
+
+Inspected execution evidence
+
+driver-mutation-check.json reports isolated mutations of run.sh, run_scientific.py and HEAD each returned exit 1 with source_unchanged=false; an unrelated repository returned exit 2 before output creation. This agrees with the inspected control flow. The summary does not retain exact argv, cwd, temporary fixture commit identities or raw streams, so treat it as supporting synthetic evidence rather than a complete reusable execution receipt.
+
+Residual risk and missing tests
+
+- Focused Cargo regressions for canonical blank-line PMET admission and upper-year typed rejection were not yet supplied and remain pending execution evidence.
+- Real terminal workflows must retain the exact impact-base, source-base, driver before/after hashes and source/index comparisons. The synthetic summary does not replace those receipts.
+- The ongoing D codec, trusted V3 stop/resume and strict V5 readback were outside this fix review and remain unqualified.
+
+Bounded verdict
+
+The original four prerequisite findings are resolved statically at the hashes above. Prerequisite source acceptance remains conditional on the pending focused regressions and later reconciled terminal evidence; this review does not qualify the in-progress D codec or the package.

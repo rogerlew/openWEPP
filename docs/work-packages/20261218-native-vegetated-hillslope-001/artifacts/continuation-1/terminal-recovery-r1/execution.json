@@ -1,0 +1,13 @@
+{
+  "recorded_utc": "2026-12-19T20:44:31.618422+00:00",
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/capture_recovery.py",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/terminal-recovery-r1"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 0,
+  "patch_sha256": "cee85518abb1250c231cf67d7589760c93fee36061d7865543c7b821a475f545",
+  "base": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "verification": "Applied patch to an isolated index; compared every changed file SHA-256 and exact patch bytes."
+}

@@ -1,0 +1,128 @@
+utc_start=2026-12-19T17:43:19Z
+cwd=/workdir/openWEPP-ecohydrology-reset
+argv=cargo clippy -p openwepp-hillslope-orchestrator -p openwepp-runner --all-targets -- -D warnings
+TMPDIR=/workdir/tmp-c1
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: 5 bindings with single-character names in scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:2945:9
+     |
+2945 |     let p = consumer.soil_parameters(); let q = &expected.parameters_after;
+     |         ^                                   ^
+...
+2948 |     let a=consumer.state(); let b=&expected.final_state;
+     |         ^                       ^
+2949 |     let state = a.litter.capacity_state==b.litter.capacity_state && same...
+2950 |     let g = expected.post_biology;
+     |         ^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+     = note: `-D clippy::many-single-char-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::many_single_char_names)]`
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:380:18
+    |
+380 |         weather: crate::runtime_inputs::DirectNativeAnnualGrowthWeather,
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+380 |         weather: &crate::runtime_inputs::DirectNativeAnnualGrowthWeather,
+    |                  +
+
+error: assigning the result of `Clone::clone()` may be inefficient
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:670:13
+    |
+670 |             day.event.history = history.clone();
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use `clone_from()`: `day.event.history.clone_from(&history)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#assigning_clones
+    = note: `-D clippy::assigning-clones` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::assigning_clones)]`
+
+error: casts from `u32` to `f64` can be expressed infallibly using `From`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:679:60
+    |
+679 | ...   let wcf_cells = event.wcf.cells.iter().map(|cell| [cell.layer_index as f64, cell.above_residual_liquid_m, cell.residual_ancho...
+    |                                                          ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: an `as` cast can become silently lossy if the types change in the future
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_lossless
+    = note: `-D clippy::cast-lossless` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_lossless)]`
+help: use `f64::from` instead
+    |
+679 -         let wcf_cells = event.wcf.cells.iter().map(|cell| [cell.layer_index as f64, cell.above_residual_liquid_m, cell.residual_anchor_m, cell.residual_reference_m, cell.residual_theta, cell.depth_m, cell.frozen_depth_m, cell.porosity, cell.total_liquid_contribution_m, cell.liquid_projection_residual_m]).collect();
+679 +         let wcf_cells = event.wcf.cells.iter().map(|cell| [f64::from(cell.layer_index), cell.above_residual_liquid_m, cell.residual_anchor_m, cell.residual_reference_m, cell.residual_theta, cell.depth_m, cell.frozen_depth_m, cell.porosity, cell.total_liquid_contribution_m, cell.liquid_projection_residual_m]).collect();
+    |
+
+error: casting `f64` to `u32` may truncate the value
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:687:352
+    |
+687 | ...ate::direct_runtime::NativeCroplandWcfCell { layer_index: v[0] as u32, above_residual_liquid_m: v[1], residual_anchor_m: v[2], r...
+    |                                                              ^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+    = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+
+error: casting `f64` to `u32` may lose the sign of the value
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:687:352
+    |
+687 | ...ate::direct_runtime::NativeCroplandWcfCell { layer_index: v[0] as u32, above_residual_liquid_m: v[1], residual_anchor_m: v[2], r...
+    |                                                              ^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+    = note: `-D clippy::cast-sign-loss` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_sign_loss)]`
+
+error: boolean to int conversion using if
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3757:15
+     |
+3757 |             + if leap && month > 2 { 1 } else { 0 },
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with from: `u16::from(leap && month > 2)`
+     |
+     = note: `(leap && month > 2) as u16` or `(leap && month > 2).into()` can also be valid options
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#bool_to_int_with_if
+     = note: `-D clippy::bool-to-int-with-if` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::bool_to_int_with_if)]`
+
+error: manual saturating arithmetic
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:3771:21
+     |
+3771 |     current.year == previous.year.checked_add(1).unwrap_or(u32::MAX)
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `saturating_add`: `previous.year.saturating_add(1)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_saturating_arithmetic
+     = note: `-D clippy::manual-saturating-arithmetic` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_saturating_arithmetic)]`
+
+error: creating a new box
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:4813:486
+     |
+4813 | ...), native_material_event:None })); lane.plant_growth_state=Box::new(growth); lane.plant_water_stress=ws; self.native_biology_cu...
+     |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace existing content with inner value instead: `*lane.plant_growth_state = growth`
+     |
+     = note: this creates a needless allocation
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#replace_box
+     = note: `-D clippy::replace-box` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::replace_box)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 9 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 9 previous errors
+utc_end=2026-12-19T17:43:36Z
+exit=101
+source_hashes:
+64749ba84947e7c37fa307b6f0a042a7952825d28e771c731fcbf6c93f1b6023  crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+093db818697a64f3990dd4056b295a732a4a5a487f823eca57c5b99a2d8167d7  crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
+51bbcb60e91b7334c83d1342b6b280ae7410592eb7552b2e50c2e9bcf323e2d3  crates/openwepp-runner/src/hillslope/supplied_native.rs

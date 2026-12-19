@@ -1,0 +1,44 @@
+argv: cargo nextest run -p openwepp-runner v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+cwd: /workdir/openWEPP-ecohydrology-reset
+outer_TMPDIR=/workdir/tmp-c1
+inner_TMPDIR=/workdir/tmp-c1
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery
+start=2026-12-19T17:34:09Z
+a2cff744d460e4653a91a526fa64f71c1031ff7b935aaf1a8e40d35a375aa91f  crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+34e9af49b4e51793b5dbabe9ca2e96ed96e6b40edc691977c7fd598abf240d67  crates/openwepp-runner/src/hillslope/supplied_native.rs
+f657067ff5229a847430f31f6e706c12df2c45dc811085cc0844f74532de880c  crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+b9c3f3a999a3a9b6dc7bcb355a599059496037a380220189da9aeab21e34c351  crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: associated items `serialize_v3_checkpoint` and `restore_v3_checkpoint` are never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:248:19
+    |
+125 | impl NativeMaterialCustody {
+    | -------------------------- associated items in this implementation
+...
+248 |     pub(crate) fn serialize_v3_checkpoint(&self) -> Result<Vec<u8>, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+...
+256 |     pub(crate) fn restore_v3_checkpoint(bytes: &[u8]) -> Result<Self, DirectRuntimeError> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: `openwepp-hillslope-orchestrator` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.92s
+────────────
+ Nextest run ID 096e506d-a2de-4192-a944-5352afc6cb2d with nextest profile: default
+    Starting 1 test across 14 binaries (442 tests skipped)
+────────────
+     Summary [   6.776s] 1 test run: 1 passed, 442 skipped
+a2cff744d460e4653a91a526fa64f71c1031ff7b935aaf1a8e40d35a375aa91f  crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+34e9af49b4e51793b5dbabe9ca2e96ed96e6b40edc691977c7fd598abf240d67  crates/openwepp-runner/src/hillslope/supplied_native.rs
+f657067ff5229a847430f31f6e706c12df2c45dc811085cc0844f74532de880c  crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+b9c3f3a999a3a9b6dc7bcb355a599059496037a380220189da9aeab21e34c351  crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+end=2026-12-19T17:34:37Z
+exit=0

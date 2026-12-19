@@ -1,0 +1,45 @@
+Static extraction — no source edits or Cargo execution.
+
+V2 transaction/recovery anchors in `supplied_native_runfile.rs`:
+
+- Wire/custody types: `SuppliedNativeRestartMarker` :63, `SuppliedNativeRestartTransaction` :71, `SuppliedNativeRestartEnvelope` :84, `RestartContextWire` :96.
+- Envelope integrity: `validate_restart_envelope` :159.
+- Fresh qualified prefix identities: `qualified_restart_prefix_ids` :180.
+- Ready receipt schema/emitter: `emit_checkpoint_ready` :211.
+- Stop/resume flag parser: `supplied_restart_option` :235.
+- Final-completion guard: :551–573 rejects resume when a regular final manifest already exists.
+- Resume/recovery: :575–776:
+  1. Read authenticated envelope; recover checkpoint bytes from it if checkpoint file is missing.
+  2. Verify externally supplied checkpoint SHA.
+  3. Read marker, or recover transaction from transaction file/envelope.
+  4. Requalify run/supplied bindings, committed source day, staged sink/manifest hashes, and previewed manifest.
+  5. Build fresh expected receipt/request sets and V4 witness.
+  6. Restore on an isolated validation frame before any visible-prefix recovery.
+  7. Reject ineligible final stop before owner installation.
+  8. Install into owner, call `recover_authenticated_native_day`, atomically write marker.
+- Marker-present restore/requalification repeats at :780–900 before setting `start_index`.
+- Stop transaction/publish/marker sequence: :952–1110:
+  1. Render candidate and preview daily manifest.
+  2. Serialize checkpoint and transaction context.
+  3. Emit ready receipt.
+  4. Atomically create envelope.
+  5. Atomically create checkpoint.
+  6. Atomically create `sink.stage`.
+  7. Atomically create `manifest.stage`.
+  8. Atomically create transaction.
+  9. Publish native day.
+  10. Re-read visible sink/manifest, derive hashes, atomically create marker, return stop report.
+- Fault boundaries: constants :1339–1351; hooks :1357–1361. They cover after envelope/checkpoint/sink-stage/manifest-stage/transaction/sink-link and before marker.
+- Final-manifest flow: snapshot recheck plus `write_final_manifest` :1122–1145; writer :1613 and exact retry validator :1728.
+- `recover_authenticated_native_day` is in `supplied_native_publication.rs`:424; it only permits authenticated sink-without-manifest recovery, then validates exact retry. `recover_result_manifest` :469.
+
+Relevant established tests:
+
+- `supplied_v2_stop_fresh_resume_and_markerless_recovery_match_uninterrupted_bytes` :2634.
+- `supplied_v2_interruption_boundaries_recover_from_transaction_without_replay` :3007.
+- `r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry` :3249.
+- `authentic_r8_v4_a_staged_and_committed_recovery_resume_once` :3644.
+- `authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay` :3753.
+- Final manifest fault/retry/closure cases :3828, :3857, :3884, :3911, :3959.
+
+Current V3 branch (`supplied_native_runfile.rs`:346–490) is missing the V2 transaction protocol: it publishes D0 before writing its wrapper, has no V3 internal envelope/stages/transaction/marker or markerless recovery, and lacks the final-manifest completed-run/retry flow. Its resume directly reads the wrapper and visible prefix, then restores. V3 should retain the NP24 external checkpoint wrapper while using a separate V3 internal transaction/envelope modeled on V2; V1/V2 wire structs and bytes should remain untouched.

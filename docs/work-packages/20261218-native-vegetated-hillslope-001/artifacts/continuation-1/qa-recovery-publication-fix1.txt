@@ -1,0 +1,49 @@
+QA/evidence same-review — evidence-publication verifier mode/path correction
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence reviewer).
+Scope: verify_evidence_commit.py correction only. No project source/index/HEAD
+change, Cargo command, full verifier invocation, or evidence publication action
+was performed by this reviewer.
+
+Findings
+
+- No concrete custody gap found in the corrected bounded slice. The verifier now
+  obtains the exact committed `ls-tree` entry for every copied path, requires one
+  blob with the exact path, and compares Git mode `100755`/`100644` to the
+  executable-bit projection of copy_evidence.py's recorded POSIX mode. It also
+  requires the copy receipt to be ordinary `100644`.
+- No concrete extra-path gap found in the corrected bounded slice. Recursive
+  committed names under the three-item allowlist must equal exactly the copied
+  inventory plus the copy receipt. Thus unexplained extra package evidence,
+  ROADMAP, or .gitattributes paths fail rather than being silently tolerated.
+
+Accepted bounded execution
+
+- Ran a direct AST extraction of the production `git` and `verify_file_mode`
+  helper into an isolated temporary Git repository at
+  `/workdir/qa-mode.v77I3n`; no project Git object, index, or file was used.
+  A regular `100644` evidence file at commit
+  `f3c71f74950e9e158a7080f7261570305adfe171` passed. The same bytes committed
+  as executable at `37734b7089af76710b38e980ea2bf01eec3766f6` were rejected
+  with the expected `Committed evidence mode differs from source inventory`
+  error. This directly closes the prior mode-drift escape for a regular blob.
+- Static inspection confirms the correction preserves the base-plus-patch
+  isolated-index overlay and build-input hash verification; it does not apply
+  the implementation patch to the evidence-only commit.
+
+Non-blocking debt/follow-ups
+
+- This helper test does not exercise the full verifier against the detached
+  evidence commit, recovery patch, copy receipt, or complete path inventory.
+  That real-commit run remains required and must retain its own receipt.
+- The temporary test repository is intentionally retained at the path above for
+  audit/reproduction; it contains no project source or evidence publication.
+- Recovery/publication custody remains evidence-only. Full validation, fresh
+  CLI evidence, and package acceptance remain HOLD.
+
+Static: inspected verifier source SHA-256
+`e9792ca32fcce68baf52f9381149155bc8e9c94178fad6e99ebc91a4199fca79`.
+Ran: isolated helper positive/negative Git-mode test only, as described above.
+
+QA pass: the prior mode and extra-path custody findings are closed for the
+verifier's bounded implementation. No broader validation disposition is made.

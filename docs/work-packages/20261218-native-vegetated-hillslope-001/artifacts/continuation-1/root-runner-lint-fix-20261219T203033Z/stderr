@@ -1,0 +1,45 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0373]: closure may outlive the current function, but it borrows `bad`, which is owned by the current function
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2413:18
+     |
+2413 |     let number = |object: &serde_json::Map<String, serde_json::Value>, key: &str| {
+     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ may outlive borrowed value `bad`
+...
+2418 |             .ok_or_else(bad)
+     |                         --- `bad` is borrowed here
+     |
+note: function requires argument type to outlive `'static`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2641:17
+     |
+2641 |     let start = v5_state_totals(value.get("initial_state").ok_or_else(bad)?, &number)?;
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to force the closure to take ownership of `bad` (and any other referenced variables), use the `move` keyword
+     |
+2413 |     let number = move |object: &serde_json::Map<String, serde_json::Value>, key: &str| {
+     |                  ++++
+
+error: variable does not need to be mutable
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3530:13
+     |
+3530 |         let mut seal =
+     |             ----^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `-D unused-mut` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(unused_mut)]`
+
+error: variable does not need to be mutable
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3602:13
+     |
+3602 |         let mut seal = DirectFrameExecutor::prepare_supplied_native_annual_biology(
+     |             ----^^^^
+     |             |
+     |             help: remove this `mut`
+
+For more information about this error, try `rustc --explain E0373`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 3 previous errors

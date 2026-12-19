@@ -1,0 +1,71 @@
+QA/evidence review — terminal workspace and fresh r3 CLI evidence
+
+Reviewer: /root/qa_c1 (independent complementary QA/evidence reviewer).
+Scope: read-only disposition of terminal-workspace-20261219T204005Z and completed
+r3 receipts. No command was run by this reviewer and no package acceptance or
+production claim is made.
+
+Findings
+
+- HIGH — retained scientific/readback HOLDs are not discharged by terminal or
+  r3 success: strict ordinary public V5 material semantic replay and exact
+  original Ar/demand-stage plus representation-preserving pre-SWU operand
+  provenance remain outside these receipts. Evidence-only publication likewise
+  remains non-production. This is not a separate Plant/uptake defect: accepted
+  Plant-edge/uptake mass-and-heat bijection and the fresh oracle's Plant-caloric
+  predicates remain accepted evidence.
+- MEDIUM — terminal recovery r1 and the terminal source freeze have related but
+  nonidentical patch byte streams by construction. The recovery patch has 29
+  implementation paths; terminal source diff has those paths plus the two
+  package validation drivers (`run.sh`, `run_scientific.py`). Their separately
+  frozen before/after hashes match. This supports the documented base +
+  implementation-patch + evidence-overlay route, but the full detached
+  evidence-commit verifier remains required for final recovery/publication
+  custody rather than inferring byte equality of the two differently scoped
+  patches.
+
+Accepted frozen evidence
+
+- terminal-workspace-20261219T204005Z records 21/21 checks exit 0, unchanged
+  HEAD/base `823d7442ced6ee59328038b9a86593a600109a6f`, equal source-before/
+  after SHA-256 `ac20c93436f9b11e38222e9bc10453764c911eb9acfe1a99091b4b7b1100507e`,
+  equal staged-index before/after, unchanged driver hashes, and no untracked
+  build-input drift. Its fresh release binary is
+  `1b7b92c9b917147988de5bf2ceaa04e1fd98690a642daf18dc2a2fda171d20dd`.
+- Fresh junit SHA-256
+  `e3e8e1e01d9b12d87c5a1f3ccaf49153f90075c38d0d38c1dd6eb7505446f95d`
+  and the full log agree: 3,152/3,152 passed, 42 skipped under the stated full
+  profile, with zero failures/errors. This is full-workspace validation evidence
+  at the terminal frozen source.
+- Fresh r3 candidate execution and independent oracle bind the same binary and
+  terminal source diff. Both frozen arms exited 0; the frozen trajectory oracle
+  (SHA-256 `377fc217ef337691aad533fb2ef924ba772845ecb6af1d34af7764961260cd5e`)
+  exited 0 with its structural, growth, PMET, SWU, Plant-caloric, material,
+  daily, and whole-run closure predicates reported passed. The oracle correctly
+  labels package acceptance separate.
+- r3 external evidence is complete at this review point: 31 admission cases
+  passed, restart proves both-arm daily-byte parity/prefix preservation/completed
+  replay rejection, custody records 20 typed unchanged-file negatives plus four
+  positive stop/clone controls, and protected dry/snow stop-resume controls pass.
+  The four r3 frozen-arm daily outputs are exactly byte-equal to r2. These are
+  meaningful fresh CLI/restart/fault custody checks at binary 1b7b92, not merely
+  in-process tests.
+
+Non-blocking debt/follow-ups
+
+- Keep the external driver limits explicit: wrapper mutations may reject at
+  envelope integrity before deep semantics, and those outcomes do not replace
+  strict public semantic reconstruction.
+- Finish the detached evidence-commit verifier using the corrected mode and
+  exact-path controls, retaining its raw receipt. Do not merge or activate the
+  evidence-only commit as implementation.
+- Preserve the ordinary-final zero-replay and V2/V3 transaction-duplication
+  HOLDs from the transaction review; terminal success does not change them.
+
+Static: inspected terminal summary/log/junit and r3 execution, oracle,
+admission/restart/custody/protected comparisons, frozen input identities, and
+recovery/terminal path-scope consistency. Ran: no command by this reviewer.
+
+QA pass: terminal workspace and fresh r3 evidence are accepted at their frozen
+identities. Overall package disposition remains HOLD for the named scientific,
+semantic, transaction, and evidence-only-publication limits.

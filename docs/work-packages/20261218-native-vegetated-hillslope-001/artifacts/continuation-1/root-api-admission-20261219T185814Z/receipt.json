@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "bash",
+    "tools/release/check_science_contract_admission.sh",
+    "--base-ref",
+    "823d7442ced6ee59328038b9a86593a600109a6f",
+    "--worktree"
+  ],
+  "start_utc": "2026-12-19T18:58:14.352604+00:00",
+  "source_before": "4260f6475becaa9ee2b2ebc20a861c362276f06fb00383c00d8ef213c76773db",
+  "exit": 0,
+  "end_utc": "2026-12-19T18:58:14.860015+00:00",
+  "source_after": "4260f6475becaa9ee2b2ebc20a861c362276f06fb00383c00d8ef213c76773db",
+  "source_unchanged": true
+}

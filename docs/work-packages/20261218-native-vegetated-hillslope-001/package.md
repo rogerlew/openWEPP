@@ -12,22 +12,48 @@ Publish daily vegetation and water results and demonstrate that the final
 state correctly seeds day three. A user must be able to run and read the
 job without changing Rust or calculating tomorrow's plant state.
 
-Current functional evidence: the 11:48 UTC corrected binary completes both
-frozen arms and passes all 31 CLI admission negatives with no publication on
-rejection. Independent reconstruction passes growth, PMET/SWU, two-layer uptake,
-Plant heat, full material history, all nine next-day seed values and daily/whole-run
-closure. All four daily files exactly match the accepted 11:04 candidate.
-Whole-run cost remains about 0.24/0.55 s wall for limited/sufficient; this does
-not qualify older deployment targets. Receipt precedence, frame size (15,480
-bytes under 15,600), two material-codec tests and protected V2 fresh-process
-checkpoint all pass focused checks. The current full profile passes all 3,135 tests with 42 existing skips. Strict lint fails on unfinished codec and three style diagnostics; A0
-reports a missing binding for a mechanically touched test file; formatting has
-two differences. Strict V5 readback and trusted V3 restart/fault remain HIGH HOLD.
-No qualified implementation commit/push. Source recovery is verified from the
-recorded base plus patch. Evidence-only commit `d3df21212` is pushed and remote
-availability verified; no vegetated runtime is activated. Publication receipts
-are being finalized in an evidence-only follow-up.
-Hard stop 12:28 UTC remains unchanged.
+**Continuation authorized: six additional active hours, 2026-12-19.**
+The owner directed “rebudget additional time and continue.” Principal allocates
+16:06–22:06 UTC, conservatively including initial reading; no wait deductions
+or carryover. First priority is a real trusted first-midnight V3 restart with
+full retained custody, then strict V5 readback and outstanding source corrections.
+Reserve the final 90 minutes for independent review, corrections, full validation
+and qualified publication. Reassess at 60 minutes or two failed correction cycles;
+checkpoint reassessment does not extend this window.
+
+The final r3 release CLI candidate passes both frozen scientific arms, the
+unchanged independent oracle, all 31 admission negatives, both actual
+first-midnight stop/fresh-process resumes, byte-identical daily outputs and
+normalized final manifests, completed replay rejection, and 20 external restart
+custody negatives. Protected dry and 96-clock snow workflows pass with unchanged
+daily bytes. Whole two-day run wall/user/system CPU is **0.41/0.33/0.07 s limited**
+and **0.66/0.61/0.04 s sufficient**. These are completed whole-run measurements;
+broader deployment-target qualification remains open.
+
+Both reviewers have accepted complete private material replay/full typed
+V5-to-private history comparison, corrected hourly conservation/topology checks,
+pure biology and atmospheric source/predecessor joins, and the corrected
+transaction fault slice. The latest focused cut passes 20/20, including seven
+actual process-abort boundaries, markerless recovery, source restoration and
+completed-suffix retry without solver replay.
+
+**Blocking obligations remain:** standalone public material-history reconstruction;
+exact original demand-stage Ar and representation-preserving pre-SWU custody;
+ordinary no-resume final-publication retry without completed-day replay; and
+substantial V2/V3 protocol duplication. No acceptance has been relaxed.
+The 15,600-byte frame bound remains binding (prior measurement 15,480; current
+focused bound checks pass). Scientific inputs and oracle remain frozen.
+
+The frozen terminal source passes **all 21 selected checks**, including A0
+(48 contracts/23 surfaces), changed-contract exposure/units, anti-evasion,
+formatting, strict workspace lint, doctests, auth11, physical authority,
+**3,152 full-profile tests with 42 unchanged skips**, assurance, release build
+and source/index/driver freezes. The r3 release workflows use that fresh build.
+This is executed regression evidence, not full scientific, deployment-runtime
+or package qualification. The exact unqualified source is recoverable from
+base 823d7442c and `artifacts/continuation-1/terminal-recovery-r1/implementation.patch`.
+Evidence-only publication is being finalized; runtime implementation is not
+activated. Commit/push permission carries forward.
 
 ### Why this is next
 
@@ -46,12 +72,12 @@ job before multiplying the number of OFEs. Scope is modeled external
 canopy forcing and an active crop. Preserve every C3 exclusion, legacy
 default, existing plant-free grammar and existing protected bytes.
 
-## Effort and schedule
+## Initial window: effort and schedule (closed)
 
 The [previous ledger](../20261218-native-snow-bare-return-001/package.md#terminal-accounting-and-evidence-only-disposition)
 closed at 53.2167 cumulative recovery hours. Its two windows used 13.6500
-hours in total including publication reserves. No carryover. Proposed new
-ceiling when commissioned is **eight active hours** including review, fixes
+hours in total including publication reserves. No carryover. The first commissioned
+window had an **eight-active-hour ceiling** including review, fixes
 and validation. This is a cost limit for an attempt, with no billing
 estimate or automatic extension.
 
@@ -2245,3 +2271,1213 @@ qualification, scope waiver or new execution window. A final evidence-only
 follow-up preserves these publication receipts and repeats allowlist, clean-tree,
 committed-blob, overlay and remote checks; its final receipt is retained locally
 to avoid an endless chain of self-recording commits. The package remains HOLD.
+
+## Continuation 1 — owner-authorized rebudget, 2026-12-19
+
+Owner direction: “rebudget additional time and continue.” Principal assigns six
+additional active hours, conservative start16:06UTC and hard stop22:06UTC. The
+inactive interval between turns is not execution time. The prior last-action
+receipt recorded7.92755h and61.14425 cumulative; for conservative planning charge
+the prior window at its full8h ceiling, making this window's starting ledger
+61.2167h. No old unused allowance is carried. This allocation includes reading,
+implementation, review, correction, tests and publication, overlapping work once.
+
+Preflight source exactly matches recovery patcha1ec788 and all retained hashes.
+Current main now points to published evidence commit823d7442c via a guarded
+fast-forward of the existing branch reference. All1,094 published evidence files
+were byte-identical before updating their index entries; all71 source/dependency
+hashes and every non-evidence index entry were preserved. No branch was created
+or switched. `artifacts/continuation-1/preflight.json` retains the operation.
+The previous source base44f and full failed/successful evidence remain intact.
+
+Implementation intent: finish the typed NativeVegetatedMidnightV3 codec, full
+dated material/native/biological custody restoration and runner transactional
+stop/resume; complete strict V5 nested grammar and semantic joins; remove duplicate
+PMET parsing and checked-calendar defects; close direct mutation/rollback tests,
+A0 binding, formatting and lint. Expected write surfaces remain orchestrator
+native_ground/direct_runtime/runtime_inputs, runner supplied_native/publication/
+runfile, relevant contract-derived tests and existing impact-map bindings.
+No new process physics, frozen-input retuning, tolerance changes, default promotion,
+legacy byte/schema changes, solver fallback, or acceptance reduction is authorized.
+
+Sequence: first90minutes deliver full private export/restore and a checked owner
+round-trip; by three hours run real first-midnight CLI stop/fresh-resume with exact
+prefix/daily/final-state parity; next90minutes finish strict readback and focused
+failure/negative corrections. The last90minutes are reserved for dual independent
+review, fixes, real protected/scientific/restart/fault workflows, full correctness,
+doctests, warnings-denied lint, A0/A1/A3/anti-evasion, source/schema/
+placeholder and assurance-impact checks, followed by exact-source qualification
+and authorized commit/push when accepted. These are management checkpoints, not
+permission to stop early or waive a missing requirement. If a checkpoint misses,
+inspect its first concrete failure and revise the bounded assignment.
+
+Run allowance: retain one new authentic two-arm candidate after focused checks,
+the mandatory dry/96-clock snow controls, uninterrupted versus fresh-process
+restart pair, and named late-hydraulic/publication/final-manifest fault/retry
+arms. Preserve first failures; rerun only changed code or a named evidence gap.
+Reuse unchanged accepted scientific oracle/review portions. The prior full run
+is a baseline, not evidence for new restart/reader code. Critical terminal full
+correctness and all current-scope requirements remain mandatory.
+
+Use the retained pinned Nix environment/target; /tmp remains full, while /workdir
+has413GiB free. Every command needs outer workdir TMPDIR for Nix startup and an
+inner short workdir TMPDIR for Cargo/test execution. Use one host-heavy job and
+one production writer. No unrelated temporary files or cache are deleted.
+
+### Continuation progress, 16:19 UTC
+
+`restart_delivery_c1` is the sole implementation writer and heavy-job owner.
+Prerequisite edits remove the divergent PMET row reparse in favor of the canonical
+strict parser, check next-year arithmetic, and bind the changed ET-shadow test to
+its existing active native-ground invariant. Runner `cargo check --locked` passed
+after one corrected type mismatch; partial V3 codec dead-code warnings remain.
+No new restart workflow has run. The assignment continues through complete typed
+material/native/Bio custody and real CLI integration, not merely API discovery.
+
+Read-only extraction by `reader_obligations_c1` confirmed that existing V5 readback
+checks top-level/selected nested shapes but lacks inherited recursive V1 grammar,
+state and ledger closure reconstruction, material-history replay and custody,
+parameter/biology/clock/source joins, and uptake-to-Plant bijection. These remain
+current acceptance, with authority in NP25 and inherited NG V1. The extraction is
+not an independent acceptance review. A0's first failure points to an older generic
+forest/residue impact-map entry on a mechanically changed helper caller. The writer
+must preserve existing API compatibility or otherwise establish legitimate affected
+authority; relabeling generic forest physics under bounded NG51 is not accepted.
+
+Parent corrected existing execution-driver source capture to use actual HEAD plus
+staged and unstaged implementation changes while excluding documentary publication
+paths and retaining embedded package inputs. The old fixed base would recursively
+copy already-published evidence. `run.sh` retains823d7442c as the implementation
+impact baseline. Syntax and read-only capture assertions passed; raw result is
+`artifacts/continuation-1/driver-check.json`. No scientific inputs, commands,
+oracle or acceptance predicates changed. `correctness_c1` independently reviews
+these bounded prerequisites now and will review a stable substantive restart cut;
+its review does not replace the later complementary QA/evidence assignment.
+
+### Prerequisite correction and codec progress, 16:29 UTC
+
+Independent `correctness_c1` found four prerequisite defects: unfrozen validation
+drivers, unchecked source/impact-base relationship, the remaining core PMET
+second parser, and shared water-year overflow. Original and same-review correction
+verification are retained verbatim as `artifacts/continuation-1/correctness-prerequisites-original.txt`
+and `correctness-prerequisites-fix1.txt`. All four are statically resolved at the
+reviewed hashes. The source/impact baselines intentionally differ after a source
+commit; ancestry and both identities are now checked/recorded. Synthetic driver
+and HEAD mutations reject as expected (`driver-mutation-check.json`), but that
+summary lacks full command/raw-stream provenance and is supporting evidence only.
+Real qualification must retain full receipts. Focused parser/date tests remain due.
+Concurrent codec edits after the reviewed core hash are outside that review.
+
+The writer has compiling full private report/day/receiver DTOs, including native
+pre/post state/parameters, phase values, WCF primitives, T/P/N operations and pools,
+source genesis and full receiver identities/lineages/masses/enthalpy. Whole-owner
+export/restore and real restart remain incomplete. Two custody-restore compilation
+failures (private history access, then inferred vector type) are retained in
+continuation logs. Principal reassessment accepts the concrete API/accessor and
+explicit-type corrections and continues the same bounded implementation approach;
+no scientific predicate, schema or budget changes. Compiling DTOs do not satisfy D.
+
+### Whole-owner integration reassignment and codec review
+
+At approximately16:31UTC, principal reassigned the remaining whole-owner APIs and
+runner integration to fresh implementer `restart_integration_c1`; the prior writer
+is read-only. Repeated prerequisite-only returns had not delivered the assigned
+functional boundary. Retain the useful DTO work and all failures; the new task owns
+actual owner roundtrip/atomic negatives and real V3 stop/fresh-resume, with the same
+17:36/19:06 milestones and22:06 hard stop. No additional source writer or heavy job.
+
+`correctness_c1` reviewed the private codec at core hash52adbbbb and recorded four
+HIGH findings plus one MEDIUM in `artifacts/continuation-1/correctness-material-codec-1.txt`.
+The material recurrence DTO is bitwise replayed, but outer resumed controls/genesis/
+hydraulics, duplicated operations/pools, report/receiver quantities, WCF/native
+phase/state and dated identity joins remain insufficiently validated. In particular,
+finite altered decay factors or receiver/WCF quantities can survive the current
+private decoder. These findings block private-codec acceptance despite compilation;
+all belong to the new writer's correction and negative-test scope. Later public-API
+changes are not covered by this static cut. Same-review correction verification
+remains required, followed by independent complementary QA and actual workflows.
+
+Parent adds `artifacts/validation/check_vegetated_restart_custody.py` before any
+new result-bearing restart run. It requires frozen positive two-arm execution and
+fresh-process parity first. Prospective allowance: one stopped prefix and cloned
+positive control per arm, then fresh-process trust/source/wrapper/prefix mutations
+with file snapshots unchanged on rejection. Wrapper mutations may fail at retained
+envelope integrity; this proves external rejection/atomicity, not deep semantic
+coverage. Core typed mutation tests remain mandatory. No scientific predicates change.
+
+### First exercised owner restore and external-harness review
+
+Ran: `v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink`
+passed1/1 under heavy-wrapped nextest (442 filtered/skipped) at16:48:39–16:48:53UTC.
+The test actually commits D0, calls V3 serialization, reconstructs a fresh qualified
+initial frame, restores its owner, executes D1 and compares full V5 sink bytes to
+uninterrupted D1. Raw log/source hashes: `artifacts/continuation-1/c1-v3-owner-roundtrip-20261219T1652Z.log`
+and `c1-v3-owner-roundtrip-source-20261219T1653Z.sha256`. Filename labels do not
+establish time; use receipt timestamps. This is in-process owner evidence, not
+fresh-process CLI acceptance. The added receiver mutation currently asserts only
+an error after Value serialization, which may hit canonical encoding first; later
+valid restore does not prove whole-owner immutability. Principal requires exact
+semantic-guard and unchanged-owner assertions before claiming deep coverage.
+Primary same-review verification of private corrections and public APIs is active.
+
+Earlier debug execution of the unchanged uninterrupted limited fixture exited0;
+it did not invoke checkpoint restore and is smoke evidence only. A stale development
+fixture first failed V3 schema admission; that failure remains retained. Neither is
+the new frozen scientific comparison pair. Some initial Cargo commands omitted the
+host-heavy wrapper; subsequent execution uses it. Full qualification still requires
+the recorded current-source command plan, not these partial checks.
+
+Independent QA `qa_c1` found a MEDIUM cross-candidate prerequisite gap in the new
+external restart harness. Parent corrected the comparator to emit actual execution
+record SHA, base/head/source diff identity and both input hashes; the rejection
+harness requires exact identity equality and rechecks prerequisite hashes. Same-review
+verification accepted the bounded correction, recorded verbatim in
+`artifacts/continuation-1/qa-restart-custody-driver-1.txt` and
+`qa-restart-custody-driver-fix1.txt`. AST/--help passed; no external rejection cases
+or fresh-process V3 restart have run yet. Current NP metadata is revision25; the
+checkpoint subsection remains the adopted revision24 predicate, unchanged by25.
+
+### CLI development path and current validation hold, approximately17:02UTC
+
+The writer reports debug stop and fresh-process resume exit0 in
+`/workdir/tmp-c1/v3-resume-165417`. This is development smoke only: the initial
+external record used an invented envelope and publication preceded recovery custody.
+Parent rejected that format and a tautological checkpoint-hash comparison. The
+writer is replacing it with exact NP CheckpointV3, complete typed Hydraulics,
+Binding and DayIdentity records; placeholder/shortened members are not accepted.
+Completion/replay markers, atomic checkpoint/publication recovery and final-day
+stop/resume guards still need implementation and fault tests. No new frozen release
+candidate, external parity harness or twenty-case rejection suite has run.
+
+Same-review primary `correctness_c1` blocks the public owner cut on four HIGH and
+one MEDIUM findings (`artifacts/continuation-1/correctness-v3-owner-1.txt`): missing
+full-V5/source comparisons before installation, inexact native interval/material
+identity sets, incomplete genesis/source/export/history joins, signed-zero and
+receiver-to-transition gaps, and the weak negative test. Subsequent compile-only
+hardening rejects nonfinite water/layer data and joins hourly IDs1..24 plus all
+three receiver IDs, but the flat material-event set must remain distinctly represented
+as the existing authority requires. These fixes are not independently accepted yet.
+
+QA accepted the comparator's added exact fourteen-field wrapper/schema/version/
+committed-state predicate (`qa-restart-wrapper-driver.txt`). This is an external
+shape check, not nested semantic qualification. Its syntax receipt is
+`restart-wrapper-driver-syntax.json`; production readback and direct semantic tests
+must still establish the deeper claims. All remaining work continues under the
+same22:06UTC limit and20:36UTC review/qualification reserve.
+
+### First-hour principal reassessment —17:06:54UTC
+
+Charged1.0150h in this six-hour continuation;4.9850h remain. Conservative cumulative
+ledger62.2317h; no wait deduction or allowance reset. Actual owner export/fresh
+restore/D1 byte parity and debug fresh-process CLI execution establish concrete
+functional progress. Static review continues to block qualification, not feasibility.
+Continue the same writer with smaller executable deliverables: complete typed
+wrapper/source comparisons and tests, then externally anchored full-V5 terminal
+witness/private history validation, strict reader, transaction recovery/fault tests,
+remaining parser/date/A0/lint work and frozen qualification. Preserve20:36UTC reserve.
+
+Repeated compile-only/prototype returns have been redirected to explicit behavioral
+tests. Do not count ordinary uninterrupted smoke as decoder coverage, top-level
+wrapper shape as full grammar, or generic error assertions as deep guard/atomicity
+proof. Remaining source validation must compare against freshly qualified source and
+authenticated full V5, not only duplicated checkpoint members. No new physics,
+retuning, tolerance changes, authority weakening, or acceptance deferral.
+
+### Typed witness phase — 17:25:07 UTC
+
+The typed-wrapper CLI matrix reports authentic resume exit0; altered hydraulic,
+area binding and committed/published date with recomputed trusted wrapper digests
+reject at restart_custody and preserve recorded D0 sink/manifest hashes. Logs are
+`artifacts/continuation-1/{stop,auth,hydraulic,binding,identity}.log`; source receipt
+`c1-typed-wrapper-negative-source-20261219T1708Z.sha256`. This is narrower than a
+complete file-tree/owner rollback proof and does not close private-custody findings.
+
+Principal handed the readback/witness phase to sole writer `v5_witness_delivery_c1`
+after repeated discovery-only returns on that deliverable; previous writers are
+read-only. The existing V2 recovery protocol and tests are mapped in
+`artifacts/continuation-1/v3-transaction-helper-map.txt`, without source edits.
+An initial witness draft containing a public JSON Value was rejected. Current code
+uses explicit native parameters/state, Bio9, Ws, source digest, receiver identities,
+next date and sink digest, constructed from retained prefix bytes. It invokes
+canonical native state validation and phase projection with bit comparisons.
+Writer reports focused owner roundtrip1/1 PASS after a corrected partial-move
+compile failure; current full source/history/mirror coverage and strict V5 reader
+remain incomplete, pending primary review and broader semantic negatives.
+
+Principal architecture correction: inspect the newly introduced V3 water/layer
+cache serialization against canonical native ownership. NG27 requires consumer,
+binding, stress, cursor and static references; established V2 restore installs
+owner/stress without those caches. If they are derived before consumption, remove
+the extra closed-codec fields or reproject through existing canonical native
+projection; do not introduce a fresh water seed, defaults or duplicate physics.
+Require both frozen arms' actual restored D1 V5 parity, removed-field rejection and
+whole-owner failure atomicity, plus independent review of the trace. If any state
+is independently persistent, it instead needs full typed source validation. Also
+anchor material genesis and static material references to the freshly qualified
+pre-owner, not only checkpoint duplicates. No acceptance requirement is waived.
+
+### Both-arm owner restore — 17:30:48 UTC
+
+Ran: focused `v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink`
+now covers both frozen input arms, with actual D0 commit, fresh qualified owner
+restore and full D1 V5 byte equality;1/1 PASS,442 skipped. Raw log is
+`artifacts/continuation-1/c1-v3-both-arms-20261219T173023Z.log` (17:30:23–48UTC).
+This establishes that removing newly serialized water/layer caches preserves both
+trajectories. The log lacks exact argv/effective environment and before/after source
+custody, so it remains moving edit-loop evidence, not frozen qualification. Later
+terminal comparisons now use explicit IEEE-bit equality and shared V5 validation
+checks schema/version/date; their negative-test and independent-review claims remain
+open. Writer continues source-genesis/static-reference joins and full-owner semantic
+negatives before exhaustive readback and transaction recovery. QA independently
+reviews current test adequacy; prior accepted harness reviews remain reusable.
+
+Independent QA `/root/qa_c1` records three HIGH coverage gaps and one MEDIUM in
+`artifacts/continuation-1/qa-v3-coverage-1.txt`: actual V3 fresh-process/persisted
+parity and completed replay, rehashed semantic checkpoint mutations with prefix
+atomicity, exact emitted V5 readback instead of modifying a stale golden fixture,
+and nested semantic rejection vectors. Same-review clarification in
+`qa-v3-v5-readback-clarification-1.txt` recognizes both-arm newly rendered D0 bytes
+already traverse the authenticated witness reader in-process. It also identifies
+the sufficient test context still hashing the limited fixture; writer is correcting
+this to hash the current arm's raw bytes. No runtime workflow was run by QA. These
+findings are assigned current-scope corrections, not waived or deferred acceptance.
+
+### Source joins and bounded test reassignment — 17:36:33 UTC
+
+Ran: `c1-v3-source-joins-20261219T173409Z.log` records both-arm positive parity
+PASS1/1 at17:34:09–37, exact selected Cargo command, cwd, effective environment
+and unchanged before/after hashes for four touched files. The source context now
+hashes the current arm. Fresh residue-genesis and static material-hydraulic checks
+precede installation; terminal parameter/state/Bio9/stress use bit comparisons.
+A later soil-phase bit-comparison correction has compile-only evidence so far.
+Primary `correctness_c1` is verifying affected fixes against its original findings.
+
+Repeated writer returns still omitted the assigned canonical semantic tests despite
+available time and no unresolvable blocker. Principal withdraws that writer's lease
+and assigns sole source/heavy ownership to `v3_semantic_tests_c1` for a concrete
+bounded test matrix: typed private DTO mutation with canonical serialization, exact
+typed guard, complete owner preservation, and affected positive reruns. Previous
+writers are read-only. This changes execution ownership, not scope or acceptance.
+The first17:36 milestone has actual two-arm owner restart but not full external
+custody/recovery; qualification remains HOLD. Continue toward19:06 integration,
+20:36 qualification reserve and22:06 hard stop, with no allowance renewal.
+
+Same-review primary fix verification is retained in
+`artifacts/continuation-1/correctness-v3-owner-fix1.txt`
+(SHA25650019a1bff3396ffc437685c0529a9f1fb5d552e59a5391c3fc2befe5e653331).
+Static verdict remains NOT ACCEPTED: three HIGH plus one MEDIUM. Accepted portions
+are cache removal/both-arm parity, external typed terminal witness and exact fields,
+successor date, exact hourly cursor, top-level static bit projection, phase replay
+bits and candidate-before-mutation. Remaining blockers are distinct flat material
+ID custody and exact supplied receipts; complete fresh-source and authenticated
+material-history joins including genesis/pools/weather/factors/exports/receiver
+losses; signed-zero in remaining pool/static-reference comparisons; and canonical
+semantic/whole-owner negatives. The current writer owns these corrections and
+will return tested fixes to the same reviewer. No reviewer Cargo was run.
+
+Independent complementary QA production-reader review is retained in
+`artifacts/continuation-1/qa-v5-reader-1.txt` (reviewed publication source
+b9c3f3a999a3a9b6dc7bcb355a599059496037a380220189da9aeab21e34c351).
+Four HIGH implementation gaps remain: closed binding/identity/state/accounting
+records, typed chronological request/rain entries, reconstructed material/WCF/
+receiver history, and biology/PMET/uptake source and cross-document joins. Positive
+producer readback does not prove rejection of coherent substituted operands.
+This is a static review, with no reviewer runtime execution. Full V5 strict readback
+remains an explicit next implementation deliverable; current syntax checks and
+terminal extraction are not reported as that acceptance.
+
+### Exercised semantic guards — 17:47:13 UTC
+
+Ran: the two-arm owner roundtrip now includes canonical-order raw scalar mutations
+that reach the exact source-material, recurrence-history, terminal-witness and
+receiver-join guards. Cases cover source genesis, material hydraulics, actual private
+initial-pool signed zero, terminal Ws bit substitution and receiver mass. Each
+compares the complete fresh owner through both Debug and derived equality immediately
+after rejection. `artifacts/continuation-1/c1-v3-semantic-run-20261219T174654Z.log`
+reports1/1 PASS (442 skipped),17:46:54–17:47:13UTC, with post-run source hashes.
+Earlier attempts and first Clippy FAIL are retained alongside it. The writer initially
+placed five logs under repository-root `artifacts/continuation-1`; principal copied
+those completed logs byte-for-byte into the package, verified equality and retained
+originals. Future logs use the package path.
+
+Corrections include complete fresh-owner genesis and actual recurrence-initial-pool
+joins, exact hydraulic/pools-after comparisons, and fail-closed serialization
+equality (serialization errors never compare equal). Test-only material codec
+helpers no longer produce production dead-code warnings. Primary same-review
+verification of this bounded cut is pending. Remaining private ID/history/receiver
+joins stay assigned before full V5 reader and transaction integration; Clippy remains
+FAIL and full current-source qualification has not run.
+
+Primary `/root/correctness_c1` accepted that narrow semantic fix set in
+`artifacts/continuation-1/correctness-v3-owner-fix2.txt`
+(SHA2567d176b1ce765bf891babf0d099c20afc2ede6a599261980e59e687dfc46deafb).
+It verified the tested hashes, complete source/actual recurrence genesis joins,
+fail-closed exact serialized pool/static comparisons, intended semantic errors and
+full Debug/equality unchanged-owner assertions. This closes the affected portions
+of the earlier findings only. ID/receipt, weather/factor/export, receiver-operation
+and full-V5-history blockers remain explicitly open; overall qualification is HOLD.
+
+Receipt-source comparison exposed an additional V3 producer omission: only the
+common V1/V2 executor recorded consumed rain-receipt IDs, leaving the V3 set empty.
+The first attempt to enforce the correct fresh D0 set therefore failed. Principal
+requires correction of V3 atomic producer custody and duplicate precommit checks,
+not removal of the restore requirement. Writer reports those changes and a green
+focused rerun, followed by fresh-preowner material prestate/parameter anchoring.
+Those latest runs were not durably logged; their UTC identity is unknown and they
+remain reported edit-loop observations, not qualification receipts. An initial
+non-Serialize native-type compile failure was corrected using existing typed DTO
+converters; the latest anchor still awaits a logged behavioral run. Future Cargo
+execution must retain the requested raw command/source custody from the start.
+
+### Root-executed codec regression — 18:01 UTC
+
+Ran: root acquired the heavy lease after repeated unlogged writer checks and froze
+production edits. `artifacts/continuation-1/root-v3-codec-20261219T180115Z/receipt.json`
+retains exact wrapped argv/cwd/environment, UTC bounds, base/diff and source-file
+hashes before/after; source_unchanged=true. Raw stdout/stderr report11/11 PASS,
+1,413 filtered tests, nextest a4288bc1-3301-4220-b770-5570cb61bba8. Selection covers
+both-arm V3 owner restore, seven native checkpoint cases, unoccupied checkpoint
+compatibility, dry-residue event behavior and the15,600-byte frame-size bound.
+This is focused evidence, not full current-source qualification or protected CLI
+byte comparison. Writer resumes source/test edits with heavy execution owned by
+root; source freezes for each logged check.
+
+Primary fix3 accepted the preceding receipt/preowner-anchor cut in
+`artifacts/continuation-1/correctness-v3-owner-fix3.txt`
+(SHA2568ccca4ce9c48a9e764fa2d631145fb39879afe6b12b8366981f3bbdd918663e9).
+V3 receipts enter the tentative owner before commit; duplicate errors retain whole
+frame rollback, and restore uses the requalified D0 set. Material prestate and
+parameters are anchored before installation. The newly separate flat-only codec
+set and all-receiver set are under the same primary review. Additional canonical
+ID negatives and remaining history/factor/export joins are still current work.
+
+### Second-hour principal reassessment — 18:06:04 UTC
+
+Charged2.0011h in this continuation;3.9989h remain, cumulative63.2178h. No pure-wait
+deduction or allowance renewal. Actual both-arm restored D1 parity, accepted source/
+terminal/receipt fixes and11 selected current-code tests establish progress. Full V5
+reader, complete private history joins and transactional fresh-process recovery
+still block delivery. Continue bounded correction, with20:36 qualification reserve
+and22:06 hard stop unchanged; no scientific acceptance or required check is deferred.
+
+Primary fix4 (`artifacts/continuation-1/correctness-v3-codec-fix4.txt`) accepts the
+static dual-set design and exact WCF index-domain guard but identifies two MEDIUM
+findings: legacy V1/V2 can admit the new flat-ID field, and negative evidence is
+missing. Root temporarily takes the source lease for small coordinating test/guard
+corrections: canonical nested byte-array mutation helper and missing/duplicate/
+foreign/mismatched ID vectors, plus real valid V1/V2 controls with injected new field.
+The writer remains frozen. First new negative run is being preserved before the
+legacy guard correction; same-review verification follows actual test results.
+
+### Canonical ID negatives and legacy guard correction — 18:07 UTC
+
+Ran: root's first negative suite is preserved in
+`artifacts/continuation-1/root-v3-codec-negatives-red-20261219T180556Z`:
+10/12 PASS, two FAIL, source unchanged. The valid legacy-control mutation exposed
+accepted V3-only flat custody in V1; the older genesis negative also reached the
+new event-genesis consistency guard earlier than its expected fresh-source guard.
+Root added the explicit V1/V2 prohibition for both V3 custody fields and required
+the flat field in V3, and changed both genesis mirrors coherently so the source
+mutation still tests the intended fresh-source check.
+
+Corrected logged run
+`artifacts/continuation-1/root-v3-codec-negatives-fix-20261219T180719Z` passes12/12,
+1,413 skipped, source unchanged. It now tests valid V1 and V2 controls with empty
+and nonempty injected flat custody; nested canonical V3 duplicate/missing/foreign/
+mismatched ID sets; WCF negative-zero/negative/fractional/out-of-u32 index values;
+and removed water/layer fields. Exact semantic guard and complete Debug/equality
+owner preservation are asserted. Raw array-token replacement preserves all
+unmodified float lexemes and serializer field order; no private test mutation API
+or relaxed canonical-byte guard was introduced. Primary same-review fix5 is active.
+Root returns source ownership to the implementer and retains heavy execution.
+
+Primary same-review fix5 accepts the bounded codec/negative-test correction in
+`artifacts/continuation-1/correctness-v3-codec-fix5.txt`
+(SHA256fc6e2325bc8f369f602ed0d6ffa55f4d9c90d9f3cd592f3f33337720d3e98185).
+Both fix4 MEDIUM findings are closed. It verified genuine valid V1/V2 controls,
+red-to-green sensitivity, exact semantic errors and full owner preservation, plus
+unchanged tested source for the codec/runner surfaces. Later core history/source
+changes are outside that verdict and still need logged tests and fix verification.
+
+### Historical source and mass joins — 18:14 UTC
+
+Ran: `artifacts/continuation-1/root-v3-history-source-20261219T181436Z` passes12/12,
+1,413 skipped, source unchanged. It exercises source-weather substitution preserving
+the mean, changed fresh-source precipitation, zeroed root and buried cumulative
+exports, coherent root receiver/report/event mass substitution against unchanged
+canonical operations, and a displayed environment-factor change. Each intended
+guard rejects with complete owner preservation; both arms still match uninterrupted
+D1 V5 bytes. Root corrected an ineffective draft precipitation negative (zero was
+the genuine source) to an actual source-value perturbation before execution.
+
+Current private replay joins event genesis, canonical environmental factors,
+operation-derived receiver masses, ordered cumulative exports and fresh D0
+weather/precipitation. Canonical Q, full dry-report geometry/closure/source aliases
+and authenticated complete V5 material-history comparison remain OPEN. Primary
+fix6 reviews this bounded slice and identifies remaining report obligations.
+Implementation now advances to strict V5 common binding/request/state/accounting
+readback, followed immediately by full material/biology reconstruction and recovery.
+This sequencing does not defer acceptance. Remote main was rechecked at18:12UTC
+and remains823d7442ced6ee59328038b9a86593a600109a6f.
+
+Primary fix6 accepts the tested history/source/mass slice in
+`artifacts/continuation-1/correctness-v3-history-fix6.txt`
+(SHA256e861fae1843ecb816b48463cecd573c465a8a989904e196f7aa584b95df2cc1e).
+Two HIGH blockers remain: complete canonical dry-report geometry/closure/Q/poststate/
+identity replay; and outer raw root/buried aliases plus authenticated full V5 material
+history. The reviewer confirms residue identity already closes and did not run Cargo.
+Reader integration now threads a typed fresh V3 source context into publication and
+checkpoint readback. This moving API cut is incomplete until all constructors and
+source comparisons are wired and tested; no compile or strict-reader PASS is claimed.
+
+### V5 source and inherited grammar integration — 18:33 UTC
+
+Root completed all publication source-context constructors and replaced the
+historical edited-golden positive reader test with genuine emitted positive V5
+bytes from both frozen input arms. Rehashed mutations exercise fresh envelope
+binding, closed request/rain grammar and growth-weather domains. The historical
+unmodified output remains an explicit negative, without editing frozen fixtures.
+
+Ran: `artifacts/continuation-1/root-v5-source-envelope-20261219T182543Z`
+compiled but failed1/13 tests, source unchanged: the new reader selected the
+plant-free validator. The existing vegetated validator is the correct canonical
+entry point; the implementer has corrected that call without changing input data.
+
+Source ownership transferred to `/root/v5_reader_finish_c1` for strict inherited
+state/hourly/accounting readback. Root retains all heavy execution. First frozen
+cut adds typed state/phase validation, hourly chronology/receipt/WB14 grammar,
+and edge topology/parity, plus actual-output negative tests. Logged check
+`artifacts/continuation-1/root-v5-native-reader-20261219T183314Z` failed compilation
+with E0283 in a vector-decoding closure; source remained unchanged. No passing
+reader claim is made. The writer is correcting the type annotation, followed by
+logged tests and same-review verification. Complete numeric closure, material and
+biology/PMET reconstruction, and transactional recovery remain open HIGH blockers.
+
+### Actual two-day V5 native readback — 18:39 UTC
+
+Ran: `artifacts/continuation-1/root-v5-native-reader-fix-20261219T183358Z`
+compiled, but1/13 tests failed because native accounting incorrectly chained the
+first hour to pre-material state and used pre-material parameters. V5 chronology
+requires the current material day's post-native state and post-material geometry
+for hourly phase reconstruction. Corrected readback selects the current day,
+including day1 rather than assuming the checkpoint's day0.
+
+Ran: `artifacts/continuation-1/root-v5-native-chronology-20261219T183641Z`
+passes13/13 selected tests,1,412 skipped, source unchanged. The actual owner test
+now authenticates newly emitted D0 and D1 V5 for both frozen arms, preserves D1
+restart byte equality, and rejects rehashed envelope/state/phase mutations.
+No frozen fixture was edited to obtain acceptance.
+
+QA same-review fix1 (`artifacts/continuation-1/qa-v5-reader-fix1.txt`) accepts
+source-envelope custody and typed grammar as bounded source improvements; its
+positive-path blocker refers to the prior failing cut. Same-review fix2 is checking
+the corrected chronology and new passing evidence. Remaining HIGH obligations are
+numeric closure/partition reconstruction, complete material history and biological/
+PMET/uptake joins. After three acknowledgment-only continuation returns, root
+withdrew the previous writer lease and assigned the numeric closure/bitwise cut to
+`/root/v5_accounting_c1`. One source writer remains; root retains all Cargo
+execution. Transactions, full validation and publication remain required. Overall
+HOLD; reserve20:36 and hard stop22:06 remain unchanged.
+
+QA same-review fix2 accepts the bounded chronology correction at the frozen
+13/13 receipt source in `artifacts/continuation-1/qa-v5-reader-fix2.txt`
+(SHA25645d959f4172a6d3fb063ece8abd7b1cc4703f98cd7486f3b24ffb153f47cdeed).
+It closes the positive-path rejection finding only; the three semantic HIGH
+findings and all later edits remain outside this bounded acceptance.
+
+### Numeric V5 accounting correction loop — 18:48 UTC
+
+The new sole writer `/root/v5_accounting_c1` implemented a historical fold of
+hourly ledgers, WB14 partitions, edge aggregates, gross phase/vapor diagnostics,
+material-Q custody and daily residual/scales, plus recursive binary64 chronology
+joins and rehashed finite/signed-zero mutation cases. This is not yet accepted.
+Static field-level reuse maps are retained as `material-replay-reuse-map.txt` and
+`biology-source-join-map.txt` under continuation-1; they are implementation aids,
+not authority or independent acceptance. The latter was explicitly corrected to
+distinguish publication-side sealed results from unavailable fresh-process state.
+
+Ran: `artifacts/continuation-1/root-v5-numeric-accounting-20261219T184512Z`
+compiled;12/13 tests passed, source unchanged. Genuine first-day output reached
+the mutation matrix, whose signed-zero rain case hit the earlier canonical
+envelope guard. The test expectation was corrected without weakening validation;
+a separate native-prestate signed-zero mutation targets chronology. Root also
+found and requested correction of double-counted internal edge debit in the fold;
+that correction still needs a nonzero-internal-transfer control.
+
+Ran: `artifacts/continuation-1/root-v5-numeric-fix-20261219T184714Z`
+compiled;12/13 tests passed, source unchanged. D0 and its negative matrix now pass,
+but actual D1 fails native accounting readback. At this two-failed-cycle boundary,
+principal directs exact first-guard/operand diagnosis against canonical producer
+operation order, rather than broader additions or tolerance changes. Independent
+primary `/root/correctness_c1` is auditing this numeric slice, including local
+hourly closure, array dimensions, domains and gross aggregate ordering. Source
+lease remains with the implementer; root retains all heavy execution. Overall
+HOLD and22:06 hard stop unchanged.
+
+### Canonical numeric grouping and API compatibility — 18:59 UTC
+
+Primary `correctness-v5-accounting-1.txt` (SHA256
+879c69272a3c7a6296ea9704d207c96a52020d73911d16a581644555723536ad)
+identifies four HIGH findings: noncanonical/duplicated reducer arithmetic; missing
+hourly/per-layer closure; missing dimensions/nonnegative domains; Plant credits
+copied from debit rather than reconstructed from uptake. All remain blockers
+except the precise arithmetic grouping portion accepted below.
+
+Ran: `root-v5-numeric-order-20261219T185142Z` still failed genuine D0 (12/13).
+The diagnostic-only cut `root-v5-numeric-diagnostic-20261219T185400Z` identified
+matching energy residual bits but a one-ULP energy scale discrepancy: emitted
+0x4184105675d78337 versus reconstructed0x4184105675d78336. Both receipts retain
+unchanged source. Root temporarily took the source lease and corrected the
+single ordered hourly scale RHS and the single endpoint RHS with uncancelled
+individual energy operands. No tolerance or scientific fixture changed.
+
+Ran: `root-v5-canonical-scale-20261219T185529Z` passes13/13, source unchanged,
+including actual D0/D1 both arms and semantic negatives. Primary same-review
+`correctness-v5-accounting-fix1.txt` (SHA256
+97f2aaf85b60e5b29da7f228ab298414c90116f385b7f6a9c71f45eab41b78ed)
+accepts this bounded grouping correction. It explicitly retains the remaining
+hourly/domain/Plant and reducer duplication obligations. Test-only diagnostics
+were subsequently removed without changing numerical expressions.
+
+Root also restored the established tuple-returning cropland residue environment
+API, exposing rich native audit factors through a separate helper backed by the
+same calculation. The generic residue caller is byte-identical to HEAD again;
+no draft authority was promoted or remapped. Known local lint corrections retain
+checked WCF index bounds with a narrowly scoped cast allowance, borrow qualified
+weather, reuse allocations and preserve fail-closed calendar succession.
+
+Ran: pinned `root-format-20261219T185739Z` formatting succeeds. Current cleanup
+`root-api-cleanup-20261219T185755Z` passes13/13 with source unchanged. A0
+`root-api-admission-20261219T185814Z` passes48 contracts/22 science surfaces,
+authority SHA b6f469641ab49c3cc2c719b22b43d6629685c31c6cbca755ab87a00d6c9ab83d,
+source unchanged. Root's strict scoped lint command is in progress; no lint PASS
+is claimed. All raw directories above are under `artifacts/continuation-1`.
+
+### Hourly closure stage semantics — 19:04 UTC
+
+Ran: `root-clippy-20261219T185844Z` exits101, source unchanged. The prior nine
+orchestrator lint findings are resolved; compilation now stops at two output
+function argument-count lints. This remains a strict-lint FAIL. Primary cleanup
+review `correctness-api-cleanup-1.txt` (SHA256
+1e48591aed4b7b694ac3d20fd2ae4a7dc9f0ca65e7f3140d6728b59ba24e0fde)
+accepts the compatibility and mechanical guard changes with no MEDIUM/HIGH
+finding. Its LOW missing public audit-result-type export is assigned to the writer.
+
+Root returned sole source ownership to `/root/v5_accounting_c1` for local hourly/
+per-layer closure, dimensional/domain guards and independent uptake/Plant credit
+reconstruction. First frozen cut `root-v5-hourly-transport-20261219T190156Z`
+fails compilation with a missing delimiter, source unchanged. Static inspection
+also found the more consequential mismatch: a transport-only bridge was applied
+to full-hour endpoints without conductive energy. Principal stopped speculative
+energy edits and assigned a named scientific/architectural advisory task to
+`/root/hourly_reconstruction_advice_c1`, read-only and separate from acceptance.
+
+The adviser confirms existing retained V5 operands suffice for full-hour litter
+and per-layer mass/liquid/ice/enthalpy reconstruction without solver, growth or
+accepted-owner execution. V5 starts at thermal prestate, whereas the V3 transport
+helper starts at thermal poststate. The adviser is supplying exact source-backed
+signed flux equations and canonical uncancelled local scales to the writer.
+This is implementation advice, not independent acceptance; the existing primary
+and QA reviewers retain fix verification. No authority or tolerance is amended.
+
+### Third-hour principal reassessment — 19:06:07 UTC
+
+Charged 3.0019 hours in this continuation; 2.9981 hours remain, cumulative
+64.2186 hours. No pure-wait deduction, carryover or allowance renewal. Hard stop
+22:06 UTC and final qualification reserve from20:36 remain unchanged.
+
+The accepted cuts now establish real fresh-owner D1 parity, actual D0/D1 V5
+readback for both frozen arms, exact aggregate grouping, API compatibility and
+A0 admission. They do not establish complete V5 semantics or fresh-process
+transactional recovery. Current hourly additions are still under correction.
+Next functional checkpoint after the local reader passes is an explicitly built
+release CLI and actual uninterrupted/stop/fresh-resume diagnostic, before further
+expansion of readback. This is diagnostic evidence only until all material,
+biology, transaction and review obligations close. It cannot waive acceptance.
+Retain the prior measured two-day0.24/0.55-second costs as historical evidence;
+new source cost and full correctness remain unqualified. Frame-size bound remains
+part of every selected13-test run.
+
+The targeted stage advice is now persisted in
+`artifacts/continuation-1/hourly-reconstruction-advice.txt`. The same adviser also
+addresses a second named architectural blocker: minimal typed full-material
+history validation/shared pure-report factoring under existing authority. This
+advice remains separate from required independent correctness and QA acceptance.
+
+### Actual release CLI delivery diagnostic — 19:12 UTC
+
+Ran: `root-v5-local-closure-20261219T190639Z` passes13/13, source unchanged,
+including actual D0/D1 both arms and compensated-hour/array/domain/uptake mutation
+cases. This is bounded execution, not local accounting acceptance: endpoint-only
+litter scales and net hydraulic bridge scales still need all gross operands and
+finite local checks. The primary is independently checking this slice.
+
+Ran: explicit pinned release build `root-release-build-20261219T190826Z` succeeds
+in76 seconds, source unchanged. Binary SHA256
+3fa7f82ca2e6d74e48ceb9c63a971a1bddb5167c95e665fae84a9e2f33ed28f2.
+Actual CLI candidate `runs/native-continuation-c1-r1` uses HEAD823d7442c plus
+source diff SHA2562eee9900a735a9992d72a9faffa0bb2fa3ca15157cdb130430ee52699af4341e.
+Both frozen arms complete unchanged two-day V5 output bytes. Source, driver and
+retained binary freeze checks pass. Measured whole-run wall/user CPU are
+0.27/0.26 seconds limited and0.56/0.55 seconds sufficient; system CPU rounds to
+0.00 seconds. This supports only the bounded two-day cost, not broader deployment.
+
+Ran: `cli-oracle-r1` passes the unchanged independent oracle (SHA256377fc217...
+6cd5e), including structural/growth/PMET/SWU/Plant-caloric/material/daily and
+whole-run closure predicates. `cli-admission-r1` passes31/31 publication-negative
+cases. Neither qualifies strict readback, restart transactions or this package.
+
+Ran: actual `cli-restart-r1` stops at first midnight and resumes in a fresh
+process for the limited arm, both exit0. Trusted external receipt, exact closed
+14-field CheckpointV3, unchanged prefix, and byte-identical D0/D1 sinks and daily
+manifests pass. The driver then FAILS because the uninterrupted V3 run lacks
+`output/openwepp_hillslope_run_manifest.json`. The production V3 branch returns
+an empty manifest_path; this is a real missing completion behavior, not a driver
+normalization exception. `observed-failure.json` records this failure and directly
+rechecks all four daily file pairs and unchanged source. Completed replay and
+sufficient-arm restart have not run. The driver is not changed to accept absence.
+
+Next source work fixes canonical local gross scales, then V3 final-manifest,
+completion/preflight and transaction/recovery behavior using established V2
+publication helpers. Full material/biology custody remains mandatory and is not
+deferred acceptance. Architecture advice is now persisted in
+`material-history-architecture-advice.txt` (SHA256
+3b5f27a90764e04644270d45696ee88c30031f3795058108088ecfe44c046374), and hourly
+advice in `hourly-reconstruction-advice.txt` (SHA256
+0f12e577ad302556931585c9e4557f04d5413460592d3c2f4304db99799372f5).
+All named diagnostic directories/advice files are under `artifacts/continuation-1`.
+Overall HOLD; no implementation commit/push yet.
+
+### Release completion and remaining source work — 19:33 UTC
+
+Ran: `root-release-completion-20261219T192151Z` built the explicit pinned release
+binary successfully, source unchanged. Candidate `runs/native-continuation-c1-r2`
+retains binary SHA256 f879923fc7897cefc02a8bd24b36eae04ebfa9962b1cb0177cf68b39f079775d
+and source diff SHA256 db6084b10d221fcaeb0c9e7db1d6cda9027f01a08b2756ac98d7bf17e8c4283f
+against HEAD823d7442c. `cli-oracle-r2` and `cli-admission-r2` pass unchanged
+scientific predicates and 31 rejection cases. `cli-restart-r2` passes both arms:
+real stop, trusted exact 14-field V3 wrapper, fresh-process resume, immutable
+prefix, exact daily sink/manifest bytes, normalized final run manifest equality,
+and completed replay rejection without file changes. `cli-custody-r2/result.json`
+records PASS20 external negative cases. Its stated limitation remains binding:
+external rejection/file atomicity can fail envelope integrity before deep semantics.
+The r1 missing-final-manifest failure remains retained; production final-manifest
+creation/reporting and completed-run preflight fix that ordinary workflow defect.
+
+Static: primary `correctness-v5-local-closure-fix1.txt` accepts gross local closure
+scales, finite checks and ordered PMET uptake sum. Source-direction topology and
+signed-zero uptake remain findings at that review cut. Root subsequently shared
+the owner's source-specific internal-edge direction predicate with V5 admission
+and rejected negative-zero uptake. Ran: `root-direction-closure-20261219T193039Z`
+selects16 tests, source unchanged:15 PASS,1 FAIL. The new analytical internal-transfer
+fixture fails whole-hour admission; the fixture's applicability to that full stage
+is being checked. This is an unresolved test failure, not waived acceptance.
+Same primary reviewer owns fix verification. No production qualification inferred.
+
+At19:33, 3.4500 continuation hours are charged; 2.5500 remain, cumulative64.6667.
+No wait deduction or extension. Root assigns the sole source lease to
+`transaction_finish_c1` for V3 staged checkpoint/envelope/transaction/marker recovery
+and fault/retry coverage, plus correction of the analytical test's supported scope.
+Root retains heavy-command execution and the maintained record; correctness review
+runs independently. Source work target20:30; final qualification reserve starts20:36;
+hard stop22:06. Full material/biology history admission remains required and open.
+All named new evidence directories are under `artifacts/continuation-1`.
+
+Ran: `protected-cli-r2` passes the protected dry and snow CLI workflows on the
+retained r2 binary, including all96 snow clocks, actual first-midnight stop,
+fresh-process resume, exact daily bytes/final manifests and completed replay
+rejection. `protected-bytes.json` compares all four dry/snow daily outputs with
+retained qualified controls: every byte matches. This evidence binds r2, not the
+later in-progress transaction source.
+
+Static: same primary `correctness-v5-local-closure-fix2.txt` closes source-specific
+direction, its concrete owner/reader duplication defect, and negative-zero uptake.
+The red analytical test is correctly rejected: its litter gains0.5kg/m² and166800J/m²
+with zero corresponding ledger operands. It is not a full-hour V5 positive.
+Retain its bytes and rejection; a genuine producer full-hour internal-transfer
+positive with a compensated-enthalpy negative remains an evidence obligation.
+
+### Genuine internal-transfer control — 19:34 UTC
+
+Predeclared supplemental validation: use the retained r2 binary and sufficient-arm
+source with only uniform total volumetric soil water changed to0.30 (above its
+unchanged0.25 field capacity), recomputing hydraulic theta and summed initial
+water through the source's existing projection. Preserve both frozen scientific
+input arms. The new input explicitly labels this supplemental assumption.
+Ran: `internal-transfer-control-r2/execution.json` records exit0 and input SHA256
+b93edf044cf2b50b355421f88c0121b1ebbeeef930d72e337d0b2ecad017a7e5.
+Both actual daily V5 outputs contain72 nonzero internal Percolation edges; full
+hourly validation ran during publication. `internal-edges.json` binds counts and
+output hashes. The implementer will use the exact produced first hour as a
+bounded positive fixture and test compensated edge enthalpy rejection. This adds
+coverage without editing the invalid historical fixture or scientific predicates.
+
+Static: same independent QA `qa-cli-r2.txt` accepts the frozen r2 external workflow,
+31 admission cases, 20 custody negatives, protected dry/snow bytes, unchanged
+independent oracle execution and supplemental real-transfer control. An initial
+review attribution incorrectly compared two differently constructed source digests
+and overlooked `cli-oracle-r2/execution.json`; the reviewer inspected capture
+construction and timestamps, corrected both statements, and retained the actual
+post-r2 source/evidence boundary. Final review SHA256
+c85c9629e467ac8a3ce2b0087bc22e8c2c0fadcbaad5ece85a378791c61eee66.
+Unreviewed full material-history and biology/PMET source joins still block closure.
+The primary's accepted numerical fixes are not reclassified as unchanged defects;
+the new actual-transfer positive/negative receipt remains pending.
+
+### Focused green cut and source-lease handoff — 19:44 UTC
+
+Root completed two mechanical integration edits after the first transaction author
+returned partial source: removed the now-unreachable superseded post-publication
+V3 stop branch, and extracted the exact generated hour into the durable parser
+fixture `tests/fixtures/native_supplied/v5_internal_transfer_hour.json` with README
+provenance. Fixture SHA256 c6027cee39812db01212b7b433d49c1a5d388970ee5338b2e5dccd85e9734191.
+The historical analytical fixture remains explicitly rejected for whole-hour closure;
+the actual four-layer hour is accepted and a compensated edge-enthalpy mutation
+rejected. No scientific equation, tolerance or frozen comparison input changed.
+
+Ran: pinned formatter `root-transaction-fmt-20261219T194307Z` exits0.
+`root-transaction-increment-20261219T194317Z` passes16/16 selected tests, source
+unchanged, including real both-arm owner restoration/D1 parity and new reader
+controls. It compiles the partial transaction code but does NOT exercise actual
+V3 transaction fault/recovery; no such acceptance follows from this result.
+
+The first transaction author returned incomplete work repeatedly and was withdrawn.
+Its claimed exclusive apply_patch limitation was not present in the inspected
+applicable guidance; mechanical Python extraction completed normally. Source now
+contains initial V3 staged custody/marker recovery, but source snapshot checks,
+full regular-file/transaction admission, seven-boundary process-loss proof and
+final-manifest retry without solver replay remain open. `transaction_recovery_c1`
+is preparing those read-only using existing V2 helpers.
+
+Sole source lease now belongs to `v5_accounting_c1` for the prepared shared pure
+dry-event calculation and complete private report/parameter replay plus raw
+root/buried genesis aliases. Target20:00, then focused checks and transaction lease.
+Full V5 material and biology-history source joins remain mandatory separate gaps.
+Overall HOLD. Root retains heavy execution, record, integration and disposition.
+
+### Complete private dry-report replay — 19:48 UTC
+
+The private-material implementer delivered only raw root/buried alias guards.
+Root took the mechanical extraction directly under NG50 native projection/receiver
+and thermal-boundary authority. `calculate_dry_residue_event` now contains the
+unchanged existing pure calculation; the consumer retains lineage, replay, binding
+and occupied-snow guards and commits only after success. A shared
+`native_material_dry_event` reconstructs canonical source/day receiver IDs, fixed
+support/lineages, sealed pre-mass, Ridge-first post mass/loss and root/buried loss.
+Both producer and private restore use that event builder. Restore compares the
+entire rebuilt report and post-parameter DTO by canonical bit-preserving encoding,
+before installation; the already-replayed operations remain the source operands.
+No new physics, tolerance, growth replay or daily solver replay was introduced.
+
+Added15 report/event scalar substitutions and2 raw root/buried source substitutions
+inside the real both-arm checkpoint test. Canonical encoding is preserved, each
+mutation reaches its intended semantic guard, and the existing helper compares
+the complete fresh owner before/after rejection. Ran: pinned formatter
+`root-material-fmt-20261219T194707Z` passes; focused
+`root-private-material-replay-20261219T194714Z` passes16/16, source unchanged.
+Same primary correctness reviewer owns fix7 verification; full external V5 history
+comparison and biology source joins remain open, so no broader acceptance follows.
+
+Sole source lease transfers to `transaction_recovery_c1` for the prepared complete
+V3 transaction/fault slice, target20:05. Root retains commands and record. Private
+material files are frozen for independent review. Hard stop22:06 unchanged.
+
+Static: primary same-review `correctness-v3-history-fix7.txt` accepts the complete
+shared dry-event/report replay and raw-source alias correction, with the executed
+17-case-per-arm atomicity matrix. `correctness-v5-local-closure-fix3.txt` accepts
+the exact producer-hour fixture and compensated-enthalpy rejection with16/16 green.
+It notes a nonblocking receipt limitation: individual-file inventory omitted the
+new fixture JSON, although the source diff freeze included tests and the reviewer
+independently checked its hash and exact normalized equality to the generated
+hour. Future focused receipts now include all tracked native_supplied fixture
+files explicitly; old receipts remain unchanged. Required final validation will
+capture them again. Full V5 history/biology/transaction claims remain outside these
+bounded approvals.
+
+`typed_material_v5_c1` begins read-only preparation for the next source lease:
+closed typed material-history wire, a single producer/private-restore projector,
+and full externally authenticated history comparison before installation. Preserve
+all current wire fields and bytes and private pool serialization. New source scope
+may include an orchestrator-owned wire module and existing emitter/reader/ExpectedV5
+call sites plus semantic mutation tests. This prepares the already-required
+history comparison; standalone source replay and biology joins are not waived.
+
+### Transaction correction checkpoint — 19:56 UTC
+
+`transaction_recovery_c1` delivered the full runfile slice earlier than its20:05
+target: source-snapshot checks, regular-file custody admission, standalone
+transaction binding, seven process-abort hooks, fresh-child observer tests,
+completed-suffix authentication/final-manifest retry and symlink negatives.
+This is authored source, not executed acceptance.
+Ran: `root-v3-transaction-recovery-20261219T195416Z` FAIL101 with two mismatched
+error-type guards; `root-v3-transaction-recovery-fix1-20261219T195516Z` FAIL101 with
+one remaining read_regular guard using io::Error::kind. Both source freezes
+hold; no tests ran. At the two-cycle reassessment, the concrete cause is bounded
+error-type integration, not scientific infeasibility. Continue by auditing all
+new V3 read_regular/metadata call sites together and using the correct typed
+NotFound predicate for each, then rerun focused checks. Do not mask other I/O
+failures or replace typed errors. Full fault acceptance remains pending.
+
+Ran: transaction fix2 at19:56:11 compiles and runs21 selected tests:19 PASS,
+2 FAIL. Actual first-envelope fresh resume rejects restart_wrapper; final-manifest
+fault test fails before reaching its intended injected boundary. Root traced the
+cause to the shared publication read_regular contract: absent files become
+Existing(nonregular target), so an Io(NotFound)-only predicate cannot detect an
+absent wrapper/stage/successor pair. Preserve that shared helper and V1/V2 behavior.
+The in-scope correction introduces a V3 optional-regular reader using explicit
+symlink_metadata: only genuine absence may select retained-envelope recovery;
+symlinks, nonregular targets and other errors remain typed failures. Both failed
+checks and source identities remain retained, and full fault acceptance stays open.
+
+The existing science adviser receives one bounded additional architectural question:
+minimum complete fresh V5 biology/PMET/source and retained prior-day joins under
+the no accepted-D0 owner-replay restriction. Advice is separate from independent
+acceptance; no required semantic guard or scientific criterion is relaxed.
+
+### Transaction green cut and final source sequence — 20:01 UTC
+
+Ran: `root-v3-transaction-recovery-fix3-20261219T195854Z` passes21/21 selected
+tests (92.761s test time, one slow), source unchanged. This includes actual V3
+fresh-child process abort/recovery at all seven first-midnight boundaries, no-D0
+replay observer checks, final-manifest failure/retry without additional completed-day
+solver calls, standalone transaction mismatch and custody symlink rejections.
+The V3-only optional-regular reader fixes the identified absent-file distinction;
+the shared reader and old V1/V2 behavior are preserved. Primary independent
+transaction review is active. This is bounded test evidence; updated release CLI,
+protected regressions and full-workspace qualification still must run.
+
+Sole writer is now `typed_material_v5_c1`, target20:18, for full typed material
+history comparison and two known output arity lint fixes. The transaction author
+retains correction responsibility but is read-only. Source records are separated
+by ownership, not parallel mutable source editing.
+
+Principal adopts the narrow pure biology/atmospheric verification interpretation
+from `biology-readback-architecture-advice.txt` (final SHA256
+0e8ce23aa89c0c40be810356ed7336a26016ec0077044faf267ce92eb7d1385f): canonical pure
+calculation checks historical operands without executing a daily owner, advancing
+its clock, manufacturing an accepted seal, or installing calculated state.
+Next bounded reader work after the typed-material lease is fresh management
+initial receipt/Bio9/Ws and sidecar/weather joins, pure annual biology and PMET
+atmospheric comparison, and source/date-bound predecessor seed joins for D1.
+Use the preceding immutable sink/manifest and exact current seed/post equality;
+never take the current document's assertion as its own predecessor authority.
+
+A precise scientific custody obligation remains OPEN: original pre-pore-cap
+root-zone available water Ar (or original per-layer working/anchor operands) and
+representation-preserving pre-SWU inputs are not demonstrated recoverable from
+current rounded V5 masses and later-stage uptake rows. The pure checks above do
+not close that gap. Do not substitute later-stage water, invert rounded fields
+and call them exact, extend frozen grammar, or relax acceptance. Full package
+qualification remains HOLD unless the required custody proof is established.
+The advisory is technical direction, not independent acceptance or an impossibility
+claim. Final qualification reserve20:36 and hard stop22:06 remain unchanged.
+
+### Integrated material and transaction corrections — 20:12 UTC
+
+At20:06, continuation charge4.0000h, remaining2.0000h, cumulative65.2167h;
+all wall time remains charged. Final reserve20:36 and stop22:06 are unchanged.
+Primary correctness review `correctness-v3-transactions-1.txt` accepted the bounded
+transaction ordering/recovery cut but held publication on missing fresh snapshot
+checks immediately before markerless visibility and final manifest, unchecked
+standalone transaction schema, and version-specific error labels. The same author
+added those production corrections and froze at20:10; requested additional negative
+test bodies remain incomplete. Same-reviewer verification is active.
+
+The typed-material author completed the closed MaterialHistoryV5 DTO, canonical
+projector shared by emitter and private restore comparison, strict reader decode,
+full terminal history comparison and rehashed mutation coverage, with output arity
+refactoring. Root staged the new module as a recoverable build input and ran pinned
+formatting successfully. Integrated focused checks now run against both slices.
+No current compile, full-workspace, standalone historical source-replay, or package
+acceptance is inferred from authored source. Biology readback remains prepared and
+read-only until this integration check releases the next sole source lease.
+
+Ran: `root-typed-material-transaction-20261219T201054Z` compiles and passes20/21
+tests, including the transaction matrix; the new material mutation initially
+hit `checkpoint.binding` because its updated sink digest was not propagated into
+the test context/checkpoint. The correction changes only test custody setup,
+preserving the guard. `root-material-correction-20261219T201508Z` then passes13/13
+selected checks with unchanged source, including intended terminal-witness rejection
+and complete owner Debug/equality atomicity, and both-arm fresh restore/D1 parity.
+Root removed both dormant legacy Value emitters. Pinned format passes; new-module
+A0 binding correction passes48 contracts/23 science surfaces. Strict workspace
+Clippy is running. Primary identifies the remaining ordinary V5 material semantic
+replay gap separately from this now-tested checkpoint installation guard.
+
+### Same-review material acceptance and biology lease — 20:20 UTC
+
+Static: independent primary `correctness_c1` preserves original findings in
+`correctness-material-v5-1.txt`, verifies the private full-history comparison/test
+and disabled duplicate deletion in `correctness-material-v5-fix1.txt`, and records
+remaining transaction defects in `correctness-v3-transactions-fix1.txt`. Independent
+QA `qa_c1` accepts the bounded21-test recovery and corrected13-test material evidence
+in `qa-material-transaction-1.txt`. Neither reviewer accepts strict standalone
+public material replay or full package qualification. The primary runfile review
+captured pre-format hashc29a; current executed receipts bind87589c. A follow-up
+identity clarification is pending; no missing new mutation test is inferred away.
+
+Ran: strict workspace Clippy reaches the runner after correcting four orchestrator
+lints and one immutable output-context lint. `root-material-transaction-clippy-fix2-
+20261219T201646Z` exits101, reporting34 production/41 test runner diagnostics, largely
+wire-validator length, local constant placement and mechanical style issues. These
+remain required corrections, not waived failures. Root added explicit imports and
+must-use, Copy on an immutable all-Copy context, and narrowly reasoned attributes
+for fixed-unit wire names and the complete material DTO field mapping.
+
+`biology_readback_c1` now has the sole source lease through20:35 for the prepared
+pure biology/atmosphere/source/predecessor implementation and negatives. It may
+correct direct lints in those touched files; runfile source stays with the later
+transaction correction lease. No new science, grammar, tolerances or acceptance
+are authorized. Root retains validation and final qualification/publication reserve.
+
+### Pure biology readback and corrective negatives — 20:26 UTC
+
+The author added source-only initial receipt factoring, pure annual-growth input
+access, atmospheric comparison and an authenticated retained predecessor chain.
+`root-biology-readback-20261219T202240Z` passes16/16 with unchanged source, including
+actual D0 publication and fresh D1 readback for both arms. Root found the attempted
+V3 future-date guard changed shared next_date behavior; root removed that regression
+and isolated strict successor admission in v3_next_date. The shared V1/V2 helper
+keeps its historical9999-12-31 successor behavior.
+
+Primary review found missing exact published-source joins for latitude, elevation,
+dew point and wind, plus the canonical PMET witness identity. Root added those
+joins without changing atmospheric equations, and added finite rehashed mutations
+for all five, weather, initial biomass, pressure, coherent post-biomass/next-seed
+substitution, and D1 prior biomass against the retained predecessor.
+`root-biology-negative-20261219T202521Z` passes17/17 with unchanged source, including
+those vectors for both frozen arms and explicit legacy/V3 successor boundaries.
+Same primary review in `correctness-v5-biology-1.txt` and its `-fix1.txt` accepts
+the corrected narrow slice and adds the runfile identity chronology clarification.
+This closes only the tested pure biology and atmospheric/source portion; exact
+demand/SWU operand custody and full standalone material-history replay remain OPEN.
+
+### Transaction correction tests — 20:28 UTC
+
+Root applied the prepared runfile patch after normalizing its temporary-copy
+diff headers and checking it against the unchanged runfile source. First focused
+compile `root-transaction-review-20261219T202706Z` fails on a missing borrow of
+biology_seal introduced during lint cleanup; root restored the immutable borrow.
+`root-transaction-review-fix1-20261219T202722Z` passes18/18 with unchanged source.
+New tests cover supplied/runfile mutations before markerless visibility and final
+publication, authenticated completed-suffix retry mutations, envelope-absent
+foreign transaction schema, V1+V2 pointer compatibility, V3 missing/duplicate
+restart arguments and legacy-sidecar rejection, and V3 sink failure taxonomy.
+The ready-receipt I/O failure has no executed injection yet; do not claim it.
+Same-review transaction acceptance and broader protocol parity remain pending.
+
+The biology author prepares mechanical runner lint corrections in isolated
+temporary copies only; root owns repository source and all execution. No source
+changes overlap frozen test runs. Qualification reserve still starts20:36.
+
+### Strict lint recovery — 20:33 UTC
+
+`root-runner-lint-final-20261219T203253Z` passes strict workspace/all-targets
+Clippy with warnings denied and unchanged source. The author prepared scoped
+borrow/style fixes; root corrected the callback alias lifetime, removed unused
+mutability, applied three compiler-suggested mechanical fixes, and moved remaining
+local schema constants before statements. Fixed wire/admission matrices retain
+explicit function-local length allowances with rationale; no module-wide suppression
+or scientific arithmetic change was made. Earlier failed lint receipts remain.
+The automatic fix invocation exited0 but changed source and emitted warnings; it
+is a mutation record, not the accepted lint gate. Only the later strict run is PASS.
+
+Independent QA in `qa-v5-biology-fix1.txt` accepts the same frozen17-test biology
+slice. Primary `correctness-v3-transactions-fix2.txt` accepts production snapshot,
+schema and versioned-error corrections on the18-test cut, but still requires
+exact-source restoration/retry, marker/no-replay assertions and receipt write/flush
+fault injection. Those bounded test corrections are prepared next. Substantial
+V2/V3 workflow/final-manifest duplication remains a separate unresolved review
+finding; no structural acceptance is inferred from passing edge-case tests.
+
+### Qualification reserve entered — 20:36 UTC
+
+Continuation charged4.5000h, remaining1.5000h, cumulative65.7167h. Hard stop22:06
+remains binding; no wait deductions or budget renewal. Only review corrections,
+validation, recovery custody and publication remain in this reserve.
+`root-post-lint-20261219T203341Z` passes19/19 with unchanged source.
+
+Principal rejects broadening completed-day scanning to a no-resume path merely
+to obtain a no-replay assertion: full public V5 material admission is still open,
+so skipping the private checkpoint admission would weaken the existing boundary.
+That proposed change was never applied. Ordinary final retry may re-execute days;
+its no-replay obligation remains OPEN. The corrected transaction patch keeps the
+existing scan boundary, strengthens exact-source restoration/marker/checkpoint
+retry assertions, and shares the actual receipt serialization/write/flush path
+with separate deterministic write and flush failures. Focused execution now runs
+before the terminal source freeze. Substantial protocol duplication remains HOLD.
+
+Ran: `root-transaction-final-20261219T203624Z` passes19/20, including separate
+receipt write/flush failures and authenticated-suffix source restoration retry.
+The markerless retry test incorrectly compared the complete directory map after
+recovery against the markerless D0-only map: successful recovery must add marker
+and D1 outputs. Root preserves full-map equality on rejection, adds explicit
+marker absence, and compares original D0 sink/manifest bytes after success while
+requiring the new marker, final output and exactly two solver-day invocations.
+This is a test correction; no production guard or acceptance was weakened.
+The corrected20-test cut is running.
+
+### Terminal validation intent and diff reconciliation — 20:40 UTC
+
+`root-transaction-final-fix1-20261219T203824Z` passes20/20 with unchanged source.
+Both receipt fault modes, restored-source markerless recovery, authenticated suffix
+retry, versioned errors and the corrected marker/D0-byte assertions are executed.
+Ordinary final retry still has no zero-replay claim. Terminal strict lint is running.
+
+The implementation diff against823d7442c spans29 source/contract/fixture/map files:
+Direct typed state, material and biology ownership/admission, output projection,
+runner input/readback/restart, source-linked science authority and tests. Small RME
+and public-packet fixture changes supply the new date/optional V3 binding fields;
+protected V1/V2 schemas and default selection remain unchanged. The new typed
+material module and both required compile-time JSON fixtures are tracked/staged
+for recovery. No dependency manifest/lockfile or security-policy input changed;
+the ten inherited dependency adoption/release holds remain open.
+
+Execute the existing full validation driver directly under the pinned environment:
+whitespace, A0 and changed-contract exposure/units, anti-evasion, formatting, strict
+workspace lint, doctests, auth11, three physical authority targets, full workspace
+nextest profile, assurance generation check, placeholder scan and explicit release
+CLI build. Freeze HEAD, index, implementation and validation drivers throughout.
+Then run a new release candidate through unchanged scientific/admission/restart/
+custody/protected workflows and independently inspect its evidence. Any unmet
+scientific or review requirement retains HOLD even if every executed gate passes.
+
+Independent primary `correctness-v3-transactions-fix3.txt` and complementary QA
+`qa-transaction-final-fix1.txt` accept the corrected20-test transaction slice and
+strict lint at their frozen source/receipt hashes. They retain HIGH ordinary
+no-resume completed-day replay, MEDIUM protocol/final-manifest duplication, and
+the separate strict public material and exact Ar/SWU obligations. No independent
+reviewer has accepted the package globally.
+
+The terminal full profile starts3,152 tests across224 binaries, with42 tests and
+five binaries skipped under the unchanged profile (28 tests/five binaries via
+its default filter). Admission48/23, both changed contracts' exposure/units,
+anti-evasion, fmt, strict lint, doctests, auth11(3) and physical authority(17)
+already pass in the frozen terminal run. Full regression and release build are
+still RUNNING; no full result is inferred.
+
+### Recovery and publication verifier correction — 20:49 UTC
+
+`terminal-recovery-r1` reconstructs all29 changed source/contract/fixture/map files
+and literal compile-time inputs from base823d7442c plus patch SHA256
+cee85518abb1250c231cf67d7589760c93fee36061d7865543c7b821a475f545. This is exact
+source recovery, not runtime qualification. Retain this patch, working source,
+frozen executables and pinned environment until a successor establishes replacement
+custody and closes the named acceptance gaps. Principal remains retention owner.
+
+QA `qa-recovery-publication-1.txt` accepted recovery scope but found the evidence
+commit verifier omitted recorded executable-mode checks. Root corrected only that
+package-evidence verifier: actual Git blob/path/mode must match the copied inventory,
+and the complete allowed-scope file set must equal the inventory plus its receipt.
+QA `qa-recovery-publication-fix1.txt` executes an isolated real-Git positive and
+same-bytes/executable-bit negative against the extracted production helper; both
+behave as required. Full verification against the actual evidence commit remains
+pending. Runtime source, HEAD/index and frozen run.sh/run_scientific drivers are
+unchanged; no scientific test or acceptance predicate was modified.
+
+### Remaining reconstruction route clarified — 20:56 UTC
+
+Static advisory `hourly-reconstruction-feasibility-final.txt` refines the earlier
+gap: complete inputs determine an exact forward route through existing rain-aware
+thermal advance, phase projection, native anchoring, chronological WB14 ingress,
+percolation, demand/pore-cap and drainage/lateral/SWU. It requires actual thermal
+reintegration and one drainage-capacity state carried across24 hours. Missing wire
+operands alone therefore do not prove mathematical impossibility. Principal retains
+the no-solver-replay boundary: using a scratch thermal solver would still be replay,
+regardless of avoiding daily-owner observer counters, and is not authorized here.
+
+The concrete future witness question is the original post-thermal soil endpoint
+(M/H/T and canonical phase projection), bound to interval/source/parameters and
+actual thermal receipt. Original liquid/ice bits can seed existing canonical
+hydraulics without inverse rounded conversions. Ar alone would not establish its
+trajectory provenance or pre-SWU state. This is unexecuted direction, not an
+authority amendment, new implementation permission, cost measurement or acceptance.
+
+Static extraction `material-readback-route.txt` identifies existing native material
+transition/environment and NG50 pure dry-event calculations. Strict public history
+admission needs a pure source-genesis projection factored from the current installer,
+D0 fresh initial-column binding, and D1 predecessor *daily final state* binding
+(the previous material poststate precedes its hourly trajectory and is insufficient).
+Use fresh Tmax/Tmin/rain and recomputed native WCF; reported tave/prestate/WCF cannot
+authenticate themselves. Visibility clarification from source: the native WCF helper
+is pub(crate); the public legacy WCF helper is distinct and must not substitute.
+These are precise outstanding seams, not a waiver or a completed public verifier.
+
+### Terminal execution results — 21:08 UTC
+
+Ran: [terminal workspace evidence](artifacts/continuation-1/terminal-workspace-20261219T204005Z/terminal-summary.json)
+records all 21 exits as zero. Full nextest ran 3,152 tests across 224 binaries in
+1,385.907 seconds: 3,152 passed, 42 skipped under the unchanged profile. The fresh
+JUnit copy records zero failures/errors and run ID
+1791b6d5-1d52-4924-97ef-a5e17b6bdc47. Its original mtime is after full-run start.
+Release build and all source, HEAD, index, untracked-input and driver freezes pass.
+No dependency adoption/release hold is closed by these checks.
+
+Ran: [r3 command receipts](artifacts/continuation-1/cli-r3-commands/driver.py) retain
+actual commands, UTC, exit status, streams and stable binary identity for scientific
+execution, unchanged oracle, admission, restart, custody, protected controls and
+protected-byte comparison. Release binary SHA256 is
+1b7b92c9b917147988de5bf2ceaa04e1fd98690a642daf18dc2a2fda171d20dd.
+The candidate records base 823d7442c and source-diff SHA256
+ac20c93436f9b11e38222e9bc10453764c911eb9acfe1a99091b4b7b1100507e.
+Its four daily V5 outputs equal r2 byte-for-byte. Frozen input and independent
+oracle identities are unchanged. Both ordinary runs, both fresh-process restarts,
+31 admission negatives, 20 external custody negatives, protected dry and snow
+restarts and all four baseline daily-byte comparisons pass.
+
+Measured whole two-day wall/user/system CPU is 0.41/0.33/0.07 seconds limited and
+0.66/0.61/0.04 seconds sufficient. This is neither proposal cost nor per-OFE-day
+cost, and does not establish a wider deployment budget. The earlier failed
+experiments and source corrections remain retained. Final independent review and
+actual evidence-commit recovery-overlay verification are still pending here.
+
+### Continuation checkpoint — 21:10 UTC
+
+At 21:10 UTC, charge 5.0667 continuation hours with no wait deduction; 0.9333
+hours remain before the unchanged 22:06 hard stop. Cumulative recovery effort is
+66.2834 hours using the prior 61.2167-hour ledger. Final source editing stopped
+in the qualification reserve. The required final workflows are now complete;
+remaining work in this window is independent disposition, evidence-only commit,
+actual committed-byte/mode/recovery-overlay verification and authorized push.
+
+No qualified runtime slice is being represented by the evidence commit. All
+29 changed implementation/contract/fixture/map files remain in the working tree
+and exact recovery patch. The terminal regression includes these bytes; the
+terminal source diff additionally includes the two separately frozen validation
+drivers. Recover by applying the patch to base 823d7442c, then overlaying the
+published evidence scope. Do not apply the old-base patch directly over a
+partially recovered implementation or infer that differently scoped patch hashes
+must match. No branch creation/switch or runtime-source commit is planned.
+
+### Independent terminal disposition — 21:10 UTC
+
+Static: primary reviewer `/root/correctness_c1` accepts the terminal workspace
+and fresh r3 evidence in [correctness-terminal-r3.txt](artifacts/continuation-1/correctness-terminal-r3.txt).
+Complementary independent reviewer `/root/qa_c1` accepts the same bounded evidence
+in [qa-terminal-r3.txt](artifacts/continuation-1/qa-terminal-r3.txt). Neither authored
+the implementation slices they reviewed or claims to have independently rerun
+Cargo/CLI in this final evidence inspection. Both retain the four named blockers
+and accept evidence-only publication subject to actual committed inventory/mode/
+recovery-overlay verification and remote custody. QA clarifies there is no separate
+Plant mass/heat-bijection defect; that accepted slice stays accepted, while original
+Ar/pre-SWU provenance remains open. ROADMAP now explicitly distinguishes accepted
+private material replay from missing standalone public reconstruction.
+
+Principal disposition: **HOLD / NOT QUALIFIED**. No runtime activation or default
+promotion. Publish reviewed evidence and the exact source recovery patch, with
+all acceptance failures visible. Use the remaining reserve for actual commit and
+push custody. A subsequent authorized window should first close public material
+reconstruction and original stage-operand custody; safe ordinary final retry and
+transaction consolidation then require their own affected review and validation.
+
+### Evidence staging correction — 21:11 UTC
+
+The first evidence copy passed exact inventory/bytes/modes, but staged whitespace
+validation rejected eight deliberate byte-mutation fixtures in the r2/r3 external
+custody negative matrices: each adds a blank line to input.json or case.run to
+exercise source-byte rejection. This is retained failed publication evidence in
+`publication-attempt-r1`; no commit or push occurred. Preserve those exact tested
+bytes. Add two narrow `.gitattributes` whitespace exemptions for only these
+custody source-mutation paths, then recopy and verify the entire committed evidence
+inventory. No scientific predicate, runtime source, input control or negative test
+was modified. This changes evidence packaging only.

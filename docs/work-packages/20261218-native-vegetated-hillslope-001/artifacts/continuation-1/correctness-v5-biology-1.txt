@@ -1,0 +1,41 @@
+Primary correctness review — V5 biology/source/predecessor readback 1
+UTC: 2026-12-19
+
+Static: reviewed the frozen pure initial-receipt/annual-biology entrypoint, fresh-source biology and atmospheric PMET reconstruction, authenticated predecessor join, V3 calendar-successor guard, and the genuine D0 publication/D1 re-admission fixture. Applied the adopted source-only interpretation in `biology-readback-architecture-advice.txt`. Exact Ar/demand-stage and representation-preserving SWU reconstruction, Plant/uptake semantics, and complete public material replay remain explicit OPEN obligations and are not re-adjudicated here.
+
+Reviewed HEAD 823d7442ced6ee59328038b9a86593a600109a6f plus the frozen dirty cut:
+
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs SHA-256 852ab0e752f6a856b035282d9591ae594ba855627caf565fa1ad73a98afc7094
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs SHA-256 1a64deb31a54555b8b6cc1ef10ba4449e9a46ecfad24830e4d775ee2cb8db2fb
+- crates/openwepp-hillslope-orchestrator/src/direct_runtime/growth.rs SHA-256 bee5bb5748182a0894e5337c8d4f46e8e3eb2106f20fb7e4785b9102c814db51
+- crates/openwepp-runner/src/hillslope/supplied_native.rs SHA-256 4bf409261c7b9673f10a0a28fe4819232cbb072656dd6f67aef6d0fd93a228df
+- crates/openwepp-runner/src/hillslope/supplied_native_publication.rs SHA-256 2a9407444e8da2943780d286740dd4907b0a36f3c73e4ab862834bc9cee892e4
+- crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs SHA-256 87589cff576f45ba5ba3d342a866ec5a3aa00808250fe04a5a71c728eceaf93d
+
+Ran: no reviewer Cargo command. Inspected `root-biology-readback-20261219T202240Z`: 16/16 selected tests passed, 1,417 skipped, with source unchanged at the hashes above. Receipt SHA-256 13b9b9983efdce36f7ddf083e98c8849f38cf129e44238ae9c28f378fd48dc32. This positive matrix contains both frozen arms but no explicit rehashed source-biology/atmosphere mutation matrix.
+
+Findings
+
+1. HIGH — four published atmospheric source primitives are not joined to fresh source. `supplied_native_publication.rs:1608-1638` compares sidecar bytes/digest, crop/key, and provenance, but omits `pmet.source.latitude_degrees`, `elevation_m`, `dew_point_c`, and `wind10m_m_s`. `validate_v5_pmet` at `:837-866` proves only closed shape and finite values. Consequently a rehashed V5 record may substitute any finite raw values while leaving the separately reconstructed atmospheric results unchanged and pass readback. These are the stated canonical operands to `derive_pmet_atmospheric`; compare each to the qualified PMET source by exact binary64 bits and execute one or more rehashed substitutions.
+
+2. HIGH — canonical PMET witness lineage is unbound. The reader never checks `vegetation.pmet.witness_id`; `validate_v5_pmet` lists the field but does not even require a nonempty string. NP25/adopted advice requires the source lineage `v3-sidecar:{sidecar_sha256}`. A rehashed foreign/empty witness ID currently survives source/biology readback. Join it exactly to the canonical lineage and execute a rehashed mutation.
+
+3. MEDIUM — the shared `next_date` helper changed historical V1/V2 behavior to satisfy a V3-only sealed-successor requirement. `supplied_native.rs:2544-2551` now returns `None` for year 9999, while this helper is shared by older paths and formerly produced `10000-01-01`. The nearby V3-header comment says the boundary must remain local to V3, but the implementation changes the shared helper. Restore shared behavior; reject the noncanonical five-digit successor only in V3 admission, with a control proving V1/V2 helper compatibility and a V3 boundary rejection.
+
+4. MEDIUM — no executed poison evidence reaches the new semantic readback predicates. The 16/16 run proves authentic D0 publication and D1 predecessor-based re-admission, but the existing mutations cover older structural/domain guards. There are no rehashed finite mutations of prior/post Bio9, source weather/monthly weather, derived atmospheric outputs, initial receipt fields, predecessor seed, raw PMET source primitives, or witness lineage. The requested negative matrix is required to distinguish genuine source reconstruction from an unexecuted/dead or earlier-intercepted predicate.
+
+Accepted affected portions
+
+- `initial_biology_receipt_v3` uses strict canonical management parsing/digest binding and constructs no owner. `DirectNativeInitialBiologyReceipt::annual_growth_inputs` is a pure public calculation boundary that selects the dated management source and calls the same `direct_native_annual_growth_inputs` route used by production. `compute_annual_biology` then reconstructs the nine-state post-growth surface and diagnostics without creating a seal, advancing a cursor, replaying hydraulics, or installing state.
+- D0 prior Bio9/Ws is rebuilt from the fresh receipt. D1+ reads the immediately preceding regular result and manifest, verifies result bytes and complete manifest identity/digests, re-admits that day against fresh source, and uses only its authenticated typed post Bio9/final Ws/next date. Current prior Bio9/Ws and predecessor next date are compared before reconstruction.
+- The reader compares all nine prior/initial/post biology fields by bits, all five current weather components including both 12-month vectors, the pure growth outputs, selected PMET row metadata, sidecar custody, crop/key/provenance, radiation conversion, all derived atmospheric results, and parsed management PLTOL. The source-field and witness-lineage omissions above prevent acceptance of the whole slice but do not invalidate these joins.
+- `install_v3_qualified_weather_batch` uses a checked proleptic-Gregorian successor predicate, including leap/year rollover, and binds source year/day-of-year. The runner's V3 continuity check also enforces dated daily succession; only the shared-helper regression above is rejected.
+- The focused fixture publishes genuine generated D0 bytes and manifest to an isolated directory, then re-admits genuine D1 against that retained predecessor. It is useful positive evidence, not semantic poison evidence.
+
+Residual risk and missing tests
+
+Add exact source primitive and witness-lineage joins, repair the V3-only date boundary without changing older helper semantics, and execute rehashed source/biology/atmosphere/predecessor negatives that identify `sink V5 biology readback` rather than an earlier digest/shape guard. Exact Ar/demand-stage provenance, exact pre-SWU operand reconstruction, Plant/uptake, and complete public material semantic replay remain named package blockers.
+
+Evidence identity addendum: the current runfile SHA-256 is 87589cff576f45ba5ba3d342a866ec5a3aa00808250fe04a5a71c728eceaf93d. It is the hash captured by `root-typed-material-transaction-20261219T201054Z`, `root-material-correction-20261219T201508Z`, and this biology receipt. The c29a9db3... identity in `correctness-v3-transactions-fix1.txt` is the earlier static pre-format capture; it must not be described as the current or 20/21 executed runfile identity. The requested transaction negative tests were genuinely absent; this chronology correction does not close the remaining transaction taxonomy/duplication findings.
+
+Bounded verdict: HOLD. The pure biology/atmosphere architecture and authentic predecessor-positive path are accepted in principle, but missing raw atmospheric source and PMET witness joins, the shared date compatibility regression, and absent semantic poison execution block acceptance of this slice.

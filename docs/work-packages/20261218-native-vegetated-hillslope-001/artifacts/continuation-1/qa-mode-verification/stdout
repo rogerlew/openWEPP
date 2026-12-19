@@ -1,0 +1,6 @@
+{
+  "status": "PASS_ISOLATED_MODE_NEGATIVE",
+  "ordinary_commit": "8639b145830c38f528566aa8d0a08671077e14b5",
+  "executable_commit": "23835784ad33775a930008edd148e56fad8318d6",
+  "expected_rejection": "Committed evidence mode differs from source inventory: docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/sample.txt"
+}

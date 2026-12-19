@@ -1,0 +1,95 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.18s
+────────────
+ Nextest run ID 010baca5-9cfa-4184-a577-b15582a0932a with nextest profile: default
+    Starting 12 tests across 21 binaries (1413 tests skipped)
+        FAIL [   0.007s] ( 8/12) openwepp-hillslope-orchestrator native_ground::tests::checkpoint_legacy_versions_reject_flat_material_custody
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::checkpoint_legacy_versions_reject_flat_material_custody ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::checkpoint_legacy_versions_reject_flat_material_custody
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 954 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::checkpoint_legacy_versions_reject_flat_material_custody' (3635282) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:8961:17:
+    assertion `left == right` failed
+      left: Ok(NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(0.0), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(0.0), enthalpy: AreaEnergy(0.0), temperature: TemperatureKelvin(273.15) }] }, binding: None, last: None, last_end_time_s: None, consumed_interval_ids: {}, dry_residue_custody_ids: {}, flat_dry_residue_custody_ids: {}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None })
+     right: Err(Invalid("native-ground checkpoint dry residue version"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 4 tests still running
+        FAIL [   0.707s] (12/12) openwepp-runner hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 356 filtered out; finished in 0.70s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink' (3635285) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3099:13:
+    assertion `left == right` failed
+      left: Err(DirectDomainViolation { field: "native_material.v3_checkpoint.environment" })
+     right: Err(DirectDomainViolation { field: "supplied_native_v3.checkpoint.source_material" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.716s] 12 tests run: 10 passed, 2 failed, 1413 skipped
+        FAIL [   0.007s] ( 8/12) openwepp-hillslope-orchestrator native_ground::tests::checkpoint_legacy_versions_reject_flat_material_custody
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::checkpoint_legacy_versions_reject_flat_material_custody ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::checkpoint_legacy_versions_reject_flat_material_custody
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 954 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::checkpoint_legacy_versions_reject_flat_material_custody' (3635282) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:8961:17:
+    assertion `left == right` failed
+      left: Ok(NativeGroundConsumer { parameters: NativeGroundParameters { litter_depth_m: 0.02, litter_dry_density_kg_m3: 100.0, litter_specific_heat_j_kg_k: 1500.0, soil_depth_m: [0.1], soil_porosity: [0.45], soil_solid_heat_capacity_j_m3_k: [2000000.0], soil_suction_m: [0.2], soil_b: [4.0], soil_solid_k_w_m_k: [2.5], soil_dry_k_w_m_k: [0.2] }, profile: NativeGroundNumericalProfile { mass_abs: 0.001, energy_abs: 1.0, relative: 0.01, proposal_cap_s: 900.0 }, state: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(0.0), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(0.0), enthalpy: AreaEnergy(0.0), temperature: TemperatureKelvin(273.15) }] }, binding: None, last: None, last_end_time_s: None, consumed_interval_ids: {}, dry_residue_custody_ids: {}, flat_dry_residue_custody_ids: {}, generic_cold_endpoint_ids: {}, generic_cold_cover: None, occupied_snow_event: None })
+     right: Err(Invalid("native-ground checkpoint dry residue version"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.707s] (12/12) openwepp-runner hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 356 filtered out; finished in 0.70s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink' (3635285) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3099:13:
+    assertion `left == right` failed
+      left: Err(DirectDomainViolation { field: "native_material.v3_checkpoint.environment" })
+     right: Err(DirectDomainViolation { field: "supplied_native_v3.checkpoint.source_material" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
