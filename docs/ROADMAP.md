@@ -25,7 +25,7 @@ also completes and has bounded scientific/workflow qualification.
 
 **Qualified delivery, 2026-12-19 UTC.** The
 [cold snow depletion package](work-packages/20261218-native-snow-bare-return-001/package.md)
-completes the unchanged96-clock snowy job through bare return. Independent
+completes the unchanged 96-clock snowy job through bare return. Independent
 mass/energy reconstruction and fresh-process restart comparisons pass, including
 V4 chained checkpoints and atomic failure recovery. Full critical regression
 passes 3,105 tests with 42 documented skips and strict workspace lint on exact
@@ -33,15 +33,21 @@ source commit `2814d1370`. Source publication and all 14 remote LFS objects are
 verified; the package records the final evidence-only follow-up.
 Legacy defaults and the ten inherited dependency adoption/release holds remain.
 
-1. Completed: qualify and publish the cold-snow increment. Preserve the frozen
-   forcing, independent evidence and historical failures.
-2. Use the resulting trajectory to identify remaining lifecycle gaps.
-   Demonstrate bare return, refreeze and exact-boundary behavior where
-   still unproven. Preserve qualified forcing and cover limits. Avoid
-   repeating the prior arbitrary exact-end search.
-3. Deliver supported vegetation, management, hydraulic exchange and
-   connected multi-OFE output through CLI and supervised worker. Resolve
-   admission and the ten inherited dependency findings before adoption.
+**Principal decision, 2026-12-18 Pacific.** Recovery has used 53.2167
+active hours including the publication reserve. Snow now reaches bare
+ground in the frozen two-day job. The ordinary supplied path still requires
+zero root depth and leaf area. A vegetated job is the next functional test.
+
+1. Execute the [vegetated hillslope ExecPlan](work-packages/20261218-native-vegetated-hillslope-001/package.md)
+   within the proposed eight active hours. Demonstrate nonzero growth and
+   water uptake, prior-day stress feedback and fresh-process restart on
+   one snow-free annual crop with an external canopy boundary.
+2. Close remaining management and residue transfers. Connect multiple OFEs
+   with verified water and heat transfers, daily user outputs and restart
+   through the CLI and supervised worker. Reforecast from the crop result.
+3. Retain refreeze, exact-boundary, wider forcing and cover qualification
+   for affected domains. Reopen snow work on a demonstrated required gap.
+   Resolve admission and the ten dependency findings before adoption.
 4. Produce and route watershed PASS. Require independent release validation
    before switching the proven domain. Retain the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
 
