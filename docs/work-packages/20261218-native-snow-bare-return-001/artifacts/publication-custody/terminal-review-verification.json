@@ -1,0 +1,21 @@
+{
+  "recorded_utc": "2026-12-19T03:39:37.402862+00:00",
+  "source": "2814d137098eb2bd513d458f475261aa1177b90e",
+  "reviewers": [
+    {
+      "identity": "/root/correctness",
+      "role": "independent correctness",
+      "evidence_class": "Static/Ran",
+      "verdict": "No blocker",
+      "response_summary": "Exact commit may reuse accepted R9 scientific, comparison, CLI and restart evidence. All 18 R10 gates exit 0; 3105 tests passed,42 skipped. HEAD/source/index/untracked freezes stable. R10 binary exactly matches R9; terminal source and SC48 hashes match R9; all 19 frozen protocol/input identities match. Publication custody and dependency/release/default admission remain separate."
+    },
+    {
+      "identity": "/root/qa",
+      "role": "independent QA/evidence",
+      "evidence_class": "Static/Ran",
+      "verdict": "PASS after custody fix verification",
+      "response_summary": "R10 all18 gates and3105/42 result, freeze and binary verified. Initial source recoverability HOLD for raw diff mismatch resolved by independent write-tree of separate reconstruction index:7c1c04c4bd342caf44c5b1edb2386a1adf3264d6 exactly equals A tree. No raw diff byte-equality claim needed. Push may proceed; inherited release/dependency holds unchanged."
+    }
+  ],
+  "independence": "Same reviewers reused from implementation acceptance; neither authored the accepted implementation. Root incorporated returned findings; reviewers made no source edits."
+}

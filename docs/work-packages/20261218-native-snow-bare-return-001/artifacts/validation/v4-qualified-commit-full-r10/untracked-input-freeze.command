@@ -1,0 +1,1 @@
+cmp docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/untracked-build-inputs.before docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/untracked-build-inputs.after 

@@ -6,11 +6,12 @@ not rewrite historical outcomes. Start with the
 [cold snow depletion ExecPlan](20261218-native-snow-bare-return-001/package.md)
 and [revised roadmap](../ROADMAP.md#functional-model-recovery).
 The [execution ledger](20261218-native-snow-bare-return-001/package.md)
-reopens from47.0334 cumulative hours under an additional eight-hour ceiling ending05:39 UTC Dec19.
+records completed scoped qualification and publication under the additional
+eight-hour ceiling ending 05:39 UTC Dec19; terminal effort is in the package.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Cold snow depletion and continuation | [current record](20261218-native-snow-bare-return-001/package.md) | Frozen96-clock functional/scientific checks and full critical regression pass. Final commit qualification and publication pending; defaults and inherited adoption/release holds unchanged. |
+| Cold snow depletion and continuation | [current record](20261218-native-snow-bare-return-001/package.md) | PASS: frozen 96-clock science/restart checks and exact-commit full regression (3,105 pass). Source 2814d1370 and 14 remote LFS objects verified; final evidence record follows. Defaults and inherited adoption/release holds unchanged. |
 | Snowy midnight restart | [published restart](20261217-native-snow-restart-001/package.md) | PASS for restart mechanics. Snowy completion remains on HOLD at clock 52. Preserve the inputs and trusted restart procedure. |
 | Ordinary snow depletion | [qualified May delivery](20261217-native-snow-depletion-001/package.md) | PASS for unchanged May through V3 and public readback. Positive snow survives. Start from committed source. |
 | Mixed cold and melting snow day | [historical delivery](20261217-native-phase-publication-001/package.md) | The subsequent May delivery incorporated the candidate and cleared strict lint. Do not reapply recovery patches. |

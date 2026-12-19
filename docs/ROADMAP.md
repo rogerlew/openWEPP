@@ -23,17 +23,18 @@ also completes and has bounded scientific/workflow qualification.
 
 ## Functional model recovery
 
-**Current execution, 2026-12-19 UTC.** The
+**Qualified delivery, 2026-12-19 UTC.** The
 [cold snow depletion package](work-packages/20261218-native-snow-bare-return-001/package.md)
 completes the unchanged96-clock snowy job through bare return. Independent
 mass/energy reconstruction and fresh-process restart comparisons pass, including
 V4 chained checkpoints and atomic failure recovery. Full critical regression
-passes3105 tests with42 documented skips and strict workspace lint. Exact
-commit qualification and publication are being finalized in the package record.
+passes 3,105 tests with 42 documented skips and strict workspace lint on exact
+source commit `2814d1370`. Source publication and all 14 remote LFS objects are
+verified; the package records the final evidence-only follow-up.
 Legacy defaults and the ten inherited dependency adoption/release holds remain.
 
-1. Finish qualification and publication of the completed cold-snow increment.
-   Preserve the frozen forcing, independent evidence and historical failures.
+1. Completed: qualify and publish the cold-snow increment. Preserve the frozen
+   forcing, independent evidence and historical failures.
 2. Use the resulting trajectory to identify remaining lifecycle gaps.
    Demonstrate bare return, refreeze and exact-boundary behavior where
    still unproven. Preserve qualified forcing and cover limits. Avoid

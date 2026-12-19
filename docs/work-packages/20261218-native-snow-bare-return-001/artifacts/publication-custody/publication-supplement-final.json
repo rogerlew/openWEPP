@@ -1,0 +1,565 @@
+{
+  "utc": "2026-12-19T03:41:20.970647+00:00",
+  "qualified_source_commit": "2814d137098eb2bd513d458f475261aa1177b90e",
+  "status": "Exact-commit qualification and remote source/LFS verification passed; evidence-only follow-up collection",
+  "precommit_inventory": "publication-inventory-final.json remains the original A collection snapshot",
+  "selected": [
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/exact-commit-qualification.json",
+      "bytes": 2270,
+      "sha256": "79c5d6fc600130d0cef213f9b5eb02dfa3fac7f9c2daaf57c8acdc6b08e0e31b"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/lfs-remote-fetch.log",
+      "bytes": 60,
+      "sha256": "9550ebe213280df377fbb4f547dc47b19d3b204d8e8dcafe146e79302a44491b"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/lfs-remote-verification.json",
+      "bytes": 4842,
+      "sha256": "abb8652d60fef057b55199e0e27bd067ea56fa48f263172ee1e9eca7b8cb074a"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/push-qualified.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/push-qualified.log",
+      "bytes": 1190,
+      "sha256": "3df6c12033ccf64033400865ae4b3e42846ada3c32376e57c562cc4d7da4507b"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/qualified-commit-identity.json",
+      "bytes": 440,
+      "sha256": "4181e050f35db23a82eee47c659b07760c5fde0db3ca6100f4bb54b236a07147"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/qualified-commit.log",
+      "bytes": 463089,
+      "sha256": "b97a17fab340ad5e4603ebcfa3be60a9ef8115872185485ec83388ef11474603"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/remote-qualified-commit.json",
+      "bytes": 299,
+      "sha256": "a7fbb348f7d319e52683ae0706675fe3a9cfface3cb238ce58790008feb4f0aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/terminal-review-verification.json",
+      "bytes": 1458,
+      "sha256": "8463356d7054a4a2d89dfce19f0960e61a50c3e83e60c93a59eed3634236bf9c"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/admission.command",
+      "bytes": 119,
+      "sha256": "2c31ed3d53dc1b20a532515240e6c93f0c20eee20d0d934632a69372199ca024"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/admission.end",
+      "bytes": 21,
+      "sha256": "795c32d529e41f0a93dfc1ccfa85f2042300b949e41d175ce59561cfa658a10d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/admission.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/admission.log",
+      "bytes": 187,
+      "sha256": "b09671a7745ced6d96a626e841d2497c947c299d5ad10d21cbe55da28beb86d9"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/admission.start",
+      "bytes": 21,
+      "sha256": "cd66002f6188eca6caa801a342533891a9d9e615b86bfee0cc52a460d64c6539"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/anti.command",
+      "bytes": 57,
+      "sha256": "becb621ed0cd2ed4d3b013e890a57b2414430425d6453a0c2e6147d4d8f93909"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/anti.end",
+      "bytes": 21,
+      "sha256": "795c32d529e41f0a93dfc1ccfa85f2042300b949e41d175ce59561cfa658a10d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/anti.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/anti.log",
+      "bytes": 50,
+      "sha256": "1e057ba888f5fc5382d0858bfa25221e1c24fdf911782e1e1c24ef3bae3bc585"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/anti.start",
+      "bytes": 21,
+      "sha256": "795c32d529e41f0a93dfc1ccfa85f2042300b949e41d175ce59561cfa658a10d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/assurance.command",
+      "bytes": 130,
+      "sha256": "f3d54181941e081f979eae98155f1f34412f1f81396da4ea175c3baa83dfe63f"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/assurance.end",
+      "bytes": 21,
+      "sha256": "bbd9ff9f8e232ce2670c8616cec55173fa5aa97ce27ef63e2682abe4ba80c053"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/assurance.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/assurance.log",
+      "bytes": 183,
+      "sha256": "122c4fc93bab03e2b97d2838830a8bd303c9d4cef0fc4af90a0d22809068dd5f"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/assurance.start",
+      "bytes": 21,
+      "sha256": "1a544d94f11a7a1c0e215aa8b0bb6e614408dc1cae85a092268e85ad3211798b"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/auth11.command",
+      "bytes": 111,
+      "sha256": "a80d3ba6bc3b9e563011a17d9170cc0b4e933700059552c576c2daeec4070851"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/auth11.end",
+      "bytes": 21,
+      "sha256": "af968c1a4c56e5c2b174fb1a4ff095d1ca7d55bcc251789aaa84a69b84289d2d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/auth11.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/auth11.log",
+      "bytes": 325,
+      "sha256": "66a5f4c18d1030ed59a5348dd5136897be54c226548725c099c688ebc3b68509"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/auth11.start",
+      "bytes": 21,
+      "sha256": "af968c1a4c56e5c2b174fb1a4ff095d1ca7d55bcc251789aaa84a69b84289d2d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/binary.path",
+      "bytes": 80,
+      "sha256": "67498e3783835716b8a29b6bdec93616496f497213c91d73f67ab2bd5abdb479"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/binary.sha256",
+      "bytes": 146,
+      "sha256": "d7afb612b2309f66a71f7b2ff9e63394923fc16cda75c557f11269c72ab2f36a"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/build.command",
+      "bytes": 91,
+      "sha256": "2c39d9bae46198a40c5c3be5d3b8a07987397d1836163a3b447553e01d49d72b"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/build.end",
+      "bytes": 21,
+      "sha256": "bbd9ff9f8e232ce2670c8616cec55173fa5aa97ce27ef63e2682abe4ba80c053"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/build.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/build.log",
+      "bytes": 62,
+      "sha256": "7a7bb64a28cdda9b91e6e27f41be455104d929b5d7ad6dd5beca75fc5a47f1f4"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/build.start",
+      "bytes": 21,
+      "sha256": "bbd9ff9f8e232ce2670c8616cec55173fa5aa97ce27ef63e2682abe4ba80c053"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/clippy.command",
+      "bytes": 71,
+      "sha256": "75884d696da956550f862a8db44386995ee5df9803287039a7efd64af334741f"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/clippy.end",
+      "bytes": 21,
+      "sha256": "cc02d55d112f3677199e845c7681f5a22241c6a7c26982b45c6788c9f70ba28e"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/clippy.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/clippy.log",
+      "bytes": 72,
+      "sha256": "f591e097f22f91dd5c31fbbf7e587d80c0a4e0ed594f9c9012a544f38c52d926"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/clippy.start",
+      "bytes": 21,
+      "sha256": "167c10be18a487c502bd1d67226cc474a073375815347597977a53335542b72b"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/doctests.command",
+      "bytes": 55,
+      "sha256": "8fdf77f8992dceb1acaf909cb7f8b681d8860dc5f45293323eaeda1d4e7f2171"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/doctests.end",
+      "bytes": 21,
+      "sha256": "af968c1a4c56e5c2b174fb1a4ff095d1ca7d55bcc251789aaa84a69b84289d2d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/doctests.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/doctests.log",
+      "bytes": 3219,
+      "sha256": "01c504d6919b58ba6a34a59d298775189d0d238d238c7a4ff367c75781ab342a"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/doctests.start",
+      "bytes": 21,
+      "sha256": "cc02d55d112f3677199e845c7681f5a22241c6a7c26982b45c6788c9f70ba28e"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/exposure-SC-NATIVEGROUND-001.command",
+      "bytes": 133,
+      "sha256": "06f33b80883454493d915666a0ec6fde6645d77c7348e62269530e7635e4c172"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/exposure-SC-NATIVEGROUND-001.end",
+      "bytes": 21,
+      "sha256": "795c32d529e41f0a93dfc1ccfa85f2042300b949e41d175ce59561cfa658a10d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/exposure-SC-NATIVEGROUND-001.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/exposure-SC-NATIVEGROUND-001.log",
+      "bytes": 123,
+      "sha256": "3518d6f68abf11d4a0bca99cfa454bb3b4ee014548eccd68e00914babb2056cf"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/exposure-SC-NATIVEGROUND-001.start",
+      "bytes": 21,
+      "sha256": "795c32d529e41f0a93dfc1ccfa85f2042300b949e41d175ce59561cfa658a10d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/fmt.command",
+      "bytes": 28,
+      "sha256": "751da502a6e5289011fb26c3723e31495bbe8a561083227fbe47b3cd8945620a"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/fmt.end",
+      "bytes": 21,
+      "sha256": "167c10be18a487c502bd1d67226cc474a073375815347597977a53335542b72b"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/fmt.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/fmt.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/fmt.start",
+      "bytes": 21,
+      "sha256": "795c32d529e41f0a93dfc1ccfa85f2042300b949e41d175ce59561cfa658a10d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/full.command",
+      "bytes": 97,
+      "sha256": "fa075c08f32309a6d28788a3cf9d3c37a4112c8dced80c30252a81a0e6e13e57"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/full.end",
+      "bytes": 21,
+      "sha256": "1a544d94f11a7a1c0e215aa8b0bb6e614408dc1cae85a092268e85ad3211798b"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/full.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/full.log",
+      "bytes": 446,
+      "sha256": "6b9eeaa906773e854ffe4fcb38ec72e5ef0762e38e9890ef91087166e5fda74f"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/full.start",
+      "bytes": 21,
+      "sha256": "7a23d2b7e553e777b0501f8eef62b613107be4538d74e9821bef506b20e7e397"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/head-freeze.command",
+      "bytes": 240,
+      "sha256": "0c0427b21e53300efc8ee780a9f72685f6596c71a9cdad46b8e256beec76fdc3"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/head-freeze.end",
+      "bytes": 21,
+      "sha256": "172e7d7e26778ddaf0d853e47f07da533d0d715853ee6d2254dd3d8e845c70ea"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/head-freeze.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/head-freeze.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/head-freeze.start",
+      "bytes": 21,
+      "sha256": "172e7d7e26778ddaf0d853e47f07da533d0d715853ee6d2254dd3d8e845c70ea"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/head.after",
+      "bytes": 41,
+      "sha256": "fab2a718115eaa31da415bf37779062eb852c80fae00e60c4c9007ebf86cfebd"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/head.before",
+      "bytes": 41,
+      "sha256": "fab2a718115eaa31da415bf37779062eb852c80fae00e60c4c9007ebf86cfebd"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/index-freeze.command",
+      "bytes": 252,
+      "sha256": "d4573ec36b8f579c0d06c320ba705113d64bfaceddb5d80a3897d9b6c8f3daa0"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/index-freeze.end",
+      "bytes": 21,
+      "sha256": "4f78b978f910344a9fd9bef97c3e097f663b542f69052c2d03ceed9a72908996"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/index-freeze.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/index-freeze.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/index-freeze.start",
+      "bytes": 21,
+      "sha256": "4f78b978f910344a9fd9bef97c3e097f663b542f69052c2d03ceed9a72908996"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/index.after.diff",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/index.before.diff",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/physical.command",
+      "bytes": 211,
+      "sha256": "6ec2571e0ff19657e1a7b2668612e047497411479820837e437d19295400737b"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/physical.end",
+      "bytes": 21,
+      "sha256": "7a23d2b7e553e777b0501f8eef62b613107be4538d74e9821bef506b20e7e397"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/physical.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/physical.log",
+      "bytes": 330,
+      "sha256": "9fe79047ff631270372787ae2c9a89b55549d14e74852faa4609c5fc0ea67676"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/physical.start",
+      "bytes": 21,
+      "sha256": "af968c1a4c56e5c2b174fb1a4ff095d1ca7d55bcc251789aaa84a69b84289d2d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/placeholders.command",
+      "bytes": 188,
+      "sha256": "8d9aa671602d3871f4e42f4b9775ab0f6eaf6a34a10faa7a3386514b6335a1f0"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/placeholders.end",
+      "bytes": 21,
+      "sha256": "bbd9ff9f8e232ce2670c8616cec55173fa5aa97ce27ef63e2682abe4ba80c053"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/placeholders.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/placeholders.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/placeholders.start",
+      "bytes": 21,
+      "sha256": "bbd9ff9f8e232ce2670c8616cec55173fa5aa97ce27ef63e2682abe4ba80c053"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/source-freeze.command",
+      "bytes": 254,
+      "sha256": "513f4d6a791b5b102d9acee72220dc0d134479b941549af4f25e7a555e28520a"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/source-freeze.end",
+      "bytes": 21,
+      "sha256": "4f78b978f910344a9fd9bef97c3e097f663b542f69052c2d03ceed9a72908996"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/source-freeze.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/source-freeze.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/source-freeze.start",
+      "bytes": 21,
+      "sha256": "172e7d7e26778ddaf0d853e47f07da533d0d715853ee6d2254dd3d8e845c70ea"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/units-SC-NATIVEGROUND-001.command",
+      "bytes": 138,
+      "sha256": "d29fe81fc97356a37b9e18c45c72c3353859e60772fc544ee4dea9e9e1c39b44"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/units-SC-NATIVEGROUND-001.end",
+      "bytes": 21,
+      "sha256": "795c32d529e41f0a93dfc1ccfa85f2042300b949e41d175ce59561cfa658a10d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/units-SC-NATIVEGROUND-001.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/units-SC-NATIVEGROUND-001.log",
+      "bytes": 48,
+      "sha256": "8b7cb5e42506defea3f986af17b397222e6a6c4f7cf9a7957e4f04d7a6770273"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/units-SC-NATIVEGROUND-001.start",
+      "bytes": 21,
+      "sha256": "795c32d529e41f0a93dfc1ccfa85f2042300b949e41d175ce59561cfa658a10d"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/untracked-build-inputs.after",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/untracked-build-inputs.before",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/untracked-input-freeze.command",
+      "bytes": 276,
+      "sha256": "da8e183cae636f63da4984176cf5e009054611652a0c22339415369a5a2b90c9"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/untracked-input-freeze.end",
+      "bytes": 21,
+      "sha256": "bbd9ff9f8e232ce2670c8616cec55173fa5aa97ce27ef63e2682abe4ba80c053"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/untracked-input-freeze.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/untracked-input-freeze.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/untracked-input-freeze.start",
+      "bytes": 21,
+      "sha256": "bbd9ff9f8e232ce2670c8616cec55173fa5aa97ce27ef63e2682abe4ba80c053"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/whitespace.command",
+      "bytes": 59,
+      "sha256": "7db57df3ea481f64d1cbcb9c31ba4b7af1031f5349ebd4eff238955a5985a48f"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/whitespace.end",
+      "bytes": 21,
+      "sha256": "cd66002f6188eca6caa801a342533891a9d9e615b86bfee0cc52a460d64c6539"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/whitespace.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/whitespace.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/whitespace.start",
+      "bytes": 21,
+      "sha256": "653c7151703757e467ae66915903cc01b45c15419ebd03f3b6c551b9cca91e43"
+    }
+  ],
+  "selected_count": 107,
+  "selected_bytes": 482305,
+  "local_only": [
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/source.after.diff",
+      "bytes": 1096203987,
+      "sha256": "d962e0461d5d6b5190f514764e19f0cc9680ca6dabf2da52821b6be46f695404",
+      "custody": "Local raw freeze; exact source tree reconstructed and equals remotely published qualified commit."
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-commit-full-r10/source.before.diff",
+      "bytes": 1096203987,
+      "sha256": "d962e0461d5d6b5190f514764e19f0cc9680ca6dabf2da52821b6be46f695404",
+      "custody": "Local raw freeze; exact source tree reconstructed and equals remotely published qualified commit."
+    }
+  ],
+  "status_documents": [
+    "docs/ROADMAP.md",
+    "docs/work-packages/active.md",
+    "docs/work-packages/20261218-native-snow-bare-return-001/package.md"
+  ],
+  "self": "Manifest staged separately without self-hash. Final source identity is qualified commit A; follow-up contains no runtime inputs."
+}

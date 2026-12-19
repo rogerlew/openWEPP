@@ -1,0 +1,9 @@
+Uploading LFS objects: 100% (14/14), 503 MB | 87 MB/s, done.
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/r9-source.diff.gz is 56.00 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: File crates/openwepp-hillslope-orchestrator/assets/cold_raw_basis_v3.bin is 69.07 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: File docs/work-packages/20261218-native-snow-bare-return-001/artifacts/publication-custody/r9-index.diff.gz is 55.85 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: File docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-checkpoint-candidate-r8/source-freeze.patch is 69.02 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+To https://github.com/rogerlew/openWEPP
+   510eb850d..2814d1370  main -> main

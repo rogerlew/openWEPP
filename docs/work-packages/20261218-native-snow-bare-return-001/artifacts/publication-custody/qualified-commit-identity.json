@@ -1,0 +1,10 @@
+{
+  "qualified_commit": "2814d137098eb2bd513d458f475261aa1177b90e",
+  "base": "510eb850d44e3694bed57118e6d108fea2239f74",
+  "tracked_worktree_clean": true,
+  "index_clean": true,
+  "untracked_build_inputs": [],
+  "reconstructed_r9_paths_verified": 127,
+  "non_build_local_history_retained": true,
+  "scope": "Exact clean tracked source commit; workspace includes declared non-build local artifacts. Full exact-commit validation follows."
+}

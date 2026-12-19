@@ -1,27 +1,29 @@
 # Complete the frozen snowy two-day job through cold snow depletion
 
-## Principal decision, 2026-12-18
+## Qualified disposition — 2026-12-19 UTC
 
-**Execution resumed under owner-authorized additional budget; acceptance remains HOLD.** Deliver both days of the
-existing modeled job through uninterrupted Direct, ordinary CLI and a
-fresh-process restart. Require 96 accepted clocks, independent physical
-reconstruction, readable daily balances and safe failure recovery. Resolve
-the transition from resolved snow to snow–litter contact. Whether the
-snow disappears is an outcome of the energy balance. No forcing changes.
+**PASS for the authorized frozen-cohort implementation increment.** Source commit
+`2814d137098eb2bd513d458f475261aa1177b90e` is pushed and verified on origin/main.
+The unchanged two-day snowy job completes all 96 clocks through cold snow
+depletion and bare return, with exact day-one golden and R8 daily-byte preservation.
+Independent mass/energy reconstruction passes 21,521 coordinates in each of two
+arms; all 45 actual-output poisons reject. Ordinary CLI restart, actual V4
+checkpoint chaining, terminal-snow custody and atomic failure controls pass.
 
-Current acceptance: final R9 completes all96 clocks, preserves day-one golden
-and both daily JSON files exactly against R8, and passes independent dual-arm
-reconstruction (21521 coordinates per arm;45/45 output poisons rejected).
-Dry/snowy ordinary restart, actual V4 A→B→C chain, final-day guards and occupied
-midnight snow control pass. SC46/SC49 implementation and terminal focused
-26-test evidence have dual independent acceptance. Full critical validation
-passes3105 tests with42 documented skips and every selected gate/freezing check.
-Final R9 wall20.63894s/userCPU20.532159s; runtime remains nonblocking.
+Exact-commit R10 validation passes all 18 selected gates, including 3,105 full
+workspace tests (42 documented skips), strict lint, authority and source-freeze
+checks. The binary is identical to independently qualified R9; the same two
+reviewers accepted evidence reuse and source recovery. Final R9 wall time is
+20.63894 s, user CPU 20.532159 s; runtime remains nonblocking by owner direction.
+All 14 LFS evidence objects (502,587,884 bytes) were downloaded from origin into
+fresh storage and independently size/hash checked. See the terminal disposition
+below and [qualification record](artifacts/publication-custody/exact-commit-qualification.json).
 
-Production source is frozen. Same-review final integration/evidence checks,
-publication collection, the qualified scoped commit and exact-clean-commit full
-qualification remain pending. No commit/push yet. This increment does not change
-production defaults or resolve the inherited ten dependency adoption/release holds.
+This completion is bounded to the modeled cohort and declared restart controls.
+Production defaults, broader hillslope/multi-OFE adoption and the ten inherited
+dependency adoption/release holds remain unchanged. Historical failed results
+below remain evidence. The final follow-up commit contains only status and
+qualification/publication evidence; no executable or scientific input changes.
 
 ### Additional budget authorized — 2026-12-18 21:39 UTC
 
@@ -2599,3 +2601,90 @@ next, with inherited dependency/default/release holds unchanged. The retained
 package-owned environment pin native-snow-bare-return-20261218 and local frozen
 binaries remain under this package's custody until their exact historical
 reproduction obligations are discharged; they are not disposable caches.
+
+### Exact-commit qualification and remote publication
+
+Source `2814d137098eb2bd513d458f475261aa1177b90e` (parent
+`510eb850d44e3694bed57118e6d108fea2239f74`) received clean tracked-worktree/index
+R10 qualification in `artifacts/validation/v4-qualified-commit-full-r10`.
+All 18 selected gates exit 0; full nextest is 3,105/3,105 PASS, 42 skipped,
+1,321.891 s. The added skip is the retained, explicitly executed false-R1-tie
+diagnostic described above; it is not a passing acceptance test. No untracked
+build inputs were present. Unrelated and historical non-build local artifacts
+remain; this is not a claim that the entire workspace is globally clean.
+
+The exact release binary SHA-256 is
+`1049f6d7f07f72ceffff99ccc2bd71dc54674c064de0272b75530ed5b3066901`,
+identical to R9. Correctness reviewer `/root/correctness` independently checked
+all gates, freezes, terminal source/SC48 identities and all 19 frozen protocol/input
+identities; verdict: no blocker to reusing the accepted R9 scientific, comparison,
+CLI and restart evidence. QA reviewer `/root/qa` independently checked the gates
+and custody. An initial raw binary-patch encoding mismatch was held open, then
+resolved by applying the saved R10 patch in 18 complete-file batches to BASE in
+a separate index. Its tree `7c1c04c4bd342caf44c5b1edb2386a1adf3264d6`
+exactly equals the qualified commit tree. QA independently verified that equality
+and cleared the hold. Host and pinned-environment compressed patch bytes differ;
+no raw patch byte-equality claim is made. The whole oversized patch exceeds
+`git apply`'s input limit; complete-file batches preserve its actual content.
+[Terminal review evidence](artifacts/publication-custody/terminal-review-verification.json)
+and [exact-commit qualification](artifacts/publication-custody/exact-commit-qualification.json)
+record these bounded findings. The earlier functional-only candidate receipt is
+unchanged; later independent reconstruction and review establish qualification.
+
+The authorized ordinary push succeeded; `git ls-remote` verified source commit A
+on origin/main. [Remote commit verification](artifacts/publication-custody/remote-qualified-commit.json)
+and [fresh-storage LFS verification](artifacts/publication-custody/lfs-remote-verification.json)
+record actual publication. All 14 objects, totaling 502,587,884 bytes, were fetched
+into an initially empty scoped storage directory and checked against recorded
+sizes and SHA-256 values. GitHub accepted the ordinary large artifacts with size
+warnings; no force push or source rewriting occurred. The original pre-commit
+inventory remains a historical snapshot. The final supplemental collection
+contains R10 logs/commands/results and publication records. Large R10 raw diffs
+remain local; their exact resulting source tree is remotely recoverable from
+BASE plus the qualified commit. Published R9 gzip freezes preserve the earlier
+exact raw patches. Existing local historical binaries and the package-owned
+`native-snow-bare-return-20261218` environment pin remain under this package's
+custody until exact historical reproduction obligations are discharged.
+
+The follow-up evidence-only commit changes this record, ROADMAP, the active
+locator and newly captured validation/publication artifacts. It changes no crate,
+test, authority, manifest, lockfile, toolchain, runner or runtime fixture. Under
+testing strategy section 10, exact-A correctness evidence is reused; a bounded
+final diff/whitespace and collection check replaces no scientific acceptance.
+No dependency input changed, so cargo-deny is not retriggered for this increment;
+the ten inherited findings remain adoption/release holds. No broader release or
+default activation is claimed. Principal accepts package completion within that
+scope; the roadmap retains the remaining lifecycle and connected-model work.
+
+At 2026-12-19 03:40:58 UTC, additional charged time is 6.0330 h, cumulative 53.0664 h, with 1.9670 h remaining to the unchanged 05:39 UTC ceiling. Concurrent time is counted once; no wait deductions. Final evidence review, commit and push are the only remaining publication actions; their terminal accounting follows.
+
+
+### Terminal accounting and evidence-only disposition
+
+Final collection QA by `/root/qa`: PASS. The reviewer independently recomputed
+all 107 supplemental payload sizes/hashes with zero mismatches, verified that
+each was staged, and checked the 14-object remote-LFS proof. The 111-path diff
+contains 107 captured evidence files, the supplemental manifest and three status
+documents. No production, authority, test or runtime-input path changed. Root
+also compared all 107 staged blobs with their working payloads, confirmed all
+14 LFS pointers unchanged, and passed staged whitespace checks. The final ledger
+and review paragraphs add only status prose; the supplemental payload hashes
+and collection count are unaffected.
+
+Final correctness review by `/root/correctness`: no blocker. The reviewer
+independently checked the 111-path evidence-only scope, staged whitespace,
+R10 freeze/reconstructed-tree identities, all supplemental sizes/hashes,
+origin/main at A, and every fresh LFS object against the recorded hash set.
+The accepted reuse remains valid; no scientific or qualification rerun is
+triggered by this follow-up. Principal accepts both final reviews and closes
+the package's authorized increment, preserving the stated adoption/release holds.
+
+Conservatively charge the additional window **2026-12-18 21:39 through
+2026-12-19 03:50 UTC: 6.1833 active hours**, including the reserved final
+review/commit/push interval. Concurrent time is counted once, with no wait
+deductions. Closing cumulative recovery is **53.2167 hours** from 47.0334.
+The hard 05:39 ceiling is unchanged; **1.8167 hours remain unused**, with no
+rollover. This accounting includes the final publication reserve, rather than
+claiming that the full reserved interval was already executed at record time.
+Source A is already remotely verified; the evidence-only follow-up is published
+with an ordinary push and its resulting remote HEAD is checked by the executor.
