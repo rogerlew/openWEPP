@@ -54,21 +54,18 @@ The authorized continuation preserves reviewed evidence and exact recoverable
 unqualified source; no vegetated runtime implementation is activated. Publication
 and source-recovery receipts are maintained in the package.
 
-**Principal decision, 2026-12-19 UTC.** Recovery entered this package at 53.2167
-active hours. The initial eight-hour attempt and additional bounded six-hour
-window are charged in the package, including review and publication. Qualified
-snow delivery and the bounded wheat functional checkpoint remain distinct from
-full vegetated qualification.
+**Principal decision, 2026-12-20.** The last recorded checkpoint was
+66.3596 active hours before publication. The vegetation budget is closed.
+The next delivery is the qualified production source on main.
 
-1. Continue the [vegetated hillslope ExecPlan](work-packages/20261218-native-vegetated-hillslope-001/package.md)
-   from its latest verified recovery when a subsequent window is authorized.
-   Complete strict public material reconstruction and original demand/uptake
-   custody, then safe ordinary final retry and protocol consolidation. Preserve
-   scientific acceptance and rerun affected validation before qualification.
-
-2. Close remaining management and residue transfers. Connect multiple OFEs
-   with verified water and heat transfers, daily user outputs and restart
-   through the CLI and supervised worker. Reforecast from the crop result.
+1. Follow the [existing package closure decision](work-packages/20261218-native-vegetated-hillslope-001/package.md#principal-closure-decision-2026-12-20)
+   under the next authorized execution ceiling. Use one source-bound public
+   reader for material and uptake verification and one shared transaction
+   path for safe final retry. Require independent review and regression.
+2. Once qualified, connect multiple OFEs with verified water and heat
+   transfers, user outputs and restart through CLI and supervised worker.
+   Address additional management and residue cases when required by the
+   supported job. Reforecast from actual integrated results.
 3. Retain refreeze, exact-boundary, wider forcing and cover qualification
    for affected domains. Reopen snow work on a demonstrated required gap.
    Resolve admission and the ten dependency findings before adoption.

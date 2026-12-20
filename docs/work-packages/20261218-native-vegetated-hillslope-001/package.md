@@ -1,5 +1,105 @@
 # Run a vegetated native hillslope through growth and soil water uptake
 
+## Principal closure decision, 2026-12-20
+
+**HOLD. Finish this implementation in place.** The next deliverable is the
+qualified crop source merged on main. No successor package, new cohort,
+routing work or new science study before disposition. Preserve the two
+wheat cases, their independent oracle, protected dry and snow controls,
+C3 exclusions, typed errors, numerical limits and independent acceptance.
+Runtime remains non-blocking. Ten dependency findings remain adoption holds.
+
+**Review and recovery.** At f77897c411 I reconstructed the
+[recovery patch](artifacts/continuation-1/terminal-recovery-r1/recovery.json)
+on 823d7442c in an isolated index. The tree matched 585c2e9962 and all 29
+file hashes matched both the manifest and the active reset worktree. No
+implementation path changed between those two commits. The published
+[limited](runs/native-continuation-c1-r3/limited/native-days/2026121801/lane-000/day-2.json)
+and [sufficient](runs/native-continuation-c1-r3/sufficient/native-days/2026121801/lane-000/day-2.json)
+results show day-two biomass increments of 2.66034 and 14.09143 g/m².
+Day-one sealed stress 0.1787718820 and 1.0 respectively becomes day-two
+prior stress. These are retained model results. No new workflow run.
+
+**Execution boundary.** The last recorded checkpoint charged 66.3596
+cumulative hours before final publication. Both windows are closed.
+This review grants no additional execution time. Record any authorized
+ceiling and actual start here before resuming. Reconcile the publication
+tail once. Count review and correction within the ceiling. At the first
+60-minute or two-failed-cycle reassessment require concrete failing tests,
+a field-level sufficiency decision and a forecast from the measured work.
+If the remaining allowance cannot cover verification, preserve the first
+unmet requirement and report the shortfall. Never silently renew it.
+
+### One implementation and one acceptance path
+
+Use the existing verified candidate in the reset worktree after comparing
+all 29 current paths against the manifest. Do not apply the patch twice,
+reset the tree or overwrite staged work. If recovery is needed use the
+recorded base-plus-patch procedure and published evidence overlay. Before
+publication reconcile the candidate with the current remote tip and these
+documentation changes. Verify the staged implementation includes actual
+source, contracts, fixtures and tests. A patch-only push is still HOLD.
+
+1. **Make the four defects observable first.** Use the two existing cases.
+   Demonstrate altered public material input, inconsistent original uptake
+   operands and an ordinary final-manifest retry with solver-call counts.
+   Map V2 and V3 state transitions side by side against the existing abort,
+   source-mutation, markerless and authenticated-suffix tests. Preserve the
+   [primary findings](artifacts/continuation-1/correctness-v3-transactions-fix3.txt)
+   and [QA findings](artifacts/continuation-1/qa-transaction-final-fix1.txt).
+2. **One source-bound reader.** Factor the pure initial management and
+   material projection out of the installer. Use the [existing functions](artifacts/continuation-1/material-readback-route.txt)
+   for the native water factor, environment, material transition and receiver
+   projection. Bind day zero to fresh inputs and every successor to the prior
+   validated daily final state, including the hourly trajectory. Recompute
+   weather primitives and verify every receiver, parameter and biological
+   seed. Mutate current and predecessor fields together. The standalone
+   reader must reject a coherent forgery without private checkpoint state.
+3. **Retain original uptake inputs once.** Trace the actual post-thermal
+   layer state, demand before the pore cap, and liquid immediately before
+   uptake. Test whether existing public operands reproduce the original
+   bits without inverting rounded units or rerunning the thermal solver.
+   Where they cannot, authorize the minimum versioned evidence extension
+   through canonical contract amendment and derived tests before code.
+   Preserve closed V5 semantics. Bind the original phase and layer operands
+   to source, thermal receipts, chronology and carried drainage capacity.
+   Independently derive root-zone available water, uptake and stress.
+   Reject altered operands even if daily totals cancel. An extra reported
+   aggregate alone is insufficient. No second physical solver.
+4. **Share the transaction and finish without replay.** Extract one common
+   V2/V3 transition sequence from supplied_native_runfile.rs, including
+   final-manifest staging and recovery. Keep version-specific decoding,
+   validation and error mapping explicit. Require the same validated public
+   history from steps 2–3 before ordinary final-only recovery. Requalify
+   immutable inputs and the complete consecutive committed day/manifest
+   set. Recheck snapshots before publication. Never infer trust from a
+   file's existence or its own digest. Reject partial, stale, foreign or
+   tampered sets without writes. For a genuine missing final manifest after
+   the last committed day, show zero additional solver calls, byte-identical
+   daily files and exactly one final manifest. Retain the independent trust
+   receipt for checkpoint restore. Test ordinary retry separately from
+   authenticated resume, including actual stage/install faults and process
+   loss for both versions.
+
+### Delivery gate
+
+Run focused checks while correcting each finding. Use the original reviewers
+for fix verification where available, otherwise obtain independent review
+of each unresolved finding against the current source. Preserve immediate
+critical regression under the testing strategy. Freeze source, index and
+HEAD during full runs. Repeat affected authority, strict lint, correctness,
+real CLI, independent science, protected controls and recovery checks on
+the integrated candidate. Retain the original tests, oracles and failure
+records. Reference unchanged evidence by identity instead of copying entire
+runs. Keep this record to decisions, results, costs and unresolved findings.
+
+Report each finding with its failing test, verified fix and reviewer.
+Only after acceptance push the actual implementation and check that a fresh
+checkout contains the source and can run the documented wheat cases.
+Report exact commit and invocations. If any obligation remains open, report
+HOLD and its concrete failing operation. Do not substitute another evidence
+publication for delivery.
+
 ## Principal decision, 2026-12-18 Pacific
 
 **Both frozen scientific input arms emit full V5 for two days; qualification HOLD.**
