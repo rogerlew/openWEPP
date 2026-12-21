@@ -1,0 +1,74 @@
+[
+  {
+    "label": "stop",
+    "argv": [
+      "/workdir/.cache/openwepp/connected-20261220-fresh-binaries/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/restart/run",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/restart/run/output",
+      "--policy",
+      "compat",
+      "--supplied-native-stop-after-commit"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "start_utc": "2026-12-21T12:35:16.161930+00:00",
+    "end_utc": "2026-12-21T12:35:19.372586+00:00",
+    "wall_seconds": 3.2106598709942773,
+    "user_cpu_seconds": 3.178534,
+    "system_cpu_seconds": 0.009998
+  },
+  {
+    "label": "resume",
+    "argv": [
+      "/workdir/.cache/openwepp/connected-20261220-fresh-binaries/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/restart/run",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/restart/run/output",
+      "--policy",
+      "compat",
+      "--supplied-native-resume",
+      "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/restart/run/native-days/2026122001/connected-pair/day-1.restart.json",
+      "--supplied-native-checkpoint-sha256",
+      "f9877c5b48b126b7aeff66f7e509943aa77f2a571582d9979a17784fb3662494"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "start_utc": "2026-12-21T12:35:19.486977+00:00",
+    "end_utc": "2026-12-21T12:35:22.651151+00:00",
+    "wall_seconds": 3.164178045000881,
+    "user_cpu_seconds": 3.098623,
+    "system_cpu_seconds": 0.05297799999999999
+  },
+  {
+    "label": "completed-replay",
+    "argv": [
+      "/workdir/.cache/openwepp/connected-20261220-fresh-binaries/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/restart/run",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/restart/run/output",
+      "--policy",
+      "compat",
+      "--supplied-native-resume",
+      "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/restart/run/native-days/2026122001/connected-pair/day-1.restart.json",
+      "--supplied-native-checkpoint-sha256",
+      "f9877c5b48b126b7aeff66f7e509943aa77f2a571582d9979a17784fb3662494"
+    ],
+    "exit": 1,
+    "expected_exit": 1,
+    "start_utc": "2026-12-21T12:35:22.743805+00:00",
+    "end_utc": "2026-12-21T12:35:22.746968+00:00",
+    "wall_seconds": 0.003160059975925833,
+    "user_cpu_seconds": 0.0019260000000000943,
+    "system_cpu_seconds": 0.0009630000000000055
+  }
+]

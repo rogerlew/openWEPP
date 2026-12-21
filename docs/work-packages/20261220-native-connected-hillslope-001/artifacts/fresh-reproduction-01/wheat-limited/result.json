@@ -1,0 +1,46 @@
+{
+  "status": "execution only; scientific acceptance requires independent audit",
+  "argv": [
+    "/workdir/.cache/openwepp/connected-20261220-fresh-binaries/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/wheat-limited",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/wheat-limited/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-connected-fresh-20261220",
+  "inputs": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+  },
+  "binary": "/workdir/.cache/openwepp/connected-20261220-fresh-binaries/openwepp-cli-hill",
+  "binary_sha256_before": "96ea0260beb8613a015a3259ed08806dd983f837689742ad16d304460a5b2319",
+  "worker": null,
+  "worker_sha256_before": null,
+  "build_record": "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-build-01/final-build-record.json",
+  "build_record_sha256": "afdba2b4d92b362318ae97a8f850e5592ecbb723f10455aa74abac4ff308ba20",
+  "driver_sha256": "a9f1d5845f24732b93bb6fdf613b712ebe3e6dbcebfdc02b09a25e945ae1260f",
+  "start_utc": "2026-12-21T12:35:23.029735+00:00",
+  "exit": 0,
+  "wall_seconds": 0.4125479479553178,
+  "user_cpu_seconds": 0.35773,
+  "system_cpu_seconds": 0.041044,
+  "end_utc": "2026-12-21T12:35:23.442406+00:00",
+  "binary_sha256_after": "96ea0260beb8613a015a3259ed08806dd983f837689742ad16d304460a5b2319",
+  "worker_sha256_after": null,
+  "input_sha256_after": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+  },
+  "public_output_sha256": {
+    "native-days/2026121801/lane-000/day-1.json": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+    "native-days/2026121801/lane-000/day-1.manifest.json": "fb31280677e25ba0cb4829bf3b38a730a283be1e771ab49b085d7f2ed0f25014",
+    "native-days/2026121801/lane-000/day-2.json": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3",
+    "native-days/2026121801/lane-000/day-2.manifest.json": "8b9a6bf44990a9878ed0bfbe1f42386ee136fcc1b4cf7798cd854a01c12022b4",
+    "output/openwepp_hillslope_run_manifest.json": "f5380a6c963f438c3b25c7fd8b38fc2044f458a9ccb41126b2b4fd64e55c9fb2"
+  },
+  "execution_identity_unchanged": true
+}

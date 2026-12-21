@@ -484,6 +484,8 @@ separate eight-active-hour connected attempt starting2026-12-21 04:52UTC.
 
 | 2026-12-21T11:52:01Z | 80.8025 plus unobserved older publication time | 7.0003 | 0 excluded | Root, one source writer, original independent reviewers; overlaps counted once | Seven-hour reassessment: first full regression 3188/3195 passed, seven superseded warm-vapor expectation failures independently adjudicated; exact snow outcomes captured. Test corrections remain unfinished; no qualified merge. Full rerun, final execution, production push and fresh-checkout reproduction remain mandatory. 0.9997h remains; hard stop12:52 UTC unchanged. |
 
+| 2026-12-21T12:37:57Z | 81.5681 plus unobserved older publication time | 7.7659 | 0 excluded | Root, one source writer at a time, original independent reviewers; overlaps counted once | Connected functional delivery COMPLETE:3195 full tests pass/42 existing skips, source f52 delivered via e3aad2baf, fresh separate build and20 daily byte comparisons pass, independent closure CLEAR. Ten dependency/default and wider-domain holds remain. Remaining0.2341h;12:52 UTC ceiling unchanged. |
+
 ### 14:40Z reassessment — finish the physical carry and publication
 
 Last accepted functional milestone remains the prescribed cold daylight full day

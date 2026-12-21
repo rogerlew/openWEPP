@@ -47,16 +47,17 @@ bounded delivery are independently closed in the same package.
 Legacy defaults, wider-domain exclusions and all ten inherited dependency
 adoption/release holds remain unchanged.
 
-**Principal direction, 2026-12-20 Pacific.** The next milestone is a
-connected hillslope. The last recorded effort was 73.8022 active hours
-plus unobserved publication time.
+**Principal disposition, 2026-12-21 UTC.** The connected hillslope milestone
+is delivered within its eight-hour ceiling. The closure acceptance checkpoint
+records81.5681 cumulative active hours plus unobserved older publication time.
 
-1. Execute the [connected hillslope ExecPlan](work-packages/20261220-native-connected-hillslope-001/package.md)
+1. Completed the [connected hillslope ExecPlan](work-packages/20261220-native-connected-hillslope-001/package.md)
    under the commissioned eight-active-hour ceiling ending December 21 at
    12:52 UTC. The actual CLI and worker demonstrate unequal-area transfer,
    downstream response and independently reconstructed water/heat closure.
-   Public balances, connected restart, fault recovery, full regression and final
-   functional controls pass. Complete production delivery and fresh-checkout reproduction.
+   Public balances, connected restart, fault recovery and full regression pass.
+   Source f52da890e was delivered via e3aad2baf and reproduced in a fresh checkout;
+   all20 compared daily files match exactly. The bounded functional increment is complete.
 2. Use the integrated result to scope remaining management, routing and
    consumer gaps. Resolve the ten dependency findings before adoption.
 3. Retain refreeze, exact-boundary, wider forcing and cover qualification

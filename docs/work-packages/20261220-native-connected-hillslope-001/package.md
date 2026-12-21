@@ -2,17 +2,20 @@
 
 ## Principal decision, 2026-12-20 Pacific
 
-**FUNCTIONAL QUALIFICATION PASSED; fresh-checkout reproduction pending.**
-Clean source `f52da890ea9959f8ba30f2241103f4e7329629e0` passes all3,195 full
-workspace tests (42 existing skips), strict lint and applicable authority gates.
-Actual final CLI/worker execution, independent water/heat reconstruction,
-fresh-process connected restart and protected wheat/dry/snow controls pass.
-Both original independent reviewers cleared the source; primary final evidence
-review clears delivery. Production push and fresh-checkout reproduction follow.
-The ten inherited dependency findings remain FAIL (unchanged) under this
-package's explicit functional exception; no default/adoption or wider-domain
-qualification is claimed. Hard stop remains 2026-12-21 12:52 UTC from the
-conservative04:52 UTC start, with no excluded waits. Runtime is non-blocking.
+**COMPLETE — bounded functional delivery merged and reproduced.**
+Qualified source `f52da890ea9959f8ba30f2241103f4e7329629e0` passed all3,195
+full-workspace tests (42 existing skips), strict lint and applicable authority
+gates. Delivery `e3aad2baf8f8d874dcca0c7cd8e5635a564aa7fa` was fast-forwarded
+to origin/main and rebuilt in a fresh detached checkout with a separate Cargo
+target. Actual CLI/worker, connected fresh-process restart, independent water/
+heat reconstruction and protected wheat/dry/snow controls pass in both builds;
+20 daily files reproduce byte-for-byte. The same primary and QA reviewers
+clear source, final execution and fresh reproduction. Final evidence/publication
+changes preserve all9,841 source/build/input files and relevant helpers/fixtures.
+The ten inherited dependency findings remain FAIL (unchanged) under the explicit
+functional exception; native default adoption and wider-domain qualification
+remain open. The eight-hour ceiling ends2026-12-21 12:52 UTC; no waits were
+excluded. Runtime remains non-blocking for this package.
 
 
 Deliver one reproducible, snow-free, two-day hillslope
@@ -1706,3 +1709,67 @@ Fresh reproduction must use its own source-bound build record and repeat the
 same functional/protected experiment. Final evidence/publication-only commits
 may reuse unchanged executable evidence under testing strategy section10,
 with explicit source/input/helper identity comparison and bounded review.
+
+
+## Terminal closure and fresh-checkout reproduction
+
+Ran: production fast-forward `bb88f816e..e3aad2baf` succeeded. The fresh
+checkout `/workdir/openWEPP-connected-fresh-20261220` was created from fetched
+origin/main at e3aad2baf with clean tracked state. Its isolated target is
+`/workdir/.cache/openwepp/connected-20261220-fresh-reproduction`; the pinned
+Nix toolchain and locked Python validation dependencies were used.
+`artifacts/fresh-build-01` records release exit0/source-stable=yes,1m55s,
+default orchestrator features `[[]]`, and before/after source maps equal to
+all9,841 qualified f52 files. The source-bound fresh build record names immutable
+binaries under `/workdir/.cache/openwepp/connected-20261220-fresh-binaries`:
+CLI SHA256 `96ea0260beb8613a015a3259ed08806dd983f837689742ad16d304460a5b2319`,
+worker `827c1251aac547b7605278a6b7874ff378643fcd1738400808aefad21a4ae0aa`.
+This is functional reproduction from a separate build, with each binary's own
+recorded identity.
+
+`artifacts/fresh-reproduction-01/verification.json` passes all10 workflow
+commands with unchanged source/executable/helper/fixture identity. Independent
+primary review confirms identical scientific reconstruction, daily and whole-run
+closure, component/hour/source/depth custody, lower response, restart and
+protected control results. QA independently confirms fresh build provenance,
+default features, binary digests and source/input equality.
+`artifacts/fresh-versus-qualified.json` verifies20 scientific daily files
+byte-for-byte across both connected entrypoints, upper/isolated controls, wheat,
+and dry/snow arms; source-file, helper-file and fixture-file maps are identical,
+as are the complete whole-run reconstruction and lower-response values.
+Connected daily SHA256 values remain
+`48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c`
+and `2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112`.
+
+**Independent closure:** the original primary correctness reviewer and QA
+reviewer both report CLEAR for the delivered source, full qualification, final
+candidate execution and fresh-checkout reproduction. They inspected the final
+three-test-file correction, independently reconstructed physical operands and
+checked custody/identity evidence. The separate mathematical adviser was not
+used as independent acceptance reviewer. No fresh verifier wave or substitute
+gate authority was introduced. Final publication changes are records/locators
+and evidence only; executable evidence is reused under testing strategy section10
+with the source/helper/fixture identity proof above. Full regression was run on
+f52; no second fresh-workspace full regression is claimed.
+
+**Effort at acceptance checkpoint 2026-12-21T12:37:57Z:**
+7.7659 active hours of8;0 excluded waits; overlaps counted once;
+cumulative81.5681h plus unobserved older publication time;
+0.2341h remains before the unchanged12:52 UTC ceiling. All requested
+functional acceptance is complete; final record publication is the remaining
+closeout action. No allowance was renewed.
+
+**Retention and remaining boundaries:** original dirty `/workdir/openWEPP`
+was preserved. Both delivery and fresh worktrees, exact committed source,
+inputs/raw logs/failed attempts and named immutable CLI/worker/test executables
+remain durable outside `/tmp`. This package's `connected-hillslope-20261220`
+Nix pin was released after successful fresh reproduction. Toolchain identity
+`8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49`
+remains protected by the existing `native-default-adoption-20261210` pin;
+that package's retention boundary is unchanged. Retained binaries/build records
+are the exact recovery route; generated Cargo targets may be considered for
+later manifest-reviewed cache disposal and are not substitutes for evidence.
+No broad cleanup or host policy change occurred. The10 inherited dependency
+holds, native default activation, broader forcing/cover/refreeze qualification,
+erosion and watershed PASS remain open. This package establishes the frozen
+snow-free unequal-area two-OFE/two-day functional job only.
