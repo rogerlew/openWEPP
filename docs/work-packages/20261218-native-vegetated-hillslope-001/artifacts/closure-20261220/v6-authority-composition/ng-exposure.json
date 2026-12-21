@@ -1,0 +1,13 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "tools/check_sc_binding_exposure.py",
+    "--strict",
+    "/workdir/openWEPP-ecohydrology-reset/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+  ],
+  "start": "2026-12-20T21:59:32.565771+00:00",
+  "contract_sha256": "4add224812bbec6c576486f00644bb7ade6eab324513c2fe14bbfa55c4f01f1f",
+  "exit": 0,
+  "end": "2026-12-20T21:59:32.589201+00:00",
+  "contract_unchanged": true
+}

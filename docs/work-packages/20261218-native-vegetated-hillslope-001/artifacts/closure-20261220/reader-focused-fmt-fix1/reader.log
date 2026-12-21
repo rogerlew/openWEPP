@@ -1,0 +1,30 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.15s
+────────────
+ Nextest run ID 4908b632-5de8-4759-aa02-449984d01a5e with nextest profile: default
+    Starting 2 tests across 14 binaries (456 tests skipped)
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 371 filtered out; finished in 0.08s
+
+
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 371 filtered out; finished in 14.07s
+
+  stderr ───
+    V6 stage measurement: demand_vs_pre_swu=0/4, pre_swu_total_vs_V5=0/4, recovered_pre_swu_vs_original=0/4, demand_roundtrip=0/4, pre_swu_roundtrip=0/4
+    V6 stage measurement: demand_vs_pre_swu=0/4, pre_swu_total_vs_V5=0/4, recovered_pre_swu_vs_original=0/4, demand_roundtrip=0/4, pre_swu_roundtrip=0/4
+
+────────────
+     Summary [  14.075s] 2 tests run: 2 passed, 456 skipped

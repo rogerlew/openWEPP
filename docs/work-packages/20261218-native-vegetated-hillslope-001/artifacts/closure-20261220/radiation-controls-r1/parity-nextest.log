@@ -1,0 +1,18 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID 2bfa4dc2-0e2c-41b9-ba19-3d879cefcad1 with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::v5_json_bits_eq_distinguishes_positive_and_negative_zero ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 0.00s
+
+
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 465 skipped

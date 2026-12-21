@@ -1,0 +1,1493 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+index c323c615f..30bb18156 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+@@ -1113,6 +1113,11 @@ pub(crate) struct DirectNativeHourlyReceipt {
+     pub(crate) recorder_ingress_mass: openwepp_unit_boundary::AreaMass,
+     pub(crate) wb14_runoff_mass: openwepp_unit_boundary::AreaMass,
+     pub(crate) wb14_runoff_energy: openwepp_unit_boundary::AreaEnergy,
++    /// V6-only transient hydraulic witness.  These original metre-domain
++    /// arrays never enter the fixed Direct frame.
++    pub(crate) demand_scratch_m: Option<Box<[f64]>>,
++    pub(crate) pre_swu_scratch_m: Option<Box<[f64]>>,
++    pub(crate) tile_drainage_after_m: f64,
+ }
+ 
+ /// Receipt-derived native day inventory.  This is immutable audit custody, not
+@@ -1235,6 +1240,21 @@ impl DirectNativeHourlyReceiptSnapshot<'_> {
+         &self.receipt.completed.thermal.poststate
+     }
+ 
++    #[must_use]
++    pub fn v6_demand_scratch_m(&self) -> Option<&[f64]> {
++        self.receipt.demand_scratch_m.as_deref()
++    }
++
++    #[must_use]
++    pub fn v6_pre_swu_scratch_m(&self) -> Option<&[f64]> {
++        self.receipt.pre_swu_scratch_m.as_deref()
++    }
++
++    #[must_use]
++    pub fn v6_tile_drainage_after_m(&self) -> f64 {
++        self.receipt.tile_drainage_after_m
++    }
++
+     pub fn thermal_pre_soil_phases(
+         &self,
+     ) -> Result<Vec<crate::NativeGroundSoilPhase>, crate::NativeGroundError> {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 320866190..6a31d4e21 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -991,6 +991,138 @@ struct NativeDirectActualSeal {
+     carrier: NativeDirectSealedHydraulicHour,
+     recorder_ingress_mass: openwepp_unit_boundary::AreaMass,
+     audit: crate::direct_runtime::DirectNativeHydraulicAudit,
++    demand_scratch_m: Vec<f64>,
++    pre_swu_scratch_m: Option<Vec<f64>>,
++}
++
++/// Narrow post-loss hydraulic readback owner.  It owns exactly one daily
++/// drainage/lateral run and cannot construct or mutate a Direct frame.
++pub struct NativeHydraulicReadbackSession {
++    run: crate::direct_runtime::subsurface::NativeDrainageLateralRun,
++    layer_count: usize,
++    next_hour: usize,
++}
++
++pub struct NativeHydraulicReadbackInput<'a> {
++    pub interval_id: u64,
++    pub hour_index: usize,
++    pub day_index: usize,
++    pub lane_index: usize,
++    pub phases: &'a [crate::NativeGroundSoilPhase],
++    pub depths_m: &'a [f64],
++    pub porosities: &'a [f64],
++    pub residuals_m: &'a [f64],
++    pub field_capacities_m: &'a [f64],
++    pub percolation: &'a crate::direct_runtime::subsurface::DirectPercolationInputs,
++    pub subsurface: &'a crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
++    pub root_demand: &'a crate::direct_runtime::DirectNativeGroundRootDemandWitness,
++    pub wb14_ingress_m: f64,
++}
++
++pub struct NativeHydraulicReadbackHour {
++    pub demand_scratch_m: Vec<f64>,
++    pub pre_swu_scratch_m: Option<Vec<f64>>,
++    pub tile_drainage_after_m: f64,
++    pub gross_edges: Vec<NativeHydraulicReadbackEdge>,
++    pub pmet_demand_m: f64,
++    pub audit: crate::direct_runtime::native_pmet::NativePmetSealedAudit,
++}
++
++/// Narrow public owner for the existing WB14 daily receiver.  This is a
++/// readback adapter, not a second runoff implementation: it maps the public
++/// V6 inputs onto the same private receiver used by the Direct transaction.
++pub struct NativeWb14ReadbackSession {
++    receiver: crate::direct_runtime::runoff::native_wb14_receiver::NativeWb14Receiver,
++}
++
++#[derive(Clone, Copy)]
++pub struct NativeWb14ReadbackDay<'a> {
++    pub conductivity: openwepp_unit_boundary::LinearRateMetersPerSecond,
++    pub matric_potential: openwepp_unit_boundary::WaterDepthMeters,
++    pub storage_capacity: openwepp_unit_boundary::WaterDepthMeters,
++    pub depression_storage_capacity: openwepp_unit_boundary::WaterDepthMeters,
++    pub start: openwepp_unit_boundary::ElapsedTimeSeconds,
++    pub end: openwepp_unit_boundary::ElapsedTimeSeconds,
++    pub provider: &'a str,
++    pub tile: &'a str,
++    pub area: &'a str,
++    pub receiver_lineage: &'a str,
++    pub day_index: usize,
++}
++
++pub struct NativeWb14ReadbackHour<'a> {
++    pub interval_id: u64,
++    pub hour_index: usize,
++    pub start: openwepp_unit_boundary::ElapsedTimeSeconds,
++    pub end: openwepp_unit_boundary::ElapsedTimeSeconds,
++    pub source_lineage: &'a str,
++    pub drain_mass: openwepp_unit_boundary::AreaMass,
++    pub drain_energy: openwepp_unit_boundary::AreaEnergy,
++}
++
++pub struct NativeWb14ReadbackProposal {
++    pub ingress_m: f64,
++    pub ingress_energy_j_m2: f64,
++    pub infiltration_m: f64,
++    pub retention_m: f64,
++    pub runoff_m: f64,
++    pub infiltration_energy_j_m2: f64,
++    pub retention_energy_j_m2: f64,
++    pub runoff_energy_j_m2: f64,
++}
++
++impl NativeWb14ReadbackSession {
++    pub fn new(day: NativeWb14ReadbackDay<'_>) -> Result<Self, DirectRuntimeError> {
++        use crate::direct_runtime::runoff::native_wb14_receiver::{NativeWb14DayOrigin, NativeWb14Receiver};
++        Ok(Self { receiver: NativeWb14Receiver::new(day.conductivity, day.matric_potential, day.storage_capacity, day.depression_storage_capacity, NativeWb14DayOrigin::new(day.start, day.end)?)? })
++    }
++
++    pub fn propose_hour(
++        &mut self,
++        day: NativeWb14ReadbackDay<'_>,
++        hour: NativeWb14ReadbackHour<'_>,
++    ) -> Result<NativeWb14ReadbackProposal, DirectRuntimeError> {
++        use crate::direct_runtime::runoff::native_wb14_receiver::{Binding, NativeWb14HourlyReceipt};
++        let (next, proposal) = self.receiver.propose_hour(Binding { provider: day.provider.to_owned(), tile: day.tile.to_owned(), area: day.area.to_owned(), day: day.day_index, receiver_lineage: day.receiver_lineage.to_owned() }, hour.hour_index, vec![NativeWb14HourlyReceipt { id: hour.interval_id, provider: day.provider.to_owned(), tile: day.tile.to_owned(), area: day.area.to_owned(), day: day.day_index, hour: hour.hour_index, start: hour.start, end: hour.end, source_lineage: hour.source_lineage.to_owned(), receiver_lineage: day.receiver_lineage.to_owned(), mass: hour.drain_mass, energy: hour.drain_energy }])?;
++        self.receiver = next;
++        Ok(NativeWb14ReadbackProposal { ingress_m: proposal.infiltration.as_meters() + proposal.retention.as_meters(), ingress_energy_j_m2: proposal.infiltration_energy.as_j_m2() + proposal.retention_energy.as_j_m2(), infiltration_m: proposal.infiltration.as_meters(), retention_m: proposal.retention.as_meters(), runoff_m: proposal.runoff.as_meters(), infiltration_energy_j_m2: proposal.infiltration_energy.as_j_m2(), retention_energy_j_m2: proposal.retention_energy.as_j_m2(), runoff_energy_j_m2: proposal.runoff_energy.as_j_m2() })
++    }
++}
++
++#[derive(Debug, Clone, PartialEq)]
++pub enum NativeHydraulicReadbackEdge {
++    ExternalIngress { receiver_layer: usize, amount_m: f64 },
++    Internal { donor_layer: usize, receiver_layer: usize, amount_m: f64, source: crate::direct_runtime::DirectNativeHydraulicInternalSource },
++    ExternalEgress { donor_layer: usize, amount_m: f64, sink: &'static str },
++}
++
++impl NativeHydraulicReadbackSession {
++    pub fn new(layer_count: usize) -> Result<Self, DirectRuntimeError> {
++        Ok(Self { run: crate::direct_runtime::subsurface::NativeDrainageLateralRun::new(layer_count)?, layer_count, next_hour: 0 })
++    }
++
++    pub fn reconstruct_hour(
++        &mut self,
++        input: NativeHydraulicReadbackInput<'_>,
++    ) -> Result<NativeHydraulicReadbackHour, DirectRuntimeError> {
++        if input.hour_index != self.next_hour || input.hour_index >= 24 || input.interval_id == 0 || input.phases.len() != self.layer_count || input.phases.len() != input.depths_m.len()
++            || input.phases.len() != input.porosities.len() || input.phases.len() != input.residuals_m.len()
++            || input.phases.len() != input.field_capacities_m.len() || !input.wb14_ingress_m.is_finite()
++            || input.wb14_ingress_m < 0.0 { return Err(DirectRuntimeError::DirectDomainViolation { field: "native_hydraulic_readback.input" }); }
++        let id = crate::direct_runtime::native_pmet::NativePmetPlanId(input.interval_id);
++        let anchor = crate::direct_runtime::native_pmet::anchor_native_pmet(id, u8::try_from(input.hour_index + 1).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "native_hydraulic_readback.hour" })?, input.phases, input.depths_m, input.porosities, input.residuals_m, input.field_capacities_m).map_err(DirectRuntimeError::NativePmetAdmission)?;
++        let percolated = crate::direct_runtime::subsurface::run_native_ingress_percolation(anchor, id, input.percolation, input.wb14_ingress_m)?;
++        let demand_scratch_m = percolated.plan.anchored_scratch_m(id).map_err(DirectRuntimeError::NativePmetAdmission)?.to_vec();
++        let capped = crate::direct_runtime::subsurface::bind_native_demand_and_pore_cap(percolated, id, input.root_demand)?;
++        let sealed = crate::direct_runtime::subsurface::seal_native_drainage_lateral_and_swu(capped, id, input.subsurface, input.day_index, input.lane_index, input.hour_index, &mut self.run)?;
++        let audit = sealed.plan.sealed_audit(id).map_err(DirectRuntimeError::NativePmetAdmission)?;
++        let gross_edges = sealed.recorder.edges.iter().map(|edge| match edge {
++            crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalIngress { receiver_layer, amount_m } => NativeHydraulicReadbackEdge::ExternalIngress { receiver_layer: *receiver_layer, amount_m: *amount_m },
++            crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal { donor_layer, receiver_layer, amount_m, source } => NativeHydraulicReadbackEdge::Internal { donor_layer: *donor_layer, receiver_layer: *receiver_layer, amount_m: *amount_m, source: *source },
++            crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress { donor_layer, amount_m, sink } => NativeHydraulicReadbackEdge::ExternalEgress { donor_layer: *donor_layer, amount_m: *amount_m, sink: match sink { crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::BottomPercolation => "BottomPercolation", crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::TileDrain => "TileDrain", crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::Lateral => "Lateral", crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::TopSaturation => "TopSaturation", crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::Plant => "Plant" } } }).collect();
++        self.next_hour += 1;
++        Ok(NativeHydraulicReadbackHour { demand_scratch_m, pre_swu_scratch_m: sealed.pre_swu_scratch_m, tile_drainage_after_m: self.run.tile_drainage_m(), gross_edges, pmet_demand_m: audit.demand_m(), audit })
++    }
+ }
+ 
+ struct NativeDirectIngressCustody {
+@@ -1094,6 +1226,11 @@ impl NativeDirectHydraulicHour {
+             &self.percolation,
+             native_ingress_m.as_meters(),
+         )?;
++        let demand_scratch_m = percolated
++            .plan
++            .anchored_scratch_m(plan_id)
++            .map_err(DirectRuntimeError::NativePmetAdmission)?
++            .to_vec();
+         let capped = crate::direct_runtime::subsurface::bind_native_demand_and_pore_cap(
+             percolated,
+             plan_id,
+@@ -1123,6 +1260,7 @@ impl NativeDirectHydraulicHour {
+             .sealed_audit(plan_id)
+             .map_err(DirectRuntimeError::NativePmetAdmission)?;
+         let audit = self.audit(selected_pmet);
++        let pre_swu_scratch_m = sealed.pre_swu_scratch_m.clone();
+         Ok(NativeDirectActualSeal {
+             carrier: NativeDirectSealedHydraulicHour {
+                 seal_capability: self.planner.capability(),
+@@ -1132,6 +1270,8 @@ impl NativeDirectHydraulicHour {
+             sealed,
+             recorder_ingress_mass: custody.recorder_ingress_mass,
+             audit,
++            demand_scratch_m,
++            pre_swu_scratch_m,
+         })
+     }
+ }
+@@ -4912,6 +5052,9 @@ impl DirectFrameExecutor {
+             )?;
+             let hydraulic_audit = actual.audit.clone();
+             let gross_edges = actual.sealed.recorder.edges.clone();
++            let demand_scratch_m = actual.demand_scratch_m.clone().into_boxed_slice();
++            let pre_swu_scratch_m = actual.pre_swu_scratch_m.clone().map(Vec::into_boxed_slice);
++            let tile_drainage_after_m = native_tail.tile_drainage_m();
+             let wb14_ingress_mass = native_ingress_m.as_meters() * 1000.0;
+             let recorder_ingress_mass = actual.recorder_ingress_mass;
+             let (next_owner, completed) = actual.carrier.finish()?;
+@@ -4947,6 +5090,9 @@ impl DirectFrameExecutor {
+                         field: "native_transport.wb14_runoff_mass",
+                     })?,
+                 wb14_runoff_energy: wb14_hour.runoff_energy,
++                demand_scratch_m: Some(demand_scratch_m),
++                pre_swu_scratch_m,
++                tile_drainage_after_m,
+             });
+             wb14 = next_wb14;
+             let rain_m = rain.mass.as_kg_m2() / 1000.0;
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/native_pmet.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/native_pmet.rs
+index 601497a24..7faf56403 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/native_pmet.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/native_pmet.rs
+@@ -524,6 +524,16 @@ impl NativePmetPlan {
+         Ok(self.view.scratch_m())
+     }
+ 
++    /// Original native-depth storage after drainage/lateral/top saturation and
++    /// before the optional hour-24 root withdrawal.
++    pub(crate) fn saturated_scratch_m(
++        &self,
++        identity: NativePmetPlanId,
++    ) -> Result<&[f64], NativePmetError> {
++        self.require(identity, NativePmetStage::Saturated)?;
++        Ok(self.view.scratch_m())
++    }
++
+     pub(crate) fn capped_upward_edges_m(
+         &self,
+         identity: NativePmetPlanId,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs
+index f26915532..f9810b4bc 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs
+@@ -1463,6 +1463,10 @@ impl NativeDrainageLateralRun {
+             },
+         })
+     }
++
++    pub(crate) fn tile_drainage_m(&self) -> f64 {
++        self.drainage.tile_drainage_m
++    }
+ }
+ 
+ #[derive(Default)]
+@@ -1764,6 +1768,10 @@ pub(crate) struct NativeIngressPercolationResult {
+     pub(crate) recorder: DirectNativeHydraulicEdgeRecorder,
+     pub(crate) deep_seepage_m: f64,
+     pub(crate) per_layer_flux_m: Vec<f64>,
++    /// Original native-depth view after the source tail and top saturation,
++    /// immediately before the hour-24 SWU debit.  This is transient receipt
++    /// custody, never a Direct frame field.
++    pub(crate) pre_swu_scratch_m: Option<Vec<f64>>,
+ }
+ 
+ /// Apply one WB14 hourly ingress to the anchored native source profile and
+@@ -1874,6 +1882,7 @@ pub(crate) fn run_native_ingress_percolation(
+         recorder,
+         deep_seepage_m,
+         per_layer_flux_m,
++        pre_swu_scratch_m: None,
+     })
+ }
+ 
+@@ -2084,6 +2093,13 @@ pub(crate) fn seal_native_drainage_lateral_and_swu(
+     plan = plan
+         .top_saturation(identity)
+         .map_err(DirectRuntimeError::NativePmetAdmission)?;
++    if hour_index == 23 {
++        result.pre_swu_scratch_m = Some(
++            plan.saturated_scratch_m(identity)
++                .map_err(DirectRuntimeError::NativePmetAdmission)?
++                .to_vec(),
++        );
++    }
+     let plan = if hour_index == 23 {
+         plan.swu(identity)
+             .map_err(DirectRuntimeError::NativePmetAdmission)?
+diff --git a/crates/openwepp-hillslope-orchestrator/src/lib.rs b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+index 2f80ee3eb..6b61fb518 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/lib.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+@@ -188,11 +188,14 @@ pub use direct_runtime::{
+     DirectWaterLedgerState, DirectWaterState, DirectWave1ContinuityInputs,
+     DirectWave1ContinuityState, DirectWave1SlopeSegment, DirectWb14HyetographInterval,
+     DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S, MaterialHistoryV5,
+-    NativeCroplandWcf, NativeCroplandWcfCell, NativeMaterialCustody, NativeMaterialPool,
+-    NativeMaterialPoolOperation, NativeMaterialSplitMass, NativeMaterialTransition,
+-    NativeMaterialTransitionInput, NativePmetError, NativePmetLayerUptakeAudit,
+-    NativePmetSealedAudit, Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime,
+-    capture_strict_v1_pmet, compute_direct_canopy_interception, compute_direct_wave1_continuity,
++    NativeCroplandWcf, NativeCroplandWcfCell, NativeHydraulicReadbackEdge,
++    NativeHydraulicReadbackHour, NativeHydraulicReadbackInput, NativeHydraulicReadbackSession,
++    NativeMaterialCustody, NativeMaterialPool, NativeMaterialPoolOperation,
++    NativeMaterialSplitMass, NativeMaterialTransition, NativeMaterialTransitionInput,
++    NativePmetError, NativePmetLayerUptakeAudit, NativePmetSealedAudit, NativeWb14ReadbackDay,
++    NativeWb14ReadbackHour, NativeWb14ReadbackProposal, NativeWb14ReadbackSession,
++    Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime, capture_strict_v1_pmet,
++    compute_direct_canopy_interception, compute_direct_wave1_continuity,
+     compute_direct_wave1_continuity_quantum, compute_strict_v1_wb15,
+     cropland_flat_residue_water_factor, cropland_residue_environment_audit,
+     cropland_residue_environments, derive_pmet_atmospheric, derive_wave1_slope_segments,
+@@ -288,5 +291,7 @@ mod native_energy_v4_typed;
+ pub use native_ground::NativeGroundEnergyOwnership;
+ 
+ pub use native_ground::{
+-    NativeGroundCommonNodeContactOperands, validate_native_ground_common_node_contact_report,
++    NativeGroundCommonNodeContactOperands, NativeGroundPhysicalOperandView,
++    NativeGroundV6BareReceiptExtra, validate_native_ground_common_node_contact_report,
++    validate_v6_bare_physical_closure,
+ };
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index f1accacf2..b3a382003 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -3806,6 +3806,69 @@ pub struct NativeGroundReceipt {
+     pub capacity_contacts: Vec<NativeGroundCapacityContact>,
+     pub accepted_steps: usize,
+ }
++
++/// The three V6-only public facts for the admitted bare thermal regime.  The
++/// remainder of the physical operands stay borrowed from the existing,
++/// complete receipt; this is deliberately not a second receipt grammar.
++#[derive(Debug, Clone, Copy, PartialEq)]
++pub struct NativeGroundV6BareReceiptExtra {
++    pub energy_ownership: NativeGroundEnergyOwnership,
++    pub inward_snow_drain_mass_kg_m2: f64,
++    pub inward_snow_drain_energy_j_m2: f64,
++}
++
++/// Borrowed physical operands consumed by canonical thermal closure.  This
++/// intentionally excludes operational contacts and accepted-step diagnostics.
++#[derive(Debug, Clone, Copy)]
++pub struct NativeGroundPhysicalOperandView<'a> {
++    pub energy_ownership: NativeGroundEnergyOwnership,
++    pub snow_contact_out: f64,
++    pub q_sw: f64,
++    pub q_lw: f64,
++    pub sensible: f64,
++    pub top_litter_debit: f64,
++    pub top_soil_credit: f64,
++    pub internal_owner_debits: &'a [f64],
++    pub internal_receiver_credits: &'a [f64],
++    pub soil_melt: &'a [f64],
++    pub soil_freeze: &'a [f64],
++    pub ledger: &'a NativeGroundLedger,
++}
++
++impl<'a> From<&'a NativeGroundReceipt> for NativeGroundPhysicalOperandView<'a> {
++    fn from(r: &'a NativeGroundReceipt) -> Self {
++        Self {
++            energy_ownership: r.energy_ownership,
++            snow_contact_out: r.snow_contact_out,
++            q_sw: r.q_sw,
++            q_lw: r.q_lw,
++            sensible: r.sensible,
++            top_litter_debit: r.top_litter_debit,
++            top_soil_credit: r.top_soil_credit,
++            internal_owner_debits: &r.internal_owner_debits,
++            internal_receiver_credits: &r.internal_receiver_credits,
++            soil_melt: &r.soil_melt,
++            soil_freeze: &r.soil_freeze,
++            ledger: &r.ledger,
++        }
++    }
++}
++
++/// Invoke canonical bare closure from either actual receipt or public physical
++/// operands. No solver is run and no operational receipt is fabricated.
++pub fn validate_v6_bare_physical_closure(
++    pre: &NativeGroundState,
++    post: &NativeGroundState,
++    parameters: &NativeGroundParameters,
++    view: NativeGroundPhysicalOperandView<'_>,
++) -> Result<(), NativeGroundError> {
++    project_native_ground_soil_phases(pre, parameters)?;
++    project_native_ground_soil_phases(post, parameters)?;
++    if view.snow_contact_out != 0.0 {
++        return Err(NativeGroundError::Invalid("snow contact on bare receipt"));
++    }
++    thermal_closure_view(pre, post, parameters, view)
++}
+ #[derive(Debug, Clone, PartialEq)]
+ pub struct NativeGroundStepTrace {
+     /// Offset from the caller's requested interval start, in seconds.
+@@ -6114,12 +6177,78 @@ pub(crate) fn thermal_closure(
+     post: &NativeGroundState,
+     p: &NativeGroundParameters,
+     r: &NativeGroundReceipt,
++) -> Result<(), NativeGroundError> {
++    thermal_closure_view(pre, post, p, r.into())
++}
++
++#[allow(clippy::too_many_lines)] // Conservation reconstruction is intentionally one auditable sequence.
++fn thermal_closure_view(
++    pre: &NativeGroundState,
++    post: &NativeGroundState,
++    p: &NativeGroundParameters,
++    r: NativeGroundPhysicalOperandView<'_>,
+ ) -> Result<(), NativeGroundError> {
+     if r.energy_ownership != NativeGroundEnergyOwnership::SeparateLitter {
+         return Err(NativeGroundError::Conservation(
+             "ordinary closure energy ownership",
+         ));
+     }
++    if pre.soil.len() != post.soil.len()
++        || r.soil_melt.len() != pre.soil.len()
++        || r.soil_freeze.len() != pre.soil.len()
++        || r.internal_owner_debits.len() != pre.soil.len().saturating_sub(1)
++        || r.internal_receiver_credits.len() != pre.soil.len().saturating_sub(1)
++    {
++        return Err(NativeGroundError::Invalid(
++            "native ground physical operand shape",
++        ));
++    }
++    for value in [
++        r.snow_contact_out,
++        r.q_sw,
++        r.q_lw,
++        r.sensible,
++        r.top_litter_debit,
++        r.top_soil_credit,
++    ]
++    .into_iter()
++    .chain(r.internal_owner_debits.iter().copied())
++    .chain(r.internal_receiver_credits.iter().copied())
++    .chain(r.soil_melt.iter().copied())
++    .chain(r.soil_freeze.iter().copied())
++    {
++        if !value.is_finite() {
++            return Err(NativeGroundError::Invalid(
++                "native ground physical operand domain",
++            ));
++        }
++    }
++    for value in [
++        r.ledger.liquid_in,
++        r.ledger.liquid_out,
++        r.ledger.rain_mass_in,
++        r.ledger.ice_in,
++        r.ledger.ice_out,
++        r.ledger.melt,
++        r.ledger.freeze,
++        r.ledger.vapor_energy_in,
++        r.ledger.vapor_energy_out,
++        r.ledger.liquid_energy_in,
++        r.ledger.liquid_energy_out,
++        r.ledger.rain_energy_in,
++        r.ledger.ice_energy_in,
++        r.ledger.ice_energy_out,
++        r.ledger.drain_mass_out,
++        r.ledger.drain_energy_out,
++        r.ledger.inward_snow_drain_mass,
++        r.ledger.inward_snow_drain_energy,
++    ] {
++        if !value.is_finite() {
++            return Err(NativeGroundError::Invalid(
++                "native ground physical operand domain",
++            ));
++        }
++    }
+     let mass_ok = |residual: f64, operands: &[f64]| {
+         residual.abs() <= 1e-9 + 1e-8 * operands.iter().map(|x| x.abs()).sum::<f64>()
+     };
+@@ -7343,6 +7472,76 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn v6_bare_physical_view_delegates_to_the_identical_closure() {
++        let pre = state(0., 0.);
++        let params = parameters();
++        let receipt = zero_receipt();
++        let view = NativeGroundPhysicalOperandView {
++            energy_ownership: receipt.energy_ownership,
++            snow_contact_out: receipt.snow_contact_out,
++            q_sw: receipt.q_sw,
++            q_lw: receipt.q_lw,
++            sensible: receipt.sensible,
++            top_litter_debit: receipt.top_litter_debit,
++            top_soil_credit: receipt.top_soil_credit,
++            internal_owner_debits: &receipt.internal_owner_debits,
++            internal_receiver_credits: &receipt.internal_receiver_credits,
++            soil_melt: &receipt.soil_melt,
++            soil_freeze: &receipt.soil_freeze,
++            ledger: &receipt.ledger,
++        };
++        assert_eq!(
++            validate_v6_bare_physical_closure(&pre, &pre, &params, view),
++            closure(&pre, &pre, &params, &receipt)
++        );
++    }
++
++    #[test]
++    fn v6_bare_physical_view_rejects_changed_or_nonbare_operands() {
++        let receipt = zero_receipt();
++        let bad = NativeGroundPhysicalOperandView {
++            snow_contact_out: 1.0,
++            ..(&receipt).into()
++        };
++        assert_eq!(
++            validate_v6_bare_physical_closure(&state(0., 0.), &state(0., 0.), &parameters(), bad),
++            Err(NativeGroundError::Invalid("snow contact on bare receipt"))
++        );
++        let bad_shape = NativeGroundPhysicalOperandView {
++            soil_melt: &[],
++            ..(&receipt).into()
++        };
++        assert_eq!(
++            validate_v6_bare_physical_closure(
++                &state(0., 0.),
++                &state(0., 0.),
++                &parameters(),
++                bad_shape
++            ),
++            Err(NativeGroundError::Invalid(
++                "native ground physical operand shape"
++            ))
++        );
++    }
++
++    #[test]
++    fn v6_bare_physical_view_rejects_nonfinite_ledger_before_closure() {
++        let mut receipt = zero_receipt();
++        receipt.ledger.vapor_energy_in = f64::NAN;
++        assert_eq!(
++            validate_v6_bare_physical_closure(
++                &state(0., 0.),
++                &state(0., 0.),
++                &parameters(),
++                (&receipt).into(),
++            ),
++            Err(NativeGroundError::Invalid(
++                "native ground physical operand domain"
++            ))
++        );
++    }
++
+     #[test]
+     fn sc47_ordinary_closure_rejects_joint_and_composite_ownership() {
+         let pre = state(0., 0.);
+diff --git a/crates/openwepp-hillslope-output/src/native_daily_sink.rs b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+index 1680ffebd..1778b58b5 100644
+--- a/crates/openwepp-hillslope-output/src/native_daily_sink.rs
++++ b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+@@ -410,6 +410,83 @@ pub fn render_native_vegetated_daily_sink_v5(
+     serde_json::to_vec(&serde_json::json!({"schema":"openwepp.native-daily-sink","version":5,"sink_id":{"run_id":result.run_id(),"lane_id":result.lane_id(),"day_ordinal":e.identity.day_ordinal,"day_interval_id":e.identity.day_interval_id},"binding":e.binding,"identity":e.identity,"requests":e.requests(),"rain_receipts":e.rain_receipts(),"initial_state":a.initial_state,"final_state":a.final_state,"authoritative":authoritative,"diagnostics":a.diagnostics,"residuals":a.residuals,"parameters_before":native_parameters_v5(&inventory.material_history().and_then(|h|h.last()).ok_or(NativeDailySinkError::Invalid{field:"native_daily_v5.material"})?.event.parameters_before),"parameters_after":native_parameters_v5(&inventory.material_history().and_then(|h|h.last()).ok_or(NativeDailySinkError::Invalid{field:"native_daily_v5.material"})?.event.parameters_after),"vegetation":vegetation_v5(result)?,"material":material,"next_day_seed":{"state":bio9(post),"water_stress":ws,"next_date":successor_date(&result.qualified_weather().calendar_date)?}})).map_err(|_|NativeDailySinkError::Serialize)
+ }
+ 
++/// Closed V6 vegetated sink.  V5 is rendered first so its established field
++/// order and arithmetic remain untouched; V6 adds only receipt-derived,
++/// transient witness custody.
++pub fn render_native_vegetated_daily_sink_v6(
++    result: &DirectVegetatedNativeDailyResult,
++) -> Result<Vec<u8>, NativeDailySinkError> {
++    let v5 = render_native_vegetated_daily_sink_v5(result)?;
++    let mut value: serde_json::Value =
++        serde_json::from_slice(&v5).map_err(|_| NativeDailySinkError::Serialize)?;
++    let inventory = result.inventory();
++    let mut hours = Vec::with_capacity(24);
++    let mut uptake = None;
++    for (ordinal, snapshot) in inventory.receipt_snapshots().enumerate() {
++        let receipt = snapshot.thermal_receipt();
++        let extra = openwepp_hillslope_orchestrator::NativeGroundV6BareReceiptExtra {
++            energy_ownership: receipt.energy_ownership,
++            inward_snow_drain_mass_kg_m2: receipt.ledger.inward_snow_drain_mass,
++            inward_snow_drain_energy_j_m2: receipt.ledger.inward_snow_drain_energy,
++        };
++        if extra.energy_ownership
++            != openwepp_hillslope_orchestrator::NativeGroundEnergyOwnership::SeparateLitter
++            || extra.inward_snow_drain_mass_kg_m2 != 0.0
++            || extra.inward_snow_drain_energy_j_m2 != 0.0
++        {
++            return bad("native_daily_v6.receipt_extra");
++        }
++        let physical =
++            openwepp_hillslope_orchestrator::NativeGroundPhysicalOperandView::from(receipt);
++        openwepp_hillslope_orchestrator::validate_v6_bare_physical_closure(
++            snapshot.thermal_prestate(),
++            snapshot.thermal_poststate(),
++            inventory.admitted_parameters(),
++            physical,
++        )
++        .map_err(|_| NativeDailySinkError::Closure {
++            field: "native_daily_v6.physical_closure",
++        })?;
++        let post = state(
++            snapshot.thermal_poststate(),
++            &snapshot
++                .thermal_post_soil_phases()
++                .map_err(|_| NativeDailySinkError::Invalid {
++                    field: "native_daily_v6.thermal_phase",
++                })?,
++        )?;
++        let interval_id = snapshot.request().interval.interval_id;
++        if ordinal == 23 {
++            let demand = snapshot
++                .v6_demand_scratch_m()
++                .ok_or(NativeDailySinkError::Invalid {
++                    field: "native_daily_v6.demand_scratch",
++                })?;
++            let pre = snapshot
++                .v6_pre_swu_scratch_m()
++                .ok_or(NativeDailySinkError::Invalid {
++                    field: "native_daily_v6.pre_swu_scratch",
++                })?;
++            uptake = Some(
++                serde_json::json!({"hour_ordinal":23,"interval_id":interval_id,"demand_scratch_m":demand,"pre_swu_scratch_m":pre}),
++            );
++        }
++        hours.push(serde_json::json!({
++            "hour_ordinal": ordinal,
++            "interval_id": interval_id,
++            "thermal_post_state": post,
++            "receipt_extra": {"energy_ownership":"SeparateLitter","inward_snow_drain_mass_kg_m2":extra.inward_snow_drain_mass_kg_m2,"inward_snow_drain_energy_j_m2":extra.inward_snow_drain_energy_j_m2},
++            "tile_drainage_after_m": snapshot.v6_tile_drainage_after_m(),
++        }));
++    }
++    let top = value
++        .as_object_mut()
++        .ok_or(NativeDailySinkError::Serialize)?;
++    top.insert("version".to_owned(), serde_json::json!(6));
++    top.insert("hydraulic_witness".to_owned(), serde_json::json!({"hours":hours,"uptake":uptake.ok_or(NativeDailySinkError::Invalid{field:"native_daily_v6.uptake"})?}));
++    serde_json::to_vec(&value).map_err(|_| NativeDailySinkError::Serialize)
++}
++
+ fn native_parameters_v5(
+     p: &openwepp_hillslope_orchestrator::NativeGroundParameters,
+ ) -> serde_json::Value {
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native.rs b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+index fc9a68ab2..1fe0edfc7 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+@@ -553,50 +553,72 @@ pub(crate) fn v3_day_packet(
+             "supplied_native_v3.pmet_custody",
+         ));
+     }
+-    packet.native_ground_day_input =
+-        Some(Box::new(DirectNativeGroundHourlyDayInput {
++    packet.native_ground_day_input = Some(Box::new(DirectNativeGroundHourlyDayInput {
++        identity: identity.clone(),
++        source_id: input.run_binding.source_id.clone(),
++        provider_id: input.run_binding.provider_id.clone(),
++        area_id: input.run_binding.area_id.clone(),
++        requests,
++        rain_receipts,
++        wb14: DirectNativeGroundWb14Witness {
+             identity: identity.clone(),
+-            source_id: input.run_binding.source_id.clone(),
+-            provider_id: input.run_binding.provider_id.clone(),
+-            area_id: input.run_binding.area_id.clone(),
+-            requests,
+-            rain_receipts,
+-            wb14: DirectNativeGroundWb14Witness {
+-                identity: identity.clone(),
+-                tile_id: day.wb14.tile_id.clone(),
+-                receiver_lineage: day.wb14.receiver_lineage.clone(),
+-                effective_conductivity: rate(day.wb14.effective_conductivity_m_s)?,
+-                matric_potential: depth(day.wb14.matric_potential_m)?,
+-                storage_capacity: depth(day.wb14.storage_capacity_m)?,
+-                depression_storage_capacity: depth(day.wb14.depression_storage_capacity_m)?,
+-            },
+-            root_demand: DirectNativeGroundRootDemandWitness {
+-                identity,
+-                source_lineage: source_lineage.to_owned(),
+-                root_depth_m: depth(state.root_depth_m)?,
+-                lai: FiniteDimensionless::try_new(state.leaf_area_index).map_err(|_| {
+-                    SuppliedNativeConversionError::Invalid("supplied_native_v3.post_growth_lai")
+-                })?,
+-                management_pltol: Some(FiniteDimensionless::try_new(pltol).map_err(|_| {
+-                    SuppliedNativeConversionError::Invalid("supplied_native_v3.pltol")
+-                })?),
+-                demand: DirectNativeGroundDemandWitness::Pmet {
+-                    eto_mm_day: SignedDailyDepthMillimeters::try_new(eto).map_err(|_| {
+-                        SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_eto")
+-                    })?,
+-                    kcb_adjusted: FiniteDimensionless::try_new(kcb).map_err(|_| {
+-                        SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_kcb")
+-                    })?,
+-                    rawp: FiniteDimensionless::try_new(rawp).map_err(|_| {
+-                        SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_rawp")
+-                    })?,
+-                },
+-            },
+-            v3_weather_binding: Some(biology_seal.weather_binding()),
+-        }));
++            tile_id: day.wb14.tile_id.clone(),
++            receiver_lineage: day.wb14.receiver_lineage.clone(),
++            effective_conductivity: rate(day.wb14.effective_conductivity_m_s)?,
++            matric_potential: depth(day.wb14.matric_potential_m)?,
++            storage_capacity: depth(day.wb14.storage_capacity_m)?,
++            depression_storage_capacity: depth(day.wb14.depression_storage_capacity_m)?,
++        },
++        root_demand: v3_root_demand_witness(input, day_index, state, pltol, eto, kcb, rawp)?,
++        v3_weather_binding: Some(biology_seal.weather_binding()),
++    }));
+     Ok(packet)
+ }
+ 
++/// Shared source-to-native root-demand mapping.  V6 public readback uses the
++/// same pure conversion after independently reconstructing biology; it never
++/// mints a biology seal or executes a day packet.
++pub(crate) fn v3_root_demand_witness(
++    input: &SuppliedNativeGroundRunV3,
++    day_index: usize,
++    state: openwepp_hillslope_orchestrator::DirectGrowthStateSurface,
++    pltol: f64,
++    eto: f64,
++    kcb: f64,
++    rawp: f64,
++) -> Result<DirectNativeGroundRootDemandWitness, SuppliedNativeConversionError> {
++    let day = input
++        .days
++        .get(day_index)
++        .ok_or(SuppliedNativeConversionError::Invalid(
++            "supplied_native_v3.day_index",
++        ))?;
++    let identity = native_identity(&day.identity, day_index)?;
++    Ok(DirectNativeGroundRootDemandWitness {
++        identity,
++        source_lineage: format!("v3-sidecar:{}", day.pmet_atmosphere.sidecar_sha256),
++        root_depth_m: depth(state.root_depth_m)?,
++        lai: FiniteDimensionless::try_new(state.leaf_area_index).map_err(|_| {
++            SuppliedNativeConversionError::Invalid("supplied_native_v3.post_growth_lai")
++        })?,
++        management_pltol: Some(
++            FiniteDimensionless::try_new(pltol)
++                .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.pltol"))?,
++        ),
++        demand: DirectNativeGroundDemandWitness::Pmet {
++            eto_mm_day: SignedDailyDepthMillimeters::try_new(eto).map_err(|_| {
++                SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_eto")
++            })?,
++            kcb_adjusted: FiniteDimensionless::try_new(kcb).map_err(|_| {
++                SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_kcb")
++            })?,
++            rawp: FiniteDimensionless::try_new(rawp).map_err(|_| {
++                SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_rawp")
++            })?,
++        },
++    })
++}
++
+ /// Projects one source-owned UTC day packet.  Only day zero carries the
+ /// supplied hydraulic seed; successors deliberately retain the committed lane.
+ #[allow(clippy::too_many_lines)] // Legacy closed packet grammar remains one transaction.
+@@ -3245,6 +3267,12 @@ pub(crate) mod tests {
+             assert!(matches!(error, crate::hillslope::supplied_native_publication::NativeDayPublicationError::InvalidRequest(field) if field == expected_guard), "unexpected V5 guard: {error}");
+         };
+         let authentic_v5: serde_json::Value = serde_json::from_slice(&sink0).expect("actual V5");
++        // Frozen V5 proves the capture seam is necessary, but not a measured
++        // loss of any particular original bit: it contains neither the
++        // post-thermal endpoint nor the two native-depth PMET/SWU stages.
++        assert!(authentic_v5.pointer("/hydraulic_witness").is_none());
++        assert!(authentic_v5.pointer("/vegetation/uptake/0/demand_scratch_m").is_none());
++        assert!(authentic_v5.pointer("/vegetation/uptake/0/pre_swu_scratch_m").is_none());
+         // Finite, well-shaped substitutions must fail the independent source
+         // and pure-equation joins even after digest authentication succeeds.
+         for path in ["/vegetation/weather/temperature_max_c", "/vegetation/initial_source/state/live_biomass_kg_m2", "/vegetation/pmet/pressure_kpa", "/vegetation/pmet/source/latitude_degrees", "/vegetation/pmet/source/elevation_m", "/vegetation/pmet/source/dew_point_c", "/vegetation/pmet/source/wind10m_m_s"] {
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+index 620d1c720..777b91d76 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -9,7 +9,10 @@ use std::io::Write;
+ use std::path::{Path, PathBuf};
+ use std::time::{SystemTime, UNIX_EPOCH};
+ 
+-use openwepp_unit_boundary::{AreaEnergy, AreaMass, ElapsedTimeSeconds, TemperatureKelvin};
++use openwepp_unit_boundary::{
++    AreaEnergy, AreaMass, ElapsedTimeSeconds, LinearRateMetersPerSecond, TemperatureKelvin,
++    WaterDepthMeters,
++};
+ use serde::de::{self, MapAccess, Visitor};
+ use serde::{Deserialize, Deserializer, Serialize};
+ use sha2::{Digest, Sha256};
+@@ -18,6 +21,15 @@ const SCHEMA: &str = "openwepp-native-day-manifest-v1";
+ type V5Number<'a> = dyn Fn(&serde_json::Map<String, serde_json::Value>, &str) -> Result<f64, NativeDayPublicationError>
+     + 'a;
+ 
++#[derive(Clone, Copy)]
++struct V5BiologyReadback {
++    post: openwepp_hillslope_orchestrator::DirectGrowthStateSurface,
++    pltol: f64,
++    eto_mm_day: f64,
++    kcb_adjusted: f64,
++    rawp: f64,
++}
++
+ /// The already-admitted identities and raw-input digests binding one sink.
+ #[derive(Debug, Clone)]
+ pub(crate) struct NativeDayPublication<'a> {
+@@ -1156,6 +1168,12 @@ fn validate_sink_header(
+     {
+         return validate_v5_vegetated_sink(&checked, request);
+     }
++    if checked.get("schema").and_then(serde_json::Value::as_str)
++        == Some("openwepp.native-daily-sink")
++        && checked.get("version").and_then(serde_json::Value::as_u64) == Some(6)
++    {
++        return validate_v6_vegetated_sink(&checked, request);
++    }
+     let sink: SinkHeader = serde_json::from_value(checked.clone())
+         .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
+     if sink.schema != "openwepp.native-daily-sink"
+@@ -1457,7 +1475,561 @@ fn validate_v5_vegetated_sink(
+     )?;
+     validate_v5_material_source_genesis(material, source)?;
+     validate_v5_material_history_readback(value, material, request, source)?;
+-    validate_v5_biology_readback(value, request, source, source_day)
++    let _ = validate_v5_biology_readback(value, request, source, source_day)?;
++    Ok(())
++}
++
++/// V6 has the exact V5 source/material/biology route plus a closed, original
++/// hydraulic witness.  Validate the new grammar before delegating unchanged
++/// source-bound V5 admission; the witness is never silently discarded by a
++/// V5 parser on the wire.
++fn validate_v6_vegetated_sink(
++    value: &serde_json::Value,
++    request: &NativeDayPublication<'_>,
++) -> Result<(), NativeDayPublicationError> {
++    let top = value
++        .as_object()
++        .ok_or(NativeDayPublicationError::InvalidRequest("sink V6 grammar"))?;
++    const V6_FIELDS: &[&str] = &[
++        "schema",
++        "version",
++        "sink_id",
++        "binding",
++        "identity",
++        "requests",
++        "rain_receipts",
++        "initial_state",
++        "final_state",
++        "authoritative",
++        "diagnostics",
++        "residuals",
++        "parameters_before",
++        "parameters_after",
++        "vegetation",
++        "material",
++        "next_day_seed",
++        "hydraulic_witness",
++    ];
++    if top.len() != V6_FIELDS.len() || V6_FIELDS.iter().any(|key| !top.contains_key(*key)) {
++        return Err(NativeDayPublicationError::InvalidRequest("sink V6 grammar"));
++    }
++    let witness = top
++        .get("hydraulic_witness")
++        .and_then(serde_json::Value::as_object)
++        .ok_or(NativeDayPublicationError::InvalidRequest("sink V6 witness"))?;
++    if witness.len() != 2 {
++        return Err(NativeDayPublicationError::InvalidRequest("sink V6 witness"));
++    }
++    let hours = witness
++        .get("hours")
++        .and_then(serde_json::Value::as_array)
++        .ok_or(NativeDayPublicationError::InvalidRequest("sink V6 hours"))?;
++    if hours.len() != 24 {
++        return Err(NativeDayPublicationError::InvalidRequest("sink V6 hours"));
++    }
++    for (ordinal, hour) in hours.iter().enumerate() {
++        let h = hour
++            .as_object()
++            .ok_or(NativeDayPublicationError::InvalidRequest("sink V6 hour"))?;
++        if h.len() != 5
++            || h.get("hour_ordinal").and_then(serde_json::Value::as_u64) != Some(ordinal as u64)
++            || h.get("interval_id")
++                .and_then(serde_json::Value::as_u64)
++                .is_none()
++            || !h
++                .get("tile_drainage_after_m")
++                .and_then(serde_json::Value::as_f64)
++                .is_some_and(|x| x.is_finite() && x >= 0.0)
++        {
++            return Err(NativeDayPublicationError::InvalidRequest("sink V6 hour"));
++        }
++        let extra = h
++            .get("receipt_extra")
++            .and_then(serde_json::Value::as_object)
++            .ok_or(NativeDayPublicationError::InvalidRequest("sink V6 receipt"))?;
++        if extra.len() != 3
++            || extra
++                .get("energy_ownership")
++                .and_then(serde_json::Value::as_str)
++                != Some("SeparateLitter")
++            || extra
++                .get("inward_snow_drain_mass_kg_m2")
++                .and_then(serde_json::Value::as_f64)
++                != Some(0.0)
++            || extra
++                .get("inward_snow_drain_energy_j_m2")
++                .and_then(serde_json::Value::as_f64)
++                != Some(0.0)
++        {
++            return Err(NativeDayPublicationError::InvalidRequest("sink V6 receipt"));
++        }
++    }
++    let uptake = witness
++        .get("uptake")
++        .and_then(serde_json::Value::as_object)
++        .ok_or(NativeDayPublicationError::InvalidRequest("sink V6 uptake"))?;
++    if uptake.len() != 4
++        || uptake
++            .get("hour_ordinal")
++            .and_then(serde_json::Value::as_u64)
++            != Some(23)
++        || uptake.get("interval_id") != hours[23].get("interval_id")
++        || uptake
++            .get("demand_scratch_m")
++            .and_then(serde_json::Value::as_array)
++            .is_none()
++        || uptake
++            .get("pre_swu_scratch_m")
++            .and_then(serde_json::Value::as_array)
++            .is_none()
++    {
++        return Err(NativeDayPublicationError::InvalidRequest("sink V6 uptake"));
++    }
++    let mut inherited = value.clone();
++    let inherited_top = inherited
++        .as_object_mut()
++        .ok_or(NativeDayPublicationError::InvalidRequest("sink V6 grammar"))?;
++    inherited_top.remove("hydraulic_witness");
++    inherited_top.insert("version".to_owned(), serde_json::json!(5));
++    validate_v5_vegetated_sink(&inherited, request)?;
++    validate_v6_forward_hydraulic_readback(value, request, hours, uptake)
++}
++
++/// Reconstruct the V6 hydraulic route from public source, thermal endpoints,
++/// and the inherited V5 thermal ledger.  No thermal solver or frame owner is
++/// reachable here.
++#[allow(clippy::too_many_lines)]
++fn validate_v6_forward_hydraulic_readback(
++    value: &serde_json::Value,
++    request: &NativeDayPublication<'_>,
++    hours: &[serde_json::Value],
++    uptake: &serde_json::Map<String, serde_json::Value>,
++) -> Result<(), NativeDayPublicationError> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V6 hydraulic readback");
++    let source = request.v5_source.ok_or_else(bad)?;
++    let day_index = usize::try_from(request.day_ordinal).map_err(|_| bad())?;
++    let day = source.days.get(day_index).ok_or_else(bad)?;
++    let biology = validate_v5_biology_readback(value, request, source, day_index)
++        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 biology readback"))?;
++    let root = crate::hillslope::supplied_native::v3_root_demand_witness(
++        source,
++        day_index,
++        biology.post,
++        biology.pltol,
++        biology.eto_mm_day,
++        biology.kcb_adjusted,
++        biology.rawp,
++    )
++    .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 root demand"))?;
++    let (percolation, subsurface) = crate::hillslope::supplied_native::v3_hydraulic_inputs(source)
++        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 hydraulic source"))?;
++    let parameters = v5_parameters(value.get("parameters_after").ok_or_else(bad)?)?;
++    let depths: Vec<f64> = percolation.layers.iter().map(|x| x.depth_m).collect();
++    let porosity: Vec<f64> = percolation.layers.iter().map(|x| x.porosity).collect();
++    let residual: Vec<f64> = percolation
++        .layers
++        .iter()
++        .map(|x| x.residual_theta * x.depth_m)
++        .collect();
++    let field_capacity: Vec<f64> = percolation
++        .layers
++        .iter()
++        .map(|x| x.field_capacity_m)
++        .collect();
++    if depths.len() != parameters.soil_depth_m.len() {
++        return Err(bad());
++    }
++    let start =
++        ElapsedTimeSeconds::try_new(day.identity.start_epoch_s as f64).map_err(|_| bad())?;
++    let end = ElapsedTimeSeconds::try_new(day.identity.end_epoch_s as f64).map_err(|_| bad())?;
++    let wb_day = openwepp_hillslope_orchestrator::NativeWb14ReadbackDay {
++        conductivity: LinearRateMetersPerSecond::try_new(day.wb14.effective_conductivity_m_s)
++            .map_err(|_| bad())?,
++        matric_potential: WaterDepthMeters::try_new(day.wb14.matric_potential_m)
++            .map_err(|_| bad())?,
++        storage_capacity: WaterDepthMeters::try_new(day.wb14.storage_capacity_m)
++            .map_err(|_| bad())?,
++        depression_storage_capacity: WaterDepthMeters::try_new(
++            day.wb14.depression_storage_capacity_m,
++        )
++        .map_err(|_| bad())?,
++        start,
++        end,
++        provider: &day.identity.provider_id,
++        tile: &day.wb14.tile_id,
++        area: &day.identity.area_id,
++        receiver_lineage: &day.wb14.receiver_lineage,
++        day_index,
++    };
++    let mut wb14 = openwepp_hillslope_orchestrator::NativeWb14ReadbackSession::new(wb_day)
++        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 WB14 source"))?;
++    let mut hydraulic =
++        openwepp_hillslope_orchestrator::NativeHydraulicReadbackSession::new(depths.len())
++            .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 hydraulic session"))?;
++    let diagnostic_hours = value
++        .pointer("/diagnostics/hourly")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    let wb14_partitions = value
++        .pointer("/diagnostics/wb14_partitions")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    if diagnostic_hours.len() != 24 {
++        return Err(bad());
++    }
++    for (index, hour) in hours.iter().enumerate() {
++        let published = hour.as_object().ok_or_else(bad)?;
++        let diagnostic = diagnostic_hours
++            .get(index)
++            .and_then(serde_json::Value::as_object)
++            .ok_or_else(bad)?;
++        let source_request = day.requests.get(index).ok_or_else(bad)?;
++        let source_rain = day.rain_receipts.get(index).ok_or_else(bad)?;
++        if published
++            .get("interval_id")
++            .and_then(serde_json::Value::as_u64)
++            != Some(source_request.interval_id)
++            || diagnostic
++                .get("interval_id")
++                .and_then(serde_json::Value::as_u64)
++                != Some(source_request.interval_id)
++        {
++            return Err(NativeDayPublicationError::InvalidRequest(
++                "sink V6 hourly join",
++            ));
++        }
++        let state = v5_decode_state(
++            published.get("thermal_post_state").ok_or_else(bad)?,
++            &parameters,
++        )
++        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 state"))?;
++        let prestate = v5_decode_state(diagnostic.get("pre_state").ok_or_else(bad)?, &parameters)
++            .map_err(|_| {
++            NativeDayPublicationError::InvalidRequest("sink V6 thermal prestate")
++        })?;
++        let phases =
++            openwepp_hillslope_orchestrator::project_native_ground_soil_phases(&state, &parameters)
++                .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 phases"))?;
++        let ledger = diagnostic
++            .get("ledger")
++            .and_then(serde_json::Value::as_object)
++            .ok_or_else(bad)?;
++        let number = |map: &serde_json::Map<String, serde_json::Value>, key| {
++            map.get(key)
++                .and_then(serde_json::Value::as_f64)
++                .filter(|x| x.is_finite())
++                .ok_or_else(bad)
++        };
++        let array = |key| -> Result<Vec<f64>, NativeDayPublicationError> {
++            diagnostic
++                .get(key)
++                .and_then(serde_json::Value::as_array)
++                .ok_or_else(bad)?
++                .iter()
++                .map(|x| x.as_f64().filter(|x| x.is_finite()).ok_or_else(bad))
++                .collect()
++        };
++        let receipt_extra = published
++            .get("receipt_extra")
++            .and_then(serde_json::Value::as_object)
++            .ok_or_else(bad)?;
++        let inward_mass = number(receipt_extra, "inward_snow_drain_mass_kg_m2")?;
++        let inward_energy = number(receipt_extra, "inward_snow_drain_energy_j_m2")?;
++        let closure_ledger = openwepp_hillslope_orchestrator::NativeGroundLedger {
++            liquid_in: number(ledger, "liquid_in_kg_m2")?,
++            liquid_out: number(ledger, "liquid_out_kg_m2")?,
++            rain_mass_in: number(ledger, "rain_mass_in_kg_m2")?,
++            ice_in: number(ledger, "ice_in_kg_m2")?,
++            ice_out: number(ledger, "ice_out_kg_m2")?,
++            melt: number(ledger, "litter_melt_kg_m2")?
++                + array("soil_melt_kg_m2")?.iter().sum::<f64>(),
++            freeze: number(ledger, "litter_freeze_kg_m2")?
++                + array("soil_freeze_kg_m2")?.iter().sum::<f64>(),
++            vapor_energy_in: number(ledger, "vapor_energy_in_j_m2")?,
++            vapor_energy_out: number(ledger, "vapor_energy_out_j_m2")?,
++            liquid_energy_in: number(ledger, "liquid_energy_in_j_m2")?,
++            liquid_energy_out: number(ledger, "liquid_energy_out_j_m2")?,
++            rain_energy_in: number(ledger, "rain_energy_in_j_m2")?,
++            ice_energy_in: number(ledger, "ice_energy_in_j_m2")?,
++            ice_energy_out: number(ledger, "ice_energy_out_j_m2")?,
++            drain_mass_out: number(ledger, "drain_mass_out_kg_m2")?,
++            drain_energy_out: number(ledger, "drain_energy_out_j_m2")?,
++            inward_snow_drain_mass: inward_mass,
++            inward_snow_drain_energy: inward_energy,
++        };
++        let internal_owner = array("internal_owner_debits_j_m2")?;
++        let internal_credit = array("internal_receiver_credits_j_m2")?;
++        let soil_melt = array("soil_melt_kg_m2")?;
++        let soil_freeze = array("soil_freeze_kg_m2")?;
++        let physical = openwepp_hillslope_orchestrator::NativeGroundPhysicalOperandView {
++            energy_ownership:
++                openwepp_hillslope_orchestrator::NativeGroundEnergyOwnership::SeparateLitter,
++            snow_contact_out: number(diagnostic, "snow_contact_out_j_m2")?,
++            q_sw: number(ledger, "q_sw_j_m2")?,
++            q_lw: number(ledger, "q_lw_j_m2")?,
++            sensible: number(ledger, "sensible_j_m2")?,
++            top_litter_debit: number(diagnostic, "top_litter_debit_j_m2")?,
++            top_soil_credit: number(diagnostic, "top_soil_credit_j_m2")?,
++            internal_owner_debits: &internal_owner,
++            internal_receiver_credits: &internal_credit,
++            soil_melt: &soil_melt,
++            soil_freeze: &soil_freeze,
++            ledger: &closure_ledger,
++        };
++        openwepp_hillslope_orchestrator::validate_v6_bare_physical_closure(
++            &prestate,
++            &state,
++            &parameters,
++            physical,
++        )
++        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 physical closure"))?;
++        let drain_mass = ledger
++            .get("drain_mass_out_kg_m2")
++            .and_then(serde_json::Value::as_f64)
++            .filter(|x| x.is_finite())
++            .ok_or_else(bad)?;
++        let drain_energy = ledger
++            .get("drain_energy_out_j_m2")
++            .and_then(serde_json::Value::as_f64)
++            .filter(|x| x.is_finite())
++            .ok_or_else(bad)?;
++        let proposal = wb14
++            .propose_hour(
++                wb_day,
++                openwepp_hillslope_orchestrator::NativeWb14ReadbackHour {
++                    interval_id: source_request.interval_id,
++                    hour_index: index,
++                    start: ElapsedTimeSeconds::try_new(source_request.start_epoch_s as f64)
++                        .map_err(|_| bad())?,
++                    end: ElapsedTimeSeconds::try_new(
++                        (source_request.start_epoch_s + source_request.duration_s) as f64,
++                    )
++                    .map_err(|_| bad())?,
++                    source_lineage: &source_rain.receiver_lineage,
++                    drain_mass: AreaMass::try_new(drain_mass).map_err(|_| bad())?,
++                    drain_energy: AreaEnergy::try_new(drain_energy).map_err(|_| bad())?,
++                },
++            )
++            .map_err(|_| {
++                NativeDayPublicationError::InvalidRequest("sink V6 WB14 reconstruction")
++            })?;
++        let partition = wb14_partitions
++            .get(index)
++            .and_then(serde_json::Value::as_object)
++            .ok_or_else(bad)?;
++        let same = |key: &str, expected: f64| {
++            partition
++                .get(key)
++                .and_then(serde_json::Value::as_f64)
++                .is_some_and(|actual| actual.to_bits() == expected.to_bits())
++        };
++        if partition
++            .get("hour_ordinal")
++            .and_then(serde_json::Value::as_u64)
++            != Some(index as u64)
++            || !same("ingress_kg_m2", proposal.ingress_m * 1000.0)
++            || !same("infiltration_kg_m2", proposal.infiltration_m * 1000.0)
++            || !same("retention_kg_m2", proposal.retention_m * 1000.0)
++            || !same("runoff_kg_m2", proposal.runoff_m * 1000.0)
++            || !same("ingress_j_m2", proposal.ingress_energy_j_m2)
++            || !same("infiltration_j_m2", proposal.infiltration_energy_j_m2)
++            || !same("retention_j_m2", proposal.retention_energy_j_m2)
++            || !same("runoff_j_m2", proposal.runoff_energy_j_m2)
++        {
++            return Err(NativeDayPublicationError::InvalidRequest(
++                "sink V6 WB14 partition",
++            ));
++        }
++        let rebuilt = hydraulic
++            .reconstruct_hour(
++                openwepp_hillslope_orchestrator::NativeHydraulicReadbackInput {
++                    interval_id: source_request.interval_id,
++                    hour_index: index,
++                    day_index,
++                    lane_index: 0,
++                    phases: &phases,
++                    depths_m: &depths,
++                    porosities: &porosity,
++                    residuals_m: &residual,
++                    field_capacities_m: &field_capacity,
++                    percolation: &percolation,
++                    subsurface: &subsurface,
++                    root_demand: &root,
++                    wb14_ingress_m: proposal.ingress_m,
++                },
++            )
++            .map_err(|_| {
++                NativeDayPublicationError::InvalidRequest("sink V6 hydraulic reconstruction")
++            })?;
++        let published_edges = diagnostic
++            .get("edges")
++            .and_then(serde_json::Value::as_array)
++            .ok_or_else(bad)?;
++        if published_edges.len() != rebuilt.gross_edges.len() {
++            return Err(NativeDayPublicationError::InvalidRequest(
++                "sink V6 hydraulic edge count",
++            ));
++        }
++        for (edge, published_edge) in rebuilt.gross_edges.iter().zip(published_edges) {
++            let e = published_edge.as_object().ok_or_else(bad)?;
++            let mass = |amount_m: f64| {
++                e.get("mass_kg_m2")
++                    .and_then(serde_json::Value::as_f64)
++                    .is_some_and(|actual| actual.to_bits() == (amount_m * 1000.0).to_bits())
++            };
++            let valid = match edge {
++                openwepp_hillslope_orchestrator::NativeHydraulicReadbackEdge::ExternalIngress {
++                    receiver_layer,
++                    amount_m,
++                } => {
++                    e.get("kind").and_then(serde_json::Value::as_str) == Some("external_ingress")
++                        && e.get("receiver_layer").and_then(serde_json::Value::as_u64)
++                            == Some(*receiver_layer as u64)
++                        && e.get("donor_lineage").and_then(serde_json::Value::as_str)
++                            == Some("native-wb14-ingress")
++                        && mass(*amount_m)
++                }
++                openwepp_hillslope_orchestrator::NativeHydraulicReadbackEdge::ExternalEgress {
++                    donor_layer,
++                    amount_m,
++                    sink,
++                } => {
++                    e.get("kind").and_then(serde_json::Value::as_str) == Some("external_egress")
++                        && e.get("donor_layer").and_then(serde_json::Value::as_u64)
++                            == Some(*donor_layer as u64)
++                        && e.get("donor_lineage").and_then(serde_json::Value::as_str)
++                            == Some(format!("soil-layer:{donor_layer}").as_str())
++                        && e.get("receiver_lineage")
++                            .and_then(serde_json::Value::as_str)
++                            == Some(format!("native-hydraulic-{sink}").as_str())
++                        && mass(*amount_m)
++                }
++                openwepp_hillslope_orchestrator::NativeHydraulicReadbackEdge::Internal {
++                    donor_layer,
++                    receiver_layer,
++                    amount_m,
++                    source,
++                } => {
++                    let source = format!("{source:?}");
++                    e.get("kind").and_then(serde_json::Value::as_str) == Some("internal")
++                        && e.get("donor_layer").and_then(serde_json::Value::as_u64)
++                            == Some(*donor_layer as u64)
++                        && e.get("receiver_layer").and_then(serde_json::Value::as_u64)
++                            == Some(*receiver_layer as u64)
++                        && e.get("donor_lineage").and_then(serde_json::Value::as_str)
++                            == Some(
++                                format!("native-hydraulic-{source}-donor:{donor_layer}").as_str(),
++                            )
++                        && e.get("receiver_lineage")
++                            .and_then(serde_json::Value::as_str)
++                            == Some(
++                                format!("native-hydraulic-{source}-receiver:{receiver_layer}")
++                                    .as_str(),
++                            )
++                        && mass(*amount_m)
++                }
++            };
++            if !valid {
++                return Err(NativeDayPublicationError::InvalidRequest(
++                    "sink V6 hydraulic edge",
++                ));
++            }
++        }
++        let tile = published
++            .get("tile_drainage_after_m")
++            .and_then(serde_json::Value::as_f64)
++            .ok_or_else(bad)?;
++        if tile.to_bits() != rebuilt.tile_drainage_after_m.to_bits() {
++            return Err(NativeDayPublicationError::InvalidRequest(
++                "sink V6 tile carry",
++            ));
++        }
++        if index == 23 {
++            let demand = uptake
++                .get("demand_scratch_m")
++                .and_then(serde_json::Value::as_array)
++                .ok_or_else(bad)?;
++            let pre = uptake
++                .get("pre_swu_scratch_m")
++                .and_then(serde_json::Value::as_array)
++                .ok_or_else(bad)?;
++            if demand.len() != rebuilt.demand_scratch_m.len()
++                || pre.len() != rebuilt.pre_swu_scratch_m.as_ref().map_or(0, Vec::len)
++                || demand
++                    .iter()
++                    .zip(&rebuilt.demand_scratch_m)
++                    .any(|(x, y)| x.as_f64().is_none_or(|x| x.to_bits() != y.to_bits()))
++                || pre
++                    .iter()
++                    .zip(rebuilt.pre_swu_scratch_m.as_ref().ok_or_else(bad)?)
++                    .any(|(x, y)| x.as_f64().is_none_or(|x| x.to_bits() != y.to_bits()))
++            {
++                return Err(NativeDayPublicationError::InvalidRequest(
++                    "sink V6 uptake readback",
++                ));
++            }
++            let vegetation = value
++                .pointer("/vegetation")
++                .and_then(serde_json::Value::as_object)
++                .ok_or_else(bad)?;
++            let pmet = vegetation
++                .get("pmet")
++                .and_then(serde_json::Value::as_object)
++                .ok_or_else(bad)?;
++            let bits =
++                |map: &serde_json::Map<String, serde_json::Value>, key: &str, expected: f64| {
++                    map.get(key)
++                        .and_then(serde_json::Value::as_f64)
++                        .is_some_and(|actual| actual.to_bits() == expected.to_bits())
++                };
++            if !bits(pmet, "potential_demand_m", rebuilt.audit.demand_m())
++                || !bits(
++                    pmet,
++                    "actual_transpiration_m",
++                    rebuilt.audit.ep_m().ok_or_else(bad)?,
++                )
++                || !bits(
++                    vegetation,
++                    "final_water_stress",
++                    rebuilt.audit.water_stress().ok_or_else(bad)?,
++                )
++            {
++                return Err(NativeDayPublicationError::InvalidRequest(
++                    "sink V6 PMET audit",
++                ));
++            }
++            let uptake = vegetation
++                .get("uptake")
++                .and_then(serde_json::Value::as_array)
++                .ok_or_else(bad)?;
++            if uptake.len() != rebuilt.audit.uptake().len() {
++                return Err(NativeDayPublicationError::InvalidRequest(
++                    "sink V6 uptake audit",
++                ));
++            }
++            for (published, actual) in uptake.iter().zip(rebuilt.audit.uptake()) {
++                let published = published.as_object().ok_or_else(bad)?;
++                if published
++                    .get("layer_index")
++                    .and_then(serde_json::Value::as_u64)
++                    != Some(actual.layer_index() as u64)
++                    || !bits(published, "root_overlap_m", actual.root_overlap_m())
++                    || !bits(published, "pre_liquid_kg_m2", actual.pre_liquid_kg_m2())
++                    || !bits(published, "pre_ice_kg_m2", actual.pre_ice_kg_m2())
++                    || !bits(published, "residual_water_m", actual.residual_water_m())
++                    || !bits(published, "field_capacity_m", actual.field_capacity_m())
++                    || !bits(published, "upper_limit_m", actual.upper_limit_m())
++                    || !bits(published, "potential_uptake_m", actual.potential_uptake_m())
++                    || !bits(published, "actual_uptake_m", actual.actual_uptake_m())
++                {
++                    return Err(NativeDayPublicationError::InvalidRequest(
++                        "sink V6 uptake audit",
++                    ));
++                }
++            }
++        }
++    }
++    Ok(())
+ }
+ 
+ /// Reconstruct the immutable day-zero material genesis directly from the
+@@ -1921,7 +2493,7 @@ fn validate_v5_biology_readback(
+     request: &NativeDayPublication<'_>,
+     source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
+     day_index: usize,
+-) -> Result<(), NativeDayPublicationError> {
++) -> Result<V5BiologyReadback, NativeDayPublicationError> {
+     let bad = || NativeDayPublicationError::InvalidRequest("sink V5 biology readback");
+     let vegetation = value
+         .pointer("/vegetation")
+@@ -2184,7 +2756,13 @@ fn validate_v5_biology_readback(
+     {
+         return Err(bad());
+     }
+-    Ok(())
++    Ok(V5BiologyReadback {
++        post,
++        pltol,
++        eto_mm_day: atmospheric.eto_mm_day,
++        kcb_adjusted: atmospheric.kcb_adjusted,
++        rawp: p.rawp,
++    })
+ }
+ 
+ fn same_bits(value: Option<&serde_json::Value>, expected: f64) -> bool {
+@@ -3754,8 +4332,24 @@ pub(crate) fn authenticated_v5_checkpoint_witness(
+     }
+     let value = duplicate_free_json(sink_bytes)
+         .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
+-    validate_v5_vegetated_sink(&value, request)?;
+-    v5_terminal_witness_from_value(&value, expected_sha256)
++    match value.get("version").and_then(serde_json::Value::as_u64) {
++        Some(5) => validate_v5_vegetated_sink(&value, request)?,
++        Some(6) => validate_v6_vegetated_sink(&value, request)?,
++        _ => {
++            return Err(NativeDayPublicationError::InvalidRequest(
++                "sink checkpoint version",
++            ));
++        }
++    }
++    let mut terminal = value;
++    if terminal.get("version").and_then(serde_json::Value::as_u64) == Some(6) {
++        let top = terminal
++            .as_object_mut()
++            .ok_or(NativeDayPublicationError::InvalidRequest("sink V6 grammar"))?;
++        top.remove("hydraulic_witness");
++        top.insert("version".to_owned(), serde_json::json!(5));
++    }
++    v5_terminal_witness_from_value(&terminal, expected_sha256)
+ }
+ 
+ #[allow(clippy::too_many_lines)] // Full typed terminal witness decoding.
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+index b7488be0a..de950d0a4 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -91,7 +91,9 @@ struct SuppliedNativeRestartEnvelope {
+ 
+ #[derive(Debug, Serialize, Deserialize)]
+ #[serde(deny_unknown_fields)]
+-struct SuppliedNativeV3Checkpoint {
++/// V4 is a closed wrapper around the unchanged native-midnight V3 codec.
++/// It differs only in its public committed V6 daily grammar.
++struct SuppliedNativeV4Checkpoint {
+     schema: String,
+     version: u8,
+     binding: supplied_native::Binding,
+@@ -555,7 +557,7 @@ pub(super) fn select_and_execute(
+             if sha256_bytes_hex(&raw) != expected_digest {
+                 return Err(admission("supplied_native_v3.restart_digest"));
+             }
+-            let envelope: SuppliedNativeV3Checkpoint = serde_json::from_slice(&raw)
++            let envelope: SuppliedNativeV4Checkpoint = serde_json::from_slice(&raw)
+                 .map_err(|_| admission("supplied_native_v3.restart_wrapper"))?;
+             let published = envelope
+                 .published
+@@ -679,7 +681,7 @@ pub(super) fn select_and_execute(
+                 )
+                 .map_err(|_| admission("supplied_native_v3.restart_seed"))?;
+             if envelope.schema != "openwepp.supplied-native-ground.checkpoint"
+-                || envelope.version != 3
++                || envelope.version != 4
+                 || !envelope.committed
+                 || !binding_matches
+                 || !hydraulics_match
+@@ -956,7 +958,7 @@ pub(super) fn select_and_execute(
+                 &supplied_digest,
+                 "supplied_native_v3.binding_snapshot",
+             )?;
+-            let sink = openwepp_hillslope_output::native_daily_sink::render_native_vegetated_daily_sink_v5(&result)
++            let sink = openwepp_hillslope_output::native_daily_sink::render_native_vegetated_daily_sink_v6(&result)
+                 .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?;
+             let publication = NativeDayPublication {
+                 native_daily: &config.native_daily,
+@@ -1002,9 +1004,9 @@ pub(super) fn select_and_execute(
+                     )?;
+                 let daily: serde_json::Value = serde_json::from_slice(&sink)
+                     .map_err(|_| admission("supplied_native_v3.restart_daily"))?;
+-                let wrapper = SuppliedNativeV3Checkpoint {
++                let wrapper = SuppliedNativeV4Checkpoint {
+                     schema: "openwepp.supplied-native-ground.checkpoint".into(),
+-                    version: 3,
++                    version: 4,
+                     binding: input.run_binding.clone(),
+                     runfile_sha256: context.runfile_sha256.clone(),
+                     supplied_json_sha256: context.supplied_sha256.clone(),

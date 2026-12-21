@@ -88,8 +88,12 @@ def main():
         require(sha(checkpoint) == digest, 'Checkpoint disagrees with external digest')
         wrapper = json.loads(checkpoint.read_text())
         required_fields = {'schema', 'version', 'binding', 'runfile_sha256', 'supplied_json_sha256', 'management_sha256', 'sidecar_sha256', 'hydraulics', 'committed_day', 'native_midnight_bytes', 'committed_daily', 'published', 'next_day_seed', 'committed'}
-        require(set(wrapper) == required_fields, 'CheckpointV3 closed wrapper fields differ from contract')
-        require(wrapper['schema'] == 'openwepp.supplied-native-ground.checkpoint' and wrapper['version'] == 3 and wrapper['committed'] is True, 'Wrong CheckpointV3 schema/version/commit state')
+        require(set(wrapper) == required_fields, 'CheckpointV4 closed wrapper fields differ from contract')
+        require(wrapper['schema'] == 'openwepp.supplied-native-ground.checkpoint' and type(wrapper['version']) is int and wrapper['version'] == 4 and wrapper['committed'] is True, 'Wrong CheckpointV4 schema/version/commit state')
+        daily = wrapper['committed_daily']
+        daily_fields = {'schema', 'version', 'sink_id', 'binding', 'identity', 'requests', 'rain_receipts', 'initial_state', 'final_state', 'authoritative', 'diagnostics', 'residuals', 'parameters_before', 'parameters_after', 'vegetation', 'material', 'next_day_seed', 'hydraulic_witness'}
+        require(isinstance(daily, dict) and set(daily) == daily_fields, 'CheckpointV4 requires the closed V6 daily root')
+        require(daily['schema'] == 'openwepp.native-daily-sink' and type(daily['version']) is int and daily['version'] == 6, 'CheckpointV4 requires NativeDailySinkV6')
         require(not list(run.glob('native-days/*/lane-000/day-2*')), 'Stop executed successor day')
         prefix = {str(path.relative_to(run)): sha(path) for path in run.glob('native-days/*/lane-000/day-1*') if path.is_file()}
         extra = ['--supplied-native-resume', str(checkpoint), '--supplied-native-checkpoint-sha256', digest]

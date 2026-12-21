@@ -1,0 +1,254 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:9:
+     SuppliedNativeEnvelopeRainReceipt, SuppliedNativeEnvelopeRequest,
+ };
+ use openwepp_hillslope_orchestrator::{
+-    project_native_ground_mass_temperature_seed, project_native_ground_soil_phases,
+     DirectDecompositionInputs, DirectLaneConstructorInputs, DirectNativeGroundDayIdentity,
+     DirectNativeGroundDemandWitness, DirectNativeGroundHourlyDayInput,
+     DirectNativeGroundInitialColumn, DirectNativeGroundRootDemandWitness,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:18:
+     DirectRuntimeError, DirectSubsurfaceComputeInputs, DirectSubsurfaceLayerState,
+     DirectWaterBalanceCadence, NativeGroundBoundary, NativeGroundError, NativeGroundForcing,
+     NativeGroundHourlyRainReceipt, NativeGroundInterval, NativeGroundMassTemperatureSeed,
+-    NativeGroundParameters, NativeGroundRunRequest,
++    NativeGroundParameters, NativeGroundRunRequest, project_native_ground_mass_temperature_seed,
++    project_native_ground_soil_phases,
+ };
+ use openwepp_unit_boundary::{
+     AreaEnergy, AreaMass, ElapsedTimeSeconds, FiniteDimensionless, LinearRateMetersPerSecond,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:4111:
+             .map(|x| x["theta_m"].as_f64().expect("theta"))
+             .sum::<f64>()
+             .into();
+-        value["hydraulics"]["subsurface"]["soil_depth_m"] = value["initial"]["native_parameters"]
+-            ["soil_depth_m"]
+-            .as_array()
+-            .expect("depth")
+-            .iter()
+-            .map(|x| x.as_f64().expect("depth"))
+-            .sum::<f64>()
+-            .into();
++        value["hydraulics"]["subsurface"]["soil_depth_m"] =
++            value["initial"]["native_parameters"]["soil_depth_m"]
++                .as_array()
++                .expect("depth")
++                .iter()
++                .map(|x| x.as_f64().expect("depth"))
++                .sum::<f64>()
++                .into();
+         value["version"] = 2.into();
+         value["cold_support"] = serde_json::json!({"support_id":"cold-support","material":{"density_kg_m3":100.0,"grain_radius_um":100.0},"site":{"area_id":"area","provider_id":"provider","latitude_deg":43.0,"longitude_deg":243.0,"elevation_m":1.0,"timezone":"UTC"},"cover":{"sigma_topo_m":25.0,"provenance":{"producer_id":"test","source_uri":"test","method":"test","assumptions":["test"]}},"raw_basis":{"basis_id":"OPENWEPP_COLD_RAW_BASIS_V1","sha256":"183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7","length_bytes":9_227_603}});
+         value["days"] = value["days"].as_array().expect("days").iter().enumerate().map(|(day, item)| {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:4133:
+     #[ignore = "writes the prospectively frozen NG40 mixed-day supplied input"]
+     fn write_ng40_late_arrival_control() {
+         use openwepp_meteorology::precipitation_caloric::{
+-            produce, ActualVaporPressurePascals, HumidityConvention, PrecipitationCaloricInput,
++            ActualVaporPressurePascals, HumidityConvention, PrecipitationCaloricInput,
+             PrecipitationCaloricResult, PrescribedPrecipitationPhase, VaporPressureProvenance,
++            produce,
+         };
+         use openwepp_unit_boundary::{AreaMass, TemperatureKelvin};
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:4348:
+             day_ordinal: identity.day_ordinal,
+             day_interval_id: identity.day_interval_id,
+             utc_date: &identity.utc_date,
+-            supplied_json_sha256:
+-                "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47",
++            supplied_json_sha256: "6f4dba2c6ad268f11626f3d203f709aa31c7b6ee8a911917647ac4074877ab47",
+             runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+             supplied_pointer: "ng40-late-arrival-v2-r3.json",
+             sink_bytes: &sink,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:4923:
+     )]
+     fn executes_valid_ten_layer_warm_null_v2_day_zero() {
+         use openwepp_meteorology::precipitation_caloric::{
+-            produce, ActualVaporPressurePascals, PrecipitationCaloricInput,
+-            PrecipitationCaloricResult, PrescribedPrecipitationPhase, VaporPressureProvenance,
++            ActualVaporPressurePascals, PrecipitationCaloricInput, PrecipitationCaloricResult,
++            PrescribedPrecipitationPhase, VaporPressureProvenance, produce,
+         };
+         use openwepp_unit_boundary::{AreaMass, TemperatureKelvin};
+         let mut value: serde_json::Value = serde_json::from_slice(include_bytes!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:4961:
+             .map(|layer| layer["theta_m"].as_f64().expect("theta"))
+             .sum::<f64>()
+             .into();
+-        value["hydraulics"]["subsurface"]["soil_depth_m"] = value["initial"]["native_parameters"]
+-            ["soil_depth_m"]
+-            .as_array()
+-            .expect("soil depth")
+-            .iter()
+-            .map(|depth| depth.as_f64().expect("depth"))
+-            .sum::<f64>()
+-            .into();
++        value["hydraulics"]["subsurface"]["soil_depth_m"] =
++            value["initial"]["native_parameters"]["soil_depth_m"]
++                .as_array()
++                .expect("soil depth")
++                .iter()
++                .map(|depth| depth.as_f64().expect("depth"))
++                .sum::<f64>()
++                .into();
+ 
+         let common_value = value.clone();
+         value["version"] = 2.into();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:5113:
+         let v1_json: serde_json::Value = serde_json::from_slice(&v1_sink).expect("V1 sink JSON");
+         assert_eq!(v1_json["version"], 1);
+         assert!(v1_json.get("cold_snow").is_none());
+-        assert!(v1_json["diagnostics"]["hourly"]
+-            .as_array()
+-            .expect("V1 hourly")
+-            .iter()
+-            .all(|hour| hour["snow_contact_out_j_m2"] == serde_json::json!(0.0)));
++        assert!(
++            v1_json["diagnostics"]["hourly"]
++                .as_array()
++                .expect("V1 hourly")
++                .iter()
++                .all(|hour| hour["snow_contact_out_j_m2"] == serde_json::json!(0.0))
++        );
+ 
+         // A separately admitted complete batch has an opaque qualification
+         // identity even when the public binding and chronology match. Give it
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:5296:
+     )]
+     fn executes_v2_ten_layer_occupied_hydraulic_bridge_with_edges() {
+         use openwepp_meteorology::precipitation_caloric::{
+-            produce, ActualVaporPressurePascals, PrecipitationCaloricInput,
+-            PrecipitationCaloricResult, PrescribedPrecipitationPhase, VaporPressureProvenance,
++            ActualVaporPressurePascals, PrecipitationCaloricInput, PrecipitationCaloricResult,
++            PrescribedPrecipitationPhase, VaporPressureProvenance, produce,
+         };
+         use openwepp_unit_boundary::{AreaMass, TemperatureKelvin};
+         let mut value = warm_null_v2_value();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:5383:
+             receipts[2].thermal_prestate()
+         );
+         assert!(receipts[1].thermal_poststate() != receipts[1].thermal_prestate());
+-        assert!(receipts
+-            .iter()
+-            .any(|receipt| receipt.transport_edges().next().is_some()));
++        assert!(
++            receipts
++                .iter()
++                .any(|receipt| receipt.transport_edges().next().is_some())
++        );
+         assert!(result.clocks()[1].post_snow().is_some());
+ 
+         // Independently reconstruct the sealed two-clock thermal transaction
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:6214:
+         let late_envelope: openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeDayEnvelope =
+             serde_json::from_value(late_wire).expect("unchecked typed wire mutation");
+         let late_before = frame.clone();
+-        assert!(executor
+-            .run_supplied_native_daily_packet(&mut frame, &late_packet, &proofs[0], &late_envelope)
+-            .is_err());
++        assert!(
++            executor
++                .run_supplied_native_daily_packet(
++                    &mut frame,
++                    &late_packet,
++                    &proofs[0],
++                    &late_envelope
++                )
++                .is_err()
++        );
+         assert_eq!(frame, late_before);
+         let mut nonzero_root = packets[0].clone();
+         nonzero_root
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:6372:
+         let mut mutable_source_copy = envelopes[1].clone();
+         mutable_source_copy.identity.utc_date = "2026-01-03".into();
+         let source_copy_before = frame.clone();
+-        assert!(executor
+-            .run_supplied_native_daily_packet(
+-                &mut frame,
+-                &packets[1],
+-                &proofs[1],
+-                &mutable_source_copy
+-            )
+-            .is_err());
++        assert!(
++            executor
++                .run_supplied_native_daily_packet(
++                    &mut frame,
++                    &packets[1],
++                    &proofs[1],
++                    &mutable_source_copy
++                )
++                .is_err()
++        );
+         assert_eq!(frame, source_copy_before);
+         assert_eq!(
+             frame.lanes[0]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:6662:
+                 (proposal.infiltration_m + proposal.retention_m).to_bits()
+             );
+         }
+-        assert!(packets[0]
+-            .native_ground_day_input
+-            .as_ref()
+-            .expect("packet")
+-            .rain_receipts
+-            .iter()
+-            .all(|rain| rain.mass.as_kg_m2() > 0.0));
++        assert!(
++            packets[0]
++                .native_ground_day_input
++                .as_ref()
++                .expect("packet")
++                .rain_receipts
++                .iter()
++                .all(|rain| rain.mass.as_kg_m2() > 0.0)
++        );
+         let daily_infiltration = hourly
+             .iter()
+             .map(|receipt| receipt.wb14_partition().infiltration_mass.as_kg_m2())
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:6675:
+             .sum::<f64>();
+         assert!(daily_infiltration > 0.0 && daily_infiltration <= 0.1 + 1e-12);
+-        assert!(hourly
+-            .iter()
+-            .any(|receipt| receipt.wb14_partition().runoff_mass.as_kg_m2() > 0.0));
+-        assert!(hourly
+-            .iter()
+-            .any(|receipt| receipt.transport_poststate() != receipt.thermal_poststate()));
++        assert!(
++            hourly
++                .iter()
++                .any(|receipt| receipt.wb14_partition().runoff_mass.as_kg_m2() > 0.0)
++        );
++        assert!(
++            hourly
++                .iter()
++                .any(|receipt| receipt.transport_poststate() != receipt.thermal_poststate())
++        );
+         for pair in hourly.windows(2) {
+             assert_eq!(pair[0].transport_poststate(), pair[1].thermal_prestate());
+             assert_eq!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:6715:
+                 .last_end_time_s(),
+             Some(172_800.0)
+         );
+-        assert!(second
+-            .inventory()
+-            .accepted_piece_counts()
+-            .iter()
+-            .all(|count| *count > 0));
++        assert!(
++            second
++                .inventory()
++                .accepted_piece_counts()
++                .iter()
++                .all(|count| *count > 0)
++        );
+         let first_sink =
+             openwepp_hillslope_output::native_daily_sink::render_native_daily_sink(&first)
+                 .expect("first sealed result renders as native sink");

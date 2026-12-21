@@ -7,6 +7,72 @@
   "unknown_path_action": "ESCALATE_CRITICAL",
   "entries": [
     {
+      "entry_id": "native-vegetated-material-source",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-vegetated-material-source-and-receiver-custody",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "native-vegetated-shared-atmospheric-pmet",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "shared-atmospheric-pmet-source-derivation-and-native-binding",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
       "entry_id": "supplied-native-error-ground",
       "matcher": {
         "kind": "exact_path",
@@ -1537,6 +1603,16 @@
       "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-PLANT-001.md"]
     },
     {
+      "entry_id": "native-ground-r4pqz-et-shadow-test",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4pqz.rs" },
+      "owner": "openwepp-native-ground-owner", "semantic_surface": "native-direct-publication-et-shadow-guard", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-NATIVEGROUND-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]
+    },
+    {
       "entry_id": "canopy-phenology-management-parser",
       "matcher": { "kind": "exact_path", "value": "crates/openwepp-input-contract/src/parsers/management.rs" },
       "owner": "openwepp-plant-process-owner", "semantic_surface": "native-forest-management-input", "risk_floor": "CRITICAL",
@@ -2052,6 +2128,21 @@
     {
       "entry_id": "native-ground-direct-executor",
       "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs" },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-direct-custody",
+      "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"],
+      "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"],
+      "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-NATIVEGROUND-001"],
+      "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]
+    },
+    {
+      "entry_id": "native-ground-v5-material-history",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs" },
       "owner": "openwepp-native-ground-owner",
       "semantic_surface": "native-ground-direct-custody",
       "risk_floor": "CRITICAL",

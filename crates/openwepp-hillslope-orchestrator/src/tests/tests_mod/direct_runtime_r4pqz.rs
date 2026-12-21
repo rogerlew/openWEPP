@@ -443,7 +443,7 @@ fn apply_projectable_terminal_shadows(
     day_index: usize,
 ) {
     day.evapotranspiration_compute_shadow_projection =
-        Some(DirectEvapotranspirationComputeShadowProjection {
+        Some(Box::new(DirectEvapotranspirationComputeShadowProjection {
             lane_index,
             day_index,
             soil_water_before_root_uptake_m: 0.765_625,
@@ -461,7 +461,7 @@ fn apply_projectable_terminal_shadows(
             layer_uptake_potential_m: vec![0.015_625, 0.03125],
             layer_uptake_actual_m: vec![0.0, 0.015_625],
             layer_state_after_root_uptake: vec![layer(0.5, 0.0625), layer(0.25, 0.03125)],
-        });
+        }));
     day.snow_coupling_shadow_projection = Some(Box::new(DirectSnowCouplingShadowProjection {
         lane_index,
         day_index,

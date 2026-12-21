@@ -1,0 +1,36 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5550:
+                 "radiation shortwave signed zero",
+             ] {
+                 let (sink_path, manifest_path) = if field.starts_with("radiation") {
+-                    (day_dir.join("day-2.json"), day_dir.join("day-2.manifest.json"))
++                    (
++                        day_dir.join("day-2.json"),
++                        day_dir.join("day-2.manifest.json"),
++                    )
+                 } else {
+-                    (day_dir.join("day-1.json"), day_dir.join("day-1.manifest.json"))
++                    (
++                        day_dir.join("day-1.json"),
++                        day_dir.join("day-1.manifest.json"),
++                    )
+                 };
+                 let original_sink = fs::read(&sink_path).expect("daily sink");
+                 let original_manifest = fs::read(&manifest_path).expect("daily manifest");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5723:
+             let sink_path = day_dir.join("day-1.json");
+             let manifest_path = day_dir.join("day-1.manifest.json");
+             let original_sink = fs::read(&sink_path).expect("day-one replacement sink");
+-            let original_manifest =
+-                fs::read(&manifest_path).expect("day-one replacement manifest");
++            let original_manifest = fs::read(&manifest_path).expect("day-one replacement manifest");
+             let mut expected_replacement = day_pair_bytes_for(&dir, RUN_ID);
+             expected_replacement
+                 .values_mut()
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp

@@ -667,6 +667,38 @@ impl SuppliedNativeDayEnvelope {
         Ok(envelope)
     }
 
+    /// V3 keeps the complete common envelope but has an authenticated
+    /// positive canopy rather than a fabricated plant-free declaration.
+    pub fn try_new_vegetated(
+        binding: Binding,
+        identity: SuppliedNativeEnvelopeDayIdentity,
+        forcing_source: Provenance,
+        requests: Vec<SuppliedNativeEnvelopeRequest>,
+        rain_receipts: Vec<SuppliedNativeEnvelopeRainReceipt>,
+    ) -> Result<Self, SuppliedNativeDayEnvelopeError> {
+        let requests =
+            requests
+                .try_into()
+                .map_err(|_| SuppliedNativeDayEnvelopeError::Invalid {
+                    field: "supplied_native_v3.requests",
+                })?;
+        let rain_receipts =
+            rain_receipts
+                .try_into()
+                .map_err(|_| SuppliedNativeDayEnvelopeError::Invalid {
+                    field: "supplied_native_v3.rain_receipts",
+                })?;
+        let envelope = Self {
+            binding,
+            identity,
+            forcing_source,
+            requests,
+            rain_receipts,
+        };
+        envelope.validate_shape_vegetated()?;
+        Ok(envelope)
+    }
+
     #[must_use]
     pub fn requests(&self) -> &[SuppliedNativeEnvelopeRequest; 24] {
         &self.requests
@@ -704,7 +736,11 @@ impl SuppliedNativeDayEnvelope {
             .all(|x| *x >= 0.)
     }
 
-    fn published_boundary_domain(b: &SuppliedNativeEnvelopeBoundary, binding: &Binding) -> bool {
+    fn published_boundary_domain(
+        b: &SuppliedNativeEnvelopeBoundary,
+        binding: &Binding,
+        vegetated: bool,
+    ) -> bool {
         [
             b.pai_1,
             b.pressure_pa,
@@ -719,9 +755,17 @@ impl SuppliedNativeDayEnvelope {
         ]
         .iter()
         .all(|x| x.is_finite())
-            && b.pai_1 == 0.
+            && if vegetated {
+                b.pai_1 > 0.
+                    && b.canopy_provider_id
+                        .as_ref()
+                        .is_some_and(|id| identifier(id))
+            } else {
+                b.pai_1 == 0. && b.neutral && b.canopy_provider_id.is_none()
+            }
+            // Revision 25 changes only PAI and canopy-provider identity for
+            // BoundaryV3.  The inherited common boundary remains neutral.
             && b.neutral
-            && b.canopy_provider_id.is_none()
             && b.provider_id == binding.provider_id
             && b.area_id == binding.area_id
             && b.pressure_pa > 0.
@@ -754,8 +798,35 @@ impl SuppliedNativeDayEnvelope {
         requests: &[SuppliedNativeEnvelopeRequest],
         rain_receipts: &[SuppliedNativeEnvelopeRainReceipt],
     ) -> Result<(), SuppliedNativeDayEnvelopeError> {
+        Self::validate_published_parts_mode(binding, identity, requests, rain_receipts, false)
+    }
+
+    pub fn validate_published_vegetated_parts(
+        binding: &Binding,
+        identity: &SuppliedNativeEnvelopeDayIdentity,
+        requests: &[SuppliedNativeEnvelopeRequest],
+        rain_receipts: &[SuppliedNativeEnvelopeRainReceipt],
+    ) -> Result<(), SuppliedNativeDayEnvelopeError> {
+        Self::validate_published_parts_mode(binding, identity, requests, rain_receipts, true)
+    }
+
+    #[allow(
+        clippy::too_many_lines,
+        reason = "Keep the closed envelope grammar and ordered identity checks in one admission transaction."
+    )]
+    fn validate_published_parts_mode(
+        binding: &Binding,
+        identity: &SuppliedNativeEnvelopeDayIdentity,
+        requests: &[SuppliedNativeEnvelopeRequest],
+        rain_receipts: &[SuppliedNativeEnvelopeRainReceipt],
+        vegetated: bool,
+    ) -> Result<(), SuppliedNativeDayEnvelopeError> {
         let invalid = || SuppliedNativeDayEnvelopeError::Invalid {
-            field: "supplied_native_v1.envelope",
+            field: if vegetated {
+                "supplied_native_v3.envelope"
+            } else {
+                "supplied_native_v1.envelope"
+            },
         };
         if requests.len() != 24
             || rain_receipts.len() != 24
@@ -799,7 +870,7 @@ impl SuppliedNativeDayEnvelope {
             .validate_for_duration(3600.0)
             .is_ok();
             let forcing_domain = Self::published_forcing_domain(f);
-            let boundary_domain = Self::published_boundary_domain(b, binding);
+            let boundary_domain = Self::published_boundary_domain(b, binding, vegetated);
             if interval != Some(request.interval_id)
                 || start != Some(request.start_epoch_s)
                 || request.duration_s != 3600
@@ -846,7 +917,11 @@ impl SuppliedNativeDayEnvelope {
         }
         if !Self::receipt_ids_unique(rain_receipts) {
             return Err(SuppliedNativeDayEnvelopeError::Invalid {
-                field: "supplied_native_v1.receipt_identity",
+                field: if vegetated {
+                    "supplied_native_v3.receipt_identity"
+                } else {
+                    "supplied_native_v1.receipt_identity"
+                },
             });
         }
         Ok(())
@@ -859,6 +934,20 @@ impl SuppliedNativeDayEnvelope {
             });
         }
         Self::validate_published_parts(
+            &self.binding,
+            &self.identity,
+            &self.requests,
+            &self.rain_receipts,
+        )
+    }
+
+    pub(crate) fn validate_shape_vegetated(&self) -> Result<(), SuppliedNativeDayEnvelopeError> {
+        if !provenance(&self.forcing_source) {
+            return Err(SuppliedNativeDayEnvelopeError::Invalid {
+                field: "supplied_native_v3.envelope",
+            });
+        }
+        Self::validate_published_vegetated_parts(
             &self.binding,
             &self.identity,
             &self.requests,

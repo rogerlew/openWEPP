@@ -22,6 +22,7 @@ fn construct_packets(
             provider_id: "provider".into(),
             tile_id: "tile".into(),
             area_id: "area".into(),
+            calendar_date: "2026-01-01".into(),
             day_index: 0,
             start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(0.0).unwrap(),
             end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_400.0).unwrap(),
@@ -37,6 +38,7 @@ fn construct_packets(
                 provider_id: "provider".into(),
                 tile_id: "tile".into(),
                 area_id: "area".into(),
+                calendar_date: "2026-01-01".into(),
                 day_index: 0,
                 start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(0.0).unwrap(),
                 end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_400.0).unwrap(),
@@ -54,6 +56,7 @@ fn construct_packets(
                 provider_id: "provider".into(),
                 tile_id: "tile".into(),
                 area_id: "area".into(),
+                calendar_date: "2026-01-01".into(),
                 day_index: 0,
                 start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(0.0).unwrap(),
                 end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_400.0).unwrap(),
@@ -68,6 +71,7 @@ fn construct_packets(
                 rawp: FiniteDimensionless::try_new(0.5).unwrap(),
             },
         },
+        v3_weather_binding: None,
     };
     let pt = DirectNativeGroundHourlyDayInput {
         root_demand: DirectNativeGroundRootDemandWitness {

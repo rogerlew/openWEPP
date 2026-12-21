@@ -2659,6 +2659,7 @@ mod tests {
                 pl_growth_surface: BTreeMap::new(),
                 pl_decomp_surface: BTreeMap::new(),
                 forest_litter_forcing: BTreeMap::new(),
+                native_cropland_residue_seed: None,
             };
         cqr_row7_insert_projection_scalar(
             &mut projection.pl_schedule_surface,

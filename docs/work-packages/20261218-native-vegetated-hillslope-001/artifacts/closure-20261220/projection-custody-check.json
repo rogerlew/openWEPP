@@ -1,0 +1,11 @@
+{
+  "utc": "2026-12-20T21:27:28.405959+00:00",
+  "classification": "Candidate custody helper checks only; no V6 model/science execution",
+  "collector_sha256": "4d222b05252ec021973a1a367a0940a2aa6504e386667672655b05c97fd5dbed",
+  "results": {
+    "retained_candidate_custody": true,
+    "source_diff_rejected": true,
+    "driver_rejected": true,
+    "execution_claim_rejected": true
+  }
+}

@@ -1,0 +1,44 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: implicitly cloning a `PathBuf` by calling `to_path_buf` on its dereferenced type
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:347:27
+    |
+347 |                     path: path.to_path_buf(),
+    |                           ^^^^^^^^^^^^^^^^^^ help: consider using: `path.clone()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#implicit_clone
+    = note: `-D clippy::implicit-clone` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::implicit_clone)]`
+
+error: this argument is passed by value, but not consumed in the function body
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3273:55
+     |
+3273 |     #[allow(clippy::needless_pass_by_value)] outputs: BTreeMap<String, String>,
+     |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+     = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+     |
+3273 |     #[allow(clippy::needless_pass_by_value)] outputs: &BTreeMap<String, String>,
+     |                                                       +
+
+error: could not compile `openwepp-runner` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: this function has too many lines (146/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5507:5
+     |
+5507 |     fn r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-runner` (lib test) due to 3 previous errors

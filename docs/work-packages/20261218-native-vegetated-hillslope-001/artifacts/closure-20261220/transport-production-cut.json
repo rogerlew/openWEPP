@@ -1,0 +1,16 @@
+{
+  "base": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "patch": "transport-production-cut.patch",
+  "patch_sha256": "736571021f65ba35db91942cd276ed2920c4930e1ae713a6e0a91a086f354f07",
+  "files": {
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs": "dc69cbab563c241aed04bda0fc597480b568d44a28810ed7caa2ae3019874797",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "77a50be8bb052644ed6fddd0c91b15675530456e661c78b50958e313cc05e609",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "3cf1f3bd6e218e1a461f9a0c42742ace1066452686f7c22d39d97d1d9586bd9f",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "cb57e5e3539aeed10bf5198400058faf6863ceb36eb43a20262986572433b240",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "8e4f79408366231cebd6e5af2ea34d009a0df7de9e53db35c63c4cf78c2b4e93",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "702dce6f79e0e3f5be1f83aee6bc924d7d59e0efe7b387235b7b5c710968f04d",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "b4e2bac530602d818ddc0fc34bd020ec702c031d5d875d47a78a462253293721",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "f08ce6755100dc2391ca2cce537570ff0005fac14f1ea55fcc3631ed5ea97e43"
+  },
+  "scope": "Stable production slice for independent review. Supplied_native.rs tests still being extended; no full finding acceptance claimed."
+}

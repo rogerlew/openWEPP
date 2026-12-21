@@ -1,0 +1,94 @@
+{
+  "before": {
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "b4e2bac530602d818ddc0fc34bd020ec702c031d5d875d47a78a462253293721",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "f08ce6755100dc2391ca2cce537570ff0005fac14f1ea55fcc3631ed5ea97e43"
+  },
+  "after": {
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "b4e2bac530602d818ddc0fc34bd020ec702c031d5d875d47a78a462253293721",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "f08ce6755100dc2391ca2cce537570ff0005fac14f1ea55fcc3631ed5ea97e43"
+  },
+  "stable": true,
+  "commands": [
+    {
+      "label": "admission",
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "823d7442ced6ee59328038b9a86593a600109a6f",
+        "--worktree"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:26:04.167013+00:00",
+      "end_utc": "2026-12-20T23:26:04.352978+00:00",
+      "exit": 0
+    },
+    {
+      "label": "exposure-SC-NATIVEGROUND-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:26:04.352999+00:00",
+      "end_utc": "2026-12-20T23:26:04.377874+00:00",
+      "exit": 0
+    },
+    {
+      "label": "units-SC-NATIVEGROUND-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:26:04.377889+00:00",
+      "end_utc": "2026-12-20T23:26:04.428963+00:00",
+      "exit": 0
+    },
+    {
+      "label": "exposure-SC-NATIVEPARAM-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:26:04.428981+00:00",
+      "end_utc": "2026-12-20T23:26:04.451787+00:00",
+      "exit": 0
+    },
+    {
+      "label": "units-SC-NATIVEPARAM-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:26:04.451800+00:00",
+      "end_utc": "2026-12-20T23:26:04.500642+00:00",
+      "exit": 0
+    },
+    {
+      "label": "whitespace",
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:26:04.500658+00:00",
+      "end_utc": "2026-12-20T23:26:04.515238+00:00",
+      "exit": 0
+    }
+  ]
+}

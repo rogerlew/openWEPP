@@ -1,0 +1,33 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.99s
+────────────
+ Nextest run ID 56beca88-97f0-4642-ac66-93d6fa733b60 with nextest profile: default
+    Starting 1 test across 14 binaries (461 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 375 filtered out; finished in 63.03s
+
+  stderr ───
+    actual-entry receipt v3 baseline: native_ground=48 generic_cold_clock=0 hourly_soil_transport=48
+    actual-entry receipt v3 stage fault baseline: native_ground=48 generic_cold_clock=0 hourly_soil_transport=48
+    actual-entry receipt v3 stage V6 downgrade: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v3 stage completed-set replacement: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v3 stage ordinary final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v3 stage repeat final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v3 install fault baseline: native_ground=48 generic_cold_clock=0 hourly_soil_transport=48
+    actual-entry receipt v3 install V6 downgrade: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v3 install completed-set replacement: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v3 install ordinary final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v3 install repeat final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+────────────
+     Summary [  63.040s] 1 test run: 1 passed (1 slow), 461 skipped

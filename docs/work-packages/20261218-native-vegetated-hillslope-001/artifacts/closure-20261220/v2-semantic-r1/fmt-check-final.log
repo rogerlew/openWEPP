@@ -1,0 +1,108 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1493:
+     for (clock_index, clock) in clocks.iter().enumerate() {
+         let body = clock.as_object().ok_or_else(bad)?;
+         if body.len() != V3_COLD_CLOCK_FIELDS.len()
+-            || V3_COLD_CLOCK_FIELDS.iter().any(|key| !body.contains_key(*key))
++            || V3_COLD_CLOCK_FIELDS
++                .iter()
++                .any(|key| !body.contains_key(*key))
+         {
+             return Err(bad());
+         }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1535:
+             || previous_end.is_some_and(|prior| prior != start)
+             || previous_post_snow.is_some_and(|previous| body.get("pre_snow") != Some(previous))
+             || previous_post_cover.is_some_and(|previous| {
+-                !v3_same_cover_material(previous, body.get("pre_cover").unwrap_or(&serde_json::Value::Null))
++                !v3_same_cover_material(
++                    previous,
++                    body.get("pre_cover").unwrap_or(&serde_json::Value::Null),
++                )
+             })
+         {
+             return Err(bad());
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1550:
+         previous_post_snow = body.get("post_snow");
+         previous_post_cover = body.get("post_cover");
+     }
+-    let first = clocks.first().and_then(serde_json::Value::as_object).ok_or_else(bad)?;
+-    let last = clocks.last().and_then(serde_json::Value::as_object).ok_or_else(bad)?;
++    let first = clocks
++        .first()
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++    let last = clocks
++        .last()
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
+     for (summary, member) in [
+         ("initial_snow", first.get("pre_snow")),
+         ("final_snow", last.get("post_snow")),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:9079:
+     if !v5_json_bits_eq(first_ground.get("pre_state"), hour.get("pre_state"))
+         || (hour_index == 0
+             && !v5_json_bits_eq(first_ground.get("pre_state"), value.get("initial_state")))
+-        || !v5_json_bits_eq(first_ground.get("post_state"), second_ground.get("pre_state"))
++        || !v5_json_bits_eq(
++            first_ground.get("post_state"),
++            second_ground.get("pre_state"),
++        )
+         || second_ground
+             .get("post_state")
+             .and_then(|state| state.get("litter"))
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1493:
+     for (clock_index, clock) in clocks.iter().enumerate() {
+         let body = clock.as_object().ok_or_else(bad)?;
+         if body.len() != V3_COLD_CLOCK_FIELDS.len()
+-            || V3_COLD_CLOCK_FIELDS.iter().any(|key| !body.contains_key(*key))
++            || V3_COLD_CLOCK_FIELDS
++                .iter()
++                .any(|key| !body.contains_key(*key))
+         {
+             return Err(bad());
+         }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1535:
+             || previous_end.is_some_and(|prior| prior != start)
+             || previous_post_snow.is_some_and(|previous| body.get("pre_snow") != Some(previous))
+             || previous_post_cover.is_some_and(|previous| {
+-                !v3_same_cover_material(previous, body.get("pre_cover").unwrap_or(&serde_json::Value::Null))
++                !v3_same_cover_material(
++                    previous,
++                    body.get("pre_cover").unwrap_or(&serde_json::Value::Null),
++                )
+             })
+         {
+             return Err(bad());
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1550:
+         previous_post_snow = body.get("post_snow");
+         previous_post_cover = body.get("post_cover");
+     }
+-    let first = clocks.first().and_then(serde_json::Value::as_object).ok_or_else(bad)?;
+-    let last = clocks.last().and_then(serde_json::Value::as_object).ok_or_else(bad)?;
++    let first = clocks
++        .first()
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++    let last = clocks
++        .last()
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
+     for (summary, member) in [
+         ("initial_snow", first.get("pre_snow")),
+         ("final_snow", last.get("post_snow")),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:9079:
+     if !v5_json_bits_eq(first_ground.get("pre_state"), hour.get("pre_state"))
+         || (hour_index == 0
+             && !v5_json_bits_eq(first_ground.get("pre_state"), value.get("initial_state")))
+-        || !v5_json_bits_eq(first_ground.get("post_state"), second_ground.get("pre_state"))
++        || !v5_json_bits_eq(
++            first_ground.get("post_state"),
++            second_ground.get("pre_state"),
++        )
+         || second_ground
+             .get("post_state")
+             .and_then(|state| state.get("litter"))

@@ -1,0 +1,26 @@
+{
+  "label": "core",
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+    "TMPDIR=/workdir/tmp-c1",
+    "tools/dev/heavy",
+    "cargo",
+    "nextest",
+    "run",
+    "-p",
+    "openwepp-hillslope-orchestrator",
+    "-E",
+    "test(native_ground::tests::v6_) | test(native_ground::hourly_transport::tests::)",
+    "--no-fail-fast",
+    "--success-output",
+    "immediate",
+    "--status-level",
+    "fail"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-20T23:55:30.347258+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-20T23:55:31.745912+00:00"
+}

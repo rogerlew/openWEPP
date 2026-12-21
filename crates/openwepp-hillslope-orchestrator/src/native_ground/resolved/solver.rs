@@ -2097,6 +2097,8 @@ pub(super) fn generic_cold_clock(
     prepared: &ColdThermalPrepared,
     solar_prepared: &ColdSolarPrepared,
 ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), Error> {
+    #[cfg(feature = "test-instrumentation")]
+    crate::test_instrumentation::record_generic_cold_clock();
     let (initial_ice, initial_heat) =
         generic_cold_admission(owner, interval, deposit, fraction, prepared, solar_prepared)?;
     let initial_age = deposit.layer().settle_day_count;

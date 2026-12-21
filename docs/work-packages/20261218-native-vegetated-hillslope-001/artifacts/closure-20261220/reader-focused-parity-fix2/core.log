@@ -1,0 +1,362 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 1d8794da-69ca-4b58-bf81-0b77a17ef3ca with nextest profile: default
+    Starting 44 tests across 7 binaries (946 tests skipped)
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::exact_zero_liquid_outward_boundary_is_typed_infeasible ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::directional_energy_lte_uses_accepted_cumulative_receipts ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::constant_mass_warm_witness_uses_evolving_temperature ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::exact_first_half_outward_contact_is_consumed_without_relocalization ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::euler_stage_later_hard_guard_survives_earlier_real_soft_candidate ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::coarse_fine_elementary_map_keeps_scratch_and_fine_boundary_distinct ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::checked_rate_net_controls_raw_phase_for_ordered_multiedges ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::overflowing_external_caloric_operands_are_invalid_at_admission ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::incoming_finances_throughflow_and_receipts_preserve_gross_direction ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::opposing_edges_remain_gross_and_have_nonzero_directional_energy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::internal_debit_and_credit_are_the_same_integral ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::fine_phase_ledgers_close_each_store_during_melting_and_freezing ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::public_transport_rejects_compensated_layer_energy_residuals ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::public_transport_acceptance_rejects_truncated_or_negative_tolerance_vectors ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::supplied_external_enthalpy_is_credited_unchanged ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::second_half_inverse_failure_preserves_completed_replay_even_without_crossings ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::unequal_temperature_internal_edge_matches_constant_donor_integral ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_actual_out_only_bound_is_strict_at_equality_and_adjacent_values ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::public_transport_view_preserves_nonzero_producer_closure_bits ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_full_pore_outward_and_inward_are_distinguished ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::second_half_raw_support_retains_actual_replay_prefix ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_incoming_financed_layer_bypasses_out_only_energy_rejection ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_individual_outgoing_sum_overflow_is_hard ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_kink_outgoing_branches_and_tangent_match_independent_derivatives ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_multiedge_directed_energy_guard_is_below_independent_represented_sum ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_lower_all_liquid_phase_uses_actual_branch_without_a_temperature_switch ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_out_only_control_can_melt_more_than_initial_liquid ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_upper_temperature_outward_and_inward_use_variable_mass_sign ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v12_cold_inverse_failure_remains_hard_before_localization ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v12_competing_warm_crossings_do_not_depend_on_layer_iteration_order ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v12_final_pore_proof_rejects_strict_excess_and_keeps_equality_control ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v11_out_only_energy_domain_witness_is_atomic ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v12_thermal_membership_uses_conserved_enthalpy_not_cached_temperature ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v12_three_layer_later_overflow_retains_layer_zero_crossing ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v12_nonlinear_pore_evidence_is_not_an_admitted_state ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v12_warm_first_half_crossing_is_localized_from_fine_evidence ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v12_nearest_pore_product_overflow_is_hard ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::v6_bare_physical_view_delegates_to_the_identical_closure ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::warm_out_only_keeps_temperature_constant ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::v6_bare_physical_view_rejects_changed_or_nonbare_operands ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::v6_bare_physical_view_rejects_nonfinite_ledger_before_closure ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::v12_warm_second_half_crossing_retains_the_first_fine_prefix ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::v6_nonzero_receipt_view_preserves_all_physical_operands_and_closure ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::v6_separate_thermal_and_transport_closures_reject_opposite_stage_residuals ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+────────────
+     Summary [   0.037s] 44 tests run: 44 passed, 946 skipped

@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.94s
+────────────
+ Nextest run ID 54c78e9a-dc4a-42e8-964d-997e52f23b8e with nextest profile: default
+    Starting 1 test across 7 binaries (989 tests skipped)
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::public_transport_rejects_compensated_layer_energy_residuals ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+────────────
+     Summary [   0.008s] 1 test run: 1 passed, 989 skipped

@@ -9,24 +9,26 @@ use openwepp_hillslope_orchestrator::supplied_native_contract::{
     SuppliedNativeEnvelopeRainReceipt, SuppliedNativeEnvelopeRequest,
 };
 use openwepp_hillslope_orchestrator::{
-    DirectLaneConstructorInputs, DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
-    DirectNativeGroundHourlyDayInput, DirectNativeGroundInitialColumn,
-    DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness, DirectPercolationInputs,
-    DirectPublicationCalendarDay, DirectPublicationDayInput, DirectRunConstructorInputs,
-    DirectRunFrame, DirectRunIdentity, DirectRuntimeError, DirectSubsurfaceComputeInputs,
-    DirectSubsurfaceLayerState, DirectWaterBalanceCadence, NativeGroundBoundary, NativeGroundError,
-    NativeGroundForcing, NativeGroundHourlyRainReceipt, NativeGroundInterval,
-    NativeGroundMassTemperatureSeed, NativeGroundParameters, NativeGroundRunRequest,
-    project_native_ground_mass_temperature_seed, project_native_ground_soil_phases,
+    DirectDecompositionInputs, DirectLaneConstructorInputs, DirectNativeGroundDayIdentity,
+    DirectNativeGroundDemandWitness, DirectNativeGroundHourlyDayInput,
+    DirectNativeGroundInitialColumn, DirectNativeGroundRootDemandWitness,
+    DirectNativeGroundWb14Witness, DirectPercolationInputs, DirectPublicationCalendarDay,
+    DirectPublicationDayInput, DirectRunConstructorInputs, DirectRunFrame, DirectRunIdentity,
+    DirectRuntimeError, DirectSubsurfaceComputeInputs, DirectSubsurfaceLayerState,
+    DirectWaterBalanceCadence, NativeGroundBoundary, NativeGroundError, NativeGroundForcing,
+    NativeGroundHourlyRainReceipt, NativeGroundInterval, NativeGroundMassTemperatureSeed,
+    NativeGroundParameters, NativeGroundRunRequest, project_native_ground_mass_temperature_seed,
+    project_native_ground_soil_phases,
 };
 use openwepp_unit_boundary::{
     AreaEnergy, AreaMass, ElapsedTimeSeconds, FiniteDimensionless, LinearRateMetersPerSecond,
     SignedDailyDepthMillimeters, TemperatureKelvin, WaterDepthMeters,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
 
 use crate::errors::SuppliedNativeGroundAdmissionError;
+use crate::shared::sha256_bytes_hex;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum SuppliedNativeConversionError {
@@ -173,8 +175,453 @@ pub(crate) fn initial_column(
     })
 }
 
+pub(crate) fn initial_column_v3(
+    input: &SuppliedNativeGroundRunV3,
+    residue_seed: &openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeCroplandResidueSeed,
+) -> Result<DirectNativeGroundInitialColumn, SuppliedNativeConversionError> {
+    validate_v3_header(input)?;
+    let p = &input.initial.native_parameters;
+    let seed = &input.initial.mass_temperature_seed;
+    let n = p.soil_depth_m.len();
+    if n == 0
+        || p.soil_porosity.len() != n
+        || p.soil_solid_heat_capacity_j_m3_k.len() != n
+        || p.soil_suction_m.len() != n
+        || p.soil_b.len() != n
+        || p.soil_solid_k_w_m_k.len() != n
+        || p.soil_dry_k_w_m_k.len() != n
+        || seed.soil_total_water_kg_m2.len() != n
+        || seed.soil_temperature_k.len() != n
+        || input.hydraulics.layers.len() != n
+    {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.parameters",
+        ));
+    }
+    let physical_flat_mass = residue_seed.physical_flat_mass_kg_m2();
+    // `res_dp.for` hollow factor .3 with the pinned `/factor * 100` source
+    // conversion gives 30 kg m-3.  Geometry is source mass / rho, never a
+    // caller-supplied litter-depth tuning parameter.
+    let litter_dry_density_kg_m3 = 30.0;
+    let derived_litter_depth_m = physical_flat_mass / litter_dry_density_kg_m3;
+    // V3's common initial-column grammar still carries these legacy fields.
+    // They are not caller controls on this route: reject a contradictory
+    // declaration rather than silently accepting an ignored geometry.
+    if p.litter_dry_density_kg_m3.to_bits() != litter_dry_density_kg_m3.to_bits()
+        || p.litter_depth_m.to_bits() != derived_litter_depth_m.to_bits()
+    {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.derived_litter_geometry",
+        ));
+    }
+    let parameters = NativeGroundParameters {
+        litter_depth_m: derived_litter_depth_m,
+        litter_dry_density_kg_m3,
+        litter_specific_heat_j_kg_k: p.litter_specific_heat_j_kg_k,
+        soil_depth_m: p.soil_depth_m.clone(),
+        soil_porosity: p.soil_porosity.clone(),
+        soil_solid_heat_capacity_j_m3_k: p.soil_solid_heat_capacity_j_m3_k.clone(),
+        soil_suction_m: p.soil_suction_m.clone(),
+        soil_b: p.soil_b.clone(),
+        soil_solid_k_w_m_k: p.soil_solid_k_w_m_k.clone(),
+        soil_dry_k_w_m_k: p.soil_dry_k_w_m_k.clone(),
+    };
+    let mass = |x| {
+        AreaMass::try_new(x)
+            .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.seed"))
+    };
+    let temp = |x| {
+        TemperatureKelvin::try_new(x)
+            .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.seed"))
+    };
+    let native_seed = NativeGroundMassTemperatureSeed {
+        litter_total_water: mass(seed.litter_total_water_kg_m2)?,
+        litter_temperature: temp(seed.litter_temperature_k)?,
+        litter_liquid_fraction_at_freezing: seed.litter_liquid_fraction_at_freezing,
+        soil_total_water: seed
+            .soil_total_water_kg_m2
+            .iter()
+            .copied()
+            .map(mass)
+            .collect::<Result<_, _>>()?,
+        soil_temperature: seed
+            .soil_temperature_k
+            .iter()
+            .copied()
+            .map(temp)
+            .collect::<Result<_, _>>()?,
+    };
+    let state = project_native_ground_mass_temperature_seed(&parameters, &native_seed)
+        .map_err(SuppliedNativeConversionError::Native)?;
+    let phases = project_native_ground_soil_phases(&state, &parameters)
+        .map_err(SuppliedNativeConversionError::Native)?;
+    if state.litter.ice.as_kg_m2() != 0.0 || phases.iter().any(|x| x.ice.as_kg_m2() != 0.0) {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.initial_state",
+        ));
+    }
+    Ok(DirectNativeGroundInitialColumn {
+        source_id: input.run_binding.source_id.clone(),
+        provider_id: input.run_binding.provider_id.clone(),
+        tile_id: input.run_binding.tile_id.clone(),
+        area_id: input.run_binding.area_id.clone(),
+        parameters,
+        state,
+    })
+}
+
+/// Reconstruct the immutable hydraulic references used by native material WCF
+/// directly from the qualified runfile.  This has no frame or owner side effect.
+pub(crate) fn material_hydraulic_references_v3(
+    input: &SuppliedNativeGroundRunV3,
+) -> Result<Vec<DirectSubsurfaceLayerState>, SuppliedNativeConversionError> {
+    validate_v3_header(input)?;
+    Ok(input.hydraulics.layers.iter().map(layer_state).collect())
+}
+
+/// Parse and bind the V3 management source without constructing a native
+/// owner.  Readback uses this exact receipt path so a historical check cannot
+/// install state or consume a day cursor.
+pub(crate) fn initial_biology_receipt_v3(
+    input: &SuppliedNativeGroundRunV3,
+) -> Result<
+    openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt,
+    SuppliedNativeConversionError,
+> {
+    validate_v3_header(input)?;
+    if sha256_bytes_hex(input.vegetated.management_utf8.as_bytes())
+        != input.vegetated.management_sha256
+    {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.management_sha256",
+        ));
+    }
+    let management = openwepp_input_contract::parsers::management::parse_management_from_str(
+        &input.vegetated.management_utf8,
+        openwepp_input_contract::parsers::management::ParseMode::Strict,
+    )
+    .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.management"))?;
+    let mut receipt =
+        openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_managed_inputs(
+            &management,
+            input.vegetated.management_ofe_index,
+        )
+        .map_err(SuppliedNativeConversionError::Direct)?;
+    receipt
+        .bind_v3_management_source(
+            &input.vegetated.management_utf8,
+            input.vegetated.management_sha256.clone(),
+        )
+        .map_err(SuppliedNativeConversionError::Direct)?;
+    Ok(receipt)
+}
+
+/// Parse and bind the V3 management source before constructing a mutable
+/// native owner.  The initial biology is source-derived; it is never accepted
+/// from the supplied JSON state.
+pub(crate) fn initial_frame_v3(
+    input: &SuppliedNativeGroundRunV3,
+) -> Result<
+    (
+        DirectRunFrame,
+        openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces,
+    ),
+    SuppliedNativeConversionError,
+> {
+    let receipt = initial_biology_receipt_v3(input)?;
+    let management = openwepp_input_contract::parsers::management::parse_management_from_str(
+        &input.vegetated.management_utf8,
+        openwepp_input_contract::parsers::management::ParseMode::Strict,
+    )
+    .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.management"))?;
+    let surfaces = openwepp_hillslope_orchestrator::runtime_inputs::build_hillslope_pl_runtime_surfaces_for_management_ofe(
+        &management,
+        input.vegetated.management_ofe_index,
+    ).map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.management"))?;
+    let residue_seed = surfaces.native_cropland_residue_seed.clone().ok_or(
+        SuppliedNativeConversionError::Invalid("supplied_native_v3.cropland_residue_seed"),
+    )?;
+    let column = initial_column_v3(input, &residue_seed)?;
+    let mut lane = DirectLaneConstructorInputs::from_topology(0, 1, input.days.len())
+        .map_err(SuppliedNativeConversionError::Direct)?;
+    lane.area_m2 = input.run_binding.area_m2;
+    lane.plant_growth_state = Box::new(*receipt.state());
+    lane.plant_water_stress = receipt.water_stress();
+    lane.subsurface_layers = input
+        .hydraulics
+        .layers
+        .iter()
+        .map(|x| DirectSubsurfaceLayerState {
+            theta_m: x.theta_m,
+            field_capacity_m: x.field_capacity_m,
+            upper_limit_m: x.upper_limit_m,
+            conductivity_m_s: x.conductivity_m_s,
+            depth_m: x.depth_m,
+            residual_theta: x.residual_theta_1,
+            frozen_depth_m: x.frozen_depth_m,
+            frozen_water_m: x.frozen_water_m,
+            porosity: x.porosity_1,
+            field_capacity_theta: x.field_capacity_theta_1,
+            coca: x.coca_1,
+            lateral_conductivity_m_s: x.lateral_conductivity_m_s,
+        })
+        .collect();
+    lane.water.soil_water_m = input.hydraulics.layers.iter().map(|x| x.theta_m).sum();
+    let identity = DirectRunIdentity::new(input.run_binding.run_id, 1, 1, input.days.len())
+        .map_err(SuppliedNativeConversionError::Direct)?;
+    let mut frame = DirectRunFrame::from_typed_inputs_with_native_initial_biology(
+        DirectRunConstructorInputs::new(identity, vec![lane]),
+        vec![Some(Box::new(column))],
+        vec![Some(receipt)],
+    )
+    .map_err(SuppliedNativeConversionError::Direct)?;
+    let first_date = &input.days[0].identity.utc_date;
+    let qualified_weather = input
+        .days
+        .iter()
+        .enumerate()
+        .map(|(day_index, day)| {
+            Ok(
+                openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeAnnualGrowthWeather {
+                    calendar_date: day.identity.utc_date.clone(),
+                    day_index,
+                    source_year: v3_source_year(first_date, &day.identity.utc_date)?,
+                    runtime_day_of_year: calendar(&day.identity.utc_date)?.julian_day,
+                    temperature_max_c: day.growth_weather.temperature_max_c,
+                    temperature_min_c: day.growth_weather.temperature_min_c,
+                    radiation_mj_m2: day.growth_weather.radiation_mj_m2,
+                    monthly_temperature_max_c: day.growth_weather.monthly_temperature_max_c,
+                    monthly_temperature_min_c: day.growth_weather.monthly_temperature_min_c,
+                    soil_depth_m: input.hydraulics.subsurface.soil_depth_m,
+                    pmet_source: Some(v3_pmet_source(&day.pmet_atmosphere)?),
+                },
+            )
+        })
+        .collect::<Result<Vec<_>, SuppliedNativeConversionError>>()?;
+    frame
+        .install_v3_qualified_weather_batch(qualified_weather)
+        .map_err(SuppliedNativeConversionError::Direct)?;
+    Ok((frame, surfaces))
+}
+
+/// Requalifies the immutable day-zero hydraulic source without constructing a
+/// biological seal or executing any day-zero physics. Fresh V3 restart uses
+/// this exact conversion before restoring its opaque Direct owner.
+pub(crate) fn v3_hydraulic_inputs(
+    input: &SuppliedNativeGroundRunV3,
+) -> Result<(DirectPercolationInputs, DirectSubsurfaceComputeInputs), SuppliedNativeConversionError>
+{
+    validate_v3_header(input)?;
+    let layers = input
+        .hydraulics
+        .layers
+        .iter()
+        .map(layer_state)
+        .collect::<Vec<_>>();
+    let percolation = &input.hydraulics.percolation;
+    let percolation = DirectPercolationInputs {
+        water_balance_cadence: match percolation.water_balance_cadence.as_str() {
+            "hourly" => DirectWaterBalanceCadence::Hourly,
+            "daily" => DirectWaterBalanceCadence::Daily,
+            _ => {
+                return Err(SuppliedNativeConversionError::Invalid(
+                    "supplied_native_v3.percolation.cadence",
+                ));
+            }
+        },
+        soil_water_initial_m: percolation.soil_water_initial_m,
+        reconcile_legacy_soil_water_from_layers: percolation
+            .reconcile_legacy_soil_water_from_layers,
+        same_pass_infiltration_m: percolation.same_pass_infiltration_m,
+        same_pass_infiltration_lineage: percolation.same_pass_infiltration_lineage,
+        tillage_depth_m: percolation.tillage_depth_m,
+        lane_substeps: usize::try_from(percolation.lane_substeps).map_err(|_| {
+            SuppliedNativeConversionError::Invalid("supplied_native_v3.percolation.lane_substeps")
+        })?,
+        restrictive_layer_enabled: percolation.restrictive_layer_enabled,
+        restrictive_layer_conductivity_m_s: percolation.restrictive_layer_conductivity_m_s,
+        restrictive_layer_thickness_m: percolation.restrictive_layer_thickness_m,
+        layers: layers.clone(),
+    };
+    let sub = &input.hydraulics.subsurface;
+    let subsurface = DirectSubsurfaceComputeInputs {
+        avg_slope: sub.avg_slope_1,
+        slope_length_m: sub.slope_length_m,
+        lateral_anisotropy_ratio: sub.lateral_anisotropy_ratio_1,
+        soil_depth_m: sub.soil_depth_m,
+        solwpv_mode: sub.solwpv_mode,
+        mofe_hourly_carry_arrays_enabled: sub.mofe_hourly_carry_arrays_enabled,
+        lane_substeps: usize::try_from(sub.lane_substeps).map_err(|_| {
+            SuppliedNativeConversionError::Invalid("supplied_native_v3.subsurface.lane_substeps")
+        })?,
+        drainage_capacity_m: sub.drainage_capacity_m,
+        drain_enabled: sub.drain_enabled,
+        drain_depth_m: sub.drain_depth_m,
+        drain_spacing_m: sub.drain_spacing_m,
+        drain_diameter_m: sub.drain_diameter_m,
+        layers: layers.into_iter().map(Into::into).collect(),
+    };
+    Ok((percolation, subsurface))
+}
+
+/// Projects a V3 daily packet only after the one shared biological result has
+/// produced its immutable post-growth root/LAI demand witness.
+#[allow(clippy::too_many_lines)] // One source-to-packet custody transaction.
+pub(crate) fn v3_day_packet(
+    input: &SuppliedNativeGroundRunV3,
+    day_index: usize,
+    biology_seal: &openwepp_hillslope_orchestrator::DirectSuppliedNativeAnnualBiology,
+    residue: &openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeCroplandResidueSeed,
+) -> Result<DirectPublicationDayInput, SuppliedNativeConversionError> {
+    validate_v3_header(input)?;
+    let day = input
+        .days
+        .get(day_index)
+        .ok_or(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.day_index",
+        ))?;
+    // This is an input admission join, not a late packet convenience check:
+    // all external canopy evidence must agree before frame construction or
+    // any day-zero mutation.
+    if !day.canopy_boundary.pai_1.is_finite()
+        || day.canopy_boundary.pai_1 <= 0.0
+        || !valid_text(&day.canopy_boundary.canopy_provider_id)
+        || !day.requests.iter().all(|request| {
+            request.boundary.pai_1.to_bits() == day.canopy_boundary.pai_1.to_bits()
+                && request.boundary.canopy_provider_id.as_deref()
+                    == Some(day.canopy_boundary.canopy_provider_id.as_str())
+                && request.boundary.neutral
+        })
+    {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.canopy_boundary",
+        ));
+    }
+    let identity = native_identity(&day.identity, day_index)?;
+    let requests: [NativeGroundRunRequest; 24] = day
+        .requests
+        .iter()
+        .map(request)
+        .collect::<Result<Vec<_>, _>>()?
+        .try_into()
+        .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.requests"))?;
+    if !day.canopy_boundary.pai_1.is_finite()
+        || day.canopy_boundary.pai_1 <= 0.0
+        || day.canopy_boundary.canopy_provider_id.is_empty()
+        || !requests.iter().all(|request| {
+            request.boundary.pai.to_bits() == day.canopy_boundary.pai_1.to_bits()
+                && request.boundary.canopy_provider_id.as_deref()
+                    == Some(day.canopy_boundary.canopy_provider_id.as_str())
+        })
+    {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.canopy_boundary",
+        ));
+    }
+    let rain_receipts: [NativeGroundHourlyRainReceipt; 24] = day
+        .rain_receipts
+        .iter()
+        .map(receipt)
+        .collect::<Result<Vec<_>, _>>()?
+        .try_into()
+        .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.rain_receipts"))?;
+    let mut packet = DirectPublicationDayInput::calendar_only(calendar(&day.identity.utc_date)?);
+    let mut decomposition = DirectDecompositionInputs::zero();
+    decomposition.temperature_max_c = day.growth_weather.temperature_max_c;
+    decomposition.temperature_min_c = day.growth_weather.temperature_min_c;
+    let (surface_rate, root_rate) = residue.decomposition_rates_per_day();
+    decomposition.surface_decomposition_rate = surface_rate;
+    decomposition.root_decomposition_rate = root_rate;
+    decomposition.water_stress_fraction = 1.0;
+    packet.decomposition_inputs = Some(decomposition);
+    packet.precipitation_m = rain_receipts.iter().map(|x| x.mass.as_kg_m2()).sum::<f64>() / 1000.0;
+    if day_index == 0 {
+        let (percolation, subsurface) = v3_hydraulic_inputs(input)?;
+        packet.initial_soil_water_m = Some(percolation.soil_water_initial_m);
+        packet.percolation_inputs = Some(percolation);
+        packet.subsurface_compute_inputs = Some(subsurface);
+    }
+    let state = biology_seal.biology().state_after();
+    let (eto, kcb, rawp, pltol, source_lineage) =
+        biology_seal
+            .pmet_demand()
+            .ok_or(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.pmet_custody",
+            ))?;
+    if source_lineage != format!("v3-sidecar:{}", day.pmet_atmosphere.sidecar_sha256) {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.pmet_custody",
+        ));
+    }
+    packet.native_ground_day_input = Some(Box::new(DirectNativeGroundHourlyDayInput {
+        identity: identity.clone(),
+        source_id: input.run_binding.source_id.clone(),
+        provider_id: input.run_binding.provider_id.clone(),
+        area_id: input.run_binding.area_id.clone(),
+        requests,
+        rain_receipts,
+        wb14: DirectNativeGroundWb14Witness {
+            identity: identity.clone(),
+            tile_id: day.wb14.tile_id.clone(),
+            receiver_lineage: day.wb14.receiver_lineage.clone(),
+            effective_conductivity: rate(day.wb14.effective_conductivity_m_s)?,
+            matric_potential: depth(day.wb14.matric_potential_m)?,
+            storage_capacity: depth(day.wb14.storage_capacity_m)?,
+            depression_storage_capacity: depth(day.wb14.depression_storage_capacity_m)?,
+        },
+        root_demand: v3_root_demand_witness(input, day_index, state, pltol, eto, kcb, rawp)?,
+        v3_weather_binding: Some(biology_seal.weather_binding()),
+    }));
+    Ok(packet)
+}
+
+/// Shared source-to-native root-demand mapping.  V6 public readback uses the
+/// same pure conversion after independently reconstructing biology; it never
+/// mints a biology seal or executes a day packet.
+pub(crate) fn v3_root_demand_witness(
+    input: &SuppliedNativeGroundRunV3,
+    day_index: usize,
+    state: openwepp_hillslope_orchestrator::DirectGrowthStateSurface,
+    pltol: f64,
+    eto: f64,
+    kcb: f64,
+    rawp: f64,
+) -> Result<DirectNativeGroundRootDemandWitness, SuppliedNativeConversionError> {
+    let day = input
+        .days
+        .get(day_index)
+        .ok_or(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.day_index",
+        ))?;
+    let identity = native_identity(&day.identity, day_index)?;
+    Ok(DirectNativeGroundRootDemandWitness {
+        identity,
+        source_lineage: format!("v3-sidecar:{}", day.pmet_atmosphere.sidecar_sha256),
+        root_depth_m: depth(state.root_depth_m)?,
+        lai: FiniteDimensionless::try_new(state.leaf_area_index).map_err(|_| {
+            SuppliedNativeConversionError::Invalid("supplied_native_v3.post_growth_lai")
+        })?,
+        management_pltol: Some(
+            FiniteDimensionless::try_new(pltol)
+                .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.pltol"))?,
+        ),
+        demand: DirectNativeGroundDemandWitness::Pmet {
+            eto_mm_day: SignedDailyDepthMillimeters::try_new(eto).map_err(|_| {
+                SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_eto")
+            })?,
+            kcb_adjusted: FiniteDimensionless::try_new(kcb).map_err(|_| {
+                SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_kcb")
+            })?,
+            rawp: FiniteDimensionless::try_new(rawp).map_err(|_| {
+                SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_rawp")
+            })?,
+        },
+    })
+}
+
 /// Projects one source-owned UTC day packet.  Only day zero carries the
 /// supplied hydraulic seed; successors deliberately retain the committed lane.
+#[allow(clippy::too_many_lines)] // Legacy closed packet grammar remains one transaction.
 pub(crate) fn day_packet(
     input: &SuppliedNativeGroundRunV1,
     day_index: usize,
@@ -277,6 +724,7 @@ pub(crate) fn day_packet(
             depression_storage_capacity: depth(day.wb14.depression_storage_capacity_m)?,
         },
         root_demand: root_demand(day, identity)?,
+        v3_weather_binding: None,
     }));
     Ok(packet)
 }
@@ -383,6 +831,106 @@ pub(crate) fn day_envelope(
     .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v1.envelope"))
 }
 
+/// V3's positive-canopy counterpart to `day_envelope`.  This shares the
+/// exact common request/rain custody and deliberately has no plant-free view.
+pub(crate) fn v3_day_envelope(
+    input: &SuppliedNativeGroundRunV3,
+    day_index: usize,
+) -> Result<SuppliedNativeDayEnvelope, SuppliedNativeConversionError> {
+    validate_v3_header(input)?;
+    let day = input
+        .days
+        .get(day_index)
+        .ok_or(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.day_index",
+        ))?;
+    let provenance = |value: &Provenance| {
+        openwepp_hillslope_orchestrator::supplied_native_contract::Provenance {
+            producer_id: value.producer_id.clone(),
+            source_uri: value.source_uri.clone(),
+            method: value.method.clone(),
+            assumptions: value.assumptions.clone(),
+        }
+    };
+    let request = |value: &Request| SuppliedNativeEnvelopeRequest {
+        interval_id: value.interval_id,
+        provider_id: value.provider_id.clone(),
+        area_id: value.area_id.clone(),
+        start_epoch_s: value.start_epoch_s,
+        duration_s: value.duration_s,
+        trace: value.trace,
+        forcing: SuppliedNativeEnvelopeForcing {
+            boundary_temperature_k: value.forcing.boundary_temperature_k,
+            specific_humidity_kg_kg: value.forcing.specific_humidity_kg_kg,
+            sw_direct_vis_w_m2: value.forcing.sw_direct_vis_w_m2,
+            sw_diffuse_vis_w_m2: value.forcing.sw_diffuse_vis_w_m2,
+            sw_direct_nir_w_m2: value.forcing.sw_direct_nir_w_m2,
+            sw_diffuse_nir_w_m2: value.forcing.sw_diffuse_nir_w_m2,
+            lw_down_w_m2: value.forcing.lw_down_w_m2,
+            rain_kg_m2_s: value.forcing.rain_kg_m2_s,
+            ground_snow_kg_m2: value.forcing.ground_snow_kg_m2,
+            terminal_packet: value.forcing.terminal_packet,
+        },
+        boundary: SuppliedNativeEnvelopeBoundary {
+            provider_id: value.boundary.provider_id.clone(),
+            area_id: value.boundary.area_id.clone(),
+            pai_1: value.boundary.pai_1,
+            canopy_provider_id: value.boundary.canopy_provider_id.clone(),
+            pressure_pa: value.boundary.pressure_pa,
+            wind_m_s: value.boundary.wind_m_s,
+            reference_height_m: value.boundary.reference_height_m,
+            displacement_m: value.boundary.displacement_m,
+            momentum_roughness_m: value.boundary.momentum_roughness_m,
+            ground_roughness_m: value.boundary.ground_roughness_m,
+            vis_albedo_1: value.boundary.vis_albedo_1,
+            nir_albedo_1: value.boundary.nir_albedo_1,
+            emissivity_1: value.boundary.emissivity_1,
+            neutral: value.boundary.neutral,
+        },
+        provenance: provenance(&value.provenance),
+    };
+    let receipt = |value: &Receipt| SuppliedNativeEnvelopeRainReceipt {
+        receipt_id: value.receipt_id.clone(),
+        run_id: value.run_id,
+        source_id: value.source_id.clone(),
+        provider_id: value.provider_id.clone(),
+        tile_id: value.tile_id.clone(),
+        area_id: value.area_id.clone(),
+        utc_date: value.utc_date.clone(),
+        day_ordinal: value.day_ordinal,
+        hour_ordinal: value.hour_ordinal,
+        interval_id: value.interval_id,
+        start_epoch_s: value.start_epoch_s,
+        end_epoch_s: value.end_epoch_s,
+        phase: value.phase.clone(),
+        caloric_profile: value.caloric_profile.clone(),
+        rain_rate_kg_m2_s: value.rain_rate_kg_m2_s,
+        mass_kg_m2: value.mass_kg_m2,
+        enthalpy_j_m2: value.enthalpy_j_m2,
+        temperature_k: value.temperature_k,
+        receiver_lineage: value.receiver_lineage.clone(),
+        provenance: provenance(&value.provenance),
+    };
+    SuppliedNativeDayEnvelope::try_new_vegetated(
+        qualified_binding(&input.run_binding),
+        SuppliedNativeEnvelopeDayIdentity {
+            source_id: day.identity.source_id.clone(),
+            provider_id: day.identity.provider_id.clone(),
+            tile_id: day.identity.tile_id.clone(),
+            area_id: day.identity.area_id.clone(),
+            day_ordinal: day.identity.day_ordinal,
+            utc_date: day.identity.utc_date.clone(),
+            start_epoch_s: day.identity.start_epoch_s,
+            end_epoch_s: day.identity.end_epoch_s,
+            day_interval_id: day.identity.day_interval_id,
+        },
+        provenance(&day.forcing_source),
+        day.requests.iter().map(request).collect(),
+        day.rain_receipts.iter().map(receipt).collect(),
+    )
+    .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.envelope"))
+}
+
 // The admitted canonical source carries integral-second custody values; retain
 // its existing f64 projection at the typed Direct boundary.
 #[allow(clippy::cast_precision_loss)]
@@ -479,19 +1027,115 @@ fn root_demand(
         },
     })
 }
+
+pub(crate) fn v3_pmet_source(
+    source: &PmetAtmosphereV3,
+) -> Result<
+    openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeV3PmetSource,
+    SuppliedNativeConversionError,
+> {
+    if sha256_bytes_hex(source.sidecar_utf8.as_bytes()) != source.sidecar_sha256 {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.pmet_source",
+        ));
+    }
+    let mut canonical = openwepp_input_contract::parsers::pmetpara::parse_pmetpara_from_str(
+        &source.sidecar_utf8,
+        openwepp_input_contract::parsers::pmetpara::PmetparaParseOptions {
+            mode: openwepp_input_contract::parsers::pmetpara::ParseMode::Strict,
+            require_sidecar: false,
+        },
+    )
+    .map_err(|_| {
+        SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_sidecar_association")
+    })?;
+    let canonical_record = canonical
+        .lookup_record(
+            &source.sidecar_crop_key,
+            openwepp_input_contract::parsers::pmetpara::ParseMode::Strict,
+        )
+        .map_err(|_| {
+            SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_sidecar_association")
+        })?
+        .clone();
+    // The strict PMET parser owns this grammar. A second line parser here
+    // would diverge from its accepted blank-line and empty-label behavior.
+    let kcb = canonical_record.kcb;
+    let rawp = canonical_record.rawp;
+    let line_index = u32::try_from(canonical_record.line_index).map_err(|_| {
+        SuppliedNativeConversionError::Invalid("supplied_native_v3.pmet_sidecar_association")
+    })?;
+    let label = canonical_record.description;
+    if !kcb.is_finite()
+        || kcb < 0.0
+        || !rawp.is_finite()
+        || !(0.0..=1.0).contains(&rawp)
+        || line_index == 0
+    {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.pmet_sidecar_coefficients",
+        ));
+    }
+    Ok(
+        openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeV3PmetSource {
+            sidecar_sha256: source.sidecar_sha256.clone(),
+            sidecar_utf8: source.sidecar_utf8.clone(),
+            management_crop_name: source.management_crop_name.clone(),
+            sidecar_crop_key: source.sidecar_crop_key.clone(),
+            latitude_degrees: source.latitude_degrees,
+            elevation_m: source.elevation_m,
+            dew_point_c: source.dew_point_c,
+            wind10m_m_s: source.wind10m_m_s,
+            kcb,
+            rawp,
+            line_index,
+            source_label: label,
+            provenance_producer_id: source.provenance.producer_id.clone(),
+            provenance_source_uri: source.provenance.source_uri.clone(),
+            provenance_method: source.provenance.method.clone(),
+            provenance_assumptions: source.provenance.assumptions.clone(),
+        },
+    )
+}
 fn native_identity(
     x: &DayIdentity,
     index: usize,
 ) -> Result<DirectNativeGroundDayIdentity, SuppliedNativeConversionError> {
+    if x.day_ordinal != index as u64 {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v1.day_ordinal",
+        ));
+    }
     Ok(DirectNativeGroundDayIdentity {
         source_id: x.source_id.clone(),
         provider_id: x.provider_id.clone(),
         tile_id: x.tile_id.clone(),
         area_id: x.area_id.clone(),
+        calendar_date: x.utc_date.clone(),
         day_index: index,
         start: time(x.start_epoch_s)?,
         end: time(x.end_epoch_s)?,
     })
+}
+
+/// The management rotation year is a Gregorian calendar relation, not a
+/// synthetic 365/366-day cursor.  Qualification has already proved that the
+/// document's dates and epoch intervals are contiguous before this is used.
+pub(crate) fn v3_source_year(
+    first_date: &str,
+    date: &str,
+) -> Result<usize, SuppliedNativeConversionError> {
+    let first = calendar(first_date)?;
+    let current = calendar(date)?;
+    let year =
+        current
+            .year
+            .checked_sub(first.year)
+            .ok_or(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.date_before_start",
+            ))?;
+    usize::try_from(year)
+        .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.source_year"))
 }
 fn validate_day(
     input: &SuppliedNativeGroundRunV1,
@@ -724,7 +1368,9 @@ fn time(x: u64) -> Result<ElapsedTimeSeconds, SuppliedNativeConversionError> {
     ElapsedTimeSeconds::try_new(x as f64)
         .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v1.time"))
 }
-fn calendar(text: &str) -> Result<DirectPublicationCalendarDay, SuppliedNativeConversionError> {
+pub(crate) fn calendar(
+    text: &str,
+) -> Result<DirectPublicationCalendarDay, SuppliedNativeConversionError> {
     let mut p = text.split('-');
     let year = p.next().and_then(|x| x.parse::<i32>().ok()).ok_or(
         SuppliedNativeConversionError::Invalid("supplied_native_v1.utc_date"),
@@ -770,8 +1416,15 @@ fn calendar(text: &str) -> Result<DirectPublicationCalendarDay, SuppliedNativeCo
             .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v1.utc_date"))?,
         day_of_month: i8::try_from(day)
             .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v1.utc_date"))?,
-        water_year: i16::try_from(if month >= 10 { year + 1 } else { year })
-            .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v1.utc_date"))?,
+        water_year: i16::try_from(if month >= 10 {
+            year.checked_add(1)
+                .ok_or(SuppliedNativeConversionError::Invalid(
+                    "supplied_native_v1.utc_date",
+                ))?
+        } else {
+            year
+        })
+        .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v1.utc_date"))?,
     })
 }
 
@@ -855,6 +1508,76 @@ pub(crate) struct SuppliedNativeGroundRunV2 {
     pub days: Vec<DayV2>,
 }
 
+/// Closed vegetated alternative.  It deliberately has no plant-free
+/// declaration and no caller-owned root/LAI surface: those are constructed
+/// only after the managed annual calculation has run.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct SuppliedNativeGroundRunV3 {
+    pub schema: String,
+    pub version: u32,
+    pub run_binding: Binding,
+    pub lane: Lane,
+    pub initial: Initial,
+    pub hydraulics: Hydraulics,
+    pub vegetated: VegetatedV3,
+    pub days: Vec<DayV3>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct VegetatedV3 {
+    pub management_utf8: String,
+    pub management_sha256: String,
+    pub management_ofe_index: usize,
+    pub provenance: Provenance,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct DayV3 {
+    pub identity: DayIdentity,
+    pub forcing_source: Provenance,
+    pub requests: Vec<Request>,
+    pub rain_receipts: Vec<Receipt>,
+    pub wb14: Wb14,
+    pub growth_weather: GrowthWeatherV3,
+    pub canopy_boundary: CanopyBoundaryV3,
+    pub pmet_atmosphere: PmetAtmosphereV3,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct GrowthWeatherV3 {
+    pub temperature_max_c: f64,
+    pub temperature_min_c: f64,
+    pub radiation_mj_m2: f64,
+    pub monthly_temperature_max_c: [f64; 12],
+    pub monthly_temperature_min_c: [f64; 12],
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct CanopyBoundaryV3 {
+    pub canopy_provider_id: String,
+    pub pai_1: f64,
+    pub provenance: Provenance,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct PmetAtmosphereV3 {
+    pub sidecar_utf8: String,
+    pub sidecar_sha256: String,
+    pub management_crop_name: String,
+    pub sidecar_crop_key: String,
+    pub latitude_degrees: f64,
+    pub elevation_m: f64,
+    pub dew_point_c: f64,
+    pub wind10m_m_s: f64,
+    pub provenance: Provenance,
+}
+
 /// Lossless mechanical projection of the common V2 wire into the retained V1
 /// admission surfaces.  This is deliberately a move, not JSON
 /// serialization/reparsing: V2 shares every non-cold source operand with V1,
@@ -921,7 +1644,7 @@ impl SuppliedNativeGroundRunV2 {
         }
     }
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Binding {
     pub run_id: u64,
@@ -933,12 +1656,12 @@ pub(crate) struct Binding {
     pub calendar: String,
     pub epoch_utc: String,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Lane {
     pub lane_id: u32,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Provenance {
     pub producer_id: String,
@@ -946,7 +1669,7 @@ pub(crate) struct Provenance {
     pub method: String,
     pub assumptions: Vec<String>,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct NativeParameters {
     pub litter_depth_m: f64,
@@ -977,7 +1700,7 @@ pub(crate) struct Initial {
     pub mass_temperature_seed: Seed,
     pub provenance: Provenance,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Layer {
     pub depth_m: f64,
@@ -993,7 +1716,7 @@ pub(crate) struct Layer {
     pub frozen_depth_m: f64,
     pub frozen_water_m: f64,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Percolation {
     pub water_balance_cadence: String,
@@ -1007,7 +1730,7 @@ pub(crate) struct Percolation {
     pub restrictive_layer_conductivity_m_s: f64,
     pub restrictive_layer_thickness_m: f64,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Subsurface {
     pub avg_slope_1: f64,
@@ -1023,7 +1746,7 @@ pub(crate) struct Subsurface {
     pub drain_spacing_m: f64,
     pub drain_diameter_m: f64,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Hydraulics {
     pub percolation: Percolation,
@@ -1031,7 +1754,7 @@ pub(crate) struct Hydraulics {
     pub layers: Vec<Layer>,
     pub provenance: Provenance,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct DayIdentity {
     pub source_id: String,
@@ -1262,6 +1985,268 @@ pub(crate) struct PlantLitter {
 
 pub(crate) fn decode(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV1, serde_json::Error> {
     serde_json::from_slice(bytes)
+}
+
+pub(crate) fn decode_v3(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV3, serde_json::Error> {
+    serde_json::from_slice(bytes)
+}
+
+#[allow(clippy::too_many_lines)] // Closed V3 source-admission matrix.
+pub(crate) fn validate_v3_header(
+    input: &SuppliedNativeGroundRunV3,
+) -> Result<(), SuppliedNativeConversionError> {
+    if input.schema != "openwepp.supplied-native-ground"
+        || input.version != 3
+        || input.vegetated.management_ofe_index != 1
+        || input.vegetated.management_utf8.is_empty()
+        || input.vegetated.management_sha256.len() != 64
+        || !input.vegetated.management_sha256.bytes().all(|byte| {
+            byte.is_ascii_digit() || (byte.is_ascii_lowercase() && byte.is_ascii_hexdigit())
+        })
+    {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.header",
+        ));
+    }
+    if input.lane.lane_id != 0
+        || input.days.is_empty()
+        || !same_binding(&input.run_binding, &input.initial.binding)
+        || !valid_provenance(&input.initial.provenance)
+        || !valid_provenance(&input.hydraulics.provenance)
+        || !valid_provenance(&input.vegetated.provenance)
+        || input.run_binding.calendar != "proleptic_gregorian_utc"
+        || calendar(&input.days[0].identity.utc_date).is_err()
+    {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.common_binding",
+        ));
+    }
+    let management = openwepp_input_contract::parsers::management::parse_management_from_str(
+        &input.vegetated.management_utf8,
+        openwepp_input_contract::parsers::management::ParseMode::Strict,
+    )
+    .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v3.management"))?;
+    let first_pmet = &input.days[0].pmet_atmosphere;
+    let mut receipt_ids = std::collections::BTreeSet::new();
+    let mut receipt_intervals = std::collections::BTreeSet::new();
+    let required_epoch = format!("{}T00:00:00Z", input.days[0].identity.utc_date);
+    if input.run_binding.epoch_utc != required_epoch
+        || input.initial.binding.epoch_utc != required_epoch
+    {
+        return Err(SuppliedNativeConversionError::Invalid(
+            "supplied_native_v3.epoch",
+        ));
+    }
+    for (index, day) in input.days.iter().enumerate() {
+        let id = &day.identity;
+        let start = u64::try_from(index)
+            .ok()
+            .and_then(|x| x.checked_mul(86_400))
+            .and_then(|offset| input.days[0].identity.start_epoch_s.checked_add(offset));
+        if id.day_ordinal != index as u64
+            || id.day_interval_id != index as u64 + 1
+            || id.end_epoch_s
+                != id.start_epoch_s.checked_add(86_400).ok_or(
+                    SuppliedNativeConversionError::Invalid("supplied_native_v3.epoch"),
+                )?
+            || Some(id.start_epoch_s) != start
+            || id.source_id != input.run_binding.source_id
+            || id.provider_id != input.run_binding.provider_id
+            || id.tile_id != input.run_binding.tile_id
+            || id.area_id != input.run_binding.area_id
+            || !strict_date(&id.utc_date)
+            || calendar(&id.utc_date).is_err()
+            // V3 always emits a sealed successor date.  Keep this boundary
+            // local to V3 so V1/V2 historical end-date semantics do not move.
+            || v3_next_date(&id.utc_date).is_none()
+            || !valid_provenance(&day.forcing_source)
+            || !valid_provenance(&day.canopy_boundary.provenance)
+            || !valid_provenance(&day.pmet_atmosphere.provenance)
+            || !v3_pmet_source_preflight(&day.pmet_atmosphere)
+            || !day.growth_weather.temperature_max_c.is_finite()
+            || !day.growth_weather.temperature_min_c.is_finite()
+            || !day.growth_weather.radiation_mj_m2.is_finite()
+            || day.growth_weather.radiation_mj_m2 < 0.0
+            || day
+                .growth_weather
+                .monthly_temperature_max_c
+                .iter()
+                .any(|value| !value.is_finite())
+            || day
+                .growth_weather
+                .monthly_temperature_min_c
+                .iter()
+                .any(|value| !value.is_finite())
+        {
+            return Err(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.day_binding",
+            ));
+        }
+        if index == 0 && id.start_epoch_s != 0 {
+            return Err(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.day_anchor",
+            ));
+        }
+        if index > 0 {
+            let prior = &input.days[index - 1].identity;
+            let prior_calendar = calendar(&prior.utc_date)?;
+            let current_calendar = calendar(&id.utc_date)?;
+            let prior_year_days = if prior_calendar.year % 4 == 0
+                && (prior_calendar.year % 100 != 0 || prior_calendar.year % 400 == 0)
+            {
+                366
+            } else {
+                365
+            };
+            let next_date = (current_calendar.year == prior_calendar.year
+                && current_calendar.julian_day == prior_calendar.julian_day + 1)
+                || (Some(current_calendar.year) == prior_calendar.year.checked_add(1)
+                    && prior_calendar.julian_day == prior_year_days
+                    && current_calendar.julian_day == 1);
+            if id.start_epoch_s != prior.end_epoch_s || !next_date {
+                return Err(SuppliedNativeConversionError::Invalid(
+                    "supplied_native_v3.day_continuity",
+                ));
+            }
+        }
+        if day.pmet_atmosphere.sidecar_utf8 != first_pmet.sidecar_utf8
+            || day.pmet_atmosphere.sidecar_sha256 != first_pmet.sidecar_sha256
+            || day.pmet_atmosphere.management_crop_name != first_pmet.management_crop_name
+            || day.pmet_atmosphere.sidecar_crop_key != first_pmet.sidecar_crop_key
+        {
+            return Err(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.pmet_batch",
+            ));
+        }
+        if day.requests.len() != 24 || day.rain_receipts.len() != 24 {
+            return Err(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.all_days_cardinality",
+            ));
+        }
+        // WB14 is an immutable day-level hydraulic witness.  Admission must
+        // bind its entire identity/provenance and numeric domain alongside the
+        // hourly envelope, before any biological or native-owner mutation.
+        if !same_identity(&day.wb14.identity, id)
+            || day.wb14.tile_id != input.run_binding.tile_id
+            || !valid_text(&day.wb14.receiver_lineage)
+            || !valid_provenance(&day.wb14.provenance)
+            || !all_finite([
+                day.wb14.effective_conductivity_m_s,
+                day.wb14.matric_potential_m,
+                day.wb14.storage_capacity_m,
+                day.wb14.depression_storage_capacity_m,
+            ])
+            || day.wb14.effective_conductivity_m_s < 0.
+            || day.wb14.matric_potential_m < 0.
+            || day.wb14.storage_capacity_m < 0.
+            || day.wb14.depression_storage_capacity_m < 0.
+        {
+            return Err(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.wb14",
+            ));
+        }
+        if !day.canopy_boundary.pai_1.is_finite()
+            || day.canopy_boundary.pai_1 <= 0.
+            || !valid_text(&day.canopy_boundary.canopy_provider_id)
+            || !day.requests.iter().all(|request| {
+                request.boundary.pai_1.to_bits() == day.canopy_boundary.pai_1.to_bits()
+                    && request.boundary.canopy_provider_id.as_deref()
+                        == Some(day.canopy_boundary.canopy_provider_id.as_str())
+                    && request.boundary.neutral
+            })
+        {
+            return Err(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.canopy_boundary",
+            ));
+        }
+        for request_wire in &day.requests {
+            let typed = request(request_wire)?;
+            openwepp_hillslope_orchestrator::validate_boundary_forcing_domain(
+                &typed.boundary,
+                &typed.forcing,
+            )
+            .map_err(SuppliedNativeConversionError::Native)?;
+        }
+        for receipt_wire in &day.rain_receipts {
+            let _ = receipt(receipt_wire)?;
+            if !receipt_ids.insert(&receipt_wire.receipt_id)
+                || !receipt_intervals.insert(receipt_wire.interval_id)
+            {
+                return Err(SuppliedNativeConversionError::Invalid(
+                    "supplied_native_v3.receipt_identity",
+                ));
+            }
+        }
+        let source_year = v3_source_year(&input.days[0].identity.utc_date, &id.utc_date)?;
+        let selected =
+            openwepp_hillslope_orchestrator::runtime_inputs::select_v3_annual_source_day(
+                &management,
+                input.vegetated.management_ofe_index,
+                source_year,
+                calendar(&id.utc_date)?.julian_day,
+            )
+            .map_err(|_| {
+                SuppliedNativeConversionError::Invalid("supplied_native_v3.management_day")
+            })?;
+        let yearly =
+            selected
+                .registries
+                .yearlies
+                .first()
+                .ok_or(SuppliedNativeConversionError::Invalid(
+                    "supplied_native_v3.management_day",
+                ))?;
+        let openwepp_input_contract::parsers::management::YearlyScenarioData::Cropland(crop) =
+            &yearly.data
+        else {
+            return Err(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.management_crop",
+            ));
+        };
+        let plant = selected
+            .registries
+            .plants
+            .get(
+                crop.itype
+                    .checked_sub(1)
+                    .ok_or(SuppliedNativeConversionError::Invalid(
+                        "supplied_native_v3.management_crop",
+                    ))?,
+            )
+            .ok_or(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.management_crop",
+            ))?;
+        if !matches!(
+            &plant.data,
+            openwepp_input_contract::parsers::management::PlantScenarioData::Cropland(_)
+        ) {
+            return Err(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.management_crop",
+            ));
+        }
+        if day.pmet_atmosphere.management_crop_name != plant.meta.name {
+            return Err(SuppliedNativeConversionError::Invalid(
+                "supplied_native_v3.management_crop",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn v3_pmet_source_preflight(source: &PmetAtmosphereV3) -> bool {
+    if sha256_bytes_hex(source.sidecar_utf8.as_bytes()) != source.sidecar_sha256
+        || source.management_crop_name.is_empty()
+        || source.sidecar_crop_key.is_empty()
+        || !source.latitude_degrees.is_finite()
+        || !(-90.0..=90.0).contains(&source.latitude_degrees)
+        || !source.elevation_m.is_finite()
+        || !source.dew_point_c.is_finite()
+        || !source.wind10m_m_s.is_finite()
+        || source.wind10m_m_s < 0.0
+    {
+        return false;
+    }
+    v3_pmet_source(source).is_ok()
 }
 
 pub(crate) fn decode_v2(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV2, serde_json::Error> {
@@ -1590,7 +2575,11 @@ fn strict_date(value: &str) -> bool {
     }
     calendar(value).is_ok()
 }
-fn next_date(value: &str) -> Option<String> {
+pub(crate) fn v3_next_date(value: &str) -> Option<String> {
+    next_date(value).filter(|successor| strict_date(successor))
+}
+
+pub(crate) fn next_date(value: &str) -> Option<String> {
     if !strict_date(value) {
         return None;
     }
@@ -1949,9 +2938,10 @@ fn validate_complete_semantics(input: &SuppliedNativeGroundRunV1) -> Result<(), 
 pub(crate) mod tests {
     use super::validate_required_nullable_presence;
     use super::{
-        admission, day_envelope, day_packet, decode, decode_v2, initial_column, initial_frame,
-        qualified_plant_free, validate_canonical_receipts, validate_canonical_requests,
-        validate_header, validate_warm_bare_semantics,
+        admission, day_envelope, day_packet, decode, decode_v2, decode_v3, initial_column,
+        initial_frame, initial_frame_v3, qualified_plant_free, v3_day_packet,
+        validate_canonical_receipts, validate_canonical_requests, validate_header,
+        validate_warm_bare_semantics,
     };
     use crate::errors::SuppliedNativeGroundAdmissionError;
     use openwepp_hillslope_orchestrator::supplied_native_contract::{
@@ -1959,6 +2949,1067 @@ pub(crate) mod tests {
         ColdSnowRawSupportV1, ColdSnowSite, DirectGenericColdRunInput, DrySnowProvenance,
         DrySnowReceipt, DrySnowSolverWitness, Provenance,
     };
+    use openwepp_hillslope_orchestrator::{
+        DirectExecutorMode, DirectFrameExecutor, DirectRuntimeError,
+        DirectSuppliedNativeV3RestartContext, DirectSuppliedNativeV3RestoreInputs,
+    };
+
+    fn v3_wheat_fixture() -> super::SuppliedNativeGroundRunV3 {
+        let mut raw: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../tests/fixtures/native_supplied/v3_engineering_forcing.json"
+        ))
+        .expect("package-owned V3 fixture is JSON");
+        raw["days"][0]["growth_weather"]["radiation_mj_m2"] = serde_json::json!(16.81968);
+        decode_v3(&serde_json::to_vec(&raw).expect("fixture reserializes"))
+            .expect("package-owned V3 fixture remains schema-valid")
+    }
+
+    fn v3_weather(
+        input: &super::SuppliedNativeGroundRunV3,
+    ) -> openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeAnnualGrowthWeather {
+        let day = &input.days[0];
+        openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeAnnualGrowthWeather {
+            calendar_date: day.identity.utc_date.clone(),
+            day_index: 0,
+            source_year: 0,
+            runtime_day_of_year: super::calendar(&day.identity.utc_date)
+                .expect("fixture date")
+                .julian_day,
+            temperature_max_c: day.growth_weather.temperature_max_c,
+            temperature_min_c: day.growth_weather.temperature_min_c,
+            radiation_mj_m2: day.growth_weather.radiation_mj_m2,
+            monthly_temperature_max_c: day.growth_weather.monthly_temperature_max_c,
+            monthly_temperature_min_c: day.growth_weather.monthly_temperature_min_c,
+            soil_depth_m: input.hydraulics.subsurface.soil_depth_m,
+            pmet_source: Some(
+                super::v3_pmet_source(&day.pmet_atmosphere).expect("fixture PMET source"),
+            ),
+        }
+    }
+
+    /// Changes one scalar in serializer-produced checkpoint bytes without
+    /// changing object order, so restore reaches the semantic guard.
+    fn replace_canonical_number_after(
+        checkpoint: &[u8],
+        start: &str,
+        field: &str,
+        replacement: &str,
+    ) -> Vec<u8> {
+        let text = std::str::from_utf8(checkpoint).expect("checkpoint is UTF-8 JSON");
+        let start_at = text
+            .find(start)
+            .expect("checkpoint contains selected object");
+        let field_at = start_at
+            + text[start_at..]
+                .find(field)
+                .expect("selected object contains scalar field");
+        let value_at = field_at + field.len();
+        let value_end = text[value_at..]
+            .find([',', '}'])
+            .map(|offset| value_at + offset)
+            .expect("scalar field ends canonically");
+        let mut changed = String::with_capacity(text.len() + replacement.len());
+        changed.push_str(&text[..value_at]);
+        changed.push_str(replacement);
+        changed.push_str(&text[value_end..]);
+        changed.into_bytes()
+    }
+
+    fn replace_canonical_array<T: serde::Serialize>(
+        checkpoint: &[u8],
+        field: &str,
+        original: &T,
+        replacement: &T,
+    ) -> Vec<u8> {
+        let text = std::str::from_utf8(checkpoint).expect("canonical JSON");
+        let key = serde_json::to_string(field).expect("field name");
+        let old = format!(
+            "{key}:{}",
+            serde_json::to_string(original).expect("old array")
+        );
+        let new = format!(
+            "{key}:{}",
+            serde_json::to_string(replacement).expect("new array")
+        );
+        assert_eq!(text.matches(&old).count(), 1, "one exact canonical field");
+        text.replacen(&old, &new, 1).into_bytes()
+    }
+
+    fn mutate_canonical_consumer_ids(
+        checkpoint: &[u8],
+        field: &str,
+        mutation: impl FnOnce(&mut Vec<String>),
+    ) -> Vec<u8> {
+        let outer: serde_json::Value = serde_json::from_slice(checkpoint).expect("outer JSON");
+        let original: Vec<u8> = serde_json::from_value(outer["consumer_checkpoint"].clone())
+            .expect("native checkpoint bytes");
+        let inner: serde_json::Value = serde_json::from_slice(&original).expect("native JSON");
+        let old_ids: Vec<String> = serde_json::from_value(inner[field].clone()).expect("ID array");
+        let mut new_ids = old_ids.clone();
+        mutation(&mut new_ids);
+        let changed = replace_canonical_array(&original, field, &old_ids, &new_ids);
+        replace_canonical_array(checkpoint, "consumer_checkpoint", &original, &changed)
+    }
+
+    fn duplicate_first_canonical_string(checkpoint: &[u8], array: &str) -> Vec<u8> {
+        let text = std::str::from_utf8(checkpoint).expect("checkpoint is UTF-8 JSON");
+        let begin = text
+            .find(array)
+            .expect("checkpoint contains identity array")
+            + array.len();
+        let value_begin = begin + 1;
+        let value_end = value_begin
+            + text[value_begin..]
+                .find('"')
+                .expect("first identity closes");
+        let value = &text[value_begin..value_end];
+        let mut changed = String::with_capacity(text.len() + value.len() + 3);
+        changed.push_str(&text[..=value_end]);
+        changed.push(',');
+        changed.push('"');
+        changed.push_str(value);
+        changed.push('"');
+        changed.push_str(&text[value_end + 1..]);
+        changed.into_bytes()
+    }
+
+    #[test]
+    fn v3_source_selector_rejects_source_actions_and_unsupported_year_transition() {
+        let input = v3_wheat_fixture();
+        let management = openwepp_input_contract::parsers::management::parse_management_from_str(
+            &input.vegetated.management_utf8,
+            openwepp_input_contract::parsers::management::ParseMode::Strict,
+        )
+        .expect("fixture management parses");
+        // The selected first source slot is winter wheat: its source planting
+        // and harvest days are not admissible V3 no-action biology days.
+        assert!(
+            openwepp_hillslope_orchestrator::runtime_inputs::select_v3_annual_source_day(
+                &management,
+                1,
+                0,
+                274,
+            )
+            .is_err()
+        );
+        assert!(
+            openwepp_hillslope_orchestrator::runtime_inputs::select_v3_annual_source_day(
+                &management,
+                1,
+                0,
+                227,
+            )
+            .is_err()
+        );
+        // A missing source-year slot is fail-closed instead of inferring one.
+        assert!(
+            openwepp_hillslope_orchestrator::runtime_inputs::select_v3_annual_source_day(
+                &management,
+                1,
+                30,
+                125,
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn v3_header_rejects_forged_ordinal_date_and_epoch_before_frame_mutation() {
+        let input = v3_wheat_fixture();
+        assert!(super::validate_v3_header(&input).is_ok());
+
+        let mut ordinal = v3_wheat_fixture();
+        ordinal.days[0].identity.day_ordinal = 1;
+        assert!(super::validate_v3_header(&ordinal).is_err());
+        assert!(initial_frame_v3(&ordinal).is_err());
+
+        let mut date = v3_wheat_fixture();
+        date.days[0].identity.utc_date = "1990-02-30".to_owned();
+        assert!(super::validate_v3_header(&date).is_err());
+        assert!(initial_frame_v3(&date).is_err());
+
+        let mut epoch = v3_wheat_fixture();
+        epoch.run_binding.epoch_utc = "2026-01-01T00:00:00Z".to_owned();
+        epoch.initial.binding.epoch_utc = "2026-01-01T00:00:00Z".to_owned();
+        assert!(super::validate_v3_header(&epoch).is_err());
+        assert!(initial_frame_v3(&epoch).is_err());
+
+        let mut nonneutral = v3_wheat_fixture();
+        nonneutral.days[0].requests[0].boundary.neutral = false;
+        assert!(super::validate_v3_header(&nonneutral).is_err());
+
+        let mut recycled_receipt = v3_wheat_fixture();
+        recycled_receipt.days[1].rain_receipts[0].receipt_id =
+            recycled_receipt.days[0].rain_receipts[0].receipt_id.clone();
+        assert!(super::validate_v3_header(&recycled_receipt).is_err());
+
+        let mut forged_wb14 = v3_wheat_fixture();
+        forged_wb14.days[0].wb14.storage_capacity_m = f64::NAN;
+        assert!(super::validate_v3_header(&forged_wb14).is_err());
+
+        let mut later_radiation = v3_wheat_fixture();
+        later_radiation.days[1].growth_weather.radiation_mj_m2 = -1.0;
+        assert!(super::validate_v3_header(&later_radiation).is_err());
+        assert!(initial_frame_v3(&later_radiation).is_err());
+    }
+
+    #[test]
+    fn v3_pmet_sidecar_rejects_digest_duplicate_and_crop_substitution_before_frame() {
+        let mut digest = v3_wheat_fixture();
+        digest.days[0].pmet_atmosphere.sidecar_utf8.push('x');
+        assert!(super::validate_v3_header(&digest).is_err());
+        assert!(initial_frame_v3(&digest).is_err());
+
+        let mut duplicate = v3_wheat_fixture();
+        duplicate.days[0].pmet_atmosphere.sidecar_utf8 =
+            "Whe_27068,0.8,0.5,wheat\nWhe_27068,0.8,0.5,wheat\n".to_owned();
+        duplicate.days[0].pmet_atmosphere.sidecar_sha256 = crate::shared::sha256_bytes_hex(
+            duplicate.days[0].pmet_atmosphere.sidecar_utf8.as_bytes(),
+        );
+        assert!(super::validate_v3_header(&duplicate).is_err());
+
+        let mut crop = v3_wheat_fixture();
+        crop.days[0].pmet_atmosphere.sidecar_crop_key = "Bar_9949".to_owned();
+        assert!(super::validate_v3_header(&crop).is_err());
+
+        let mut invalid_wind = v3_wheat_fixture();
+        invalid_wind.days[0].pmet_atmosphere.wind10m_m_s = -0.1;
+        assert!(super::validate_v3_header(&invalid_wind).is_err());
+
+        let mut management_crop = v3_wheat_fixture();
+        management_crop.days[0].pmet_atmosphere.management_crop_name = "Bar_9949".to_owned();
+        assert!(super::validate_v3_header(&management_crop).is_err());
+    }
+
+    #[test]
+    fn frozen_limited_and_sufficient_v3_headers_qualify_without_execution() {
+        for bytes in [
+            include_bytes!("../../../../docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited/input.json").as_slice(),
+            include_bytes!("../../../../docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient/input.json").as_slice(),
+        ] {
+            let input = decode_v3(bytes).expect("frozen V3 input parses");
+            super::validate_v3_header(&input).expect("frozen V3 header qualifies");
+            for index in 0..input.days.len() {
+                super::v3_day_envelope(&input, index)
+                    .expect("every frozen V3 common day qualifies before mutation");
+            }
+            let _ = initial_frame_v3(&input).expect("frozen V3 initial frame qualifies");
+        }
+    }
+
+    #[test]
+    fn v3_successor_keeps_legacy_calendar_boundary() {
+        assert_eq!(
+            super::next_date("9999-12-31").as_deref(),
+            Some("10000-01-01")
+        );
+        assert_eq!(super::v3_next_date("9999-12-31"), None);
+        assert_eq!(
+            super::v3_next_date("9999-01-01").as_deref(),
+            Some("9999-01-02")
+        );
+        assert_eq!(
+            super::v3_next_date("2000-02-28").as_deref(),
+            Some("2000-02-29")
+        );
+        assert_eq!(
+            super::v3_next_date("1900-02-28").as_deref(),
+            Some("1900-03-01")
+        );
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)] // Both-arm restart/atomicity fixture is intentionally cohesive.
+    fn v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink() {
+        for bytes in [include_bytes!("../../../../docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited/input.json").as_slice(), include_bytes!("../../../../docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient/input.json").as_slice()] {
+        let input = decode_v3(bytes).expect("frozen V3 input parses");
+        let (mut frame, surfaces) = initial_frame_v3(&input).expect("qualified initial frame");
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        let residue = surfaces.native_cropland_residue_seed.clone().expect("residue seed");
+        let source_column = super::initial_column_v3(&input, &residue).expect("qualified source column");
+        assert!(openwepp_hillslope_orchestrator::project_native_cropland_material_genesis(
+            &residue,
+            "A".repeat(64),
+            input.vegetated.management_ofe_index,
+            source_column.parameters.litter_dry_density_kg_m3,
+        ).is_err(), "public material genesis rejects noncanonical digest text");
+        let weather = |index: usize| {
+            let day = &input.days[index];
+            openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeAnnualGrowthWeather { calendar_date: day.identity.utc_date.clone(), day_index: index, source_year: super::v3_source_year(&input.days[0].identity.utc_date, &day.identity.utc_date).expect("year"), runtime_day_of_year: super::calendar(&day.identity.utc_date).expect("date").julian_day, temperature_max_c: day.growth_weather.temperature_max_c, temperature_min_c: day.growth_weather.temperature_min_c, radiation_mj_m2: day.growth_weather.radiation_mj_m2, monthly_temperature_max_c: day.growth_weather.monthly_temperature_max_c, monthly_temperature_min_c: day.growth_weather.monthly_temperature_min_c, soil_depth_m: input.hydraulics.subsurface.soil_depth_m, pmet_source: Some(super::v3_pmet_source(&day.pmet_atmosphere).expect("pmet")) }
+        };
+        let seal0 = DirectFrameExecutor::prepare_supplied_native_annual_biology(&frame, weather(0)).expect("day zero biology");
+        let packet0 = v3_day_packet(&input, 0, &seal0, &residue).expect("day zero packet");
+        let percolation = packet0.percolation_inputs.clone().expect("first-day percolation");
+        let subsurface = packet0.subsurface_compute_inputs.clone().expect("first-day subsurface");
+        let envelope0 = super::v3_day_envelope(&input, 0).expect("day zero envelope");
+        let result0 = executor.run_supplied_native_v3_daily_packet(&mut frame, &packet0, &envelope0, &seal0).expect("first committed day");
+        let sink0 = openwepp_hillslope_output::native_daily_sink::render_native_vegetated_daily_sink_v5(&result0).expect("first sink");
+        let context = DirectSuppliedNativeV3RestartContext { runfile_sha256: "a".repeat(64), supplied_sha256: crate::shared::sha256_bytes_hex(bytes), management_sha256: input.vegetated.management_sha256.clone(), sidecar_sha256: input.days[0].pmet_atmosphere.sidecar_sha256.clone(), committed_day_ordinal: 0, committed_day_interval_id: 1, committed_sink_sha256: crate::shared::sha256_bytes_hex(&sink0), committed_day_manifest_sha256: "b".repeat(64) };
+        let checkpoint = frame.serialize_supplied_native_v3_checkpoint(0, &context).expect("checkpoint");
+        let (mut restored, _) = initial_frame_v3(&input).expect("fresh qualified frame");
+        let native_daily = std::env::temp_dir().join(format!(
+            "openwepp-v5-biology-readback-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).expect("clock").as_nanos(),
+        ));
+        let expected_v5_request = crate::hillslope::supplied_native_publication::NativeDayPublication { native_daily: &native_daily, run_id: input.run_binding.run_id, day_ordinal: 0, day_interval_id: 1, utc_date: &input.days[0].identity.utc_date, supplied_json_sha256: &context.supplied_sha256, runfile_sha256: &context.runfile_sha256, supplied_pointer: "test", sink_bytes: &sink0, v4_parameters: None, v5_source: Some(&input), v2_source: None };
+        crate::hillslope::supplied_native_publication::publish_native_day(&expected_v5_request).expect("publish genuine day-zero V5");
+        let expected_v5 = crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&sink0, &context.committed_sink_sha256, &expected_v5_request).expect("typed V5 terminal");
+        // The V6 reader is exercised on exact renderer bytes, independently
+        // of the private checkpoint carrier.  Mutations are rehashed so this
+        // is semantic public readback, not a digest rejection.
+        let sink0_v6 = openwepp_hillslope_output::native_daily_sink::render_native_vegetated_daily_sink_v6(&result0).expect("first V6 sink");
+        let v6_daily = native_daily.join("v6");
+        let v6_request = crate::hillslope::supplied_native_publication::NativeDayPublication { native_daily: &v6_daily, sink_bytes: &sink0_v6, ..expected_v5_request.clone() };
+        crate::hillslope::supplied_native_publication::publish_native_day(&v6_request).expect("publish genuine day-zero V6");
+        crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&sink0_v6, &crate::shared::sha256_bytes_hex(&sink0_v6), &v6_request).expect("public V6 reader accepts genuine day zero");
+        let actual_v6: serde_json::Value = serde_json::from_slice(&sink0_v6).expect("actual V6");
+        for (ordinal, snapshot) in result0.inventory().receipt_snapshots().enumerate() {
+            let captured = &actual_v6["hydraulic_witness"]["hours"][ordinal];
+            let thermal = captured["thermal_post_state"].as_object().expect("thermal endpoint");
+            let litter = thermal["litter"].as_object().expect("thermal litter");
+            let original = &snapshot.thermal_poststate().litter;
+            assert_eq!(litter["total_water_kg_m2"].as_f64().expect("litter water").to_bits(), original.total_water.as_kg_m2().to_bits());
+            assert_eq!(litter["liquid_kg_m2"].as_f64().expect("litter liquid").to_bits(), original.liquid.as_kg_m2().to_bits());
+            assert_eq!(litter["ice_kg_m2"].as_f64().expect("litter ice").to_bits(), original.ice.as_kg_m2().to_bits());
+            assert_eq!(litter["enthalpy_j_m2"].as_f64().expect("litter enthalpy").to_bits(), original.enthalpy.as_j_m2().to_bits());
+            assert_eq!(litter["temperature_k"].as_f64().expect("litter temperature").to_bits(), original.temperature.as_kelvin().to_bits());
+            assert_eq!(captured["tile_drainage_after_m"].as_f64().expect("tile carry").to_bits(), snapshot.v6_tile_drainage_after_m().to_bits());
+            for (captured, original) in thermal["soil"].as_array().expect("thermal soil").iter().zip(&snapshot.thermal_poststate().soil) {
+                assert_eq!(captured["total_water_kg_m2"].as_f64().expect("soil water").to_bits(), original.total_water.as_kg_m2().to_bits());
+                assert_eq!(captured["enthalpy_j_m2"].as_f64().expect("soil enthalpy").to_bits(), original.enthalpy.as_j_m2().to_bits());
+                assert_eq!(captured["temperature_k"].as_f64().expect("soil temperature").to_bits(), original.temperature.as_kelvin().to_bits());
+            }
+            if ordinal == 23 {
+                for (captured, original) in actual_v6["hydraulic_witness"]["uptake"]["demand_scratch_m"].as_array().expect("demand scratch").iter().zip(snapshot.v6_demand_scratch_m().expect("original demand scratch")) {
+                    assert_eq!(captured.as_f64().expect("captured demand").to_bits(), original.to_bits());
+                }
+                for (captured, original) in actual_v6["hydraulic_witness"]["uptake"]["pre_swu_scratch_m"].as_array().expect("pre SWU scratch").iter().zip(snapshot.v6_pre_swu_scratch_m().expect("original pre SWU scratch")) {
+                    assert_eq!(captured.as_f64().expect("captured pre SWU").to_bits(), original.to_bits());
+                }
+            }
+        }
+        let demand = actual_v6["hydraulic_witness"]["uptake"]["demand_scratch_m"]
+            .as_array()
+            .expect("captured demand scratch");
+        let pre_swu = actual_v6["hydraulic_witness"]["uptake"]["pre_swu_scratch_m"]
+            .as_array()
+            .expect("captured pre SWU scratch");
+        let v5_uptake = actual_v6["vegetation"]["uptake"]
+            .as_array()
+            .expect("V5 uptake anchors");
+        assert_eq!(demand.len(), pre_swu.len());
+        assert_eq!(pre_swu.len(), v5_uptake.len());
+        let mut demand_pre_swu_differences = 0_usize;
+        let mut pre_swu_total_v5_bit_mismatches = 0_usize;
+        let mut recovered_pre_swu_bit_mismatches = 0_usize;
+        let mut demand_roundtrip_bit_mismatches = 0_usize;
+        let mut pre_swu_roundtrip_bit_mismatches = 0_usize;
+        for (layer, ((demand, pre_swu), anchor)) in demand.iter().zip(pre_swu).zip(v5_uptake).enumerate() {
+            let demand = demand.as_f64().expect("finite demand scratch");
+            let pre_swu = pre_swu.as_f64().expect("finite pre SWU scratch");
+            let late_pre_liquid_m = anchor["pre_liquid_kg_m2"]
+                .as_f64()
+                .expect("V5 pre-liquid anchor")
+                / 1000.0;
+            let captured_thermal_liquid_m = actual_v6["hydraulic_witness"]["hours"][23]
+                ["thermal_post_state"]["soil"][layer]["liquid_kg_m2"]
+                .as_f64()
+                .expect("captured thermal liquid")
+                / 1000.0;
+            let source_r0_m = percolation.layers[layer].residual_theta
+                * percolation.layers[layer].depth_m;
+            let canonical_anchor_m = captured_thermal_liquid_m.min(source_r0_m);
+            let original_pre_swu_total_m = canonical_anchor_m + pre_swu;
+            let recovered_pre_swu_m = late_pre_liquid_m - canonical_anchor_m;
+            demand_pre_swu_differences += usize::from(demand.to_bits() != pre_swu.to_bits());
+            pre_swu_total_v5_bit_mismatches += usize::from(
+                original_pre_swu_total_m.to_bits() != late_pre_liquid_m.to_bits(),
+            );
+            recovered_pre_swu_bit_mismatches +=
+                usize::from(recovered_pre_swu_m.to_bits() != pre_swu.to_bits());
+            demand_roundtrip_bit_mismatches +=
+                usize::from(demand.to_bits() != (demand * 1000.0 / 1000.0).to_bits());
+            pre_swu_roundtrip_bit_mismatches +=
+                usize::from(pre_swu.to_bits() != (pre_swu * 1000.0 / 1000.0).to_bits());
+        }
+        eprintln!(
+            "V6 stage measurement: demand_vs_pre_swu={demand_pre_swu_differences}/{}, pre_swu_total_vs_V5={pre_swu_total_v5_bit_mismatches}/{}, recovered_pre_swu_vs_original={recovered_pre_swu_bit_mismatches}/{}, demand_roundtrip={demand_roundtrip_bit_mismatches}/{}, pre_swu_roundtrip={pre_swu_roundtrip_bit_mismatches}/{}",
+            demand.len(), pre_swu.len(), pre_swu.len(), demand.len(), pre_swu.len()
+        );
+        let assert_v6_rejected = |value: serde_json::Value, expected_guard: &str| {
+            let changed = serde_json::to_vec(&value).expect("mutated V6 JSON");
+            let changed_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &changed, ..v6_request.clone() };
+            let error = crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&changed, &crate::shared::sha256_bytes_hex(&changed), &changed_request).expect_err("rehashed V6 semantic mutation must reject");
+            assert!(matches!(error, crate::hillslope::supplied_native_publication::NativeDayPublicationError::InvalidRequest(field) if field == expected_guard), "unexpected V6 guard: {error}");
+        };
+        let empty_hour = actual_v6["diagnostics"]["hourly"]
+            .as_array()
+            .expect("diagnostic hours")
+            .iter()
+            .position(|hour| hour["edges"].as_array().is_some_and(Vec::is_empty))
+            .expect("genuine empty gross plan");
+        assert!(actual_v6["diagnostics"]["hourly"][empty_hour]["edges"]
+            .as_array()
+            .expect("empty gross edges")
+            .is_empty());
+        let mut litter_copy = actual_v6.clone();
+        let original_litter_h = litter_copy["hydraulic_witness"]["hours"][0]
+            ["thermal_post_state"]["litter"]["enthalpy_j_m2"]
+            .as_f64()
+            .expect("litter enthalpy");
+        litter_copy["hydraulic_witness"]["hours"][0]["thermal_post_state"]["litter"]
+            ["enthalpy_j_m2"] = serde_json::json!(f64::from_bits(original_litter_h.to_bits() + 1));
+        assert_v6_rejected(litter_copy, "sink V6 transport litter copy");
+        let mut phase_cache = actual_v6.clone();
+        let original_liquid = phase_cache["hydraulic_witness"]["hours"][0]
+            ["thermal_post_state"]["soil"][0]["liquid_kg_m2"]
+            .as_f64()
+            .expect("phase liquid");
+        phase_cache["hydraulic_witness"]["hours"][0]["thermal_post_state"]["soil"][0]
+            ["liquid_kg_m2"] = serde_json::json!(f64::from_bits(original_liquid.to_bits() + 1));
+        assert_v6_rejected(phase_cache, "sink V6 state");
+        let mut empty_endpoint = actual_v6.clone();
+        let original_h = empty_endpoint["hydraulic_witness"]["hours"][empty_hour]
+            ["thermal_post_state"]["soil"][0]["enthalpy_j_m2"]
+            .as_f64()
+            .expect("empty thermal enthalpy");
+        empty_endpoint["hydraulic_witness"]["hours"][empty_hour]["thermal_post_state"]["soil"][0]
+            ["enthalpy_j_m2"] = serde_json::json!(f64::from_bits(original_h.to_bits() + 1));
+        assert_v6_rejected(empty_endpoint, "sink V6 empty transport endpoint");
+        let mut scratch = actual_v6.clone();
+        scratch["hydraulic_witness"]["uptake"]["demand_scratch_m"][0] = serde_json::json!(0.125);
+        assert_v6_rejected(scratch, "sink V6 uptake readback");
+        let mut compensated = actual_v6.clone();
+        let original = compensated["hydraulic_witness"]["uptake"]["pre_swu_scratch_m"][0].as_f64().expect("scratch");
+        let donor = compensated["hydraulic_witness"]["uptake"]["pre_swu_scratch_m"][1].as_f64().expect("scratch");
+        let delta = donor.min(original).min(0.000_001) / 2.0;
+        assert!(delta.is_finite() && delta > 0.0 && donor - delta >= 0.0 && original + delta >= 0.0, "bounded compensated scratch");
+        compensated["hydraulic_witness"]["uptake"]["pre_swu_scratch_m"][0] = serde_json::json!(original + delta);
+        compensated["hydraulic_witness"]["uptake"]["pre_swu_scratch_m"][1] = serde_json::json!(donor - delta);
+        assert_eq!((original + donor).to_bits(), ((original + delta) + (donor - delta)).to_bits(), "reported two-layer sum remains exact");
+        assert_v6_rejected(compensated, "sink V6 uptake readback");
+        let mut tile = actual_v6.clone();
+        tile["hydraulic_witness"]["hours"][0]["tile_drainage_after_m"] = serde_json::json!(-0.0);
+        assert_v6_rejected(tile, "sink V6 tile carry");
+        let mut extra = actual_v6.clone();
+        extra["hydraulic_witness"]["hours"][0]["receipt_extra"]["inward_snow_drain_mass_kg_m2"] = serde_json::json!(1.0);
+        assert_v6_rejected(extra, "sink V6 receipt");
+        let mut signed_zero_extra = actual_v6.clone();
+        signed_zero_extra["hydraulic_witness"]["hours"][0]["receipt_extra"]["inward_snow_drain_mass_kg_m2"] = serde_json::json!(-0.0);
+        assert_v6_rejected(signed_zero_extra, "sink V6 receipt");
+        let mut identity = actual_v6.clone();
+        identity["hydraulic_witness"]["hours"].as_array_mut().expect("hours").swap(0, 1);
+        assert_v6_rejected(identity, "sink V6 hour");
+        let mut precedence = actual_v6.clone();
+        precedence["hydraulic_witness"]["hours"][0]["receipt_extra"]["accepted_steps"] = serde_json::json!(1);
+        precedence["hydraulic_witness"]["hours"][1]["hour_ordinal"] = serde_json::json!(0);
+        assert_v6_rejected(precedence, "sink V6 hour");
+        let mut interval_precedence = actual_v6.clone();
+        interval_precedence["hydraulic_witness"]["hours"][0]["receipt_extra"]["accepted_steps"] = serde_json::json!(1);
+        let interval = interval_precedence["hydraulic_witness"]["hours"][1]["interval_id"]
+            .as_u64()
+            .expect("hour-one interval");
+        interval_precedence["hydraulic_witness"]["hours"][1]["interval_id"] =
+            serde_json::json!(interval + 1);
+        assert_v6_rejected(interval_precedence, "sink V6 hourly join");
+        let mut unknown = actual_v6.clone();
+        unknown["hydraulic_witness"]["hours"][0]["receipt_extra"]["accepted_steps"] = serde_json::json!(1);
+        assert_v6_rejected(unknown, "sink V6 receipt");
+        let assert_v5_rejected = |value: &serde_json::Value, expected_guard: &str| {
+            let changed = serde_json::to_vec(value).expect("mutated V5 JSON");
+            let changed_request = crate::hillslope::supplied_native_publication::NativeDayPublication {
+                sink_bytes: &changed,
+                ..expected_v5_request.clone()
+            };
+            let error = crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(
+                &changed, &crate::shared::sha256_bytes_hex(&changed), &changed_request,
+            ).expect_err("rehashed V5 semantic mutation must reject");
+            assert!(matches!(error, crate::hillslope::supplied_native_publication::NativeDayPublicationError::InvalidRequest(field) if field == expected_guard), "unexpected V5 guard: {error}");
+        };
+        let authentic_v5: serde_json::Value = serde_json::from_slice(&sink0).expect("actual V5");
+        // Frozen V5 proves the capture seam is necessary, but not a measured
+        // loss of any particular original bit: it contains neither the
+        // post-thermal endpoint nor the two native-depth PMET/SWU stages.
+        assert!(authentic_v5.pointer("/hydraulic_witness").is_none());
+        assert!(authentic_v5.pointer("/vegetation/uptake/0/demand_scratch_m").is_none());
+        assert!(authentic_v5.pointer("/vegetation/uptake/0/pre_swu_scratch_m").is_none());
+        // Finite, well-shaped substitutions must fail the independent source
+        // and pure-equation joins even after digest authentication succeeds.
+        for path in ["/vegetation/weather/temperature_max_c", "/vegetation/initial_source/state/live_biomass_kg_m2", "/vegetation/pmet/pressure_kpa", "/vegetation/pmet/source/latitude_degrees", "/vegetation/pmet/source/elevation_m", "/vegetation/pmet/source/dew_point_c", "/vegetation/pmet/source/wind10m_m_s"] {
+            let mut changed = authentic_v5.clone();
+            let field = changed.pointer_mut(path).expect("published biology primitive");
+            *field = serde_json::json!(field.as_f64().expect("finite primitive") + 0.125);
+            assert_v5_rejected(&changed, "sink V5 biology readback");
+        }
+        let mut changed_lineage = authentic_v5.clone();
+        changed_lineage["vegetation"]["pmet"]["witness_id"] = serde_json::json!("foreign-sidecar-witness");
+        assert_v5_rejected(&changed_lineage, "sink V5 biology readback");
+        let mut changed_post = authentic_v5.clone();
+        let altered_biomass = changed_post["vegetation"]["post"]["live_biomass_kg_m2"].as_f64().expect("post biomass") + 0.001;
+        changed_post["vegetation"]["post"]["live_biomass_kg_m2"] = serde_json::json!(altered_biomass);
+        changed_post["next_day_seed"]["state"]["live_biomass_kg_m2"] = serde_json::json!(altered_biomass);
+        changed_post["vegetation"]["actual_biomass_delta_kg_m2"] = serde_json::json!(altered_biomass - changed_post["vegetation"]["prior"]["live_biomass_kg_m2"].as_f64().expect("prior biomass"));
+        assert_v5_rejected(&changed_post, "sink V5 biology readback");
+        // The public grammar intentionally accepts this finite retained
+        // primitive. Rehash it and prove Direct's private full-history join
+        // rejects it atomically before owner installation.
+        let mut material_history_alias = authentic_v5.clone();
+        let original_material_dry_mass = material_history_alias["material"]["days"][0]["after"]["dry_mass_kg_m2"].as_f64().expect("actual material dry mass");
+        material_history_alias["material"]["days"][0]["after"]["dry_mass_kg_m2"] = serde_json::json!(original_material_dry_mass + 0.125);
+        let material_history_alias_bytes = serde_json::to_vec(&material_history_alias).expect("rehashed material V5 JSON");
+        let rehashed_material_sink_sha256 = crate::shared::sha256_bytes_hex(&material_history_alias_bytes);
+        let material_history_alias_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &material_history_alias_bytes, ..expected_v5_request.clone() };
+        assert!(
+            crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(
+                &material_history_alias_bytes,
+                &rehashed_material_sink_sha256,
+                &material_history_alias_request,
+            )
+            .is_err(),
+            "standalone public material history must reject a coherent rehashed dry-mass forgery"
+        );
+        let mut genesis_alias = authentic_v5.clone();
+        let raw_width = genesis_alias["material"]["genesis"]["raw_width_m"]
+            .as_f64()
+            .expect("published source raw width");
+        genesis_alias["material"]["genesis"]["raw_width_m"] = serde_json::json!(raw_width + 0.125);
+        let genesis_alias_bytes = serde_json::to_vec(&genesis_alias).expect("rehashed genesis V5 JSON");
+        let genesis_alias_request = crate::hillslope::supplied_native_publication::NativeDayPublication {
+            sink_bytes: &genesis_alias_bytes,
+            ..expected_v5_request.clone()
+        };
+        assert!(
+            crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(
+                &genesis_alias_bytes,
+                &crate::shared::sha256_bytes_hex(&genesis_alias_bytes),
+                &genesis_alias_request,
+            )
+            .is_err(),
+            "fresh parsed management genesis must reject a coherent rehashed source primitive"
+        );
+        // These finite, internally well-shaped changes used to pass the public
+        // grammar.  The standalone reader must reconstruct them from fresh
+        // source and canonical material primitives, without a private owner.
+        for path in [
+            "/material/days/0/tave_c",
+            "/material/days/0/precipitation_m",
+            "/material/days/0/wcf_cells/0/above_residual_liquid_m",
+            "/material/days/0/flat_receiver/mass_kg_m2",
+            "/material/days/0/operations/0/rate_per_day",
+        ] {
+            let mut changed = authentic_v5.clone();
+            let primitive = changed
+                .pointer_mut(path)
+                .expect("published material reconstruction primitive");
+            *primitive = serde_json::json!(primitive.as_f64().expect("finite primitive") + 0.125);
+            assert_v5_rejected(&changed, "sink V5 material history readback");
+        }
+        // Litter ice has no soil-phase cache alias: this is a domain-valid
+        // signed-zero change that reaches the public material prestate join.
+        let mut initial_state_signed_zero = authentic_v5.clone();
+        assert_eq!(
+            initial_state_signed_zero["initial_state"]["litter"]["ice_kg_m2"].as_f64(),
+            Some(0.0)
+        );
+        initial_state_signed_zero["initial_state"]["litter"]["ice_kg_m2"] = serde_json::json!(-0.0_f64);
+        assert_v5_rejected(
+            &initial_state_signed_zero,
+            "sink V5 material history readback",
+        );
+        let mut wrong_area = authentic_v5.clone();
+        wrong_area["binding"]["area_m2"] = serde_json::json!(input.run_binding.area_m2 + 1.0);
+        assert_v5_rejected(&wrong_area, "sink V5 source envelope");
+        let mut negative_radiation = authentic_v5.clone();
+        negative_radiation["vegetation"]["weather"]["radiation_mj_m2"] = serde_json::json!(-1.0);
+        assert_v5_rejected(&negative_radiation, "sink V5 growth weather");
+        for key in ["requests", "rain_receipts"] {
+            let mut null_entries = authentic_v5.clone();
+            null_entries[key] = serde_json::json!(vec![serde_json::Value::Null; 24]);
+            assert_v5_rejected(&null_entries, "sink V5 envelope");
+            let mut unknown_field = authentic_v5.clone();
+            unknown_field[key][0]["unexpected_custody"] = serde_json::json!(true);
+            assert_v5_rejected(&unknown_field, "sink V5 envelope");
+        }
+        // The frozen V3 receipt is positive JSON zero. The canonical typed
+        // envelope rejects signed-zero mass before source-tuple comparison.
+        let mut signed_zero_receipt = authentic_v5.clone();
+        signed_zero_receipt["rain_receipts"][0]["mass_kg_m2"] = serde_json::json!(-0.0);
+        assert_v5_rejected(&signed_zero_receipt, "sink V5 envelope");
+        let mut missing_state_field = authentic_v5.clone();
+        missing_state_field["initial_state"]["litter"]
+            .as_object_mut()
+            .expect("actual V5 litter")
+            .remove("temperature_k");
+        assert_v5_rejected(&missing_state_field, "sink V5 native accounting");
+        let mut unknown_state_field = authentic_v5.clone();
+        unknown_state_field["final_state"]["soil"][0]["foreign_state"] = serde_json::json!(true);
+        assert_v5_rejected(&unknown_state_field, "sink V5 native accounting");
+        let mut truncated_hours = authentic_v5.clone();
+        truncated_hours["diagnostics"]["hourly"]
+            .as_array_mut()
+            .expect("actual V5 hourly")
+            .pop();
+        assert_v5_rejected(&truncated_hours, "sink V5 native accounting");
+        let mut phase_cache = authentic_v5.clone();
+        phase_cache["final_state"]["soil"][0]["liquid_kg_m2"] = serde_json::json!(0.0);
+        assert_v5_rejected(&phase_cache, "sink V5 native accounting");
+        // Native-state typed domains permit signed zero, so this reaches the
+        // recursive bitwise chronology join rather than a parser guard.
+        assert_eq!(authentic_v5["diagnostics"]["hourly"][0]["pre_state"]["litter"]["ice_kg_m2"].as_f64(), Some(0.0));
+        let mut signed_zero_state = authentic_v5.clone();
+        signed_zero_state["diagnostics"]["hourly"][0]["pre_state"]["litter"]["ice_kg_m2"] = serde_json::json!(-0.0);
+        assert_v5_rejected(&signed_zero_state, "sink V5 native accounting");
+        // Rehash well-formed numeric substitutions.  These exercise the V5
+        // reader's receipt/edge/partition/footer reconstruction, rather than
+        // merely its closed-object grammar.
+        let mut partition_alias = authentic_v5.clone();
+        partition_alias["diagnostics"]["wb14_partitions"][0]["ingress_kg_m2"] = serde_json::json!(0.125);
+        assert_v5_rejected(&partition_alias, "sink V5 native accounting");
+        let mut ledger_alias = authentic_v5.clone();
+        ledger_alias["diagnostics"]["hourly"][0]["ledger"]["q_sw_j_m2"] = serde_json::json!(1.0);
+        ledger_alias["authoritative"]["q_sw_j_m2"] = serde_json::json!(1.0);
+        assert_v5_rejected(&ledger_alias, "sink V5 native accounting");
+        let mut edge_alias = authentic_v5.clone();
+        {
+            let edge = edge_alias["diagnostics"]["hourly"]
+                .as_array_mut()
+                .expect("actual V5 hours")
+                .iter_mut()
+                .find_map(|hour| hour["edges"].as_array_mut().and_then(|edges| edges.first_mut()))
+                .expect("actual V5 plant/hydraulic edge");
+            let mass = edge["mass_kg_m2"].as_f64().expect("finite actual V5 edge mass");
+            edge["mass_kg_m2"] = serde_json::json!(mass + 0.125);
+        }
+        assert_v5_rejected(&edge_alias, "sink V5 native accounting");
+        let mut footer_alias = authentic_v5.clone();
+        footer_alias["residuals"]["energy_j_m2"] = serde_json::json!(1.0);
+        assert_v5_rejected(&footer_alias, "sink V5 native accounting");
+        let mut phase_cardinality = authentic_v5.clone();
+        phase_cardinality["diagnostics"]["hourly"][0]["soil_melt_kg_m2"]
+            .as_array_mut()
+            .expect("actual V5 phase array")
+            .push(serde_json::json!(0.0));
+        assert_v5_rejected(&phase_cardinality, "sink V5 native accounting");
+        let mut negative_mass = authentic_v5.clone();
+        negative_mass["diagnostics"]["hourly"][0]["ledger"]["liquid_in_kg_m2"] = serde_json::json!(-0.125);
+        assert_v5_rejected(&negative_mass, "sink V5 native accounting");
+        let mut layer_phase = authentic_v5.clone();
+        layer_phase["diagnostics"]["hourly"][0]["transport_soil_melt_kg_m2"][0] = serde_json::json!(0.125);
+        assert_v5_rejected(&layer_phase, "sink V5 native accounting");
+        let mut uptake_id = authentic_v5.clone();
+        uptake_id["vegetation"]["uptake"][0]["receiver_id"] = serde_json::json!("foreign-plant");
+        assert_v5_rejected(&uptake_id, "sink V5 native accounting");
+        let mut uptake_enthalpy = authentic_v5.clone();
+        uptake_enthalpy["vegetation"]["uptake"][0]["plant_enthalpy_j_m2"] = serde_json::json!(1.0);
+        assert_v5_rejected(&uptake_enthalpy, "sink V5 native accounting");
+        let mut uptake_negative_zero = authentic_v5.clone();
+        let zero_row = uptake_negative_zero["vegetation"]["uptake"].as_array_mut().expect("uptake")
+            .iter_mut().find(|row| row["actual_uptake_m"].as_f64() == Some(0.0)).expect("unrooted zero row");
+        zero_row["actual_uptake_m"] = serde_json::json!(-0.0_f64);
+        assert_v5_rejected(&uptake_negative_zero, "sink V5 native accounting");
+        let mut compensated_radiation = authentic_v5.clone();
+        let first = compensated_radiation["diagnostics"]["hourly"][0]["ledger"]["q_sw_j_m2"].as_f64().expect("actual V5 qsw first");
+        let second = compensated_radiation["diagnostics"]["hourly"][1]["ledger"]["q_sw_j_m2"].as_f64().expect("actual V5 qsw second");
+        compensated_radiation["diagnostics"]["hourly"][0]["ledger"]["q_sw_j_m2"] = serde_json::json!(first + 0.125);
+        compensated_radiation["diagnostics"]["hourly"][1]["ledger"]["q_sw_j_m2"] = serde_json::json!(second - 0.125);
+        assert_v5_rejected(&compensated_radiation, "sink V5 native accounting");
+        let expected_supplied_receipt_ids = input.days[0].rain_receipts.iter().map(|receipt| receipt.receipt_id.clone()).collect::<std::collections::BTreeSet<_>>();
+        let expected_precipitation_m = input.days[0].rain_receipts.iter().map(|receipt| receipt.mass_kg_m2).sum::<f64>() / 1000.0;
+        let restore_inputs = DirectSuppliedNativeV3RestoreInputs { percolation: &percolation, subsurface: &subsurface, expected_v5: &expected_v5, expected_supplied_receipt_ids: &expected_supplied_receipt_ids, expected_precipitation_m, next_day_date: &input.days[1].identity.utc_date, residue_seed: &residue };
+        let assert_rejected = |candidate: &mut openwepp_hillslope_orchestrator::DirectRunFrame, bytes: &[u8], expected| {
+            let before = candidate.clone();
+            let before_debug = format!("{before:#?}");
+            assert_eq!(candidate.restore_supplied_native_v3_checkpoint_bytes(0, bytes, &context, &restore_inputs), Err(expected));
+            assert_eq!(format!("{candidate:#?}"), before_debug, "failed restore must preserve every fresh-owner bit, including signed zero");
+            assert_eq!(*candidate, before, "failed restore must preserve the complete fresh owner");
+        };
+        // These byte edits preserve the serializer's declared object order.
+        // They therefore exercise the semantic guards after canonical decoding.
+        let altered_genesis = replace_canonical_number_after(checkpoint.as_bytes(), "\"genesis\":{", "\"cover_coefficient\":", "0.125");
+        let altered_genesis = replace_canonical_number_after(&altered_genesis, "\"event\":{", "\"cover_coefficient\":", "0.125");
+        assert_rejected(&mut restored, &altered_genesis, DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.source_material" });
+        let altered_hydraulics = replace_canonical_number_after(checkpoint.as_bytes(), "\"hydraulic_references\":[{", "\"theta_m\":", "0.0");
+        assert_rejected(&mut restored, &altered_hydraulics, DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.source_material" });
+        let material_json: serde_json::Value = serde_json::from_slice(checkpoint.as_bytes()).expect("checkpoint JSON");
+        for key in [
+            "source_flat_mass_after_kg_m2", "dry_mass_before_kg_m2", "dry_mass_after_kg_m2",
+            "projection_residual_kg_m2", "mass_residual_kg_m2", "energy_residual_j_m2",
+            "depth_before_m", "depth_after_m", "donor_temperature_k",
+            "donor_specific_heat_j_kg_k", "dry_density_kg_m3",
+            "dry_heat_capacity_before_j_m2_k", "dry_heat_capacity_after_j_m2_k",
+        ] {
+            let original = material_json["material"]["days"][0]["event"]["report"][key].as_f64().expect("dry report scalar");
+            let altered = replace_canonical_number_after(checkpoint.as_bytes(), "\"report\":{", &format!("\"{key}\":"), &(original + 0.125).to_string());
+            assert_rejected(&mut restored, &altered, DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.dry_report" });
+        }
+        for key in ["source_dry_mass_before_kg_m2", "source_dry_mass_after_kg_m2"] {
+            let original = material_json["material"]["days"][0]["event"]["report"]["event"][key].as_f64().expect("source dry scalar");
+            let altered = replace_canonical_number_after(checkpoint.as_bytes(), "\"report\":{", &format!("\"{key}\":"), &(original + 0.125).to_string());
+            assert_rejected(&mut restored, &altered, DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.dry_report" });
+        }
+        for key in ["raw_dead_root_kg_m2", "raw_buried_kg_m2"] {
+            let original = material_json["material"][key].as_f64().expect("raw source alias");
+            let altered = replace_canonical_number_after(checkpoint.as_bytes(), "\"material\":{", &format!("\"{key}\":"), &(original + 0.125).to_string());
+            assert_rejected(&mut restored, &altered, DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.genesis" });
+        }
+        let tmax = material_json.pointer("/material/days/0/temperature_max_c").and_then(serde_json::Value::as_f64).expect("material Tmax");
+        let tmin = material_json.pointer("/material/days/0/temperature_min_c").and_then(serde_json::Value::as_f64).expect("material Tmin");
+        let same_mean_temperature = replace_canonical_number_after(checkpoint.as_bytes(), "\"days\":[{", "\"temperature_max_c\":", &(tmax + 0.5).to_string());
+        let same_mean_temperature = replace_canonical_number_after(&same_mean_temperature, "\"days\":[{", "\"temperature_min_c\":", &(tmin - 0.5).to_string());
+        assert_eq!((tmax + tmin).to_bits(), ((tmax + 0.5) + (tmin - 0.5)).to_bits(), "mutation retains displayed mean");
+        assert_rejected(&mut restored, &same_mean_temperature, DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.source_material" });
+        let altered_recurrence_genesis = replace_canonical_number_after(checkpoint.as_bytes(), "\"material\":{\"initial_pools\":", "\"total_kg_m2\":", "-0.0");
+        assert_rejected(&mut restored, &altered_recurrence_genesis, DirectRuntimeError::DirectDomainViolation { field: "native_material.history_prefix" });
+        let signed_zero_terminal = replace_canonical_number_after(checkpoint.as_bytes(), "\"plant_water_stress_bits\":", "\"plant_water_stress_bits\":", "9223372036854775808");
+        assert_rejected(&mut restored, &signed_zero_terminal, DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.terminal_witness" });
+        let duplicate_receipt = duplicate_first_canonical_string(checkpoint.as_bytes(), "\"supplied_receipt_ids\":[");
+        assert_rejected(&mut restored, &duplicate_receipt, DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.terminal_witness" });
+        for field in ["flat_dry_residue_custody_ids", "dry_residue_custody_ids"] {
+            let malformed = mutate_canonical_consumer_ids(checkpoint.as_bytes(), field, |ids| {
+                ids.push(ids[0].clone());
+            });
+            let guard = if field == "flat_dry_residue_custody_ids" {
+                "native-ground checkpoint flat dry residue lineage"
+            } else {
+                "native-ground checkpoint dry residue lineage"
+            };
+            assert_rejected(&mut restored, &malformed, DirectRuntimeError::NativeGroundAdmission(
+                openwepp_hillslope_orchestrator::NativeGroundError::Invalid(guard),
+            ));
+        }
+        let omitted_flat = mutate_canonical_consumer_ids(checkpoint.as_bytes(), "flat_dry_residue_custody_ids", Vec::clear);
+        assert_rejected(&mut restored, &omitted_flat, DirectRuntimeError::NativeGroundAdmission(
+            openwepp_hillslope_orchestrator::NativeGroundError::Invalid("native-ground checkpoint flat dry residue lineage"),
+        ));
+        let wrong_flat = mutate_canonical_consumer_ids(checkpoint.as_bytes(), "flat_dry_residue_custody_ids", |ids| {
+            ids[0].clone_from(&expected_v5.root_receiver_id);
+        });
+        assert_rejected(&mut restored, &wrong_flat, DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.terminal_witness" });
+        let omitted_receiver = mutate_canonical_consumer_ids(checkpoint.as_bytes(), "dry_residue_custody_ids", |ids| {
+            ids.retain(|id| id != &expected_v5.root_receiver_id);
+        });
+        assert_rejected(&mut restored, &omitted_receiver, DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.terminal_witness" });
+        let foreign_receiver = mutate_canonical_consumer_ids(checkpoint.as_bytes(), "dry_residue_custody_ids", |ids| {
+            ids.push("foreign-material-receiver".to_owned());
+            ids.sort();
+        });
+        assert_rejected(&mut restored, &foreign_receiver, DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.terminal_witness" });
+        for index in ["-0.0", "-1.0", "0.5", "4294967296.0"] {
+            let altered_wcf = replace_canonical_number_after(checkpoint.as_bytes(), "\"wcf_cells\":[[", "\"wcf_cells\":[[", index);
+            assert_rejected(&mut restored, &altered_wcf, DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.wcf" });
+        }
+        for retired in ["water", "subsurface_layers"] {
+            let original = std::str::from_utf8(checkpoint.as_bytes()).expect("checkpoint UTF-8");
+            let altered = format!("{{\"{retired}\":{{}},{rest}", rest = &original[1..]);
+            assert_rejected(&mut restored, altered.as_bytes(), DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.deserialize" });
+        }
+        let altered_receiver = replace_canonical_number_after(checkpoint.as_bytes(), "\"receivers\":{", "\"flat_mass\":", "0.0");
+        assert_rejected(&mut restored, &altered_receiver, DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.receiver_join" });
+        let zero_root_export = replace_canonical_number_after(checkpoint.as_bytes(), "\"material\":{", "\"root_export_kg_m2\":", "0.0");
+        assert_rejected(&mut restored, &zero_root_export, DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.receiver_export" });
+        let zero_buried_export = replace_canonical_number_after(checkpoint.as_bytes(), "\"material\":{", "\"buried_export_kg_m2\":", "0.0");
+        assert_rejected(&mut restored, &zero_buried_export, DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.receiver_export" });
+        let root_operation_mismatch = replace_canonical_number_after(checkpoint.as_bytes(), "\"report\":{", "\"root_physical_loss_kg_m2\":", "0.0");
+        let root_operation_mismatch = replace_canonical_number_after(&root_operation_mismatch, "\"root_receiver\":{", "\"mass_kg_m2\":", "0.0");
+        let root_operation_mismatch = replace_canonical_number_after(&root_operation_mismatch, "\"receivers\":{", "\"root_mass\":", "0.0");
+        assert_rejected(&mut restored, &root_operation_mismatch, DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.receiver_operation" });
+        let displayed_factor = replace_canonical_number_after(checkpoint.as_bytes(), "\"days\":[{", "\"temperature_factor\":", "0.0");
+        assert_rejected(&mut restored, &displayed_factor, DirectRuntimeError::DirectDomainViolation { field: "native_material.v3_checkpoint.environment" });
+        let bad_precipitation_inputs = DirectSuppliedNativeV3RestoreInputs { percolation: &percolation, subsurface: &subsurface, expected_v5: &expected_v5, expected_supplied_receipt_ids: &expected_supplied_receipt_ids, expected_precipitation_m: expected_precipitation_m + 0.001, next_day_date: &input.days[1].identity.utc_date, residue_seed: &residue };
+        let before_precipitation = restored.clone();
+        let before_precipitation_debug = format!("{before_precipitation:#?}");
+        assert_eq!(restored.restore_supplied_native_v3_checkpoint_bytes(0, checkpoint.as_bytes(), &context, &bad_precipitation_inputs), Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.source_material" }));
+        assert_eq!(format!("{restored:#?}"), before_precipitation_debug);
+        assert_eq!(restored, before_precipitation);
+        let mut terminal_mutation = expected_v5.clone();
+        terminal_mutation.final_water_stress = 0.0;
+        let (mut terminal_rejected, _) = initial_frame_v3(&input).expect("fresh witness frame");
+        assert!(terminal_rejected.restore_supplied_native_v3_checkpoint_bytes(0, checkpoint.as_bytes(), &context, &DirectSuppliedNativeV3RestoreInputs { percolation: &percolation, subsurface: &subsurface, expected_v5: &terminal_mutation, expected_supplied_receipt_ids: &expected_supplied_receipt_ids, expected_precipitation_m, next_day_date: &input.days[1].identity.utc_date, residue_seed: &residue }).is_err(), "V5 terminal mutation must fail before owner replacement");
+        // Keep the direct private restore boundary independently exercised.
+        // Public admission rejects the JSON forgery above; this typed mutation
+        // proves the owner comparison itself remains atomic if a future caller
+        // reaches it with an otherwise authenticated expected witness.
+        let mut material_terminal = expected_v5.clone();
+        material_terminal.material_history.days[0].after.dry_mass_kg_m2 += 0.125;
+        let (mut material_rejected, _) = initial_frame_v3(&input).expect("fresh material witness frame");
+        let material_before = material_rejected.clone();
+        let material_before_debug = format!("{material_before:#?}");
+        assert_eq!(
+            material_rejected.restore_supplied_native_v3_checkpoint_bytes(
+                0,
+                checkpoint.as_bytes(),
+                &context,
+                &DirectSuppliedNativeV3RestoreInputs {
+                    percolation: &percolation,
+                    subsurface: &subsurface,
+                    expected_v5: &material_terminal,
+                    expected_supplied_receipt_ids: &expected_supplied_receipt_ids,
+                    expected_precipitation_m,
+                    next_day_date: &input.days[1].identity.utc_date,
+                    residue_seed: &residue,
+                },
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v3.checkpoint.terminal_witness"
+            })
+        );
+        assert_eq!(format!("{material_rejected:#?}"), material_before_debug);
+        assert_eq!(material_rejected, material_before);
+        restored.restore_supplied_native_v3_checkpoint_bytes(0, checkpoint.as_bytes(), &context, &DirectSuppliedNativeV3RestoreInputs { percolation: &percolation, subsurface: &subsurface, expected_v5: &expected_v5, expected_supplied_receipt_ids: &expected_supplied_receipt_ids, expected_precipitation_m, next_day_date: &input.days[1].identity.utc_date, residue_seed: &residue }).expect("fresh restore");
+        let run_day_two = |candidate: &mut openwepp_hillslope_orchestrator::DirectRunFrame| { let seal = DirectFrameExecutor::prepare_supplied_native_annual_biology(candidate, weather(1)).expect("day one biology"); let packet = v3_day_packet(&input, 1, &seal, &residue).expect("day one packet"); let envelope = super::v3_day_envelope(&input, 1).expect("day one envelope"); let result = executor.run_supplied_native_v3_daily_packet(candidate, &packet, &envelope, &seal).expect("day one commit"); (openwepp_hillslope_output::native_daily_sink::render_native_vegetated_daily_sink_v5(&result).expect("day one V5 sink"), openwepp_hillslope_output::native_daily_sink::render_native_vegetated_daily_sink_v6(&result).expect("day one V6 sink")) };
+        let (uninterrupted_day_two, uninterrupted_v6_day_two) = run_day_two(&mut frame);
+        let (restored_day_two, restored_v6_day_two) = run_day_two(&mut restored);
+        assert_eq!(uninterrupted_day_two, restored_day_two);
+        assert_eq!(uninterrupted_v6_day_two, restored_v6_day_two);
+        // This is the public D1 positive: unlike the checkpoint restore above,
+        // admission must reconstruct both material days from the immutable D0
+        // daily final state and fresh source, with no owner available.
+        let day_one_request = crate::hillslope::supplied_native_publication::NativeDayPublication {
+            native_daily: &native_daily,
+            run_id: input.run_binding.run_id,
+            day_ordinal: 1,
+            day_interval_id: 2,
+            utc_date: &input.days[1].identity.utc_date,
+            supplied_json_sha256: &context.supplied_sha256,
+            runfile_sha256: &context.runfile_sha256,
+            supplied_pointer: "test",
+            sink_bytes: &restored_day_two,
+            v4_parameters: None,
+            v5_source: Some(&input), v2_source: None,
+        };
+        crate::hillslope::supplied_native_publication::publish_native_day(&day_one_request)
+            .expect("publish genuine day-one V5 with public material history");
+        let v6_day_one_request = crate::hillslope::supplied_native_publication::NativeDayPublication { native_daily: &v6_daily, sink_bytes: &restored_v6_day_two, ..day_one_request.clone() };
+        crate::hillslope::supplied_native_publication::publish_native_day(&v6_day_one_request).expect("publish genuine day-one V6 with public D0");
+        crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&restored_v6_day_two, &crate::shared::sha256_bytes_hex(&restored_v6_day_two), &v6_day_one_request).expect("public V6 reader re-admits genuine D1 against D0 V6");
+        // Rehash a semantically forged D0 and its manifest.  D1 must still
+        // refuse the predecessor through public readback rather than trusting
+        // a digest/manifest pair.
+        let v6_dir = v6_daily.join(input.run_binding.run_id.to_string()).join("lane-000");
+        let v6_d0 = v6_dir.join("day-1.json");
+        let v6_d0_manifest = v6_dir.join("day-1.manifest.json");
+        let original_d0 = std::fs::read(&v6_d0).expect("genuine V6 D0");
+        let original_manifest = std::fs::read(&v6_d0_manifest).expect("genuine V6 D0 manifest");
+        let mut forged_d0: serde_json::Value = serde_json::from_slice(&original_d0).expect("V6 D0 JSON");
+        forged_d0["hydraulic_witness"]["uptake"]["demand_scratch_m"][0] = serde_json::json!(0.125);
+        let forged_d0 = serde_json::to_vec(&forged_d0).expect("forged V6 D0");
+        let mut forged_manifest: serde_json::Value = serde_json::from_slice(&original_manifest).expect("V6 D0 manifest JSON");
+        forged_manifest["sink_sha256"] = serde_json::json!(crate::shared::sha256_bytes_hex(&forged_d0));
+        let forged_manifest = serde_json::to_vec(&forged_manifest).expect("rehashed V6 D0 manifest");
+        std::fs::write(&v6_d0, &forged_d0).expect("install forged D0");
+        std::fs::write(&v6_d0_manifest, &forged_manifest).expect("install forged manifest");
+        assert!(crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&restored_v6_day_two, &crate::shared::sha256_bytes_hex(&restored_v6_day_two), &v6_day_one_request).is_err(), "D1 public readback rejects rehashed forged V6 D0");
+        std::fs::write(&v6_d0, &original_d0).expect("restore genuine D0");
+        std::fs::write(&v6_d0_manifest, &original_manifest).expect("restore genuine manifest");
+        crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&restored_v6_day_two, &crate::shared::sha256_bytes_hex(&restored_v6_day_two), &v6_day_one_request).expect("restored genuine D0 permits genuine D1");
+        let daily_dir = native_daily.join(input.run_binding.run_id.to_string()).join("lane-000");
+        let d0_sink = daily_dir.join("day-1.json");
+        let d0_manifest = daily_dir.join("day-1.manifest.json");
+        let d1_sink = daily_dir.join("day-2.json");
+        let d1_manifest = daily_dir.join("day-2.manifest.json");
+        let genuine_d0 = std::fs::read(&d0_sink).expect("genuine D0");
+        let genuine_d0_manifest = std::fs::read(&d0_manifest).expect("genuine D0 manifest");
+        let genuine_d1 = std::fs::read(&d1_sink).expect("genuine D1");
+        let genuine_d1_manifest = std::fs::read(&d1_manifest).expect("genuine D1 manifest");
+        // Change D0's transition and mirror it into D1's retained prefix;
+        // update D0's manifest hash so no superficial digest join can reject it.
+        let mut forged_d0: serde_json::Value = serde_json::from_slice(&genuine_d0).expect("D0 JSON");
+        let rate = forged_d0["material"]["days"][0]["operations"][0]["rate_per_day"].as_f64().expect("rate");
+        forged_d0["material"]["days"][0]["operations"][0]["rate_per_day"] = serde_json::json!(rate + 0.125);
+        let forged_d0 = serde_json::to_vec(&forged_d0).expect("forged D0 bytes");
+        let mut forged_manifest: serde_json::Value = serde_json::from_slice(&genuine_d0_manifest).expect("D0 manifest JSON");
+        forged_manifest["sink_sha256"] = serde_json::json!(crate::shared::sha256_bytes_hex(&forged_d0));
+        let forged_manifest = serde_json::to_vec(&forged_manifest).expect("matching D0 manifest");
+        let mut forged_d1: serde_json::Value = serde_json::from_slice(&genuine_d1).expect("D1 JSON");
+        forged_d1["material"]["days"][0]["operations"][0]["rate_per_day"] = serde_json::json!(rate + 0.125);
+        let forged_d1 = serde_json::to_vec(&forged_d1).expect("coherent D1 prefix");
+        std::fs::write(&d0_sink, &forged_d0).expect("install forged D0");
+        std::fs::write(&d0_manifest, &forged_manifest).expect("install matching D0 manifest");
+        let forged_d1_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &forged_d1, ..day_one_request.clone() };
+        let error = crate::hillslope::supplied_native_publication::publish_native_day(&forged_d1_request).expect_err("source-bound material reader rejects coherent D0/D1 forgery");
+        assert!(matches!(error, crate::hillslope::supplied_native_publication::NativeDayPublicationError::InvalidRequest("sink V5 material history readback")), "unexpected coherent-prefix guard: {error}");
+        assert_eq!(std::fs::read(&d1_sink).expect("D1 after rejection"), genuine_d1);
+        assert_eq!(std::fs::read(&d1_manifest).expect("D1 manifest after rejection"), genuine_d1_manifest);
+        std::fs::write(&d0_sink, &genuine_d0).expect("restore D0");
+        std::fs::write(&d0_manifest, &genuine_d0_manifest).expect("restore D0 manifest");
+        crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&genuine_d1, &crate::shared::sha256_bytes_hex(&genuine_d1), &day_one_request).expect("restored D0 permits genuine D1 readback");
+        let mut parameter_alias: serde_json::Value = serde_json::from_slice(&genuine_d1).expect("D1 parameter JSON");
+        let conductivity = parameter_alias["parameters_after"]["soil_solid_k_w_m_k"][0].as_f64().expect("conductivity");
+        parameter_alias["parameters_before"]["soil_solid_k_w_m_k"][0] = serde_json::json!(conductivity + 0.125);
+        parameter_alias["parameters_after"]["soil_solid_k_w_m_k"][0] = serde_json::json!(conductivity + 0.125);
+        let parameter_alias = serde_json::to_vec(&parameter_alias).expect("parameter alias bytes");
+        let parameter_alias_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &parameter_alias, ..day_one_request.clone() };
+        assert!(crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&parameter_alias, &crate::shared::sha256_bytes_hex(&parameter_alias), &parameter_alias_request).is_err(), "material parameters must be source-bound");
+        let mut signed_zero_alias: serde_json::Value = serde_json::from_slice(&genuine_d1).expect("D1 signed-zero JSON");
+        assert_eq!(signed_zero_alias["material"]["days"][0]["operations"][1]["fact_debit"]["numerical_kg_m2"].as_f64(), Some(0.0));
+        signed_zero_alias["material"]["days"][0]["operations"][1]["fact_debit"]["numerical_kg_m2"] = serde_json::json!(-0.0_f64);
+        let signed_zero_alias = serde_json::to_vec(&signed_zero_alias).expect("signed-zero alias bytes");
+        let signed_zero_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &signed_zero_alias, ..day_one_request.clone() };
+        assert!(crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&signed_zero_alias, &crate::shared::sha256_bytes_hex(&signed_zero_alias), &signed_zero_request).is_err(), "material signed-zero alias must reject by bits");
+        let day_two_request = crate::hillslope::supplied_native_publication::NativeDayPublication {
+            native_daily: &native_daily,
+            run_id: input.run_binding.run_id,
+            day_ordinal: 1,
+            day_interval_id: 2,
+            utc_date: &input.days[1].identity.utc_date,
+            supplied_json_sha256: &context.supplied_sha256,
+            runfile_sha256: &context.runfile_sha256,
+            supplied_pointer: "test",
+            sink_bytes: &uninterrupted_day_two,
+            v4_parameters: None,
+            v5_source: Some(&input), v2_source: None,
+        };
+        crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(
+            &uninterrupted_day_two,
+            &crate::shared::sha256_bytes_hex(&uninterrupted_day_two),
+            &day_two_request,
+        )
+        .expect("actual day-two V5 re-admits against its current material day");
+        let mut changed_prior: serde_json::Value = serde_json::from_slice(&uninterrupted_day_two).expect("actual day two");
+        let altered_prior = changed_prior["vegetation"]["prior"]["live_biomass_kg_m2"].as_f64().expect("prior biomass") + 0.001;
+        changed_prior["vegetation"]["prior"]["live_biomass_kg_m2"] = serde_json::json!(altered_prior);
+        changed_prior["vegetation"]["actual_biomass_delta_kg_m2"] = serde_json::json!(changed_prior["vegetation"]["post"]["live_biomass_kg_m2"].as_f64().expect("post biomass") - altered_prior);
+        let changed_prior_bytes = serde_json::to_vec(&changed_prior).expect("changed prior encoding");
+        let changed_prior_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &changed_prior_bytes, ..day_two_request.clone() };
+        let error = crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&changed_prior_bytes, &crate::shared::sha256_bytes_hex(&changed_prior_bytes), &changed_prior_request).expect_err("current document cannot select its own predecessor seed");
+        assert!(matches!(error, crate::hillslope::supplied_native_publication::NativeDayPublicationError::InvalidRequest("sink V5 biology readback")), "unexpected predecessor guard: {error}");
+        std::fs::remove_dir_all(&native_daily).expect("remove owned V5 fixture");
+        }
+    }
+
+    #[test]
+    fn v3_later_day_common_tamper_rejects_before_frame_construction() {
+        let mut input = decode_v3(include_bytes!("../../../../docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited/input.json"))
+            .expect("frozen V3 input parses");
+        input.days[1].requests[23].provider_id = "foreign-provider".into();
+        assert!(super::v3_day_envelope(&input, 1).is_err());
+    }
+
+    #[test]
+    fn v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date() {
+        let input = v3_wheat_fixture();
+        let (mut frame, surfaces) = initial_frame_v3(&input).expect("source frame");
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        let seal =
+            DirectFrameExecutor::prepare_supplied_native_annual_biology(&frame, v3_weather(&input))
+                .expect("receipt-backed biology");
+        let residue = surfaces
+            .native_cropland_residue_seed
+            .clone()
+            .expect("residue seed");
+        let packet = v3_day_packet(&input, 0, &seal, &residue).expect("sealed packet");
+        let envelope = super::v3_day_envelope(&input, 0).expect("sealed envelope");
+
+        // A same-date weather token cannot be paired with the packet qualified
+        // from another weather/hydraulic source, even before any candidate
+        // owner mutation begins.
+        let mut altered_weather = v3_weather(&input);
+        altered_weather.radiation_mj_m2 += 0.25;
+        let weather_result =
+            DirectFrameExecutor::prepare_supplied_native_annual_biology(&frame, altered_weather);
+        assert!(matches!(
+            weather_result,
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v3.weather_custody"
+            })
+        ));
+
+        // A token from one frame cannot be injected into an equally identified
+        // frame with different retained management coefficients.
+        let mut foreign_input = v3_wheat_fixture();
+        foreign_input.vegetated.management_utf8 = foreign_input
+            .vegetated
+            .management_utf8
+            .replacen("1.00001", "0.90001", 1);
+        foreign_input.vegetated.management_sha256 =
+            crate::shared::sha256_bytes_hex(foreign_input.vegetated.management_utf8.as_bytes());
+        let (mut foreign, _) = initial_frame_v3(&foreign_input).expect("foreign frame");
+        *foreign.lanes[0].plant_growth_state = *frame.lanes[0].plant_growth_state;
+        foreign.lanes[0].plant_water_stress = frame.lanes[0].plant_water_stress;
+        let foreign_result =
+            executor.run_supplied_native_v3_daily_packet(&mut foreign, &packet, &envelope, &seal);
+        assert!(
+            matches!(
+                foreign_result,
+                Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v3.management_receipt"
+                })
+            ),
+            "foreign result: {foreign_result:?}"
+        );
+
+        let seal =
+            DirectFrameExecutor::prepare_supplied_native_annual_biology(&frame, v3_weather(&input))
+                .expect("replacement seal");
+        frame.lanes[0].plant_water_stress = 0.5;
+        assert!(matches!(
+            executor.run_supplied_native_v3_daily_packet(&mut frame, &packet, &envelope, &seal),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v3.annual_biology_binding"
+            })
+        ));
+
+        let (mut pre_mutated, _) = initial_frame_v3(&input).expect("preparation frame");
+        pre_mutated.lanes[0].plant_water_stress = 0.5;
+        assert!(matches!(
+            DirectFrameExecutor::prepare_supplied_native_annual_biology(
+                &pre_mutated,
+                v3_weather(&input)
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v3.initial_biology_custody"
+            })
+        ));
+
+        let (mut dated_frame, _) = initial_frame_v3(&input).expect("dated frame");
+        let seal = DirectFrameExecutor::prepare_supplied_native_annual_biology(
+            &dated_frame,
+            v3_weather(&input),
+        )
+        .expect("dated seal");
+        let mut forged_packet = v3_day_packet(&input, 0, &seal, &residue).expect("packet");
+        forged_packet
+            .native_ground_day_input
+            .as_mut()
+            .expect("native packet")
+            .identity
+            .calendar_date = "2026-12-31".into();
+        assert!(matches!(
+            executor.run_supplied_native_v3_daily_packet(
+                &mut dated_frame,
+                &forged_packet,
+                &envelope,
+                &seal,
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v3.envelope_binding"
+            })
+        ));
+    }
+
+    #[test]
+    fn v3_biology_seal_uses_402_raw_ly_and_source_wheat_state() {
+        let input = v3_wheat_fixture();
+        let (frame, _) = initial_frame_v3(&input).expect("source frame");
+        let seal =
+            DirectFrameExecutor::prepare_supplied_native_annual_biology(&frame, v3_weather(&input))
+                .expect("receipt-backed biology");
+        assert_eq!(
+            seal.biology().state_before().leaf_area_index.to_bits(),
+            0.471_965_244_371_012_5_f64.to_bits()
+        );
+        assert_eq!((16.81968_f64 / 0.04184_f64).to_bits(), 402.0_f64.to_bits());
+        assert!(
+            (seal.biology().par() - 2.419_638_565_701_227).abs() < 1.0e-12,
+            "PAR={}",
+            seal.biology().par()
+        );
+        assert!(
+            (seal.biology().par() - 2.419_637_614).abs() < 1.0e-6,
+            "actual source-extinction PAR must retain the stated rounded equivalence"
+        );
+    }
 
     fn admission_cold_fixture(
         input: &super::SuppliedNativeGroundRunV1,
@@ -2246,6 +4297,7 @@ pub(crate) mod tests {
         let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
             openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
         );
+        let fresh_column = initial_column(&projection.common).expect("r3 fresh initial column");
         let mut frame = initial_frame(&projection.common).expect("r3 frame");
         let first = executor
             .run_supplied_native_v2_daily_packet(
@@ -2302,6 +4354,16 @@ pub(crate) mod tests {
             runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             supplied_pointer: "ng40-late-arrival-v2-r3.json",
             sink_bytes: &sink,
+            v5_source: None,
+            v2_source: Some(
+                crate::hillslope::supplied_native_publication::NativeDayV2Source {
+                    common: &projection.common,
+                    cold_source: &projection.cold_days[1],
+                    cold_day: &cold.days()[1],
+                    initial_state: &fresh_column.state,
+                    parameters: &fresh_column.parameters,
+                },
+            ),
             v4_parameters: None,
         };
         crate::hillslope::supplied_native_publication::publish_native_day(&publication)
@@ -2476,6 +4538,8 @@ pub(crate) mod tests {
             runfile_sha256: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             supplied_pointer: pointer,
             sink_bytes: sink,
+            v5_source: None,
+            v2_source: None,
             v4_parameters: None,
         };
         crate::hillslope::supplied_native_publication::publish_native_day(&request)
@@ -2765,7 +4829,32 @@ pub(crate) mod tests {
                 absolute_residual_kg_m3: 3.279117428978129e-13,
             }),
         });
-        assert!(DirectGenericColdRunInput::try_new(&support, &positive, &envelopes).is_ok());
+        let positive_run = DirectGenericColdRunInput::try_new(&support, &positive, &envelopes)
+            .expect("qualified positive endpoint source");
+        let pre_cover_fraction = 0.1;
+        let projected = positive_run.days()[1]
+            .project_endpoint_snow(0, pre_cover_fraction)
+            .expect("positive endpoint projection")
+            .expect("positive endpoint store");
+        let wire = openwepp_hillslope_output::native_daily_sink::project_native_daily_snow_state(
+            Some(&projected),
+        );
+        assert_eq!(wire["mass_kg_m2"].as_f64(), Some(0.0036));
+        assert_eq!(wire["enthalpy_j_m2"].as_f64(), Some(-17.540609330314524));
+        assert_eq!(wire["temperature_k"].as_f64(), Some(270.8298135806462));
+        assert_eq!(wire["thickness_m"].as_f64(), Some(0.000036));
+        assert_eq!(wire["density_kg_m3"].as_f64(), Some(100.0));
+        assert_eq!(wire["age_days"].as_f64(), Some(0.0));
+        assert!(
+            positive_run.days()[1]
+                .project_endpoint_snow(48, pre_cover_fraction)
+                .is_err()
+        );
+        assert!(
+            positive_run.days()[1]
+                .project_endpoint_snow(0, 0.0)
+                .is_err()
+        );
         let mut local_positive = positive.clone();
         local_positive[1].clocks[0]
             .right_endpoint_dry_snow
@@ -2851,7 +4940,18 @@ pub(crate) mod tests {
             },
             solver_witness: None,
         });
-        assert!(DirectGenericColdRunInput::try_new(&support, &zero, &envelopes).is_ok());
+        let zero_run = DirectGenericColdRunInput::try_new(&support, &zero, &envelopes)
+            .expect("qualified zero endpoint source");
+        assert!(
+            zero_run.days()[1]
+                .project_endpoint_snow(0, pre_cover_fraction)
+                .expect("zero endpoint projection")
+                .is_none()
+        );
+        assert!(
+            openwepp_hillslope_output::native_daily_sink::project_native_daily_snow_state(None)
+                .is_null()
+        );
         let mut local = days.clone();
         local[1].clocks[0].clock_ordinal = 0;
         assert!(DirectGenericColdRunInput::try_new(&support, &local, &envelopes).is_err());
@@ -4518,6 +6618,110 @@ pub(crate) mod tests {
             assert!(wb14.runoff_energy.as_j_m2().is_finite());
         }
         let hourly = first.receipt_snapshots().collect::<Vec<_>>();
+        let wb_source = &input.days[0].wb14;
+        let wb_day = openwepp_hillslope_orchestrator::NativeWb14ReadbackDay {
+            conductivity: openwepp_unit_boundary::LinearRateMetersPerSecond::try_new(
+                wb_source.effective_conductivity_m_s,
+            )
+            .expect("WB14 conductivity"),
+            matric_potential: openwepp_unit_boundary::WaterDepthMeters::try_new(
+                wb_source.matric_potential_m,
+            )
+            .expect("WB14 matric potential"),
+            storage_capacity: openwepp_unit_boundary::WaterDepthMeters::try_new(
+                wb_source.storage_capacity_m,
+            )
+            .expect("WB14 storage capacity"),
+            depression_storage_capacity: openwepp_unit_boundary::WaterDepthMeters::try_new(
+                wb_source.depression_storage_capacity_m,
+            )
+            .expect("WB14 depression storage"),
+            start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(f64::from(
+                u32::try_from(input.days[0].identity.start_epoch_s).expect("WB14 day start range"),
+            ))
+            .expect("WB14 day start"),
+            end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(f64::from(
+                u32::try_from(input.days[0].identity.end_epoch_s).expect("WB14 day end range"),
+            ))
+            .expect("WB14 day end"),
+            provider: &input.days[0].identity.provider_id,
+            tile: &wb_source.tile_id,
+            area: &input.days[0].identity.area_id,
+            receiver_lineage: &wb_source.receiver_lineage,
+            day_index: 0,
+        };
+        let mut wb_readback =
+            openwepp_hillslope_orchestrator::NativeWb14ReadbackSession::new(wb_day)
+                .expect("WB14 readback session");
+        for (hour, receipt) in hourly.iter().enumerate() {
+            let request = &input.days[0].requests[hour];
+            let rain = &input.days[0].rain_receipts[hour];
+            let thermal = receipt.thermal_receipt();
+            let proposal = wb_readback
+                .propose_hour(
+                    wb_day,
+                    openwepp_hillslope_orchestrator::NativeWb14ReadbackHour {
+                        interval_id: request.interval_id,
+                        hour_index: hour,
+                        start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(f64::from(
+                            u32::try_from(request.start_epoch_s).expect("WB14 hour start range"),
+                        ))
+                        .expect("WB14 hour start"),
+                        end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(f64::from(
+                            u32::try_from(request.start_epoch_s + request.duration_s)
+                                .expect("WB14 hour end range"),
+                        ))
+                        .expect("WB14 hour end"),
+                        source_lineage: &rain.receiver_lineage,
+                        drain_mass: openwepp_unit_boundary::AreaMass::try_new(
+                            thermal.ledger.drain_mass_out,
+                        )
+                        .expect("thermal drain mass"),
+                        drain_energy: openwepp_unit_boundary::AreaEnergy::try_new(
+                            thermal.ledger.drain_energy_out,
+                        )
+                        .expect("thermal drain energy"),
+                    },
+                )
+                .expect("WB14 readback proposal");
+            let actual = receipt.wb14_partition();
+            assert_eq!(
+                (proposal.ingress_m * 1000.0).to_bits(),
+                actual.ingress_mass.as_kg_m2().to_bits()
+            );
+            assert_eq!(
+                (proposal.infiltration_m * 1000.0).to_bits(),
+                actual.infiltration_mass.as_kg_m2().to_bits()
+            );
+            assert_eq!(
+                (proposal.retention_m * 1000.0).to_bits(),
+                actual.retention_mass.as_kg_m2().to_bits()
+            );
+            assert_eq!(
+                (proposal.runoff_m * 1000.0).to_bits(),
+                actual.runoff_mass.as_kg_m2().to_bits()
+            );
+            assert_eq!(
+                proposal.ingress_energy_j_m2.to_bits(),
+                actual.ingress_energy.as_j_m2().to_bits()
+            );
+            assert_eq!(
+                proposal.infiltration_energy_j_m2.to_bits(),
+                actual.infiltration_energy.as_j_m2().to_bits()
+            );
+            assert_eq!(
+                proposal.retention_energy_j_m2.to_bits(),
+                actual.retention_energy.as_j_m2().to_bits()
+            );
+            assert_eq!(
+                proposal.runoff_energy_j_m2.to_bits(),
+                actual.runoff_energy.as_j_m2().to_bits()
+            );
+            assert_eq!(
+                proposal.ingress_m.to_bits(),
+                (proposal.infiltration_m + proposal.retention_m).to_bits()
+            );
+        }
         assert!(
             packets[0]
                 .native_ground_day_input

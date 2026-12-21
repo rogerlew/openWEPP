@@ -1004,6 +1004,7 @@ mod rme_june {
             provider_id: provider_id.clone(),
             area_id: area_id.clone(),
             tile_id: tile_id.clone(),
+            calendar_date: "test-date".to_string(),
             day_index: 0,
             start: ElapsedTimeSeconds::try_new(0.).unwrap(),
             end: ElapsedTimeSeconds::try_new(86400.).unwrap(),
@@ -1079,6 +1080,7 @@ mod rme_june {
                 management_pltol: None,
                 demand: DirectNativeGroundDemandWitness::Pt { eu_m },
             },
+            v3_weather_binding: None,
         }));
         let meta = DirectPublicationRunMetadata {
             run_name: "RME".into(),

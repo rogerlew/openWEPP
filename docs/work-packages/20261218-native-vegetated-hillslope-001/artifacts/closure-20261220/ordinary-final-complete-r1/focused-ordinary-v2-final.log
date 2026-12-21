@@ -1,0 +1,35 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.96s
+────────────
+ Nextest run ID 486cd203-fdbe-4b6e-a2b0-e7e04fe66547 with nextest profile: default
+    Starting 1 test across 14 binaries (463 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 377 filtered out; finished in 67.32s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage completed-set replacement: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage ordinary final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage repeat final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 install forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install completed-set replacement: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install ordinary final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install repeat final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+────────────
+     Summary [  67.326s] 1 test run: 1 passed (1 slow), 463 skipped

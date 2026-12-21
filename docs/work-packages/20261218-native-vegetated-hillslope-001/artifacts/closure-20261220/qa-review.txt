@@ -1,0 +1,1164 @@
+QA/evidence review — closure minimum-witness and ordinary-final audit (initial)
+
+Reviewer: /root/qa_closure (independent complementary QA/evidence reviewer).
+Scope: bounded read-only audit of the 2026-12-20 principal closure decision,
+the frozen V5 oracle/fixtures, prior `qa-terminal-r3.txt` and
+`qa-transaction-final-fix1.txt`, and the current V5 emitter/reader and V2/V3
+transaction entry points. This is a prospective acceptance checklist, not a
+review of an implementation that was not present at the inspected cut.
+
+Static: inspected the stated sources and receipts. The frozen oracle has SHA-256
+`377fc217ef337691aad533fb2ef924ba772845ecb6af1d34af7764961260cd5e` and its
+closed root grammar requires `version: 5`. Its accepted terminal execution is
+therefore reusable only as unchanged V5 evidence. Ran: no build, test, CLI, or
+workflow command (the sole source writer is active).
+
+Findings
+
+- HIGH — `crates/openwepp-hillslope-output/src/native_daily_sink.rs:503-509`,
+  `crates/openwepp-hillslope-orchestrator/src/direct_runtime/native_pmet.rs:1021-1176`,
+  and `crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:810-931`:
+  V5 does not retain or validate the original demand-stage Ar/pre-SWU witness.
+  The existing per-layer `pre_liquid_kg_m2` is captured after the distinct
+  demand-stage/pore-cap sequence. A V6 fix needs a contract-first, disjoint
+  DTO/parser boundary with exact domain closure and explicit source, thermal
+  receipt, chronology, phase/endpoint, demand-stage layer operands, native
+  pre-SWU representation, and carried drainage-capacity joins. Its consumer
+  must independently derive Ar, root-zone availability, uptake and stress;
+  equality to a reported total/digest is not a guard. Required controls: the
+  retained V5-bits-insufficiency red witness, individual mutations and a
+  compensated/coherent mutation that leaves daily totals plausible. V5 inputs
+  must remain valid only under its unchanged reader and must be rejected for
+  V6-only zero-replay finalization.
+
+- HIGH — `crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:435-1845`
+  contains separate V3 and V2 transaction/recovery state-machine regions.
+  The test named `r3_v3_final_manifest_faults...` writes a supplied-input V2
+  runfile with daily R3/V3 snow records; it is not a vegetation supplied-input
+  V3 protocol test. It and the V2 checkpoint-resume tests do not establish the
+  required common transition
+  or ordinary no-resume final-only V2+V3 behavior. Before closure, one common
+  transition must own staging, receipt write/flush, snapshot requalification,
+  visibility, rollback, retry and final-only recovery; only decoding,
+  validation and typed mapping can remain version-specific. For both V2 and
+  V3, use a genuine missing-final state after a complete validated consecutive
+  public history and prove: zero additional solver calls, all existing daily
+  bytes unchanged, precisely one final manifest, and no writes for partial,
+  stale, foreign, tampered, symlink/nonregular or coherently rehashed history.
+  Exercise actual stage/install/process-loss faults separately from authenticated
+  checkpoint resume.
+
+- MEDIUM — `artifacts/validation/qa-trajectory-reference.py:24-29,582-584`:
+  the frozen independent oracle is structurally V5-only. A V6-to-V5 collector
+  or projection is new derived evidence, not unchanged raw record/byte evidence.
+  It requires an independently reviewable closed mapping, explicit provenance
+  labeling, mutations of V6-only custody fields that fail the native V6 reader,
+  and a byte/grammar preservation check for the original V5 arms. It must not
+  allow projection success to substitute for the native V6 reader/oracle or to
+  admit an unextended V5 record to ordinary zero-replay recovery.
+
+- MEDIUM — evidence accounting remains incomplete for a qualified source
+  publication. The prior 21-check terminal slice is tied to base `823d7442c`
+  and its 29-path recovery patch; it does not qualify later V6/transaction
+  source. A final candidate needs a source/index/HEAD freeze before and after
+  the integrated gates, exact frozen fixture/oracle hashes, V5 protected-byte
+  results, V3 frame-size measurement (<=15,600 bytes), V6 size result, retained
+  red-control receipts, and explicit separation of reused unchanged evidence
+  from new V6/projection evidence. Publication remains HOLD until the actual
+  source is committed/pushed to main and a fresh checkout verifies that exact
+  commit and the documented wheat cases.
+
+Non-blocking debt/follow-ups
+
+- Reuse the accepted terminal V5 CLI, protected dry/snow, 31 admission,
+  restart-custody and material/biology slices by identity only if their source
+  paths and frozen input identities remain unchanged; do not replay them merely
+  for narrative duplication.
+- The prior `qa-transaction-final-fix1.txt` corrected markerless scope and
+  strict lint result remain accepted at their frozen identity; retain the old
+  19/20 receipt as red-only evidence.
+- The final QA review must inspect actual negative controls to ensure they reach
+  source/receipt/history guards rather than only self-hash or parser checks.
+- Publication-tail observability: `publication-r2/result.json` records the
+  evidence-only push completion at `2026-12-19T21:12:08.534551+00:00`; its
+  `push.json` and remote readback are earlier portions of the same sequence.
+  No retained final implementation-publication end/push receipt later than that
+  time was found in the bounded publication-r2/package-tail inspection.
+  `f77897c41` has author/committer time 21:14:36 UTC, but commit metadata is
+  not elapsed-time evidence and is deliberately not used to fill this gap.
+
+QA status: HOLD. The four named package blockers remain open; no implementation
+or new execution evidence was available for qualification in this checkpoint.
+
+------------------------------------------------------------------------
+
+QA/evidence review — independent hydraulic reference calculation
+
+Static: read `SC-EVAP-001` root-zone/SWU invariants and constants, the frozen
+V5 oracle's independent PMET/SWU calculation, current NG13/native PMET stage
+semantics, and the bounded V6 witness advice. I added the review-only
+`hydraulic-reference.py`; it calls no producer helper and does not change
+science authority, source, fixture, or frozen oracle. Ran: its no-input
+evidence report and a deliberate V5-input rejection only; no Cargo, solver,
+or scientific workflow was run.
+
+Findings
+
+- HIGH — no native V6 source or actual V6 output exists at this checkpoint, so
+  this calculation is a method, not qualifying V6 evidence. The calculator
+  rejects a V5 sink (`NativeDailySinkV6 literal schema/version required`) and
+  labels a no-input result as no V6 execution. Native V6 reader/tests must
+  separately validate the full endpoint/receipt grammar and reconstruct the
+  complete canonical hydraulic chronology; the calculator intentionally does
+  neither.
+
+- HIGH — `hydraulic-reference.py` requires exactly V5 root fields plus the
+  proposed V6 `hydraulic_witness`, exact 24 ordered/identified hours, exact
+  hour-24 uptake identity, source-layer cardinality, fresh V3 geometry
+  bit-binding, original thermal endpoint liquid, and direct demand/pre-SWU
+  scratch arrays. It independently derives `Ra`, `Ar`, `TAW`, `RAW`, `Ks`,
+  PMET demand, root overlap, source SWU potential/actual uptake with prior
+  actual accumulation, tiny cutoff, effective PLTOL threshold, daily Ep and
+  Ws. All published layer outputs and the daily values are checked.
+
+- MEDIUM — the cross-language derived comparisons use the frozen oracle's
+  fixed `2e-12` relative plus `2e-13 m` absolute libm envelope for exponential
+  terms. Version/identity/source geometry bindings remain bit-exact. This is
+  explicitly an arithmetic comparison envelope, not a new physical or thermal
+  closure tolerance.
+
+- MEDIUM — the added per-hour tile check only establishes nonnegative,
+  monotone, fresh-capacity-bounded cumulative values. It expressly cannot
+  prove full carried-tail replay or recover original depth bits. That remains
+  a native V6 semantic-reader obligation.
+
+Non-blocking debt/follow-ups
+
+- When the contract/source slice lands, run this calculation on each genuine
+  V6 frozen arm and retain its JSON output with the reader's independent
+  endpoint/receipt/forward-chronology controls. Use `--synthetic` only for
+  structural wrappers; it labels those results non-scientific.
+
+QA status: method accepted for its bounded independent arithmetic scope only.
+Package qualification remains HOLD: no V6 execution, native reader result,
+mutation evidence, integrated source freeze, or required workflow gates are
+present here.
+
+------------------------------------------------------------------------
+
+QA/evidence review — corrected V6 authority (pre-production)
+
+Static: independently reviewed the frozen prospective amendments
+`SC-NATIVEGROUND-001` revision 52 and `SC-NATIVEPARAM-001` revision 26 against
+the prior checkpoint-7 findings, current accepted receipt/PMET stage surfaces,
+and the supplied authority-gate receipts in `v6-authority-fix1`. Ran: no Cargo,
+capture, solver, or V6 workflow. The supplied A0 record reports 48 contracts/
+23 science surfaces admitted, and strict PARAM/NG exposure plus unit checks
+all exit zero; those are metadata-gate evidence, not runtime qualification.
+
+Findings
+
+- No blocking authority defect found. Revision 52 now makes the V6-only
+  exception explicit: V1--V5 continue to exclude accepted steps/contact data,
+  while V6 `receipt_extra` is a non-additive supplement of the same completed
+  thermal report/receipt that supplies inherited prestate, request, rain,
+  source identity and interval. This closes the former cross-contract
+  publication conflict without enlarging any earlier grammar.
+
+- No blocking schema/custody defect found. Revision 26 now specifies exact V6
+  root separation, new-object closure while retaining inherited nullable-edge
+  grammar, hour order/identity and hour-24 interval join, receipt-contact
+  domains/order, positive accepted-step constraint, named original capture
+  seams, typed error precedence, and distinct CheckpointV4 versus ordinary
+  public recovery behavior. It correctly limits original carried comparison to
+  serialized tile drainage while requiring canonical reconstruction of the
+  complete zero-initialized tail.
+
+- No blocking scope drift found. The amendments state no new physics, source
+  data, scientific predicate, physical tolerance, V1--V5 byte change, external
+  history-authentication claim, production emission, checkpoint adoption, or
+  ordinary-retry qualification. The frozen V5 oracle remains unchanged.
+
+Non-blocking debt/follow-ups
+
+- Implementation evidence must mutate every V6 receipt-extra member and both
+  original stage arrays in ways that reach the same-record/canonical semantic
+  guards, in addition to the specified step/contact/order and reset/compensated
+  capacity controls. The independent arithmetic calculator and native reader
+  remain complementary; neither substitutes for the other.
+
+QA status: ACCEPTED for prospective authority only. Production capture,
+parser/reader implementation, mutation matrix, V5 protected-byte proof,
+frame/reader measurements and integrated workflow qualification remain HOLD.
+
+------------------------------------------------------------------------
+
+Correction — authority fix1 and hydraulic-reference checkpoint 8
+
+Static: the prior authority-only acceptance above overstated two details. On
+reinspection of the actual fix1 text, `certificate_kg_m2:nn` conflicts with
+NativeGround's positive certificate domain, and `UptakeStagesV6.interval_id`
+has no explicit hour-23/inherited identity join. Authority fix1 is therefore
+HOLD on those two HIGH schema defects and the integer/binary64 wording noted by
+the primary reviewer; material finding 1 is unaffected. The author must repair
+authority before production.
+
+I also corrected the exclusively owned review calculation in
+`hydraulic-reference.py` for checkpoint 8. It now rejects canonical negative
+potential/available/UL/factor/remaining/uptake states before the tiny cutoff;
+matches Rust operation association; checks typed integer IDs and same-index
+inherited request/rain/diagnostic intervals; and exact-checks audit layer order,
+endpoint ice, fresh R0/FC0/UL0. Its output no longer claims standalone source
+or identity acceptance: it makes successful native-V6 reader and unchanged V5
+biology/source readback on the same candidate/fresh-source bytes mandatory
+external predicates. The fixed `2e-12` relative plus `2e-13` absolute numeric
+envelope is accurately labeled as applying to all derived values, including
+dimensionless fields, not as a physical tolerance.
+
+Ran: no-input report, deliberate V5 rejection, integer-float alias rejection,
+and `git diff --check`; no V6 result, Cargo, solver, or scientific workflow.
+These controls do not demonstrate V6 arithmetic/mutation behavior.
+
+------------------------------------------------------------------------
+
+Same-review — reference freeze and authority fix2 prerequisite
+
+Static: rechecked the corrected `hydraulic-reference.py` and the exact
+Revision 52 / Revision 26 fix2 text, not the completion list. Ran: bounded
+no-input, V5-rejection and integer-float-alias controls plus diff check for the
+calculation; no Cargo or V6 workflow. The retained fix2 A0/exposure/unit logs
+all report zero exit, which is structural evidence only.
+
+Findings
+
+- No blocking review-calculation defect remains. The calculator now follows
+  canonical nonnegative guard-before-cutoff order, Rust arithmetic association,
+  typed/inherited interval joins, and exact audit ice/layer/R0/FC0/UL0 joins.
+  It was also synchronized to the narrowed authority: receipt-extra is exactly
+  SeparateLitter plus the two fixed zero inward-snow physical operands; private
+  steps/contact/conduction fields are neither required nor accepted.
+
+- No blocking authority defect remains. Fix2 removes the conflicting public
+  contact schema, explicitly keeps operational diagnostics private, scopes
+  binary64 language to floating values versus typed integers, preserves
+  inherited nullable V5 fields, and explicitly joins uptake interval to hour 23
+  and inherited public identities. The fixed physical view preserves existing
+  receipt closure/error ownership and makes no data, physics, tolerance or
+  historical-authentication claim.
+
+Non-blocking debt/follow-ups
+
+- A real V6 result must still exercise calculator negative-domain/reference/
+  interval controls and be paired with successful native V6 reader plus V5
+  source/biology readback on identical candidate/source bytes. Neither the
+  bounded controls nor authority metadata gates establish scientific execution.
+
+QA status: ACCEPTED as the prerequisite authority and independent-calculation
+method for production implementation. Package/runtime qualification remains
+HOLD pending capture, reader/parser, adversarial controls and required gates.
+
+------------------------------------------------------------------------
+
+Correction — authority fix3 producer/private-reader separation
+
+Static: the preceding fix2 authority acceptance missed that its text still
+described a public reader bit-joining a private completed report and did not
+require the borrowed physical-view closure seam. That acceptance is withdrawn
+on that affected point. I inspected the exact Revision 52 fix3 replacement and
+the retained A0/NG strict exposure/unit receipts (all exit zero); no runtime was
+run and this is not a review of my own calculation artifact.
+
+Findings
+
+- No remaining authority blocker for this prerequisite. Fix3 now separates
+  producer capture (borrow real fixed fields and bit-join to the private same
+  completed report) from the post-loss public reader (no private report; it
+  validates public source/phase/fixed-regime operands and closure). It mandates
+  the canonical closure's borrowed physical-view seam, preserves existing
+  arithmetic/errors, and prohibits fabricated/reconstructed full receipts or
+  duplicated closure. The public V6 view remains only the three fixed physical
+  fields; private diagnostics are unknown/rejected.
+
+QA status: ACCEPTED for authority prerequisite only. No production capture,
+reader, mutation, recovery, or scientific qualification evidence exists.
+
+------------------------------------------------------------------------
+
+Same-review wording — complete borrowed closure view
+
+Static: inspected the sole Revision 52 wording amendment. No runtime run.
+
+No blocker: the authority now explicitly composes the borrowed closure view
+from inherited V5 hourly ledger, radiation/sensible, paired-face and
+melt/freeze operands plus `ThermalReceiptExtraV6`, with endpoints and qualified
+parameters as explicit inputs. It distinguishes runtime projection from the
+real receipt and public reconstruction from public fields, while requiring one
+canonical helper with unchanged arithmetic/errors. This removes the prior
+three-field-view ambiguity.
+
+QA status: ACCEPTED for prerequisite authority only.
+
+------------------------------------------------------------------------
+
+QA review — V6 restart validation scripts (bounded)
+
+Static: reviewed only `compare_vegetated_restart.py` and
+`check_vegetated_restart_custody.py` against CheckpointV4/V6 authority. No
+V6 run exists; syntax compilation reported by the author was not rerun.
+
+Findings
+
+- MEDIUM — `check_vegetated_restart_custody.py` receives
+  `comparison.json.driver_sha256`, newly emitted by
+  `compare_vegetated_restart.py`, but never verifies it against the current
+  compare-driver bytes. Its candidate identity deliberately omits that field,
+  so a comparison result from a modified compare driver can pass the custody
+  join. Before this becomes evidence, require
+  `comparison["driver_sha256"] == sha(compare_vegetated_restart.py)` and retain
+  the existing post-run comparison-file hash check. This is evidence-driver
+  custody, not a V6 physical/reader claim.
+
+Accepted aspects
+
+- The compare script correctly preserves the independent external checkpoint
+  digest: it hashes the produced wrapper against the receipt before resume and
+  does not treat embedded data as trust. It now asserts the V4 wrapper's closed
+  root and closed V6 committed-daily root/version.
+- The custody script retains explicit external-only/file-atomicity scope and
+  its V6 wrapper mutations recompute the supplied digest, ensuring their
+  rejection cannot be credited merely to the original trusted digest. The
+  added downgrade/missing/extra/scratch/endpoint cases are therefore suitable
+  wrapper-boundary negatives, not asserted deep semantic coverage.
+
+QA status: HOLD this bounded script slice on the one compare-driver custody
+join. No V6 runtime or production review is implied.
+
+------------------------------------------------------------------------
+
+Same-review — restart comparison-driver custody fix
+
+Static: inspected the corrected custody script. The current compare-driver SHA
+is required to equal `comparison.json.driver_sha256` before output-directory
+creation or CLI execution, and is rechecked beside candidate execution and
+comparison-record identities after all work. This closes the reported evidence
+driver-custody gap. Syntax-only evidence was supplied; no workflow was run.
+
+QA status: ACCEPTED for the bounded script fix only. Its external/file-atomicity
+scope and all V6 runtime qualification limits remain unchanged.
+
+------------------------------------------------------------------------
+
+QA adjudication — V6 transport/replay authority reconciliation
+
+Static: reviewed current NG52/NP26, primary checkpoint 14 and adviser Addendum
+3, plus the retained zero-exit A0/exposure/unit/diff receipts in
+`v6-authority-transport`. No V6 runtime, capture, solver or workflow was run.
+
+Findings
+
+- No authority blocker found. The amendment correctly withdraws only the
+  unsupported exact integrated transport H/T/M replay claim. It retains exact
+  hydraulic stages/tile/edges/audit, litter-copy, phase-cache, empty-plan and
+  chronology joins, while requiring canonical endpoint admission and separate
+  transport-only closure with unchanged operands, associations, per-layer/system
+  scales and physical bounds. Thermal and transport residuals must pass
+  independently, so combined-stage cancellation cannot admit a result.
+
+- No accidental tolerance or science weakening found. The text explicitly
+  rejects a fabricated transport report, adaptive stepping/LTE/localization and
+  caloric inversion in readback; it adds no witness, solver, normalization,
+  tolerance or authenticity claim. It truthfully does not promise rejection of
+  every coherent sub-tolerance H/T mutation.
+
+Non-blocking obligations
+
+- Production evidence must cover exact copied/cache/empty-plan controls,
+  nonempty opposing gross transfers, producer/view residual-and-scale equality,
+  compensated layer and opposite-stage residual mutations, plus zero calls at
+  both actual thermal and caloric-transport solver entrypoints during final-only
+  recovery. Existing signed-zero and global precedence obligations remain.
+
+QA status: ACCEPTED as prerequisite authority reconciliation only. No completed
+V6 runtime or reader qualification is claimed.
+
+------------------------------------------------------------------------
+
+QA review — prospective integrated CLI driver
+
+Static: reviewed only the new `cli-driver.py`, unchanged accepted calculator
+boundary, and current package plan. Syntax-only evidence was reported; the
+matrix was not run. No production source or manifest was reviewed.
+
+Findings
+
+- HIGH — validation-driver custody is incomplete. `identities` freezes only
+  the binary, `cli-driver.py`, and `hydraulic-reference.py`, but the matrix
+  executes mutable `run_scientific.py`, `reconstruct_candidate_v6.py`,
+  `check_v3_admission.py`, restart/custody scripts, and both protected-byte
+  comparators without hashing them before and after execution. A modified
+  invoked driver can therefore change evidence behavior while the final result
+  still says the qualification driver/calculator/binary are unchanged. Freeze
+  and recheck every executed local validation driver (or hash their exact
+  command content) in the common identity map before qualification.
+
+Accepted aspects
+
+- The driver uses one binary and candidate, runs each real arm/day through the
+  calculator, and identifies 13 actual-candidate calculator negatives: twelve
+  three-kind arm/day mutations plus the limited D1 demand-stage case. It keeps
+  their scope explicit as calculator controls, not native-reader simulations.
+- Existing collector/restart/protected scripts are invoked rather than replaced;
+  no external checkpoint trust, private codec, frozen oracle, or V3-admission
+  semantics are changed by this artifact. The planned manifest instrumentation
+  is not present in this script and remains outside this review.
+
+QA status: HOLD this prospective matrix driver on validation-driver custody.
+No actual matrix, V6 runtime, or production qualification is claimed.
+
+------------------------------------------------------------------------
+
+Same-review — CLI-driver validation custody fix
+
+Static: inspected the corrected `cli-driver.py`; syntax-only evidence was
+reported and the matrix remains unrun. `identities` now covers every executed
+local driver, including the frozen oracle and protected comparator. Custody is
+checked before and after each command, and the actual executable-source binary
+diff returned by `run_scientific.py` is frozen before the matrix and compared
+throughout/afterward. The prior validation-driver custody finding is closed.
+
+QA status: ACCEPTED for this bounded driver correction only. It does not qualify
+the unrun matrix, V6 reader, counters, manifests, or production source.
+
+------------------------------------------------------------------------
+
+QA lifecycle review — adopted V6 authority scope
+
+Static: reviewed current NG52/NP26 headings, scope/lifecycle text, exposure
+rows and changelog plus stable six-gate receipts in
+`v6-authority-adoption-fix1/results.json`. No production/runtime evidence was
+run or accepted.
+
+Findings
+
+- No lifecycle blocker found. Adoption is expressly limited to candidate
+  execution for the existing ordinary supplied-V3 vegetated one-OFE, two-day,
+  snow-free annual-crop route. It retains V1--V5 grammar/bytes, no-replay and
+  authentication limits, all technical predicates and tolerances, and excludes
+  V2/RME/snow/multi-OFE/watershed/C3/default expansion.
+
+- Qualification remains explicitly HOLD in both contracts until all four
+  closure findings, both independent fix reviews, unchanged wheat/oracle and
+  hydraulic evidence, protected controls, frame bound and full regression are
+  complete. The exposure rows and Revision 52/26 changelog accurately reflect
+  adopted authority rather than runtime acceptance.
+
+QA status: ACCEPTED for lifecycle/candidate-execution authority only. No V6
+runtime, reader, recovery, publication or package qualification is claimed.
+
+------------------------------------------------------------------------
+
+Same-review wording — bare snow-contact operand
+
+Static: inspected the narrow Revision 52 addition and its retained zero-exit
+A0, exposure, unit and diff-check receipts. No runtime run.
+
+No blocker: `snow_contact_out_j_m2` is now explicitly included in the borrowed
+closure-operand view and validated zero for the admitted bare route, preserving
+the existing bare-route guard. QA status remains prerequisite-authority
+acceptance only.
+
+------------------------------------------------------------------------
+
+QA/evidence review — hydraulic witness advice (checkpoint 3)
+
+Static: independently read `hydraulic-witness-advice.txt` and the primary
+reviewer's checkpoint-3 adjudication in `correctness-review.txt`, including the
+named V5 emitter/reader and receipt/transaction constraints. The adviser is not
+independent acceptance authority. Ran: no build, test, CLI, numerical workflow,
+or mutation command while source work remains active.
+
+Findings
+
+- HIGH — no blocker is closed by the advice alone. Before production, authority
+  must define a closed V6 DTO/parser boundary: exact V5-compatible root fields
+  plus only the hydraulic supplement, literal/version routing, duplicate/unknown/
+  null rejection, scalar units/domains, dense 24-hour and source-layer
+  cardinalities/order, typed failures, and a one-to-one account of the bounded
+  `NativeGroundReceipt` using inherited V5 hourly fields plus the supplement.
+  Fixed SeparateLitter ownership and zero inward-snow values must be asserted
+  bounded-regime facts, never defaults. Checkpoint V4 must remain a separate
+  trusted-resume wrapper; ordinary public finalization must not decode or
+  rely on its trust receipt.
+
+- HIGH — producer-capture provenance and adversarial controls are still missing.
+  The accepted semantic scope requires all 24 actual post-thermal M/H/T/W/I
+  endpoints and receipt supplement, direct original hour-24 native-depth demand
+  and pre-SWU scratch captures, and one canonical zero-initialized hydraulic
+  tail advanced across all hours with per-hour capacity checkpoints. Required
+  red/negative evidence is: frozen-case V5 stage/roundtrip insufficiency;
+  receipt-handle/capture identity; late candidate failure produces no witness;
+  exact-bit single, paired, and compensated endpoint/stage/uptake mutations;
+  capacity reset and early-change/late-compensation mutations; and source/ID/
+  order/cardinality/ownership/receipt inconsistency rejection. These must reach
+  semantic source/receipt/history guards, not just a DTO hash or parser.
+
+- HIGH — V6 hydraulic evidence does not replace source-bound material admission.
+  D0 fresh management/genesis/weather/WCF and D1+ prior validated daily-final
+  reconstruction, including current-plus-predecessor coherent mutation
+  rejection, are independently required before ordinary zero-replay recovery.
+
+- MEDIUM — the advice appropriately bounds its claim: it establishes semantic
+  custody/readback, not cryptographic proof against arbitrary coherent wholesale
+  rewrite of thermal trajectory plus manifests. Current ordinary-recovery
+  authority does not require a new external expected digest; neither a
+  regenerated digest nor a digest beside mutable outputs can be represented as
+  such proof. Do not expand the acceptance claim silently.
+
+- MEDIUM — frozen `qa-trajectory-reference.py` remains exact V5-only. Any V6 to
+  V5 collector/projection requires separately reviewed mapping, explicit derived
+  provenance, loss/rejection behavior, and its own V6-only-field mutations. It
+  is not raw V5 evidence. Preserve V5 bytes/grammar and ensure V5 cannot enter
+  the V6 ordinary final-only path. The V3 frame bound, V6 size, reader cost and
+  protected outputs remain measurements, not assumptions.
+
+Non-blocking debt/follow-ups
+
+- Canonical hydraulic-helper reuse is acceptable only as fail-closed readback
+  that creates no authoritative state/frame; the acceptance oracle must retain
+  independent Ar/TAW/RAW/Ks/demand/uptake/Ep/Ws arithmetic.
+- Keep supplied-input protocol versions distinct in final evidence: the existing
+  R3/V3 snow-record final retry is on supplied-input V2; vegetation supplied-
+  input V3 ordinary retry needs its own test and receipt.
+
+QA status: ACCEPTED AS BOUNDED SEMANTIC DIRECTION ONLY. Contract-first authority,
+implementation, focused red/mutation evidence, material-reader completion and
+same-reviewer verification remain mandatory; qualification remains HOLD.
+
+------------------------------------------------------------------------
+
+QA/evidence review — finding 1 public material source/readback cut
+
+Static: reviewed the frozen material cut identified by
+`material-source-cut.json` (cut patch SHA-256
+`993f0db3dfdbe812f66d97787576dcee346edd8f820b9960e7daf187e765809e`),
+`project_native_cropland_material_genesis`, the V5 public source/history
+readback, and the both-arm test in `supplied_native.rs`. Inspected focused raw
+test logs. Ran: no command; source was designated stable and no concurrent build
+was authorized.
+
+Findings
+
+- HIGH — `crates/openwepp-runner/src/hillslope/supplied_native.rs:3201-3601`:
+  the required coherent *current-plus-predecessor* material rehash control is
+  absent. The test rehashes an isolated D0 material field and validates D1
+  positively, but its only D1 predecessor mutation is biology
+  `prior.live_biomass_kg_m2`; it does not alter the persisted D0 daily-final
+  material-relevant state and the D1 document/history together. Add one test per
+  frozen arm that rewrites a finite D0 material-relevant predecessor final
+  state/parameters (and any D0 manifest/sink digest used by the fixture), then
+  adjusts the D1 material history/current document so local linkage and
+  self-hashes remain coherent. Admission of D1 must fail through fresh
+  source-plus-prior-final material reconstruction before publication, with no
+  output write. A parser/hash-only rejection is not the required witness.
+
+- MEDIUM — the reported strict Clippy/fmt/diffcheck results are not independently
+  auditable from this cut: no corresponding raw receipt path was retained in
+  `closure-20261220` at review time. The available focused logs only show the
+  one checkpoint/public-material test (1 passed, 371 runner tests filtered) and
+  the earlier intentionally red ordinary-final test. Retain command lines,
+  exits, source/index freeze and raw stdout/stderr for the reported
+  `9f553413-8540-42ca-b0c0-e36b00e8feed` run before counting those gates as
+  current evidence.
+
+Non-blocking debt/follow-ups
+
+- The shared pure genesis projection is a sound maintainability improvement:
+  installer and public reader now derive genesis from the parsed source/initial
+  column rather than a private frame. The material test exercises both frozen
+  arms; it positively publishes/adopts D0 and D1, and its D0 mutations reach
+  the semantic `sink V5 material source`/`history readback` guards for genesis,
+  weather/precipitation, WCF, receiver and operation fields.
+- Static inspection confirms private typed-witness restore/owner-atomicity
+  assertions remain in the test, and the D1 reader obtains its predecessor via
+  validated immutable daily-final output rather than private checkpoint state.
+  Recheck those claims after the required coherent predecessor test lands.
+- The consolidated test is necessarily broad; split named public-material
+  mutation helpers only if the added D1 control makes diagnosis materially
+  harder. Do not weaken its existing exact guard assertions.
+
+QA status: HOLD for finding 1 pending the coherent D0+D1 rehash/no-write
+semantic control and independently located current gate receipts. The frozen
+cut otherwise provides meaningful both-arm D0/D1 positive and semantic-mutation
+coverage; no source change was made by this reviewer.
+
+------------------------------------------------------------------------
+
+QA same-review — corrected material control and V6 compatibility collector
+
+Static: reviewed the corrected material cut, the raw scoped gate receipts in
+`material-root-verification`, `reconstruct_candidate_v6.py`, and
+`projection-structural-check.json`. Ran: no command; no genuine V6 source or
+V6 execution was available.
+
+Findings
+
+- MEDIUM — `artifacts/validation/reconstruct_candidate_v6.py`: a future
+  execution record is read but not itself hashed, and the collector neither
+  records nor rechecks the candidate execution driver's SHA-256. Its
+  `source_diff_sha256` is merely copied from that mutable JSON. Before this
+  collector supports a qualification evidence chain, record/check the candidate
+  `execution.json` SHA-256 before and after, retain the candidate driver's
+  SHA-256 (and recheck its source path if available), and bind the source/index
+  freeze that establishes `source_unchanged`. The collector already does the
+  useful parts: before/after input raw SHA-256, binary recheck, oracle and
+  collector hashes, projected-file hashes, and explicit V6 root/witness shape.
+  This is an evidence-custody gap, not a license to relabel its output.
+
+- MEDIUM — `projection-structural-check.json` is correctly labeled synthetic
+  and proves only that four constructed V6 wrappers map bitwise to their V5
+  payloads and that V5 is rejected as a V6 input. It is not a genuine V6
+  parser/readback, native-witness, scientific, restart, or recovery result.
+  Preserve that classification in every later package record and do not count
+  it as an oracle run.
+
+Fix verification
+
+- PASS — `supplied_native.rs:3573-3617` now supplies the missing behavioral
+  case for both frozen arms: it alters the on-disk D0 material transition rate,
+  rehashes D0's manifest, mirrors the changed prefix into a D1 candidate, and
+  calls public D1 publication. Rejection is specifically
+  `sink V5 material history readback`, while the genuine D1 sink and manifest
+  remain byte-identical. Restoring genuine D0 then permits genuine D1 readback.
+  This reaches the fresh source/prior-final material projection, not a mere
+  parser or self-hash guard.
+- PASS — the D1 before/after conductivity source-binding negative and material
+  `-0.0` fact-debit negative are present. `v5_json_bits_eq` compares all JSON
+  numerics by binary64 bits, so signed zero cannot be erased by `Value`
+  equality.
+- PASS — current raw receipts bind the eight-file material cut before/after:
+  strict runner/all-target Clippy exits 0 and focused nextest exits 0 for
+  `v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink`.
+  These are focused evidence only, not full regression/package qualification.
+
+Non-blocking debt/follow-ups
+
+- The projection's exact operation is appropriate: it accepts only a version-6
+  root with exactly V5 fields plus `hydraulic_witness`, removes that one field,
+  changes only version 6 to 5, and sends two projected daily records per arm to
+  the pinned V5 oracle. Its output must remain named DERIVED V6-TO-V5
+  COMPATIBILITY EVIDENCE, never raw V5 record evidence or witness validation.
+
+QA status: the material-history coherent-forgery finding is CLOSED for this
+review cut. Overall package HOLD remains, including genuine V6 source/parser/
+oracle evidence, the compatibility collector's custody fix above, ordinary
+final-only recovery, common V2/V3 transaction work, and integrated regression.
+
+------------------------------------------------------------------------
+
+QA same-review — V6 compatibility collector custody correction
+
+Static: inspected corrected `reconstruct_candidate_v6.py` and
+`projection-custody-check.json`. Ran: no Cargo, CLI, or scientific workflow;
+the supplied helper result is inspected execution evidence only.
+
+Fix verification
+
+- PASS — `candidate_custody` now snapshots SHA-256 of exact candidate
+  `execution.json` bytes, both source diff files and the actual
+  `run_scientific.py` driver. It requires recorded source/binary/driver freeze
+  flags, exact base/head/head-after agreement, byte-identical before/after
+  diffs matching the recorded diff hash, and the recorded driver hash matching
+  the actual driver. All four snapshots are rechecked after the oracle beside
+  original V6 raw records, projections, binary, oracle and collector.
+- PASS — the retained helper record identifies collector SHA-256
+  `4d222b05252ec021973a1a367a0940a2aa6504e386667672655b05c97fd5dbed`
+  and reports positive retained-candidate custody plus rejection of changed
+  source-after diff, changed driver, and a copied execution record with a false
+  source claim. These are appropriate structural custody controls.
+
+Non-blocking debt/follow-ups
+
+- This correction closes the prior collector evidence-custody finding. It does
+  not create V6 model/science evidence: native V6 source remains absent, and
+  helper/synthetic results must remain labeled structural only.
+
+QA status: collector custody finding CLOSED. Overall package qualification
+remains HOLD for the separately named implementation and validation blockers.
+
+------------------------------------------------------------------------
+
+QA same-review — final finding-1 material readback correction
+
+Static: reviewed final material cut `material-source-cut-fix2.json` (patch
+SHA-256 `9dbbd5e58020a49dd0b9a708d3fc39e687d1d3eccac68573465e272e40fb69cf`),
+the current frozen source hashes recorded there, and the material-fix2 receipts.
+Ran: no command by this reviewer.
+
+Fix verification
+
+- PASS — `supplied_native_publication.rs:1772-1854` exact-compares the current
+  V5 initial state with the reconstructed material event prestate, including
+  litter capacity, total/liquid/ice mass, enthalpy and temperature plus every
+  soil state component by binary64 bits. This closes the prior gap where a
+  valid material history could be attached to a different current initial
+  native state.
+- PASS — `supplied_native.rs` mutates D0 `initial_state.litter.ice_kg_m2` from
+  `+0.0` to `-0.0` for each frozen arm and requires the material-history
+  readback guard, demonstrating that the new join is semantic rather than a
+  permissive JSON/domain check. The latest focused receipt is nextest run
+  `ba2fa765-ffa0-4ac7-ab4e-76fe906d96a1`, 1/1 passed.
+- PASS — biological state checking is centralized in the exact/domain
+  `validate_v5_bio`/`v5_bio_bits` path used for initial, prior, post and seed
+  state, while `is_digest` requires exactly 64 lowercase hexadecimal bytes.
+  The supplied V3 header rejects uppercase management digest forms before any
+  frame construction. Existing source-binding negatives remain compatible.
+- PASS — prior D0+D1 coherent rehash/no-write/restoration, conductivity,
+  material signed-zero, and private typed-witness atomicity controls remain
+  present. Focused runner nextest and strict all-target runner Clippy receipts
+  exit 0; fmt is included in the retained final command receipt.
+
+Non-blocking debt/follow-ups
+
+- The final command logs state base identity and exit status but do not carry
+  the final cut's per-file before/after hash map. Treat them as focused
+  correction evidence, not an integrated-candidate freeze; the later full
+  validation must freeze source/index/HEAD around all required gates.
+- Retain the accepted collector-custody correction: its future V6-to-V5 output
+  is derived compatibility evidence only, with execution/diff/driver/binary/
+  oracle/collector snapshots rechecked; it never validates the V6 witness.
+
+QA status: FINDING 1 (standalone public material-history reconstruction) is
+CLOSED for the final material cut. This closes no other package finding: no
+native V6 runtime exists, ordinary final-only zero-replay and shared V2/V3
+transaction requirements remain HOLD, and package qualification is not granted.
+
+------------------------------------------------------------------------
+
+QA same-review — frozen V6 transport production cut
+
+Static: inspected the eight-path `transport-production-cut.patch` (SHA-256
+`736571021f65ba35db91942cd276ed2920c4930e1ae713a6e0a91a086f354f07`), its
+manifest, current source and primary checkpoint 20. All eight current file
+hashes match `transport-production-cut.json`. Ran: no Cargo command by this
+reviewer.
+
+Findings
+
+- MEDIUM — final-cut gate evidence is incomplete. `transport-complete/
+  focused-reader-nextest.log` is a genuine 1 passed / 457 skipped receipt, but
+  it neither brackets the final cut nor demonstrates the reported broad 42/42
+  run or strict Clippy. `transport-complete/receipt.md` is an author summary,
+  binds an earlier `supplied_native_publication.rs` hash, and explicitly says
+  scoped strict lint failed on large-reader lint debt. Treat reported broader
+  results as uncredited until source-bracketed raw receipts exist; this is not
+  a request to rerun the already-covered focused reader check.
+
+Fix verification
+
+- PASS — public V6 parsing is a closed V6-root/witness/hour grammar. It runs
+  all 24 identity joins before any receipt supplement, then enforces the exact
+  three-field receipt-extra shape and positive-zero bits before inherited V5
+  admission and forward reconstruction. This retains the required global
+  identity precedence and does not widen V1--V5.
+- PASS — producer and public reader use the same exported
+  `transport_closure_view` and `validate_transport_closure` path. The reader
+  separately admits the thermal endpoint, reconstructs the transport endpoint
+  through that predicate, and retains the combined-hour check; this is the
+  adopted bounded transport closure rather than a new caloric replay.
+- PASS — the public reader bit-compares litter state (including capacity),
+  validates the thermal and transport phase caches separately, rejects a
+  nonempty transport list only through normal closure, and applies the empty
+  shortcut only to an actually empty list with complete endpoint identity and
+  positive-zero transport melt/freeze arrays. The receipt-extra fields are also
+  positive-zero bit checked. These retain the adopted public semantics without
+  exposing private solver diagnostics.
+
+Non-blocking debt/follow-ups
+
+- Keep checkpoint 20's required controls open: public nonzero full-thermal
+  `From` projection; copied-litter/cache mutations; empty-plan identity;
+  opposing transfers; compensated/system-cancelling and opposite
+  thermal/transport residual mutations; unchanged-boundary acceptance;
+  positive-zero and global-precedence mutations; and final-only zero-call
+  instrumentation at both thermal and caloric-transport entrypoints.
+- The nonzero WB14/transport parity control must use the same public adapter
+  and prove nonzero residual/tolerance equivalence. The remaining genuine
+  D0/D1, independent-calculator, protected V1--V5/snow, CheckpointV4, common
+  transaction, frame-bound and terminal regression evidence is outside this
+  static cut.
+
+QA status: ACCEPT the frozen eight-path production implementation statically
+for the shared thermal/transport/combined closure integration, exact
+litter/cache/empty handling, positive-zero extras and global precedence. This
+does not close the V6 finding or grant runtime/package qualification.
+
+------------------------------------------------------------------------
+
+QA same-review — V6 reader focused evidence/fmt correction
+
+Ran (inspected retained raw evidence; no command run by this reviewer):
+`reader-focused-fmt-fix1` records a source/index-stable final cut at base
+`823d7442ced6ee59328038b9a86593a600109a6f`: fmt exits 0, the two named public
+reader/owner tests exit 0 (2 passed, 456 skipped), and runner all-target
+Clippy with `-D warnings` exits 0. I independently recomputed every current
+file hash in `source.json`; all match. The only change since
+`reader-focused-r1` is `supplied_native.rs` formatting. Its before/after patch
+is byte-identical, while its source/index stability result is true. The
+unchanged orchestrator/output identities permit reuse of r1's core 44/44 and
+three-crate strict-Clippy exit-0 receipts.
+
+Findings
+
+- MEDIUM — `crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs`
+  public-view parity currently uses a single ingress edge. It does not directly
+  compare liquid/ice residual vectors or exercise opposing gross edges through
+  that public-view path. Retain this narrow test-only control pending; it does
+  not invalidate the source implementation or raw gate receipts.
+
+Fix verification
+
+- PASS — the core tests exercise a nonzero actual thermal receipt through the
+  `From` view with every physical operand bit-compared, preserve the producer
+  closure result, reject separately compensated transport-layer energy, and
+  reject opposite thermal/transport residuals rather than allowing combined
+  cancellation.
+- PASS — the public V6 test rehashes semantic mutations and reaches named
+  reader guards for copied litter, phase cache, empty-plan endpoint, signed
+  zero and nonzero receipt extras, uptake compensation, and both global
+  precedence cases. These are reader tests, not parser/self-hash tests.
+- PASS — the owner-path test checks every one of 24 nonzero WB14 hourly
+  proposals against all eight actual partition operands, requires positive
+  ingress and runoff, and confirms a nonidentity transport endpoint. It also
+  emits like-for-like V6 stage measurements for both frozen arms, all 0/4 bit
+  mismatches, without claiming this measures unavailable legacy original bits.
+
+Non-blocking debt/follow-ups
+
+- The prior focused raw-gate/lint evidence finding is CLOSED. Whole V6
+  qualification remains HOLD for the pending opposing public-view parity test,
+  direct zero-call instrumentation of actual thermal and caloric-transport
+  entrypoints during final-only retry, the actual CLI independent matrix, full
+  regression and the other explicitly retained package findings.
+
+QA status: focused correction evidence ACCEPTED, subject only to the stated
+test-only parity control. No package/runtime qualification is implied.
+
+------------------------------------------------------------------------
+
+QA same-review — opposing public transport-view parity correction
+
+Ran (inspected retained raw evidence; no command run by this reviewer):
+`reader-focused-parity-fix2/result.json` records source/index stability and
+exit-zero fmt, focused core (44 passed) and orchestrator all-target Clippy with
+`-D warnings`. Every current hash in its `source.json` matches on independent
+recalculation. The reconstructed before patch changes only
+`native_ground/hourly_transport.rs`; its declared production prefix is
+unchanged and the literal delta is confined to the test module. Reader 2/2 and
+runner Clippy are validly reused from fmt-fix1: all non-test-path identities
+match and the changed module's production prefix is byte-identical.
+
+Findings
+
+None.
+
+Fix verification
+
+- PASS — `assert_closure_bits_equal` checks exact length and binary64 bits for
+  all six vectors: layer mass/energy residuals, liquid/ice phase residuals,
+  and layer mass/energy tolerances; it also checks all four closure scalars.
+  This closes the prior vector and signed-zero omission.
+- PASS — the opposing two-internal-edge test builds the public closure view
+  from actual producer receipts, preserves a nonempty gross pair, demonstrates
+  endpoint enthalpy/temperature redistribution, and compares its complete
+  public view result to the producer closure. The single-ingress case now uses
+  the same complete comparator.
+
+Non-blocking debt/follow-ups
+
+- The package remains HOLD for actual-entrypoint solver-count final retry, the
+  real CLI/scientific independent matrix, full regression and all separately
+  retained terminal evidence. This test-only correction grants none of those.
+
+QA status: the narrow opposing public-view parity finding is CLOSED. Focused
+test/gate evidence is acceptable; no package/runtime qualification is implied.
+
+------------------------------------------------------------------------
+
+QA bounded review — qualification wrapper and CLI-driver custody updates
+
+Static: inspected the current package `artifacts/validation/run.sh`, current
+`cli-driver.py`, and the source-diff function it imports. Ran: `bash -n` only;
+release, full gate and CLI matrix remain unrun and are not credited here.
+
+Findings
+
+None.
+
+Fix verification
+
+- PASS — `run.sh` captures the actual starting HEAD as its source base while
+  retaining the declared impact ancestry check. It freezes the executable
+  source diff, staged diff, HEAD/index, untracked build inputs, and hashes both
+  validation drivers before/after. Thus a clean current source can qualify
+  without replacing the historical impact boundary, and mutation of a relevant
+  build or validation input fails the batch custody checks.
+- PASS — V6 capture is a named required command with its raw log retained, so
+  the original-stage/V5 bit measurements are not inferred from a generic full
+  gate. The release build emits Cargo JSON and `release-features` fails unless
+  an actual orchestrator compiler-artifact is present with an empty feature
+  list. This is sufficient evidence that the default release build excludes
+  the planned test-only counter feature when the wrapper is executed.
+- PASS — the previously accepted CLI driver remains closed under its common
+  identity map: every invoked driver, its calculator, protected comparator and
+  frozen binary are hashed; HEAD and the imported executable-source diff are
+  checked before/after each command and at termination. The candidate controls
+  retain their explicit calculator-only classification.
+
+Non-blocking debt/follow-ups
+
+- These are prospective qualifications only. Retain the actual release/full
+  receipts, V6-capture output, and CLI matrix as required execution evidence;
+  they have not run. The later ordinary transaction/scanner review remains
+  independent and outside this disposition.
+
+QA status: ACCEPTED for validation-wrapper and custody construction only. No
+release/default-counter, matrix, source or package qualification is implied.
+
+------------------------------------------------------------------------
+
+QA same-review — ordinary release readback helper
+
+Static: inspected `ordinary-release-readback.py` and its current CLI-driver
+wiring. Ran: Python syntax compilation only; no candidate or release retry was
+run or credited.
+
+Findings
+
+None.
+
+Fix verification
+
+- PASS — for each arm the helper first authenticates the successful candidate
+  execution record and binary hash, then copies exactly `input.json`,
+  `case.run`, and the two public daily JSON/manifest pairs. It rejects
+  symlinks/ambiguous paths and requires that its starting inventory contains
+  only those six files; no private checkpoint, resume marker, final manifest,
+  staging state or trust receipt crosses the boundary.
+- PASS — it invokes the release binary as an ordinary compatibility run with no
+  checkpoint/resume option, requires the final manifest to be absent before
+  invocation and to be the sole new file afterward, exact-compares every
+  copied public byte, and rechecks the original candidate bytes. The raw
+  receipts retain argv, time, exit and per-file hashes.
+- PASS — `cli-driver.py` runs this proof immediately after candidate capture
+  and before the calculator, includes the helper in its common identity map,
+  and therefore custody-checks it around the matrix. Its limits correctly say
+  that actual solver-entry zero-call evidence comes from separate instrumented
+  Rust tests.
+
+Non-blocking debt/follow-ups
+
+- This is unexecuted construction evidence. A successful matrix must retain
+  both arms' ordinary-readback receipts and candidate custody for it to satisfy
+  the calculator's same-byte successful-reader prerequisite.
+
+QA status: ACCEPTED for the ordinary release-reader proof construction only;
+no counter, matrix, source or package qualification is implied.
+
+------------------------------------------------------------------------
+
+QA bounded static review — common transaction/source-lineage snapshots
+
+Static: reviewed only immutable
+`transaction-review-r2/supplied_native_runfile.rs.snapshot` (SHA-256
+`3fd0f1e701b37aa6138352fa000116f997abda88e20e6f6820453f420de1f44b`) and
+`v2-semantic-fix2/supplied_native_publication.rs.snapshot` (SHA-256
+`36e10729d053c8fb4458881850cdbe106fd7f66ff22252cbea36aa27b8c35a73`), plus
+checkpoint 23--26 and retained receipts. The changing worktree was not read;
+no Cargo command was run by this reviewer.
+
+Findings
+
+None beyond the already named open renderer V2 error-mapping/nested-cold test
+corrections, actual ordinary solver-entry/process-loss controls, six runfile
+Clippy diagnostics, and the retained common-transaction maintainability hold.
+
+Accepted static portions
+
+- V3 ordinary complete-set admission is now expressly V6-only through
+  `authenticated_v6_checkpoint_witness`; it no longer treats a closed V5
+  record as sufficient for the V6 no-replay route. The separately trusted
+  checkpoint/suffix restoration path remains distinct.
+- The scanner captures regular public sink/manifest bytes and retains their
+  digests and permitted auxiliary names. Finalization builds its output map
+  only from those retained digests and immediately rechecks regular-file,
+  byte-digest and directory-name stability before atomic final-manifest
+  installation. This closes the prior scan-to-final replacement seam without a
+  second manifest-assembly hash.
+- V2 stop-marker serialization uses the original pre-publication restart
+  context after verifying the visible pair, rather than rereading the pair to
+  construct marker context. The V2/V3 paths use protocol-specific completed
+  set/error surfaces; the V2 source reader includes the carried-fraction
+  bit-join and checkpoint 26's accepted V2/V3/V4 semantic joins.
+- Retained evidence is proportionate only to this bounded source cut:
+  common transaction nextest 7/7 passed, the V2 authenticated-prefix run
+  passed in 107.992 s, the V3 suffix run passed in 33.149 s, and focused helper,
+  check and format receipts are green. The strict publication receipt remains
+  globally red only on the known six runfile diagnostics and is not represented
+  as a green terminal lint gate.
+
+Non-blocking debt/follow-ups
+
+- Do not close common transaction maintainability: V2/V3 still have retained
+  final-assembly duplication (checkpoint 23 finding 9). The frozen snapshot
+  also cannot qualify the changing V4 pure projector, ordinary actual
+  solver-entry counters/process-loss replacement controls, CLI/release matrix
+  or terminal full regression.
+
+QA status: bounded scanner/final-custody and V2/V3 semantic portions are
+statically ACCEPTED. This is not final transaction, source, or package
+acceptance.
+
+------------------------------------------------------------------------
+
+QA correction — common final-assembly duplication disposition
+
+Static: re-inspected the immutable transaction snapshot's final-manifest
+wrappers and common builder. No command was run.
+
+Findings
+
+None. The prior QA note carrying checkpoint 23 finding 9 as a remaining
+common-final-assembly duplication hold was overbroad and is corrected here.
+
+Fix verification
+
+- PASS — `write_final_manifest_v3` is a thin V3 adapter requiring the retained
+  output map; the V2/V1 wrapper selects retained versus legacy outputs only.
+  Both delegate to one `write_final_manifest_common`, which solely owns binary
+  and sidecar custody, input checksum map, `NativeFinalManifest` construction,
+  timestamp/error mapping and installation. `install_or_validate_final_manifest`
+  is likewise singular and owns the immediate retained-output recheck.
+- PASS — no remaining duplicated production lines construct those values or
+  install a final manifest on the V2/V3 paths. The wrapper distinction is
+  necessary: V3 cannot fall back to legacy unhashed outputs, while the unchanged
+  V1 route has no completed-set admission.
+
+Non-blocking debt/follow-ups
+
+- This closes only the static final-assembly duplication portion of checkpoint
+  23 finding 9. The named renderer/nested-cold fix, actual ordinary
+  solver-entry/process-loss evidence, six runfile lint diagnostics, V4 projector
+  review, CLI/release matrix and terminal regression remain independent holds.
+
+QA status: common V2/V3 final assembly is statically ACCEPTED; no final
+transaction or package qualification is implied.
+
+------------------------------------------------------------------------
+
+QA bounded review — initial ordinary-final instrumentation/recovery envelope
+
+Static: reviewed only `ordinary-final-complete-r1/initial-tested-envelope.patch`
+(SHA-256 `7611a7cf9fa981490f327b6c5e0b0bed52dc101826cfdce84070dddb86851e39`)
+against stated base `823d7442ced6ee59328038b9a86593a600109a6f`, its seven-file
+scope manifest and raw focused receipts. No changing source was read and no
+Cargo command was run by this reviewer.
+
+Findings
+
+None beyond the explicitly retained V2 fresh-process counterpart, V2 radiation
+fraction/signed-zero negatives, V2 renderer error labels, and durable combined
+child-receipt/source-bound final-rerun gaps.
+
+Accepted static portions
+
+- The opt-in `test-instrumentation` feature owns thread-local counters and is
+  absent without that feature. The runner enables it only as a dev dependency;
+  the three observations sit at actual native-ground, generic-cold-clock and
+  hourly-soil-transport entries, not at a runner dispatch or recovery helper.
+  This is appropriate test-only instrumentation, subject to the separately
+  required default-release feature receipt.
+- The V2/V3 ordinary final-only tests reset counters before each assertion,
+  require nonzero physical-entry baselines, then require all three counters
+  zero for source-forgery/downgrade, post-scan replacement, final retry and
+  repeated final retry. They also preserve or deliberately retain the mutated
+  bytes as appropriate, require the final manifest absent on rejection, and
+  restore authentic bytes before the positive retry.
+- The V3 fresh child test injects process loss after all daily commits and
+  before final installation, asserts public D0/D1 pair survival and no initial
+  final manifest, then invokes a plain fresh child retry and asserts zero
+  physical-entry counts and byte-stable repeated finalization. Its placement is
+  a genuine ordinary route, not checkpoint resume.
+- Retained raw receipts support this initial scope only: V2 stage/install and
+  source/replacement/retry control passed in 67.326 s with 95/1/48 baseline
+  entries and zero retry entries; V3 fault/downgrade/replacement/retry passed
+  in 63.040 s with 48/0/48 baselines and zero retry entries; the V3 fresh
+  process-loss parent passed in 19.878 s; scoped strict Clippy rerun passed.
+
+Non-blocking debt/follow-ups
+
+- Do not use the parent process-loss pass alone as durable child evidence: its
+  parsed child JSON is asserted in-test but not printed into that initial raw
+  log. The combined source-bound rerun must retain/print the child receipts,
+  exact argv/exit/source identity and the required V2 fresh-process counterpart.
+- The retained first regex no-test receipt and first failed lint/taxonomy
+  attempts remain historical failures, not evidence. V2 radiation and
+  signed-zero mutations and V2 renderer mapping stay open exactly as assigned.
+
+QA status: initial physical-entry placement, feature isolation and tested V2/V3
+ordinary recovery controls are ACCEPTED for this frozen initial envelope only.
+No complete recovery, release, source or package qualification is implied.
+
+------------------------------------------------------------------------
+
+QA correction — initial V2 radiation negative-control scope
+
+Static: root's frozen-output inspection established that V2 day 1 is flat V2.
+No command or source inspection was run by this reviewer.
+
+Findings
+
+- MEDIUM — retract credit for the initial V2 `clocks[0].phase.thermal_interval_id`
+  and carried-fraction negatives. Those paths are absent in the actual flat V2
+  day-1 output, so inserting them proves closed-grammar rejection only, not the
+  intended source-semantic radiation/thermal custody guard.
+
+Required correction evidence
+
+- Use actual existing fields: day-1 direct `thermal_interval_id` and day-2
+  `clocks[47].phase.radiation`, with adjacent-bit mutation of genuine
+  carried-fraction/cosine and actual shortwave `+0.0` to `-0.0` values as
+  applicable. Assert path/type/closed shape before mutation, rehash the matching
+  daily pair, require source-specific semantic error, no writes and zero actual
+  entries. Shared-predicate unit parity is required. No fabricated zero-cosine
+  witness is needed where darkness is canonically `None`.
+
+QA status: only the two malformed-path source-semantic negative claims are
+retracted. Initial counter placement, ordinary recovery, replacement and
+byte-preservation evidence remains as previously bounded.
+
+------------------------------------------------------------------------
+
+QA correction — rejection-time negative byte-preservation proof
+
+Static: accepted root's bounded test-proof correction; no command or source
+inspection was run by this reviewer.
+
+Findings
+
+- MEDIUM — full negative no-write credit remains pending. Restoring a forged
+  pair before comparing authentic bytes cannot detect a write made during the
+  rejected invocation; V3 downgrade checked only its sink, and the replacement
+  checks did not compare a complete exact expected pair map.
+
+Required correction evidence
+
+- Capture the complete mutated day-pair map before invoking rejection and
+  compare it immediately afterward, before restoration. For replacement, the
+  expected map may differ only by the exact test-hook append on its nominated
+  file; every other byte and pathname must be unchanged. Apply this to V2 and
+  V3 source negatives/downgrades and retain the zero-entry/source-specific
+  error checks.
+
+QA status: complete negative no-write evidence is pending corrected frozen
+tests. Existing valid-retry exact-byte equality and zero actual-entry results
+remain accepted within their stated scope.

@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.96s
+────────────
+ Nextest run ID b7f33d65-f1c6-4618-90f1-a9453a162b55 with nextest profile: default
+    Starting 1 test across 7 binaries (988 tests skipped)
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::v6_separate_thermal_and_transport_closures_reject_opposite_stage_residuals ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 961 filtered out; finished in 0.01s
+
+
+────────────
+     Summary [   0.013s] 1 test run: 1 passed, 988 skipped

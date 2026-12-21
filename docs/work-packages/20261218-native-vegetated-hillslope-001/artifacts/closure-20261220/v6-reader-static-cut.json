@@ -1,0 +1,32 @@
+{
+  "observed_utc": "2026-12-20T22:50:45.967820+00:00",
+  "base": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "baseline": "base + continuation-1/terminal-recovery-r1/implementation.patch + material-source-cut-fix2.patch",
+  "scope": "Current V6 production changes for static review; test additions ongoing, not terminal freeze",
+  "patch_sha256": "47bd594668c16aef67036c50557012d390ce999866d10763d749b82c10fa3279",
+  "files": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs": "b0b5fcb8bc5c6d4299e3066ed543d984e8b978202de0f81300b4eabeba9fa698",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "8a49fc20c10f2b518d5e2dbfbdc88c1b9372ed087ef12535863c46e5418c2b2e",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs": "36b586bca3e156b16f5cfa0eb91db100c270262d35c3c425d220aaa84ab3b9d1",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "e7d4e6bca894fea76e5c3a12e027439ef55e77a34277c0fddd66c9b01cc5fe16",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs": "6f3f000d31d96366eda15876f9bedf4b523571d197137dc8648cf7e93436a913",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs": "263d12d1ad6bbe3ae7b1184139e8179ef94e4661b929b0f11696c60af26a65de",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/growth.rs": "bee5bb5748182a0894e5337c8d4f46e8e3eb2106f20fb7e4785b9102c814db51",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs": "ac888939bf2b372cf256ab3071c107c4f0eda41db4372d58f83f327bdd9bd9eb",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/native_pmet.rs": "2e38c4c6973b3928663ae6d50814ecbc3a9667dce00b34a9c64c8c136f0970b5",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs": "1a50e875d6c523bffe63c6602eeecc02503508d51d3301169aa830cd755e62ef",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "f5bb3949ab53ed5ef92bfdb65f2dc9f6d85a1459ca2fa7f4fd6d79b0ae42c66c",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "93ba588a9a8d6d5d6edd7c7dfb1717b0b5d8b7bb0777bde893e91c0606e62222",
+    "crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs": "f2765f92d0cbb6d252c9e6035b8d6c457230c32b339e625f472351df63285fae",
+    "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "15393380e2611dbeb7e1681e8ef97f51c7655e6d32fc53f887305597e38af331",
+    "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4pqz.rs": "5df4b9c245aa18dba9b91899215bd12cdaecc43f6ad0a69b68d7a0009e82356f",
+    "crates/openwepp-hillslope-orchestrator/tests/native_public_packet.rs": "8397be29f9a8f5e2c916ef279ca92c7bf54f32e614032cdc43fbba339eb89565",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "4a050e63da5e85450d6a87fa0c4f727f58fb3c596336d257767985807dd4c94b",
+    "crates/openwepp-runner/src/hillslope/03_tests.rs": "d8dcfcbb5c12d849a8ad634639aec6ff0d630a9d9f098279421ec9c7abe061aa",
+    "crates/openwepp-runner/src/hillslope/rme_plant_free.rs": "d80c45ac13ab8d6973551cc9e1838b9b4a1f265a517f01becddfa22b835c4e87",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "713737865916fb0bc44841f67399d21b855df5e04e776520da5d3047f82c1923",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "87d3a16cfc78088e9139d9beba016b82409e4865cebce08d0094061466383645",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "c2fb1fda1dcddc0ddf0ad6ab89795262a71166e69edb0f73dbb602a5270c059e",
+    "crates/openwepp-runner/src/hillslope/tests03/rme.rs": "f9e57f8b788cd28565754730512bef65233e1099fa8f8c25d9099b57ff01c91b"
+  }
+}

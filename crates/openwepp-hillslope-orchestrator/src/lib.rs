@@ -12,6 +12,55 @@ pub mod ofe_routing;
 pub mod snow_cover;
 mod winter_column;
 
+/// Opt-in test receipts proving whether the physical solver entrypoints ran.
+///
+/// This module is unavailable to ordinary and release builds.  Recovery tests
+/// use it to distinguish reconstructed final publication from merely skipped
+/// runner packet routing.
+#[cfg(feature = "test-instrumentation")]
+pub mod test_instrumentation {
+    use std::cell::Cell;
+
+    #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+    pub struct ActualSolverEntryCounts {
+        pub native_ground: usize,
+        pub generic_cold_clock: usize,
+        pub hourly_soil_transport: usize,
+    }
+
+    thread_local! {
+        static NATIVE_GROUND: Cell<usize> = const { Cell::new(0) };
+        static GENERIC_COLD_CLOCK: Cell<usize> = const { Cell::new(0) };
+        static HOURLY_SOIL_TRANSPORT: Cell<usize> = const { Cell::new(0) };
+    }
+
+    pub fn reset_actual_solver_entry_counts() {
+        NATIVE_GROUND.with(|count| count.set(0));
+        GENERIC_COLD_CLOCK.with(|count| count.set(0));
+        HOURLY_SOIL_TRANSPORT.with(|count| count.set(0));
+    }
+
+    pub fn actual_solver_entry_counts() -> ActualSolverEntryCounts {
+        ActualSolverEntryCounts {
+            native_ground: NATIVE_GROUND.with(Cell::get),
+            generic_cold_clock: GENERIC_COLD_CLOCK.with(Cell::get),
+            hourly_soil_transport: HOURLY_SOIL_TRANSPORT.with(Cell::get),
+        }
+    }
+
+    pub(crate) fn record_native_ground() {
+        NATIVE_GROUND.with(|count| count.set(count.get().saturating_add(1)));
+    }
+
+    pub(crate) fn record_generic_cold_clock() {
+        GENERIC_COLD_CLOCK.with(|count| count.set(count.get().saturating_add(1)));
+    }
+
+    pub(crate) fn record_hourly_soil_transport() {
+        HOURLY_SOIL_TRANSPORT.with(|count| count.set(count.get().saturating_add(1)));
+    }
+}
+
 #[cfg(test)]
 mod tests;
 
@@ -22,27 +71,30 @@ pub use native_ground::{
     ColdThermalPrepared, GenericColdClock, NativeGroundBoundary, NativeGroundCapacityContact,
     NativeGroundCapacityState, NativeGroundCollapseReport, NativeGroundCommonNodeContactProjection,
     NativeGroundCommonNodeIntegralsReport, NativeGroundCommonNodeReport,
-    NativeGroundCommonNodeStateReport, NativeGroundConsumer, NativeGroundDrySnow,
-    NativeGroundError, NativeGroundEventKey, NativeGroundForcing, NativeGroundGenericColdClock,
+    NativeGroundCommonNodeStateReport, NativeGroundConsumer, NativeGroundDryResidueEvent,
+    NativeGroundDryResidueEventReport, NativeGroundDrySnow, NativeGroundError,
+    NativeGroundEventKey, NativeGroundForcing, NativeGroundGenericColdClock,
     NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
     NativeGroundGenericColdEndpointSeal, NativeGroundHourlyRainReceipt, NativeGroundIdentity,
     NativeGroundInterval, NativeGroundLedger, NativeGroundLiquidCaloricModel,
-    NativeGroundLiquidTransfer, NativeGroundLitter, NativeGroundMassTemperatureSeed,
-    NativeGroundMaterialClosure, NativeGroundMaterialEvent, NativeGroundMaterialEventReport,
-    NativeGroundMaterialLayerReport, NativeGroundMaterialTransferReceipt, NativeGroundMayClock,
-    NativeGroundNightReport, NativeGroundNumericalProfile, NativeGroundParameters,
-    NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundReceipt,
-    NativeGroundRemapReport, NativeGroundResolvedReport, NativeGroundResolvedRequest,
-    NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
+    NativeGroundLiquidTransfer, NativeGroundLitter, NativeGroundMassOnlyMaterialReceiver,
+    NativeGroundMassTemperatureSeed, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
+    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
+    NativeGroundMaterialTransferReceipt, NativeGroundMayClock, NativeGroundNightReport,
+    NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundRadiationCustody,
+    NativeGroundRadiationInput, NativeGroundReceipt, NativeGroundRemapReport,
+    NativeGroundResolvedReport, NativeGroundResolvedRequest, NativeGroundRunReport,
+    NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
     NativeGroundSnowContactRequest, NativeGroundSnowDepositionRequest,
     NativeGroundSnowExhaustionReport, NativeGroundSnowExhaustionRequest,
     NativeGroundSnowMeltReceipt, NativeGroundSnowMeltReport, NativeGroundSnowMeltRequest,
     NativeGroundSoilLayer, NativeGroundSoilPhase, NativeGroundState, NativeGroundStepTrace,
     SnowTerminalReceipt, advance_native_ground, advance_native_ground_with_profile,
-    native_liquid_temperature_from_supplied_enthalpy, prepare_cold_radiation_geometry,
-    prepare_cold_thermal_optics, project_native_ground_mass_temperature_seed,
-    project_native_ground_seed, project_native_ground_soil_phases,
-    validate_boundary_forcing_domain, validate_native_ground_common_node_state_report,
+    calculate_dry_residue_event, native_liquid_temperature_from_supplied_enthalpy,
+    prepare_cold_radiation_geometry, prepare_cold_thermal_optics,
+    project_native_ground_mass_temperature_seed, project_native_ground_seed,
+    project_native_ground_soil_phases, validate_boundary_forcing_domain,
+    validate_native_ground_common_node_state_report,
 };
 
 pub use native_parameters::{
@@ -54,13 +106,14 @@ pub use native_parameters::{
 };
 
 pub use direct_runtime::{
-    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, CroplandResidueWaterFactorGrid,
-    DIRECT_PHASE_COUNT, DIRECT_R3A_INPUT_ACCOUNTING_SPAN, DIRECT_R3A_PHASE_SPAN_COUNT,
-    DIRECT_R3B_PHASE_SPAN_COUNT, DIRECT_R3B_WATER_LEDGER_SPAN, DIRECT_R3C_LANE_TRANSFER_SPAN,
-    DIRECT_R3C_PHASE_SPAN_COUNT, DIRECT_R4A_PHASE_SPAN_COUNT, DIRECT_R4A_RUNOFF_PARTITION_SPAN,
-    DIRECT_R4B_PHASE_SPAN_COUNT, DIRECT_R4B_STORAGE_RECONCILIATION_SPAN,
-    DIRECT_R4C_PHASE_SPAN_COUNT, DIRECT_R4C_STORAGE_INPUT_SPAN, DIRECT_R4D_DEEP_SEEPAGE_SPAN,
-    DIRECT_R4D_PHASE_SPAN_COUNT, DIRECT_R4E_PHASE_SPAN_COUNT, DIRECT_R4E_SUBSURFACE_LOSS_SPAN,
+    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, CroplandResidueEnvironments,
+    CroplandResidueWaterFactorGrid, DIRECT_PHASE_COUNT, DIRECT_R3A_INPUT_ACCOUNTING_SPAN,
+    DIRECT_R3A_PHASE_SPAN_COUNT, DIRECT_R3B_PHASE_SPAN_COUNT, DIRECT_R3B_WATER_LEDGER_SPAN,
+    DIRECT_R3C_LANE_TRANSFER_SPAN, DIRECT_R3C_PHASE_SPAN_COUNT, DIRECT_R4A_PHASE_SPAN_COUNT,
+    DIRECT_R4A_RUNOFF_PARTITION_SPAN, DIRECT_R4B_PHASE_SPAN_COUNT,
+    DIRECT_R4B_STORAGE_RECONCILIATION_SPAN, DIRECT_R4C_PHASE_SPAN_COUNT,
+    DIRECT_R4C_STORAGE_INPUT_SPAN, DIRECT_R4D_DEEP_SEEPAGE_SPAN, DIRECT_R4D_PHASE_SPAN_COUNT,
+    DIRECT_R4E_PHASE_SPAN_COUNT, DIRECT_R4E_SUBSURFACE_LOSS_SPAN,
     DIRECT_R4F_EVAPOTRANSPIRATION_SPAN, DIRECT_R4F_PHASE_SPAN_COUNT, DIRECT_R4G_PHASE_SPAN_COUNT,
     DIRECT_R4G_SNOW_COUPLING_SPAN, DIRECT_R4I_LIQUID_INPUT_SPAN, DIRECT_R4I_PHASE_SPAN_COUNT,
     DIRECT_R4J_PHASE_SPAN_COUNT, DIRECT_R4J_RUNON_CARRY_SPAN,
@@ -102,8 +155,8 @@ pub use direct_runtime::{
     DirectFrostLayerCarryProjection, DirectFrostLayerShadowCarry, DirectFrostRuntimeCarry,
     DirectGenericColdDayInput, DirectGenericColdPublicationCustody, DirectGroundwaterAuthority,
     DirectGroundwaterDayOutput, DirectGroundwaterRunState, DirectGrowthAction,
-    DirectGrowthActiveContext, DirectGrowthDownstreamOperands, DirectGrowthInputs,
-    DirectGrowthShadowProjection, DirectGrowthSpanReport, DirectGrowthState,
+    DirectGrowthActiveContext, DirectGrowthBiologicalResult, DirectGrowthDownstreamOperands,
+    DirectGrowthInputs, DirectGrowthShadowProjection, DirectGrowthSpanReport, DirectGrowthState,
     DirectGrowthStateSurface, DirectHydrologyProjectionDownstreamOperands,
     DirectHydrologyProjectionInputs, DirectHydrologyProjectionShadowProjection,
     DirectHydrologyProjectionSpanReport, DirectHydrologyProjectionState,
@@ -125,65 +178,80 @@ pub use direct_runtime::{
     DirectNativeGroundBinding, DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
     DirectNativeGroundHourlyDayInput, DirectNativeGroundInitialColumn,
     DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness,
-    DirectNativeHourlyReceiptSnapshot, DirectNativeInitialBiologyReceipt,
-    DirectNativeMidnightCheckpoint, DirectNativeTransportEdgeSnapshot,
-    DirectNativeWb14PartitionSnapshot, DirectNoIrsCapProof, DirectNoIrsDiscoveryMode,
-    DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit, DirectNoIrsRunScope,
-    DirectNormalizationDownstreamOperands, DirectNormalizationInputs,
+    DirectNativeHourlyReceiptSnapshot, DirectNativeHydraulicInternalSource,
+    DirectNativeInitialBiologyReceipt, DirectNativeMaterialDay, DirectNativeMaterialEvent,
+    DirectNativeMaterialFlatReceiver, DirectNativeMaterialGenesis,
+    DirectNativeMaterialGenesisProjection, DirectNativeMaterialMassReceiver,
+    DirectNativeMaterialReceivers, DirectNativeMidnightCheckpoint,
+    DirectNativeTransportEdgeSnapshot, DirectNativeWb14PartitionSnapshot, DirectNoIrsCapProof,
+    DirectNoIrsDiscoveryMode, DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit,
+    DirectNoIrsRunScope, DirectNormalizationDownstreamOperands, DirectNormalizationInputs,
     DirectNormalizationShadowProjection, DirectNormalizationSpanReport, DirectNormalizationState,
     DirectPeakRunoffDownstreamOperands, DirectPeakRunoffShadowProjection,
     DirectPeakRunoffSpanReport, DirectPeakRunoffState, DirectPercolationDownstreamOperands,
     DirectPercolationInputs, DirectPercolationShadowProjection, DirectPercolationSpanReport,
     DirectPercolationState, DirectPercolationTraceEvent, DirectPhaseKind,
     DirectPhaseLifecycleStatus, DirectPhasePlan, DirectPhaseSpanReport, DirectPhaseStatusCount,
-    DirectPhaseView, DirectPublicationCalendarDay, DirectPublicationClimateOperands,
-    DirectPublicationDayInput, DirectPublicationDayRow, DirectPublicationErosionOperands,
-    DirectPublicationEvaporationOperands, DirectPublicationExecution, DirectPublicationFrame,
-    DirectPublicationInterceptionOperands, DirectPublicationLiquidInputOperands,
-    DirectPublicationProfileOperands, DirectPublicationRunMetadata,
-    DirectPublicationRunoffOperands, DirectPublicationStorageOperands,
-    DirectPublicationSubsurfaceOperands, DirectPublicationTransferOperands,
-    DirectPublicationWaterBalanceOperands, DirectPublicationWaterTemperatureOperands,
-    DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
-    DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
-    DirectResiduePartitionSpanReport, DirectResiduePartitionState, DirectRunConstructorInputs,
-    DirectRunFrame, DirectRunIdentity, DirectRunPublicationFrame,
-    DirectRunTransferDownstreamOperands, DirectRunTransferShadowProjection,
-    DirectRunTransferSpanReport, DirectRunoffDownstreamOperands, DirectRunoffPartitionInputs,
-    DirectRunoffPartitionSpanReport, DirectRunoffPartitionState, DirectRunoffShadowProjection,
-    DirectRunonCarryDownstreamOperands, DirectRunonCarryInputs, DirectRunonCarryShadowProjection,
-    DirectRunonCarrySpanReport, DirectRunonCarryState, DirectRuntimeAuditSnapshot,
-    DirectRuntimeError, DirectSaturationAddbackDownstreamOperands, DirectSaturationAddbackInputs,
-    DirectSaturationAddbackShadowProjection, DirectSaturationAddbackSpanReport,
-    DirectSaturationAddbackState, DirectShadowProjection, DirectSnowCouplingDownstreamOperands,
-    DirectSnowCouplingInputs, DirectSnowCouplingShadowProjection, DirectSnowCouplingSpanReport,
-    DirectSnowCouplingState, DirectSnowRuntimeCarry, DirectSourceCaptureError,
-    DirectStorageBoundsDownstreamOperands, DirectStorageBoundsInputs,
-    DirectStorageBoundsShadowProjection, DirectStorageBoundsSpanReport, DirectStorageBoundsState,
-    DirectStorageDownstreamOperands, DirectStorageInputDownstreamOperands,
-    DirectStorageInputInputs, DirectStorageInputShadowProjection, DirectStorageInputSpanReport,
-    DirectStorageInputState, DirectStorageReconciliationInputs,
-    DirectStorageReconciliationSpanReport, DirectStorageReconciliationState,
-    DirectStorageShadowProjection, DirectStreamingPublicationExecution, DirectStrictV1DayBinding,
-    DirectStrictV1PmetComputation, DirectStrictV1Wb15Computation,
-    DirectSubsurfaceComputeDownstreamOperands, DirectSubsurfaceComputeInputs,
-    DirectSubsurfaceComputeShadowProjection, DirectSubsurfaceComputeSpanReport,
-    DirectSubsurfaceComputeState, DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState,
-    DirectSubsurfaceLossDownstreamOperands, DirectSubsurfaceLossInputs,
+    DirectPhaseView, DirectPmetAtmosphericResult, DirectPublicationCalendarDay,
+    DirectPublicationClimateOperands, DirectPublicationDayInput, DirectPublicationDayRow,
+    DirectPublicationErosionOperands, DirectPublicationEvaporationOperands,
+    DirectPublicationExecution, DirectPublicationFrame, DirectPublicationInterceptionOperands,
+    DirectPublicationLiquidInputOperands, DirectPublicationProfileOperands,
+    DirectPublicationRunMetadata, DirectPublicationRunoffOperands,
+    DirectPublicationStorageOperands, DirectPublicationSubsurfaceOperands,
+    DirectPublicationTransferOperands, DirectPublicationWaterBalanceOperands,
+    DirectPublicationWaterTemperatureOperands, DirectResidueCustodyRegime,
+    DirectResiduePartitionDownstreamOperands, DirectResiduePartitionInputs,
+    DirectResiduePartitionShadowProjection, DirectResiduePartitionSpanReport,
+    DirectResiduePartitionState, DirectRunConstructorInputs, DirectRunFrame, DirectRunIdentity,
+    DirectRunPublicationFrame, DirectRunTransferDownstreamOperands,
+    DirectRunTransferShadowProjection, DirectRunTransferSpanReport, DirectRunoffDownstreamOperands,
+    DirectRunoffPartitionInputs, DirectRunoffPartitionSpanReport, DirectRunoffPartitionState,
+    DirectRunoffShadowProjection, DirectRunonCarryDownstreamOperands, DirectRunonCarryInputs,
+    DirectRunonCarryShadowProjection, DirectRunonCarrySpanReport, DirectRunonCarryState,
+    DirectRuntimeAuditSnapshot, DirectRuntimeError, DirectSaturationAddbackDownstreamOperands,
+    DirectSaturationAddbackInputs, DirectSaturationAddbackShadowProjection,
+    DirectSaturationAddbackSpanReport, DirectSaturationAddbackState, DirectShadowProjection,
+    DirectSnowCouplingDownstreamOperands, DirectSnowCouplingInputs,
+    DirectSnowCouplingShadowProjection, DirectSnowCouplingSpanReport, DirectSnowCouplingState,
+    DirectSnowRuntimeCarry, DirectSourceCaptureError, DirectStorageBoundsDownstreamOperands,
+    DirectStorageBoundsInputs, DirectStorageBoundsShadowProjection, DirectStorageBoundsSpanReport,
+    DirectStorageBoundsState, DirectStorageDownstreamOperands,
+    DirectStorageInputDownstreamOperands, DirectStorageInputInputs,
+    DirectStorageInputShadowProjection, DirectStorageInputSpanReport, DirectStorageInputState,
+    DirectStorageReconciliationInputs, DirectStorageReconciliationSpanReport,
+    DirectStorageReconciliationState, DirectStorageShadowProjection,
+    DirectStreamingPublicationExecution, DirectStrictV1DayBinding, DirectStrictV1PmetComputation,
+    DirectStrictV1Wb15Computation, DirectSubsurfaceComputeDownstreamOperands,
+    DirectSubsurfaceComputeInputs, DirectSubsurfaceComputeShadowProjection,
+    DirectSubsurfaceComputeSpanReport, DirectSubsurfaceComputeState, DirectSubsurfaceLayerInputs,
+    DirectSubsurfaceLayerState, DirectSubsurfaceLossDownstreamOperands, DirectSubsurfaceLossInputs,
     DirectSubsurfaceLossShadowProjection, DirectSubsurfaceLossSpanReport,
     DirectSubsurfaceLossState, DirectSubsurfaceSaturationTraceEvent,
-    DirectSuppliedNativeDailyOrigin, DirectSuppliedNativeDailyResult,
-    DirectSuppliedNativeV2ExpectedV4, DirectSuppliedNativeV2RestartContext,
-    DirectSuppliedNativeV2RestoreInputs, DirectTransferBuffers, DirectV2DailyResult,
-    DirectWaterBalanceCadence, DirectWaterLedgerState, DirectWaterState,
-    DirectWave1ContinuityInputs, DirectWave1ContinuityState, DirectWave1SlopeSegment,
-    DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S,
-    NativePmetError, Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime,
-    capture_strict_v1_pmet, compute_direct_canopy_interception, compute_direct_wave1_continuity,
+    DirectSuppliedNativeAnnualBiology, DirectSuppliedNativeDailyOrigin,
+    DirectSuppliedNativeDailyResult, DirectSuppliedNativeV2ExpectedV4,
+    DirectSuppliedNativeV2RestartContext, DirectSuppliedNativeV2RestoreInputs,
+    DirectSuppliedNativeV3ExpectedV5, DirectSuppliedNativeV3RestartContext,
+    DirectSuppliedNativeV3RestoreInputs, DirectTransferBuffers, DirectV2DailyResult,
+    DirectVegetatedNativeDailyResult, DirectVegetatedPlantEgress, DirectWaterBalanceCadence,
+    DirectWaterLedgerState, DirectWaterState, DirectWave1ContinuityInputs,
+    DirectWave1ContinuityState, DirectWave1SlopeSegment, DirectWb14HyetographInterval,
+    DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S, MaterialHistoryV5,
+    NativeCroplandWcf, NativeCroplandWcfCell, NativeHydraulicReadbackEdge,
+    NativeHydraulicReadbackHour, NativeHydraulicReadbackInput, NativeHydraulicReadbackSession,
+    NativeMaterialCustody, NativeMaterialPool, NativeMaterialPoolOperation,
+    NativeMaterialSplitMass, NativeMaterialTransition, NativeMaterialTransitionInput,
+    NativePmetError, NativePmetLayerUptakeAudit, NativePmetSealedAudit, NativeWb14ReadbackDay,
+    NativeWb14ReadbackHour, NativeWb14ReadbackProposal, NativeWb14ReadbackSession,
+    Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime, capture_strict_v1_pmet,
+    compute_direct_canopy_interception, compute_direct_wave1_continuity,
     compute_direct_wave1_continuity_quantum, compute_strict_v1_wb15,
-    cropland_flat_residue_water_factor, cropland_residue_environments, derive_wave1_slope_segments,
+    cropland_flat_residue_water_factor, cropland_residue_environment_audit,
+    cropland_residue_environments, derive_pmet_atmospheric, derive_wave1_slope_segments,
     direct_native_canopy_height_m, direct_runtime_audit_snapshot, erosion_sheart,
-    record_direct_runtime_compatibility_edge_invocation,
+    native_cropland_flat_residue_water_factor, native_material_dry_event,
+    native_material_transition, project_material_history_v5,
+    project_native_cropland_material_genesis, record_direct_runtime_compatibility_edge_invocation,
     record_direct_runtime_ksatadj_effective_conductivity_evaluation,
     reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
     validate_direct_native_canopy_height_parameters, wave1_classifier_shear,
@@ -272,5 +340,8 @@ mod native_energy_v4_typed;
 pub use native_ground::NativeGroundEnergyOwnership;
 
 pub use native_ground::{
-    NativeGroundCommonNodeContactOperands, validate_native_ground_common_node_contact_report,
+    HourlySoilTransportClosure, NativeGroundCommonNodeContactOperands,
+    NativeGroundPhysicalOperandView, NativeGroundV6BareReceiptExtra, TransportClosureEdgeView,
+    transport_closure_view, validate_native_ground_common_node_contact_report,
+    validate_transport_closure, validate_v6_bare_physical_closure,
 };

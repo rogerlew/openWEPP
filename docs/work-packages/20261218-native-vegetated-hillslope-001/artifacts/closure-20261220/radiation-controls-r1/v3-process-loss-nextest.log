@@ -1,0 +1,22 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.37s
+────────────
+ Nextest run ID fcd33f7a-7e08-4366-b89d-cfb53a4a69bf with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_process_loss_recovers_in_fresh_plain_process ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 17.49s
+
+  stderr ───
+    V3 ordinary-final abort receipt: {"generic_cold_clock":0,"hourly_soil_transport":48,"native_ground":48,"ordinary_final_abort":true}
+    V3 ordinary-final retry receipt: {"generic_cold_clock":0,"hourly_soil_transport":0,"native_ground":0,"ordinary_final_retry":true}
+
+────────────
+     Summary [  17.499s] 1 test run: 1 passed, 465 skipped

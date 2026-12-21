@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 49
+contract_version: 52
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-20
 supersedes: []
 superseded_by: []
 ---
@@ -20,6 +20,16 @@ superseded_by: []
 `OPENWEPP_NATIVE_GROUND_V1` is callable default-off snow-free/rain-free
 litter-to-soil coupling, not full C3/ET, whole-OFE, snow, calibration, or
 activation. It persists paired litter/soil poststate; receipt/no-op is invalid.
+Revision 51 is adopted static authority after complementary independent
+correctness and QA review. Runtime qualification, source-specific acceptance
+and default promotion remain separate and unfulfilled; earlier authority
+remains normative at its recorded scope.
+
+Revision 52 adopts bounded V6 physical-operand-view authority for the existing
+ordinary-supplied-v3-vegetated one-OFE, two-day, snow-free annual-crop route.
+V1--V5 public receipt grammars and bytes remain unchanged. Static authority
+permits candidate execution; implementation/runtime qualification remains HOLD
+until the delivery obligations below are independently satisfied.
 
 ## Authority anchors
 
@@ -3144,10 +3154,359 @@ cohort (day2 is V4); it does not extend the frozen96-clock scientific claim.
 |---|---|---|---|
 | `INV-NATIVEGROUND-049` | V4 restart binds immutable retired-event metadata and validated current-state custody independently; historical joint state is never installed as current. | Revision49 `[DIRECT][Static]`; revision47 owner retirement and revision44 authenticated restart. | Typed atomic rejection before owner/stress installation or resumed execution for inconsistent version, metadata, source or terminal custody. |
 
+## Revision 50. Native vegetated material receiver (adopted static authority)
+
+This is the sole native-specific authority for the bounded one-OFE annual V3
+route in `SC-NATIVEPARAM-001` revision 24.  It adopts that bounded interface with this material authority, but does not
+authorize a default, alter V1/V2 bytes or grammar, or authorize broad forest,
+rangeland, tillage, management-transfer, multi-OFE, or biochemical-energy
+behavior.  `SC-RESIDUE-001` remains sole owner of dry-material source state and
+its unchanged TOTAL recurrence/consumers; its v27 dry-versus-wet custody remains
+in review.  This section prints all authority needed by the native receiver;
+neither draft RESIDUE prose nor a package note grants permission by reference.
+
+### Source anchors, state and domains
+
+Pinned source authority is `/workdir/wepp-forest_260430_baseline` commit
+`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`, `decomp.for:538-605,609-636,645-707`,
+initialization, and `watbal_hourly.for:1021`, together with SC-RESIDUE-001
+`INV-RESIDUE-024`. For each source regional pool `j` (standing `S`, ridge
+`Ridge`, rill `Rill`), retain a finite nonnegative source TOTAL `T_j` and its distinct
+finite nonnegative physical and numerical-origin components `P_j,N_j`.
+`T_j` remains the source-consumer value; `P_j+N_j` is not substituted for it.
+All terms below are `kg dry m^-2` on their declared regional basis except
+`x=E*oratea` (dimensionless), `w` (dimensionless), `rho` (`kg m^-3`), `c`
+(`J kg^-1 K^-1`), `dz` (m), `Md` (`kg m^-2`), `Cd` (`J m^-2 K^-1`), `H,Q`
+(`J m^-2`), and `Tdonor,Tf` (K). `M_flat` is dry areal mass and is never the
+conductive heat flux `G`.
+
+The authenticated prestate includes active cohort count, initialized source pool
+identities, `FI=FERIND`, `PS=PSZIND`, source `TFC`, `ENV`, rates and every
+operator bit. `ENV` includes the source temperature factor and applicable
+standing/flat water factor; `x=ENV*FI*PS*oratea`. `x>=0`, `0<=FACT<=1`, `0<=w<=1`,
+`w=(rspace-width)/rspace` with `rspace>0` and `0<=width<=rspace`; `rho,c>0`.
+Physical standing is exactly zero for this route and any physical standing
+input or unsupported incoming material/action (harvest, cut, burn, removal,
+grazing, tillage, litter transfer) fails.  A positive gross physical loss is
+admissible only through the matched receiver specified below; it is never
+rejected merely because a rounded persisted source value is unchanged.
+
+Where the selected active crop has post-growth root depth below `0.10 m`, an
+aligned four-cell `0.05 m` refinement may be required to represent the actual
+root overlap. It preserves, rather than aliases, the physical upper `0.20 m`
+WCF support: `W=sum_i(st_i+residual_i*(dz_i-frozen_i))`,
+`sumwat=W/.20`, `avpor=sum_i(porosity_i*dz_i)/.20`, and `optwat=.60*avpor`,
+then the pinned reciprocal lower/upper source branch. The four cells are aligned
+and exactly cover `.20 m`; source aggregates remain retained. Two thin cells,
+available-water-above-residual, or an unaligned/fabricated partial cell is not
+an authorized substitute. This authority introduces no uptake or forcing law.
+
+### Revision 51: native phase-based WCF projection
+
+For the selected native phase-based WCF projection, derive each cell afresh from
+actual pre-material native liquid W and immutable qualified source references:
+`L0=W/1000`, `Ra=min(L0,R0)`, `st=L0-Ra`,
+`residual_theta=Ra/dz`, `frozen_depth_m=0`, then evaluate the existing source
+expression `contribution=st+residual_theta*(dz-frozen_depth_m)` in displayed
+binary64 operation order. The zero frozen depth is a representation convention,
+not a claim of zero ice or a copied initial condition. Actual native ice remains
+retained in `pre_native` and the existing independent `I/1000` empirical and
+`I/917` pore-volume projections; neither is a frost-front depth or WCF liquid.
+Retain immutable source `R0` separately from the instantaneous availability anchor
+`Ra`. Never substitute packet water or stale hydraulic scratch for native W.
+
+The initial V3 factory binds the qualified `dz,phi,R0,FC0,UL0` source references
+before material mutation; subsequent days and restart retain/verify those same
+references. Reject changes to them. Reuse the canonical pure native availability
+projection, without manufacturing an hourly transaction to obtain a pre-day
+view. Keep the exact aligned four-cell .05 m support and existing WCF branch.
+
+The closed `WcfCellV5` grammar retains `residual_reference_m:nn` and
+`liquid_projection_residual_m:number`. `residual_reference_m` is R0, separately qualified
+from `residual_theta=Ra/dz`. Retain
+`liquid_projection_residual_m=contribution-L0`; this signed binary64 diagnostic
+is not a water flux or a correction to native state. Require exact replay of
+the displayed primitives, finite results, and the existing physical mass bound
+`abs(1000*residual)<=1e-9+1e-8*(abs(1000*contribution)+abs(W))`.
+Do not require impossible bitwise division/multiplication round-trip equality
+to L0 and never modify water to force it. Independent evidence reconstructs W
+from `pre_native`, R0 from the qualified input, all cell operations and WCF.
+Reject a retained diagnostic whose IEEE bits differ from displayed replay,
+including signed-zero substitution. A legitimately recomputed signed zero
+remains valid; never force positive zero.
+
+### Revision 52: bounded V6 thermal physical operand view
+
+`accepted_steps`, `capacity_contacts`, `top_conduction`, and
+`internal_conduction` remain private and excluded from every public grammar,
+including V6. V1--V5 bytes remain exact. V6 may capture only the fixed
+bare-regime physical operand view from the same accepted
+`DirectNativeHourlyReceipt.completed.thermal` that supplies inherited prestate,
+request, rain, source identity and interval:
+`{energy_ownership:"SeparateLitter",inward_snow_drain_mass_kg_m2:0,
+inward_snow_drain_energy_j_m2:0}`. These are non-additive diagnostics, not a
+full receipt wrapper or proof of original operational/thermal history.
+
+At producer capture, the existing full receipt wrapper borrows its real fixed
+physical fields into this view and bit-joins that view to the same accepted
+completed thermal report. After process loss, the public reader has no private
+completed report: it validates source, phase, fixed-regime fields and closure,
+then checks hydraulic reconstruction and caloric endpoint custody as specified
+below. The complete borrowed closure-operand view
+combines inherited V5 hourly ledger, radiation/sensible, paired face,
+melt/freeze and `snow_contact_out_j_m2` operands with `ThermalReceiptExtraV6`.
+Snow contact is validated zero for the admitted bare route; pre/post states and qualified
+parameters remain explicit closure inputs. Runtime projects this complete view
+from the real receipt, while the public reader assembles it from those public
+fields. Both call one canonical closure helper with its existing arithmetic
+and errors, never a fabricated full receipt or duplicated closure. New diagnostic fields are rejected as unknown
+before any publication/recovery mutation.
+
+The two new fixed zero fields have positive-zero binary64 bits at capture and
+readback; negative-zero substitution is not an equivalent encoding. No existing
+V1--V5 zero domain is changed by this V6-only requirement.
+
+The post-transport endpoint has the following field-level obligations. Original
+hydraulic stages, tile carry, ordered gross edges and the complete uptake/stress
+audit are reconstructed exactly by the canonical hydraulic functions. Litter is
+copied unchanged by soil transport: all litter fields, including capacity state,
+must bit-join the thermal endpoint. A genuinely empty checked gross transport
+plan requires exact identity of the complete thermal and transport endpoints
+and canonical zero transport phase transfers; opposing nonzero transfers are
+not an empty plan. Soil liquid/ice caches must bit-join the canonical phase
+projection from the retained endpoint total water and temperature, using the
+qualified post-material parameters. Hourly and daily predecessor state copies
+retain their exact chronology joins.
+
+For a nonempty transport plan, total-water/enthalpy/temperature endpoint
+admission uses the existing canonical state predicates and a separate
+transport-only closure, in addition to thermal and combined-hour closures.
+Its prestate is the retained thermal endpoint, not the start of the whole hour.
+Reuse `native_ground/hourly_transport.rs::transport_closure` and its acceptance
+predicate through one shared physical-operand helper. Preserve the exact
+arithmetic, operand associations, per-layer and system residuals and scales:
+mass bounds remain `1e-9 + 1e-8*sumabs` in kg m^-2; energy bounds remain
+`1e-6 + 1e-8*sumabs` in J m^-2, with the existing canonical operand sets.
+Thermal and transport residuals must each pass independently; cancellation
+between those stages cannot establish acceptance.
+
+The transport closure view contains ordered donor/receiver layer identities,
+the checked gross mass and retained receipt mass separately (both kg m^-2),
+retained edge enthalpy and optional paired donor-debit/receiver-credit enthalpies
+(J m^-2), plus the actual transport-only melt/freeze arrays (kg m^-2).
+Pre/post states and parameters are explicit inputs. Runtime projects actual
+checked edges/receipts; readback projects already source-matched public physical
+operands. Qualify shapes, indices, finite domains and paired postings before
+arithmetic. Do not fabricate an operational report or invoke stepping, LTE,
+localization or caloric inversion in readback.
+
+Retained aggregate edge energies have different floating-point associations
+from adaptive transport state updates. They do not establish bit-identical
+integrated soil H/T provenance, or exact affine final-M reconstruction. This
+revision makes neither claim and introduces no new tolerance, endpoint
+normalization, solver, duplicate endpoint witness or historical authentication.
+
+`INV-NATIVEGROUND-052`: V6 capture/readback tests must reject changed exact
+operands and forbidden diagnostic fields while retaining private receipt fields;
+exercise copied/cache/empty-plan identity, signed-zero substitution, nonempty
+opposing gross transfers, nonzero producer/view residual-and-scale equivalence,
+compensated layer and opposite-stage residual mutations, and unchanged canonical
+boundaries. No claim that every coherent sub-tolerance H/T mutation is rejected
+may replace these field-level predicates. Final-only recovery must show zero
+calls at both thermal and caloric transport solver entrypoints.
+V1--V5 must reject all V6 additions as unknown grammar.
+
+Lifecycle, 2026-12-20: complementary independent authority review adopts these
+predicates for V6 capture/emission/readback, CheckpointV4 custody and ordinary
+final-only recovery in the existing ordinary-supplied-v3-vegetated one-OFE,
+two-day, snow-free annual-crop route only. This permits candidate measurement,
+not an implementation acceptance claim. Implementation/runtime qualification
+remains HOLD until all four closure findings, both independent fix reviews,
+the unchanged wheat cases and science oracle, independent hydraulic calculation,
+protected dry/snow controls, persistent-frame bound and full regression pass.
+The maintained package records that later qualification verdict. This authority
+does not extend V2, RME, snow, multi-OFE, watershed, C3 or default scope.
+
+
+### Exact source recurrence and finite-precision custody
+
+This bounded cold-start route tracks one source residue cohort (cohort one),
+five pools `S,Ridge,Rill,Buried,Root`, and no physical standing residue.
+Reject a source requiring another active cohort or a nonzero physical standing
+pool before mutation; no unsupported cohort is discarded. Initial source TOTAL
+is physical (`T=P`, `N=0`); subsequent numerical floor additions have separate
+custody. All three components are retained independently, never inferred by
+subtraction or silently substituted for one another.
+
+The environmental operands follow pinned `decomp.for:381-551`. Set `FI=PS=1`.
+For daily mean `tave` in degC, `TFC=0` unless `-6.1<tave<49.2`; inside that
+interval evaluate `t1=(tave+6.1)^2`, `t2=1528.81`, and
+`TFC=t1*(2*t2-t1)/(t2*t2)` in the displayed binary64 operation order.
+For precipitation `prcp>=0` in m, `SWATFC=0` when `tave<=0`; otherwise
+`SWATFC=prcp/.004` when `prcp<.004`, and `SWATFC=1` otherwise.
+Use the above physical upper-.20-m water support to compute `sumwat` and
+`optwat=.60*avpor`; `WCF=sumwat/optwat` if `sumwat<=optwat`, otherwise
+`WCF=optwat/sumwat`. Require positive `optwat`; no replacement denominator.
+Then `E_S=min(TFC,SWATFC)` and
+`E_Ridge=E_Rill=E_Buried=E_Root=min(TFC,WCF)`.
+
+`fl` denotes rounding each displayed primitive operation to binary64;
+parenthesized products are not fused. Compute
+`rateA=fl(fl(oratea*FI)*PS)`, `rateR=fl(fl(orater*FI)*PS)`;
+`x_j=fl(E_j*rateA)` for S/Ridge/Rill/Buried and
+`x_Root=fl(E_Root*rateR)`. Retain canonical `f_j=exp(-x_j)` and
+`g_j=-expm1(-x_j)` bits and the math implementation identity.
+For each pool independently, in source order S, Rill, Ridge, Buried, Root:
+
+```text
+Tdec_j = fl(Tbefore_j*f_j)
+Pdec_j = fl(Pbefore_j*f_j)
+Ndec_j = fl(Nbefore_j*f_j)
+Tfloor_j = max(Tdec_j,1e-5)
+F_j = fl(Tfloor_j-Tdec_j)
+Pfloor_j = Pdec_j
+Nfloor_j = fl(Ndec_j+F_j)
+L_j = fl(Pbefore_j*g_j)
+Rdecay_j = fl(fl(Pdec_j-Pbefore_j)+L_j)
+```
+
+The actual source TOTAL floor addition `F_j` enters N only. P has no floor.
+Reject positive `Pbefore_j,x_j,g_j` whose product `L_j` rounds to zero;
+do not reject a positive `L_j` merely because `f_j` rounds to one.
+No FACT transfer precedes these decay/floor operations. After all five pools
+have completed them, apply the pinned standing-only FACT transfer:
+
+```text
+Tpost_S = fl(Tfloor_S*FACT)
+Ppost_S = fl(Pfloor_S*FACT)
+Npost_S = fl(Nfloor_S*FACT)
+D_T = fl(Tfloor_S-Tpost_S)
+D_P = fl(Pfloor_S-Ppost_S)
+D_N = fl(Nfloor_S-Npost_S)
+for j in [Rill,Ridge]:
+    Tpost_j = fl(Tfloor_j+D_T)
+    Ppost_j = fl(Pfloor_j+D_P)
+    Npost_j = fl(Nfloor_j+D_N)
+for j in [Buried,Root]:
+    Tpost_j = Tfloor_j
+    Ppost_j = Pfloor_j
+    Npost_j = Nfloor_j
+for each j:
+    Rsplit_j = fl(Tpost_j-fl(Ppost_j+Npost_j))
+```
+
+Both regional credits are required on their own local-area bases. Their
+weighted sum is one standing debit, not two ground-area debits. For this
+bounded route P_S and D_P remain zero, while numerical standing and D_N need
+not be zero. Source consumers continue to receive T. Neither Rsplit nor
+Rdecay enters N, tissue, heat, water, or geometry. Root and buried retain their
+own source totals, physical/numerical components, floor additions and MASS-only
+exports `L_Root,L_Buried`; they are excluded from the native mineral-solid
+caloric inventory. This is not a claim that real biological material has zero
+heat. Missing source custody is an error, not a zero export.
+
+### Native projection, receiver and thermal boundary
+
+Let `v=fl(1-w)` and `weighted(a,b)=fl(fl(w*a)+fl(v*b))`, with Ridge first
+and Rill second. Before and after the transition, the RESIDUE owner projects
+physical flat pools only. Retain the existing sealed pre-transition native dry
+mass identity rather than replacing it with a new evaluation.
+
+```text
+M_flat_next = weighted(Ppost_Ridge,Ppost_Rill)
+dz_next = fl(M_flat_next/rho)
+Md_next = fl(dz_next*rho)
+Cd_next = fl(Md_next*c)
+L_flat = weighted(L_Ridge,L_Rill)
+Rprojection_next = fl(Md_next-M_flat_next)
+Rmass = fl(fl(Md_next-Md_before)+L_flat)
+Q_flat = fl(fl(L_flat*c)*fl(Tdonor-Tf))
+H_next = fl(H_before-Q_flat)
+Renergy = fl(fl(H_next-H_before)+Q_flat)
+```
+
+Only `L_flat` funds the native flat-dry export and Q_flat; root/buried exports
+are not added to native dry-mass or energy closure. The matched external flat
+product receiver retains nonnegative mass L_flat and signed sensible enthalpy
+Q_flat, with source/cohort/pool, date/calendar, support, area and transaction
+identities. Its constituent regional losses and weights remain visible. Q_flat
+uses actual pre-transition donor temperature and the native reference Tf,
+never post-inversion temperature. This is an open-system sensible-enthalpy
+boundary, not a chemical-reaction energy model. Root and buried have separate
+mass-only receivers with their own identities; no invented zero-heat field.
+
+RESIDUE remains sole owner of dry material, geometry and optical support.
+Native keeps a sealed read-only `dz,Md,Cd,optics` cache and solely owns wet
+water W, ice I, enthalpy H and phase/temperature inversion. Preserve W and I
+bits and total-water identity across this dry transition. Re-invert temperature
+from the unchanged wet state, new dry capacity and H_next. Reject capacity
+shrink that cannot retain existing water/ice, zero/exhausted dry support,
+nonfinite state, unsupported incoming physical tissue, snow, missing donor,
+or mismatched cached identity atomically. A successor owner compares the
+sealed Md, not M_flat or `fl(Md_before-L_flat)`.
+
+Every displayed intermediate, factor, residual, debit and credit must be
+independently replayed from the authenticated prestate and compared by exact
+binary64 bits. Stored residuals cannot validate themselves. Re-evaluated
+transcendentals must reproduce the retained bits under the pinned math identity;
+independent high-precision vectors test their accuracy separately. Keep ordered
+dated history of all local residuals. Cumulative Rmass and Renergy are sums in
+date order with retained summation roundoff and must reconstruct the whole-run
+endpoint changes plus exports. Rsplit and Rprojection are instantaneous
+diagnostics, not additive physical fluxes: retain their history and replay the
+source recurrence, rather than resetting them or summing them as tissue.
+Apply unchanged uncancelled physical closure limits
+`1e-9+1e-8*sum_abs` kg m^-2 and `1e-6+1e-8*sum_abs` J m^-2 after the exact
+operation proof. No generic residual/error-bound mechanism or relaxed tolerance
+may replace it. Full residual/source/receiver custody survives restart.
+
+### Chronology, restart and failure posture
+
+The only admissible ordering is: qualify every source day -> sealed prior
+biological state/Ws -> source-derived shared biology exactly once -> material
+from the actual pre-hourly native WCF exactly once -> immutable PMET/root/LAI
+witness -> hourly receipts -> independent closure -> one atomic commit.
+Receiver, calendar, source, area, support and operation identities are
+exact-once; caller loss events or arbitrary replacement events are inadmissible.
+Restart carries full split T/P/N custody, prior residuals, sealed `Md`,
+geometry/cache, receiver history and consumed identities. Restore reparses and
+requalifies them before installation; replay, duplicate, foreign, altered or
+missing identity fails before mutation. The daily report retains true pre-day
+and material poststate, so closure reconstructs both transitions.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-050` | Source TOTAL, physical P, numerical N, floors, FACT, residuals, weighted projection, external product receipt and native wet/thermal custody remain distinct and reconstructable. | pinned baseline source; SC-RESIDUE-001 INV-024; [DIRECT][Static] + [INFERENCE][Static] | Typed atomic material/identity/domain/receiver/closure failure; no default or broad-regime promotion. |
+
+Required vectors are: C3 source/heat reconciliation; C4 RESIDUE/native sealed
+geometry and restart custody; C5 fixed-order T/P/N/floor/FACT replay and
+positive rounded-one loss; C6 exactly-once mass/Q receiver plus root/buried
+exports; C7 standing-only FACT and weighted Ridge/Rill projection; and C8
+warm/cold Q, W/I shrink rejection, residual telescoping, duplicate/omitted
+receiver, WCF support, restart and late rollback. They independently
+reconstruct all equations above; fixtures are not frozen by this authority.
+A0 admission applies to the canonical revision and exposure mapping; A1 exact
+hard-invariant tests and applicable A3 external-authority suites must be bound
+and pass before implementation admission. Current test bindings/evidence are
+required, not asserted by this draft. Existing mass/energy tolerances apply in
+addition to operation-level replay.
+
+| Canonical symbol | V3 boundary / report alias | Units check | Owner |
+|---|---|---|---|
+| `T,P,N,Rsplit,Rdecay` | `material_source_total,material_physical,material_numerical,material_split_residual,material_decay_residual` | `kg dry m^-2` on declared source basis | RESIDUE |
+| `M_flat,Md,dz,Cd,W,I,H` | `material_flat_mass,native_dry_mass,native_dry_depth,native_dry_capacity,litter_water,litter_ice,litter_enthalpy` | SI units printed above; `Md` distinct from conductive flux | RESIDUE owns dry geometry/cache values; native solely owns W/I/H and phase inversion |
+| `L,Q,Rprojection,Rmass,Renergy` | `material_product_mass,material_product_sensible_enthalpy,material_projection_residual,material_mass_residual,material_energy_residual` | `kg dry m^-2` or `J m^-2` as printed | matched external receiver/native closure |
+
+Before any implementation admission, the A1 exact hard-invariant target must
+exercise `INV-NATIVEGROUND-050` and its C3--C8 vectors; dual independent review
+and source-level exposure/units lint remain blocking. This is an obligation, not
+evidence that a target or fixture is presently accepted.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
+| `NATIVEGROUND-V3-MATERIAL-RECEIVER` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-050` | `dual-independent-review-complete` | Native-only T/P/N split, matched external mass/enthalpy receiver, wet/geometry custody and V3 restart namespace; Dual-reviewed static authority; runtime qualification and default activation remain HOLD. |
 | `NATIVEGROUND-ARRIVAL` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-022` | `hard-invariant-native-ground-runtime-v1` | Timed dry deposition and occupied-clock exclusion. |
 | `NATIVEGROUND-ARRIVAL-SWE-CACHE` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-043` | `prospective-review-required` | Receipt-coordinate material/enthalpy remain authoritative; bounded SWE cache remains attached to the native-owner candidate/commit/retry lineage without grammar change. |
 | `NATIVEGROUND-MELT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-023` | `hard-invariant-native-ground-runtime-v1` | Draining isothermal unresolved ice. |
@@ -3156,6 +3515,7 @@ cohort (day2 is V4); it does not extend the frozen96-clock scientific claim.
 | `NATIVEGROUND-EXHAUSTION` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-020` | `hard-invariant-native-ground-runtime-v1` | Localized snow-free receiver only. |
 | `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `NATIVEGROUND-RME-RESULT` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/api.rs`; `crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-017, INV-NATIVEGROUND-027` | `hard-invariant-native-ground-runtime-v1` | Closed receipt-derived RME daily result only. Legacy publication remains guarded. |
+| `NATIVEGROUND-V6-RECEIPT-SUPPLEMENT` | Revision 52 accepted-receipt supplement | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-052` | `dual-independent-review-complete` | Bounded V6 authority adopted for the existing vegetated V3 route only; V1--V5 unchanged; implementation/runtime qualification HOLD pending the delivery gate. |
 | `NATIVEGROUND-PAIR` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/watershed_supervisor.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-029` | `hard-invariant-native-ground-runtime-v1` | Closed June 2022 pair only. |
 | `NATIVEGROUND-MAY-DAYLIGHT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-035` | `hard-invariant-native-ground-runtime-v1` | Three daylight hours through 16 UTC. |
 | `NATIVEGROUND-MAY-SUNRISE` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-034` | `hard-invariant-native-ground-runtime-v1` | First solar forcing and third dry receipt. |
@@ -3194,6 +3554,7 @@ reserved to later authority.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-20` | `52` | `Codex` | Adopted dual-reviewed bounded V6 physical-view, checkpoint and final-only authority for the existing vegetated V3 route; predicates, tolerances and V1–V5 unchanged; implementation/runtime qualification HOLD pending the delivery gate. |
 | `2026-12-13` | `17` | `Codex` | Added the guarded plant-free RME June diagnostic without public activation. |
 | `2026-12-14` | `26` | `Codex` | Added the sealed, receipt-derived RME result with an untrusted audit boundary and no legacy publication. |
 | `2026-12-14` | `28` | `Codex` | Two contiguous dry RME days with first-midnight restart. |
@@ -3203,6 +3564,8 @@ reserved to later authority.
 | `2026-12-16` | `35` | `Codex` | Adopted static authority for default-off ordinary single-lane supplied-native admission and a receipt-derived native-only sink; no legacy callback, PASS, solver, or activation change. |
 | `2026-12-17` | `40` | `Codex` | Drafted bounded ordinary resolved warming-to-H0/isothermal-draining continuation with typed unsupported phase boundaries; independent review and implementation remain required. |
 | `2026-12-18` | `43` | `Codex` | Added bounded receipt-to-SWE geometry-cache round-off authority; receipt material/enthalpy, carry/restart and V1/V2/V3 grammar remain unchanged. |
+| `2026-12-19` | `51` | `Codex` | Clarified actual native phase-based WCF L0/Ra/s projection, immutable R0 and diagnostic roundoff; retained ice separately, unchanged closure bounds, static authority only. |
+| `2026-12-19` | `50` | `Codex` | Adopted dual-reviewed static supplied-V3 five-pool material/receiver/energy/geometry and replay authority; runtime qualification remains HOLD; no default or general litter model. |
 | `2026-12-18` | `44` | `Codex` | Added prospective verified fresh-process supplied-V2 committed-day restart authority; physics/default activation remain unchanged. |
 | `2026-12-18` | `45` | `Codex` | Added ordinary cold-suspension/common-node authority, monotone RK4 event coordinates, qualified wet-bare exhaustion join, certified warm-wet atmospheric thermal support and segmented V4 custody. The sqrt65 spectral64 successor retains unchanged scientific predicates; implementation, asset, trajectory and publication activation remain unqualified. |
 | `2026-12-18` | `46` | `Codex` | Added bounded fixed-mass frozen/warm wet-litter support, shared prefix certification for litter/soil crossings, exact soil-Tf direction and joint-to-litter owner handoff; active-cold and common-node physics remain unchanged pending derived tests and review. |

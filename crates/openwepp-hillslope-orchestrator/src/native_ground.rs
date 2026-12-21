@@ -13,6 +13,10 @@ mod common_node;
     reason = "The approved transport keeps boundary witnesses available for focused contract controls."
 )]
 pub(crate) mod hourly_transport;
+pub use hourly_transport::{
+    HourlySoilTransportClosure, TransportClosureEdgeView, transport_closure_view,
+    validate_transport_closure,
+};
 mod melt;
 mod resolved;
 pub use resolved::{
@@ -552,6 +556,170 @@ pub struct NativeGroundMaterialEventReport {
     pub closures: Vec<NativeGroundMaterialClosure>,
 }
 
+/// A dry-residue transition owned by RESIDUE and applied atomically by the
+/// native litter owner.  `physical_loss_kg_m2` is deliberately distinct from
+/// numerical floors and recurrence roundoff, which never alter Cdry.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundDryResidueEvent {
+    /// RESIDUE's day/support/product identity, separate from hourly interval IDs.
+    pub custody_id: String,
+    pub provider_id: String,
+    pub area_id: String,
+    pub time_s: f64,
+    pub source_date: String,
+    pub residue_id: u32,
+    pub support_id: String,
+    /// RESIDUE-sealed geometry before and after this physical-only transition.
+    pub source_dry_mass_before_kg_m2: f64,
+    pub source_dry_mass_after_kg_m2: f64,
+    pub physical_loss_kg_m2: f64,
+    pub receiver_lineage: String,
+    pub root_receiver_id: String,
+    pub root_receiver_lineage: String,
+    pub root_physical_loss_kg_m2: f64,
+    pub buried_receiver_id: String,
+    pub buried_receiver_lineage: String,
+    pub buried_physical_loss_kg_m2: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundMassOnlyMaterialReceiver {
+    pub receiver_id: String,
+    pub receiver_lineage: String,
+    pub mass_kg_m2: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundDryResidueEventReport {
+    pub event: NativeGroundDryResidueEvent,
+    /// Source-owned physical flat mass (`M_flat`), distinct from sealed Md.
+    pub source_flat_mass_after_kg_m2: f64,
+    pub dry_mass_before_kg_m2: f64,
+    pub dry_mass_after_kg_m2: f64,
+    pub projection_residual_kg_m2: f64,
+    pub mass_residual_kg_m2: f64,
+    pub energy_residual_j_m2: f64,
+    pub flat_receiver: NativeGroundMassOnlyMaterialReceiver,
+    pub root_receiver: NativeGroundMassOnlyMaterialReceiver,
+    pub buried_receiver: NativeGroundMassOnlyMaterialReceiver,
+    pub depth_before_m: f64,
+    pub depth_after_m: f64,
+    pub external_energy_j_m2: f64,
+    pub donor_temperature_k: f64,
+    pub donor_specific_heat_j_kg_k: f64,
+    pub dry_density_kg_m3: f64,
+    pub dry_heat_capacity_before_j_m2_k: f64,
+    pub dry_heat_capacity_after_j_m2_k: f64,
+    pub prestate: NativeGroundState,
+    pub poststate: NativeGroundState,
+}
+
+/// Pure NG50 dry-material projection used by the owner and private custody replay.
+/// Lineage, chronology, replay sets and owner installation remain with the caller.
+pub fn calculate_dry_residue_event(
+    prestate: &NativeGroundState,
+    parameters: &NativeGroundParameters,
+    event: &NativeGroundDryResidueEvent,
+) -> Result<(NativeGroundParameters, NativeGroundDryResidueEventReport), NativeGroundError> {
+    let prestate = prestate.clone();
+    let mut parameters = parameters.clone();
+    let depth_before_m = parameters.litter_depth_m;
+    let dry_mass_before = parameters.litter_depth_m * parameters.litter_dry_density_kg_m3;
+    if !dry_mass_before.is_finite()
+        || event.physical_loss_kg_m2 > dry_mass_before
+        || event.source_dry_mass_before_kg_m2.to_bits() != dry_mass_before.to_bits()
+        || event.source_dry_mass_after_kg_m2 <= 0.0
+    {
+        return Err(NativeGroundError::Invalid("dry residue event mass"));
+    }
+    let temperature = prestate.litter.temperature.as_kelvin();
+    let donor_specific_heat_j_kg_k = parameters.litter_specific_heat_j_kg_k;
+    let dry_density_kg_m3 = parameters.litter_dry_density_kg_m3;
+    let external_energy_j_m2 =
+        event.physical_loss_kg_m2 * parameters.litter_specific_heat_j_kg_k * (temperature - TF);
+    // Source `M_flat` is projected through dz then sealed Md.  It is not
+    // required to equal `Md_before-L`: finite binary64 projection residual
+    // is retained as evidence rather than treated as a forged geometry.
+    parameters.litter_depth_m =
+        event.source_dry_mass_after_kg_m2 / parameters.litter_dry_density_kg_m3;
+    if !parameters.litter_depth_m.is_finite() || parameters.litter_depth_m <= 0.0 {
+        return Err(NativeGroundError::Invalid("dry residue event depth"));
+    }
+    let mut poststate = prestate.clone();
+    let h = prestate.litter.enthalpy.as_j_m2() - external_energy_j_m2;
+    let (post_temperature, liquid, ice) = litter_inverse(
+        h,
+        prestate.litter.liquid.as_kg_m2(),
+        prestate.litter.ice.as_kg_m2(),
+        &parameters,
+    )?;
+    if liquid.to_bits() != prestate.litter.liquid.as_kg_m2().to_bits()
+        || ice.to_bits() != prestate.litter.ice.as_kg_m2().to_bits()
+    {
+        return Err(NativeGroundError::Invalid(
+            "dry residue event phase preservation",
+        ));
+    }
+    poststate.litter.enthalpy = energy(h)?;
+    poststate.litter.temperature = soil_temp(post_temperature)?;
+    poststate.litter.liquid = mass(liquid)?;
+    poststate.litter.ice = mass(ice)?;
+    poststate.litter.total_water = prestate.litter.total_water;
+    poststate.validate(&parameters)?;
+    let dry_mass_after = parameters.litter_depth_m * dry_density_kg_m3;
+    let projection_residual = dry_mass_after - event.source_dry_mass_after_kg_m2;
+    let mass_residual = dry_mass_after - dry_mass_before + event.physical_loss_kg_m2;
+    let energy_residual = (h - prestate.litter.enthalpy.as_j_m2()) + external_energy_j_m2;
+    let mass_scale = dry_mass_after.abs() + dry_mass_before.abs() + event.physical_loss_kg_m2.abs();
+    let energy_scale =
+        h.abs() + prestate.litter.enthalpy.as_j_m2().abs() + external_energy_j_m2.abs();
+    if !projection_residual.is_finite()
+        || !mass_residual.is_finite()
+        || !energy_residual.is_finite()
+        || mass_residual.abs() > 1.0e-9 + 1.0e-8 * mass_scale
+        || energy_residual.abs() > 1.0e-6 + 1.0e-8 * energy_scale
+    {
+        return Err(NativeGroundError::Conservation(
+            "dry residue projection closure",
+        ));
+    }
+    let report = NativeGroundDryResidueEventReport {
+        event: event.clone(),
+        source_flat_mass_after_kg_m2: event.source_dry_mass_after_kg_m2,
+        dry_mass_before_kg_m2: dry_mass_before,
+        dry_mass_after_kg_m2: dry_mass_after,
+        projection_residual_kg_m2: projection_residual,
+        mass_residual_kg_m2: mass_residual,
+        energy_residual_j_m2: energy_residual,
+        flat_receiver: NativeGroundMassOnlyMaterialReceiver {
+            receiver_id: event.custody_id.clone(),
+            receiver_lineage: event.receiver_lineage.clone(),
+            mass_kg_m2: event.physical_loss_kg_m2,
+        },
+        root_receiver: NativeGroundMassOnlyMaterialReceiver {
+            receiver_id: event.root_receiver_id.clone(),
+            receiver_lineage: event.root_receiver_lineage.clone(),
+            mass_kg_m2: event.root_physical_loss_kg_m2,
+        },
+        buried_receiver: NativeGroundMassOnlyMaterialReceiver {
+            receiver_id: event.buried_receiver_id.clone(),
+            receiver_lineage: event.buried_receiver_lineage.clone(),
+            mass_kg_m2: event.buried_physical_loss_kg_m2,
+        },
+        depth_before_m,
+        depth_after_m: parameters.litter_depth_m,
+        external_energy_j_m2,
+        donor_temperature_k: temperature,
+        donor_specific_heat_j_kg_k,
+        dry_density_kg_m3,
+        dry_heat_capacity_before_j_m2_k: dry_mass_before * donor_specific_heat_j_kg_k,
+        dry_heat_capacity_after_j_m2_k: dry_mass_after * donor_specific_heat_j_kg_k,
+        prestate,
+        poststate,
+    };
+    Ok((parameters, report))
+}
+
 /// Tile-area SC-SNOWENERGY liquid at freezing (H = Lf m), never covered-area
 /// density or litter-caloric material. Sublimation was debited before this event.
 #[derive(Debug, PartialEq)]
@@ -950,6 +1118,12 @@ pub struct NativeGroundConsumer {
     last: Option<NativeGroundIdentity>,
     last_end_time_s: Option<f64>,
     consumed_interval_ids: BTreeSet<u64>,
+    /// RESIDUE transaction replay has a distinct identity namespace. It must
+    /// never collide with ordinary hourly interval IDs.
+    dry_residue_custody_ids: BTreeSet<String>,
+    /// V3 keeps the flat dry-material receiver namespace separate from the
+    /// all-receiver replay set (flat, root, buried).
+    flat_dry_residue_custody_ids: BTreeSet<String>,
     /// Ordinary V2 endpoint receipt/event pairs are a separate namespace from
     /// interval IDs and remain replay-protected while the live owner exists.
     generic_cold_endpoint_ids: BTreeSet<String>,
@@ -1300,6 +1474,32 @@ fn strictly_contiguous(start_time_s: f64, prior_end_time_s: f64) -> bool {
 }
 
 impl NativeGroundConsumer {
+    /// Installs the source binding required by a time-zero RESIDUE transition.
+    /// It is deliberately narrower than an hourly cursor: no interval ID or
+    /// time cursor is minted, so the first ordinary hourly request remains
+    /// the sole owner of interval one.
+    pub(crate) fn bootstrap_dry_residue_binding(
+        &mut self,
+        provider_id: &str,
+        area_id: &str,
+    ) -> Result<(), NativeGroundError> {
+        if provider_id.trim().is_empty()
+            || area_id.trim().is_empty()
+            || self.binding.is_some()
+            || self.last.is_some()
+            || self.last_end_time_s.is_some()
+            || !self.consumed_interval_ids.is_empty()
+            || !self.dry_residue_custody_ids.is_empty()
+        {
+            return Err(NativeGroundError::Invalid("dry residue bootstrap binding"));
+        }
+        self.binding = Some(NativeGroundBinding {
+            provider_id: provider_id.to_owned(),
+            area_id: area_id.to_owned(),
+        });
+        Ok(())
+    }
+
     /// Exact generic-cold cover cursor retained in V2 checkpoint custody.
     #[must_use]
     pub fn generic_cold_next_clock_ordinal(&self) -> Option<u64> {
@@ -1318,6 +1518,12 @@ impl NativeGroundConsumer {
     }
     pub(crate) fn consumed_interval_ids(&self) -> &BTreeSet<u64> {
         &self.consumed_interval_ids
+    }
+    pub(crate) fn dry_residue_custody_ids(&self) -> &BTreeSet<String> {
+        &self.dry_residue_custody_ids
+    }
+    pub(crate) fn flat_dry_residue_custody_ids(&self) -> &BTreeSet<String> {
+        &self.flat_dry_residue_custody_ids
     }
     #[cfg(test)]
     pub(crate) fn occupied_dry_snow_snapshot(&self) -> Option<NativeGroundOccupiedDrySnowSnapshot> {
@@ -1917,6 +2123,8 @@ impl NativeGroundConsumer {
             last: None,
             last_end_time_s: None,
             consumed_interval_ids: BTreeSet::new(),
+            dry_residue_custody_ids: BTreeSet::new(),
+            flat_dry_residue_custody_ids: BTreeSet::new(),
             generic_cold_endpoint_ids: BTreeSet::new(),
             generic_cold_cover: None,
             occupied_snow_event: None,
@@ -1933,6 +2141,10 @@ impl NativeGroundConsumer {
     #[must_use]
     pub fn state(&self) -> &NativeGroundState {
         &self.state
+    }
+
+    pub(crate) fn litter_dry_mass_kg_m2(&self) -> f64 {
+        self.parameters.litter_depth_m * self.parameters.litter_dry_density_kg_m3
     }
 
     /// Crate-local projection of the current, post-thermal soil phase split.
@@ -1975,10 +2187,12 @@ impl NativeGroundConsumer {
             .map(occupied_snow_event_to_dto)
             .transpose()?;
         let dto = NativeGroundCheckpointDto {
-            version: if generic_cold_cover.is_none() && occupied_snow_event.is_none() {
-                1
+            version: if !self.dry_residue_custody_ids.is_empty() {
+                3
+            } else if generic_cold_cover.is_some() || occupied_snow_event.is_some() {
+                2
             } else {
-                NATIVE_GROUND_CHECKPOINT_VERSION
+                1
             },
             parameters: parameters_to_dto(&self.parameters),
             profile: NativeGroundProfileDto {
@@ -1999,6 +2213,12 @@ impl NativeGroundConsumer {
             }),
             last_end_time_s: self.last_end_time_s,
             consumed_interval_ids: self.consumed_interval_ids.iter().copied().collect(),
+            dry_residue_custody_ids: self.dry_residue_custody_ids.iter().cloned().collect(),
+            flat_dry_residue_custody_ids: self
+                .flat_dry_residue_custody_ids
+                .iter()
+                .cloned()
+                .collect(),
             generic_cold_endpoint_ids: self.generic_cold_endpoint_ids.iter().cloned().collect(),
             generic_cold_cover,
             occupied_snow_event,
@@ -2016,6 +2236,22 @@ impl NativeGroundConsumer {
                 last: dto.last,
                 last_end_time_s: dto.last_end_time_s,
                 consumed_interval_ids: dto.consumed_interval_ids,
+            })
+            .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint serialize"));
+        }
+        if dto.version == 2 {
+            return serde_json::to_vec(&NativeGroundCheckpointV2Dto {
+                version: dto.version,
+                parameters: dto.parameters,
+                profile: dto.profile,
+                state: dto.state,
+                binding: dto.binding,
+                last: dto.last,
+                last_end_time_s: dto.last_end_time_s,
+                consumed_interval_ids: dto.consumed_interval_ids,
+                generic_cold_endpoint_ids: dto.generic_cold_endpoint_ids,
+                generic_cold_cover: dto.generic_cold_cover,
+                occupied_snow_event: dto.occupied_snow_event,
             })
             .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint serialize"));
         }
@@ -2041,7 +2277,7 @@ impl NativeGroundConsumer {
                 "native-ground checkpoint version",
             ));
         }
-        if dto.version == NATIVE_GROUND_CHECKPOINT_VERSION
+        if dto.version == 2
             && ![
                 "generic_cold_endpoint_ids",
                 "generic_cold_cover",
@@ -2052,6 +2288,30 @@ impl NativeGroundConsumer {
         {
             return Err(NativeGroundError::Invalid(
                 "native-ground checkpoint v2 custody fields",
+            ));
+        }
+        if dto.version <= 2
+            && ["dry_residue_custody_ids", "flat_dry_residue_custody_ids"]
+                .iter()
+                .any(|field| raw.get(*field).is_some())
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint dry residue version",
+            ));
+        }
+        if dto.version == 3
+            && ![
+                "generic_cold_endpoint_ids",
+                "generic_cold_cover",
+                "occupied_snow_event",
+                "dry_residue_custody_ids",
+                "flat_dry_residue_custody_ids",
+            ]
+            .iter()
+            .all(|field| raw.get(*field).is_some())
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint v3 custody fields",
             ));
         }
         if dto.version == 1
@@ -2067,13 +2327,18 @@ impl NativeGroundConsumer {
                 "native-ground checkpoint v1 custody fields",
             ));
         }
-        if dto.version == NATIVE_GROUND_CHECKPOINT_VERSION
+        if dto.version == 2
             && dto.generic_cold_endpoint_ids.is_empty()
             && dto.generic_cold_cover.is_none()
             && dto.occupied_snow_event.is_none()
         {
             return Err(NativeGroundError::Invalid(
                 "native-ground checkpoint empty v2 custody",
+            ));
+        }
+        if dto.version == 3 && dto.dry_residue_custody_ids.is_empty() {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint empty v3 dry custody",
             ));
         }
         if dto.parameters != parameters_to_dto(&parameters) {
@@ -2144,6 +2409,31 @@ impl NativeGroundConsumer {
         {
             return Err(NativeGroundError::Invalid(
                 "native-ground checkpoint replay lineage",
+            ));
+        }
+        let dry_residue_custody_ids: BTreeSet<String> =
+            dto.dry_residue_custody_ids.iter().cloned().collect();
+        let flat_dry_residue_custody_ids: BTreeSet<String> =
+            dto.flat_dry_residue_custody_ids.iter().cloned().collect();
+        if dry_residue_custody_ids.len() != dto.dry_residue_custody_ids.len()
+            || dry_residue_custody_ids
+                .iter()
+                .any(|id| id.trim().is_empty())
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint dry residue lineage",
+            ));
+        }
+        if dto.version == 3
+            && (flat_dry_residue_custody_ids.is_empty()
+                || flat_dry_residue_custody_ids.len() != dto.flat_dry_residue_custody_ids.len()
+                || flat_dry_residue_custody_ids
+                    .iter()
+                    .any(|id| id.trim().is_empty())
+                || !flat_dry_residue_custody_ids.is_subset(&dry_residue_custody_ids))
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint flat dry residue lineage",
             ));
         }
         let pristine = binding.is_none()
@@ -2220,6 +2510,8 @@ impl NativeGroundConsumer {
             last,
             last_end_time_s: dto.last_end_time_s,
             consumed_interval_ids,
+            dry_residue_custody_ids,
+            flat_dry_residue_custody_ids,
             generic_cold_endpoint_ids,
             generic_cold_cover,
             occupied_snow_event: occupied_snow_event.map(Box::new),
@@ -2744,6 +3036,74 @@ impl NativeGroundConsumer {
         })
     }
 
+    /// Applies a source-owned physical dry-residue loss without changing the
+    /// litter's liquid or ice mass.  The exported sensible energy is signed:
+    /// `Q = L * c_ld * (T - Tf)`, so warm loss exports positive energy and
+    /// cold loss exports negative energy.  All state/parameter mutation is
+    /// prepared on local copies and committed only after caloric inversion
+    /// and full-state validation succeed.
+    #[allow(
+        clippy::too_many_lines,
+        reason = "Validate mass, caloric state, and geometry before atomic installation."
+    )]
+    pub(crate) fn consume_dry_residue_event(
+        &mut self,
+        event: &NativeGroundDryResidueEvent,
+    ) -> Result<NativeGroundDryResidueEventReport, NativeGroundError> {
+        if !(self.last_end_time_s == Some(event.time_s)
+            || (self.last_end_time_s.is_none() && event.time_s == 0.0))
+            || !event.time_s.is_finite()
+            || event.custody_id.trim().is_empty()
+            || self.dry_residue_custody_ids.contains(&event.custody_id)
+            || event.provider_id.is_empty()
+            || event.area_id.is_empty()
+            || event.source_date.is_empty()
+            || event.residue_id == 0
+            || event.support_id.is_empty()
+            || event.receiver_lineage.is_empty()
+            || event.root_receiver_id.is_empty()
+            || event.root_receiver_lineage.is_empty()
+            || event.buried_receiver_id.is_empty()
+            || event.buried_receiver_lineage.is_empty()
+            || event.root_receiver_id == event.buried_receiver_id
+            || event.root_receiver_id == event.custody_id
+            || event.buried_receiver_id == event.custody_id
+            || self
+                .dry_residue_custody_ids
+                .contains(&event.root_receiver_id)
+            || self
+                .dry_residue_custody_ids
+                .contains(&event.buried_receiver_id)
+            || !event.physical_loss_kg_m2.is_finite()
+            || event.physical_loss_kg_m2 < 0.0
+            || !event.root_physical_loss_kg_m2.is_finite()
+            || event.root_physical_loss_kg_m2 < 0.0
+            || !event.buried_physical_loss_kg_m2.is_finite()
+            || event.buried_physical_loss_kg_m2 < 0.0
+            || !event.source_dry_mass_before_kg_m2.is_finite()
+            || !event.source_dry_mass_after_kg_m2.is_finite()
+            || self.binding.as_ref().is_none_or(|binding| {
+                binding.provider_id != event.provider_id || binding.area_id != event.area_id
+            })
+        {
+            return Err(NativeGroundError::Invalid("dry residue event lineage"));
+        }
+        self.reject_occupied_snow_clock()?;
+        let (parameters, report) =
+            calculate_dry_residue_event(&self.state, &self.parameters, event)?;
+        self.parameters = parameters;
+        self.state = report.poststate.clone();
+        self.dry_residue_custody_ids
+            .insert(event.custody_id.clone());
+        self.flat_dry_residue_custody_ids
+            .insert(event.custody_id.clone());
+        self.dry_residue_custody_ids
+            .insert(event.root_receiver_id.clone());
+        self.dry_residue_custody_ids
+            .insert(event.buried_receiver_id.clone());
+        Ok(report)
+    }
+
     /// Atomically consumes a contiguous interval batch.
     ///
     /// On failure the persistent column, provider/area binding, replay history,
@@ -2944,7 +3304,7 @@ pub struct NativeGroundState {
     pub soil: Vec<NativeGroundSoilLayer>,
 }
 
-const NATIVE_GROUND_CHECKPOINT_VERSION: u32 = 2;
+const NATIVE_GROUND_CHECKPOINT_VERSION: u32 = 3;
 
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -2957,6 +3317,10 @@ struct NativeGroundCheckpointDto {
     last: Option<NativeGroundIdentityDto>,
     last_end_time_s: Option<f64>,
     consumed_interval_ids: Vec<u64>,
+    #[serde(default)]
+    dry_residue_custody_ids: Vec<String>,
+    #[serde(default)]
+    flat_dry_residue_custody_ids: Vec<String>,
     #[serde(default)]
     generic_cold_endpoint_ids: Vec<String>,
     #[serde(default)]
@@ -2977,6 +3341,23 @@ struct NativeGroundCheckpointV1Dto {
     last: Option<NativeGroundIdentityDto>,
     last_end_time_s: Option<f64>,
     consumed_interval_ids: Vec<u64>,
+}
+
+/// Frozen V2 layout: V3 dry-residue custody must not perturb authenticated
+/// V2 bytes when that owner is absent.
+#[derive(serde::Serialize)]
+struct NativeGroundCheckpointV2Dto {
+    version: u32,
+    parameters: NativeGroundParametersDto,
+    profile: NativeGroundProfileDto,
+    state: NativeGroundStateDto,
+    binding: Option<NativeGroundBindingDto>,
+    last: Option<NativeGroundIdentityDto>,
+    last_end_time_s: Option<f64>,
+    consumed_interval_ids: Vec<u64>,
+    generic_cold_endpoint_ids: Vec<String>,
+    generic_cold_cover: Option<SnowCoverCheckpointV1>,
+    occupied_snow_event: Option<NativeGroundOccupiedSnowEventDto>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -3155,17 +3536,17 @@ fn evolved_generic_cold_snow_from_checkpoint(
     })
 }
 #[derive(serde::Serialize, serde::Deserialize, PartialEq)]
-struct NativeGroundParametersDto {
-    litter_depth_m: f64,
-    litter_dry_density_kg_m3: f64,
-    litter_specific_heat_j_kg_k: f64,
-    soil_depth_m: Vec<f64>,
-    soil_porosity: Vec<f64>,
-    soil_solid_heat_capacity_j_m3_k: Vec<f64>,
-    soil_suction_m: Vec<f64>,
-    soil_b: Vec<f64>,
-    soil_solid_k_w_m_k: Vec<f64>,
-    soil_dry_k_w_m_k: Vec<f64>,
+pub(crate) struct NativeGroundParametersDto {
+    pub(crate) litter_depth_m: f64,
+    pub(crate) litter_dry_density_kg_m3: f64,
+    pub(crate) litter_specific_heat_j_kg_k: f64,
+    pub(crate) soil_depth_m: Vec<f64>,
+    pub(crate) soil_porosity: Vec<f64>,
+    pub(crate) soil_solid_heat_capacity_j_m3_k: Vec<f64>,
+    pub(crate) soil_suction_m: Vec<f64>,
+    pub(crate) soil_b: Vec<f64>,
+    pub(crate) soil_solid_k_w_m_k: Vec<f64>,
+    pub(crate) soil_dry_k_w_m_k: Vec<f64>,
 }
 #[derive(serde::Serialize, serde::Deserialize)]
 struct NativeGroundProfileDto {
@@ -3175,9 +3556,63 @@ struct NativeGroundProfileDto {
     proposal_cap_s: f64,
 }
 #[derive(serde::Serialize, serde::Deserialize)]
-struct NativeGroundStateDto {
+pub(crate) struct NativeGroundStateDto {
     litter: NativeGroundLitterDto,
     soil: Vec<NativeGroundSoilDto>,
+}
+/// Private V3 material-report custody.  This does not alter native-ground's
+/// public checkpoint layouts; Direct owns the enclosing restart grammar.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct NativeGroundDryResidueEventReportV3Dto {
+    pub event: NativeGroundDryResidueEventV3Dto,
+    pub source_flat_mass_after_kg_m2: f64,
+    pub dry_mass_before_kg_m2: f64,
+    pub dry_mass_after_kg_m2: f64,
+    pub projection_residual_kg_m2: f64,
+    pub mass_residual_kg_m2: f64,
+    pub energy_residual_j_m2: f64,
+    pub flat_receiver: NativeGroundMassOnlyMaterialReceiverV3Dto,
+    pub root_receiver: NativeGroundMassOnlyMaterialReceiverV3Dto,
+    pub buried_receiver: NativeGroundMassOnlyMaterialReceiverV3Dto,
+    pub depth_before_m: f64,
+    pub depth_after_m: f64,
+    pub external_energy_j_m2: f64,
+    pub donor_temperature_k: f64,
+    pub donor_specific_heat_j_kg_k: f64,
+    pub dry_density_kg_m3: f64,
+    pub dry_heat_capacity_before_j_m2_k: f64,
+    pub dry_heat_capacity_after_j_m2_k: f64,
+    pub prestate: NativeGroundStateDto,
+    pub poststate: NativeGroundStateDto,
+}
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct NativeGroundDryResidueEventV3Dto {
+    pub custody_id: String,
+    pub provider_id: String,
+    pub area_id: String,
+    pub time_s: f64,
+    pub source_date: String,
+    pub residue_id: u32,
+    pub support_id: String,
+    pub source_dry_mass_before_kg_m2: f64,
+    pub source_dry_mass_after_kg_m2: f64,
+    pub physical_loss_kg_m2: f64,
+    pub receiver_lineage: String,
+    pub root_receiver_id: String,
+    pub root_receiver_lineage: String,
+    pub root_physical_loss_kg_m2: f64,
+    pub buried_receiver_id: String,
+    pub buried_receiver_lineage: String,
+    pub buried_physical_loss_kg_m2: f64,
+}
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct NativeGroundMassOnlyMaterialReceiverV3Dto {
+    pub receiver_id: String,
+    pub receiver_lineage: String,
+    pub mass_kg_m2: f64,
 }
 #[derive(serde::Serialize, serde::Deserialize)]
 struct NativeGroundLitterDto {
@@ -3375,6 +3810,69 @@ pub struct NativeGroundReceipt {
     pub capacity_contacts: Vec<NativeGroundCapacityContact>,
     pub accepted_steps: usize,
 }
+
+/// The three V6-only public facts for the admitted bare thermal regime.  The
+/// remainder of the physical operands stay borrowed from the existing,
+/// complete receipt; this is deliberately not a second receipt grammar.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NativeGroundV6BareReceiptExtra {
+    pub energy_ownership: NativeGroundEnergyOwnership,
+    pub inward_snow_drain_mass_kg_m2: f64,
+    pub inward_snow_drain_energy_j_m2: f64,
+}
+
+/// Borrowed physical operands consumed by canonical thermal closure.  This
+/// intentionally excludes operational contacts and accepted-step diagnostics.
+#[derive(Debug, Clone, Copy)]
+pub struct NativeGroundPhysicalOperandView<'a> {
+    pub energy_ownership: NativeGroundEnergyOwnership,
+    pub snow_contact_out: f64,
+    pub q_sw: f64,
+    pub q_lw: f64,
+    pub sensible: f64,
+    pub top_litter_debit: f64,
+    pub top_soil_credit: f64,
+    pub internal_owner_debits: &'a [f64],
+    pub internal_receiver_credits: &'a [f64],
+    pub soil_melt: &'a [f64],
+    pub soil_freeze: &'a [f64],
+    pub ledger: &'a NativeGroundLedger,
+}
+
+impl<'a> From<&'a NativeGroundReceipt> for NativeGroundPhysicalOperandView<'a> {
+    fn from(r: &'a NativeGroundReceipt) -> Self {
+        Self {
+            energy_ownership: r.energy_ownership,
+            snow_contact_out: r.snow_contact_out,
+            q_sw: r.q_sw,
+            q_lw: r.q_lw,
+            sensible: r.sensible,
+            top_litter_debit: r.top_litter_debit,
+            top_soil_credit: r.top_soil_credit,
+            internal_owner_debits: &r.internal_owner_debits,
+            internal_receiver_credits: &r.internal_receiver_credits,
+            soil_melt: &r.soil_melt,
+            soil_freeze: &r.soil_freeze,
+            ledger: &r.ledger,
+        }
+    }
+}
+
+/// Invoke canonical bare closure from either actual receipt or public physical
+/// operands. No solver is run and no operational receipt is fabricated.
+pub fn validate_v6_bare_physical_closure(
+    pre: &NativeGroundState,
+    post: &NativeGroundState,
+    parameters: &NativeGroundParameters,
+    view: NativeGroundPhysicalOperandView<'_>,
+) -> Result<(), NativeGroundError> {
+    project_native_ground_soil_phases(pre, parameters)?;
+    project_native_ground_soil_phases(post, parameters)?;
+    if view.snow_contact_out != 0.0 {
+        return Err(NativeGroundError::Invalid("snow contact on bare receipt"));
+    }
+    thermal_closure_view(pre, post, parameters, view)
+}
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundStepTrace {
     /// Offset from the caller's requested interval start, in seconds.
@@ -3522,7 +4020,7 @@ fn soil_temp(x: f64) -> Result<TemperatureKelvin, NativeGroundError> {
     }
     temp(x)
 }
-fn state_to_dto(state: &NativeGroundState) -> NativeGroundStateDto {
+pub(crate) fn state_to_dto(state: &NativeGroundState) -> NativeGroundStateDto {
     NativeGroundStateDto {
         litter: NativeGroundLitterDto {
             total_water: state.litter.total_water.as_kg_m2(),
@@ -3547,7 +4045,7 @@ fn state_to_dto(state: &NativeGroundState) -> NativeGroundStateDto {
             .collect(),
     }
 }
-fn parameters_to_dto(parameters: &NativeGroundParameters) -> NativeGroundParametersDto {
+pub(crate) fn parameters_to_dto(parameters: &NativeGroundParameters) -> NativeGroundParametersDto {
     NativeGroundParametersDto {
         litter_depth_m: parameters.litter_depth_m,
         litter_dry_density_kg_m3: parameters.litter_dry_density_kg_m3,
@@ -3561,7 +4059,156 @@ fn parameters_to_dto(parameters: &NativeGroundParameters) -> NativeGroundParamet
         soil_dry_k_w_m_k: parameters.soil_dry_k_w_m_k.clone(),
     }
 }
-fn state_from_dto(dto: NativeGroundStateDto) -> Result<NativeGroundState, NativeGroundError> {
+pub(crate) fn parameters_from_dto(
+    dto: NativeGroundParametersDto,
+) -> Result<NativeGroundParameters, NativeGroundError> {
+    let parameters = NativeGroundParameters {
+        litter_depth_m: dto.litter_depth_m,
+        litter_dry_density_kg_m3: dto.litter_dry_density_kg_m3,
+        litter_specific_heat_j_kg_k: dto.litter_specific_heat_j_kg_k,
+        soil_depth_m: dto.soil_depth_m,
+        soil_porosity: dto.soil_porosity,
+        soil_solid_heat_capacity_j_m3_k: dto.soil_solid_heat_capacity_j_m3_k,
+        soil_suction_m: dto.soil_suction_m,
+        soil_b: dto.soil_b,
+        soil_solid_k_w_m_k: dto.soil_solid_k_w_m_k,
+        soil_dry_k_w_m_k: dto.soil_dry_k_w_m_k,
+    };
+    parameters.validate(parameters.soil_depth_m.len())?;
+    Ok(parameters)
+}
+pub(crate) fn dry_residue_report_to_v3_dto(
+    report: &NativeGroundDryResidueEventReport,
+) -> NativeGroundDryResidueEventReportV3Dto {
+    let event = &report.event;
+    let receiver =
+        |value: &NativeGroundMassOnlyMaterialReceiver| NativeGroundMassOnlyMaterialReceiverV3Dto {
+            receiver_id: value.receiver_id.clone(),
+            receiver_lineage: value.receiver_lineage.clone(),
+            mass_kg_m2: value.mass_kg_m2,
+        };
+    NativeGroundDryResidueEventReportV3Dto {
+        event: NativeGroundDryResidueEventV3Dto {
+            custody_id: event.custody_id.clone(),
+            provider_id: event.provider_id.clone(),
+            area_id: event.area_id.clone(),
+            time_s: event.time_s,
+            source_date: event.source_date.clone(),
+            residue_id: event.residue_id,
+            support_id: event.support_id.clone(),
+            source_dry_mass_before_kg_m2: event.source_dry_mass_before_kg_m2,
+            source_dry_mass_after_kg_m2: event.source_dry_mass_after_kg_m2,
+            physical_loss_kg_m2: event.physical_loss_kg_m2,
+            receiver_lineage: event.receiver_lineage.clone(),
+            root_receiver_id: event.root_receiver_id.clone(),
+            root_receiver_lineage: event.root_receiver_lineage.clone(),
+            root_physical_loss_kg_m2: event.root_physical_loss_kg_m2,
+            buried_receiver_id: event.buried_receiver_id.clone(),
+            buried_receiver_lineage: event.buried_receiver_lineage.clone(),
+            buried_physical_loss_kg_m2: event.buried_physical_loss_kg_m2,
+        },
+        source_flat_mass_after_kg_m2: report.source_flat_mass_after_kg_m2,
+        dry_mass_before_kg_m2: report.dry_mass_before_kg_m2,
+        dry_mass_after_kg_m2: report.dry_mass_after_kg_m2,
+        projection_residual_kg_m2: report.projection_residual_kg_m2,
+        mass_residual_kg_m2: report.mass_residual_kg_m2,
+        energy_residual_j_m2: report.energy_residual_j_m2,
+        flat_receiver: receiver(&report.flat_receiver),
+        root_receiver: receiver(&report.root_receiver),
+        buried_receiver: receiver(&report.buried_receiver),
+        depth_before_m: report.depth_before_m,
+        depth_after_m: report.depth_after_m,
+        external_energy_j_m2: report.external_energy_j_m2,
+        donor_temperature_k: report.donor_temperature_k,
+        donor_specific_heat_j_kg_k: report.donor_specific_heat_j_kg_k,
+        dry_density_kg_m3: report.dry_density_kg_m3,
+        dry_heat_capacity_before_j_m2_k: report.dry_heat_capacity_before_j_m2_k,
+        dry_heat_capacity_after_j_m2_k: report.dry_heat_capacity_after_j_m2_k,
+        prestate: state_to_dto(&report.prestate),
+        poststate: state_to_dto(&report.poststate),
+    }
+}
+pub(crate) fn dry_residue_report_from_v3_dto(
+    dto: NativeGroundDryResidueEventReportV3Dto,
+) -> Result<NativeGroundDryResidueEventReport, NativeGroundError> {
+    let finite = [
+        dto.source_flat_mass_after_kg_m2,
+        dto.dry_mass_before_kg_m2,
+        dto.dry_mass_after_kg_m2,
+        dto.projection_residual_kg_m2,
+        dto.mass_residual_kg_m2,
+        dto.energy_residual_j_m2,
+        dto.depth_before_m,
+        dto.depth_after_m,
+        dto.external_energy_j_m2,
+        dto.donor_temperature_k,
+        dto.donor_specific_heat_j_kg_k,
+        dto.dry_density_kg_m3,
+        dto.dry_heat_capacity_before_j_m2_k,
+        dto.dry_heat_capacity_after_j_m2_k,
+    ];
+    if finite.iter().any(|value| !value.is_finite())
+        || dto.event.custody_id.is_empty()
+        || dto.event.provider_id.is_empty()
+        || dto.event.area_id.is_empty()
+        || dto.event.source_date.is_empty()
+        || dto.event.support_id.is_empty()
+    {
+        return Err(NativeGroundError::Invalid(
+            "native-ground material checkpoint",
+        ));
+    }
+    let receiver =
+        |value: NativeGroundMassOnlyMaterialReceiverV3Dto| NativeGroundMassOnlyMaterialReceiver {
+            receiver_id: value.receiver_id,
+            receiver_lineage: value.receiver_lineage,
+            mass_kg_m2: value.mass_kg_m2,
+        };
+    let event = dto.event;
+    Ok(NativeGroundDryResidueEventReport {
+        event: NativeGroundDryResidueEvent {
+            custody_id: event.custody_id,
+            provider_id: event.provider_id,
+            area_id: event.area_id,
+            time_s: event.time_s,
+            source_date: event.source_date,
+            residue_id: event.residue_id,
+            support_id: event.support_id,
+            source_dry_mass_before_kg_m2: event.source_dry_mass_before_kg_m2,
+            source_dry_mass_after_kg_m2: event.source_dry_mass_after_kg_m2,
+            physical_loss_kg_m2: event.physical_loss_kg_m2,
+            receiver_lineage: event.receiver_lineage,
+            root_receiver_id: event.root_receiver_id,
+            root_receiver_lineage: event.root_receiver_lineage,
+            root_physical_loss_kg_m2: event.root_physical_loss_kg_m2,
+            buried_receiver_id: event.buried_receiver_id,
+            buried_receiver_lineage: event.buried_receiver_lineage,
+            buried_physical_loss_kg_m2: event.buried_physical_loss_kg_m2,
+        },
+        source_flat_mass_after_kg_m2: dto.source_flat_mass_after_kg_m2,
+        dry_mass_before_kg_m2: dto.dry_mass_before_kg_m2,
+        dry_mass_after_kg_m2: dto.dry_mass_after_kg_m2,
+        projection_residual_kg_m2: dto.projection_residual_kg_m2,
+        mass_residual_kg_m2: dto.mass_residual_kg_m2,
+        energy_residual_j_m2: dto.energy_residual_j_m2,
+        flat_receiver: receiver(dto.flat_receiver),
+        root_receiver: receiver(dto.root_receiver),
+        buried_receiver: receiver(dto.buried_receiver),
+        depth_before_m: dto.depth_before_m,
+        depth_after_m: dto.depth_after_m,
+        external_energy_j_m2: dto.external_energy_j_m2,
+        donor_temperature_k: dto.donor_temperature_k,
+        donor_specific_heat_j_kg_k: dto.donor_specific_heat_j_kg_k,
+        dry_density_kg_m3: dto.dry_density_kg_m3,
+        dry_heat_capacity_before_j_m2_k: dto.dry_heat_capacity_before_j_m2_k,
+        dry_heat_capacity_after_j_m2_k: dto.dry_heat_capacity_after_j_m2_k,
+        prestate: state_from_dto(dto.prestate)?,
+        poststate: state_from_dto(dto.poststate)?,
+    })
+}
+pub(crate) fn state_from_dto(
+    dto: NativeGroundStateDto,
+) -> Result<NativeGroundState, NativeGroundError> {
     if !(250.0..=320.0).contains(&dto.litter.temperature)
         || dto
             .soil
@@ -5535,10 +6182,76 @@ pub(crate) fn thermal_closure(
     p: &NativeGroundParameters,
     r: &NativeGroundReceipt,
 ) -> Result<(), NativeGroundError> {
+    thermal_closure_view(pre, post, p, r.into())
+}
+
+#[allow(clippy::too_many_lines)] // Conservation reconstruction is intentionally one auditable sequence.
+fn thermal_closure_view(
+    pre: &NativeGroundState,
+    post: &NativeGroundState,
+    p: &NativeGroundParameters,
+    r: NativeGroundPhysicalOperandView<'_>,
+) -> Result<(), NativeGroundError> {
     if r.energy_ownership != NativeGroundEnergyOwnership::SeparateLitter {
         return Err(NativeGroundError::Conservation(
             "ordinary closure energy ownership",
         ));
+    }
+    if pre.soil.len() != post.soil.len()
+        || r.soil_melt.len() != pre.soil.len()
+        || r.soil_freeze.len() != pre.soil.len()
+        || r.internal_owner_debits.len() != pre.soil.len().saturating_sub(1)
+        || r.internal_receiver_credits.len() != pre.soil.len().saturating_sub(1)
+    {
+        return Err(NativeGroundError::Invalid(
+            "native ground physical operand shape",
+        ));
+    }
+    for value in [
+        r.snow_contact_out,
+        r.q_sw,
+        r.q_lw,
+        r.sensible,
+        r.top_litter_debit,
+        r.top_soil_credit,
+    ]
+    .into_iter()
+    .chain(r.internal_owner_debits.iter().copied())
+    .chain(r.internal_receiver_credits.iter().copied())
+    .chain(r.soil_melt.iter().copied())
+    .chain(r.soil_freeze.iter().copied())
+    {
+        if !value.is_finite() {
+            return Err(NativeGroundError::Invalid(
+                "native ground physical operand domain",
+            ));
+        }
+    }
+    for value in [
+        r.ledger.liquid_in,
+        r.ledger.liquid_out,
+        r.ledger.rain_mass_in,
+        r.ledger.ice_in,
+        r.ledger.ice_out,
+        r.ledger.melt,
+        r.ledger.freeze,
+        r.ledger.vapor_energy_in,
+        r.ledger.vapor_energy_out,
+        r.ledger.liquid_energy_in,
+        r.ledger.liquid_energy_out,
+        r.ledger.rain_energy_in,
+        r.ledger.ice_energy_in,
+        r.ledger.ice_energy_out,
+        r.ledger.drain_mass_out,
+        r.ledger.drain_energy_out,
+        r.ledger.inward_snow_drain_mass,
+        r.ledger.inward_snow_drain_energy,
+    ] {
+        if !value.is_finite() {
+            return Err(NativeGroundError::Invalid(
+                "native ground physical operand domain",
+            ));
+        }
     }
     let mass_ok = |residual: f64, operands: &[f64]| {
         residual.abs() <= 1e-9 + 1e-8 * operands.iter().map(|x| x.abs()).sum::<f64>()
@@ -6171,6 +6884,8 @@ fn advance_native_ground_with_profile_and_rain(
     rain: Option<&NativeGroundHourlyRainReceipt>,
     trace: Option<&mut Vec<NativeGroundStepTrace>>,
 ) -> Result<NativeGroundReceipt, NativeGroundError> {
+    #[cfg(feature = "test-instrumentation")]
+    crate::test_instrumentation::record_native_ground();
     profile.validate_tightening()?;
     if interval.provider_id != b.provider_id
         || interval.area_id != b.area_id
@@ -6645,6 +7360,103 @@ mod tests {
             }],
         }
     }
+
+    #[test]
+    fn dry_residue_event_preserves_water_and_exports_signed_sensible_energy() {
+        let mut owner = NativeGroundConsumer::new(parameters(), state(300.0, 0.0)).expect("owner");
+        owner
+            .bootstrap_dry_residue_binding("provider", "area")
+            .expect("bootstrap");
+        let report = owner
+            .consume_dry_residue_event(&NativeGroundDryResidueEvent {
+                custody_id: "1990-125/1/upper20/decomp".into(),
+                provider_id: "provider".into(),
+                area_id: "area".into(),
+                time_s: 0.0,
+                source_date: "1990-05-05".into(),
+                residue_id: 1,
+                support_id: "upper20".into(),
+                source_dry_mass_before_kg_m2: 2.0,
+                source_dry_mass_after_kg_m2: 1.5,
+                physical_loss_kg_m2: 0.5,
+                receiver_lineage: "residue-decay".into(),
+                root_receiver_id: "1990-125/1/root".into(),
+                root_receiver_lineage: "root-decay".into(),
+                root_physical_loss_kg_m2: 0.0,
+                buried_receiver_id: "1990-125/1/buried".into(),
+                buried_receiver_lineage: "buried-decay".into(),
+                buried_physical_loss_kg_m2: 0.0,
+            })
+            .expect("warm physical loss");
+        assert_eq!(
+            report.prestate.litter.total_water,
+            report.poststate.litter.total_water
+        );
+        assert!(report.external_energy_j_m2 > 0.0);
+        assert_eq!(report.depth_after_m, 0.015);
+        assert_eq!(report.root_receiver.mass_kg_m2.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(
+            report.buried_receiver.mass_kg_m2.to_bits(),
+            0.0_f64.to_bits()
+        );
+        let mut duplicate_root = report.event.clone();
+        duplicate_root.custody_id = "1990-125/1/upper20/next".into();
+        duplicate_root.source_dry_mass_before_kg_m2 = 1.5;
+        duplicate_root.source_dry_mass_after_kg_m2 = 1.5;
+        duplicate_root.physical_loss_kg_m2 = 0.0;
+        assert!(owner.consume_dry_residue_event(&duplicate_root).is_err());
+        let before = owner.clone();
+        assert!(
+            owner
+                .consume_dry_residue_event(&NativeGroundDryResidueEvent {
+                    custody_id: "1990-125/1/upper20/bad".into(),
+                    provider_id: "provider".into(),
+                    area_id: "area".into(),
+                    time_s: 0.0,
+                    source_date: "1990-05-05".into(),
+                    residue_id: 1,
+                    support_id: "upper20".into(),
+                    source_dry_mass_before_kg_m2: 1.5,
+                    source_dry_mass_after_kg_m2: -0.5,
+                    physical_loss_kg_m2: 2.0,
+                    receiver_lineage: "residue-decay".into(),
+                    root_receiver_id: "1990-125/1/bad-root".into(),
+                    root_receiver_lineage: "root-decay".into(),
+                    root_physical_loss_kg_m2: 0.0,
+                    buried_receiver_id: "1990-125/1/bad-buried".into(),
+                    buried_receiver_lineage: "buried-decay".into(),
+                    buried_physical_loss_kg_m2: 0.0,
+                })
+                .is_err()
+        );
+        assert_eq!(owner, before, "invalid loss rolls back the full owner");
+
+        let mut cold = NativeGroundConsumer::new(parameters(), state(-300.0, 0.0)).expect("cold");
+        cold.bootstrap_dry_residue_binding("provider", "area")
+            .expect("bootstrap");
+        let report = cold
+            .consume_dry_residue_event(&NativeGroundDryResidueEvent {
+                custody_id: "1990-125/1/upper20/cold".into(),
+                provider_id: "provider".into(),
+                area_id: "area".into(),
+                time_s: 0.0,
+                source_date: "1990-05-05".into(),
+                residue_id: 1,
+                support_id: "upper20".into(),
+                source_dry_mass_before_kg_m2: 2.0,
+                source_dry_mass_after_kg_m2: 1.5,
+                physical_loss_kg_m2: 0.5,
+                receiver_lineage: "residue-decay".into(),
+                root_receiver_id: "1990-125/1/cold-root".into(),
+                root_receiver_lineage: "root-decay".into(),
+                root_physical_loss_kg_m2: 0.0,
+                buried_receiver_id: "1990-125/1/cold-buried".into(),
+                buried_receiver_lineage: "buried-decay".into(),
+                buried_physical_loss_kg_m2: 0.0,
+            })
+            .expect("cold physical loss");
+        assert!(report.external_energy_j_m2 < 0.0);
+    }
     fn zero_receipt() -> NativeGroundReceipt {
         NativeGroundReceipt {
             energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
@@ -6664,6 +7476,181 @@ mod tests {
             capacity_contacts: Vec::new(),
             accepted_steps: 1,
         }
+    }
+
+    #[test]
+    fn v6_bare_physical_view_delegates_to_the_identical_closure() {
+        let pre = state(0., 0.);
+        let params = parameters();
+        let receipt = zero_receipt();
+        let view = NativeGroundPhysicalOperandView {
+            energy_ownership: receipt.energy_ownership,
+            snow_contact_out: receipt.snow_contact_out,
+            q_sw: receipt.q_sw,
+            q_lw: receipt.q_lw,
+            sensible: receipt.sensible,
+            top_litter_debit: receipt.top_litter_debit,
+            top_soil_credit: receipt.top_soil_credit,
+            internal_owner_debits: &receipt.internal_owner_debits,
+            internal_receiver_credits: &receipt.internal_receiver_credits,
+            soil_melt: &receipt.soil_melt,
+            soil_freeze: &receipt.soil_freeze,
+            ledger: &receipt.ledger,
+        };
+        assert_eq!(
+            validate_v6_bare_physical_closure(&pre, &pre, &params, view),
+            closure(&pre, &pre, &params, &receipt)
+        );
+    }
+
+    #[test]
+    fn v6_nonzero_receipt_view_preserves_all_physical_operands_and_closure() {
+        let params = parameters();
+        let pre = state(0.0, 0.0);
+        let mut post = pre.clone();
+        let receipt = advance_native_ground(
+            &mut post,
+            &params,
+            &boundary(),
+            &forcing(280.0, 0.0),
+            &interval(),
+            3600.0,
+            None,
+        )
+        .expect("nonzero actual thermal receipt");
+        let view = NativeGroundPhysicalOperandView::from(&receipt);
+        assert!(receipt.q_sw != 0.0 || receipt.q_lw != 0.0 || receipt.sensible != 0.0);
+        assert_eq!(view.energy_ownership, receipt.energy_ownership);
+        assert_eq!(
+            view.snow_contact_out.to_bits(),
+            receipt.snow_contact_out.to_bits()
+        );
+        assert_eq!(view.q_sw.to_bits(), receipt.q_sw.to_bits());
+        assert_eq!(view.q_lw.to_bits(), receipt.q_lw.to_bits());
+        assert_eq!(view.sensible.to_bits(), receipt.sensible.to_bits());
+        assert_eq!(
+            view.top_litter_debit.to_bits(),
+            receipt.top_litter_debit.to_bits()
+        );
+        assert_eq!(
+            view.top_soil_credit.to_bits(),
+            receipt.top_soil_credit.to_bits()
+        );
+        assert_eq!(
+            view.internal_owner_debits,
+            receipt.internal_owner_debits.as_slice()
+        );
+        assert_eq!(
+            view.internal_receiver_credits,
+            receipt.internal_receiver_credits.as_slice()
+        );
+        assert_eq!(view.soil_melt, receipt.soil_melt.as_slice());
+        assert_eq!(view.soil_freeze, receipt.soil_freeze.as_slice());
+        assert_eq!(view.ledger, &receipt.ledger);
+        assert_eq!(
+            thermal_closure(&pre, &post, &params, &receipt),
+            validate_v6_bare_physical_closure(&pre, &post, &params, view)
+        );
+    }
+
+    #[test]
+    fn v6_separate_thermal_and_transport_closures_reject_opposite_stage_residuals() {
+        let params = parameters();
+        let pre = state(0.0, 0.0);
+        let mut final_state = pre.clone();
+        let receipt = advance_native_ground(
+            &mut final_state,
+            &params,
+            &boundary(),
+            &forcing(280.0, 0.0),
+            &interval(),
+            3600.0,
+            None,
+        )
+        .expect("baseline receipt");
+        thermal_closure(&pre, &final_state, &params, &receipt).expect("combined baseline");
+        let mut thermal_endpoint = final_state.clone();
+        let delta = 1.0e-3;
+        thermal_endpoint.soil[0].enthalpy =
+            energy(final_state.soil[0].enthalpy.as_j_m2() + delta).expect("perturbed enthalpy");
+        thermal_endpoint.soil[0].temperature = temp(
+            soil_inverse(
+                thermal_endpoint.soil[0].enthalpy.as_j_m2(),
+                thermal_endpoint.soil[0].total_water.as_kg_m2(),
+                &params,
+                0,
+            )
+            .expect("canonical perturbed temperature")
+            .0,
+        )
+        .expect("perturbed temperature");
+        thermal_endpoint
+            .validate(&params)
+            .expect("canonical endpoint");
+        assert!(thermal_closure(&pre, &thermal_endpoint, &params, &receipt).is_err());
+        let transport = transport_closure_view(
+            &thermal_endpoint,
+            &final_state,
+            &params,
+            &[],
+            &[0.0],
+            &[0.0],
+        )
+        .expect("transport residual reconstruction");
+        assert!(validate_transport_closure(&transport).is_err());
+        let thermal_residual =
+            thermal_endpoint.soil[0].enthalpy.as_j_m2() - final_state.soil[0].enthalpy.as_j_m2();
+        assert!(thermal_residual > 0.0);
+        assert!(transport.layer_energy_residuals[0] < 0.0);
+        assert_eq!(
+            (thermal_residual + transport.layer_energy_residuals[0]).to_bits(),
+            0.0_f64.to_bits()
+        );
+    }
+
+    #[test]
+    fn v6_bare_physical_view_rejects_changed_or_nonbare_operands() {
+        let receipt = zero_receipt();
+        let bad = NativeGroundPhysicalOperandView {
+            snow_contact_out: 1.0,
+            ..(&receipt).into()
+        };
+        assert_eq!(
+            validate_v6_bare_physical_closure(&state(0., 0.), &state(0., 0.), &parameters(), bad),
+            Err(NativeGroundError::Invalid("snow contact on bare receipt"))
+        );
+        let bad_shape = NativeGroundPhysicalOperandView {
+            soil_melt: &[],
+            ..(&receipt).into()
+        };
+        assert_eq!(
+            validate_v6_bare_physical_closure(
+                &state(0., 0.),
+                &state(0., 0.),
+                &parameters(),
+                bad_shape
+            ),
+            Err(NativeGroundError::Invalid(
+                "native ground physical operand shape"
+            ))
+        );
+    }
+
+    #[test]
+    fn v6_bare_physical_view_rejects_nonfinite_ledger_before_closure() {
+        let mut receipt = zero_receipt();
+        receipt.ledger.vapor_energy_in = f64::NAN;
+        assert_eq!(
+            validate_v6_bare_physical_closure(
+                &state(0., 0.),
+                &state(0., 0.),
+                &parameters(),
+                (&receipt).into(),
+            ),
+            Err(NativeGroundError::Invalid(
+                "native ground physical operand domain"
+            ))
+        );
     }
 
     #[test]
@@ -8430,6 +9417,35 @@ mod tests {
             restored.state().litter.capacity_state,
             NativeGroundCapacityState::Free
         );
+    }
+
+    #[test]
+    fn checkpoint_legacy_versions_reject_flat_material_custody() {
+        let pristine = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let (mut cold, cover, _) = exhaustion_fixture(0.1);
+        cold.generic_cold_cover = Some(cover);
+        for (version, consumer) in [(1, pristine), (2, cold)] {
+            let original = consumer.serialize_checkpoint().expect("legacy checkpoint");
+            NativeGroundConsumer::restore_checkpoint(parameters(), &original)
+                .expect("valid legacy control");
+            for ids in [serde_json::json!([]), serde_json::json!(["foreign-flat"])] {
+                let mut altered: serde_json::Value =
+                    serde_json::from_slice(&original).expect("JSON");
+                assert_eq!(altered["version"], version);
+                altered["flat_dry_residue_custody_ids"] = ids;
+                let bytes = serde_json::to_vec(&altered).expect("mutated JSON");
+                assert_eq!(
+                    NativeGroundConsumer::restore_checkpoint(parameters(), &bytes),
+                    Err(NativeGroundError::Invalid(
+                        "native-ground checkpoint dry residue version"
+                    ))
+                );
+                assert_eq!(
+                    consumer.serialize_checkpoint().expect("unchanged owner"),
+                    original
+                );
+            }
+        }
     }
 
     #[test]

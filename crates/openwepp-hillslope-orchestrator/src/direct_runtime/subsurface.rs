@@ -1005,7 +1005,8 @@ impl From<DirectSubsurfaceLayerState> for DirectSubsurfaceLayerInputs {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct DirectSubsurfaceLayerState {
     pub theta_m: f64,
     pub field_capacity_m: f64,
@@ -1462,6 +1463,10 @@ impl NativeDrainageLateralRun {
             },
         })
     }
+
+    pub(crate) fn tile_drainage_m(&self) -> f64 {
+        self.drainage.tile_drainage_m
+    }
 }
 
 #[derive(Default)]
@@ -1627,9 +1632,23 @@ pub(crate) enum DirectNativeHydraulicGrossEdge {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum DirectNativeHydraulicInternalSource {
+pub enum DirectNativeHydraulicInternalSource {
     Percolation,
     NativePoreCap,
+}
+
+impl DirectNativeHydraulicInternalSource {
+    /// Canonical adjacent-layer direction, shared by owner and wire admission.
+    #[must_use]
+    pub fn permits_layer_pair(self, donor: usize, receiver: usize, layers: usize) -> bool {
+        if donor >= layers || receiver >= layers {
+            return false;
+        }
+        match self {
+            Self::Percolation => donor.checked_add(1) == Some(receiver),
+            Self::NativePoreCap => donor.checked_sub(1) == Some(receiver),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1749,6 +1768,10 @@ pub(crate) struct NativeIngressPercolationResult {
     pub(crate) recorder: DirectNativeHydraulicEdgeRecorder,
     pub(crate) deep_seepage_m: f64,
     pub(crate) per_layer_flux_m: Vec<f64>,
+    /// Original native-depth view after the source tail and top saturation,
+    /// immediately before the hour-24 SWU debit.  This is transient receipt
+    /// custody, never a Direct frame field.
+    pub(crate) pre_swu_scratch_m: Option<Vec<f64>>,
 }
 
 /// Apply one WB14 hourly ingress to the anchored native source profile and
@@ -1859,6 +1882,7 @@ pub(crate) fn run_native_ingress_percolation(
         recorder,
         deep_seepage_m,
         per_layer_flux_m,
+        pre_swu_scratch_m: None,
     })
 }
 
@@ -2069,6 +2093,13 @@ pub(crate) fn seal_native_drainage_lateral_and_swu(
     plan = plan
         .top_saturation(identity)
         .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    if hour_index == 23 {
+        result.pre_swu_scratch_m = Some(
+            plan.saturated_scratch_m(identity)
+                .map_err(DirectRuntimeError::NativePmetAdmission)?
+                .to_vec(),
+        );
+    }
     let plan = if hour_index == 23 {
         plan.swu(identity)
             .map_err(DirectRuntimeError::NativePmetAdmission)?
@@ -3105,6 +3136,7 @@ mod native_gross_edge_tests {
                 provider_id: "provider".to_string(),
                 tile_id: "tile".to_string(),
                 area_id: "area".to_string(),
+                calendar_date: "2026-01-01".to_string(),
                 day_index: 0,
                 start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(0.0).expect("start"),
                 end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_400.0).expect("end"),

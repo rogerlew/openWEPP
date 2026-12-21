@@ -1,0 +1,26 @@
+{
+  "label": "clippy",
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+    "TMPDIR=/workdir/tmp-c1",
+    "tools/dev/heavy",
+    "cargo",
+    "clippy",
+    "-p",
+    "openwepp-hillslope-orchestrator",
+    "-p",
+    "openwepp-hillslope-output",
+    "-p",
+    "openwepp-runner",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-20T23:48:51.530035+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-20T23:49:04.185791+00:00"
+}

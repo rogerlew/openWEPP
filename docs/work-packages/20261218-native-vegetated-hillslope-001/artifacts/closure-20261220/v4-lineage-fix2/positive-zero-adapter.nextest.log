@@ -1,0 +1,57 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.98s
+────────────
+ Nextest run ID 32943ee9-0386-4659-b258-3a77ea789389 with nextest profile: default
+    Starting 1 test across 1 binary (374 tests skipped)
+        FAIL [   0.012s] (1/1) openwepp-runner hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 374 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases' (204604) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4847:9:
+    assertion `left == right` failed
+      left: None
+     right: Some(0)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.013s] 1 test run: 0 passed, 1 failed, 374 skipped
+        FAIL [   0.012s] (1/1) openwepp-runner hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 374 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases' (204604) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4847:9:
+    assertion `left == right` failed
+      left: None
+     right: Some(0)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+
+[exit=100]

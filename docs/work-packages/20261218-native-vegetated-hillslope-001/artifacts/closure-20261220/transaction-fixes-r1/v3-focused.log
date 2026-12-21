@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.86s
+────────────
+ Nextest run ID d45d8cb6-7ad0-4c28-a813-d2b93c1bf039 with nextest profile: default
+    Starting 1 test across 14 binaries (458 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days
+
+running 1 test
+{"checkpoint_sha256":"f936de55db08d2eb10313cddd6dcd60ac4d0a45ca66868e7dfe9b045a5912528","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"f936de55db08d2eb10313cddd6dcd60ac4d0a45ca66868e7dfe9b045a5912528","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 372 filtered out; finished in 35.81s
+
+        PASS [  35.810s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days
+────────────
+     Summary [  35.812s] 1 test run: 1 passed, 458 skipped

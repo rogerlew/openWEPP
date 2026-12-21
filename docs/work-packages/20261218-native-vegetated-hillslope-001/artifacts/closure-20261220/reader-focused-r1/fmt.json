@@ -1,0 +1,15 @@
+{
+  "label": "fmt",
+  "argv": [
+    "tools/dev/develop",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-20T23:48:19.089859+00:00",
+  "exit": 1,
+  "end_utc": "2026-12-20T23:48:21.999051+00:00"
+}

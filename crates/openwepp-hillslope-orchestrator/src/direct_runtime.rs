@@ -177,15 +177,18 @@ mod subhourly_generation;
 mod subsurface;
 
 pub use decomposition::{
-    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, CroplandResidueWaterFactorGrid,
-    DirectDecompositionAction, DirectDecompositionActiveContext,
+    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, CroplandResidueEnvironments,
+    CroplandResidueWaterFactorGrid, DirectDecompositionAction, DirectDecompositionActiveContext,
     DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
     DirectDecompositionShadowProjection, DirectDecompositionSpanReport, DirectDecompositionState,
     DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
     DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
-    DirectResiduePartitionSpanReport, DirectResiduePartitionState,
-    cropland_flat_residue_water_factor, cropland_residue_environments,
-    residue_ground_cover_fraction,
+    DirectResiduePartitionSpanReport, DirectResiduePartitionState, NativeCroplandWcf,
+    NativeCroplandWcfCell, NativeMaterialCustody, NativeMaterialPool, NativeMaterialPoolOperation,
+    NativeMaterialSplitMass, NativeMaterialTransition, NativeMaterialTransitionInput,
+    cropland_flat_residue_water_factor, cropland_residue_environment_audit,
+    cropland_residue_environments, native_cropland_flat_residue_water_factor,
+    native_material_transition, residue_ground_cover_fraction,
 };
 pub use diagnostic_events::{
     DirectEvapotranspirationTraceEvent, DirectPercolationTraceEvent,
@@ -240,13 +243,13 @@ pub use evapotranspiration::{
     DirectEvapotranspirationPmetComputeInputs, DirectEvapotranspirationPmetInputs,
     DirectEvapotranspirationStageState, DirectEvapotranspirationSurfaceDownstreamOperands,
     DirectEvapotranspirationSurfaceShadowProjection, DirectEvapotranspirationSurfaceSpanReport,
-    DirectEvapotranspirationSurfaceState,
+    DirectEvapotranspirationSurfaceState, DirectPmetAtmosphericResult, derive_pmet_atmospheric,
 };
 pub use groundwater::{
     DirectGroundwaterAuthority, DirectGroundwaterDayOutput, DirectGroundwaterRunState,
 };
 pub use growth::{
-    DeferredEtDemand, DirectGrowthAction, DirectGrowthActiveContext,
+    DeferredEtDemand, DirectGrowthAction, DirectGrowthActiveContext, DirectGrowthBiologicalResult,
     DirectGrowthDownstreamOperands, DirectGrowthInputs, DirectGrowthShadowProjection,
     DirectGrowthSpanReport, DirectGrowthState, DirectGrowthStateSurface,
     direct_native_canopy_height_m, validate_direct_native_canopy_height_parameters,
@@ -372,7 +375,8 @@ pub use subhourly_generation::{
     DirectFiveMinuteGenerationEvent, DirectFiveMinuteGenerationInterval,
 };
 pub use subsurface::{
-    DirectInterleavedHydrologyLedger, DirectPercolationDownstreamOperands, DirectPercolationInputs,
+    DirectInterleavedHydrologyLedger, DirectNativeHydraulicInternalSource,
+    DirectPercolationDownstreamOperands, DirectPercolationInputs,
     DirectPercolationShadowProjection, DirectPercolationSpanReport, DirectPercolationState,
     DirectSubsurfaceComputeDownstreamOperands, DirectSubsurfaceComputeInputs,
     DirectSubsurfaceComputeShadowProjection, DirectSubsurfaceComputeSpanReport,
@@ -386,8 +390,11 @@ include!("direct_runtime/02_state_reports.rs");
 include!("direct_runtime/03_executor.rs");
 include!("direct_runtime/04_audit_error_helpers.rs");
 
+mod material_history_v5;
+pub use material_history_v5::{MaterialHistoryV5, project_material_history_v5};
+
 mod native_pmet;
-pub use native_pmet::NativePmetError;
+pub use native_pmet::{NativePmetError, NativePmetLayerUptakeAudit, NativePmetSealedAudit};
 
 #[cfg(test)]
 mod cqr_row7_publication_tests {
@@ -452,7 +459,7 @@ mod cqr_row7_publication_tests {
 #[cfg(test)]
 mod cqr_row9_direct_runtime_tests {
     use super::evapotranspiration::{
-        compute_stage_soil_evaporation, pmet_adjusted_crop_coefficient,
+        compute_stage_soil_evaporation, derive_pmet_atmospheric, pmet_adjusted_crop_coefficient,
         pmet_evaporation_reduction_coefficient, pmet_raw_soil_evaporation_m,
         pmet_soil_evaporation_coefficient, pmet_transpiration_stress_coefficient,
     };
@@ -630,6 +637,127 @@ mod cqr_row9_direct_runtime_tests {
         let mut bad_solthk = pmet.clone();
         bad_solthk.solthk_m = vec![Some(0.08), Some(0.07)];
         assert!(bad_solthk.compute(&layers, &et).is_err());
+    }
+
+    #[test]
+    fn pmet_atmospheric_producer_exposes_the_ordinary_prefix_and_zero_root_and_lai_branches() {
+        let pmet = row9_pmet_inputs(Some(620.0));
+        let vegetated = derive_pmet_atmospheric(
+            pmet.runtime_day_of_year,
+            pmet.radiation_ly,
+            pmet.wind_m_s,
+            pmet.dew_point_c,
+            pmet.temperature_max_c,
+            pmet.temperature_min_c,
+            pmet.latitude_degrees,
+            pmet.elevation_m,
+            pmet.kcb,
+            pmet.canopy_height_m,
+            2.5,
+            0.18,
+            pmet.radpot_ly,
+        )
+        .expect("valid atmospheric PMET prefix");
+        assert!((vegetated.pressure_kpa - 87.896_633_921_196_01).abs() < TOL);
+        assert!((vegetated.vapor_pressure_kpa - 0.757_766_330_097_757_6).abs() < TOL);
+        assert!((vegetated.net_radiation_mj_m2 - 10.090_169_022_635_065).abs() < TOL);
+        assert_eq!(vegetated.radpot_ly.to_bits(), 620.0_f64.to_bits());
+        assert!((vegetated.reference_wind_m_s - 1.795_082_580_403_066).abs() < TOL);
+        assert!((vegetated.relative_humidity_pct - 36.713_677_044_482_39).abs() < TOL);
+        assert!((vegetated.eto_mm_day - 3.228_575_649_429_357).abs() < TOL);
+        assert!((vegetated.kcb_adjusted - 1.062_503_917_330_079_2).abs() < TOL);
+
+        let zero_root = derive_pmet_atmospheric(
+            pmet.runtime_day_of_year,
+            pmet.radiation_ly,
+            pmet.wind_m_s,
+            pmet.dew_point_c,
+            pmet.temperature_max_c,
+            pmet.temperature_min_c,
+            pmet.latitude_degrees,
+            pmet.elevation_m,
+            pmet.kcb,
+            pmet.canopy_height_m,
+            2.5,
+            0.0,
+            pmet.radpot_ly,
+        )
+        .expect("zero-root PMET atmosphere remains defined");
+        assert_eq!(zero_root.kcb_adjusted.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(
+            zero_root.eto_mm_day.to_bits(),
+            vegetated.eto_mm_day.to_bits()
+        );
+
+        let zero_lai = derive_pmet_atmospheric(
+            pmet.runtime_day_of_year,
+            pmet.radiation_ly,
+            pmet.wind_m_s,
+            pmet.dew_point_c,
+            pmet.temperature_max_c,
+            pmet.temperature_min_c,
+            pmet.latitude_degrees,
+            pmet.elevation_m,
+            pmet.kcb,
+            pmet.canopy_height_m,
+            0.0,
+            0.18,
+            pmet.radpot_ly,
+        )
+        .expect("zero-LAI PMET atmosphere remains defined");
+        assert_eq!(zero_lai.kcb_adjusted.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(
+            zero_lai.eto_mm_day.to_bits(),
+            vegetated.eto_mm_day.to_bits()
+        );
+    }
+
+    #[test]
+    fn pmet_atmospheric_producer_rejects_invalid_domain_inputs() {
+        let pmet = row9_pmet_inputs(Some(0.0));
+        assert!(
+            derive_pmet_atmospheric(
+                pmet.runtime_day_of_year,
+                pmet.radiation_ly,
+                pmet.wind_m_s,
+                pmet.dew_point_c,
+                pmet.temperature_max_c,
+                pmet.temperature_min_c,
+                pmet.latitude_degrees,
+                pmet.elevation_m,
+                pmet.kcb,
+                pmet.canopy_height_m,
+                2.5,
+                0.18,
+                pmet.radpot_ly,
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn ordinary_pmet_preserves_pre_shared_validation_field_precedence() {
+        let layers = vec![row9_layer(0.02, 0.08), row9_layer(0.05, 0.17)];
+        let et = row9_et_inputs();
+        let mut rawp_after_atmosphere = row9_pmet_inputs(Some(620.0));
+        rawp_after_atmosphere.radiation_ly = -1.0;
+        rawp_after_atmosphere.rawp = f64::NAN;
+        assert!(matches!(
+            rawp_after_atmosphere.compute(&layers, &et),
+            Err(DirectRuntimeError::NegativeDirectValue {
+                field: "pmet.radiation_ly"
+            })
+        ));
+
+        let radpot_before_geometry = row9_pmet_inputs(Some(0.0));
+        let mut bad_geometry = et.clone();
+        bad_geometry.leaf_area_index = -1.0;
+        assert!(matches!(
+            radpot_before_geometry.compute(&layers, &bad_geometry),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "pmet.radpot_ly"
+            })
+        ));
     }
 
     #[test]

@@ -1,0 +1,43 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.04s
+────────────
+ Nextest run ID 2070ede9-2619-4fe0-9c2e-c3d4096a006c with nextest profile: default
+    Starting 4 tests across 7 binaries (986 tests skipped)
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::public_transport_acceptance_rejects_truncated_or_negative_tolerance_vectors ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::public_transport_rejects_compensated_layer_energy_residuals ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::opposing_edges_remain_gross_and_have_nonzero_directional_energy ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test native_ground::hourly_transport::tests::public_transport_view_preserves_nonzero_producer_closure_bits ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+────────────
+     Summary [   0.008s] 4 tests run: 4 passed, 986 skipped

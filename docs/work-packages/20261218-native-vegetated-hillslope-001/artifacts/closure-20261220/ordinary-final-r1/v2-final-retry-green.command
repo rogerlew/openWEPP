@@ -1,0 +1,1 @@
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery TMPDIR=/workdir/tmp-c1 tools/dev/develop -- cargo nextest run -p openwepp-runner -E 'test(r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry)' --status-level fail

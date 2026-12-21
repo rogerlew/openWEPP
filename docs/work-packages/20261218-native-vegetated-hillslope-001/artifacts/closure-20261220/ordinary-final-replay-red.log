@@ -1,0 +1,21 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.75s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/openwepp_runner-41b733172f7e346a)
+
+running 1 test
+
+thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (3989787) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4670:13:
+assertion `left == right` failed: stage: ordinary final-only retry must not replay committed days
+  left: 4
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+failures:
+
+failures:
+    hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 371 filtered out; finished in 32.64s
+
+error: test failed, to rerun pass `-p openwepp-runner --lib`

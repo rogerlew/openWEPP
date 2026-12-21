@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 23
+contract_version: 26
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -14,7 +14,7 @@ consumer_scope:
   - explicit native-ground configuration assembly and authenticated RME native daily results
   - default-off ordinary single-lane supplied-native input admission; no legacy publication or activation
 evidence_level: static
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-20
 supersedes: []
 superseded_by: []
 ---
@@ -26,13 +26,27 @@ superseded_by: []
 This contract admits development of one pure, immutable external model-parameter producer for
 the Reynolds Mountain East (RME) Douglas Fir NRP 1 profile (`IERCO00TW`).  It
 produces the existing `NativeGroundParameters` plus inseparable model-derived
-provenance and limitations.  Its adopted singleton branch also produces one
+provenance and limitations. Its adopted singleton branch also produces one
 immutable Direct-admissible native initial column per selected analysis.  It is not a default,
 calibration, site validation, spin-up, vegetation-transfer, legacy-WB11/SCON,
 or general caller authority. Revision 15 separately specifies an adopted,
 default-off supplied-model boundary. It does not extend the RME producer,
 qualify an external source, or select execution by date, fixture, selector,
 or hash.
+
+Revision 25 is adopted static authority after complementary independent
+correctness and QA review. Runtime qualification, source-specific acceptance
+and default promotion remain separate and unfulfilled; earlier authority
+remains normative at its recorded scope.
+
+Revision 26 adopts closed V6 witness and CheckpointV4 authority only for the
+existing ordinary-supplied-v3-vegetated one-OFE, two-day, snow-free annual-crop
+route. Static authority permits candidate execution; implementation/runtime
+qualification remains HOLD until all four closure findings, both independent
+fix reviews, unchanged wheat cases/oracle, independent hydraulic calculation,
+protected dry/snow controls, frame bound and full regression pass. The maintained
+package records the later qualification verdict. No V2, RME, snow, multi-OFE,
+watershed, C3 or default scope is extended.
 
 The sole source profile is the ten contiguous depth intervals `[0,1.42] m` in
 `inputs/data-review/rme-owner-20261211/douglas-fir-nrp1-selected-inputs.json`.
@@ -1246,6 +1260,353 @@ day, cold clock, receipt, raw asset identity, binding, area, schema/version,
 or expected digest before restore mutation, while accepting only an exact
 complete-document requalification.
 
+## Revision 24: bounded supplied-V3 vegetated annual demonstration (adopted static authority)
+
+`supplied_native_ground_v3` is a new, closed wire alternative; V1 and V2
+documents, qualification, bytes, plant-free declaration, sinks and restart
+records remain unchanged.  It admits exactly one parsed management source,
+its SHA-256 over complete bytes, one selected OFE index, and externally
+supplied atmospheric/subcanopy/hydraulic operands under an explicit
+`ASSUMED_FOR_EXECUTION` provenance.  The parser selects the source crop,
+initial biological receipt, schedule and residue state; a caller cannot
+supply a root depth, LAI, plant state, stress, biological action, potential
+demand, actual uptake, decomposition result, or a replacement management
+projection.
+
+The V3 JSON root is closed (`additionalProperties:false`) and has exactly
+`{schema,version,run_binding,lane,initial,hydraulics,vegetated,days}` where
+`schema="openwepp.supplied-native-ground"` and `version=3`. `run_binding`,
+`lane`, `initial` and `hydraulics` retain their V1 meanings, units and closed
+subobjects. `vegetated` is exactly
+`{management_utf8,management_sha256,management_ofe_index,provenance}`:
+management is complete UTF-8 source bytes; its lower-case hexadecimal SHA-256
+is recomputed before parse; `management_ofe_index` is one-based and exactly
+one; provenance carries `ASSUMED_FOR_EXECUTION` where external model forcing
+is used. It has no plant-state, stress, demand, residue-result or crop override
+field. Each `days[i]` is closed and retains V1 `identity`, `requests`,
+`rain_receipts` and `wb14`; it replaces V1 `plant_free_day` and `root_demand`
+with exactly `{growth_weather,canopy_boundary,pmet_atmosphere}`. `growth_weather`
+is `{temperature_max_c,temperature_min_c,radiation_mj_m2,monthly_temperature_max_c,
+monthly_temperature_min_c}` (degC, degC, MJ m^-2 day^-1, twelve degC values,
+twelve degC values); `canopy_boundary` is the externally sourced subcanopy
+boundary only, with its units/support/provenance; `pmet_atmosphere` is the
+existing typed PMET operand family but contains no root depth, LAI, potential
+or actual plant amount. Day identity/support equals its 24 hourly requests.
+All arrays have V1 cardinality and all finite/domain guards apply before any
+parse-derived biology or native mutation. Unknown, null, missing, repeated or
+foreign fields fail closed. V3 source provenance is the complete management
+bytes/digest, selected OFE, parsed crop/schedule/initial biological receipt,
+date/calendar and source binding; a parsed result is sealed to those identities
+before growth and cannot be paired with another V3 input.
+
+V3 is an explicitly modeled cold-start receipt at its selected date: `initial`
+binds the dated parsed receipt and its units/identity, but asserts no evolved
+January--May history. The same cold-start qualifier is mandatory in V5 and
+restart; it is not a missing-history default. `growth_weather.radiation_mj_m2`
+is truthful MJ m^-2 d^-1 and maps only in V3 through the named `/0.04184`
+adapter to the shared historical raw-Ly field. The unchanged legacy raw-Ly operator multiplies by `.02092`
+and all existing callers are unchanged. Thus `raw402Ly=16.81968 MJ` and the
+source unit vector has `PAR≈2.419637614`; conversion mismatch fails before
+biology.
+
+Before every V3 native day, the selected shared annual biological calculation
+receives only the sealed prior biological state and `Ws`, plus
+the parser-derived management/weather operands.  Its immutable post-growth
+root depth and LAI are the sole source of the native PMET witness.  A
+disagreement with a supplied root-demand surface, a perennial or ambiguous
+context, stale state, duplicate execution, or any legacy ET attachment fails
+before hourly mutation.  The final native PMET/SWU result is the only
+next-day stress source.  V3 records publish dated post-growth state, potential
+demand, actual layer withdrawals, transpiration and sealed stress with units
+and source/provenance identifiers; they are model results, not observations.
+
+### Closed V3 source operands
+
+The V3 root and common V1 fields above remain unchanged. This section replaces
+the abbreviated V3 PMET/canopy definitions and the entire earlier V5/checkpoint
+grammar in this revision. Every new object denies unknown and duplicate keys.
+Fields are required, not nullable, unless an explicit union says otherwise.
+`number` means finite binary64 round-trip JSON number, `nn` is nonnegative,
+`positive` is strictly positive, `fraction` is in [0,1], `id` is a nonempty
+printable ASCII string, `sha256` is 64 lower-case hexadecimal characters, and
+`date` is a valid proleptic-Gregorian YYYY-MM-DD. Unit suffixes are normative.
+Unqualified factors are dimensionless; source decay rates are d^-1.
+
+`Binding`, `DayIdentity`, `Provenance`, `NativeParameters`, and `Hydraulics`
+mean exactly the existing closed V1 objects in this contract's Revision15:
+respectively `run_binding`, `Day.identity`, `provenance`,
+`initial.native_parameters`, and `hydraulics`, with every field/domain/unit
+unchanged. `N` is the cardinality of the requalified `Hydraulics.layers`, equal
+to every `NativeParameters.soil_depth_m` length. All ordered N-vectors use that
+same layer order, with zero-based indices 0 through N-1.
+
+`CanopyBoundaryV3={canopy_provider_id:id,pai_1:positive,provenance:Provenance}`.
+All 24 request boundaries have the same PAI and canopy-provider identity,
+and their source/run/area/support match their own enclosing day. Positive
+external PAI is prescribed boundary evidence, never an override of plant LAI.
+`BoundaryV3` is exactly V1 Boundary except `pai_1:positive` and
+`canopy_provider_id:id`. `RequestV3` is exactly V1 Request except
+`boundary:BoundaryV3`. Both V3 input and V5 output use `[RequestV3;24]`;
+all other fields, domains, units and identity joins are unchanged.
+
+`PmetSourceV3={sidecar_utf8:string,sidecar_sha256:sha256,
+management_crop_name:id,sidecar_crop_key:id,latitude_degrees:number,
+elevation_m:number,dew_point_c:number,wind10m_m_s:nn,provenance:Provenance}`.
+Require latitude in [-90,90] and existing pure-PMET finite/domain guards.
+The management name equals the selected parsed crop name. The explicitly
+associated sidecar key matches exactly one parsed record; reject absent or
+duplicate matches and invalid source coefficients. This explicit association
+is input provenance, not a filename/hash/fixture selector. Preserve the parsed
+informational line index and label; sidecar presence selects the source PMET
+mode, not the line-index column. Recompute SHA over complete sidecar UTF-8
+bytes. All days bind the same management/OFE/crop and sidecar association.
+Atmospheric operands belong to the enclosing DayIdentity; no separately dated
+row is accepted. Its growth weather supplies Tmax/Tmin and true MJ m^-2 d^-1
+solar radiation. Derive day-of-year from that identity/date and radpot from
+source horizontal sunmap. Convert MJ to raw Ly once using `/0.04184`; the
+unchanged shared growth equation multiplies raw Ly by `.02092`. Derive PMET
+pressure, vapor pressures, RH, reference wind, ETo and adjusted Kcb using the
+existing pure equations at `evapotranspiration.rs:707-740,996-1011` and actual
+post-growth canopy height. No caller ETo, adjusted Kcb, demand, state, stress
+or post-growth height is admitted. Qualify every source day before mutation.
+
+The parsed management/OFE receipt supplies all residue genesis fields below.
+For selected continuous `imodel=1`, preserve pinned
+`infile.for:1381-1424,1442-1444` order: nonpositive rspace becomes1 m;
+only nonpositive width receives the temporary-ridge (`rtyp=1`) .15 m default
+or permanent-ridge (`rtyp=2`) rspace default; positive width is preserved;
+then cap width at rspace. Covers at/above .999 become .999. Unsupported ridge
+types fail. Retain raw and normalized operands. No arbitrary public seed or
+replacement source rate may enter this producer.
+
+### V5 daily record
+
+`NativeDailySinkV5` has exactly the fields of adopted
+`SC-NATIVEGROUND-001` `NativeDailySinkV1` section / INV-NATIVEGROUND-037, except version is5 and
+plant_free is removed. Schema remains `openwepp.native-daily-sink`. Add exactly
+`parameters_before:NativeParameters`, `parameters_after:NativeParameters`,
+`vegetation:VegetationV5`, `material:MaterialHistoryV5`, and
+`next_day_seed:BiologicalSeedV5`. This is a closed field-set extension, not a
+fabricated plant-free record. The inherited Binding, DayIdentity, 24 requests
+and rain receipts (requests use RequestV3 above), ColumnState, Authoritative, Diagnostics, HourlyDiagnostic,
+HourlyLedger, Edge, Wb14Partition and Residuals are the exact exhaustive
+NativeDailySinkV1 grammars. True initial/final native W/I/H/T, every hourly pre/post
+state, gross edge/receiver, radiation/sensible energy and runoff remain visible.
+V5 also replaces Authoritative with `AuthoritativeV5`, exactly the inherited
+closed Authoritative object plus required
+`material_product_enthalpy_out_j_m2:number`. This signed operand is Q_flat
+from the current MaterialDayV5 flat receiver; both views must agree bitwise.
+Only V5 replaces the no-crop/no-plant-export predicate with these sealed
+vegetation/material obligations; V1 predicates and bytes are unchanged.
+
+| New closed type | Exact required fields |
+|---|---|
+| `Bio9` | `{sumgdd:number,live_biomass_kg_m2:nn,interception_live_biomass_kg_m2:nn,canopy_height_m:nn,canopy_cover_fraction:fraction,leaf_area_index:nn,root_mass_kg_m2:nn,root_depth_m:nn,harvest_index:fraction}`; sumgdd is degC-d, LAI is m²/m². |
+| `BiologicalSeedV5` | `{state:Bio9,water_stress:fraction,next_date:date}` |
+| `InitialBiologyV5` | `{mode:"MODELED_COLD_START",binding:Binding,date:date,management_sha256:sha256,management_ofe_index:1,management_crop_name:id,state:Bio9,water_stress:1}` |
+| `PmetEvidenceV5` | `{source:PmetSourceV3,line_index:u32,source_kcb:nn,source_rawp:fraction,source_label:string,radiation_ly:nn,radpot_ly:positive,pressure_kpa:positive,vapor_pressure_kpa:nn,relative_humidity_pct:number,reference_wind_m_s:nn,eto_mm_day:nn,kcb_adjusted:nn,potential_demand_m:nn,actual_transpiration_m:nn,management_pltol:number,witness_id:id}` |
+| `LayerUptakeV5` | `{layer_index:u32,root_overlap_m:nn,pre_liquid_kg_m2:nn,pre_ice_kg_m2:nn,residual_water_m:nn,field_capacity_m:nn,upper_limit_m:nn,potential_uptake_m:nn,actual_uptake_m:nn,plant_enthalpy_j_m2:number,donor_id:id,receiver_id:id}` |
+| `VegetationV5` | `{initial_source:InitialBiologyV5,prior:Bio9,post:Bio9,weather:GrowthWeatherV3,par_mj_m2:nn,potential_biomass_increment_kg_m2:nn,actual_biomass_delta_kg_m2:number,senescence_kg_m2:0,prior_water_stress:fraction,temperature_stress:fraction,growth_regulator:fraction,pmet:PmetEvidenceV5,uptake:[LayerUptakeV5;N],final_water_stress:fraction}` |
+| `SplitMassV5` | `{total_kg_m2:nn,physical_kg_m2:nn,numerical_kg_m2:nn}` |
+| `PoolOperationV5` | `{pool:"standing"|"rill"|"ridge"|"buried"|"root",cohort:1,source_residue_index:u32,before:SplitMassV5,decayed:SplitMassV5,floored:SplitMassV5,after:SplitMassV5,environment:fraction,rate_per_day:nn,fi:1,ps:1,x:nn,exp_factor:fraction,loss_factor:fraction,total_floor_addition_kg_m2:nn,fact:fraction,fact_debit:SplitMassV5,fact_credit:SplitMassV5,physical_loss_kg_m2:nn,split_residual_kg_m2:number,decay_residual_kg_m2:number}` |
+| `MaterialGenesisV5` | `{management_sha256:sha256,management_ofe_index:1,initial_source_index:u32,source_residue_index:u32,imodel:1,rtyp:1|2,raw_rspace_m:number,raw_width_m:number,raw_ridge_cover:number,raw_rill_cover:number,cover_coefficient:positive,oratea_per_day:nn,orater_per_day:nn,fact:fraction,raw_dead_root_kg_m2:nn,raw_buried_kg_m2:nn,rspace_m:positive,width_m:nn,ridge_cover:fraction,rill_cover:fraction,interrill_weight:fraction,dry_density_kg_m3:positive,initial_pools:[SplitMassV5;5]}` |
+| `DryProjectionV5` | `{physical_flat_mass_kg_m2:nn,depth_m:positive,dry_mass_kg_m2:positive,dry_capacity_j_m2_k:positive,density_kg_m3:positive,specific_heat_j_kg_k:positive,projection_residual_kg_m2:number}` |
+| `FlatReceiverV5` | `{kind:"flat_mass_and_sensible_heat",receiver_id:id,source_pool_ids:[id;2],date:date,area_id:id,support_id:id,mass_kg_m2:nn,enthalpy_j_m2:number,consumed:true}` |
+| `MassReceiverV5` | `{kind:"root_mass_only"|"buried_mass_only",receiver_id:id,source_pool_id:id,date:date,area_id:id,support_id:id,mass_kg_m2:nn,consumed:true}` |
+| `WcfCellV5` | `{layer_index:u32,above_residual_liquid_m:nn,residual_reference_m:nn,residual_theta:fraction,depth_m:positive,frozen_depth_m:nn,porosity:fraction,total_liquid_contribution_m:nn,liquid_projection_residual_m:number}` |
+| `MaterialDayV5` | `{identity:DayIdentity,math_implementation_id:id,tave_c:number,precipitation_m:nn,temperature_factor:fraction,standing_water_factor:fraction,wcf_cells:[WcfCellV5;4],wcf_support_m:0.20,flat_water_factor:fraction,operations:[PoolOperationV5;5],before:DryProjectionV5,after:DryProjectionV5,pre_native:ColumnState,post_native:ColumnState,donor_temperature_k:positive,reference_temperature_k:273.15,flat_receiver:FlatReceiverV5,buried_receiver:MassReceiverV5,root_receiver:MassReceiverV5,mass_residual_kg_m2:number,energy_residual_j_m2:number}` |
+| `MaterialHistoryV5` | `{genesis:MaterialGenesisV5,days:[MaterialDayV5;D+1]}` where D is the enclosing sink's zero-based day ordinal. |
+
+`GrowthWeatherV3` is exactly the five-field growth_weather object already
+defined above, including twelve-entry monthly vectors. The five-pool order is
+standing,rill,ridge,buried,root. Pool identities, cohort and source index agree
+with reparsed management genesis. Only standing has a nonunit applied FACT;
+flat/root/buried carry fact1 and zero FACT debit. Only flat recipients have FACT
+credits. Intermediates are exactly NG50 operations; no posthoc N=T-P is allowed.
+The flat receiver source IDs use rill/ridge local bases with retained weight.
+Root/buried receiver kinds match their named fields. All three receiver IDs
+are distinct and consumed exactly once, including zero-mass events; missing
+entries are not zero events.
+
+Material history is ordered, contiguous and complete from cold start throughD.
+Each day's before pools equal predecessor after pools bitwise. True pre-native
+equals the previous native final state (source initial state for day0); do not
+use material poststate as daily initial state. Current material poststate equals
+the first hourly prestate. Earlier history entries match immutable prior daily
+records. Define `R_H_V1` by the inherited energy-balance equation evaluated using the
+true pre-material daily initial state and actual final state/parameters. The V5
+energy residual is exactly `R_H_V5=R_H_V1+Q_flat`, where positive Q_flat is
+outward sensible energy. Its scale is `scale_H_V1+abs(Q_flat)`. Count Q_flat
+once: the material receiver and AuthoritativeV5 are two custody views of the
+same operand, not two exports.
+Dry mass is a separate balance, never water mass. Root/buried exports do not
+enter native mineral/litter heat closure. Parameters-before/after bind actual
+geometry; optical boundary values remain in accepted inherited requests.
+
+Revision 25 clarifies the native phase-based WCF projection in
+SC-NATIVEGROUND-001 revision51. Retain exactly four aligned pre-material .05m
+cells spanning upper .20m. Derive `L0=W_native/1000`, `Ra=min(L0,R0)`,
+`above_residual_liquid_m=L0-Ra`, `residual_theta=Ra/depth_m`, and
+`frozen_depth_m=0` from actual pre-material phases and immutable qualified
+source geometry. This zero is the native hydraulic representation, not absence
+of ice or a copied initial condition. Actual ice remains in `pre_native` and its
+separate empirical/pore-volume projections; neither is a frost-front depth.
+Retain source `R0` as `residual_reference_m`, independently of Ra. Source
+porosity/depth/R0/FC0/UL0 and indices equal requalified references before initial
+mutation and remain immutable across days/restart.
+
+Evaluate `total_liquid_contribution_m=st+residual_theta*(depth_m-frozen_depth_m)`
+in the displayed source order, then retain
+`liquid_projection_residual_m=total_liquid_contribution_m-L0`.
+Require exact primitive replay, finite results and unchanged physical mass bound
+`abs(1000*residual)<=1e-9+1e-8*(abs(1000*contribution)+abs(W_native))`.
+The residual is diagnostic, not a water flux or correction. Do not demand a
+bitwise division/multiplication round-trip or modify water to force agreement.
+Reject diagnostic bit substitutions, including signed zero; legitimately
+recomputed signed zero remains valid. The four contributions and porosity-depth
+terms reconstruct WCF without an available-water alias or stale packet water.
+
+PmetEvidenceV5.management_pltol is the operative parsed plant tolerance,
+exactly equal to the same retained management receipt; the caller cannot set
+or replace it. Its existing canonical domain/normalization rules remain.
+Layer uptake prestate is the actual hour24 uptake stage after the canonical
+hydraulic prefix, not the initial-day column. Each actual debit/enthalpy matches
+one inherited Plant edge and matched receiver. Source SWU uses prior actual
+withdrawals. Final stress is the sealed canonical result. Day-one prior stress
+comes from InitialBiologyV5; later prior stress and all nine prior biological
+fields equal the preceding seed bitwise. The next seed copies actual post
+state/final Ws and next calendar date, without another growth execution.
+
+### V3 trusted checkpoint
+
+`CheckpointV3={schema:"openwepp.supplied-native-ground.checkpoint",version:3,
+binding:Binding,runfile_sha256:sha256,supplied_json_sha256:sha256,
+management_sha256:sha256,sidecar_sha256:sha256,hydraulics:Hydraulics,
+committed_day:DayIdentity,native_midnight_bytes:[u8;1..],
+committed_daily:NativeDailySinkV5,published:[PublishedDayV3;D+1],
+next_day_seed:BiologicalSeedV5,committed:true}`.
+`PublishedDayV3={identity:DayIdentity,sink_sha256:sha256,
+manifest_sha256:sha256}`. D is committed_day.day_ordinal; prefix entries are
+consecutive from0. This bounded V3 restart retains the first-midnight limit:
+D must equal0, with hourly IDs1 through24 and end time86400s; at least one
+unconsumed day remains. `native_midnight_bytes` uses the named `NativeVegetatedMidnightV3` codec
+(version3), a bounded extension under NG50 of the opaque Direct midnight
+custody in NG Revision27/INV-NATIVEGROUND-028, including validated
+native consumer, binding, sealed stress, cursor and exact static hydraulic
+references. V3 additionally requires versioned consumer material-event IDs; a
+legacy codec omitting these cannot be substituted. The byte field receives all
+codec field/domain/cursor/consumed-ID checks, then comparison against requalified
+external input and committed_daily terminal native parameters/state/stress and
+material identities. For V3 only, sealed actual vegetation Ws replaces the
+plant-free unit-stress condition and authenticated post-material parameters
+replace the original initial dry geometry in the owner comparison. Neither
+allows arbitrary stress/parameter override: compare against full V5 source and
+material reconstruction before installation. Existing V1/V2 layouts and
+plant-free restrictions stay exact.
+
+The wrapper is closed; committed_daily uses full V5, including parsed biological
+source and complete material history. The native codec is a validated typed byte
+field, not an untyped JSON object or digest-only state. Its material-ID set
+equals history's consumed flat receiver IDs; native hourly IDs/cursor equal the
+published prefix. Requalify the entire supplied input and all source days before
+restoring any owner. Verify immutable prefix sinks/manifests against retained
+external bytes; identities, material history and biological seeds agree.
+An independently supplied trusted checkpoint digest authenticates the wrapper;
+embedded digests cannot authenticate themselves. Changed source, substituted
+biology, omitted/duplicate receiver, inconsistent history/cursor/sink/parameters
+or next seed fails atomically. Resume starts at the next unconsumed day and
+never republishes or reexecutes a prefix. Existing final-day/checkpoint/replay
+and late-failure restrictions remain binding.
+
+`INV-NATIVEPARAM-023`: V3 tests must reject caller-selected biology/demand,
+source or OFE substitution, stale/ambiguous state, root/LAI mismatch, legacy
+ET attachment, gross-transfer omission, rounded net-zero aliases, duplicate
+ridge/rill receiver credit, all unsupported operations, and changed restart
+custody before mutation. They must independently reconstruct the selected
+growth state, PMET witness and each material receiver from retained operands,
+including positive-gross rounded-one decay accepted only via NG50.
+
+## Revision 26: bounded V6 hydraulic witness and checkpoint custody
+
+`NativeDailySinkV6` has exactly the V5 root keys and values, with schema
+`"openwepp.native-daily-sink"`, `version:6`, and one additional root key
+`hydraulic_witness`.  V5 remains closed: a V5 document is never decoded as V6,
+and V6 is not a V5 compatibility projection. New V6 objects reject unknown,
+duplicate, missing and null fields; arrays are dense and ordered. Binary64
+floating values roundtrip bits, including signed zero; integer IDs use their
+declared exact typed ranges and reject fractional or alias encodings.
+
+`HydraulicWitnessV6={hours:[HydraulicHourV6;24],uptake:UptakeStagesV6}`.
+`HydraulicHourV6={hour_ordinal:u8,interval_id:u64,thermal_post_state:ColumnState,
+receipt_extra:ThermalReceiptExtraV6,tile_drainage_after_m:nn}`. Hour ordinals
+are exactly 0 through 23 in order; interval_id equals the same-index inherited
+request/rain/hourly diagnostic identity. `ColumnState` is the existing closed
+state grammar: litter `{total_water_kg_m2:nn,capacity_state:"Free"|"CapacityActive",
+liquid_kg_m2:nn,ice_kg_m2:nn,enthalpy_j_m2:number,temperature_k:positive}` and
+source-ordered soil `[ {total_water_kg_m2:nn,liquid_kg_m2:nn,ice_kg_m2:nn,
+enthalpy_j_m2:number,temperature_k:positive};N ]`. N equals the fresh source
+parameter/layer count. Its domains are exactly the existing canonical native
+state domains; no new temperature/contact tolerance is introduced.
+
+`ThermalReceiptExtraV6={energy_ownership:"SeparateLitter",
+inward_snow_drain_mass_kg_m2:0,inward_snow_drain_energy_j_m2:0}` is the fixed
+admitted bare-regime physical operand view from the same accepted completed
+thermal receipt. Both fixed zeros require positive-zero binary64 bits; a
+negative-zero substitution rejects. `accepted_steps`, `capacity_contacts`, `top_conduction`, and
+`internal_conduction` are private in every version and are rejected as unknown
+V6 diagnostic fields. The supplement preserves existing closure arithmetic and
+typed errors; it never fabricates or serializes a full receipt wrapper.
+
+`UptakeStagesV6={hour_ordinal:23,interval_id:u64,demand_scratch_m:[nn;N],
+pre_swu_scratch_m:[nn;N]}`. Demand scratch is captured after canonical
+ingress/percolation and before demand/pore-cap. Pre-SWU scratch is captured
+after pore-cap, drainage, lateral and top saturation, immediately before SWU.
+They are original native-depth metre arrays, never mass/1000 inversions.
+Its interval_id equals `hours[23].interval_id` and the same inherited hour-24
+request, rain receipt, and hourly diagnostic identity.
+
+The producer captures thermal poststate and supplement from the same accepted
+`DirectNativeHourlyReceipt.completed.thermal` receipt that supplies the
+inherited hourly prestate/request/rain/source/identity, and captures
+the two hour-24 arrays at the named executor seams; failed candidates publish
+no witness. The reader uses no thermal/caloric solver: it validates endpoint
+state/phases and separate thermal/transport physical closures under NG52's
+field-level exact-versus-bounded predicates, then uses fresh source/WB14 operands and one
+zero-initialized `NativeDrainageLateralRun` through all 24 canonical hydraulic
+calls. Its complete carried fields are tile drainage/target, lateral
+flow/potential/target/capacity/water-yield/saturated-depth/unsaturated-depth,
+`hourly_lateral_carry:[m;24]`, `hourly_saturation_carry:[m;24]`, and
+`layer_withdrawal_m:[m;N]`; all start zero and are reconstructed/validated.
+Only `tile_drainage_after_m` is captured and bit-compared as the original
+carried scalar; other carried fields have no unavailable wire assertion.
+No scratch/carry field enters the persistent frame.
+
+`CheckpointV4` is a distinct closed wrapper with all `CheckpointV3` keys and
+domains, `version:4`, and `committed_daily:NativeDailySinkV6`; its underlying
+`NativeVegetatedMidnightV3` codec remains version 3 when its byte layout is
+unchanged. V3 and V4 decoding/error mapping remain explicit. Ordinary
+final-only recovery validates public V6 history and never decodes or installs
+`native_midnight_bytes`; checkpoint resume retains its existing external trust
+receipt. This revision creates no new cryptographic or historical-authenticity
+claim for ordinary retry. V6 parsing reports typed errors in this global precedence:
+root/version, closed new witness object, hour identity/order, physical operand
+supplement, stage arrays, then source/edge/poststate joins. Complete each category
+across all hours before entering the next; an earlier-hour supplement fault
+cannot mask a later-hour identity fault. Inherited nullable
+Edge fields retain their exact V5 grammar; null rejection applies only to new
+V6 objects.
+
+`INV-NATIVEPARAM-024`: capture must bit-join all 24 accepted thermal endpoints,
+fixed physical supplements, IDs and carried drainage values; reject swapped/
+missing/duplicate/nonfinite physical fields, forbidden diagnostic fields,
+changed stage arrays, reset/compensated capacity, and failed-candidate witness
+publication. A fixed V5 insufficiency control must
+compare captured original demand/pre-SWU bits to V5's late uptake values and
+report absence if originals are not yet captured; it must not fabricate a
+measured bit loss. V6 implementation acceptance additionally requires the
+existing material/source history checks, independent arithmetic, protected
+V1/V2/snow bytes, frame bound, and separate independent review.
+
 ## Binding Exposure Index
 
 | Entry | Source | Status | Classification | Canonical IDs | Gate | Notes |
@@ -1272,6 +1633,8 @@ complete-document requalification.
 | `ordinary-cold-low-response-v2` | Revision 21 engine-owned V2 raw companion | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-020` | `prospective-review-required` | V1 input grammar/digest unchanged; V2 authenticates internally and remains qualification/default HOLD. |
 | `ordinary-cold-cover-numerical-v1` | Revision 22 bounded f response and engine V2 asset | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-020, INV-NATIVEPARAM-021` | `prospective-review-required` | V1 publication field is caller identity only; V2 is internally authenticated. |
 | `ordinary-supplied-v2-restart` | Revision 23 complete-document restart binding | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-022` | `prospective-review-required` | Whole supplied document and external expectations are requalified before restore; no climate/default claim. |
+| `ordinary-supplied-v3-vegetated` | Revision 24 parsed-management vegetated input | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-023` | `dual-independent-review-complete` | Bounded one-OFE annual modeled path; V1/V2 stay closed; static authority adopted, runtime qualification remains HOLD. |
+| `ordinary-supplied-v6-hydraulic-witness` | Revision 26 capture/readback schema | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-024` | `dual-independent-review-complete` | Bounded V6 capture/emission/readback, CheckpointV4 and ordinary final-only authority adopted for the existing vegetated V3 route only; implementation/runtime qualification HOLD pending the delivery gate. |
 
 ## Change log
 
@@ -1302,3 +1665,6 @@ complete-document requalification.
 | 2026-12-18 | 21 | Prospective V2 low-mass raw companion authority: immutable V1 retention, full low series, continuous current-stage partition, and required authentication/qualification; no promotion. |
 | 2026-12-18 | 22 | Prospective bounded ordinary cover numerical support and V2 engine-asset lineage; no physical cover-law or default promotion. |
 | 2026-12-18 | 23 | Prospective complete-document supplied-V2 restart binding and requalification; no forcing or default promotion. |
+| 2026-12-19 | 24 | Adopted static supplied-V3 vegetated annual authority after dual independent review: parsed management/OFE custody, actual shared biology to native PMET, stable gross-transfer diagnostics and versioned restart; no empirical/default promotion. |
+| 2026-12-19 | 25 | Clarified native phase-based four-cell WCF, separate immutable R0 and liquid-projection residual, exact replay without water normalization; runtime/source qualification remains HOLD. |
+| 2026-12-20 | 26 | Closed V6 thermal/hydraulic witness and V4-wrapper grammar, initially prospective and then adopted after complementary independent authority review for the existing bounded vegetated V3 route; predicates and V1–V5 unchanged, implementation/runtime qualification HOLD pending the delivery gate. |

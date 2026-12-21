@@ -1,0 +1,47 @@
+# Supplied-native V2/V3 transaction transition map
+
+Static extraction, 2026-12-20.  Source: `crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs`.
+This is implementation planning, not acceptance.
+
+| Transition | V3 | V2 | Shared engine candidate | Version-specific boundary |
+|---|---|---|---|---|
+| Intake / complete source qualification | Decode V3, qualify every positive-canopy envelope and cross-day receipt uniqueness before `initial_frame_v3` (about 480-535). | Decode V2, build generic-cold projection, fresh column/packets/plants/envelopes (about 1240-1285). | Digest immutable runfile/supplied bytes once; receive an already-qualified version adapter. | Decode, plant/biology versus cold projection, and error taxonomy stay explicit. |
+| Existing final marker | Resume plus existing final is `restart_completed`. | Same. | One preflight final-manifest regular-file/completed-run rejection. | `supplied_native_v2`/`v3` typed labels. |
+| Snapshot custody | `recheck_snapshot` before candidate, after candidate, before final visibility; markerless and suffix paths recheck too. | Same around each candidate and final visibility. | Common immutable-input snapshot guard taking versioned field label. | V3 also rechecks management/sidecar-public reader joins; V2 keeps cold support binding. |
+| Candidate solver / day publication | Prepare annual biology, make V3 packet, execute, render V5, construct `NativeDayPublication(v5_source=Some)`. | Execute V2 packet, choose V2/V3/V4 render, construct publication with V4 parameter witness where required. | Candidate transaction callback: execute -> sink bytes -> publication preview -> `publish_native_day`; never exposes candidate on failure. | Solver, renderer, publication readback and Direct checkpoint codec remain version-specific. |
+| Stop checkpoint receipt | `emit_checkpoint_ready` before envelope/checkpoint/stages/transaction/marker; V3 serializes V3 wrapper with full V5 daily. | Same receipt helper, V2 wrapper/contexts. | Existing `emit_checkpoint_ready_to`/`emit_checkpoint_ready` is already common: ordered JSON, newline, write_all, flush, typed error. | Wrapper/context serializers and receipt field label remain version-specific. |
+| Stop staging order | envelope -> checkpoint -> sink.stage -> manifest.stage -> transaction; test aborts after every persisted boundary. | Same ordering. | One staged-custody writer parameterized by wrapper/transaction wire, paths, and version error mapping. | V3 envelope/transaction structs versus V2 structs only. |
+| Visible day / marker | Publish staged day, recompute visible sink/manifest digests, create V3 marker, return stop report. | Same V2 marker flow. | Common post-stage publication + visible-byte verification + create-only marker transition. | V3 marker context and V2 marker context differ. |
+| Markerless recovery | V3 reads optional regular envelope/checkpoint/stages/transaction; validates binding, context, staged bytes and isolated Direct restore before marker creation. | Equivalent V2 path, currently separately coded. | Common optional-regular admission, staged transaction validation, isolated restore callback, staged-day recovery, then marker creation. | Each codec's restore inputs, expected prefix IDs and typed errors. |
+| Authenticated committed prefix resume | V3 validates marker/checkpoint, visible D0 manifest/sink and Direct V3 restore; starts at successor. | V2 validates marker/checkpoint, visible prefix, V4 witness and Direct V2 restore; starts successor. | Common validated-prefix state transition with per-version `restore_and_validate` callback. | V3 V5 public readback and biological seed; V2 V4 common-node witness/cold fields. |
+| Completed suffix / final-only retry | Only when `start_index != 0`: scan successor files as paired regular files, reconstruct manifests from fresh source, authenticate V5 daily records, then set `start_index=len` and finalizes with no solver calls (about 836-889). | No equivalent ordinary/public completed-set scan. | Common complete-public-set scanner should take all expected days, paired sink/manifest validator, and a source-bound daily reader. | V3 reader is V5/material/biology; V2 reader is chosen V2/V3/V4 sink semantics. Do not make V3's currently checkpoint-gated scan an ordinary path until material/readback authority is complete. |
+| Final manifest | Snapshot mutation hook -> snapshot recheck -> `write_final_manifest_v3`. | Same using `write_final_manifest`. | Factor common value assembly, complete output enumeration, create-only stage/install, existing-manifest exact validation and rollback cleanup. | Input day collection (`RunV3.days` vs V2 common days) and typed wire label only. |
+
+## Consolidation seam
+
+Extract a `SuppliedNativeTransaction<V>` coordinator after version adapters have
+produced: immutable input identity/digests, ordered day descriptors, a
+candidate-day callback, a source-bound public-day validator, checkpoint
+encode/decode/restore callbacks, and a typed-error label mapper.  The
+coordinator owns only filesystem transaction order: snapshot checks, receipt
+write/flush, create-only staging, marker visibility, paired regular-file
+admission, staged/visible manifest reconstruction, rollback/no-write posture,
+complete-set scan and final-manifest create-only retry.  It must not accept a
+generic `Result` error or erase V2/V3 error names.
+
+Keep outside the coordinator: V2/V3 decode and input qualification; V3 annual
+biology/material/V5 reader; V2 cold projection and V2/V3/V4 rendering;
+Direct solver invocation; Direct checkpoint codec and version-specific restore
+witness; and version-specific JSON structs.  Those differences are scientific
+and custody boundaries, not duplication to hide.
+
+## Existing test anchors
+
+- Receipt write/flush: `supplied_v3_receipt_failure_leaves_no_restart_or_visible_day_and_retries` (~4228).
+- V3 actual process-abort boundaries: `v3_restart_subprocess_abort...` (~4097), with V2 counterpart ~3961.
+- Markerless binding/custody: `v3_markerless_transaction_binding` (~4254) and source-mutation matrix ~4300.
+- Authenticated completed suffix plus snapshot poison: `supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility` (~4423).
+- Authenticated V3 final retry/no replay: `supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days` (~4169).
+- Supplied-input V2 with R3/V3 daily snow records: `r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry` (~4638) uses `write_native_v2_runfile`; its new assertion shows replay count 4 rather than 2. This is the V2 ordinary no-resume red. A separate supplied-input V3 vegetated ordinary-final zero-replay control remains required. (Protocol naming corrected by root after inspecting the test body.)
+- V2 final stage/install and restart retry anchors: ~4732 and ~5217.
+

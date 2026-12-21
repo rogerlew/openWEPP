@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "env",
+    "TMPDIR=/workdir/tmp-c1",
+    "tools/dev/develop",
+    "env",
+    "TMPDIR=/workdir/tmp-c1",
+    "tools/dev/heavy",
+    "cargo",
+    "deny",
+    "check"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "head": "ebe52c3dd438babc7243310a2020e84f37f3b1dd",
+  "start_utc": "2026-12-21T01:41:31.725362+00:00",
+  "inputs": {
+    "Cargo.lock": "b2c724bf5c41e22ef253967d0895c572627984344f585a06e26afe96257b9f2e",
+    "deny.toml": "850ba0fbab8e6738367aeb0ed53773db7d98bd5e7918d3257fd9c88a7bf43c86"
+  },
+  "exit": 1,
+  "end_utc": "2026-12-21T01:41:33.201677+00:00"
+}

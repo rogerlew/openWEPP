@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+    "TMPDIR=/workdir/tmp-c1",
+    "tools/dev/heavy",
+    "cargo",
+    "nextest",
+    "run",
+    "-p",
+    "openwepp-runner",
+    "v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink",
+    "--no-fail-fast",
+    "--status-level",
+    "fail"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-20T21:25:14.095067+00:00",
+  "source_cut": {
+    "utc": "2026-12-20T21:25:09.924615+00:00",
+    "base": "823d7442ced6ee59328038b9a86593a600109a6f",
+    "predecessor_patch": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/terminal-recovery-r1/implementation.patch",
+    "cut_patch_sha256": "78e6180ebb2b3bcc45979b02beb1b016b000d87d34156a3cec54c7e35e9f9aae",
+    "files": {
+      "crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs": "b0b5fcb8bc5c6d4299e3066ed543d984e8b978202de0f81300b4eabeba9fa698",
+      "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "ccd598f607bf10cf06da934869c3244faaf524a616e8c2ed5925b73810ad421a",
+      "crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs": "6f3f000d31d96366eda15876f9bedf4b523571d197137dc8648cf7e93436a913",
+      "crates/openwepp-hillslope-orchestrator/src/lib.rs": "dc9f7a45afbcb890f887f2cc1a39bf3b506644512da780535b427ad3596b1f5f",
+      "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "a4f352db58ca930c3ea6caa731e61b94ada4f1672ed78eb525b9ef9c8831a4c2",
+      "crates/openwepp-runner/src/hillslope/supplied_native.rs": "d232481425b5d8ef641c4e61d99d5edb5c99a60ec0dd218079e98f3de774a53e",
+      "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "90f8c43aa7e0e6bb94b6820a7230cb5c3262a674fc7aebb26c364bb958cbf2b8",
+      "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "10e9d35ee80d215012639c0b6a8c97c913fcdeee2cd1478d376b64a5b497c851"
+    },
+    "scope": "Material fix1 correction review cut; ordinary retry remains intentionally red"
+  },
+  "exit": 0,
+  "end_utc": "2026-12-20T21:25:26.083166+00:00",
+  "source_unchanged": true
+}

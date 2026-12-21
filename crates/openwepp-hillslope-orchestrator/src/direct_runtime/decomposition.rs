@@ -10,6 +10,539 @@ const DECOMPOSITION_TEMP_T2: f64 = 1528.81;
 const STANDING_RAIN_SATURATION_M: f64 = 0.004;
 const CROPLAND_NUMERICAL_FLOOR_KG_M2: f64 = 1.0e-5;
 
+/// Canonical source-array order for the bounded V3 native material operator.
+/// This is deliberately different from the Ridge-then-Rill order used only by
+/// the weighted flat projection.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[repr(usize)]
+pub enum NativeMaterialPool {
+    Standing = 0,
+    Rill = 1,
+    Ridge = 2,
+    Buried = 3,
+    Root = 4,
+}
+
+impl NativeMaterialPool {
+    pub const ALL: [Self; 5] = [
+        Self::Standing,
+        Self::Rill,
+        Self::Ridge,
+        Self::Buried,
+        Self::Root,
+    ];
+}
+
+/// A source TOTAL and its independently retained physical and numerical
+/// custody. `total_kg_m2` is never reconstructed from the other two fields.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NativeMaterialSplitMass {
+    pub total_kg_m2: f64,
+    pub physical_kg_m2: f64,
+    pub numerical_kg_m2: f64,
+}
+
+impl NativeMaterialSplitMass {
+    const ZERO: Self = Self {
+        total_kg_m2: 0.0,
+        physical_kg_m2: 0.0,
+        numerical_kg_m2: 0.0,
+    };
+}
+
+/// The complete retained NP24 `PoolOperationV5` precursor.  It intentionally
+/// contains every primitive needed by a later material receiver, report, or
+/// independent replay; no consumer infers P or N from TOTAL.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NativeMaterialPoolOperation {
+    pub pool: NativeMaterialPool,
+    pub cohort: u8,
+    pub source_residue_index: u32,
+    pub before: NativeMaterialSplitMass,
+    pub decayed: NativeMaterialSplitMass,
+    pub floored: NativeMaterialSplitMass,
+    pub after: NativeMaterialSplitMass,
+    pub environment: f64,
+    pub rate_per_day: f64,
+    pub fi: f64,
+    pub ps: f64,
+    pub x: f64,
+    pub exp_factor: f64,
+    pub loss_factor: f64,
+    pub total_floor_addition_kg_m2: f64,
+    pub fact: f64,
+    pub fact_debit: NativeMaterialSplitMass,
+    pub fact_credit: NativeMaterialSplitMass,
+    pub physical_loss_kg_m2: f64,
+    pub split_residual_kg_m2: f64,
+    pub decay_residual_kg_m2: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NativeMaterialTransitionInput {
+    pub pools: [NativeMaterialSplitMass; 5],
+    pub environment: [f64; 5],
+    pub oratea_per_day: f64,
+    pub orater_per_day: f64,
+    pub fact: f64,
+    pub source_residue_index: u32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeMaterialTransition {
+    pub pools: [NativeMaterialSplitMass; 5],
+    pub operations: [NativeMaterialPoolOperation; 5],
+}
+
+/// Private source custody for the pure native recurrence.  Its retained
+/// operation history is validated by recomputation, rather than trusted as a
+/// self-validating residual ledger.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeMaterialCustody {
+    initial_pools: [NativeMaterialSplitMass; 5],
+    pools: [NativeMaterialSplitMass; 5],
+    history: Vec<[NativeMaterialPoolOperation; 5]>,
+    history_inputs: Vec<NativeMaterialTransitionInput>,
+}
+
+/// Closed V3 persistence grammar for the native material recurrence.  This is
+/// deliberately a DTO rather than `NativeMaterialCustody: Serialize`: the
+/// private owner remains the only route which can install a restored history.
+/// Every operation primitive is retained so that restore can replay rather
+/// than trusting a terminal-pool snapshot or residual ledger.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct NativeMaterialCustodyV3Dto {
+    initial_pools: [NativeMaterialSplitMass; 5],
+    pools: [NativeMaterialSplitMass; 5],
+    history: Vec<[NativeMaterialPoolOperation; 5]>,
+    history_inputs: Vec<NativeMaterialTransitionInput>,
+}
+
+impl NativeMaterialCustody {
+    /// Authenticated source pools from before the first native-material day.
+    /// Restore compares them with the fresh parser-owned genesis rather than
+    /// trusting the duplicated display genesis in a checkpoint DTO.
+    pub(crate) const fn initial_pools(&self) -> &[NativeMaterialSplitMass; 5] {
+        &self.initial_pools
+    }
+
+    pub fn new(pools: [NativeMaterialSplitMass; 5]) -> Result<Self, DirectRuntimeError> {
+        validate_native_material_pools(&pools)?;
+        Ok(Self {
+            initial_pools: pools,
+            pools,
+            history: Vec::new(),
+            history_inputs: Vec::new(),
+        })
+    }
+
+    #[must_use]
+    pub fn pools(&self) -> &[NativeMaterialSplitMass; 5] {
+        &self.pools
+    }
+
+    #[must_use]
+    pub(crate) fn history_len(&self) -> usize {
+        self.history.len()
+    }
+
+    pub(crate) fn history_input(&self, index: usize) -> Option<NativeMaterialTransitionInput> {
+        self.history_inputs.get(index).copied()
+    }
+
+    pub(crate) fn history_pools_after(&self, index: usize) -> Option<[NativeMaterialSplitMass; 5]> {
+        let input = self.history_inputs.get(index).copied()?;
+        native_material_transition(input)
+            .ok()
+            .map(|transition| transition.pools)
+    }
+
+    pub(crate) fn history_entry_matches(
+        &self,
+        index: usize,
+        pools: &[NativeMaterialSplitMass; 5],
+        environment: &[f64; 5],
+        operations: &[NativeMaterialPoolOperation; 5],
+    ) -> bool {
+        let Some(input) = self.history_inputs.get(index) else {
+            return false;
+        };
+        same_split_array(&input.pools, pools)
+            && input
+                .environment
+                .iter()
+                .zip(environment)
+                .all(|(a, b)| same_f64(*a, *b))
+            && self
+                .history
+                .get(index)
+                .is_some_and(|stored| same_operations(stored, operations))
+    }
+
+    pub fn advance(
+        &mut self,
+        input: NativeMaterialTransitionInput,
+    ) -> Result<NativeMaterialTransition, DirectRuntimeError> {
+        if !same_split_array(&input.pools, &self.pools) {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.prestate",
+            });
+        }
+        let transition = native_material_transition(input)?;
+        self.pools = transition.pools;
+        self.history.push(transition.operations);
+        self.history_inputs.push(input);
+        Ok(transition)
+    }
+
+    /// Replays every retained day from authenticated operation primitives.
+    /// This catches altered, omitted, reordered, or discontinuous history.
+    pub fn validate_history(&self) -> Result<(), DirectRuntimeError> {
+        if self.history.len() != self.history_inputs.len() {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.history_prefix",
+            });
+        }
+        let mut expected = self.initial_pools;
+        for (operations, retained_input) in self.history.iter().zip(&self.history_inputs) {
+            if !same_split_array(&retained_input.pools, &expected) {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_material.history_prefix",
+                });
+            }
+            let replay = native_material_transition(*retained_input)?;
+            if !same_operations(&replay.operations, operations) {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_material.history_replay",
+                });
+            }
+            expected = replay.pools;
+        }
+        if !same_split_array(&expected, &self.pools) {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.history_terminal",
+            });
+        }
+        Ok(())
+    }
+
+    /// Produces the closed V3 custody DTO only after replay has established
+    /// that the retained history is complete and reaches the current pools.
+    pub(crate) fn export_v3_dto(&self) -> Result<NativeMaterialCustodyV3Dto, DirectRuntimeError> {
+        self.validate_history()?;
+        Ok(NativeMaterialCustodyV3Dto {
+            initial_pools: self.initial_pools,
+            pools: self.pools,
+            history: self.history.clone(),
+            history_inputs: self.history_inputs.clone(),
+        })
+    }
+
+    /// Reconstructs private custody from the complete V3 DTO.  The candidate
+    /// is never installed by this method; callers validate all surrounding
+    /// genesis, hydraulic and identity custody before replacing their owner.
+    pub(crate) fn restore_v3_dto(
+        dto: NativeMaterialCustodyV3Dto,
+    ) -> Result<Self, DirectRuntimeError> {
+        validate_native_material_pools(&dto.initial_pools)?;
+        validate_native_material_pools(&dto.pools)?;
+        let restored = Self {
+            initial_pools: dto.initial_pools,
+            pools: dto.pools,
+            history: dto.history,
+            history_inputs: dto.history_inputs,
+        };
+        restored.validate_history()?;
+        Ok(restored)
+    }
+
+    /// Canonical private byte codec for the enclosing V3 midnight record.
+    /// The enclosing owner still validates genesis, hydraulics, dated history,
+    /// and consumed receiver identities before it installs this candidate.
+    #[cfg(test)]
+    pub(crate) fn serialize_v3_checkpoint(&self) -> Result<Vec<u8>, DirectRuntimeError> {
+        serde_json::to_vec(&self.export_v3_dto()?).map_err(|_| {
+            DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.v3_checkpoint.serialize",
+            }
+        })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn restore_v3_checkpoint(bytes: &[u8]) -> Result<Self, DirectRuntimeError> {
+        let dto: NativeMaterialCustodyV3Dto = serde_json::from_slice(bytes).map_err(|_| {
+            DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.v3_checkpoint.deserialize",
+            }
+        })?;
+        let canonical =
+            serde_json::to_vec(&dto).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.v3_checkpoint.encoding",
+            })?;
+        if canonical != bytes {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.v3_checkpoint.encoding",
+            });
+        }
+        Self::restore_v3_dto(dto)
+    }
+}
+
+/// Exact five-pool source recurrence for the bounded V3 material route.
+/// Floor addition is TOTAL-only custody: it enters N and never P.  All decay
+/// and floor operations occur before the one standing FACT transfer.
+#[allow(
+    clippy::too_many_lines,
+    reason = "Preserve the canonical five-pool decay, floor, and FACT operation order."
+)]
+pub fn native_material_transition(
+    input: NativeMaterialTransitionInput,
+) -> Result<NativeMaterialTransition, DirectRuntimeError> {
+    validate_native_material_pools(&input.pools)?;
+    if input.source_residue_index == 0 {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_material.source_residue_index",
+        });
+    }
+    validate_nonnegative_direct_m("native_material.oratea_per_day", input.oratea_per_day)?;
+    validate_nonnegative_direct_m("native_material.orater_per_day", input.orater_per_day)?;
+    validate_unit_fraction("native_material.fact", input.fact)?;
+    for environment in input.environment {
+        validate_unit_fraction("native_material.environment", environment)?;
+    }
+
+    let mut decayed = [NativeMaterialSplitMass::ZERO; 5];
+    let mut floored = [NativeMaterialSplitMass::ZERO; 5];
+    let mut x = [0.0; 5];
+    let mut exp_factor = [0.0; 5];
+    let mut loss_factor = [0.0; 5];
+    let mut physical_loss = [0.0; 5];
+    let mut floor_addition = [0.0; 5];
+    let mut decay_residual = [0.0; 5];
+    for pool in NativeMaterialPool::ALL {
+        let index = pool as usize;
+        let rate = if pool == NativeMaterialPool::Root {
+            input.orater_per_day
+        } else {
+            input.oratea_per_day
+        };
+        // Retain source multiplication order even though FI=PS=1 for this route.
+        let rate_fi = rate * 1.0;
+        let rate_fi_ps = rate_fi * 1.0;
+        x[index] = input.environment[index] * rate_fi_ps;
+        exp_factor[index] = (-x[index]).exp();
+        loss_factor[index] = -(-x[index]).exp_m1();
+        let before = input.pools[index];
+        decayed[index] = NativeMaterialSplitMass {
+            total_kg_m2: before.total_kg_m2 * exp_factor[index],
+            physical_kg_m2: before.physical_kg_m2 * exp_factor[index],
+            numerical_kg_m2: before.numerical_kg_m2 * exp_factor[index],
+        };
+        // Source operation order matters: first round the max result, then
+        // subtract that retained result from Tdec to obtain F.
+        let total_floor = decayed[index]
+            .total_kg_m2
+            .max(CROPLAND_NUMERICAL_FLOOR_KG_M2);
+        floor_addition[index] = total_floor - decayed[index].total_kg_m2;
+        floored[index] = NativeMaterialSplitMass {
+            total_kg_m2: total_floor,
+            physical_kg_m2: decayed[index].physical_kg_m2,
+            numerical_kg_m2: decayed[index].numerical_kg_m2 + floor_addition[index],
+        };
+        physical_loss[index] = before.physical_kg_m2 * loss_factor[index];
+        if before.physical_kg_m2 > 0.0
+            && x[index] > 0.0
+            && loss_factor[index] > 0.0
+            && physical_loss[index] == 0.0
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.positive_physical_loss_underflow",
+            });
+        }
+        decay_residual[index] =
+            (decayed[index].physical_kg_m2 - before.physical_kg_m2) + physical_loss[index];
+    }
+
+    let standing = NativeMaterialPool::Standing as usize;
+    let standing_after = scale_split(floored[standing], input.fact);
+    let fact_debit = subtract_split(floored[standing], standing_after);
+    let mut after = floored;
+    after[standing] = standing_after;
+    for pool in [NativeMaterialPool::Rill, NativeMaterialPool::Ridge] {
+        let index = pool as usize;
+        after[index] = add_split(floored[index], fact_debit)?;
+    }
+    validate_native_material_pools(&after)?;
+    let split_residual = after.map(|value| {
+        let component_sum = value.physical_kg_m2 + value.numerical_kg_m2;
+        if !component_sum.is_finite() {
+            return Err(DirectRuntimeError::NonFiniteDirectValue {
+                field: "native_material.split_components",
+            });
+        }
+        let residual = value.total_kg_m2 - component_sum;
+        if !residual.is_finite() {
+            return Err(DirectRuntimeError::NonFiniteDirectValue {
+                field: "native_material.split_residual",
+            });
+        }
+        Ok(residual)
+    });
+    let split_residual: [f64; 5] = split_residual
+        .into_iter()
+        .collect::<Result<Vec<_>, _>>()?
+        .try_into()
+        .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+            field: "native_material.split_residual_cardinality",
+        })?;
+
+    let operations = NativeMaterialPool::ALL.map(|pool| {
+        let index = pool as usize;
+        let credit = if matches!(pool, NativeMaterialPool::Rill | NativeMaterialPool::Ridge) {
+            fact_debit
+        } else {
+            NativeMaterialSplitMass::ZERO
+        };
+        NativeMaterialPoolOperation {
+            pool,
+            cohort: 1,
+            source_residue_index: input.source_residue_index,
+            before: input.pools[index],
+            decayed: decayed[index],
+            floored: floored[index],
+            after: after[index],
+            environment: input.environment[index],
+            rate_per_day: if pool == NativeMaterialPool::Root {
+                input.orater_per_day
+            } else {
+                input.oratea_per_day
+            },
+            fi: 1.0,
+            ps: 1.0,
+            x: x[index],
+            exp_factor: exp_factor[index],
+            loss_factor: loss_factor[index],
+            total_floor_addition_kg_m2: floor_addition[index],
+            fact: if pool == NativeMaterialPool::Standing {
+                input.fact
+            } else {
+                1.0
+            },
+            fact_debit: if pool == NativeMaterialPool::Standing {
+                fact_debit
+            } else {
+                NativeMaterialSplitMass::ZERO
+            },
+            fact_credit: credit,
+            physical_loss_kg_m2: physical_loss[index],
+            split_residual_kg_m2: split_residual[index],
+            decay_residual_kg_m2: decay_residual[index],
+        }
+    });
+    Ok(NativeMaterialTransition {
+        pools: after,
+        operations,
+    })
+}
+
+fn validate_native_material_pools(
+    pools: &[NativeMaterialSplitMass; 5],
+) -> Result<(), DirectRuntimeError> {
+    for pool in pools {
+        validate_nonnegative_direct_m("native_material.total_kg_m2", pool.total_kg_m2)?;
+        validate_nonnegative_direct_m("native_material.physical_kg_m2", pool.physical_kg_m2)?;
+        validate_nonnegative_direct_m("native_material.numerical_kg_m2", pool.numerical_kg_m2)?;
+    }
+    Ok(())
+}
+
+fn scale_split(value: NativeMaterialSplitMass, factor: f64) -> NativeMaterialSplitMass {
+    NativeMaterialSplitMass {
+        total_kg_m2: value.total_kg_m2 * factor,
+        physical_kg_m2: value.physical_kg_m2 * factor,
+        numerical_kg_m2: value.numerical_kg_m2 * factor,
+    }
+}
+
+fn subtract_split(
+    left: NativeMaterialSplitMass,
+    right: NativeMaterialSplitMass,
+) -> NativeMaterialSplitMass {
+    NativeMaterialSplitMass {
+        total_kg_m2: left.total_kg_m2 - right.total_kg_m2,
+        physical_kg_m2: left.physical_kg_m2 - right.physical_kg_m2,
+        numerical_kg_m2: left.numerical_kg_m2 - right.numerical_kg_m2,
+    }
+}
+
+fn add_split(
+    left: NativeMaterialSplitMass,
+    right: NativeMaterialSplitMass,
+) -> Result<NativeMaterialSplitMass, DirectRuntimeError> {
+    let result = NativeMaterialSplitMass {
+        total_kg_m2: left.total_kg_m2 + right.total_kg_m2,
+        physical_kg_m2: left.physical_kg_m2 + right.physical_kg_m2,
+        numerical_kg_m2: left.numerical_kg_m2 + right.numerical_kg_m2,
+    };
+    validate_native_material_pools(&[result; 5])?;
+    Ok(result)
+}
+
+fn same_f64(left: f64, right: f64) -> bool {
+    left.to_bits() == right.to_bits()
+}
+
+fn same_split(left: NativeMaterialSplitMass, right: NativeMaterialSplitMass) -> bool {
+    same_f64(left.total_kg_m2, right.total_kg_m2)
+        && same_f64(left.physical_kg_m2, right.physical_kg_m2)
+        && same_f64(left.numerical_kg_m2, right.numerical_kg_m2)
+}
+
+fn same_split_array(
+    left: &[NativeMaterialSplitMass; 5],
+    right: &[NativeMaterialSplitMass; 5],
+) -> bool {
+    left.iter()
+        .zip(right)
+        .all(|(&left, &right)| same_split(left, right))
+}
+
+fn same_operations(
+    left: &[NativeMaterialPoolOperation; 5],
+    right: &[NativeMaterialPoolOperation; 5],
+) -> bool {
+    left.iter().zip(right).all(|(left, right)| {
+        left.pool == right.pool
+            && left.cohort == right.cohort
+            && left.source_residue_index == right.source_residue_index
+            && same_split(left.before, right.before)
+            && same_split(left.decayed, right.decayed)
+            && same_split(left.floored, right.floored)
+            && same_split(left.after, right.after)
+            && same_f64(left.environment, right.environment)
+            && same_f64(left.rate_per_day, right.rate_per_day)
+            && same_f64(left.fi, right.fi)
+            && same_f64(left.ps, right.ps)
+            && same_f64(left.x, right.x)
+            && same_f64(left.exp_factor, right.exp_factor)
+            && same_f64(left.loss_factor, right.loss_factor)
+            && same_f64(
+                left.total_floor_addition_kg_m2,
+                right.total_floor_addition_kg_m2,
+            )
+            && same_f64(left.fact, right.fact)
+            && same_split(left.fact_debit, right.fact_debit)
+            && same_split(left.fact_credit, right.fact_credit)
+            && same_f64(left.physical_loss_kg_m2, right.physical_loss_kg_m2)
+            && same_f64(left.split_residual_kg_m2, right.split_residual_kg_m2)
+            && same_f64(left.decay_residual_kg_m2, right.decay_residual_kg_m2)
+    })
+}
+
 /// Persistent baseline cropland custody.  This intentionally is not used by
 /// the native litter recurrence, whose S/I/R ownership is separate.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -22,6 +555,18 @@ pub struct CroplandResidueCustodyState {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CroplandResidueCustodyUpdate {
     pub state: CroplandResidueCustodyState,
+    /// Exact physical loss from the standing pool before numerical-floor and
+    /// FACT handling.  This is an operator diagnostic, never inferred from a
+    /// rounded poststate.
+    pub gross_decay_standing_kg_m2: f64,
+    /// Exact physical loss from each active ridge pool before its named floor.
+    pub gross_decay_ridge_kg_m2: [f64; 3],
+    /// Exact physical loss from each active rill pool before its named floor.
+    pub gross_decay_rill_kg_m2: [f64; 3],
+    /// Stable-diagnostic loss minus the loss represented by the pinned
+    /// rounded recurrence. This is floating arithmetic residual, never a
+    /// numerical-floor or physical tissue term.
+    pub decay_roundoff_residual_kg_m2: f64,
     pub floor_added_standing_kg_m2: f64,
     pub floor_added_ridge_kg_m2: [f64; 3],
     pub floor_added_rill_kg_m2: [f64; 3],
@@ -48,6 +593,10 @@ pub enum DirectResidueCustodyRegime {
 impl CroplandResidueCustodyState {
     /// Pinned `decomp.for:575-633,645-661`: decay, named numerical floors,
     /// then FACT flattening into cohort one’s regional per-area pools.
+    #[allow(
+        clippy::too_many_lines,
+        reason = "Keep the ordered source decay, numerical floors, and flattening together."
+    )]
     pub fn advance(
         self,
         standing_environment: f64,
@@ -82,6 +631,41 @@ impl CroplandResidueCustodyState {
         }
         let standing_factor = (-standing_environment * oratea).exp();
         let flat_factor = (-flat_environment * oratea).exp();
+        // `exp(-x)` may round to one for a positive x.  The operator retains
+        // its pinned rounded poststate, but admission diagnostics must retain
+        // the positive real gross loss and must never turn it into a
+        // no-transfer alias.
+        let standing_loss_fraction = -(-standing_environment * oratea).exp_m1();
+        let flat_loss_fraction = -(-flat_environment * oratea).exp_m1();
+        let gross_decay_standing_kg_m2 = self.standing_kg_m2 * standing_loss_fraction;
+        let gross_decay_ridge_kg_m2 = std::array::from_fn(|index| {
+            if index < active_count {
+                self.ridge_kg_m2[index] * flat_loss_fraction
+            } else {
+                0.0
+            }
+        });
+        let gross_decay_rill_kg_m2 = std::array::from_fn(|index| {
+            if index < active_count {
+                self.rill_kg_m2[index] * flat_loss_fraction
+            } else {
+                0.0
+            }
+        });
+        let rounded_decay_standing_kg_m2 =
+            self.standing_kg_m2 - (self.standing_kg_m2 * standing_factor);
+        let rounded_decay_ridge_kg_m2 = (0..active_count)
+            .map(|index| self.ridge_kg_m2[index] - self.ridge_kg_m2[index] * flat_factor)
+            .sum::<f64>();
+        let rounded_decay_rill_kg_m2 = (0..active_count)
+            .map(|index| self.rill_kg_m2[index] - self.rill_kg_m2[index] * flat_factor)
+            .sum::<f64>();
+        let decay_roundoff_residual_kg_m2 = gross_decay_standing_kg_m2
+            + gross_decay_ridge_kg_m2.iter().sum::<f64>()
+            + gross_decay_rill_kg_m2.iter().sum::<f64>()
+            - rounded_decay_standing_kg_m2
+            - rounded_decay_ridge_kg_m2
+            - rounded_decay_rill_kg_m2;
         let mut state = Self {
             standing_kg_m2: self.standing_kg_m2 * standing_factor,
             ridge_kg_m2: std::array::from_fn(|index| {
@@ -143,6 +727,10 @@ impl CroplandResidueCustodyState {
         }
         Ok(CroplandResidueCustodyUpdate {
             state,
+            gross_decay_standing_kg_m2,
+            gross_decay_ridge_kg_m2,
+            gross_decay_rill_kg_m2,
+            decay_roundoff_residual_kg_m2,
             floor_added_standing_kg_m2,
             floor_added_ridge_kg_m2,
             floor_added_rill_kg_m2,
@@ -160,6 +748,147 @@ pub enum CroplandResidueWaterFactorGrid {
     /// Explicitly selected baseline-IDAT startup: the first two `.10 m`
     /// TILAGE layers are the legacy first-two-layer operands.
     SelectedStartupTillagePair,
+    /// V3 native material authority: exactly four aligned `.05 m` cells
+    /// covering the physical upper `.20 m` source support.
+    NativeFourCellUpperTwentyCm,
+}
+
+/// One exact primitive cell of the NG51/NP25 native-liquid WCF projection.
+/// This is audit custody, not a hydrology state or a frost-front estimate.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NativeCroplandWcfCell {
+    pub layer_index: u32,
+    /// `st=L0-Ra`, the liquid above the instantaneous availability anchor.
+    pub above_residual_liquid_m: f64,
+    /// `Ra=min(L0,R0)`, retained independently of both st and R0.
+    pub residual_anchor_m: f64,
+    pub residual_reference_m: f64,
+    pub residual_theta: f64,
+    pub depth_m: f64,
+    pub frozen_depth_m: f64,
+    pub porosity: f64,
+    pub total_liquid_contribution_m: f64,
+    pub liquid_projection_residual_m: f64,
+}
+
+/// Exact native-liquid WCF projection retained by the material owner.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NativeCroplandWcf {
+    pub cells: [NativeCroplandWcfCell; 4],
+    pub flat_water_factor: f64,
+}
+
+/// NG51/NP25 phase-based four-cell cropland flat-residue WCF projection.
+///
+/// The input phases are the actual native pre-material liquid/ice state.  The
+/// source layers contribute only immutable hydraulic references; in particular
+/// their `theta_m` and frozen fields are deliberately not read here.
+pub fn native_cropland_flat_residue_water_factor(
+    phases: &[crate::native_ground::NativeGroundSoilPhase],
+    parameters: &crate::native_ground::NativeGroundParameters,
+    source_layers: &[DirectSubsurfaceLayerState],
+) -> Result<NativeCroplandWcf, DirectRuntimeError> {
+    if phases.len() < 4
+        || parameters.soil_depth_m.len() < 4
+        || parameters.soil_porosity.len() < 4
+        || source_layers.len() < 4
+    {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_material.upper_twenty_cm_four_cells",
+        });
+    }
+    let mut cell_values = Vec::with_capacity(4);
+    for index in 0..4 {
+        let phase = &phases[index];
+        let layer = &source_layers[index];
+        let depth_m = parameters.soil_depth_m[index];
+        let porosity = parameters.soil_porosity[index];
+        let residual_reference_m = layer.residual_theta * layer.depth_m;
+        let liquid_m = phase.liquid.as_kg_m2() / 1000.0;
+        if !liquid_m.is_finite()
+            || liquid_m < 0.0
+            || !depth_m.is_finite()
+            || depth_m.to_bits() != 0.05_f64.to_bits()
+            || !(porosity.is_finite() && 0.0 < porosity && porosity <= 1.0)
+            || layer.depth_m.to_bits() != depth_m.to_bits()
+            || layer.porosity.to_bits() != porosity.to_bits()
+            || !residual_reference_m.is_finite()
+            || residual_reference_m < 0.0
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.upper_twenty_cm_four_cell_domain",
+            });
+        }
+        let residual_anchor_m = liquid_m.min(residual_reference_m);
+        let st = liquid_m - residual_anchor_m;
+        let residual_theta = residual_anchor_m / depth_m;
+        // NG51's displayed source expression.  The zero is representation
+        // convention only: native ice remains in the phase snapshot.
+        let frozen_depth_m = 0.0;
+        let total_liquid_contribution_m = st + residual_theta * (depth_m - frozen_depth_m);
+        let liquid_projection_residual_m = total_liquid_contribution_m - liquid_m;
+        let residual_kg_m2 = 1000.0 * liquid_projection_residual_m;
+        let bound = 1.0e-9
+            + 1.0e-8 * (1000.0 * total_liquid_contribution_m.abs() + phase.liquid.as_kg_m2().abs());
+        if !residual_anchor_m.is_finite()
+            || !residual_theta.is_finite()
+            || !total_liquid_contribution_m.is_finite()
+            || !liquid_projection_residual_m.is_finite()
+            || !residual_kg_m2.is_finite()
+            || !bound.is_finite()
+            || residual_kg_m2.abs() > bound
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.liquid_projection",
+            });
+        }
+        cell_values.push(NativeCroplandWcfCell {
+            layer_index: u32::try_from(index).map_err(|_| {
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "native_material.layer_index",
+                }
+            })?,
+            above_residual_liquid_m: st,
+            residual_anchor_m,
+            residual_reference_m,
+            residual_theta,
+            depth_m,
+            frozen_depth_m,
+            porosity,
+            total_liquid_contribution_m,
+            liquid_projection_residual_m,
+        });
+    }
+    let cells: [NativeCroplandWcfCell; 4] =
+        cell_values
+            .try_into()
+            .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.upper_twenty_cm_four_cells",
+            })?;
+    let avpor = cells
+        .iter()
+        .map(|cell| cell.porosity * cell.depth_m)
+        .sum::<f64>()
+        / 0.20;
+    let optwat = 0.60 * avpor;
+    let sumwat = cells
+        .iter()
+        .map(|cell| cell.total_liquid_contribution_m)
+        .sum::<f64>()
+        / 0.20;
+    if !optwat.is_finite() || optwat <= 0.0 || !sumwat.is_finite() || sumwat < 0.0 {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_material.wcf_projection",
+        });
+    }
+    Ok(NativeCroplandWcf {
+        cells,
+        flat_water_factor: if sumwat <= optwat {
+            sumwat / optwat
+        } else {
+            optwat / sumwat
+        },
+    })
 }
 
 /// Pinned `infpar.for:237-265` and `decomp.for:470-484` first-two-layer
@@ -183,10 +912,18 @@ pub fn cropland_flat_residue_water_factor(
                     field: "cropland_residue.selected_startup_tillage_pair",
                 })?
         }
+        CroplandResidueWaterFactorGrid::NativeFourCellUpperTwentyCm => {
+            layers
+                .get(..4)
+                .ok_or(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_material.upper_twenty_cm_four_cells",
+                })?
+        }
     };
     let expected_depth_m: f64 = match grid {
         CroplandResidueWaterFactorGrid::CompatibilityNormalizedCell => 0.20,
         CroplandResidueWaterFactorGrid::SelectedStartupTillagePair => 0.10,
+        CroplandResidueWaterFactorGrid::NativeFourCellUpperTwentyCm => 0.05,
     };
     let mut avpor_numerator = 0.0;
     let mut sumwat_numerator = 0.0;
@@ -214,6 +951,9 @@ pub fn cropland_flat_residue_water_factor(
                     CroplandResidueWaterFactorGrid::SelectedStartupTillagePair => {
                         "cropland_residue.selected_startup_tillage_pair_domain"
                     }
+                    CroplandResidueWaterFactorGrid::NativeFourCellUpperTwentyCm => {
+                        "native_material.upper_twenty_cm_four_cell_domain"
+                    }
                 },
             });
         }
@@ -239,12 +979,38 @@ pub fn cropland_flat_residue_water_factor(
 
 /// Baseline cropland environmental factors: rainfall for standing, canonical
 /// normalized-cell liquid water for flat residue.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CroplandResidueEnvironments {
+    pub temperature_factor: f64,
+    pub standing_water_factor: f64,
+    pub flat_water_factor: f64,
+    pub standing_environment: f64,
+    pub flat_environment: f64,
+}
+
+/// Preserve the established standing/flat environment API. Native auditing
+/// uses the same calculation and retains its intermediate factors.
 pub fn cropland_residue_environments(
     temperature_max_c: f64,
     temperature_min_c: f64,
     precipitation_m: f64,
     flat_water_factor: f64,
 ) -> Result<(f64, f64), DirectRuntimeError> {
+    let audit = cropland_residue_environment_audit(
+        temperature_max_c,
+        temperature_min_c,
+        precipitation_m,
+        flat_water_factor,
+    )?;
+    Ok((audit.standing_environment, audit.flat_environment))
+}
+
+pub fn cropland_residue_environment_audit(
+    temperature_max_c: f64,
+    temperature_min_c: f64,
+    precipitation_m: f64,
+    flat_water_factor: f64,
+) -> Result<CroplandResidueEnvironments, DirectRuntimeError> {
     validate_finite("cropland_residue.temperature_max_c", temperature_max_c)?;
     validate_finite("cropland_residue.temperature_min_c", temperature_min_c)?;
     validate_nonnegative_direct_m("cropland_residue.precipitation_m", precipitation_m)?;
@@ -260,10 +1026,13 @@ pub fn cropland_residue_environments(
         "cropland_residue.standing_water_factor",
         standing_water_factor,
     )?;
-    Ok((
-        temperature_factor.min(standing_water_factor),
-        temperature_factor.min(flat_water_factor),
-    ))
+    Ok(CroplandResidueEnvironments {
+        temperature_factor,
+        standing_water_factor,
+        flat_water_factor,
+        standing_environment: temperature_factor.min(standing_water_factor),
+        flat_environment: temperature_factor.min(flat_water_factor),
+    })
 }
 
 impl DirectDayFrame {
@@ -509,7 +1278,7 @@ fn decomposition_temperature_factor(
     Ok(tmpfac)
 }
 
-fn cropland_temperature_factor(
+pub(crate) fn cropland_temperature_factor(
     temperature_max_c: f64,
     temperature_min_c: f64,
 ) -> Result<f64, DirectRuntimeError> {
@@ -1411,6 +2180,22 @@ mod cropland_custody_tests {
     }
 
     #[test]
+    fn gross_decay_diagnostic_rejects_exp_rounded_zero_alias() {
+        let update = CroplandResidueCustodyState {
+            standing_kg_m2: 1.0,
+            ridge_kg_m2: [1.0, 0.0, 0.0],
+            rill_kg_m2: [1.0, 0.0, 0.0],
+        }
+        .advance(1.0, 1.0, f64::EPSILON / 4.0, 1.0, 0.5, 1)
+        .expect("positive source factor");
+        assert_eq!(update.state.standing_kg_m2.to_bits(), 1.0_f64.to_bits());
+        assert!(update.gross_decay_standing_kg_m2 > 0.0);
+        assert!(update.gross_decay_ridge_kg_m2[0] > 0.0);
+        assert!(update.gross_decay_rill_kg_m2[0] > 0.0);
+        assert!(update.decay_roundoff_residual_kg_m2 > 0.0);
+    }
+
+    #[test]
     fn two_day_custody_carries_weighted_ground_and_named_floor_ledger() {
         let first = CroplandResidueCustodyState {
             standing_kg_m2: 0.0,
@@ -1502,6 +2287,95 @@ mod cropland_custody_tests {
     }
 
     #[test]
+    fn native_four_cell_wcf_uses_total_liquid_not_available_water() {
+        let mut layers: [DirectSubsurfaceLayerState; 4] =
+            std::array::from_fn(|_| DirectSubsurfaceLayerState::neutral());
+        for layer in &mut layers {
+            layer.depth_m = 0.05;
+            layer.porosity = 0.50;
+            layer.theta_m = 0.01;
+            layer.residual_theta = 0.10;
+            layer.frozen_depth_m = 0.02;
+        }
+        let factor = cropland_flat_residue_water_factor(
+            &layers,
+            CroplandResidueWaterFactorGrid::NativeFourCellUpperTwentyCm,
+        )
+        .expect("four aligned physical cells");
+        // W=4*(.01+.10*(.05-.02))=.052; sumwat=.26; optwat=.30.
+        assert!((factor - (0.26 / 0.30)).abs() < 1e-12);
+        layers[3].depth_m = 0.10;
+        assert!(
+            cropland_flat_residue_water_factor(
+                &layers,
+                CroplandResidueWaterFactorGrid::NativeFourCellUpperTwentyCm,
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn native_phase_wcf_uses_actual_liquid_and_retains_source_r0() {
+        let parameters = crate::native_ground::NativeGroundParameters {
+            litter_depth_m: 0.01,
+            litter_dry_density_kg_m3: 100.0,
+            litter_specific_heat_j_kg_k: 1000.0,
+            soil_depth_m: vec![0.05; 4],
+            soil_porosity: vec![0.50; 4],
+            soil_solid_heat_capacity_j_m3_k: vec![1.0; 4],
+            soil_suction_m: vec![1.0; 4],
+            soil_b: vec![1.0; 4],
+            soil_solid_k_w_m_k: vec![1.0; 4],
+            soil_dry_k_w_m_k: vec![1.0; 4],
+        };
+        let mut layers: [DirectSubsurfaceLayerState; 4] =
+            std::array::from_fn(|_| DirectSubsurfaceLayerState::neutral());
+        for layer in &mut layers {
+            layer.depth_m = 0.05;
+            layer.porosity = 0.50;
+            layer.residual_theta = 0.10; // R0 = 0.005 m
+            layer.theta_m = 999.0; // stale packet water must not participate
+            layer.frozen_depth_m = 0.049;
+        }
+        let phases = [0.004, 0.005, 0.009, 0.0].map(|liquid_m| {
+            crate::native_ground::NativeGroundSoilPhase {
+                liquid: openwepp_unit_boundary::AreaMass::try_new(liquid_m * 1000.0)
+                    .expect("finite liquid"),
+                ice: openwepp_unit_boundary::AreaMass::try_new(12.0).expect("positive ice"),
+            }
+        });
+        let wcf = native_cropland_flat_residue_water_factor(&phases, &parameters, &layers)
+            .expect("actual liquid phase is a valid WCF source");
+        assert_eq!(
+            wcf.cells[0].above_residual_liquid_m.to_bits(),
+            0.0_f64.to_bits()
+        );
+        assert_eq!(
+            wcf.cells[1].above_residual_liquid_m.to_bits(),
+            0.0_f64.to_bits()
+        );
+        assert_eq!(
+            wcf.cells[2].above_residual_liquid_m.to_bits(),
+            (0.009_f64 - layers[2].residual_theta * layers[2].depth_m).to_bits()
+        );
+        assert_eq!(
+            wcf.cells[0].residual_anchor_m.to_bits(),
+            0.004_f64.to_bits()
+        );
+        assert_eq!(
+            wcf.cells[0].residual_reference_m.to_bits(),
+            (layers[0].residual_theta * layers[0].depth_m).to_bits()
+        );
+        assert_eq!(wcf.cells[0].frozen_depth_m.to_bits(), 0.0_f64.to_bits());
+        for (cell, phase) in wcf.cells.iter().zip(phases) {
+            let replay = (phase.liquid.as_kg_m2() / 1000.0).min(cell.residual_reference_m);
+            let replay = phase.liquid.as_kg_m2() / 1000.0 - replay
+                + cell.residual_theta * (cell.depth_m - cell.frozen_depth_m);
+            assert_eq!(cell.total_liquid_contribution_m.to_bits(), replay.to_bits());
+        }
+    }
+
+    #[test]
     fn inactive_cohorts_receive_neither_floor_nor_flat_mass() {
         let update = CroplandResidueCustodyState {
             standing_kg_m2: 0.0,
@@ -1567,14 +2441,14 @@ mod cropland_custody_tests {
         assert!(state.surface_decay_factor < 1.0);
         assert!(state.root_decay_factor < 1.0);
         assert!(state.environment_index > 0.0);
+        let custody = state.cropland_custody_update.expect("custody");
+        assert_exact_f64(custody.state.standing_kg_m2, 0.2 * (-0.1_f64).exp());
         assert_exact_f64(
-            state
-                .cropland_custody_update
-                .expect("custody")
-                .state
-                .standing_kg_m2,
-            0.2 * (-0.1_f64).exp(),
+            custody.gross_decay_standing_kg_m2,
+            0.2 * -(-0.1_f64).exp_m1(),
         );
+        assert!(custody.gross_decay_ridge_kg_m2[0] > 0.0);
+        assert!(custody.gross_decay_rill_kg_m2[0] > 0.0);
     }
 
     #[test]
@@ -1643,6 +2517,280 @@ mod cropland_custody_tests {
                 CroplandResidueWaterFactorGrid::CompatibilityNormalizedCell,
             )
             .is_err()
+        );
+    }
+}
+
+#[cfg(test)]
+mod native_material_operator_tests {
+    use super::*;
+
+    fn split(
+        total_kg_m2: f64,
+        physical_kg_m2: f64,
+        numerical_kg_m2: f64,
+    ) -> NativeMaterialSplitMass {
+        NativeMaterialSplitMass {
+            total_kg_m2,
+            physical_kg_m2,
+            numerical_kg_m2,
+        }
+    }
+
+    fn input(pools: [NativeMaterialSplitMass; 5]) -> NativeMaterialTransitionInput {
+        NativeMaterialTransitionInput {
+            pools,
+            environment: [0.5; 5],
+            oratea_per_day: 0.0085,
+            orater_per_day: 0.00425,
+            fact: 0.99,
+            source_residue_index: 1,
+        }
+    }
+
+    #[test]
+    fn golden_numerical_only_standing_floor_fact_retains_independent_tpn() {
+        let transition = native_material_transition(input([split(0.0, 0.0, 0.0); 5]))
+            .expect("operator-only numerical floor is valid");
+        let standing = transition.operations[NativeMaterialPool::Standing as usize];
+        let rill = transition.operations[NativeMaterialPool::Rill as usize];
+        let ridge = transition.operations[NativeMaterialPool::Ridge as usize];
+        assert_eq!(standing.floored.physical_kg_m2.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(
+            standing.floored.numerical_kg_m2.to_bits(),
+            1.0e-5_f64.to_bits()
+        );
+        assert_eq!(
+            standing.total_floor_addition_kg_m2.to_bits(),
+            1.0e-5_f64.to_bits()
+        );
+        assert_eq!(
+            standing.fact_debit.physical_kg_m2.to_bits(),
+            0.0_f64.to_bits()
+        );
+        assert!(standing.fact_debit.numerical_kg_m2 > 0.0);
+        assert_eq!(standing.fact.to_bits(), 0.99_f64.to_bits());
+        for operation in transition.operations.iter().skip(1) {
+            assert_eq!(operation.fact.to_bits(), 1.0_f64.to_bits());
+        }
+        assert_eq!(rill.fact_credit, standing.fact_debit);
+        assert_eq!(ridge.fact_credit, standing.fact_debit);
+        assert_eq!(
+            transition.pools[NativeMaterialPool::Root as usize]
+                .physical_kg_m2
+                .to_bits(),
+            0.0_f64.to_bits()
+        );
+    }
+
+    #[test]
+    fn golden_positive_loss_when_exp_rounds_one_is_not_a_zero_transfer_alias() {
+        let mut pools = [split(0.0, 0.0, 0.0); 5];
+        pools[NativeMaterialPool::Rill as usize] = split(1.0, 1.0, 0.0);
+        let mut candidate = input(pools);
+        candidate.environment = [1.0; 5];
+        candidate.oratea_per_day = f64::EPSILON / 4.0;
+        candidate.orater_per_day = f64::EPSILON / 4.0;
+        candidate.fact = 1.0;
+        let transition = native_material_transition(candidate).expect("positive source loss");
+        let rill = transition.operations[NativeMaterialPool::Rill as usize];
+        assert_eq!(rill.exp_factor.to_bits(), 1.0_f64.to_bits());
+        assert!(rill.loss_factor > 0.0);
+        assert!(rill.physical_loss_kg_m2 > 0.0);
+        assert!(rill.decay_residual_kg_m2 > 0.0);
+    }
+
+    #[test]
+    fn golden_underflow_positive_physical_loss_rejects_before_publication() {
+        let tiny = f64::from_bits(1);
+        let mut pools = [split(0.0, 0.0, 0.0); 5];
+        pools[NativeMaterialPool::Rill as usize] = split(tiny, tiny, 0.0);
+        let mut candidate = input(pools);
+        candidate.environment = [0.5; 5];
+        candidate.oratea_per_day = 1.0;
+        candidate.orater_per_day = 1.0;
+        assert_eq!(
+            native_material_transition(candidate),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.positive_physical_loss_underflow"
+            })
+        );
+    }
+
+    #[test]
+    fn golden_valid_two_day_history_replays_and_corruption_is_rejected() {
+        let initial = [
+            split(0.0, 0.0, 0.0),
+            split(0.041_320_890_348_651_676, 0.041_320_890_348_651_676, 0.0),
+            split(0.041_320_890_348_651_676, 0.041_320_890_348_651_676, 0.0),
+            split(0.1, 0.1, 0.0),
+            split(0.4, 0.4, 0.0),
+        ];
+        let mut custody = NativeMaterialCustody::new(initial).expect("valid source custody");
+        let first = input(initial);
+        custody.advance(first).expect("first source day");
+        let second = input(custody.pools);
+        custody.advance(second).expect("second source day");
+        custody
+            .validate_history()
+            .expect("independent two-day replay");
+
+        custody.history[1][NativeMaterialPool::Ridge as usize]
+            .after
+            .total_kg_m2 += 1.0e-12;
+        assert_eq!(
+            custody.validate_history(),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.history_replay"
+            })
+        );
+    }
+
+    #[test]
+    fn omitted_history_prefix_is_rejected_against_authenticated_initial_pools() {
+        let initial = [split(0.0, 0.0, 0.0); 5];
+        let mut custody = NativeMaterialCustody::new(initial).expect("initial source custody");
+        custody.advance(input(initial)).expect("first source day");
+        custody
+            .advance(input(custody.pools))
+            .expect("second source day");
+        custody.history.remove(0);
+        assert_eq!(
+            custody.validate_history(),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.history_prefix"
+            })
+        );
+    }
+
+    #[test]
+    fn clearing_all_history_cannot_reseed_an_evolved_custody() {
+        let initial = [split(0.0, 0.0, 0.0); 5];
+        let mut custody = NativeMaterialCustody::new(initial).expect("initial source custody");
+        custody.advance(input(initial)).expect("first source day");
+        custody.history.clear();
+        custody.history_inputs.clear();
+        assert_eq!(
+            custody.validate_history(),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.history_terminal"
+            })
+        );
+    }
+
+    #[test]
+    fn v3_checkpoint_round_trip_retains_complete_tpn_replay_custody() {
+        let initial = [
+            split(0.0, 0.0, 0.0),
+            split(0.04, 0.04, 0.0),
+            split(0.05, 0.05, 0.0),
+            split(0.1, 0.1, 0.0),
+            split(0.4, 0.4, 0.0),
+        ];
+        let mut custody = NativeMaterialCustody::new(initial).expect("valid source custody");
+        custody.advance(input(initial)).expect("first source day");
+        custody
+            .advance(input(*custody.pools()))
+            .expect("second source day");
+
+        let bytes = custody
+            .serialize_v3_checkpoint()
+            .expect("canonical serializable DTO");
+        let restored =
+            NativeMaterialCustody::restore_v3_checkpoint(&bytes).expect("replay-valid restore");
+
+        assert_eq!(restored.pools(), custody.pools());
+        assert_eq!(restored.history, custody.history);
+        assert_eq!(restored.history_inputs, custody.history_inputs);
+        let noncanonical = [b" \n".as_slice(), bytes.as_slice()].concat();
+        assert_eq!(
+            NativeMaterialCustody::restore_v3_checkpoint(&noncanonical),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.v3_checkpoint.encoding"
+            })
+        );
+    }
+
+    #[test]
+    fn v3_checkpoint_restore_rejects_changed_terminal_or_unknown_field() {
+        let initial = [split(0.0, 0.0, 0.0); 5];
+        let mut custody = NativeMaterialCustody::new(initial).expect("initial source custody");
+        custody.advance(input(initial)).expect("first source day");
+        let mut dto = custody.export_v3_dto().expect("replay-valid DTO");
+        dto.pools[NativeMaterialPool::Rill as usize].physical_kg_m2 += 1.0e-12;
+        assert_eq!(
+            NativeMaterialCustody::restore_v3_dto(dto),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_material.history_terminal"
+            })
+        );
+
+        let value = serde_json::json!({
+            "initial_pools": initial,
+            "pools": initial,
+            "history": [],
+            "history_inputs": [],
+            "forged": true
+        });
+        assert!(serde_json::from_value::<NativeMaterialCustodyV3Dto>(value).is_err());
+
+        let mut nested = serde_json::to_value(
+            custody
+                .export_v3_dto()
+                .expect("replay-valid DTO for nested check"),
+        )
+        .expect("DTO value");
+        nested["initial_pools"][0]["forged"] = serde_json::Value::Bool(true);
+        assert!(serde_json::from_value::<NativeMaterialCustodyV3Dto>(nested).is_err());
+    }
+
+    #[test]
+    fn golden_two_day_first_rill_subfloor_matches_artifact_bits() {
+        // `native-material-golden.json` two_day_tpn_floor_fact/day1/rill.
+        // The expected after bits prove the source max-then-subtract floor
+        // order; `Tdec + max(1e-5-Tdec, 0)` is not an equivalent operation.
+        let pools = [
+            split(0.0, 0.0, 0.0),
+            split(0.000_007, 0.000_007, 0.0),
+            split(0.031, 0.031, 0.0),
+            split(0.1, 0.1, 0.0),
+            split(0.4, 0.4, 0.0),
+        ];
+        let transition = native_material_transition(NativeMaterialTransitionInput {
+            pools,
+            environment: [0.222_222_222_222_222_2; 5],
+            oratea_per_day: 0.0085,
+            orater_per_day: 0.0085,
+            fact: 0.99,
+            source_residue_index: 1,
+        })
+        .expect("golden source operation");
+        let rill = transition.operations[NativeMaterialPool::Rill as usize];
+        assert_eq!(rill.floored.total_kg_m2.to_bits(), 0x3ee4_f8b5_88e3_68f1);
+        assert_eq!(rill.after.total_kg_m2.to_bits(), 0x3ee5_2e65_6e18_e250);
+        assert_eq!(rill.after.physical_kg_m2.to_bits(), 0x3edd_4e02_4842_1713);
+        assert_eq!(rill.after.numerical_kg_m2.to_bits(), 0x3eca_1d91_27df_5b1a);
+        assert_eq!(
+            rill.fact_credit.total_kg_m2.to_bits(),
+            0x3e7a_d7f2_9abc_af80
+        );
+    }
+
+    #[test]
+    fn split_residual_is_retained_not_normalized_or_reconstructed() {
+        let pools = [
+            split(0.0, 0.0, 0.0),
+            split(0.10, 0.09, 0.02),
+            split(0.10, 0.09, 0.02),
+            split(0.10, 0.10, 0.0),
+            split(0.40, 0.40, 0.0),
+        ];
+        let transition = native_material_transition(input(pools)).expect("independent custody");
+        assert_ne!(
+            transition.operations[NativeMaterialPool::Rill as usize]
+                .split_residual_kg_m2
+                .to_bits(),
+            0.0_f64.to_bits()
         );
     }
 }

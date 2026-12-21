@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+────────────
+ Nextest run ID 98217b3b-9635-4664-b8c8-fcc1eadaf9cd with nextest profile: default
+    Starting 1 test across 14 binaries (458 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v2_checkpoint_resume_final_faults_retry_once_then_reject_completed_replay
+
+running 1 test
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native_runfile::tests::supplied_v2_checkpoint_resume_final_faults_retry_once_then_reject_completed_replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 372 filtered out; finished in 39.73s
+
+        PASS [  39.731s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v2_checkpoint_resume_final_faults_retry_once_then_reject_completed_replay
+────────────
+     Summary [  39.733s] 1 test run: 1 passed, 458 skipped

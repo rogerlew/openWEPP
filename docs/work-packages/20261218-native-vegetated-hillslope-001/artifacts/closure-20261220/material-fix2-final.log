@@ -1,0 +1,16 @@
+source=823d7442ced6ee59328038b9a86593a600109a6f
+tools/dev/develop bash -lc 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery TMPDIR=/workdir/tmp-c1; cargo fmt; cargo nextest run -p openwepp-runner v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink --no-fail-fast; cargo clippy -p openwepp-runner --all-targets -- -D warnings'
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.00s
+────────────
+ Nextest run ID 4a00d8d4-54d7-4b44-ad86-77b3a92b793e with nextest profile: default
+    Starting 1 test across 14 binaries (457 tests skipped)
+────────────
+     Summary [  10.903s] 1 test run: 1 passed, 457 skipped
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.06s
+exit=0

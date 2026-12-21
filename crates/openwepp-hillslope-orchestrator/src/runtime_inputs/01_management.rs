@@ -18,6 +18,172 @@ pub struct HillslopePlRuntimeSurfaces {
         (usize, usize),
         openwepp_input_contract::parsers::management::ForestSurfaceLitterForcing,
     >,
+    /// Parsed, source-owned cropland residue seed.  This is intentionally a
+    /// typed surface rather than a caller supplied mass pool: `init1.for`
+    /// cover inversion remains the only route into Direct's residue custody.
+    pub native_cropland_residue_seed: Option<DirectNativeCroplandResidueSeed>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeCroplandResidueSeed {
+    pub(crate) initial_source_index: usize,
+    pub(crate) cover_coefficient: f64,
+    pub(crate) residue_id: u32,
+    pub(crate) interrill_mass_kg_m2: f64,
+    pub(crate) rill_mass_kg_m2: f64,
+    pub(crate) interrill_weight: f64,
+    pub(crate) oratea: f64,
+    /// Root decomposition rate `orater(iresd)`, distinct from the surface
+    /// rate `oratea(iresd)` in the parsed cropland plant record.
+    pub(crate) orater: f64,
+    pub(crate) fact: f64,
+    pub(crate) root_mass_kg_m2: f64,
+    /// Parsed below-ground source pool, distinct from dead-root residue.
+    pub(crate) buried_mass_kg_m2: f64,
+    /// Source genesis is retained both before and after the pinned
+    /// `infile.for` spacing/width/cover normalization.
+    pub(crate) rtyp: usize,
+    pub(crate) raw_rspace_m: f64,
+    pub(crate) raw_width_m: f64,
+    pub(crate) raw_ridge_cover: f64,
+    pub(crate) raw_rill_cover: f64,
+    pub(crate) rspace_m: f64,
+    pub(crate) width_m: f64,
+    pub(crate) ridge_cover: f64,
+    pub(crate) rill_cover: f64,
+}
+
+impl DirectNativeCroplandResidueSeed {
+    #[must_use]
+    pub fn physical_flat_mass_kg_m2(&self) -> f64 {
+        self.interrill_weight * self.interrill_mass_kg_m2
+            + (1.0 - self.interrill_weight) * self.rill_mass_kg_m2
+    }
+
+    #[must_use]
+    pub const fn decomposition_rates_per_day(&self) -> (f64, f64) {
+        (self.oratea, self.orater)
+    }
+
+    pub(crate) fn same_bits(&self, other: &Self) -> bool {
+        self.residue_id == other.residue_id
+            && self.initial_source_index == other.initial_source_index
+            && self.rtyp == other.rtyp
+            && [
+                (self.interrill_mass_kg_m2, other.interrill_mass_kg_m2),
+                (self.cover_coefficient, other.cover_coefficient),
+                (self.rill_mass_kg_m2, other.rill_mass_kg_m2),
+                (self.interrill_weight, other.interrill_weight),
+                (self.oratea, other.oratea),
+                (self.orater, other.orater),
+                (self.fact, other.fact),
+                (self.root_mass_kg_m2, other.root_mass_kg_m2),
+                (self.buried_mass_kg_m2, other.buried_mass_kg_m2),
+                (self.raw_rspace_m, other.raw_rspace_m),
+                (self.raw_width_m, other.raw_width_m),
+                (self.raw_ridge_cover, other.raw_ridge_cover),
+                (self.raw_rill_cover, other.raw_rill_cover),
+                (self.rspace_m, other.rspace_m),
+                (self.width_m, other.width_m),
+                (self.ridge_cover, other.ridge_cover),
+                (self.rill_cover, other.rill_cover),
+            ]
+            .into_iter()
+            .all(|(left, right)| left.to_bits() == right.to_bits())
+    }
+}
+
+#[cfg(test)]
+mod native_cropland_seed_tests {
+    use super::DirectNativeCroplandResidueSeed;
+
+    fn seed() -> DirectNativeCroplandResidueSeed {
+        DirectNativeCroplandResidueSeed {
+            initial_source_index: 1,
+            cover_coefficient: 0.8,
+            residue_id: 1,
+            interrill_mass_kg_m2: 0.041,
+            rill_mass_kg_m2: 0.031,
+            interrill_weight: 0.85,
+            oratea: 0.0085,
+            orater: 0.00425,
+            fact: 0.99,
+            root_mass_kg_m2: 0.4,
+            buried_mass_kg_m2: 0.1,
+            rtyp: 1,
+            raw_rspace_m: 0.0,
+            raw_width_m: 0.0,
+            raw_ridge_cover: 0.2,
+            raw_rill_cover: 0.1,
+            rspace_m: 1.0,
+            width_m: 0.15,
+            ridge_cover: 0.2,
+            rill_cover: 0.1,
+        }
+    }
+
+    #[test]
+    fn native_seed_authentication_is_bitwise_not_float_partial_eq() {
+        let left = seed();
+        let mut right = left.clone();
+        right.raw_rspace_m = -0.0;
+        assert_eq!(left.raw_rspace_m, right.raw_rspace_m);
+        assert!(!left.same_bits(&right));
+        right = left.clone();
+        right.initial_source_index = 2;
+        assert!(!left.same_bits(&right));
+        right = left.clone();
+        right.cover_coefficient = -0.0;
+        assert!(!left.same_bits(&right));
+        right = left.clone();
+        right.oratea += f64::EPSILON;
+        assert!(!left.same_bits(&right));
+    }
+}
+
+/// Source-owned daily weather needed by the annual biological calculation at
+/// the supplied-native boundary.  This deliberately contains no ET demand:
+/// the native PMET owner derives that after the post-growth root/LAI witness
+/// has been sealed.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeAnnualGrowthWeather {
+    /// Source UTC date; the executor seals this to the native day identity.
+    pub calendar_date: String,
+    /// Zero-based run cursor; this is sealed to the native day identity.
+    pub day_index: usize,
+    /// Source rotation year selected from the qualified Gregorian run dates.
+    /// This is deliberately not derived from an assumed 366-day year.
+    pub source_year: usize,
+    pub runtime_day_of_year: u16,
+    pub temperature_max_c: f64,
+    pub temperature_min_c: f64,
+    /// Truthful supplied daily shortwave radiation in MJ m-2 day-1.
+    pub radiation_mj_m2: f64,
+    pub monthly_temperature_max_c: [f64; 12],
+    pub monthly_temperature_min_c: [f64; 12],
+    pub soil_depth_m: f64,
+    /// Qualified V3 PMET source retained with this dated weather entry.
+    pub pmet_source: Option<DirectNativeV3PmetSource>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeV3PmetSource {
+    pub sidecar_sha256: String,
+    pub sidecar_utf8: String,
+    pub management_crop_name: String,
+    pub sidecar_crop_key: String,
+    pub latitude_degrees: f64,
+    pub elevation_m: f64,
+    pub dew_point_c: f64,
+    pub wind10m_m_s: f64,
+    pub kcb: f64,
+    pub rawp: f64,
+    pub line_index: u32,
+    pub source_label: String,
+    pub provenance_producer_id: String,
+    pub provenance_source_uri: String,
+    pub provenance_method: String,
+    pub provenance_assumptions: Vec<String>,
 }
 
 impl HillslopePlRuntimeSurfaces {
@@ -63,6 +229,185 @@ impl HillslopePlRuntimeSurfaces {
             harvest_index: hia,
         })
     }
+
+    /// Builds the one annual biological input from the parsed management
+    /// projection and the dated supplied weather.  The returned input has a
+    /// deferred ET attachment so callers cannot prescribe native uptake.
+    pub fn direct_native_annual_growth_inputs(
+        &self,
+        state_before: crate::DirectGrowthStateSurface,
+        water_stress: f64,
+        weather: &DirectNativeAnnualGrowthWeather,
+    ) -> Result<crate::DirectGrowthInputs<crate::DeferredEtDemand>, HillslopeRuntimeInputError>
+    {
+        let value = |symbol: &'static str| read_primary_growth_f64(&self.pl_growth_surface, symbol);
+        let planting_day =
+            u16::try_from(read_primary_growth_usize(&self.pl_growth_surface, "jdplt")?).map_err(
+                |_| HillslopeRuntimeInputError::PlProjectionCountOutOfRange {
+                    field: "jdplt",
+                    value: usize::MAX,
+                },
+            )?;
+        let harvest_day = u16::try_from(read_primary_growth_usize(
+            &self.pl_growth_surface,
+            "jdharv",
+        )?)
+        .map_err(
+            |_| HillslopeRuntimeInputError::PlProjectionCountOutOfRange {
+                field: "jdharv",
+                value: usize::MAX,
+            },
+        )?;
+        Ok(crate::DirectGrowthInputs {
+            active_context: crate::DirectGrowthActiveContext::AnnualOrFallow {
+                active_slot_index: 1,
+                active_crop_slot_index: 1,
+                runtime_day_of_year: weather.runtime_day_of_year,
+            },
+            active_action: crate::DirectGrowthAction::None,
+            state_before,
+            planting_day,
+            harvest_day,
+            stop_day: 0,
+            water_stress,
+            temperature_max_c: weather.temperature_max_c,
+            temperature_min_c: weather.temperature_min_c,
+            // SC-PLANT's shared legacy field is the historical `radly`
+            // alias; convert exactly once at this source-bound V3 seam.
+            radiation_mj_m2: weather.radiation_mj_m2 / 0.04184,
+            monthly_temperature_max_c: weather.monthly_temperature_max_c,
+            monthly_temperature_min_c: weather.monthly_temperature_min_c,
+            soil_depth_m: weather.soil_depth_m,
+            btemp: value("btemp")?,
+            otemp: value("otemp")?,
+            gddmax: value("gddmax")?,
+            dlai: value("dlai")?,
+            dropfc: value("dropfc")?,
+            decfct: value("decfct")?,
+            spriod: value("spriod")?,
+            bb: value("bb")?,
+            bbb: value("bbb")?,
+            hmax: value("hmax")?,
+            beinp: value("beinp")?,
+            extnct: value("extnct")?,
+            hi: value("hi")?,
+            xmxlai: value("xmxlai")?,
+            rsr: value("rsr")?,
+            rtmmax: value("rtmmax")?,
+            rdmax: value("rdmax")?,
+            et_demand_m: crate::DeferredEtDemand,
+            residue_interception_m: 0.0,
+            plant_tolerance: value("pltol")?,
+        })
+    }
+}
+
+/// Select one actual annual/fallow source crop for the supplied V3 day.  This
+/// is intentionally stricter than the general runner: V3 has no admitted
+/// management-action receiver, so any source action on the day fails closed.
+pub fn select_v3_annual_source_day(
+    management: &ManagementParseOutput,
+    management_ofe_index: usize,
+    source_year: usize,
+    day: u16,
+) -> Result<ManagementParseOutput, HillslopeRuntimeInputError> {
+    let selected = select_management_ofe(management, management_ofe_index)?;
+    let mut candidates = Vec::new();
+    let slot = selected.schedule.slots.get(source_year).ok_or(
+        HillslopeRuntimeInputError::PlProjectionCountOutOfRange {
+            field: "v3.source_year",
+            value: source_year,
+        },
+    )?;
+    {
+        for (crop_offset, yearly_ref) in slot.yearly_refs.iter().copied().enumerate() {
+            let yearly = selected
+                .registries
+                .yearlies
+                .get(yearly_ref.checked_sub(1).ok_or(
+                    HillslopeRuntimeInputError::PlProjectionCountOutOfRange {
+                        field: "v3.yearly_ref",
+                        value: yearly_ref,
+                    },
+                )?)
+                .ok_or(HillslopeRuntimeInputError::PlProjectionCountOutOfRange {
+                    field: "v3.yearly_ref",
+                    value: yearly_ref,
+                })?;
+            let YearlyScenarioData::Cropland(crop) = &yearly.data else {
+                return Err(HillslopeRuntimeInputError::UnsupportedPlManagementOption {
+                    field: "v3.forest",
+                    value: 0,
+                    allowed: "annual/fallow only",
+                });
+            };
+            let YearlyCroplandBranch::AnnualOrFallow(annual) = &crop.branch else {
+                return Err(HillslopeRuntimeInputError::UnsupportedPlManagementOption {
+                    field: "v3.perennial",
+                    value: crop.imngmt,
+                    allowed: "annual/fallow only",
+                });
+            };
+            if !matches!(crop.imngmt, 1 | 3) {
+                return Err(HillslopeRuntimeInputError::UnsupportedPlManagementOption {
+                    field: "v3.imngmt",
+                    value: crop.imngmt,
+                    allowed: "1|3 annual/fallow",
+                });
+            }
+            let active = if annual.jdplt <= annual.jdharv {
+                usize::from(day) >= annual.jdplt && usize::from(day) <= annual.jdharv
+            } else {
+                usize::from(day) >= annual.jdplt || usize::from(day) <= annual.jdharv
+            };
+            if active {
+                let extension_action_day = match &annual.extension {
+                    Some(YearlyAnnualExtension::Herbicide { jdherb }) => {
+                        *jdherb == usize::from(day)
+                    }
+                    Some(YearlyAnnualExtension::Burn { jdburn, .. }) => *jdburn == usize::from(day),
+                    Some(YearlyAnnualExtension::Silage { jdslge }) => *jdslge == usize::from(day),
+                    Some(YearlyAnnualExtension::Cut { jdcut, .. }) => *jdcut == usize::from(day),
+                    Some(YearlyAnnualExtension::Remove { jdmove, .. }) => {
+                        *jdmove == usize::from(day)
+                    }
+                    None => false,
+                };
+                let action_day = annual.jdplt == usize::from(day)
+                    || annual.jdharv == usize::from(day)
+                    || extension_action_day;
+                if action_day {
+                    return Err(HillslopeRuntimeInputError::UnsupportedPlManagementOption {
+                        field: "v3.management_action",
+                        value: usize::from(day),
+                        allowed: "no source action on V3 day",
+                    });
+                }
+                candidates.push((slot.clone(), crop_offset, yearly_ref));
+            }
+        }
+    }
+    if candidates.len() != 1 {
+        return Err(HillslopeRuntimeInputError::PlProjectionCountOutOfRange {
+            field: "v3.unique_active_annual_crop",
+            value: candidates.len(),
+        });
+    }
+    let (mut slot, crop_offset, yearly_ref) =
+        candidates
+            .pop()
+            .ok_or(HillslopeRuntimeInputError::PlProjectionCountOutOfRange {
+                field: "v3.unique_active_annual_crop",
+                value: 0,
+            })?;
+    slot.crop_slots = 1;
+    slot.yearly_refs = vec![yearly_ref];
+    let mut one = selected;
+    one.schedule.rotation_repeats = 1;
+    one.schedule.rotation_years = 1;
+    one.schedule.slots = vec![slot];
+    let _ = crop_offset;
+    Ok(one)
 }
 
 /// Build the strict PL projection for one actual, one-based management OFE.
@@ -87,13 +432,17 @@ pub fn select_management_ofe(
             max_initial_ref: management.registries.initials.len(),
         },
     )?;
-    let initial_ref = *management.schedule.ofe_initial_refs.get(source_index).ok_or(
-        HillslopeRuntimeInputError::ManagementInitialReferenceOutOfRange {
-            ofe_index: management_ofe_index,
-            initial_ref: 0,
-            max_initial_ref: management.registries.initials.len(),
-        },
-    )?;
+    let initial_ref = *management
+        .schedule
+        .ofe_initial_refs
+        .get(source_index)
+        .ok_or(
+            HillslopeRuntimeInputError::ManagementInitialReferenceOutOfRange {
+                ofe_index: management_ofe_index,
+                initial_ref: 0,
+                max_initial_ref: management.registries.initials.len(),
+            },
+        )?;
     let expected_slots = management
         .schedule
         .rotation_repeats
@@ -109,10 +458,12 @@ pub fn select_management_ofe(
         .filter(|slot| slot.ofe_index == source_index)
         .count();
     if selected_slot_count != expected_slots {
-        return Err(HillslopeRuntimeInputError::ManagementScheduleSlotCountMismatch {
-            expected_slots,
-            observed_slots: selected_slot_count,
-        });
+        return Err(
+            HillslopeRuntimeInputError::ManagementScheduleSlotCountMismatch {
+                expected_slots,
+                observed_slots: selected_slot_count,
+            },
+        );
     }
     let mut selected = management.clone();
     selected.topology_count = 1;
@@ -159,6 +510,7 @@ struct PlRuntimeSurfaceBuilder {
         (usize, usize),
         openwepp_input_contract::parsers::management::ForestSurfaceLitterForcing,
     >,
+    native_cropland_residue_seed: Option<DirectNativeCroplandResidueSeed>,
 }
 
 impl PlRuntimeSurfaceBuilder {
@@ -168,6 +520,7 @@ impl PlRuntimeSurfaceBuilder {
             pl_growth_surface: self.growth,
             pl_decomp_surface: self.decomp,
             forest_litter_forcing: self.forest_litter_forcing,
+            native_cropland_residue_seed: self.native_cropland_residue_seed,
         }
     }
 }
@@ -196,6 +549,8 @@ struct InitialSeedProjection {
     /// residue plant) — the `covcal.for`/`init1.for` covers↔mass operand
     /// (GAP-SED-009 closure).
     residue_cover_factor: f64,
+    residue_oratea: f64,
+    residue_orater: f64,
     residue_flattening_factor: f64,
     routing: Option<ManagementRoutingCoefficientExtension>,
 }
@@ -386,6 +741,60 @@ fn project_initial_seed_surfaces(
 
         if ofe_index == 1 {
             insert_primary_initial_seed_aliases(surfaces, landuse, &seed)?;
+            if landuse == 1 {
+                let rspace = if seed.rspace > 0.0 { seed.rspace } else { 1.0 };
+                let width_unbounded = if seed.width > 0.0 {
+                    seed.width
+                } else if seed.rtyp == 1 {
+                    0.15
+                } else if seed.rtyp == 2 {
+                    rspace
+                } else {
+                    return Err(HillslopeRuntimeInputError::PlProjectionFieldOutOfDomain {
+                        field: "rtyp_seed",
+                        slot_index: 0,
+                        crop_slot_index: 0,
+                        value: usize_to_f64("rtyp_seed", seed.rtyp)?,
+                        allowed: "1|2",
+                    });
+                };
+                let width = width_unbounded.min(rspace);
+                let interrill_weight = (rspace - width) / rspace;
+                let inverse_cover = |cover: f64| {
+                    if cover <= 0.0 {
+                        0.0
+                    } else {
+                        -(1.0 - cover.min(0.999)).ln() / seed.residue_cover_factor
+                    }
+                };
+                surfaces.native_cropland_residue_seed = Some(DirectNativeCroplandResidueSeed {
+                    initial_source_index: *initial_ref,
+                    cover_coefficient: seed.residue_cover_factor,
+                    residue_id: u32::try_from(seed.iresd).map_err(|_| {
+                        HillslopeRuntimeInputError::PlProjectionCountOutOfRange {
+                            field: "iresd_seed",
+                            value: seed.iresd,
+                        }
+                    })?,
+                    interrill_mass_kg_m2: inverse_cover(seed.inrcov),
+                    rill_mass_kg_m2: inverse_cover(seed.rilcov),
+                    interrill_weight,
+                    oratea: seed.residue_oratea,
+                    orater: seed.residue_orater,
+                    fact: seed.residue_flattening_factor,
+                    root_mass_kg_m2: seed.sumrtm,
+                    buried_mass_kg_m2: seed.sumsrm,
+                    rtyp: seed.rtyp,
+                    raw_rspace_m: seed.rspace,
+                    raw_width_m: seed.width,
+                    raw_ridge_cover: seed.inrcov,
+                    raw_rill_cover: seed.rilcov,
+                    rspace_m: rspace,
+                    width_m: width,
+                    ridge_cover: seed.inrcov.min(0.999),
+                    rill_cover: seed.rilcov.min(0.999),
+                });
+            }
         }
     }
 
@@ -410,6 +819,10 @@ fn initial_scenario_for_ofe(
     Ok(&management.registries.initials[initial_ref - 1])
 }
 
+#[allow(
+    clippy::similar_names,
+    reason = "Preserve the distinct canonical residue rate names oratea and orater."
+)]
 fn build_initial_seed_projection(
     management: &ManagementParseOutput,
     landuse: usize,
@@ -473,6 +886,18 @@ fn build_initial_seed_projection(
         0,
         residue_plant_cropland.growth_line[3],
     )?;
+    let residue_oratea = validate_projection_non_negative(
+        "residue_oratea",
+        0,
+        0,
+        residue_plant_cropland.residue_line[0],
+    )?;
+    let residue_orater = validate_projection_non_negative(
+        "residue_orater",
+        0,
+        0,
+        residue_plant_cropland.residue_line[1],
+    )?;
 
     Ok(InitialSeedProjection {
         imngmt: initial_data.imngmt,
@@ -494,6 +919,8 @@ fn build_initial_seed_projection(
         sumrtm,
         sumsrm,
         residue_cover_factor,
+        residue_oratea,
+        residue_orater,
         residue_flattening_factor,
         routing: residue_plant_cropland.routing,
     })
@@ -568,6 +995,8 @@ fn build_initial_seed_projection_forest(
         sumrtm,
         sumsrm,
         residue_cover_factor,
+        residue_oratea: 0.0,
+        residue_orater: 0.0,
         // Native litter does not enter cropland FACT custody.
         residue_flattening_factor: 1.0,
         routing: residue_plant.routing,
@@ -2460,6 +2889,33 @@ description 3
                 .contains_key(&BoundarySymbol::from("cancov")),
             "primary cancov state should be present after live-canopy assimilation"
         );
+    }
+
+    #[test]
+    fn canonical_winter_wheat_ofe_one_has_positive_source_bound_initial_biology() {
+        let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/infile/management/canonical_rotation_nonzero_98_4.man");
+        let management = openwepp_input_contract::parsers::management::parse_management_from_path(
+            &fixture,
+            openwepp_input_contract::parsers::management::ParseMode::Strict,
+        )
+        .expect("canonical winter-wheat source parses");
+        let surfaces = build_hillslope_pl_runtime_surfaces_for_management_ofe(&management, 1)
+            .expect("first OFE projection");
+        let state = surfaces
+            .direct_initial_growth_state()
+            .expect("source-bound initial biology");
+        eprintln!(
+            "winter-wheat initial: biomass={:.17} lai={:.17} root_depth_m={:.17} root_mass={:.17} canopy_cover={:.17}",
+            state.live_biomass_kg_m2,
+            state.leaf_area_index,
+            state.root_depth_m,
+            state.root_mass_kg_m2,
+            state.canopy_cover_fraction,
+        );
+        assert!(state.live_biomass_kg_m2 > 0.0);
+        assert!(state.leaf_area_index > 0.0);
+        assert!(state.root_depth_m > 0.0);
     }
 
     #[test]

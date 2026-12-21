@@ -77,3 +77,5 @@ docs/work-packages/20261218-native-vegetated-hillslope-001/**/stderr -whitespace
 # Retain deliberate source-byte mutations used by vegetated restart rejection tests.
 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/cli-custody-r*/*-input-bytes/input.json -whitespace
 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/cli-custody-r*/*-runfile-bytes/case.run -whitespace
+docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r*/custody/*-input-bytes/input.json -whitespace
+docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r*/custody/*-runfile-bytes/case.run -whitespace

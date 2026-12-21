@@ -1,0 +1,17 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "tools/release/check_sc_unit_compliance.py",
+    "--path",
+    "/workdir/openWEPP-ecohydrology-reset/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start": "2026-12-20T23:02:25.290089+00:00",
+  "contracts": {
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "586e9106baccbf23bf002884763e5b67706c111805be28abde99384e6d21fdd1",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "31975e322e2f3779c20e796b12e21ee152f1cf30a8ca3b74dc8d4f783e1e37fc"
+  },
+  "exit": 0,
+  "end": "2026-12-20T23:02:25.337386+00:00",
+  "contracts_unchanged": true
+}

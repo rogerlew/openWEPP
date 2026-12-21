@@ -1,0 +1,37 @@
+{
+  "utc": "2026-12-20T21:24:12.394142+00:00",
+  "classification": "STRUCTURAL SYNTHETIC PROJECTION TEST ONLY; empty synthetic witnesses are not valid V6 runtime records; no native witness or scientific execution claim",
+  "collector_sha256": "ada466946985ee335404a5c82aa52c27f7a2edc105c24030b829f17d9e572885",
+  "oracle_sha256": "377fc217ef337691aad533fb2ef924ba772845ecb6af1d34af7764961260cd5e",
+  "rows": [
+    {
+      "arm": "limited",
+      "day": 1,
+      "source_sha256": "0f23192ca91ee357c62f6bfdd387f2e33acc9df36d803a5047a68f363fcb60e6",
+      "synthetic_mapping_bits_equal": true,
+      "actual_v5_rejected": true
+    },
+    {
+      "arm": "limited",
+      "day": 2,
+      "source_sha256": "f11198b60eed445451d145e7bdb709e8147b3044257328f73a53c120504481ee",
+      "synthetic_mapping_bits_equal": true,
+      "actual_v5_rejected": true
+    },
+    {
+      "arm": "sufficient",
+      "day": 1,
+      "source_sha256": "5d4ea43a292d2ba2898c460888761fdf652c6ce78ad3b28e429fdcefe9328eef",
+      "synthetic_mapping_bits_equal": true,
+      "actual_v5_rejected": true
+    },
+    {
+      "arm": "sufficient",
+      "day": 2,
+      "source_sha256": "882bb97d61862175c2f5b6015f4db99b7b8043fdfa8a09597a7ac86d45665090",
+      "synthetic_mapping_bits_equal": true,
+      "actual_v5_rejected": true
+    }
+  ],
+  "duplicate_and_nonfinite_rejection": true
+}

@@ -361,7 +361,7 @@ impl DirectGrowthStateSurface {
         }
     }
 
-    fn validate(self, field_root: &'static str) -> Result<(), DirectRuntimeError> {
+    pub(crate) fn validate(self, field_root: &'static str) -> Result<(), DirectRuntimeError> {
         validate_nonnegative_direct_m(field_root, self.sumgdd)?;
         validate_nonnegative_direct_m(field_root, self.live_biomass_kg_m2)?;
         validate_nonnegative_direct_m(field_root, self.interception_live_biomass_kg_m2)?;
@@ -1074,6 +1074,47 @@ impl DirectGrowthInputs<f64> {
         self.compute_for_management_class(DirectGrowthManagementClass::Perennial)
     }
 
+    /// Drops only the legacy downstream ET attachment while preserving all
+    /// source-selected biological operands for the native owner.
+    #[must_use]
+    pub const fn defer_et_demand(self) -> DirectGrowthInputs<DeferredEtDemand> {
+        DirectGrowthInputs {
+            active_context: self.active_context,
+            active_action: self.active_action,
+            state_before: self.state_before,
+            planting_day: self.planting_day,
+            harvest_day: self.harvest_day,
+            stop_day: self.stop_day,
+            water_stress: self.water_stress,
+            temperature_max_c: self.temperature_max_c,
+            temperature_min_c: self.temperature_min_c,
+            radiation_mj_m2: self.radiation_mj_m2,
+            monthly_temperature_max_c: self.monthly_temperature_max_c,
+            monthly_temperature_min_c: self.monthly_temperature_min_c,
+            soil_depth_m: self.soil_depth_m,
+            btemp: self.btemp,
+            otemp: self.otemp,
+            gddmax: self.gddmax,
+            dlai: self.dlai,
+            dropfc: self.dropfc,
+            decfct: self.decfct,
+            spriod: self.spriod,
+            bb: self.bb,
+            bbb: self.bbb,
+            hmax: self.hmax,
+            beinp: self.beinp,
+            extnct: self.extnct,
+            hi: self.hi,
+            xmxlai: self.xmxlai,
+            rsr: self.rsr,
+            rtmmax: self.rtmmax,
+            rdmax: self.rdmax,
+            et_demand_m: DeferredEtDemand,
+            residue_interception_m: self.residue_interception_m,
+            plant_tolerance: self.plant_tolerance,
+        }
+    }
+
     fn validate_for_management_class(
         self,
         management_class: DirectGrowthManagementClass,
@@ -1097,9 +1138,113 @@ impl DirectGrowthInputs<f64> {
             self.plant_tolerance,
         ))
     }
+}
 
+/// Result of the shared plant-state calculation before any legacy ET or
+/// interception attachment. Native PMET consumes its post-growth surfaces.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DirectGrowthBiologicalResult {
+    active_context: DirectGrowthActiveContext,
+    active_action: DirectGrowthAction,
+    state_before: DirectGrowthStateSurface,
+    state_after: DirectGrowthStateSurface,
+    water_stress: f64,
+    temperature_stress: f64,
+    regulation_factor: f64,
+    gdd: f64,
+    gddmax_effective: f64,
+    fphu: f64,
+    par: f64,
+    daily_biomass_increment_kg_m2: f64,
+    senescence_biomass_decline_fraction: f64,
+    senescence_canopy_decline_fraction: f64,
+}
+
+impl DirectGrowthBiologicalResult {
+    #[must_use]
+    pub const fn active_context(&self) -> DirectGrowthActiveContext {
+        self.active_context
+    }
+
+    #[must_use]
+    pub const fn active_action(&self) -> DirectGrowthAction {
+        self.active_action
+    }
+
+    #[must_use]
+    pub const fn state_before(&self) -> DirectGrowthStateSurface {
+        self.state_before
+    }
+
+    #[must_use]
+    pub const fn state_after(&self) -> DirectGrowthStateSurface {
+        self.state_after
+    }
+
+    #[must_use]
+    pub const fn water_stress(&self) -> f64 {
+        self.water_stress
+    }
+
+    #[must_use]
+    pub const fn temperature_stress(&self) -> f64 {
+        self.temperature_stress
+    }
+
+    #[must_use]
+    pub const fn regulation_factor(&self) -> f64 {
+        self.regulation_factor
+    }
+
+    #[must_use]
+    pub const fn daily_biomass_increment_kg_m2(&self) -> f64 {
+        self.daily_biomass_increment_kg_m2
+    }
+
+    #[must_use]
+    pub const fn par(&self) -> f64 {
+        self.par
+    }
+
+    /// Attaches no legacy ET or interception operand.  This is the only
+    /// state record accepted by the native hourly transaction after its
+    /// independently selected PMET demand has been sealed.
+    #[must_use]
+    pub const fn into_native_owner_state(self) -> DirectGrowthState {
+        self.attach_legacy_downstream_inputs(0.0, 0.0, 0.0)
+    }
+
+    const fn attach_legacy_downstream_inputs(
+        self,
+        et_demand_m: f64,
+        residue_interception_m: f64,
+        plant_tolerance: f64,
+    ) -> DirectGrowthState {
+        DirectGrowthState {
+            active_context: self.active_context,
+            active_action: self.active_action,
+            state_before: self.state_before,
+            state_after: self.state_after,
+            water_stress: self.water_stress,
+            temperature_stress: self.temperature_stress,
+            regulation_factor: self.regulation_factor,
+            gdd: self.gdd,
+            gddmax_effective: self.gddmax_effective,
+            fphu: self.fphu,
+            par: self.par,
+            daily_biomass_increment_kg_m2: self.daily_biomass_increment_kg_m2,
+            senescence_biomass_decline_fraction: self.senescence_biomass_decline_fraction,
+            senescence_canopy_decline_fraction: self.senescence_canopy_decline_fraction,
+            et_demand_m,
+            residue_interception_m,
+            plant_tolerance,
+        }
+    }
+}
+
+impl<D: Copy> DirectGrowthInputs<D> {
     /// The one biological calculation shared by legacy growth and the native
-    /// owner.  ET/interception/tolerance are deliberately not accepted here:
+    /// owner. ET/interception/tolerance are deliberately not accepted here:
     /// those are legacy R4N attachment operands, not plant-state equations.
     fn compute_biology_for_management_class(
         self,
@@ -1131,54 +1276,23 @@ impl DirectGrowthInputs<f64> {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-struct DirectGrowthBiologicalResult {
-    active_context: DirectGrowthActiveContext,
-    active_action: DirectGrowthAction,
-    state_before: DirectGrowthStateSurface,
-    state_after: DirectGrowthStateSurface,
-    water_stress: f64,
-    temperature_stress: f64,
-    regulation_factor: f64,
-    gdd: f64,
-    gddmax_effective: f64,
-    fphu: f64,
-    par: f64,
-    daily_biomass_increment_kg_m2: f64,
-    senescence_biomass_decline_fraction: f64,
-    senescence_canopy_decline_fraction: f64,
-}
-
-impl DirectGrowthBiologicalResult {
-    fn attach_legacy_downstream_inputs(
-        self,
-        et_demand_m: f64,
-        residue_interception_m: f64,
-        plant_tolerance: f64,
-    ) -> DirectGrowthState {
-        DirectGrowthState {
-            active_context: self.active_context,
-            active_action: self.active_action,
-            state_before: self.state_before,
-            state_after: self.state_after,
-            water_stress: self.water_stress,
-            temperature_stress: self.temperature_stress,
-            regulation_factor: self.regulation_factor,
-            gdd: self.gdd,
-            gddmax_effective: self.gddmax_effective,
-            fphu: self.fphu,
-            par: self.par,
-            daily_biomass_increment_kg_m2: self.daily_biomass_increment_kg_m2,
-            senescence_biomass_decline_fraction: self.senescence_biomass_decline_fraction,
-            senescence_canopy_decline_fraction: self.senescence_canopy_decline_fraction,
-            et_demand_m,
-            residue_interception_m,
-            plant_tolerance,
-        }
-    }
-}
-
 impl DirectGrowthInputs<DeferredEtDemand> {
+    /// Executes the annual/fallow plant-state equations without constructing a
+    /// legacy ET attachment. Native PMET must use this result to obtain its
+    /// post-growth root depth and LAI.
+    pub fn compute_annual_biology(
+        self,
+    ) -> Result<DirectGrowthBiologicalResult, DirectRuntimeError> {
+        self.compute_biology_for_management_class(DirectGrowthManagementClass::AnnualOrFallow)
+    }
+
+    /// Equivalent pure calculation for the selected perennial context.
+    pub fn compute_perennial_biology(
+        self,
+    ) -> Result<DirectGrowthBiologicalResult, DirectRuntimeError> {
+        self.compute_biology_for_management_class(DirectGrowthManagementClass::Perennial)
+    }
+
     pub fn preview_annual_or_fallow(self) -> Result<DirectGrowthStateSurface, DirectRuntimeError> {
         self.compute_state_surface_for_management_class(DirectGrowthManagementClass::AnnualOrFallow)
     }
@@ -2161,5 +2275,31 @@ mod cqr_row6_growth_tests {
                 DirectRuntimeError::NonFiniteDirectValue { field } if field == expected_field
             ));
         }
+    }
+
+    #[test]
+    fn deferred_native_biology_matches_legacy_state_without_et_attachment() {
+        let legacy_inputs = annual_inputs();
+        let legacy = legacy_inputs
+            .compute_annual_or_fallow()
+            .expect("valid legacy growth");
+        let native = legacy_inputs
+            .defer_et_demand()
+            .compute_annual_biology()
+            .expect("same biological calculation");
+        assert_eq!(native.state_before(), legacy.state_before);
+        assert_eq!(native.state_after(), legacy.state_after);
+        assert_eq!(
+            native.water_stress().to_bits(),
+            legacy.water_stress.to_bits()
+        );
+        assert_eq!(
+            native.regulation_factor().to_bits(),
+            legacy.regulation_factor.to_bits()
+        );
+        assert_eq!(
+            native.daily_biomass_increment_kg_m2().to_bits(),
+            legacy.daily_biomass_increment_kg_m2.to_bits()
+        );
     }
 }

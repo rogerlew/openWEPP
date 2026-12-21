@@ -1,0 +1,10 @@
+{
+  "observed_utc": "2026-12-20T22:20:34.685408+00:00",
+  "scope": "Physical closure helper and producer fixed-field capture only; forward reader under implementation, not a whole-source freeze",
+  "files": {
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "11674a6f4e36192a8d5a884242988f080acd0cfd5a30ae7423ccd08a93570287",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "94bdcbd5ffc52cd54865d9bac759ddd97c03fa96a3a008f1597db1b34352d80b",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "8a49fc20c10f2b518d5e2dbfbdc88c1b9372ed087ef12535863c46e5418c2b2e",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "4a050e63da5e85450d6a87fa0c4f727f58fb3c596336d257767985807dd4c94b"
+  }
+}

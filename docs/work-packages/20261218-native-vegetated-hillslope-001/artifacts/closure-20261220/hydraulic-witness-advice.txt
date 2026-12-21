@@ -1,0 +1,644 @@
+Static: named-blocker design advice; NOT independent acceptance.
+Source: /workdir/openWEPP-ecohydrology-reset, HEAD
+823d7442ced6ee59328038b9a86593a600109a6f plus active uncommitted candidate.
+Source writer was active; references are symbols/observed line locations, not a
+frozen final-source review. Ran: no builds, tests, CLI or numerical workflows.
+Only this assigned advice artifact was written. No successor work authorized.
+
+RECOMMENDATION
+
+Use an explicit V6 thermal-endpoint witness for every hour, then reconstruct
+the ORIGINAL native-depth hydraulic plan forward with existing canonical
+helpers. Capture hour-24 scratch immediately before demand and immediately
+before SWU as direct comparisons against that reconstruction. Never derive
+those depths by dividing published mass by 1000. Keep one reconstructed
+NativeDrainageLateralRun across all 24 hours, starting at canonical zero.
+
+This closes missing-operand and arithmetic custody conditional on the original
+thermal evidence. It does NOT, by itself, authenticate an arbitrarily coherently
+rewritten thermal trajectory as the original solver execution. That separate
+limit is material to the final-only recovery claim; see the decision below.
+
+EVIDENCE AND AUTHORITY
+
+Read principal closure decision; continuation-1/hourly-reconstruction-feasibility-final.txt;
+closure-20261220/correctness-review.txt including checkpoint 2; current canonical
+SC-NATIVEPARAM-001 revisions 24/25, checkpoint grammar; SC-NATIVEGROUND-001
+native daily grammar and revision 13 demand/cap/SWU/custody authority. Reviewed
+the accepted-slice statements retained by the current correctness reviewer;
+did not independently rerun the earlier evidence or accept this design.
+Applicable guidance: root/work-package/science AGENTS; Pro role and bounded
+execution standards. Relevant source dependencies remain NG013, SUBHYD023,
+EVAP demand/SWU and WATBAL hourly/receipt authority as routed by NG revision13.
+
+WHAT V5 DOES AND DOES NOT RETAIN
+
+native_daily_sink.rs:616-735 copies most ACTUAL NativeGroundReceipt operands:
+hourly liquid/ice/rain/drain mass and caloric ledger, SW/LW/sensible quadratures,
+top and internal paired conductive postings, soil melt/freeze, and snow contact.
+Its pre_state is thermal_prestate; post_state is TRANSPORT poststate. Neither
+is the thermal endpoint used to anchor the hydraulic plan. An asserted receipt
+ID is a rain/interval identity, not a separate thermal attestation.
+
+Missing original fields are the intermediate litter total/W/I/H/T/capacity
+state and each soil M/H/T (and exactly projected W/I) after thermal advancement
+but before hydraulic/caloric transport. Soil M may be invariant during thermal
+work in this bounded regime, but that does not recover H/T/phase bits. Ledger
+closure does not invert rounded accepted accumulation to recover those bits.
+V5 also omits energy_ownership, top_conduction/internal_conduction diagnostic
+fields, inward snow ledger fields, capacity_contacts and accepted_steps from
+the full receipt; absent fields must not be silently invented for general
+regimes. In the bounded bare vegetated route, ownership and inward snow have
+fixed authoritative values and should be asserted at capture.
+
+NativePmetPlan contains immutable source layer thresholds and Ra plus mutable
+scratch s. Original demand-stage L*=Ra+s is AFTER ingress/percolation, BEFORE
+pore cap. Original pre-SWU L* is AFTER pore cap, drainage, lateral AND top
+saturation. V5 pre_liquid_kg_m2 is the latter L* multiplied by 1000. It cannot
+be used as the former stage, nor can its inverse generally preserve s/L* bits.
+The required executed red control remains outstanding: record actual original
+bits and demonstrate stage mismatch and/or mass-roundtrip mismatch on the
+frozen cases. Static non-invertibility is not a claim that a particular frozen
+scalar has already been measured to lose bits.
+
+PROPOSED CLOSED SCHEMA (FOR CONTRACT-FIRST ADOPTION)
+
+Smallest practical schema avoids duplicating existing receipt operands:
+
+NativeDailySinkV6 = exact V5 root field set, schema unchanged
+"openwepp.native-daily-sink", version literal 6 instead of 5, plus exactly
+hydraulic_witness: HydraulicWitnessV6.
+HydraulicWitnessV6 = {hours:[HydraulicHourV6;24], uptake:UptakeStagesV6}.
+HydraulicHourV6 = {hour_ordinal:u8, interval_id:u64,
+ thermal_post_state:ColumnState, receipt_extra:ThermalReceiptExtraV6,
+ tile_drainage_after_m:f64}.
+UptakeStagesV6 = {hour_ordinal:23, interval_id:u64,
+ demand_scratch_m:[f64;N], pre_swu_scratch_m:[f64;N]}.
+
+ColumnState is the EXACT existing closed NG037 grammar (NG contract:1821):
+{litter:{total_water_kg_m2,capacity_state,liquid_kg_m2,ice_kg_m2,
+ enthalpy_j_m2,temperature_k},
+ soil:[{total_water_kg_m2,liquid_kg_m2,ice_kg_m2,
+ enthalpy_j_m2,temperature_k};N]}.
+Masses are finite nonnegative kg/m2, H finite signed J/m2, T finite K in
+canonical state domain [250,320]; capacity_state is exactly Free|CapacityActive.
+Keep source-ordered arrays, no caller-selected layer indexes. N equals fresh
+source parameter count and EVERY existing state/phase/uptake cardinality.
+
+ThermalReceiptExtraV6 = {energy_ownership:"SeparateLitter",
+ top_conduction_j_m2:f64, internal_conduction_j_m2:[f64;N-1],
+ inward_snow_drain_mass_kg_m2:0, inward_snow_drain_energy_j_m2:0,
+ accepted_steps:u64, capacity_contacts:[CapacityContactV6;K]}.
+CapacityContactV6 = {time_s,bracket_lower_s,bracket_upper_s,
+ residual_kg_m2,certificate_kg_m2,capacity_kg_m2,initial_mass_kg_m2,
+ rate_kg_m2_s,support_s}, all finite binary64 in the named units.
+Residual and rate are signed; mass/certificate/time/support bounds follow
+the existing canonical contact domain. Require ordered request-relative time,
+0<=time_s<=3600, nonnegative brackets with lower<=upper, positive support;
+retain canonical certificate predicates, no new numerical tolerance. K is the
+actual accepted contact count, possibly zero. accepted_steps is a positive
+integer representable by the native counter and subject to canonical profile
+limits. Energy diagnostic fields are signed. This supplement plus the exact
+same-index V5-compatible hourly ledger/faces/phase fields retains the complete
+original NativeGroundReceipt without a second copy of its existing fields.
+
+All added scratch/cumulative depth fields are finite nonnegative binary64 m.
+Float serialization must roundtrip every binary64 bit including signed zero;
+compare original/generated captures with to_bits, not approximate equality.
+Physical admission remains canonical and does not gain new normalization.
+All added objects deny unknown/duplicate/missing/null fields; arrays are dense
+and exact-sized except explicitly variable contacts. Existing inherited edge
+nulls retain their exact old grammar. Reject integer aliases/fractional IDs.
+Hour ordinals are 0..23 ordered once; interval IDs equal fresh request, rain,
+and existing hourly diagnostic IDs, deterministically 24*d+h+1. The uptake ID
+equals hour23's ID. Inherit source/date/run/area/parameter binding from the
+freshly requalified enclosing V6 record, not a new self-asserted digest.
+
+Why no serialized Ra, FCa, ULa, ice-depth or entire capacity structure? They
+are exact forward outputs of the canonical anchor from retained thermal W/I
+and fresh source depths/porosity/R0/FC0. Serializing them adds redundancy, not
+an independent operand. Ra plus original scratch completely represents the
+two hour-24 views. Project both original captured scratch arrays only at the
+actual stages; do not manufacture them later by replay in the emitter.
+
+CAPACITY IS A CHRONOLOGY REQUIREMENT, NOT AN OPAQUE OBJECT
+
+subsurface.rs:1424-1465 defines the complete carried run. Initialize exactly:
+drainage.tile_drainage_m=0 and drainage_target_m=0;
+lateral flow_m,potential_m,target_m,capacity_m,water_yield_m,
+saturated_depth_m,unsaturated_depth_m=0;
+hourly_lateral_carry=[0;24], hourly_saturation_carry=[0;24];
+layer_withdrawal_m=[0;N]. Every field is finite native metres.
+Reconstruct this ONE state through every hourly call. Never initialize it
+from a reported snapshot and never restart it at hour24.
+
+Only tile_drainage_m is read as a PREVIOUS-hour limit on withdrawals:
+remaining=max(source.drainage_capacity_m-tile_drainage_m,0)
+(subsurface.rs:2452). It advances by actual withdrawal, in canonical addition
+order. The proposed after-value per hour is captured from the producer and
+bit-compared against that replay; previous after-value is next before-value,
+first before is exact zero. This detects a producer resetting capacity even
+when late totals cancel. Remaining capacity is recomputed, not separately
+reported. drainage_target and lateral potential/capacity/target/flow and
+per-layer withdrawals are accumulated; the three depth metrics are assigned;
+hourly carry entries are assigned as their flags dictate. These fields are
+not independent unknown inputs and need no public opaque CarriedCapacity.
+Native top-saturation suppresses the legacy saturation-carry writer. The
+reader still runs and validates ALL fields, not only the serialized tile sum.
+
+CAPTURE / READBACK SEAM
+
+00_core_frames.rs:1220-1250 already exposes thermal pre/post and actual receipt.
+native_daily_sink::accumulate can serialize post via the existing state helper
+and thermal_post_soil_phases, capturing from the accepted receipt inventory.
+03_executor::NativeDirectHydraulicHour::advance_and_seal is the hydraulic seam.
+Capture demand scratch after run_native_ingress_percolation and before
+bind_native_demand_and_pore_cap; capture pre-SWU scratch after top_saturation
+inside seal_native_drainage_lateral_and_swu, before swu. Carry those small
+audit arrays in accepted transient receipt evidence, not the persistent frame.
+Capture tile cumulative after the existing tail call. All evidence must follow
+candidate commit/rollback ownership; an unsuccessful candidate publishes none.
+
+Reader sequence:
+1. Complete pure source/material/biology reconstruction first. First hourly
+   prestate equals current validated post-material state; later prestates equal
+   prior transport poststate; next day initial/material joins prior final.
+2. Admit each thermal endpoint with NativeGroundState::validate and canonical
+   project_native_ground_soil_phases; exact-check retained W/I. Reconstruct the
+   actual receipt from same-index existing fields plus receipt_extra. Apply
+   existing closure/thermal_closure per hour and per layer. Compare rain and
+   all source-known forcing/identity/parameters, without deriving integrated
+   thermal quadratures from endpoint fluxes. These are non-solving checks.
+3. Advance NativeWb14Receiver from fresh same-index WB14 witness and retained
+   original floor-drain M/H. Use infiltration METRES + retention METRES for
+   ingress, not published mass/1000.
+4. anchor_native_pmet -> run_native_ingress_percolation -> demand/pore cap ->
+   seal_native_drainage_lateral_and_swu using fresh v3_hydraulic_inputs and one
+   zero-initialized carried tail. Compare captured scratch at both stages and
+   tile after every hour. Compare every produced gross edge in order against
+   existing public transport-edge projections, including plant mass receipts.
+5. Independently reconstruct Ar/TAW, PMET demand and source SWU recurrence from
+   validated native-depth operands and fresh root/LAI/atmosphere/pltol. Preserve
+   canonical association, prior ACTUAL uptake, tiny cutoff, root overlap and
+   stress threshold. Compare complete layer audit, daily Ep and Ws/next seed.
+   Reuse canonical helpers for runtime validation; acceptance oracle must be
+   independent arithmetic, not a second call to producer helper.
+6. Check thermal endpoint -> transport final per-cell M/W/I/H with retained
+   gross postings and thermal/transport phase receipts, under existing bounds.
+   This validates transport receipt consistency, not a replay of caloric ODE.
+
+No thermal advance, integration or caloric transport solver is in this reader.
+Pure forward hydraulic helper reuse must not mint an accepted daily frame or
+run physical owners. It is arithmetic readback of the selected existing method.
+
+AUTHENTICITY LIMIT / PRINCIPAL DECISION
+
+Pure material reconstruction CAN reject coherent material/source/predecessor
+forgeries: those values are deterministic functions of fresh source and joined
+history. That requirement is distinct from authenticating thermal quadratures.
+The latter are integrated results. State caloric membership, canonical phase,
+local closure, request joins and chronological hydraulic consistency do not
+prove their original accepted adaptive trajectory. Tolerances also preclude
+claiming exact original endpoint bits from closure alone.
+
+I found no existing independent externally retained thermal receipt for the
+ordinary no-resume final-only path. supplied_native_runfile.rs has externally
+retained checkpoint-ready digest trust through emit_checkpoint_ready_to and
+resume. Regenerating a daily manifest from its current sink authenticates
+neither against a coherent replacement of both. Reusing checkpoint trust for
+ordinary recovery would conflate the two required paths.
+
+Actionable choice: adopt the above evidence schema and bounded custody tests
+as ORIGINAL producer-capture evidence. The closure decision explicitly demands
+coherent MATERIAL/source mutation rejection and original UPTAKE operand
+consistency; it does not explicitly demand rejection of every coherent wholesale
+replacement of the thermal execution. Do not silently add that stronger
+criterion. The independent correctness reviewer should adjudicate whether
+producer capture from the existing accepted thermal receipt plus these pure
+semantic checks meets the stated receipt authority. Any stronger
+source+public-files-only arbitrary thermal-forgery claim remains unsupported.
+Only if stronger authentication is actually a required acceptance criterion, the smallest
+additional mechanism is a separately retained expected commitment to the
+complete committed daily sink/manifest prefix, supplied independently of the
+mutable output set. Existing digest infrastructure suffices; no PKI/new key
+scheme is needed. It is a PUBLIC-history trust receipt, no native checkpoint
+or restore, but does add an explicit ordinary-retry input and must be adopted
+by the principal and reviewed before implementation. A receipt placed only
+beside the mutable files, or a receipt recomputed on retry, does not close it.
+
+No inspected non-solving certificate is sufficient for the stronger claim:
+capacity contacts certify local numerical contacts, not all accepted thermal
+quadratures; accepted_steps is only a count. Full accepted-step stage evidence
+and method verification would be a substantially different design, not this
+minimum witness. Do not silently promise it as an existing helper solution.
+
+VERSIONS / PRESERVATION
+
+CheckpointV4 should have exactly CheckpointV3's closed fields and literals
+except version:4 and committed_daily:NativeDailySinkV6. Retain Binding,
+runfile/supplied/management/sidecar SHA fields, Hydraulics, committed_day,
+native_midnight_bytes, published consecutive prefix, next_day_seed and
+committed:true. The native byte codec remains NativeVegetatedMidnightV3 if
+its layout is unchanged; wrapper version need not rename that codec. Preserve
+first-midnight restriction, external trusted wrapper digest, cursor/consumed
+IDs/material event/parameter/state/stress joins and atomic rejection. Explicit
+V4 decode/error routing is required. Ordinary recovery calls public history
+validation and does not decode/install native_midnight_bytes.
+
+V5 grammar and protected V1/V2/snow bytes remain frozen. V5-only records lack
+new evidence and cannot acquire V6 final-only qualification by relabeling.
+V6-to-V5 structural projection must be named and separately reviewed if used
+to exercise frozen oracle logic; it is not unchanged raw-byte evidence.
+No persistent-frame fields should be added for these transient audit arrays;
+the actual 15,600-byte bound still needs measurement. No wheat input/oracle
+physics changes. Readback cost and frame size are UNMEASURED here; original
+0.41/0.66-second whole-run wall measurements do not measure this new reader.
+
+REQUIRED FOCUSED CONTROLS
+
+- Retain actual frozen-case V5 stage/roundtrip red evidence, including exact
+  original versus inverse bits and original demand stage versus late V5 stage.
+- Producer-capture identity test against accepted receipt handles, every hour;
+  no reconstruction in capture. Force late candidate failure: no witness leak.
+- Single/paired layer thermal M/H/T/W/I mutations; thermal endpoint/receipt
+  inconsistency; unknown/duplicate fields; wrong hour/interval/N/order;
+  swapped hour/day/source parameters and fixed ownership/snow violations.
+- Demand/pre-SWU scratch mutations separately and paired across layers so
+  reported Ar/Ep/daily totals cancel. Change producer capacity to reset hourly;
+  alter early capacity then compensate later; reconstructed full chronology
+  must reject before publication. Preserve the canonical cutoff/threshold
+  boundary vectors, frozen phase/pore limits and positive-root branches.
+- Coherent material current+predecessor mutations are rejected by fresh pure
+  source reconstruction. Do not label this as arbitrary thermal forgery proof.
+- If independent public-history commitment adopted, coherently rewrite thermal
+  endpoint, receipts, hydraulics, next material state and manifests together;
+  rejection must depend on the independently retained original expectation.
+- Genuine final-only retry: complete consecutive public history, zero thermal
+  and transport solver calls, unchanged daily bytes and one final manifest;
+  invalid/partial/stale/foreign sets fail without writes. Checkpoint restore
+  and its external trust are tested independently, including process loss.
+- Independent arithmetic oracle, V6 closed grammar, affected authority gates,
+  protected controls, full required regression and measured frame bound remain
+  acceptance obligations for the assigned reviewers; none ran in this advice.
+
+Principal next decision: adopt the compact forward-reconstruction schema with
+the explicit bounded semantic scope above, subject to independent correctness
+adjudication of accepted thermal receipt authority. No additional solver or
+trust machinery implementation is recommended in this bounded increment.
+This adviser materially designed the proposal and cannot accept it independently.
+
+------------------------------------------------------------------------
+CORRECTION 1 — 2026-12-20, recorded 22:29 UTC
+Physical-only closure operands supersede the full operational supplement
+
+Static: named-blocker design advice, NOT independent acceptance. No builds,
+tests, numerical workflows or production edits performed. This correction
+supersedes the earlier ThermalReceiptExtraV6/contact schema and any implication
+that public readback can verify original accepted_steps or capacity_contacts.
+The older proposal above remains historical, not current advice.
+
+native_ground.rs:6112–6340 thermal_closure never reads accepted_steps,
+capacity_contacts, top_conduction or internal_conduction. Publishing these
+fields adds assertions that the standalone reader cannot verify. Canonical
+soil_phase evaluation inside closure is not thermal solver replay.
+
+Factor the existing closure body over this physical borrowing view:
+
+NativeGroundThermalClosureOperands<'a> {
+ energy_ownership: NativeGroundEnergyOwnership,
+ snow_contact_out: f64, q_sw: f64, q_lw: f64, sensible: f64,
+ top_litter_debit: f64, top_soil_credit: f64,
+ internal_owner_debits: &'a [f64], internal_receiver_credits: &'a [f64],
+ soil_melt: &'a [f64], soil_freeze: &'a [f64],
+ ledger: &'a NativeGroundLedger
+}
+
+Energy operands are J/m2; phase transfers are kg/m2. NativeGroundLedger holds
+physical transfers, without solver counters or contact records. Preserve the
+existing closure arithmetic association, tolerances and error behavior
+verbatim. Existing thermal_closure(..., &NativeGroundReceipt) delegates by
+borrowing original fields. The public readback adapter constructs only physical
+operands, never a synthetic NativeGroundReceipt with fabricated counters or
+empty contacts. Retain the existing bare-receipt snow-contact guard.
+
+The only physical fields needed beyond V5's retained hourly operands are:
+ThermalReceiptExtraV6 = {
+ energy_ownership:"SeparateLitter",
+ inward_snow_drain_mass_kg_m2:0,
+ inward_snow_drain_energy_j_m2:0
+}.
+Capture/check these against the actual accepted receipt. Fixed values express
+the admitted bare regime; they are not defaults for missing general-regime
+data. Every other operand read by closure already has its inherited hourly
+physical field. Remove the four unused diagnostics and CapacityContactV6 from
+the prospective public grammar.
+
+Before shared closure: validate finite physical scalars, admitted pre/post
+states and parameters, exact N phase and N-1 face cardinalities, and all
+source/hour/receipt joins. Existing closure indexes arrays and assumes
+qualified inputs; it must not become an unchecked public parsing boundary.
+
+Truthful custody boundary:
+- Producer capture proves exact correspondence with its accepted receipt and
+  endpoint via original-handle capture tests.
+- Standalone readback validates canonical state/phase admission, physical
+  closure, source/chronology joins, and exact hydraulic-stage/capacity replay.
+- It does not verify original adaptive counts/contact sequences or authenticate
+  arbitrary coherently replaced thermal histories.
+
+Amend prospective NG052/NP024 to preserve private operational diagnostics and
+remove unsupported standalone count/contact substitution promises. Public
+tests reject these fields as unknown grammar; physical-operand mutation and
+original capture equality tests remain. Focused wrapper/view equivalence tests
+must retain identical success/error results; reader domain/shape rejection
+must precede helper calls. No new authentication or solver mechanism is needed.
+
+------------------------------------------------------------------------
+ADDENDUM 2 — 2026-12-20, recorded 22:29 UTC
+Exact constructor and WB14 mapping seams for the V6 readback session
+
+Static: source inspection/design advice, NOT independent acceptance. Source
+locations refer to the active reset candidate when inspected; no source freeze
+or test execution is claimed. This supplements the earlier generic readback
+sequence with concrete implementation mappings for the assigned sole writer.
+
+1. PERCOLATION / SUBSURFACE SOURCE
+
+supplied_native::v3_hydraulic_inputs, supplied_native.rs:410–465, already returns
+both exact DirectPercolationInputs and DirectSubsurfaceComputeInputs from fresh
+V3 source. Use it once per validated day; successors retain the same qualified
+static references. Do not construct a day frame to obtain these inputs.
+
+The anchor vectors are the pure maps at 03_executor.rs:4768–4793:
+depths_m = percolation.layers[*].depth_m;
+porosities = percolation.layers[*].porosity;
+residuals_m = percolation.layers[*].residual_theta * depth_m;
+field_capacities_m = percolation.layers[*].field_capacity_m.
+Keep multiplication order. Do not substitute WCF availability anchors or derive
+thresholds by inverse conversion of thermal mass. layer_state at
+supplied_native.rs:965 maps the source layer fields without another algorithm.
+
+2. THERMAL PHASES
+
+After inherited source/material validation, reuse local publication helpers:
+parameters = v5_parameters(value["parameters_after"]);
+state = v5_decode_state(hour["thermal_post_state"], &parameters);
+phases = project_native_ground_soil_phases(&state, &parameters).
+v5_decode_state is at supplied_native_publication.rs:1977 and v5_parameters
+at :3688 in the inspected source. Explicitly bit-check retained W/I against
+canonical phases and check physical receipt closure/hourly predecessor joins.
+Use current post-material parameters, not initial litter geometry.
+
+3. ROOT DEMAND
+
+validate_v5_biology_readback at supplied_native_publication.rs:2040 already
+reconstructs post, pltol, qualified PMET source p and atmospheric. Return a
+small validated result containing the root witness instead of discarding those
+values. Extract the literal mapping at supplied_native.rs:573–598 into one
+pub(crate) helper shared with v3_day_packet:
+
+identity = native_identity(&source_day.identity, day_index);
+source_lineage = "v3-sidecar:" + qualified sidecar_sha256;
+root_depth_m = post.root_depth_m; lai = post.leaf_area_index;
+management_pltol = Some(pltol);
+demand = Pmet { eto_mm_day:atmospheric.eto_mm_day,
+                kcb_adjusted:atmospheric.kcb_adjusted, rawp:p.rawp }.
+
+Preserve existing unit-wrapper construction and errors. native_identity is
+private; call it within this supplied-native helper. Do not mint a biological
+seal or execute a day packet merely to obtain this pure mapping. The reader
+already invokes canonical derive_pmet_atmospheric from fresh source/weather
+and independently reconstructed post-growth biology; do not trust unvalidated
+published demand/root inputs.
+
+4. WB14
+
+NativeWb14Receiver and its receipt types are crate-private in
+direct_runtime/runoff/native_wb14_receiver.rs. Keep them private. Expose a narrow
+orchestrator readback wrapper or integrate one receiver into the existing
+NativeHydraulicReadbackSession. Copy the mapping from 03_executor.rs:4733 and
+:4922–4986, not the segmented WB14 algorithm:
+
+- Initialize one NativeWb14Receiver with fresh day.wb14 conductivity, matric
+  potential, storage/depression capacities and NativeWb14DayOrigin::new(day
+  start, day end). Keep it across 24 hours.
+- NativeWb14HourlyReceipt.id = fresh request interval_id;
+  provider/area = fresh run binding; tile/receiver_lineage = fresh WB14 witness;
+  day = source day_index; hour = h;
+  start = fresh request start; end = start + duration, same operation as producer;
+  source_lineage = fresh rain receipt.receiver_lineage;
+  mass/energy = validated thermal ledger drain_mass_out/drain_energy_out.
+  Rainfall itself is NOT the floor-drain receipt.
+- Binding contains that same provider, tile, area, day and receiver_lineage.
+  Call propose_hour(binding,h,vec![receipt]); preserve its returned next receiver.
+- Hydraulic ingress is proposal.infiltration.as_meters() +
+  proposal.retention.as_meters(), never published partition mass divided by1000.
+  Return partition operands as well; compare all public WB14 mass/energy fields
+  with the producer's projection and addition order.
+
+Fresh v3_day_envelope(source,day_index) at supplied_native.rs:814 already
+provides qualified request/rain identities and times. The WB14 witness literal
+at supplied_native.rs:564 can become another shared pure mapping helper.
+
+5. COMPLETE READER OUTPUT AND JOINS
+
+NativeHydraulicReadbackSession/Input/Hour at 03_executor.rs:1000 currently calls
+the canonical hydraulic chain and retains one drainage/lateral run, but its
+result discards most sealed_audit. Return that existing audit or its complete
+layer-uptake/Ep/Ws projection so the reader compares uptake and final stress,
+not only demand, scratch, tile capacity and ordered gross edges. Enforce exact
+source day/lane/hour/interval identities before every call; keep the two
+chronological owners (WB14 and hydraulic tail) for the same 24-hour day.
+
+These are existing source mappings plus narrow exports; they do not duplicate
+hydraulic physics or require thermal replay. Canonical helper arithmetic stays
+in its current owners. Independent review and executed acceptance remain open.
+
+------------------------------------------------------------------------
+ADDENDUM 3 — 2026-12-20, recorded 22:58 UTC
+Checkpoint14: exact hydraulic predictor versus integrated transport endpoint
+
+Static: named scientific/authority contradiction advice; NOT independent
+acceptance. Read primary correctness checkpoint14, the current principal
+closure decision, NG52/NP26, finish_bound_transport_edges, the actual adaptive
+transport implementation and its closure, and inherited V5 endpoint checks.
+Ran: no numerical execution, builds or tests. Only this advice artifact edited.
+
+DECISION
+
+Do not invoke advance_hourly_soil_transport in the public reader. Exact full
+post-transport M/H/T reconstruction is not an existing algebraic hydraulic
+projection. NG52's phrase "canonical reconstructed hydraulic edges/poststate"
+overpromises if interpreted as bit-identical reconstruction of every integrated
+transport endpoint field. Reconcile that prospective wording with explicit
+field-level exact joins and existing canonical physical residual predicates;
+do not weaken the user's actual exact Ar/pre-SWU/uptake/capacity obligations.
+Checkpoint14 identified a real ambiguity and absent checks; it does not justify
+implementing prohibited caloric solver replay or hiding it behind daily counters.
+
+WHY THE RETAINED AGGREGATES ARE INSUFFICIENT FOR FULL EXACTNESS
+
+native_ground.rs::finish_bound_transport_edges calls
+hourly_transport::advance_hourly_soil_transport (~199), which advances adaptive
+lambda pieces, evaluates coarse and two fine proposals, enforces LTE/phase/pore
+guards, and calls soil_inverse (including iterative cold inversion). It is a
+physical solver regardless of whether it constructs a frame or increments the
+existing daily execution counter.
+
+At hourly_transport.rs:1598, M is origin M plus (lambda+dl)*rate.net; H is prior
+stage H plus the per-stage layer increment. Accepted edge energies are summed
+per edge across fine pieces and accepted pieces (~385), independently from the
+sequential updates of layer H. Summing final edge-energy receipts and adding
+them once to the thermal H generally changes floating-point association. It
+cannot recover original H bits. T is then the canonical inverse result at the
+accepted H/M, not a uniquely recoverable bit pattern from bounded caloric
+residuals. Melt/freeze aggregates similarly do not preserve all intermediate
+phase updates. This is why canonical transport_closure (~1722) checks bounded
+residuals rather than bit equality to a reconstructed H.
+
+Even exact final affine mass needs care: checked_layer_rates (~1352) separately
+accumulates incoming/outgoing in edge order and subtracts them. It is not the
+public interleaved signed mass sum. The final accepted fine endpoint uses the
+nested half-step lambda association; the outer controller advances lambda with
+a different association. Do not claim that M0+net is always bit-identical merely
+from the real-arithmetic final lambda=1 identity. A proof/control of the actual
+terminal association is required before making that additional exact promise.
+
+FIELD-LEVEL REQUIRED CHECKS WITHOUT SOLVER REPLAY
+
+1. Exact current obligations remain: original demand/pre-SWU native scratch,
+   per-hour tile capacity, full source-derived uptake/demand/stress audit,
+   ordered hydraulic edge topology and mass, WB14 partitions, fresh source
+   bindings and fixed receipt-extra bits. No rounded mass inverse is allowed.
+2. Litter is copied unchanged by soil transport: compare ALL thermal-endpoint
+   litter fields to public transport-post litter bitwise (total/W/I/H/T plus
+   capacity_state enum). The solver only updates soil in its cloned state.
+3. If the canonical checked transport edge plan is truly empty, the solver's
+   early return copies the complete state. Require exact full soil/litter
+   poststate equality then, and zero transport phase/edge receipts. Do not
+   substitute "net-zero transfer" for empty plan: opposing gross transfers can
+   transport energy and trigger caloric work.
+4. At both retained endpoints, exact-check published soil W/I against canonical
+   phase projection from that endpoint's retained M/T and qualified parameters.
+   Admit H/T using existing NativeGroundState::validate caloric bounds. This
+   is exact phase-cache validation, not exact reconstruction of H/T provenance.
+5. Require exact state-copy chronology: hour poststate to next hour prestate,
+   last poststate to daily final, daily final to next material/input joins,
+   preserving all existing source-material reconstruction.
+6. Separately validate the TRANSPORT-ONLY bridge from thermal_post_state to
+   diagnostics.hourly[h].post_state. Retain ordered actual gross mass/energy
+   receipts and transport_soil_melt/freeze; reconstruct per-layer total water,
+   liquid, ice, H and whole soil-system residuals using the existing canonical
+   transport_closure operand/scaling definitions. Bounds remain mass
+   1e-9+1e-8*sumabs and energy 1e-6+1e-8*sumabs with their precise existing
+   per-layer/system operand sets. No tolerance enlargement or state repair.
+
+Item6 is additional to the inherited combined whole-hour check. Separate
+thermal closure plus a combined thermal+transport residual check does not in
+general prove the separate transport residual meets its own smaller bound;
+opposite stage residuals can cancel. Reuse/factor the existing pure
+transport_closure over a checked physical operand view, keeping its expression
+order and typed failures; also reuse its acceptance predicate. It need not
+call advance_hourly_soil_transport, euler_stage or soil_inverse. Validate shape,
+finite/domain, edge index and original paired receipts before helper indexing.
+
+SPECIFIC PROSPECTIVE AUTHORITY RECONCILIATION
+
+Replace the ambiguous NG52 sentence with an explicit distinction, for example:
+"The public reader bit-compares reconstructed hydraulic stage arrays, carried
+capacity, source-derived demand/uptake/stress and ordered gross-edge identity
+and mass with their retained original values. The inherited hourly post_state
+is the accepted caloric-transport endpoint, not the hydraulic scratch view.
+It validates that endpoint through canonical state/phase admission and separate
+thermal and transport per-layer/system closure using original physical
+operands and existing bounds. Copied litter, canonical phase caches, empty-plan
+identity and chronological state copies are exact joins. No thermal or caloric
+transport solver is run, and bounded closure is not represented as independent
+bit-exact reconstruction of the integrated endpoint."
+
+Align NP26's source/edge/poststate joins and NG052 mutation language with those
+explicit predicates and exposure/tests before implementation changes. Keep
+capture itself exact against the producer's original completed transport and
+thermal receipts. This is a documented correction of an overbroad prospective
+readback promise, not a claim that current source already satisfies every item.
+The original user objective is original uptake input custody and independent
+Ar/SWU/stress, which retains exact forward reconstruction here. No new process
+physics, package, study, authentication mechanism or permission cycle is needed.
+
+LIMIT / ORIGINAL ARITHMETIC WITNESS
+
+A second copy of final H/T, checksum, or final residual does not prove original
+arithmetic. Exact H reconstruction would require the original ordered stage
+updates (or equivalent sufficient accepted arithmetic operands); exact T would
+also require validation of its inverse computation. The current public receipt
+does not retain those. That would expand evidence substantially, and verifying
+the computation risks reintroducing the forbidden physical solver. No such
+witness is necessary for the user's stated uptake-stage objective. If the
+principal retains a distinct full exact integrated-endpoint requirement, record
+it as unmet under current constraints; do not claim this reconciliation meets
+that stronger requirement.
+
+TEST OBLIGATIONS
+
+- Exact joins reject one-bit/signed-zero changes to copied litter and phase
+  caches, chronology, original stage arrays, capacity, edges and uptake audit.
+- Empty checked plan is exact identity; positive opposing gross edges with net
+  zero must not select that shortcut. Producer capture compares the complete
+  real accepted endpoints, including original H/T, before serialization.
+- Nonempty transport: retain per-layer and whole-system independent closure
+  controls, including phase redistribution, unequal layer energy shifts with
+  cancelling daily totals, and opposite thermal/transport residual mutations
+  that pass the combined hourly check but exceed the separate stage bound.
+- Boundary controls verify the unchanged residual predicates and state
+  caloric/pore domains. A coherent tolerance-sized H/T perturbation that meets
+  every explicit predicate is not falsely advertised as necessarily rejected.
+  Retain a named limit control if useful; do not tune tolerances to reject it.
+- Instrument actual thermal and caloric transport entrypoints for ordinary
+  final-only retry; both counts must remain zero. Checking only daily executor
+  counts cannot establish the no-replay requirement.
+- Primary/QA reviewers adjudicate the amended field-level authority and verify
+  implementation/tests. Existing checkpoint14 fixed-zero and error-precedence
+  findings remain separate, unchanged obligations. This adviser cannot provide
+  independent acceptance of this reconciliation.
+
+Implementation seam clarification for Addendum3 (same static inspection):
+hourly_transport.rs::transport_closure (~1722–1869) is already a pure physical
+calculation; the acceptance predicate follows its producer call (~430–458).
+Factor both for reuse; leave advance_hourly_soil_transport and all stepping,
+LTE, localization and soil_inverse calls outside readback.
+
+One minimal closure-edge view preserving existing operand association is:
+TransportClosureEdgeView {
+ donor:Option<usize>, receiver:Option<usize>,
+ gross_mass_kg_m2:f64, receipt_mass_kg_m2:f64,
+ enthalpy_j_m2:f64,
+ donor_debit_enthalpy_j_m2:Option<f64>,
+ receiver_credit_enthalpy_j_m2:Option<f64>
+}.
+The function additionally takes explicit &pre, &post, &parameters, ordered
+edge views, transport_melt:&[f64], transport_freeze:&[f64]. Keep gross_mass and
+receipt_mass separate in the adapter because the current helper uses the former
+in per-layer budgets and the latter in whole-system scales. Admit exact equality
+at the reader boundary; preserve original operands at the producer adapter.
+Project from actual checked Edge and HourlySoilTransportEdgeReceipt in the
+producer. Project from already exact-matched ordered public edge mass/topology
+and retained edge energies/paired postings in the reader. No accepted step
+count, fabricated HourlySoilTransportReport or reconstructed operational receipt
+is required. This is a physical view, not an additional wire schema.
+
+Before closure, enforce endpoint/parameter admission, nonempty N, exact shapes,
+finite and physical domains, positive gross edges, index bounds, no internal
+self-edge, all appropriate optional-posting shapes, exact mass/energy pairing,
+and lineage/source joins. Retain existing external plant credit checks outside
+the soil closure: its external endpoint is intentionally None. The shared
+helper then uses its current independent layer/system scales and phase residuals
+unchanged. Existing internal-energy comparison remains; bitwise public posting
+custody can be stricter at the adapter without changing solver closure math.
+
+Equivalence controls compare the original producer wrapper and new view on
+nonzero ingress/internal/plant-or-other-egress physical receipts, including
+unequal energies and nonzero melt/freeze. Positive controls are actual accepted
+nonempty transport reports and empty-plan identity. Negative controls distinguish
+single-layer failure from cancelling system totals and a transport-only failure
+from a passing combined thermal+transport equation. Reviewers should verify
+operand-scale equality, not merely equal PASS results.

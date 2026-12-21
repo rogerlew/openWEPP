@@ -1,0 +1,4612 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs
+new file mode 100644
+index 000000000..91c9184be
+--- /dev/null
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs
+@@ -0,0 +1,447 @@
++//! Closed public V5 projection of Direct's private material custody.
++//!
++//! This is deliberately a wire DTO, separate from the uppercase private V3
++//! pool grammar.  It is shared by the emitter and V3 restore witness so neither
++//! path can silently retain a smaller material history.
++use super::{
++    DirectNativeMaterialDay, DirectNativeMaterialGenesis, DirectRuntimeError, NativeMaterialPool,
++    NativeMaterialSplitMass,
++};
++use serde::{Deserialize, Serialize};
++
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct MaterialHistoryV5 {
++    pub genesis: MaterialGenesisV5,
++    pub days: Vec<MaterialDayV5>,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct MaterialGenesisV5 {
++    pub management_sha256: String,
++    pub management_ofe_index: usize,
++    pub initial_source_index: usize,
++    pub source_residue_index: u32,
++    pub imodel: u8,
++    pub rtyp: usize,
++    pub raw_rspace_m: f64,
++    pub raw_width_m: f64,
++    pub raw_ridge_cover: f64,
++    pub raw_rill_cover: f64,
++    pub cover_coefficient: f64,
++    pub oratea_per_day: f64,
++    pub orater_per_day: f64,
++    pub fact: f64,
++    pub raw_dead_root_kg_m2: f64,
++    pub raw_buried_kg_m2: f64,
++    pub rspace_m: f64,
++    pub width_m: f64,
++    pub ridge_cover: f64,
++    pub rill_cover: f64,
++    pub interrill_weight: f64,
++    pub dry_density_kg_m3: f64,
++    pub initial_pools: [SplitMassV5; 5],
++}
++#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++#[allow(
++    clippy::struct_field_names,
++    reason = "The fixed V5 wire names retain explicit mass units."
++)]
++pub struct SplitMassV5 {
++    pub total_kg_m2: f64,
++    pub physical_kg_m2: f64,
++    pub numerical_kg_m2: f64,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct MaterialDayV5 {
++    pub identity: MaterialIdentityV5,
++    pub math_implementation_id: String,
++    pub tave_c: f64,
++    pub precipitation_m: f64,
++    pub temperature_factor: f64,
++    pub standing_water_factor: f64,
++    pub wcf_cells: Vec<WcfCellV5>,
++    pub wcf_support_m: f64,
++    pub flat_water_factor: f64,
++    pub operations: Vec<MaterialOperationV5>,
++    pub before: MaterialGeometryV5,
++    pub after: MaterialGeometryV5,
++    pub pre_native: NativeStateV5,
++    pub post_native: NativeStateV5,
++    pub donor_temperature_k: f64,
++    pub reference_temperature_k: f64,
++    pub flat_receiver: FlatReceiverV5,
++    pub buried_receiver: MassReceiverV5,
++    pub root_receiver: MassReceiverV5,
++    pub mass_residual_kg_m2: f64,
++    pub energy_residual_j_m2: f64,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct MaterialIdentityV5 {
++    pub source_id: String,
++    pub provider_id: String,
++    pub tile_id: String,
++    pub area_id: String,
++    pub utc_date: String,
++    pub day_ordinal: u64,
++    pub day_interval_id: u64,
++    pub start_epoch_s: f64,
++    pub end_epoch_s: f64,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct WcfCellV5 {
++    pub layer_index: u32,
++    pub above_residual_liquid_m: f64,
++    pub residual_reference_m: f64,
++    pub residual_theta: f64,
++    pub depth_m: f64,
++    pub frozen_depth_m: f64,
++    pub porosity: f64,
++    pub total_liquid_contribution_m: f64,
++    pub liquid_projection_residual_m: f64,
++}
++#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
++#[serde(rename_all = "snake_case")]
++pub enum MaterialPoolV5 {
++    Standing,
++    Rill,
++    Ridge,
++    Buried,
++    Root,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct MaterialOperationV5 {
++    pub pool: MaterialPoolV5,
++    pub cohort: u8,
++    pub source_residue_index: u32,
++    pub before: SplitMassV5,
++    pub decayed: SplitMassV5,
++    pub floored: SplitMassV5,
++    pub after: SplitMassV5,
++    pub environment: f64,
++    pub rate_per_day: f64,
++    pub fi: f64,
++    pub ps: f64,
++    pub x: f64,
++    pub exp_factor: f64,
++    pub loss_factor: f64,
++    pub total_floor_addition_kg_m2: f64,
++    pub fact: f64,
++    pub fact_debit: SplitMassV5,
++    pub fact_credit: SplitMassV5,
++    pub physical_loss_kg_m2: f64,
++    pub split_residual_kg_m2: f64,
++    pub decay_residual_kg_m2: f64,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct MaterialGeometryV5 {
++    pub physical_flat_mass_kg_m2: f64,
++    pub depth_m: f64,
++    pub dry_mass_kg_m2: f64,
++    pub dry_capacity_j_m2_k: f64,
++    pub density_kg_m3: f64,
++    pub specific_heat_j_kg_k: f64,
++    pub projection_residual_kg_m2: f64,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct NativeStateV5 {
++    pub litter: LitterV5,
++    pub soil: Vec<SoilV5>,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct LitterV5 {
++    pub total_water_kg_m2: f64,
++    pub capacity_state: CapacityStateV5,
++    pub liquid_kg_m2: f64,
++    pub ice_kg_m2: f64,
++    pub enthalpy_j_m2: f64,
++    pub temperature_k: f64,
++}
++#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
++pub enum CapacityStateV5 {
++    Free,
++    CapacityActive,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct SoilV5 {
++    pub total_water_kg_m2: f64,
++    pub liquid_kg_m2: f64,
++    pub ice_kg_m2: f64,
++    pub enthalpy_j_m2: f64,
++    pub temperature_k: f64,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct FlatReceiverV5 {
++    pub kind: String,
++    pub receiver_id: String,
++    pub source_pool_ids: [MaterialPoolV5; 2],
++    pub date: String,
++    pub area_id: String,
++    pub support_id: String,
++    pub mass_kg_m2: f64,
++    pub enthalpy_j_m2: f64,
++    pub consumed: bool,
++}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct MassReceiverV5 {
++    pub kind: String,
++    pub receiver_id: String,
++    pub source_pool_id: MaterialPoolV5,
++    pub date: String,
++    pub area_id: String,
++    pub support_id: String,
++    pub mass_kg_m2: f64,
++    pub consumed: bool,
++}
++
++fn split(x: NativeMaterialSplitMass) -> SplitMassV5 {
++    SplitMassV5 {
++        total_kg_m2: x.total_kg_m2,
++        physical_kg_m2: x.physical_kg_m2,
++        numerical_kg_m2: x.numerical_kg_m2,
++    }
++}
++fn pool(x: NativeMaterialPool) -> MaterialPoolV5 {
++    match x {
++        NativeMaterialPool::Standing => MaterialPoolV5::Standing,
++        NativeMaterialPool::Rill => MaterialPoolV5::Rill,
++        NativeMaterialPool::Ridge => MaterialPoolV5::Ridge,
++        NativeMaterialPool::Buried => MaterialPoolV5::Buried,
++        NativeMaterialPool::Root => MaterialPoolV5::Root,
++    }
++}
++fn native_state(
++    state: &crate::native_ground::NativeGroundState,
++    phases: &[crate::native_ground::NativeGroundSoilPhase],
++) -> Result<NativeStateV5, DirectRuntimeError> {
++    if state.soil.len() != phases.len() {
++        return Err(DirectRuntimeError::DirectDomainViolation {
++            field: "native_material.v5.phase_count",
++        });
++    }
++    let l = &state.litter;
++    let capacity_state = match l.capacity_state {
++        crate::native_ground::NativeGroundCapacityState::Free => CapacityStateV5::Free,
++        crate::native_ground::NativeGroundCapacityState::CapacityActive => {
++            CapacityStateV5::CapacityActive
++        }
++    };
++    Ok(NativeStateV5 {
++        litter: LitterV5 {
++            total_water_kg_m2: l.total_water.as_kg_m2(),
++            capacity_state,
++            liquid_kg_m2: l.liquid.as_kg_m2(),
++            ice_kg_m2: l.ice.as_kg_m2(),
++            enthalpy_j_m2: l.enthalpy.as_j_m2(),
++            temperature_k: l.temperature.as_kelvin(),
++        },
++        soil: state
++            .soil
++            .iter()
++            .zip(phases)
++            .map(|(s, p)| SoilV5 {
++                total_water_kg_m2: s.total_water.as_kg_m2(),
++                liquid_kg_m2: p.liquid.as_kg_m2(),
++                ice_kg_m2: p.ice.as_kg_m2(),
++                enthalpy_j_m2: s.enthalpy.as_j_m2(),
++                temperature_k: s.temperature.as_kelvin(),
++            })
++            .collect(),
++    })
++}
++
++/// Pure, byte-custody projection used by both V5 publication and V3 restore.
++#[allow(
++    clippy::too_many_lines,
++    reason = "One explicit mapping preserves the complete fixed V5 material wire record without changing arithmetic."
++)]
++pub fn project_material_history_v5(
++    genesis: &DirectNativeMaterialGenesis,
++    history: &[DirectNativeMaterialDay],
++) -> Result<MaterialHistoryV5, DirectRuntimeError> {
++    let days = history
++        .iter()
++        .map(|day| -> Result<MaterialDayV5, DirectRuntimeError> {
++            let ordinal = u64::try_from(day.identity.day_index).map_err(|_| {
++                DirectRuntimeError::DirectDomainViolation {
++                    field: "native_material.v5.identity",
++                }
++            })?;
++            let interval =
++                ordinal
++                    .checked_add(1)
++                    .ok_or(DirectRuntimeError::DirectDomainViolation {
++                        field: "native_material.v5.identity",
++                    })?;
++            if day.operations.iter().any(|x| {
++                x.pool != NativeMaterialPool::Standing && x.fact.to_bits() != 1.0_f64.to_bits()
++            }) {
++                return Err(DirectRuntimeError::DirectDomainViolation {
++                    field: "native_material.v5.fact",
++                });
++            }
++            let event = &day.event;
++            let report = &event.report;
++            let ops = day
++                .operations
++                .iter()
++                .map(|x| MaterialOperationV5 {
++                    pool: pool(x.pool),
++                    cohort: x.cohort,
++                    source_residue_index: x.source_residue_index,
++                    before: split(x.before),
++                    decayed: split(x.decayed),
++                    floored: split(x.floored),
++                    after: split(x.after),
++                    environment: x.environment,
++                    rate_per_day: x.rate_per_day,
++                    fi: x.fi,
++                    ps: x.ps,
++                    x: x.x,
++                    exp_factor: x.exp_factor,
++                    loss_factor: x.loss_factor,
++                    total_floor_addition_kg_m2: x.total_floor_addition_kg_m2,
++                    fact: x.fact,
++                    fact_debit: split(x.fact_debit),
++                    fact_credit: split(x.fact_credit),
++                    physical_loss_kg_m2: x.physical_loss_kg_m2,
++                    split_residual_kg_m2: x.split_residual_kg_m2,
++                    decay_residual_kg_m2: x.decay_residual_kg_m2,
++                })
++                .collect();
++            let cells = event
++                .wcf()
++                .cells
++                .iter()
++                .map(|x| WcfCellV5 {
++                    layer_index: x.layer_index,
++                    above_residual_liquid_m: x.above_residual_liquid_m,
++                    residual_reference_m: x.residual_reference_m,
++                    residual_theta: x.residual_theta,
++                    depth_m: x.depth_m,
++                    frozen_depth_m: x.frozen_depth_m,
++                    porosity: x.porosity,
++                    total_liquid_contribution_m: x.total_liquid_contribution_m,
++                    liquid_projection_residual_m: x.liquid_projection_residual_m,
++                })
++                .collect();
++            Ok(MaterialDayV5 {
++                identity: MaterialIdentityV5 {
++                    source_id: day.identity.source_id.clone(),
++                    provider_id: day.identity.provider_id.clone(),
++                    tile_id: day.identity.tile_id.clone(),
++                    area_id: day.identity.area_id.clone(),
++                    utc_date: day.identity.calendar_date.clone(),
++                    day_ordinal: ordinal,
++                    day_interval_id: interval,
++                    start_epoch_s: day.identity.start.as_seconds(),
++                    end_epoch_s: day.identity.end.as_seconds(),
++                },
++                math_implementation_id: "rust-f64-exp-exp_m1-v1".into(),
++                tave_c: f64::midpoint(day.temperature_max_c, day.temperature_min_c),
++                precipitation_m: day.precipitation_m,
++                temperature_factor: day.temperature_factor,
++                standing_water_factor: day.standing_water_factor,
++                wcf_cells: cells,
++                wcf_support_m: 0.20,
++                flat_water_factor: day.flat_water_factor,
++                operations: ops,
++                before: MaterialGeometryV5 {
++                    physical_flat_mass_kg_m2: report.event.source_dry_mass_before_kg_m2,
++                    depth_m: report.depth_before_m,
++                    dry_mass_kg_m2: report.dry_mass_before_kg_m2,
++                    dry_capacity_j_m2_k: report.dry_heat_capacity_before_j_m2_k,
++                    density_kg_m3: report.dry_density_kg_m3,
++                    specific_heat_j_kg_k: report.donor_specific_heat_j_kg_k,
++                    projection_residual_kg_m2: report.dry_mass_before_kg_m2
++                        - report.event.source_dry_mass_before_kg_m2,
++                },
++                after: MaterialGeometryV5 {
++                    physical_flat_mass_kg_m2: report.source_flat_mass_after_kg_m2,
++                    depth_m: report.depth_after_m,
++                    dry_mass_kg_m2: report.dry_mass_after_kg_m2,
++                    dry_capacity_j_m2_k: report.dry_heat_capacity_after_j_m2_k,
++                    density_kg_m3: report.dry_density_kg_m3,
++                    specific_heat_j_kg_k: report.donor_specific_heat_j_kg_k,
++                    projection_residual_kg_m2: report.projection_residual_kg_m2,
++                },
++                pre_native: native_state(&report.prestate, &event.pre_soil_phases)?,
++                post_native: native_state(&report.poststate, &event.post_soil_phases)?,
++                donor_temperature_k: report.donor_temperature_k,
++                reference_temperature_k: 273.15,
++                flat_receiver: FlatReceiverV5 {
++                    kind: "flat_mass_and_sensible_heat".into(),
++                    receiver_id: day.receivers.flat.receiver_id.clone(),
++                    source_pool_ids: [MaterialPoolV5::Rill, MaterialPoolV5::Ridge],
++                    date: report.event.source_date.clone(),
++                    area_id: report.event.area_id.clone(),
++                    support_id: report.event.support_id.clone(),
++                    mass_kg_m2: day.receivers.flat.consumed_mass_kg_m2,
++                    enthalpy_j_m2: day.receivers.flat.signed_enthalpy_j_m2,
++                    consumed: true,
++                },
++                buried_receiver: MassReceiverV5 {
++                    kind: "buried_mass_only".into(),
++                    receiver_id: day.receivers.buried.receiver_id.clone(),
++                    source_pool_id: MaterialPoolV5::Buried,
++                    date: report.event.source_date.clone(),
++                    area_id: report.event.area_id.clone(),
++                    support_id: report.event.support_id.clone(),
++                    mass_kg_m2: day.receivers.buried.consumed_mass_kg_m2,
++                    consumed: true,
++                },
++                root_receiver: MassReceiverV5 {
++                    kind: "root_mass_only".into(),
++                    receiver_id: day.receivers.root.receiver_id.clone(),
++                    source_pool_id: MaterialPoolV5::Root,
++                    date: report.event.source_date.clone(),
++                    area_id: report.event.area_id.clone(),
++                    support_id: report.event.support_id.clone(),
++                    mass_kg_m2: day.receivers.root.consumed_mass_kg_m2,
++                    consumed: true,
++                },
++                mass_residual_kg_m2: report.mass_residual_kg_m2,
++                energy_residual_j_m2: report.energy_residual_j_m2,
++            })
++        })
++        .collect::<Result<Vec<_>, _>>()?;
++    Ok(MaterialHistoryV5 {
++        genesis: MaterialGenesisV5 {
++            management_sha256: genesis.management_sha256.clone(),
++            management_ofe_index: genesis.management_ofe_index,
++            initial_source_index: genesis.initial_source_index,
++            source_residue_index: genesis.residue_id,
++            imodel: genesis.imodel,
++            rtyp: genesis.rtyp,
++            raw_rspace_m: genesis.raw_rspace_m,
++            raw_width_m: genesis.raw_width_m,
++            raw_ridge_cover: genesis.raw_ridge_cover,
++            raw_rill_cover: genesis.raw_rill_cover,
++            cover_coefficient: genesis.cover_coefficient,
++            oratea_per_day: genesis.oratea_per_day,
++            orater_per_day: genesis.orater_per_day,
++            fact: genesis.fact,
++            raw_dead_root_kg_m2: genesis.raw_dead_root_kg_m2,
++            raw_buried_kg_m2: genesis.raw_buried_kg_m2,
++            rspace_m: genesis.rspace_m,
++            width_m: genesis.width_m,
++            ridge_cover: genesis.ridge_cover,
++            rill_cover: genesis.rill_cover,
++            interrill_weight: genesis.interrill_weight,
++            dry_density_kg_m3: genesis.dry_density_kg_m3,
++            initial_pools: genesis.initial_pools.map(split),
++        },
++        days,
++    })
++}
+diff --git a/tests/fixtures/native_supplied/README.md b/tests/fixtures/native_supplied/README.md
+new file mode 100644
+index 000000000..dce32e826
+--- /dev/null
++++ b/tests/fixtures/native_supplied/README.md
+@@ -0,0 +1,30 @@
++# V3 engineering-forcing fixture
++
++`v3_engineering_forcing.json` is a byte-preserved copy of the package's
++`runs/v3-material-exact/input.json` (SHA-256
++`6bd03cef8ab691ebdd9b63ad510f8c06e482ae99d12a6fa04c8284fc7466e581`).
++It is a deterministic Rust unit-test input for V3 biology sealing only.
++
++It is an engineering forcing case, not a scientific acceptance case: it does
++not establish the package's crop/stress/material or calibration acceptance.
++The original package run byte source remains retained unchanged.
++
++## V5 internal-transfer hourly reader fixture
++
++`v5_internal_transfer_hour.json` is the unmodified numeric/content extraction of
++`diagnostics.hourly[0]` from the package's
++`artifacts/continuation-1/internal-transfer-control-r2/native-days/2026121801/lane-000/day-1.json`.
++Only JSON whitespace is reformatted. Fixture SHA-256:
++`c6027cee39812db01212b7b433d49c1a5d388970ee5338b2e5dccd85e9734191`. Source daily SHA-256:
++`9b08bea3a598958d8cfdfb17746d6ce36dac9dc9296f157da6a4c4ed3a117dfb`.
++
++It tests V5 hourly output admission and rejection of compensated internal-edge
++enthalpy changes. Units are explicit in field names (kg/m², J/m², K). The real
++release producer binary SHA-256 is
++`f879923fc7897cefc02a8bd24b36eae04ebfa9962b1cb0177cf68b39f079775d`; its input SHA-256 is
++`b93edf044cf2b50b355421f88c0121b1ebbeeef930d72e337d0b2ecad017a7e5`.
++The supplemental input sets uniform volumetric soil water to0.30 above field
++capacity0.25, with canonical hydraulic caches; the scientific comparison inputs
++remain unchanged. This is a producer/output-parser control, not observed data or
++independent scientific acceptance. Full input, execution and output remain in the
++package. The four-layer first hour contains three nonzero Percolation edges.
+diff --git a/tests/fixtures/native_supplied/v3_engineering_forcing.json b/tests/fixtures/native_supplied/v3_engineering_forcing.json
+new file mode 100644
+index 000000000..b2aed5539
+--- /dev/null
++++ b/tests/fixtures/native_supplied/v3_engineering_forcing.json
+@@ -0,0 +1,3898 @@
++{
++  "schema": "openwepp.supplied-native-ground",
++  "version": 3,
++  "run_binding": {
++    "run_id": 2026121801,
++    "source_id": "preston-mn-p4-cli-1990",
++    "provider_id": "v3-modeled-weather",
++    "tile_id": "ofe-1",
++    "area_id": "ofe-1",
++    "area_m2": 100,
++    "calendar": "proleptic_gregorian_utc",
++    "epoch_utc": "1990-05-05T00:00:00Z"
++  },
++  "lane": {
++    "lane_id": 0
++  },
++  "initial": {
++    "binding": {
++      "run_id": 2026121801,
++      "source_id": "preston-mn-p4-cli-1990",
++      "provider_id": "v3-modeled-weather",
++      "tile_id": "ofe-1",
++      "area_id": "ofe-1",
++      "area_m2": 100,
++      "calendar": "proleptic_gregorian_utc",
++      "epoch_utc": "1990-05-05T00:00:00Z"
++    },
++    "native_parameters": {
++      "litter_depth_m": 0.0013773630116217226,
++      "litter_dry_density_kg_m3": 30,
++      "litter_specific_heat_j_kg_k": 1000,
++      "soil_depth_m": [
++        0.1,
++        0.1
++      ],
++      "soil_porosity": [
++        0.45,
++        0.45
++      ],
++      "soil_solid_heat_capacity_j_m3_k": [
++        2000000.0,
++        2000000.0
++      ],
++      "soil_suction_m": [
++        0.1,
++        0.1
++      ],
++      "soil_b": [
++        4,
++        4
++      ],
++      "soil_solid_k_w_m_k": [
++        2,
++        2
++      ],
++      "soil_dry_k_w_m_k": [
++        0.2,
++        0.2
++      ]
++    },
++    "mass_temperature_seed": {
++      "litter_total_water_kg_m2": 0,
++      "litter_temperature_k": 280,
++      "litter_liquid_fraction_at_freezing": null,
++      "soil_total_water_kg_m2": [
++        25,
++        25
++      ],
++      "soil_temperature_k": [
++        280,
++        280
++      ]
++    },
++    "provenance": {
++      "producer_id": "synthetic",
++      "source_uri": "synthetic://native-a",
++      "method": "declared_assumption",
++      "assumptions": [
++        "synthetic declared assumption"
++      ]
++    }
++  },
++  "hydraulics": {
++    "percolation": {
++      "water_balance_cadence": "hourly",
++      "soil_water_initial_m": 0.05,
++      "reconcile_legacy_soil_water_from_layers": true,
++      "same_pass_infiltration_m": 0,
++      "same_pass_infiltration_lineage": false,
++      "tillage_depth_m": 0,
++      "lane_substeps": 24,
++      "restrictive_layer_enabled": false,
++      "restrictive_layer_conductivity_m_s": 0,
++      "restrictive_layer_thickness_m": 0
++    },
++    "subsurface": {
++      "avg_slope_1": 0.1,
++      "slope_length_m": 1,
++      "lateral_anisotropy_ratio_1": 1,
++      "soil_depth_m": 0.2,
++      "solwpv_mode": 0,
++      "mofe_hourly_carry_arrays_enabled": true,
++      "lane_substeps": 24,
++      "drainage_capacity_m": 0,
++      "drain_enabled": false,
++      "drain_depth_m": 0.4,
++      "drain_spacing_m": 1,
++      "drain_diameter_m": 0.1
++    },
++    "layers": [
++      {
++        "depth_m": 0.1,
++        "porosity_1": 0.45,
++        "residual_theta_1": 0.05,
++        "field_capacity_m": 0.020000000000000004,
++        "upper_limit_m": 0.04000000000000001,
++        "conductivity_m_s": 0.000001,
++        "field_capacity_theta_1": 0.25,
++        "coca_1": 1,
++        "lateral_conductivity_m_s": 0.000001,
++        "theta_m": 0.025,
++        "frozen_depth_m": 0,
++        "frozen_water_m": 0
++      },
++      {
++        "depth_m": 0.1,
++        "porosity_1": 0.45,
++        "residual_theta_1": 0.05,
++        "field_capacity_m": 0.020000000000000004,
++        "upper_limit_m": 0.04000000000000001,
++        "conductivity_m_s": 0.000001,
++        "field_capacity_theta_1": 0.25,
++        "coca_1": 1,
++        "lateral_conductivity_m_s": 0.000001,
++        "theta_m": 0.025,
++        "frozen_depth_m": 0,
++        "frozen_water_m": 0
++      }
++    ],
++    "provenance": {
++      "producer_id": "synthetic",
++      "source_uri": "synthetic://native-a",
++      "method": "declared_assumption",
++      "assumptions": [
++        "synthetic declared assumption"
++      ]
++    }
++  },
++  "days": [
++    {
++      "identity": {
++        "source_id": "preston-mn-p4-cli-1990",
++        "provider_id": "v3-modeled-weather",
++        "tile_id": "ofe-1",
++        "area_id": "ofe-1",
++        "day_ordinal": 0,
++        "utc_date": "1990-05-05",
++        "start_epoch_s": 0,
++        "end_epoch_s": 86400,
++        "day_interval_id": 1
++      },
++      "forcing_source": {
++        "producer_id": "synthetic",
++        "source_uri": "synthetic://native-a",
++        "method": "declared_assumption",
++        "assumptions": [
++          "synthetic declared assumption"
++        ]
++      },
++      "requests": [
++        {
++          "interval_id": 1,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 0,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 2,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 3600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 3,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 7200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 4,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 10800,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 5,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 14400,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 6,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 18000,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 7,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 21600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 8,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 25200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 9,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 28800,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 10,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 32400,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 11,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 36000,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 12,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 39600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 13,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 43200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 14,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 46800,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 15,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 50400,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 16,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 54000,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 17,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 57600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 18,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 61200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 19,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 64800,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 20,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 68400,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 21,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 72000,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 22,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 75600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 23,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 79200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 24,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 82800,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 300,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        }
++      ],
++      "rain_receipts": [
++        {
++          "receipt_id": "r1",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 0,
++          "interval_id": 1,
++          "start_epoch_s": 0,
++          "end_epoch_s": 3600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-1",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r2",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 1,
++          "interval_id": 2,
++          "start_epoch_s": 3600,
++          "end_epoch_s": 7200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-2",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r3",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 2,
++          "interval_id": 3,
++          "start_epoch_s": 7200,
++          "end_epoch_s": 10800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-3",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r4",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 3,
++          "interval_id": 4,
++          "start_epoch_s": 10800,
++          "end_epoch_s": 14400,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-4",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r5",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 4,
++          "interval_id": 5,
++          "start_epoch_s": 14400,
++          "end_epoch_s": 18000,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-5",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r6",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 5,
++          "interval_id": 6,
++          "start_epoch_s": 18000,
++          "end_epoch_s": 21600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-6",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r7",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 6,
++          "interval_id": 7,
++          "start_epoch_s": 21600,
++          "end_epoch_s": 25200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-7",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r8",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 7,
++          "interval_id": 8,
++          "start_epoch_s": 25200,
++          "end_epoch_s": 28800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-8",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r9",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 8,
++          "interval_id": 9,
++          "start_epoch_s": 28800,
++          "end_epoch_s": 32400,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-9",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r10",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 9,
++          "interval_id": 10,
++          "start_epoch_s": 32400,
++          "end_epoch_s": 36000,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-10",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r11",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 10,
++          "interval_id": 11,
++          "start_epoch_s": 36000,
++          "end_epoch_s": 39600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-11",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r12",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 11,
++          "interval_id": 12,
++          "start_epoch_s": 39600,
++          "end_epoch_s": 43200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-12",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r13",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 12,
++          "interval_id": 13,
++          "start_epoch_s": 43200,
++          "end_epoch_s": 46800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-13",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r14",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 13,
++          "interval_id": 14,
++          "start_epoch_s": 46800,
++          "end_epoch_s": 50400,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-14",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r15",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 14,
++          "interval_id": 15,
++          "start_epoch_s": 50400,
++          "end_epoch_s": 54000,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-15",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r16",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 15,
++          "interval_id": 16,
++          "start_epoch_s": 54000,
++          "end_epoch_s": 57600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-16",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r17",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 16,
++          "interval_id": 17,
++          "start_epoch_s": 57600,
++          "end_epoch_s": 61200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-17",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r18",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 17,
++          "interval_id": 18,
++          "start_epoch_s": 61200,
++          "end_epoch_s": 64800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-18",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r19",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 18,
++          "interval_id": 19,
++          "start_epoch_s": 64800,
++          "end_epoch_s": 68400,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-19",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r20",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 19,
++          "interval_id": 20,
++          "start_epoch_s": 68400,
++          "end_epoch_s": 72000,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-20",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r21",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 20,
++          "interval_id": 21,
++          "start_epoch_s": 72000,
++          "end_epoch_s": 75600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-21",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r22",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 21,
++          "interval_id": 22,
++          "start_epoch_s": 75600,
++          "end_epoch_s": 79200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-22",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r23",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 22,
++          "interval_id": 23,
++          "start_epoch_s": 79200,
++          "end_epoch_s": 82800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-23",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r24",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-05",
++          "day_ordinal": 0,
++          "hour_ordinal": 23,
++          "interval_id": 24,
++          "start_epoch_s": 82800,
++          "end_epoch_s": 86400,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-24",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        }
++      ],
++      "wb14": {
++        "identity": {
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "day_ordinal": 0,
++          "utc_date": "1990-05-05",
++          "start_epoch_s": 0,
++          "end_epoch_s": 86400,
++          "day_interval_id": 1
++        },
++        "tile_id": "ofe-1",
++        "receiver_lineage": "wb14",
++        "effective_conductivity_m_s": 0.000001,
++        "matric_potential_m": 0.1,
++        "storage_capacity_m": 0.1,
++        "depression_storage_capacity_m": 0,
++        "provenance": {
++          "producer_id": "synthetic",
++          "source_uri": "synthetic://native-a",
++          "method": "declared_assumption",
++          "assumptions": [
++            "synthetic declared assumption"
++          ]
++        }
++      },
++      "growth_weather": {
++        "temperature_max_c": 18.9,
++        "temperature_min_c": 7.8,
++        "radiation_mj_m2": 16.81768,
++        "monthly_temperature_max_c": [
++          18.9,
++          18.9,
++          18.9,
++          18.9,
++          18.9,
++          18.9,
++          18.9,
++          18.9,
++          18.9,
++          18.9,
++          18.9,
++          18.9
++        ],
++        "monthly_temperature_min_c": [
++          7.8,
++          7.8,
++          7.8,
++          7.8,
++          7.8,
++          7.8,
++          7.8,
++          7.8,
++          7.8,
++          7.8,
++          7.8,
++          7.8
++        ]
++      },
++      "canopy_boundary": {
++        "canopy_provider_id": "modeled-subcanopy-v3",
++        "pai_1": 0.2,
++        "provenance": {
++          "producer_id": "modeled-boundary",
++          "source_uri": "package-v3-protocol",
++          "method": "assumed_for_execution",
++          "assumptions": [
++            "shared water arms"
++          ]
++        }
++      },
++      "pmet_atmosphere": {
++        "sidecar_utf8": "2\nCORN,1.20,0.55,1,default\nWHEAT,1.05,0.45,2,cover\n",
++        "sidecar_sha256": "c1ab053eedca5f4a4df3b05746e3a8660dbe44c00d92b54de60a71789742c8fa",
++        "management_crop_name": "Whe_27068",
++        "sidecar_crop_key": "WHEAT",
++        "latitude_degrees": 44.6,
++        "elevation_m": 300,
++        "dew_point_c": 8,
++        "wind10m_m_s": 3,
++        "provenance": {
++          "producer_id": "modeled-atmosphere",
++          "source_uri": "package-v3-protocol",
++          "method": "assumed_for_execution",
++          "assumptions": [
++            "shared water arms"
++          ]
++        }
++      }
++    },
++    {
++      "identity": {
++        "source_id": "preston-mn-p4-cli-1990",
++        "provider_id": "v3-modeled-weather",
++        "tile_id": "ofe-1",
++        "area_id": "ofe-1",
++        "day_ordinal": 1,
++        "utc_date": "1990-05-06",
++        "start_epoch_s": 86400,
++        "end_epoch_s": 172800,
++        "day_interval_id": 2
++      },
++      "forcing_source": {
++        "producer_id": "synthetic",
++        "source_uri": "synthetic://native-a",
++        "method": "declared_assumption",
++        "assumptions": [
++          "synthetic declared assumption"
++        ]
++      },
++      "requests": [
++        {
++          "interval_id": 25,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 86400,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 26,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 90000,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 27,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 93600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 28,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 97200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 29,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 100800,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 30,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 104400,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 31,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 108000,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 32,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 111600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 33,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 115200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 34,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 118800,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 35,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 122400,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 36,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 126000,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 37,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 129600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 38,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 133200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 39,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 136800,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 40,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 140400,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 41,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 144000,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 42,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 147600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 43,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 151200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 44,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 154800,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 45,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 158400,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 46,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 162000,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 47,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 165600,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "interval_id": 48,
++          "provider_id": "v3-modeled-weather",
++          "area_id": "ofe-1",
++          "start_epoch_s": 169200,
++          "duration_s": 3600,
++          "trace": false,
++          "forcing": {
++            "boundary_temperature_k": 280,
++            "specific_humidity_kg_kg": 0.005,
++            "sw_direct_vis_w_m2": 0,
++            "sw_diffuse_vis_w_m2": 0,
++            "sw_direct_nir_w_m2": 0,
++            "sw_diffuse_nir_w_m2": 0,
++            "lw_down_w_m2": 310,
++            "rain_kg_m2_s": 0,
++            "ground_snow_kg_m2": 0,
++            "terminal_packet": false
++          },
++          "boundary": {
++            "provider_id": "v3-modeled-weather",
++            "area_id": "ofe-1",
++            "pai_1": 0.2,
++            "canopy_provider_id": "modeled-subcanopy-v3",
++            "pressure_pa": 90000,
++            "wind_m_s": 1,
++            "reference_height_m": 2,
++            "displacement_m": 0,
++            "momentum_roughness_m": 0.01,
++            "ground_roughness_m": 0.01,
++            "vis_albedo_1": 0.1,
++            "nir_albedo_1": 0.1,
++            "emissivity_1": 0.96,
++            "neutral": true
++          },
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        }
++      ],
++      "rain_receipts": [
++        {
++          "receipt_id": "r25",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 0,
++          "interval_id": 25,
++          "start_epoch_s": 86400,
++          "end_epoch_s": 90000,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-25",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r26",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 1,
++          "interval_id": 26,
++          "start_epoch_s": 90000,
++          "end_epoch_s": 93600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-26",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r27",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 2,
++          "interval_id": 27,
++          "start_epoch_s": 93600,
++          "end_epoch_s": 97200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-27",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r28",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 3,
++          "interval_id": 28,
++          "start_epoch_s": 97200,
++          "end_epoch_s": 100800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-28",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r29",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 4,
++          "interval_id": 29,
++          "start_epoch_s": 100800,
++          "end_epoch_s": 104400,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-29",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r30",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 5,
++          "interval_id": 30,
++          "start_epoch_s": 104400,
++          "end_epoch_s": 108000,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-30",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r31",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 6,
++          "interval_id": 31,
++          "start_epoch_s": 108000,
++          "end_epoch_s": 111600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-31",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r32",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 7,
++          "interval_id": 32,
++          "start_epoch_s": 111600,
++          "end_epoch_s": 115200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-32",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r33",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 8,
++          "interval_id": 33,
++          "start_epoch_s": 115200,
++          "end_epoch_s": 118800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-33",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r34",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 9,
++          "interval_id": 34,
++          "start_epoch_s": 118800,
++          "end_epoch_s": 122400,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-34",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r35",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 10,
++          "interval_id": 35,
++          "start_epoch_s": 122400,
++          "end_epoch_s": 126000,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-35",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r36",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 11,
++          "interval_id": 36,
++          "start_epoch_s": 126000,
++          "end_epoch_s": 129600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-36",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r37",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 12,
++          "interval_id": 37,
++          "start_epoch_s": 129600,
++          "end_epoch_s": 133200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-37",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r38",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 13,
++          "interval_id": 38,
++          "start_epoch_s": 133200,
++          "end_epoch_s": 136800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-38",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r39",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 14,
++          "interval_id": 39,
++          "start_epoch_s": 136800,
++          "end_epoch_s": 140400,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-39",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r40",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 15,
++          "interval_id": 40,
++          "start_epoch_s": 140400,
++          "end_epoch_s": 144000,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-40",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r41",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 16,
++          "interval_id": 41,
++          "start_epoch_s": 144000,
++          "end_epoch_s": 147600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-41",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r42",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 17,
++          "interval_id": 42,
++          "start_epoch_s": 147600,
++          "end_epoch_s": 151200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-42",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r43",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 18,
++          "interval_id": 43,
++          "start_epoch_s": 151200,
++          "end_epoch_s": 154800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-43",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r44",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 19,
++          "interval_id": 44,
++          "start_epoch_s": 154800,
++          "end_epoch_s": 158400,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-44",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r45",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 20,
++          "interval_id": 45,
++          "start_epoch_s": 158400,
++          "end_epoch_s": 162000,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-45",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r46",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 21,
++          "interval_id": 46,
++          "start_epoch_s": 162000,
++          "end_epoch_s": 165600,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-46",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r47",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 22,
++          "interval_id": 47,
++          "start_epoch_s": 165600,
++          "end_epoch_s": 169200,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-47",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        },
++        {
++          "receipt_id": "r48",
++          "run_id": 2026121801,
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "utc_date": "1990-05-06",
++          "day_ordinal": 1,
++          "hour_ordinal": 23,
++          "interval_id": 48,
++          "start_epoch_s": 169200,
++          "end_epoch_s": 172800,
++          "phase": "liquid_v1",
++          "caloric_profile": "liquid_v1",
++          "rain_rate_kg_m2_s": 0,
++          "mass_kg_m2": 0,
++          "enthalpy_j_m2": 0,
++          "temperature_k": 280,
++          "receiver_lineage": "lineage-48",
++          "provenance": {
++            "producer_id": "synthetic",
++            "source_uri": "synthetic://native-a",
++            "method": "declared_assumption",
++            "assumptions": [
++              "synthetic declared assumption"
++            ]
++          }
++        }
++      ],
++      "wb14": {
++        "identity": {
++          "source_id": "preston-mn-p4-cli-1990",
++          "provider_id": "v3-modeled-weather",
++          "tile_id": "ofe-1",
++          "area_id": "ofe-1",
++          "day_ordinal": 1,
++          "utc_date": "1990-05-06",
++          "start_epoch_s": 86400,
++          "end_epoch_s": 172800,
++          "day_interval_id": 2
++        },
++        "tile_id": "ofe-1",
++        "receiver_lineage": "wb14",
++        "effective_conductivity_m_s": 0.000001,
++        "matric_potential_m": 0.1,
++        "storage_capacity_m": 0.1,
++        "depression_storage_capacity_m": 0,
++        "provenance": {
++          "producer_id": "synthetic",
++          "source_uri": "synthetic://native-a",
++          "method": "declared_assumption",
++          "assumptions": [
++            "synthetic declared assumption"
++          ]
++        }
++      },
++      "growth_weather": {
++        "temperature_max_c": 20,
++        "temperature_min_c": 5,
++        "radiation_mj_m2": 25.27136,
++        "monthly_temperature_max_c": [
++          20,
++          20,
++          20,
++          20,
++          20,
++          20,
++          20,
++          20,
++          20,
++          20,
++          20,
++          20
++        ],
++        "monthly_temperature_min_c": [
++          5,
++          5,
++          5,
++          5,
++          5,
++          5,
++          5,
++          5,
++          5,
++          5,
++          5,
++          5
++        ]
++      },
++      "canopy_boundary": {
++        "canopy_provider_id": "modeled-subcanopy-v3",
++        "pai_1": 0.2,
++        "provenance": {
++          "producer_id": "modeled-boundary",
++          "source_uri": "package-v3-protocol",
++          "method": "assumed_for_execution",
++          "assumptions": [
++            "shared water arms"
++          ]
++        }
++      },
++      "pmet_atmosphere": {
++        "sidecar_utf8": "2\nCORN,1.20,0.55,1,default\nWHEAT,1.05,0.45,2,cover\n",
++        "sidecar_sha256": "c1ab053eedca5f4a4df3b05746e3a8660dbe44c00d92b54de60a71789742c8fa",
++        "management_crop_name": "Whe_27068",
++        "sidecar_crop_key": "WHEAT",
++        "latitude_degrees": 44.6,
++        "elevation_m": 300,
++        "dew_point_c": 8,
++        "wind10m_m_s": 3,
++        "provenance": {
++          "producer_id": "modeled-atmosphere",
++          "source_uri": "package-v3-protocol",
++          "method": "assumed_for_execution",
++          "assumptions": [
++            "shared water arms"
++          ]
++        }
++      }
++    }
++  ],
++  "vegetated": {
++    "management_utf8": "98.4\r\n#\r\n#\r\n#\r\n#\r\n\r\n3 # number of OFE's\r\n30 # (total) years in simulation\r\n\r\n#######################\r\n# Plant Section       #\r\n#######################\r\n\r\n2  # Number of plant scenarios\r\n\r\n\r\nWhe_27068\r\n`Wheat; Winter - for State of Washington\r\nJML, 3-28-01\r\n(null)\r\n1  #landuse\r\nWeppWillSet\r\n5.20000 3.00000 35.00196 3.00000 5.40026 60.00000 0.00000 0.15200 1.00000 0.00640\r\n0.80000 1.00000 0.65000 0.99000 3.00000 1700.00000 0.40000 1.00001\r\n2  # mfo - <non fragile>\r\n0.00850 0.00850 15.00000 0.25000 0.00500 1.49989 0.25000 0.00000 14 0.00000\r\n0.00000 5.00000 0.00000\r\n\r\nBar_9949\r\nBarley using 3 c as base\r\nJML, 3/28/01\r\n(null)\r\n1  #landuse\r\nWeppWillSet\r\n5.20000 3.00000 35.00000 3.00000 6.40000 60.00000 0.00000 0.15200 1.00000 0.00640\r\n0.80000 1.00000 0.65000 0.99000 3.00000 1700.00000 0.42000 1.00000\r\n2  # mfo - <non fragile>\r\n0.00850 0.00850 15.00000 0.25000 0.00500 1.50000 0.25000 0.00000 14 0.00000\r\n0.00000 5.00000 0.00000\r\n\r\n#######################\r\n# Operation Section   #\r\n#######################\r\n\r\n7  # Number of operation scenarios\r\n\r\n\r\nCHISCOSW\r\n`Chisel plow with coulters and sweeps'\r\n(from WEPP distribution database)\r\n\r\n1  #landuse\r\n0.5500 0.3000 0\r\n4 # pcode - other \r\n0.0500 0.3000 0.5500 0.3000 0.0230 1.0000 0.1500 \r\n\r\nHASP\r\n`Harrow-spike tooth'\r\n(from WEPP distribution database)\r\n\r\n1  #landuse\r\n0.3000 0.2000 0\r\n4 # pcode - other \r\n0.0250 0.0500 0.3000 0.2000 0.0150 1.0000 0.0250 \r\n\r\nDRDDO\r\n`Drill with double disk opener'\r\n(from WEPP distribution database)\r\n\r\n1  #landuse\r\n0.3000 0.1000 20\r\n2 # pcode - drill\r\n0.0250 0.2000 0.3000 0.1000 0.0120 0.8500 0.0250 \r\n\r\nCHISELSW\r\n`Chisel plow with sweeps'\r\n(from WEPP distribution database)\r\n\r\n1  #landuse\r\n0.4500 0.2500 0\r\n4 # pcode - other \r\n0.0500 0.3000 0.4500 0.2500 0.0230 1.0000 0.1500 \r\n\r\nFIEL0001\r\n`Field Cultivation'\r\nFrom converted V92.2 file `ANSI1.MAN'\r\nNOTE: MFO values are the min and max of original values.\r\n1  #landuse\r\n0.2500 0.2500 0\r\n4 # pcode - other \r\n0.0250 0.1500 0.2500 0.2500 0.0150 1.0000 0.1000 \r\n\r\nRORRP\r\n`Rodweeder, plain rotary rod'\r\n(from WEPP distribution database)\r\n\r\n1  #landuse\r\n0.4000 0.1000 0\r\n4 # pcode - other \r\n0.0250 0.1300 0.4000 0.1000 0.0100 1.0000 0.0500 \r\n\r\nANHYDISK\r\n`Anhydrous applicator with closing disks'\r\n(from WEPP distribution database)\r\n\r\n1  #landuse\r\n0.6000 0.3500 0\r\n4 # pcode - other \r\n0.0250 0.7500 0.6000 0.3500 0.0130 0.2500 0.0000 \r\n\r\n\r\n\r\n###############################\r\n# Initial Conditions Section  #\r\n###############################\r\n\r\n1  # Number of initial scenarios\r\n\r\n\r\nAft_11389\r\nFor continuous winter wheat, no till.  Wheat was planted Oct 1\r\n90   residue cover\r\n175 mm of rain since last tillage in fall prior\r\n1  #landuse\r\n1.10000 0.20000 90 150 0.00000 0.20000\r\n1 # iresd  <Whe_27068>\r\n1 # mang annual\r\n175.00000 0.02000 0.20000 0.01000 0.00000\r\n1  # rtyp - temporary\r\n0.00000 0.00000 0.10000 0.20000 0.00000\r\n0.40000 0.10000\r\n\r\n\r\n\r\n\r\n############################\r\n# Surface Effects Section  #\r\n############################\r\n\r\n3  # Number of Surface Effects Scenarios\r\n\r\n\r\n#\r\n#   Surface Effects Scenario 1 of 3\r\n#\r\nYear 1\r\nFrom WEPP database\r\nYour name, phone\r\n\r\n1  # landuse  - cropland\r\n1 # ntill - number of operations\r\n  288  # mdate  --- 10 / 15 \r\n  1  # op --- CHISCOSW\r\n      0.050  # depth\r\n      2  # type\r\n\r\n#\r\n#   Surface Effects Scenario 2 of 3\r\n#\r\nYear 2\r\nFrom WEPP database\r\nYour name, phone\r\n\r\n1  # landuse  - cropland\r\n3 # ntill - number of operations\r\n  115  # mdate  --- 4 / 25 \r\n  2  # op --- HASP\r\n      0.050  # depth\r\n      2  # type\r\n  115  # mdate  --- 4 / 25 \r\n  3  # op --- DRDDO\r\n      0.050  # depth\r\n      2  # type\r\n  285  # mdate  --- 10 / 12 \r\n  4  # op --- CHISELSW\r\n      0.050  # depth\r\n      2  # type\r\n\r\n#\r\n#   Surface Effects Scenario 3 of 3\r\n#\r\nYear 3\r\nFrom WEPP database\r\nYour name, phone\r\n\r\n1  # landuse  - cropland\r\n6 # ntill - number of operations\r\n  115  # mdate  --- 4 / 25 \r\n  5  # op --- FIEL0001\r\n      0.050  # depth\r\n      2  # type\r\n  145  # mdate  --- 5 / 25 \r\n  2  # op --- HASP\r\n      0.050  # depth\r\n      2  # type\r\n  176  # mdate  --- 6 / 25 \r\n  6  # op --- RORRP\r\n      0.050  # depth\r\n      2  # type\r\n  206  # mdate  --- 7 / 25 \r\n  6  # op --- RORRP\r\n      0.050  # depth\r\n      2  # type\r\n  237  # mdate  --- 8 / 25 \r\n  6  # op --- RORRP\r\n      0.050  # depth\r\n      2  # type\r\n  268  # mdate  --- 9 / 25 \r\n  7  # op --- ANHYDISK\r\n      0.050  # depth\r\n      2  # type\r\n\r\n\r\n#######################\r\n# Contouring Section  #\r\n#######################\r\n\r\n0  # Number of contour scenarios\r\n\r\n\r\n#######################\r\n# Drainage Section    #\r\n#######################\r\n\r\n0  # Number of drainage scenarios\r\n\r\n\r\n#######################\r\n# Yearly Section      #\r\n#######################\r\n\r\n6  # looper; number of Yearly Scenarios\r\n#\r\n# Yearly scenario 1 of 6\r\n#\r\nYear 1 \r\n\r\n\r\n\r\n1  # landuse <cropland>\r\n1  # plant growth scenario\r\n1  # surface effect scenario\r\n0  # contour scenario\r\n0  # drainage scenario\r\n1 # management <annual>\r\n   227  # harvest date --- 8 / 15\r\n   274  # planting date --- 10 /1\r\n   0.8000  # row width\r\n   6   # residue man - <none>\r\n#\r\n# Yearly scenario 2 of 6\r\n#\r\nYear 2 \r\n\r\n\r\n\r\n1  # landuse <cropland>\r\n1  # plant growth scenario\r\n1  # surface effect scenario\r\n0  # contour scenario\r\n0  # drainage scenario\r\n3 # management <fallow>\r\n   365  # harvest date --- 12 / 31\r\n   228  # planting date --- 8 /16\r\n   0.0000  # row width\r\n   6   # residue man - <none>\r\n#\r\n# Yearly scenario 3 of 6\r\n#\r\nYear 3 \r\n\r\n\r\n\r\n1  # landuse <cropland>\r\n2  # plant growth scenario\r\n2  # surface effect scenario\r\n0  # contour scenario\r\n0  # drainage scenario\r\n1 # management <annual>\r\n   227  # harvest date --- 8 / 15\r\n   115  # planting date --- 4 /25\r\n   1.2000  # row width\r\n   6   # residue man - <none>\r\n#\r\n# Yearly scenario 4 of 6\r\n#\r\nYear 4 \r\n\r\n\r\n\r\n1  # landuse <cropland>\r\n1  # plant growth scenario\r\n2  # surface effect scenario\r\n0  # contour scenario\r\n0  # drainage scenario\r\n3 # management <fallow>\r\n   365  # harvest date --- 12 / 31\r\n   228  # planting date --- 8 /16\r\n   0.0000  # row width\r\n   6   # residue man - <none>\r\n#\r\n# Yearly scenario 5 of 6\r\n#\r\nYear 5 \r\n\r\n\r\n\r\n1  # landuse <cropland>\r\n2  # plant growth scenario\r\n3  # surface effect scenario\r\n0  # contour scenario\r\n0  # drainage scenario\r\n1 # management <annual>\r\n   115  # harvest date --- 4 / 25\r\n   115  # planting date --- 4 /25\r\n   1.2000  # row width\r\n   1   # residue man - <herbicide app>\r\n       115   #  4 / 25\r\n#\r\n# Yearly scenario 6 of 6\r\n#\r\nYear 6 \r\n\r\n\r\n\r\n1  # landuse <cropland>\r\n1  # plant growth scenario\r\n3  # surface effect scenario\r\n0  # contour scenario\r\n0  # drainage scenario\r\n1 # management <annual>\r\n   227  # harvest date --- 8 / 15\r\n   274  # planting date --- 10 /1\r\n   0.8000  # row width\r\n   1   # residue man - <herbicide app>\r\n       115   #  4 / 25\r\n\r\n\r\n#######################\r\n# Management Section  #\r\n#######################\r\n\r\nManage\r\ndescription 1\r\ndescription 2\r\ndescription 3\r\n3   # number of OFE's\r\n    1   # initial condition index\r\n    1   # initial condition index\r\n    1   # initial condition index\r\n10  # rotation repeats\r\n3  # years in rotation\r\n\r\n#\r\n# Rotation 1: year 1 to 3\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n#\r\n# Rotation 2: year 4 to 6\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n#\r\n# Rotation 3: year 7 to 9\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n#\r\n# Rotation 4: year 10 to 12\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n#\r\n# Rotation 5: year 13 to 15\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n#\r\n# Rotation 6: year 16 to 18\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n#\r\n# Rotation 7: year 19 to 21\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n#\r\n# Rotation 8: year 22 to 24\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n#\r\n# Rotation 9: year 25 to 27\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n#\r\n# Rotation 10: year 28 to 30\r\n#\r\n\r\n   2\t#  <plants/yr 1> - OFE: 1>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 2>\r\n      1\t# year index\r\n      2\t# year index\r\n\r\n   2\t#  <plants/yr 1> - OFE: 3>\r\n      1\t# year index\r\n      2\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 2> - OFE: 1>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 2>\r\n      3\t# year index\r\n      4\t# year index\r\n\r\n   2\t#  <plants/yr 2> - OFE: 3>\r\n      3\t# year index\r\n      4\t# year index\r\n#-----------------------------------\r\n   2\t#  <plants/yr 3> - OFE: 1>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 2>\r\n      5\t# year index\r\n      6\t# year index\r\n\r\n   2\t#  <plants/yr 3> - OFE: 3>\r\n      5\t# year index\r\n      6\t# year index\r\n",
++    "management_sha256": "45b9d4e249c8371344c396ec05a9ca24ede4d59d0631e3b1c56907d2a011fd1d",
++    "management_ofe_index": 1,
++    "provenance": {
++      "producer_id": "canonical-management",
++      "source_uri": "tests/fixtures/infile/management/canonical_rotation_nonzero_98_4.man",
++      "method": "parsed-source",
++      "assumptions": [
++        "modeled cold-start date binding"
++      ]
++    }
++  }
++}
+diff --git a/tests/fixtures/native_supplied/v5_internal_transfer_hour.json b/tests/fixtures/native_supplied/v5_internal_transfer_hour.json
+new file mode 100644
+index 000000000..6dca48e76
+--- /dev/null
++++ b/tests/fixtures/native_supplied/v5_internal_transfer_hour.json
+@@ -0,0 +1,213 @@
++{
++  "edges": [
++    {
++      "donor_debit_enthalpy_j_m2": 40617.72459464314,
++      "donor_debit_mass_kg_m2": 0.10416666666666653,
++      "donor_layer": 3,
++      "donor_lineage": "soil-layer:3",
++      "enthalpy_j_m2": 40617.72459464314,
++      "kind": "external_egress",
++      "mass_kg_m2": 0.10416666666666653,
++      "receiver_credit_enthalpy_j_m2": null,
++      "receiver_credit_mass_kg_m2": null,
++      "receiver_lineage": "native-hydraulic-BottomPercolation",
++      "sink": "BottomPercolation"
++    },
++    {
++      "donor_debit_enthalpy_j_m2": 13713.343126069827,
++      "donor_debit_mass_kg_m2": 0.03515866760380008,
++      "donor_layer": 2,
++      "donor_lineage": "native-hydraulic-Percolation-donor:2",
++      "enthalpy_j_m2": 13713.343126069827,
++      "kind": "internal",
++      "mass_kg_m2": 0.03515866760380008,
++      "receiver_credit_enthalpy_j_m2": 13713.343126069827,
++      "receiver_credit_mass_kg_m2": 0.03515866760380008,
++      "receiver_layer": 3,
++      "receiver_lineage": "native-hydraulic-Percolation-receiver:3",
++      "source": "Percolation"
++    },
++    {
++      "donor_debit_enthalpy_j_m2": 13672.890288193204,
++      "donor_debit_mass_kg_m2": 0.034998771125351394,
++      "donor_layer": 1,
++      "donor_lineage": "native-hydraulic-Percolation-donor:1",
++      "enthalpy_j_m2": 13672.890288193204,
++      "kind": "internal",
++      "mass_kg_m2": 0.034998771125351394,
++      "receiver_credit_enthalpy_j_m2": 13672.890288193204,
++      "receiver_credit_mass_kg_m2": 0.034998771125351394,
++      "receiver_layer": 2,
++      "receiver_lineage": "native-hydraulic-Percolation-receiver:2",
++      "source": "Percolation"
++    },
++    {
++      "donor_debit_enthalpy_j_m2": 13759.637439617505,
++      "donor_debit_mass_kg_m2": 0.03499839978546407,
++      "donor_layer": 0,
++      "donor_lineage": "native-hydraulic-Percolation-donor:0",
++      "enthalpy_j_m2": 13759.637439617505,
++      "kind": "internal",
++      "mass_kg_m2": 0.03499839978546407,
++      "receiver_credit_enthalpy_j_m2": 13759.637439617505,
++      "receiver_credit_mass_kg_m2": 0.03499839978546407,
++      "receiver_layer": 1,
++      "receiver_lineage": "native-hydraulic-Percolation-receiver:1",
++      "source": "Percolation"
++    },
++    {
++      "donor_debit_enthalpy_j_m2": 416.13829232966907,
++      "donor_debit_mass_kg_m2": 0.0010584707907390133,
++      "donor_layer": 0,
++      "donor_lineage": "soil-layer:0",
++      "enthalpy_j_m2": 416.13829232966907,
++      "kind": "external_egress",
++      "mass_kg_m2": 0.0010584707907390133,
++      "receiver_credit_enthalpy_j_m2": null,
++      "receiver_credit_mass_kg_m2": null,
++      "receiver_lineage": "native-hydraulic-Lateral",
++      "sink": "Lateral"
++    }
++  ],
++  "hour_ordinal": 0,
++  "internal_owner_debits_j_m2": [
++    25426.833108527066,
++    4227.152903745267,
++    555.0384560147611
++  ],
++  "internal_receiver_credits_j_m2": [
++    -25426.833108527066,
++    -4227.152903745267,
++    -555.0384560147611
++  ],
++  "interval_id": 1,
++  "ledger": {
++    "drain_energy_out_j_m2": 0.0,
++    "drain_mass_out_kg_m2": 0.0,
++    "ice_energy_in_j_m2": 0.0,
++    "ice_energy_out_j_m2": 0.0,
++    "ice_in_kg_m2": 0.0,
++    "ice_out_kg_m2": 0.0,
++    "liquid_energy_in_j_m2": 0.0,
++    "liquid_energy_out_j_m2": 0.0,
++    "liquid_in_kg_m2": 0.0,
++    "liquid_out_kg_m2": 0.0,
++    "litter_freeze_kg_m2": 0.0,
++    "litter_melt_kg_m2": 0.0,
++    "q_lw_j_m2": -97956.41127441713,
++    "q_sw_j_m2": 504590.40000004985,
++    "rain_energy_in_j_m2": 0.0,
++    "rain_mass_in_kg_m2": 0.0,
++    "sensible_j_m2": 290246.2440537307,
++    "vapor_energy_in_j_m2": 0.0,
++    "vapor_energy_out_j_m2": 0.0
++  },
++  "post_state": {
++    "litter": {
++      "capacity_state": "Free",
++      "enthalpy_j_m2": 658.1465131139653,
++      "ice_kg_m2": 0.0,
++      "liquid_kg_m2": 0.0,
++      "temperature_k": 289.13651490723095,
++      "total_water_kg_m2": 0.0
++    },
++    "soil": [
++      {
++        "enthalpy_j_m2": 6659581.093531709,
++        "ice_kg_m2": 0.0,
++        "liquid_kg_m2": 14.963943129423797,
++        "temperature_k": 287.26817763814705,
++        "total_water_kg_m2": 14.963943129423797
++      },
++      {
++        "enthalpy_j_m2": 6604190.927356185,
++        "ice_kg_m2": 0.0,
++        "liquid_kg_m2": 14.999999628660113,
++        "temperature_k": 286.6799828564077,
++        "total_water_kg_m2": 14.999999628660113
++      },
++      {
++        "enthalpy_j_m2": 6586536.161609892,
++        "ice_kg_m2": 0.0,
++        "liquid_kg_m2": 14.999840103521551,
++        "temperature_k": 286.5312338543945,
++        "total_water_kg_m2": 14.999840103521551
++      },
++      {
++        "enthalpy_j_m2": 6556555.1569874035,
++        "ice_kg_m2": 0.0,
++        "liquid_kg_m2": 14.930992000937133,
++        "temperature_k": 286.50472615433563,
++        "total_water_kg_m2": 14.930992000937133
++      }
++    ]
++  },
++  "pre_state": {
++    "litter": {
++      "capacity_state": "Free",
++      "enthalpy_j_m2": 549.6042133671851,
++      "ice_kg_m2": 0.0,
++      "liquid_kg_m2": 0.0,
++      "temperature_k": 286.5,
++      "total_water_kg_m2": 0.0
++    },
++    "soil": [
++      {
++        "enthalpy_j_m2": 6582904.500000004,
++        "ice_kg_m2": 0.0,
++        "liquid_kg_m2": 15.0,
++        "temperature_k": 286.5,
++        "total_water_kg_m2": 15.0
++      },
++      {
++        "enthalpy_j_m2": 6582904.500000004,
++        "ice_kg_m2": 0.0,
++        "liquid_kg_m2": 15.0,
++        "temperature_k": 286.5,
++        "total_water_kg_m2": 15.0
++      },
++      {
++        "enthalpy_j_m2": 6582904.500000004,
++        "ice_kg_m2": 0.0,
++        "liquid_kg_m2": 15.0,
++        "temperature_k": 286.5,
++        "total_water_kg_m2": 15.0
++      },
++      {
++        "enthalpy_j_m2": 6582904.500000004,
++        "ice_kg_m2": 0.0,
++        "liquid_kg_m2": 15.0,
++        "temperature_k": 286.5,
++        "total_water_kg_m2": 15.0
++      }
++    ]
++  },
++  "receipt_id": "r1",
++  "snow_contact_out_j_m2": 0.0,
++  "soil_freeze_kg_m2": [
++    0.0,
++    0.0,
++    0.0,
++    0.0
++  ],
++  "soil_melt_kg_m2": [
++    0.0,
++    0.0,
++    0.0,
++    0.0
++  ],
++  "top_litter_debit_j_m2": 116279.20237213194,
++  "top_soil_credit_j_m2": -116279.20237213194,
++  "transport_soil_freeze_kg_m2": [
++    0.0,
++    0.0,
++    0.0,
++    5.329070518200751e-15
++  ],
++  "transport_soil_melt_kg_m2": [
++    0.0,
++    7.105427357601002e-15,
++    1.7763568394002505e-15,
++    0.0
++  ]
++}

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "bash",
+    "tools/release/check_science_contract_admission.sh",
+    "--base-ref",
+    "823d7442ced6ee59328038b9a86593a600109a6f",
+    "--worktree"
+  ],
+  "start": "2026-12-20T21:59:32.383148+00:00",
+  "contract_sha256": "4add224812bbec6c576486f00644bb7ade6eab324513c2fe14bbfa55c4f01f1f",
+  "exit": 0,
+  "end": "2026-12-20T21:59:32.565263+00:00",
+  "contract_unchanged": true
+}

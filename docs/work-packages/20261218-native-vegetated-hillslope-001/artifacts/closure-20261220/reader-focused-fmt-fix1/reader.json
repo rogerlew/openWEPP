@@ -1,0 +1,26 @@
+{
+  "label": "reader",
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+    "TMPDIR=/workdir/tmp-c1",
+    "tools/dev/heavy",
+    "cargo",
+    "nextest",
+    "run",
+    "-p",
+    "openwepp-runner",
+    "-E",
+    "test(v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink) | test(executes_two_supplied_packets_through_the_native_owner)",
+    "--no-fail-fast",
+    "--success-output",
+    "immediate",
+    "--status-level",
+    "fail"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-20T23:49:50.875899+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-20T23:50:17.423820+00:00"
+}

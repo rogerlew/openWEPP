@@ -1,0 +1,7 @@
+{
+  "base": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "patch": "initial-tested-envelope.patch",
+  "sha256": "7611a7cf9fa981490f327b6c5e0b0bed52dc101826cfdce84070dddb86851e39",
+  "scope": "Seven assigned instrumentation/runfile files only; remaining candidate files retained by prior accepted source cuts",
+  "qualification": "Focused initial slice; V2 fresh process, radiation mutations and renderer mapping still open"
+}

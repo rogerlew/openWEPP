@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+FAIL docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md: 1 issue(s)
+- ordinary-supplied-v6-hydraulic-witness: invalid status prospective

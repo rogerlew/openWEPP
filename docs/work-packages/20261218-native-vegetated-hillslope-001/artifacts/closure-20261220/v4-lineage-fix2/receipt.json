@@ -1,0 +1,45 @@
+{
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "head": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "scope": "V4 qualified endpoint snow adapter and shared native-daily snow wire projection",
+  "source_before": {
+    "supplied_native_publication.rs_sha256": "36e10729d053c8fb4458881850cdbe106fd7f66ff22252cbea36aa27b8c35a73"
+  },
+  "source_final_sha256": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "3729d5b194ac08b2b478fb2e0748582e1a03c4cff390c1361506be2a8641e6be",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "2dfc3d5d3542da89179e4953ac721f90b0c4e4fb36620ac15270b64d10a8b15f",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "05b783d90ec3f8851fabb628c3bb8be381e11d12498cdfdd7ce7e5a6ba527d98",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "a12bad41d6a8cf8a463ddc9eebfbf9c032635f918caae801d8a48cc2dadd9d53"
+  },
+  "source_patch_sha256": "d106dcacd26369c9c654a250aaed0dc30dea7b482a9e2f90e9ca844634ef1c95",
+  "commands": [
+    {
+      "argv": "env TMPDIR=/workdir/tmp-c1 tools/dev/develop env TMPDIR=/workdir/tmp-c1 CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery cargo fmt --check",
+      "exit": 0,
+      "log": "fmt-check-final.log"
+    },
+    {
+      "argv": "env TMPDIR=/workdir/tmp-c1 tools/dev/develop env TMPDIR=/workdir/tmp-c1 CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery tools/dev/heavy cargo nextest run -p openwepp-runner --lib shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases",
+      "exit": 0,
+      "result": "1 test passed; 374 skipped",
+      "log": "positive-zero-adapter-final.nextest.log"
+    },
+    {
+      "argv": "env TMPDIR=/workdir/tmp-c1 tools/dev/develop env TMPDIR=/workdir/tmp-c1 CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery tools/dev/heavy cargo nextest run -p openwepp-runner --lib hillslope::supplied_native_publication::tests",
+      "exit": 0,
+      "result": "42 tests passed; 333 skipped",
+      "log": "publication-module-final.nextest.log"
+    },
+    {
+      "argv": "env TMPDIR=/workdir/tmp-c1 tools/dev/develop env TMPDIR=/workdir/tmp-c1 CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery tools/dev/heavy cargo clippy -p openwepp-hillslope-orchestrator -p openwepp-hillslope-output --all-targets -- -D warnings",
+      "exit": 0,
+      "log": "orchestrator-output-clippy.log"
+    }
+  ],
+  "preserved_failed_attempt": {
+    "exit": 100,
+    "log": "positive-zero-adapter.nextest.log",
+    "failure": "test asserted age_days with as_u64; canonical wire serializes the f64 field"
+  },
+  "evidence_limits": "The R5 Null common trace remains the integration witness. Positive and Zero controls exercise only qualified-source admission plus the shared pure wire projector; they do not claim a positive common-clock physical trajectory."
+}

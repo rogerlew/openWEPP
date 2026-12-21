@@ -138,6 +138,7 @@ pub(crate) struct PmetDemand {
 pub(crate) struct SwuProposal {
     view: AnchoredHydraulicView,
     uptake_m: Vec<f64>,
+    audit_layers: Vec<NativePmetLayerUptakeAudit>,
     ep_m: f64,
     ws: f64,
 }
@@ -145,7 +146,7 @@ pub(crate) struct SwuProposal {
 /// Read-only selected results retained by the sealed plan.  These are source
 /// planning outputs, not a second calculation for Direct audit publication.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct NativePmetSealedAudit {
+pub struct NativePmetSealedAudit {
     pub(crate) hour: u8,
     pub(crate) demand_branch: &'static str,
     pub(crate) demand_m: f64,
@@ -157,6 +158,108 @@ pub(crate) struct NativePmetSealedAudit {
     pub(crate) rawp: Option<f64>,
     pub(crate) ep_m: Option<f64>,
     pub(crate) ws: Option<f64>,
+    pub(crate) uptake: Vec<NativePmetLayerUptakeAudit>,
+}
+
+/// Immutable hour-24 SWU operands and outcome retained from the one actual
+/// proposal.  This is audit custody, never a second uptake calculation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativePmetLayerUptakeAudit {
+    pub layer_index: usize,
+    pub root_overlap_m: f64,
+    pub pre_liquid_kg_m2: f64,
+    pub pre_ice_kg_m2: f64,
+    pub residual_water_m: f64,
+    pub field_capacity_m: f64,
+    pub upper_limit_m: f64,
+    pub potential_uptake_m: f64,
+    pub actual_uptake_m: f64,
+}
+
+impl NativePmetSealedAudit {
+    #[must_use]
+    pub const fn hour(&self) -> u8 {
+        self.hour
+    }
+    #[must_use]
+    pub const fn demand_m(&self) -> f64 {
+        self.demand_m
+    }
+    #[must_use]
+    pub const fn root_depth_m(&self) -> Option<f64> {
+        self.root_depth_m
+    }
+    #[must_use]
+    pub const fn lai(&self) -> Option<f64> {
+        self.lai
+    }
+    #[must_use]
+    pub const fn management_pltol(&self) -> Option<f64> {
+        self.management_pltol
+    }
+    #[must_use]
+    pub const fn eto_mm_day(&self) -> Option<f64> {
+        self.eto_mm_day
+    }
+    #[must_use]
+    pub const fn kcb_adjusted(&self) -> Option<f64> {
+        self.kcb_adjusted
+    }
+    #[must_use]
+    pub const fn rawp(&self) -> Option<f64> {
+        self.rawp
+    }
+    #[must_use]
+    pub const fn ep_m(&self) -> Option<f64> {
+        self.ep_m
+    }
+    #[must_use]
+    pub const fn water_stress(&self) -> Option<f64> {
+        self.ws
+    }
+    #[must_use]
+    pub fn uptake(&self) -> &[NativePmetLayerUptakeAudit] {
+        &self.uptake
+    }
+}
+
+impl NativePmetLayerUptakeAudit {
+    #[must_use]
+    pub const fn layer_index(&self) -> usize {
+        self.layer_index
+    }
+    #[must_use]
+    pub const fn root_overlap_m(&self) -> f64 {
+        self.root_overlap_m
+    }
+    #[must_use]
+    pub const fn pre_liquid_kg_m2(&self) -> f64 {
+        self.pre_liquid_kg_m2
+    }
+    #[must_use]
+    pub const fn pre_ice_kg_m2(&self) -> f64 {
+        self.pre_ice_kg_m2
+    }
+    #[must_use]
+    pub const fn residual_water_m(&self) -> f64 {
+        self.residual_water_m
+    }
+    #[must_use]
+    pub const fn field_capacity_m(&self) -> f64 {
+        self.field_capacity_m
+    }
+    #[must_use]
+    pub const fn upper_limit_m(&self) -> f64 {
+        self.upper_limit_m
+    }
+    #[must_use]
+    pub const fn potential_uptake_m(&self) -> f64 {
+        self.potential_uptake_m
+    }
+    #[must_use]
+    pub const fn actual_uptake_m(&self) -> f64 {
+        self.actual_uptake_m
+    }
 }
 
 /// Caller-supplied immutable identity for one hourly hydraulic proposal.
@@ -421,6 +524,16 @@ impl NativePmetPlan {
         Ok(self.view.scratch_m())
     }
 
+    /// Original native-depth storage after drainage/lateral/top saturation and
+    /// before the optional hour-24 root withdrawal.
+    pub(crate) fn saturated_scratch_m(
+        &self,
+        identity: NativePmetPlanId,
+    ) -> Result<&[f64], NativePmetError> {
+        self.require(identity, NativePmetStage::Saturated)?;
+        Ok(self.view.scratch_m())
+    }
+
     pub(crate) fn capped_upward_edges_m(
         &self,
         identity: NativePmetPlanId,
@@ -548,6 +661,7 @@ impl NativePmetPlan {
             rawp: Some(demand.rawp),
             ep_m: None,
             ws: None,
+            uptake: Vec::new(),
         });
         next.root = Some(root);
         next.stage = NativePmetStage::DemandBound;
@@ -582,6 +696,7 @@ impl NativePmetPlan {
             rawp: None,
             ep_m: None,
             ws: None,
+            uptake: Vec::new(),
         });
         next.root = Some(root);
         next.stage = NativePmetStage::DemandBound;
@@ -613,6 +728,7 @@ impl NativePmetPlan {
             rawp: None,
             ep_m: None,
             ws: None,
+            uptake: Vec::new(),
         });
         next.stage = NativePmetStage::DemandBound;
         Ok(next)
@@ -703,6 +819,7 @@ impl NativePmetPlan {
             })?;
             audit.ep_m = Some(swu.ep_m);
             audit.ws = Some(swu.ws);
+            audit.uptake.clone_from(&swu.audit_layers);
         }
         next.stage = NativePmetStage::RootWithdrawn;
         Ok(next)
@@ -800,10 +917,9 @@ impl AnchoredHydraulicView {
         &self.upper_limit_anchors_m
     }
     fn residual_m(&self) -> Vec<f64> {
-        self.layers
-            .iter()
-            .map(|layer| layer.residual.as_meters())
-            .collect()
+        // R0 remains on `layers`; hydraulic scratch must receive the actual
+        // availability anchor Ra=min(L0,R0), never the immutable threshold.
+        self.anchors_m.clone()
     }
     fn ice_m(&self) -> Result<Vec<f64>, NativePmetError> {
         self.layers
@@ -1010,6 +1126,7 @@ impl AnchoredHydraulicView {
         let effective_root = root_depth(root, &self.layers)?;
         let mut next = self.clone();
         let mut uptake_m = vec![0.0; self.layers.len()];
+        let mut audit_layers = Vec::with_capacity(self.layers.len());
         let mut actual = 0.0;
         let mut upper = 0.0;
         if effective_root > 0.0 && demand_m > 0.0 {
@@ -1027,6 +1144,11 @@ impl AnchoredHydraulicView {
                     WB17_SWU_UOB,
                 )?;
                 let potential = subtract("SWU prior actual", b, actual)?;
+                // This is the canonical hour-24 pre-SWU stage, after the
+                // earlier pore-cap/drain/lateral/top stages have updated the
+                // working view.  The immutable anchored layer liquid is not
+                // the publication prestate.
+                let pre_liquid_kg_m2 = next.liquid_m(index)? * LIQUID_WATER_DENSITY_KG_M3;
                 let available = next.plant_available_at(index)?;
                 let rplant = next.liquid_m(index)?.min(layer.residual.as_meters());
                 let ulplant = subtract(
@@ -1051,8 +1173,38 @@ impl AnchoredHydraulicView {
                     uptake_m[index] = uptake;
                     actual = add("SWU actual", actual, uptake)?;
                 }
+                audit_layers.push(NativePmetLayerUptakeAudit {
+                    layer_index: index,
+                    root_overlap_m: g - upper,
+                    pre_liquid_kg_m2,
+                    pre_ice_kg_m2: layer.ice.as_kg_m2(),
+                    residual_water_m: layer.residual.as_meters(),
+                    field_capacity_m: layer.field_capacity.as_meters(),
+                    upper_limit_m: layer.upper_limit.as_meters(),
+                    potential_uptake_m: potential,
+                    actual_uptake_m: uptake_m[index],
+                });
                 upper = lower;
             }
+        }
+        // V5 publishes one aligned audit record for every qualified layer.
+        // Layers below the root domain are not proposals and therefore retain
+        // zero overlap/potential/actual; their working-view prestate is
+        // unchanged by SWU.
+        while audit_layers.len() < self.layers.len() {
+            let index = audit_layers.len();
+            let layer = &self.layers[index];
+            audit_layers.push(NativePmetLayerUptakeAudit {
+                layer_index: index,
+                root_overlap_m: 0.0,
+                pre_liquid_kg_m2: next.liquid_m(index)? * LIQUID_WATER_DENSITY_KG_M3,
+                pre_ice_kg_m2: layer.ice.as_kg_m2(),
+                residual_water_m: layer.residual.as_meters(),
+                field_capacity_m: layer.field_capacity.as_meters(),
+                upper_limit_m: layer.upper_limit.as_meters(),
+                potential_uptake_m: 0.0,
+                actual_uptake_m: 0.0,
+            });
         }
         let ws = if demand_m <= WB11_ZERO_THRESHOLD {
             1.0
@@ -1062,6 +1214,7 @@ impl AnchoredHydraulicView {
         Ok(SwuProposal {
             view: next,
             uptake_m,
+            audit_layers,
             ep_m: actual,
             ws,
         })

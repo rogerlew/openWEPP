@@ -1,0 +1,100 @@
+{
+  "base": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "head_after": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "source_and_index_stable": true,
+  "commands": [
+    {
+      "label": "fmt",
+      "argv": [
+        "tools/dev/develop",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:48:19.089859+00:00",
+      "exit": 1,
+      "end_utc": "2026-12-20T23:48:21.999051+00:00"
+    },
+    {
+      "label": "core",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+        "TMPDIR=/workdir/tmp-c1",
+        "tools/dev/heavy",
+        "cargo",
+        "nextest",
+        "run",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "-E",
+        "test(native_ground::tests::v6_) | test(native_ground::hourly_transport::tests::)",
+        "--no-fail-fast",
+        "--success-output",
+        "immediate",
+        "--status-level",
+        "fail"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:48:21.999253+00:00",
+      "exit": 0,
+      "end_utc": "2026-12-20T23:48:23.455190+00:00"
+    },
+    {
+      "label": "reader",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+        "TMPDIR=/workdir/tmp-c1",
+        "tools/dev/heavy",
+        "cargo",
+        "nextest",
+        "run",
+        "-p",
+        "openwepp-runner",
+        "-E",
+        "test(v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink) | test(executes_two_supplied_packets_through_the_native_owner)",
+        "--no-fail-fast",
+        "--success-output",
+        "immediate",
+        "--status-level",
+        "fail"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:48:23.455407+00:00",
+      "exit": 0,
+      "end_utc": "2026-12-20T23:48:51.529845+00:00"
+    },
+    {
+      "label": "clippy",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+        "TMPDIR=/workdir/tmp-c1",
+        "tools/dev/heavy",
+        "cargo",
+        "clippy",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "-p",
+        "openwepp-hillslope-output",
+        "-p",
+        "openwepp-runner",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-20T23:48:51.530035+00:00",
+      "exit": 0,
+      "end_utc": "2026-12-20T23:49:04.185791+00:00"
+    }
+  ]
+}

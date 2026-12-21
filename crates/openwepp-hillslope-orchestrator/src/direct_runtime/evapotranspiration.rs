@@ -351,8 +351,9 @@ impl DirectDayFrame {
                     .layer_state_after_root_uptake
                     .clone(),
             };
-        self.evapotranspiration_compute_shadow_projection =
-            Some(evapotranspiration_compute_shadow_projection.clone());
+        self.evapotranspiration_compute_shadow_projection = Some(Box::new(
+            evapotranspiration_compute_shadow_projection.clone(),
+        ));
         DIRECT_AUDIT.record_shadow_projection();
         // Event construction clones six layer Vecs; build it only when the
         // trace sink is configured.
@@ -618,6 +619,125 @@ pub struct DirectEvapotranspirationPmetComputeInputs {
     pub solthk_m: Vec<Option<f64>>,
 }
 
+/// Pure atmospheric PMET prefix shared by the ordinary ET owner and supplied
+/// V3 admission.  It intentionally stops before soil/root storage terms.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DirectPmetAtmosphericResult {
+    /// Atmospheric pressure used by the PMET psychrometric term (kPa).
+    pub pressure_kpa: f64,
+    /// Actual vapor pressure derived from dew point (kPa).
+    pub vapor_pressure_kpa: f64,
+    /// Net radiation after the PMET longwave correction (MJ m^-2 day^-1).
+    pub net_radiation_mj_m2: f64,
+    pub eto_mm_day: f64,
+    pub kcb_adjusted: f64,
+    pub reference_wind_m_s: f64,
+    pub relative_humidity_pct: f64,
+    pub radpot_ly: f64,
+}
+
+#[allow(
+    clippy::too_many_arguments,
+    reason = "The adapter names canonical atmospheric and post-growth operands with their units."
+)]
+pub fn derive_pmet_atmospheric(
+    runtime_day_of_year: u16,
+    radiation_ly: f64,
+    wind_m_s: f64,
+    dew_point_c: f64,
+    temperature_max_c: f64,
+    temperature_min_c: f64,
+    latitude_degrees: f64,
+    elevation_m: f64,
+    kcb: f64,
+    canopy_height_m: f64,
+    leaf_area_index: f64,
+    root_depth_m: f64,
+    radpot_ly: Option<f64>,
+) -> Result<DirectPmetAtmosphericResult, DirectRuntimeError> {
+    validate_pmet_runtime_day(runtime_day_of_year)?;
+    validate_nonnegative_direct_m("pmet.radiation_ly", radiation_ly)?;
+    validate_nonnegative_direct_m("pmet.wind_m_s", wind_m_s)?;
+    for (name, value) in [
+        ("pmet.dew_point_c", dew_point_c),
+        ("pmet.temperature_max_c", temperature_max_c),
+        ("pmet.temperature_min_c", temperature_min_c),
+        ("pmet.latitude_degrees", latitude_degrees),
+        ("pmet.elevation_m", elevation_m),
+        ("pmet.kcb", kcb),
+    ] {
+        validate_finite(name, value)?;
+    }
+    validate_nonnegative_direct_m("pmet.canopy_height_m", canopy_height_m)?;
+    validate_nonnegative_direct_m("pmet.leaf_area_index", leaf_area_index)?;
+    validate_nonnegative_direct_m("pmet.root_depth_m", root_depth_m)?;
+    let tave = f64::midpoint(temperature_max_c, temperature_min_c);
+    let ed = pmet_saturation_vapor_pressure_kpa(dew_point_c);
+    let emaxt = pmet_saturation_vapor_pressure_kpa(temperature_max_c);
+    let emint = pmet_saturation_vapor_pressure_kpa(temperature_min_c);
+    let ee = f64::midpoint(emaxt, emint);
+    validate_positive("pmet.emaxt", emaxt)?;
+    let radpot = radpot_ly.unwrap_or_else(|| {
+        pmet_legacy_sunmap_horizontal_radpot_ly(latitude_degrees, f64::from(runtime_day_of_year))
+    });
+    validate_positive("pmet.radpot", radpot)?;
+    let ra = radiation_ly / 23.9;
+    let rso = radpot / 23.9;
+    #[allow(
+        clippy::manual_midpoint,
+        reason = "Preserve the pinned PMET fourth-power sum then division operation order."
+    )]
+    let rbo = (0.34 - 0.14 * ed.sqrt())
+        * 4.9e-9
+        * (((temperature_max_c + 273.2).powi(4) + (temperature_min_c + 273.2).powi(4)) / 2.0)
+        * (1.35 * (ra / rso) - 0.35);
+    let rn_mj_m2 = ra.mul_add(0.77, -rbo);
+    let reference_wind_m_s = wind_m_s * 4.87 / (67.8_f64.mul_add(10.0, -5.42)).ln();
+    let dlt = 4098.0 / ((tave + 237.3) * (tave + 237.3)) * pmet_saturation_vapor_pressure_kpa(tave);
+    let pressure_base = 1.0 - 0.0065 * elevation_m / 293.0;
+    validate_positive("pmet.pressure_base", pressure_base)?;
+    let pb = 101.3 * pressure_base.powf(5.26);
+    let gma = 0.000_665 * pb;
+    let denominator = dlt + gma * reference_wind_m_s.mul_add(0.34, 1.0);
+    validate_positive("pmet.etorc_denominator", denominator)?;
+    let eto_mm_day = (0.408 * dlt * rn_mj_m2
+        + gma * (900.0 / (tave + 273.0)) * (ee - ed) * reference_wind_m_s)
+        / denominator;
+    let relative_humidity_pct = ed / emaxt * 100.0;
+    let height_factor = (canopy_height_m / 3.0).powf(0.3);
+    let et = DirectEvapotranspirationComputeInputs {
+        leaf_area_index,
+        root_depth_m,
+        ..DirectEvapotranspirationComputeInputs::zero()
+    };
+    let kcb_adjusted = pmet_adjusted_crop_coefficient(
+        &et,
+        kcb,
+        reference_wind_m_s,
+        relative_humidity_pct,
+        height_factor,
+    );
+    for (name, value) in [
+        ("pmet.etorc_mm", eto_mm_day),
+        ("pmet.rn_mj_m2", rn_mj_m2),
+        ("pmet.fwv_m_s", reference_wind_m_s),
+        ("pmet.rhd_pct", relative_humidity_pct),
+        ("pmet.kcbadj", kcb_adjusted),
+    ] {
+        validate_finite(name, value)?;
+    }
+    Ok(DirectPmetAtmosphericResult {
+        pressure_kpa: pb,
+        vapor_pressure_kpa: ed,
+        net_radiation_mj_m2: rn_mj_m2,
+        eto_mm_day,
+        kcb_adjusted,
+        reference_wind_m_s,
+        relative_humidity_pct,
+        radpot_ly: radpot,
+    })
+}
+
 /// Signed baseline selector, distinct from current-law infiltration. Production
 /// construction is intentionally unavailable until the baseline producer exists.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -703,40 +823,26 @@ impl DirectEvapotranspirationPmetComputeInputs {
         }
         validate_nonnegative_direct_m("pmet.leaf_area_index", et.leaf_area_index)?;
         validate_nonnegative_direct_m("pmet.root_depth_m", et.root_depth_m)?;
-
-        let tave = f64::midpoint(self.temperature_max_c, self.temperature_min_c);
-        let ed = pmet_saturation_vapor_pressure_kpa(self.dew_point_c);
-        let emaxt = pmet_saturation_vapor_pressure_kpa(self.temperature_max_c);
-        let emint = pmet_saturation_vapor_pressure_kpa(self.temperature_min_c);
-        let ee = f64::midpoint(emaxt, emint);
-        validate_positive("pmet.emaxt", emaxt)?;
-        let radpot = self.radpot_or_legacy();
-        validate_positive("pmet.radpot", radpot)?;
-
-        let ra = self.radiation_ly / 23.9;
-        let rso = radpot / 23.9;
-        let rbo = (0.34 - 0.14 * ed.sqrt())
-            * 4.9e-9
-            * (((self.temperature_max_c + 273.2).powi(4)
-                + (self.temperature_min_c + 273.2).powi(4))
-                / 2.0)
-            * (1.35 * (ra / rso) - 0.35);
-        let rn_mj_m2 = ra.mul_add(0.77, -rbo);
-        let fwv_m_s = self.wind_m_s * 4.87 / (67.8_f64.mul_add(10.0, -5.42)).ln();
-        let dlt =
-            4098.0 / ((tave + 237.3) * (tave + 237.3)) * pmet_saturation_vapor_pressure_kpa(tave);
-        let pressure_base = 1.0 - 0.0065 * self.elevation_m / 293.0;
-        validate_positive("pmet.pressure_base", pressure_base)?;
-        let pb = 101.3 * pressure_base.powf(5.26);
-        let gma = 0.000_665 * pb;
-        let denominator = dlt + gma * fwv_m_s.mul_add(0.34, 1.0);
-        validate_positive("pmet.etorc_denominator", denominator)?;
-        let etorc_mm = (0.408 * dlt * rn_mj_m2
-            + gma * (900.0 / (tave + 273.0)) * (ee - ed) * fwv_m_s)
-            / denominator;
-        let rhd_pct = ed / emaxt * 100.0;
+        let atmospheric = derive_pmet_atmospheric(
+            self.runtime_day_of_year,
+            self.radiation_ly,
+            self.wind_m_s,
+            self.dew_point_c,
+            self.temperature_max_c,
+            self.temperature_min_c,
+            self.latitude_degrees,
+            self.elevation_m,
+            self.kcb,
+            self.canopy_height_m,
+            et.leaf_area_index,
+            et.root_depth_m,
+            self.radpot_ly,
+        )?;
+        let etorc_mm = atmospheric.eto_mm_day;
+        let fwv_m_s = atmospheric.reference_wind_m_s;
+        let rhd_pct = atmospheric.relative_humidity_pct;
         let height_factor = (self.canopy_height_m / 3.0).powf(0.3);
-        let kcbadj = pmet_adjusted_crop_coefficient(et, self.kcb, fwv_m_s, rhd_pct, height_factor);
+        let kcbadj = atmospheric.kcb_adjusted;
         let kcbcon = kcbadj * (1.0 - (-0.45 * et.leaf_area_index).exp());
         let etke = pmet_soil_evaporation_coefficient(kcbadj, et.leaf_area_index);
 
@@ -760,7 +866,6 @@ impl DirectEvapotranspirationPmetComputeInputs {
         let plant_transpiration_m = ep_raw_m.max(0.0);
         for (name, value) in [
             ("pmet.etorc_mm", etorc_mm),
-            ("pmet.rn_mj_m2", rn_mj_m2),
             ("pmet.fwv_m_s", fwv_m_s),
             ("pmet.rhd_pct", rhd_pct),
             ("pmet.kcbadj", kcbadj),
@@ -787,15 +892,6 @@ impl DirectEvapotranspirationPmetComputeInputs {
             soil_evaporation_m,
             plant_transpiration_m,
             soil_evaporation_storage_return_m,
-        })
-    }
-
-    fn radpot_or_legacy(&self) -> f64 {
-        self.radpot_ly.unwrap_or_else(|| {
-            pmet_legacy_sunmap_horizontal_radpot_ly(
-                self.latitude_degrees,
-                f64::from(self.runtime_day_of_year),
-            )
         })
     }
 

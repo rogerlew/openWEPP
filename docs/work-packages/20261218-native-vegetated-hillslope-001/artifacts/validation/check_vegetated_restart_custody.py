@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""External V3 rejection/file atomicity, not deep semantic-guard coverage."""
+"""External CheckpointV4 rejection/file atomicity, not deep semantic-guard coverage."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -34,6 +34,9 @@ def main():
     comparison = json.loads((positive / 'comparison.json').read_text())
     candidate_identity = dict(execution_sha256=sha(candidate / 'execution.json'), base=evidence['base'], head=evidence['head'], source_diff_sha256=evidence['source_diff_sha256'], inputs={arm: evidence['arms'][arm]['inputs'] for arm in ('limited', 'sufficient')})
     comparison_sha = sha(positive / 'comparison.json')
+    compare_driver = Path(__file__).resolve().with_name('compare_vegetated_restart.py')
+    compare_driver_sha = sha(compare_driver)
+    require(comparison.get('driver_sha256') == compare_driver_sha, 'Restart comparison used another driver')
     require(comparison.get('candidate_identity') == candidate_identity, 'Restart comparison belongs to another candidate')
     binary = candidate / 'openwepp-cli-hill'
     driver = Path(__file__).resolve()
@@ -81,7 +84,7 @@ def main():
             for suffix in ('json', 'manifest.json'):
                 pattern = f'native-days/*/lane-000/day-{day}.{suffix}'
                 require(only(control, pattern).read_bytes() == only(original, pattern).read_bytes(), 'Clone parity failed')
-        for label in ('wrong-trust', 'missing-trust', 'input-bytes', 'runfile-bytes', 'prefix-sink', 'prefix-manifest', 'wrapper-source', 'wrapper-seed', 'wrapper-unknown', 'wrapper-prefix'):
+        for label in ('wrong-trust', 'missing-trust', 'input-bytes', 'runfile-bytes', 'prefix-sink', 'prefix-manifest', 'wrapper-source', 'wrapper-seed', 'wrapper-unknown', 'wrapper-prefix', 'wrapper-daily-version', 'wrapper-witness-missing', 'wrapper-witness-extra', 'wrapper-witness-scratch', 'wrapper-witness-endpoint'):
             run = out / f'{arm}-{label}'; shutil.copytree(template, run)
             checkpoint, digest = run / relative, trusted
             if label in ('input-bytes', 'runfile-bytes', 'prefix-sink', 'prefix-manifest'):
@@ -90,15 +93,25 @@ def main():
                     stream.write(b'\n')
             elif label.startswith('wrapper-'):
                 wrapper = json.loads(checkpoint.read_text())
-                require(wrapper['version'] == 3, 'Expected CheckpointV3')
+                require(type(wrapper['version']) is int and wrapper['version'] == 4, 'Expected CheckpointV4')
                 if label == 'wrapper-source':
                     wrapper['management_sha256'] = '0' * 64
                 elif label == 'wrapper-seed':
                     wrapper['next_day_seed']['water_stress'] = -0.125
                 elif label == 'wrapper-unknown':
                     wrapper['unexpected_custody'] = True
-                else:
+                elif label == 'wrapper-prefix':
                     wrapper['published'] = []
+                elif label == 'wrapper-daily-version':
+                    wrapper['committed_daily']['version'] = 5
+                elif label == 'wrapper-witness-missing':
+                    del wrapper['committed_daily']['hydraulic_witness']
+                elif label == 'wrapper-witness-extra':
+                    wrapper['committed_daily']['hydraulic_witness']['unexpected'] = True
+                elif label == 'wrapper-witness-scratch':
+                    wrapper['committed_daily']['hydraulic_witness']['uptake']['demand_scratch_m'][0] += 0.001
+                elif label == 'wrapper-witness-endpoint':
+                    wrapper['committed_daily']['hydraulic_witness']['hours'][23]['thermal_post_state']['soil'][0]['liquid_kg_m2'] += 1.0
                 checkpoint.write_text(json.dumps(wrapper, separators=(',', ':')) + '\n')
                 digest = sha(checkpoint)
             elif label == 'wrong-trust':
@@ -113,7 +126,8 @@ def main():
             save()
             require(row['exit'] == 1 and row['typed_rejection'] and row['files_unchanged'], f'{arm}/{label}: rejection/atomicity failed')
     require(sha(candidate / 'execution.json') == candidate_identity['execution_sha256'] and sha(positive / 'comparison.json') == comparison_sha, 'Prerequisite evidence changed')
-    (out / 'result.json').write_text(json.dumps(dict(candidate_identity=candidate_identity, positive_comparison_sha256=comparison_sha, result='PASS', negative_cases=20, binary_sha256=bs, driver_sha256=ds, limits='External rejection/file atomicity only. Wrapper mutations may fail retained envelope integrity before deep semantics; core semantic mutations remain required.'), indent=2) + '\n')
+    require(sha(compare_driver) == compare_driver_sha, 'Restart comparison driver changed')
+    (out / 'result.json').write_text(json.dumps(dict(candidate_identity=candidate_identity, positive_comparison_sha256=comparison_sha, result='PASS', negative_cases=30, binary_sha256=bs, driver_sha256=ds, limits='External rejection/file atomicity only. Wrapper mutations may fail retained envelope integrity before deep semantics; core semantic mutations remain required.'), indent=2) + '\n')
 
 if __name__ == '__main__':
     main()

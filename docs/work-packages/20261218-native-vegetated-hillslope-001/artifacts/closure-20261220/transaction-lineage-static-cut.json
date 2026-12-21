@@ -1,0 +1,16 @@
+{
+  "base": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "prior_patch": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/reader-focused-parity-fix2/source.after.patch",
+  "prior_patch_sha256": "8f8da415fc9032b22d4e4c6639cab4397cc6435f3dc24095f635ce1d03417f65",
+  "prior_tree": "1655ba76c93a755643d0d539af90de8ce2f9c6e4",
+  "incremental_patch": "transaction-lineage-static-cut.patch",
+  "incremental_sha256": "2c1f3618a78c22c3a9c365bef086624446ed99c215b342b7d193c578bd78e2ef",
+  "files": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "d61a8c2adfe4dc1308e1d1d98a323e81fc7bad63be8f6eb97067360d184d798b",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "aae091cfb846eddf4baf702825dbd2702189df61633fbe6acd076f6f3d523f13",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "f228fb2ad013530744182d6651b823190232a8a86ecb189b35f19f0a343495d4",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "ea0370b118ec9fe167dfea913888207b7da9286db24637301e0193c17c49f19c"
+  },
+  "utc": "2026-12-21T00:42:04.648063+00:00",
+  "scope": "Static common transactions and ordinary scanner/source lineage; negatives, solver entry counters and final-process-loss controls still incomplete"
+}

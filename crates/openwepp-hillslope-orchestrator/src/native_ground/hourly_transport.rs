@@ -35,7 +35,7 @@ pub(crate) struct HourlySoilTransportReport {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct HourlySoilTransportClosure {
+pub struct HourlySoilTransportClosure {
     /// Per-layer M/H reconstruction before the column sum can cancel edges.
     pub layer_mass_residuals: Vec<f64>,
     pub layer_energy_residuals: Vec<f64>,
@@ -47,6 +47,19 @@ pub(crate) struct HourlySoilTransportClosure {
     pub energy_residual: f64,
     pub mass_tolerance: f64,
     pub energy_tolerance: f64,
+}
+
+/// Complete physical transport operand for closure-only readback.  It carries
+/// no solver trace or operational report.
+#[derive(Debug, Clone, Copy)]
+pub struct TransportClosureEdgeView {
+    pub donor: Option<usize>,
+    pub receiver: Option<usize>,
+    pub gross_mass_kg_m2: f64,
+    pub receipt_mass_kg_m2: f64,
+    pub enthalpy_j_m2: f64,
+    pub donor_debit_enthalpy_j_m2: Option<f64>,
+    pub receiver_credit_enthalpy_j_m2: Option<f64>,
 }
 
 #[derive(Clone)]
@@ -202,6 +215,8 @@ pub(crate) fn advance_hourly_soil_transport(
     profile: NativeGroundNumericalProfile,
     plan: &HourlySoilTransportPlan,
 ) -> Result<HourlySoilTransportReport, NativeGroundError> {
+    #[cfg(feature = "test-instrumentation")]
+    crate::test_instrumentation::record_hourly_soil_transport();
     pre.validate(parameters)?;
     profile.validate_tightening()?;
     let edges = checked_edges(plan, pre.soil.len())?;
@@ -427,35 +442,7 @@ pub(crate) fn advance_hourly_soil_transport(
         &melt,
         &freeze,
     )?;
-    if !closure.mass_residual.is_finite()
-        || !closure.energy_residual.is_finite()
-        || !closure.mass_tolerance.is_finite()
-        || !closure.energy_tolerance.is_finite()
-        || closure.mass_residual.abs() > closure.mass_tolerance
-        || closure.energy_residual.abs() > closure.energy_tolerance
-        || closure
-            .layer_mass_residuals
-            .iter()
-            .zip(&closure.layer_mass_tolerances)
-            .any(|(r, t)| !r.is_finite() || !t.is_finite() || r.abs() > *t)
-        || closure
-            .layer_energy_residuals
-            .iter()
-            .zip(&closure.layer_energy_tolerances)
-            .any(|(r, t)| !r.is_finite() || !t.is_finite() || r.abs() > *t)
-        || closure
-            .liquid_phase_residuals
-            .iter()
-            .zip(&closure.layer_mass_tolerances)
-            .any(|(r, t)| !r.is_finite() || !t.is_finite() || r.abs() > *t)
-        || closure
-            .ice_phase_residuals
-            .iter()
-            .zip(&closure.layer_mass_tolerances)
-            .any(|(r, t)| !r.is_finite() || !t.is_finite() || r.abs() > *t)
-    {
-        return Err(NativeGroundError::Conservation("hourly transport closure"));
-    }
+    validate_transport_closure(&closure)?;
     Ok(HourlySoilTransportReport {
         poststate: state,
         edge_receipts,
@@ -467,6 +454,53 @@ pub(crate) fn advance_hourly_soil_transport(
             .collect::<Result<Vec<_>, _>>()?,
         closure,
     })
+}
+
+/// Applies the canonical hourly transport closure acceptance predicate.
+///
+/// This is shared by the producer and public readback. It deliberately keeps
+/// the producer's residual association, scales, and tolerances unchanged.
+pub fn validate_transport_closure(
+    closure: &HourlySoilTransportClosure,
+) -> Result<(), NativeGroundError> {
+    let layers = closure.layer_mass_residuals.len();
+    if closure.layer_energy_residuals.len() != layers
+        || closure.liquid_phase_residuals.len() != layers
+        || closure.ice_phase_residuals.len() != layers
+        || closure.layer_mass_tolerances.len() != layers
+        || closure.layer_energy_tolerances.len() != layers
+        || !closure.mass_residual.is_finite()
+        || !closure.energy_residual.is_finite()
+        || !closure.mass_tolerance.is_finite()
+        || !closure.energy_tolerance.is_finite()
+        || closure.mass_tolerance < 0.0
+        || closure.energy_tolerance < 0.0
+        || closure.mass_residual.abs() > closure.mass_tolerance
+        || closure.energy_residual.abs() > closure.energy_tolerance
+        || closure
+            .layer_mass_residuals
+            .iter()
+            .zip(&closure.layer_mass_tolerances)
+            .any(|(r, t)| !r.is_finite() || !t.is_finite() || *t < 0.0 || r.abs() > *t)
+        || closure
+            .layer_energy_residuals
+            .iter()
+            .zip(&closure.layer_energy_tolerances)
+            .any(|(r, t)| !r.is_finite() || !t.is_finite() || *t < 0.0 || r.abs() > *t)
+        || closure
+            .liquid_phase_residuals
+            .iter()
+            .zip(&closure.layer_mass_tolerances)
+            .any(|(r, t)| !r.is_finite() || !t.is_finite() || *t < 0.0 || r.abs() > *t)
+        || closure
+            .ice_phase_residuals
+            .iter()
+            .zip(&closure.layer_mass_tolerances)
+            .any(|(r, t)| !r.is_finite() || !t.is_finite() || *t < 0.0 || r.abs() > *t)
+    {
+        return Err(NativeGroundError::Conservation("hourly transport closure"));
+    }
+    Ok(())
 }
 
 fn replay_fine(
@@ -1724,6 +1758,45 @@ fn transport_closure(
     melt: &[f64],
     freeze: &[f64],
 ) -> Result<HourlySoilTransportClosure, NativeGroundError> {
+    let views = edges
+        .iter()
+        .zip(receipts)
+        .map(|(edge, receipt)| TransportClosureEdgeView {
+            donor: edge.donor,
+            receiver: edge.receiver,
+            gross_mass_kg_m2: edge.mass,
+            receipt_mass_kg_m2: receipt.mass.as_kg_m2(),
+            enthalpy_j_m2: receipt.enthalpy.as_j_m2(),
+            donor_debit_enthalpy_j_m2: receipt.donor_debit_enthalpy.map(AreaEnergy::as_j_m2),
+            receiver_credit_enthalpy_j_m2: receipt
+                .receiver_credit_enthalpy
+                .map(AreaEnergy::as_j_m2),
+        })
+        .collect::<Vec<_>>();
+    transport_closure_view(pre, post, p, &views, melt, freeze)
+}
+
+#[allow(clippy::too_many_lines)] // Preserves canonical per-layer transport arithmetic.
+pub fn transport_closure_view(
+    pre: &NativeGroundState,
+    post: &NativeGroundState,
+    p: &NativeGroundParameters,
+    edges: &[TransportClosureEdgeView],
+    melt: &[f64],
+    freeze: &[f64],
+) -> Result<HourlySoilTransportClosure, NativeGroundError> {
+    pre.validate(p)?;
+    post.validate(p)?;
+    if pre.soil.len() != post.soil.len()
+        || melt.len() != pre.soil.len()
+        || freeze.len() != pre.soil.len()
+        || melt
+            .iter()
+            .chain(freeze)
+            .any(|value| !value.is_finite() || *value < 0.0)
+    {
+        return Err(NativeGroundError::Invalid("hourly transport closure shape"));
+    }
     let pre_m: f64 = pre.soil.iter().map(|x| x.total_water.as_kg_m2()).sum();
     let post_m: f64 = post.soil.iter().map(|x| x.total_water.as_kg_m2()).sum();
     let pre_h: f64 = pre.soil.iter().map(|x| x.enthalpy.as_j_m2()).sum();
@@ -1746,42 +1819,79 @@ fn transport_closure(
         .zip(&post.soil)
         .map(|(a, b)| a.enthalpy.as_j_m2().abs() + b.enthalpy.as_j_m2().abs())
         .collect();
-    for (edge, receipt) in edges.iter().zip(receipts) {
-        mass_scale += receipt.mass.as_kg_m2().abs();
-        energy_scale += receipt.enthalpy.as_j_m2().abs();
+    for edge in edges {
+        if !edge.gross_mass_kg_m2.is_finite()
+            || !edge.receipt_mass_kg_m2.is_finite()
+            || !edge.enthalpy_j_m2.is_finite()
+            || edge.gross_mass_kg_m2 < 0.0
+            || edge.receipt_mass_kg_m2 < 0.0
+            || edge.gross_mass_kg_m2.to_bits() != edge.receipt_mass_kg_m2.to_bits()
+        {
+            return Err(NativeGroundError::Invalid("hourly transport closure edge"));
+        }
+        mass_scale += edge.receipt_mass_kg_m2.abs();
+        energy_scale += edge.enthalpy_j_m2.abs();
         if let Some(i) = edge.donor {
-            layer_mass_scale[i] += edge.mass;
-            layer_energy_scale[i] += receipt.enthalpy.as_j_m2().abs();
+            if i >= pre.soil.len() {
+                return Err(NativeGroundError::Invalid("hourly transport closure donor"));
+            }
+            layer_mass_scale[i] += edge.gross_mass_kg_m2;
+            layer_energy_scale[i] += edge.enthalpy_j_m2.abs();
         }
         if let Some(i) = edge.receiver {
-            layer_mass_scale[i] += edge.mass;
-            layer_energy_scale[i] += receipt.enthalpy.as_j_m2().abs();
+            if i >= pre.soil.len() {
+                return Err(NativeGroundError::Invalid(
+                    "hourly transport closure receiver",
+                ));
+            }
+            layer_mass_scale[i] += edge.gross_mass_kg_m2;
+            layer_energy_scale[i] += edge.enthalpy_j_m2.abs();
         }
+        let exact_posting = |posting: Option<f64>| {
+            posting.is_some_and(|posting| {
+                posting.is_finite() && posting.to_bits() == edge.enthalpy_j_m2.to_bits()
+            })
+        };
         match (edge.donor, edge.receiver) {
             (None, Some(receiver)) => {
-                external_m += edge.mass;
-                external_h += receipt.enthalpy.as_j_m2();
-                layer_m[receiver] += edge.mass;
-                layer_h[receiver] += receipt.enthalpy.as_j_m2();
+                if edge.donor_debit_enthalpy_j_m2.is_some()
+                    || !exact_posting(edge.receiver_credit_enthalpy_j_m2)
+                {
+                    return Err(NativeGroundError::Conservation(
+                        "hourly ingress energy receipt",
+                    ));
+                }
+                external_m += edge.gross_mass_kg_m2;
+                external_h += edge.enthalpy_j_m2;
+                layer_m[receiver] += edge.gross_mass_kg_m2;
+                layer_h[receiver] += edge.enthalpy_j_m2;
             }
             (Some(donor), None) => {
-                external_m -= edge.mass;
-                external_h -= receipt.enthalpy.as_j_m2();
-                layer_m[donor] -= edge.mass;
-                layer_h[donor] -= receipt.enthalpy.as_j_m2();
+                if !exact_posting(edge.donor_debit_enthalpy_j_m2)
+                    || edge.receiver_credit_enthalpy_j_m2.is_some()
+                {
+                    return Err(NativeGroundError::Conservation(
+                        "hourly egress energy receipt",
+                    ));
+                }
+                external_m -= edge.gross_mass_kg_m2;
+                external_h -= edge.enthalpy_j_m2;
+                layer_m[donor] -= edge.gross_mass_kg_m2;
+                layer_h[donor] -= edge.enthalpy_j_m2;
             }
             (Some(_), Some(_))
-                if receipt.donor_debit_enthalpy != receipt.receiver_credit_enthalpy =>
+                if !exact_posting(edge.donor_debit_enthalpy_j_m2)
+                    || !exact_posting(edge.receiver_credit_enthalpy_j_m2) =>
             {
                 return Err(NativeGroundError::Conservation(
                     "hourly internal energy receipt",
                 ));
             }
             (Some(donor), Some(receiver)) => {
-                layer_m[donor] -= edge.mass;
-                layer_m[receiver] += edge.mass;
-                layer_h[donor] -= receipt.enthalpy.as_j_m2();
-                layer_h[receiver] += receipt.enthalpy.as_j_m2();
+                layer_m[donor] -= edge.gross_mass_kg_m2;
+                layer_m[receiver] += edge.gross_mass_kg_m2;
+                layer_h[donor] -= edge.enthalpy_j_m2;
+                layer_h[receiver] += edge.enthalpy_j_m2;
             }
             _ => return Err(NativeGroundError::Invalid("hourly edge endpoints")),
         }
@@ -1876,6 +1986,51 @@ mod tests {
 
     fn rates(edges: &[Edge], n: usize) -> Vec<LayerRates> {
         checked_layer_rates(edges, n).expect("checked rates")
+    }
+
+    fn assert_closure_bits_equal(
+        actual: &HourlySoilTransportClosure,
+        expected: &HourlySoilTransportClosure,
+    ) {
+        for (actual, expected) in [
+            (&actual.layer_mass_residuals, &expected.layer_mass_residuals),
+            (
+                &actual.layer_energy_residuals,
+                &expected.layer_energy_residuals,
+            ),
+            (
+                &actual.liquid_phase_residuals,
+                &expected.liquid_phase_residuals,
+            ),
+            (&actual.ice_phase_residuals, &expected.ice_phase_residuals),
+            (
+                &actual.layer_mass_tolerances,
+                &expected.layer_mass_tolerances,
+            ),
+            (
+                &actual.layer_energy_tolerances,
+                &expected.layer_energy_tolerances,
+            ),
+        ] {
+            assert_eq!(
+                actual
+                    .iter()
+                    .map(|value| value.to_bits())
+                    .collect::<Vec<_>>(),
+                expected
+                    .iter()
+                    .map(|value| value.to_bits())
+                    .collect::<Vec<_>>()
+            );
+        }
+        for (actual, expected) in [
+            (actual.mass_residual, expected.mass_residual),
+            (actual.energy_residual, expected.energy_residual),
+            (actual.mass_tolerance, expected.mass_tolerance),
+            (actual.energy_tolerance, expected.energy_tolerance),
+        ] {
+            assert_eq!(actual.to_bits(), expected.to_bits());
+        }
     }
 
     fn parameters() -> NativeGroundParameters {
@@ -3410,6 +3565,52 @@ mod tests {
         );
         assert!((report.poststate.soil[0].total_water.as_kg_m2() - 20.0).abs() < 1e-10);
         assert!((report.poststate.soil[1].total_water.as_kg_m2() - 20.0).abs() < 1e-10);
+        assert!(
+            report
+                .poststate
+                .soil
+                .iter()
+                .zip(&pre.soil)
+                .any(|(after, before)| after.enthalpy.as_j_m2().to_bits()
+                    != before.enthalpy.as_j_m2().to_bits()
+                    && after.temperature.as_kelvin().to_bits()
+                        != before.temperature.as_kelvin().to_bits())
+        );
+        let views = report
+            .edge_receipts
+            .iter()
+            .enumerate()
+            .map(|(index, receipt)| TransportClosureEdgeView {
+                donor: Some(index),
+                receiver: Some(1 - index),
+                gross_mass_kg_m2: receipt.mass.as_kg_m2(),
+                receipt_mass_kg_m2: receipt.mass.as_kg_m2(),
+                enthalpy_j_m2: receipt.enthalpy.as_j_m2(),
+                donor_debit_enthalpy_j_m2: receipt.donor_debit_enthalpy.map(AreaEnergy::as_j_m2),
+                receiver_credit_enthalpy_j_m2: receipt
+                    .receiver_credit_enthalpy
+                    .map(AreaEnergy::as_j_m2),
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(views.len(), 2, "opposing gross edges remain nonempty");
+        let closure = transport_closure_view(
+            &pre,
+            &report.poststate,
+            &p,
+            &views,
+            &report
+                .soil_melt
+                .iter()
+                .map(|value| value.as_kg_m2())
+                .collect::<Vec<_>>(),
+            &report
+                .soil_freeze
+                .iter()
+                .map(|value| value.as_kg_m2())
+                .collect::<Vec<_>>(),
+        )
+        .expect("opposing public closure");
+        assert_closure_bits_equal(&closure, &report.closure);
     }
 
     #[test]
@@ -3582,5 +3783,87 @@ mod tests {
             + (pre.soil[1].enthalpy.as_j_m2() + integral - LF * receiver_m)
                 / (dry + CW * receiver_m);
         assert!((report.poststate.soil[1].temperature.as_kelvin() - receiver_t).abs() < 1e-9);
+    }
+
+    #[test]
+    fn public_transport_view_preserves_nonzero_producer_closure_bits() {
+        let p = parameters();
+        let pre = state([280.0, 280.0], [20.0, 20.0]);
+        let report = advance_hourly_soil_transport(
+            &pre,
+            &p,
+            NativeGroundNumericalProfile::practical(),
+            &HourlySoilTransportPlan {
+                edges: vec![ingress(0, 1.0, 300.0)],
+            },
+        )
+        .expect("nonzero transport");
+        let receipt = &report.edge_receipts[0];
+        let view = TransportClosureEdgeView {
+            donor: None,
+            receiver: Some(0),
+            gross_mass_kg_m2: receipt.mass.as_kg_m2(),
+            receipt_mass_kg_m2: receipt.mass.as_kg_m2(),
+            enthalpy_j_m2: receipt.enthalpy.as_j_m2(),
+            donor_debit_enthalpy_j_m2: None,
+            receiver_credit_enthalpy_j_m2: receipt
+                .receiver_credit_enthalpy
+                .map(AreaEnergy::as_j_m2),
+        };
+        let closure = transport_closure_view(
+            &pre,
+            &report.poststate,
+            &p,
+            &[view],
+            &report
+                .soil_melt
+                .iter()
+                .map(|value| value.as_kg_m2())
+                .collect::<Vec<_>>(),
+            &report
+                .soil_freeze
+                .iter()
+                .map(|value| value.as_kg_m2())
+                .collect::<Vec<_>>(),
+        )
+        .expect("public closure");
+        assert_closure_bits_equal(&closure, &report.closure);
+        validate_transport_closure(&closure).expect("shared acceptance");
+    }
+
+    #[test]
+    fn public_transport_acceptance_rejects_truncated_or_negative_tolerance_vectors() {
+        let closure = HourlySoilTransportClosure {
+            layer_mass_residuals: vec![0.0],
+            layer_energy_residuals: vec![0.0],
+            liquid_phase_residuals: vec![0.0],
+            ice_phase_residuals: vec![0.0],
+            layer_mass_tolerances: Vec::new(),
+            layer_energy_tolerances: vec![1.0],
+            mass_residual: 0.0,
+            energy_residual: 0.0,
+            mass_tolerance: 1.0,
+            energy_tolerance: 1.0,
+        };
+        assert!(validate_transport_closure(&closure).is_err());
+        let closure = HourlySoilTransportClosure {
+            layer_mass_tolerances: vec![-0.0_f64 - 1.0],
+            ..closure
+        };
+        assert!(validate_transport_closure(&closure).is_err());
+    }
+
+    #[test]
+    fn public_transport_rejects_compensated_layer_energy_residuals() {
+        let p = parameters();
+        let pre = state([280.0, 280.0], [20.0, 20.0]);
+        let post = state([280.01, 279.99], [20.0, 20.0]);
+        let closure = transport_closure_view(&pre, &post, &p, &[], &[0.0, 0.0], &[0.0, 0.0])
+            .expect("canonical warm endpoints");
+        assert!(closure.mass_residual.abs() <= closure.mass_tolerance);
+        assert!(closure.energy_residual.abs() <= closure.energy_tolerance);
+        assert!(closure.layer_energy_residuals[0] > closure.layer_energy_tolerances[0]);
+        assert!(closure.layer_energy_residuals[1] < -closure.layer_energy_tolerances[1]);
+        assert!(validate_transport_closure(&closure).is_err());
     }
 }

@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID 4831d1ce-64cc-4bf7-8561-ac09c35aed21 with nextest profile: default
+    Starting 1 test across 1 binary (373 tests skipped)
+        FAIL [  16.369s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 373 filtered out; finished in 16.36s
+
+  stderr ───
+    {"checkpoint_sha256":"66d1ab93e24691bf487ddea75e0231693eafd1f0430500b31ec26d18c84a456c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility' (171769) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5208:18:
+    restored suffix retry: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v3.completed_set" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  16.371s] 1 test run: 0 passed, 1 failed, 373 skipped
+        FAIL [  16.369s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 373 filtered out; finished in 16.36s
+
+  stderr ───
+    {"checkpoint_sha256":"66d1ab93e24691bf487ddea75e0231693eafd1f0430500b31ec26d18c84a456c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility' (171769) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5208:18:
+    restored suffix retry: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v3.completed_set" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

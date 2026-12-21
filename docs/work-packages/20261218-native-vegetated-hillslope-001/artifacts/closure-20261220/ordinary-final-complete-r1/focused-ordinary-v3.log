@@ -1,0 +1,54 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+────────────
+ Nextest run ID 5347fdd6-3df2-4b80-a64c-ea460328fcff with nextest profile: default
+    Starting 1 test across 14 binaries (461 tests skipped)
+        FAIL [  21.764s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 21.76s
+
+  stderr ───
+    actual-entry receipt v3 baseline: native_ground=48 generic_cold_clock=0 hourly_soil_transport=48
+    actual-entry receipt v3 stage fault baseline: native_ground=48 generic_cold_clock=0 hourly_soil_transport=48
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries' (215968) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5684:13:
+    downgrade reaches V6 source binding: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.schema: supplied_native_v3.completed_set
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  21.766s] 1 test run: 0 passed, 1 failed, 461 skipped
+        FAIL [  21.764s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 21.76s
+
+  stderr ───
+    actual-entry receipt v3 baseline: native_ground=48 generic_cold_clock=0 hourly_soil_transport=48
+    actual-entry receipt v3 stage fault baseline: native_ground=48 generic_cold_clock=0 hourly_soil_transport=48
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries' (215968) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5684:13:
+    downgrade reaches V6 source binding: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.schema: supplied_native_v3.completed_set
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

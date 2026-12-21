@@ -1,0 +1,6 @@
+{
+  "head": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "source": "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs",
+  "sha256": "3fd0f1e701b37aa6138352fa000116f997abda88e20e6f6820453f420de1f44b",
+  "scope": "Frozen common transaction/source-bound final manifest implementation before ordinary entry instrumentation"
+}

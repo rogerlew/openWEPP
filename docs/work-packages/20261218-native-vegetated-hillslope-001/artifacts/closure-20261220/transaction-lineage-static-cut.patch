@@ -1,0 +1,1676 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 8b09906a6..4000acf4b 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -324,6 +324,14 @@ impl DirectV2DailyResult {
+ }
+ 
+ impl DirectGenericColdDayInput {
++    /// Read-only original wire custody from the already-qualified cold run.
++    /// This exposes no owner state and is used only to bind a retained public
++    /// daily record to fresh V2 input during final-only retry admission.
++    #[must_use]
++    pub fn publication_custody(&self) -> &DirectGenericColdPublicationCustody {
++        &self.publication
++    }
++
+     pub(crate) fn new_qualified(
+         cover: crate::snow_cover::SnowCoverState,
+         clocks: Box<[crate::NativeGroundGenericColdClockIdentity]>,
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native.rs b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+index 4f3a49178..667c316e9 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+@@ -3252,7 +3252,7 @@ pub(crate) mod tests {
+             std::process::id(),
+             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).expect("clock").as_nanos(),
+         ));
+-        let expected_v5_request = crate::hillslope::supplied_native_publication::NativeDayPublication { native_daily: &native_daily, run_id: input.run_binding.run_id, day_ordinal: 0, day_interval_id: 1, utc_date: &input.days[0].identity.utc_date, supplied_json_sha256: &context.supplied_sha256, runfile_sha256: &context.runfile_sha256, supplied_pointer: "test", sink_bytes: &sink0, v4_parameters: None, v5_source: Some(&input) };
++        let expected_v5_request = crate::hillslope::supplied_native_publication::NativeDayPublication { native_daily: &native_daily, run_id: input.run_binding.run_id, day_ordinal: 0, day_interval_id: 1, utc_date: &input.days[0].identity.utc_date, supplied_json_sha256: &context.supplied_sha256, runfile_sha256: &context.runfile_sha256, supplied_pointer: "test", sink_bytes: &sink0, v4_parameters: None, v5_source: Some(&input), v2_source: None };
+         crate::hillslope::supplied_native_publication::publish_native_day(&expected_v5_request).expect("publish genuine day-zero V5");
+         let expected_v5 = crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&sink0, &context.committed_sink_sha256, &expected_v5_request).expect("typed V5 terminal");
+         // The V6 reader is exercised on exact renderer bytes, independently
+@@ -3776,7 +3776,7 @@ pub(crate) mod tests {
+             supplied_pointer: "test",
+             sink_bytes: &restored_day_two,
+             v4_parameters: None,
+-            v5_source: Some(&input),
++            v5_source: Some(&input), v2_source: None,
+         };
+         crate::hillslope::supplied_native_publication::publish_native_day(&day_one_request)
+             .expect("publish genuine day-one V5 with public material history");
+@@ -3858,7 +3858,7 @@ pub(crate) mod tests {
+             supplied_pointer: "test",
+             sink_bytes: &uninterrupted_day_two,
+             v4_parameters: None,
+-            v5_source: Some(&input),
++            v5_source: Some(&input), v2_source: None,
+         };
+         crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(
+             &uninterrupted_day_two,
+@@ -4297,6 +4297,7 @@ pub(crate) mod tests {
+         let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
+             openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
+         );
++        let fresh_column = initial_column(&projection.common).expect("r3 fresh initial column");
+         let mut frame = initial_frame(&projection.common).expect("r3 frame");
+         let first = executor
+             .run_supplied_native_v2_daily_packet(
+@@ -4354,6 +4355,15 @@ pub(crate) mod tests {
+             supplied_pointer: "ng40-late-arrival-v2-r3.json",
+             sink_bytes: &sink,
+             v5_source: None,
++            v2_source: Some(
++                crate::hillslope::supplied_native_publication::NativeDayV2Source {
++                    common: &projection.common,
++                    cold_source: &projection.cold_days[1],
++                    cold_day: &cold.days()[1],
++                    initial_state: &fresh_column.state,
++                    parameters: &fresh_column.parameters,
++                },
++            ),
+             v4_parameters: None,
+         };
+         crate::hillslope::supplied_native_publication::publish_native_day(&publication)
+@@ -4529,6 +4539,7 @@ pub(crate) mod tests {
+             supplied_pointer: pointer,
+             sink_bytes: sink,
+             v5_source: None,
++            v2_source: None,
+             v4_parameters: None,
+         };
+         crate::hillslope::supplied_native_publication::publish_native_day(&request)
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+index 4ca293f5d..d4f53016e 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -21,7 +21,7 @@ const SCHEMA: &str = "openwepp-native-day-manifest-v1";
+ type V5Number<'a> = dyn Fn(&serde_json::Map<String, serde_json::Value>, &str) -> Result<f64, NativeDayPublicationError>
+     + 'a;
+ 
+-#[derive(Clone, Copy)]
++#[derive(Debug, Clone, Copy)]
+ struct V5BiologyReadback {
+     post: openwepp_hillslope_orchestrator::DirectGrowthStateSurface,
+     pltol: f64,
+@@ -47,6 +47,20 @@ pub(crate) struct NativeDayPublication<'a> {
+     pub(crate) v4_parameters: Option<&'a openwepp_hillslope_orchestrator::NativeGroundParameters>,
+     /// Fresh admitted V3 input for V5 source-to-sink identity checks.
+     pub(crate) v5_source: Option<&'a crate::hillslope::supplied_native::SuppliedNativeGroundRunV3>,
++    /// Fresh V2 source and already-qualified cold custody for V2--V4 public
++    /// records.  This is read-only final-only admission context, never a
++    /// serializer input or a solver replay path.
++    pub(crate) v2_source: Option<NativeDayV2Source<'a>>,
++}
++
++#[derive(Debug, Clone, Copy)]
++pub(crate) struct NativeDayV2Source<'a> {
++    pub(crate) common: &'a crate::hillslope::supplied_native::SuppliedNativeGroundRunV1,
++    pub(crate) cold_source:
++        &'a openwepp_hillslope_orchestrator::supplied_native_contract::ColdSnowDayV1,
++    pub(crate) cold_day: &'a openwepp_hillslope_orchestrator::DirectGenericColdDayInput,
++    pub(crate) initial_state: &'a openwepp_hillslope_orchestrator::NativeGroundState,
++    pub(crate) parameters: &'a openwepp_hillslope_orchestrator::NativeGroundParameters,
+ }
+ 
+ #[derive(Debug)]
+@@ -1284,6 +1298,333 @@ fn validate_sink_header(
+                 ))?,
+         )?;
+     }
++    if matches!(sink.version, 2..=4) {
++        validate_v2_fresh_source_bindings(&checked, request)?;
++    }
++    Ok(())
++}
++
++/// Bind every V2/V3/V4 public daily record to the fresh V2 projection before
++/// it can participate in ordinary final-only recovery.  The structural V2--V4
++/// readers above prove that a candidate is internally coherent; this route
++/// additionally proves its envelope, plant-free declaration, 48 cold clocks,
++/// original endpoint receipts, and radiation geometry belong to this input.
++fn validate_v2_fresh_source_bindings(
++    value: &serde_json::Value,
++    request: &NativeDayPublication<'_>,
++) -> Result<(), NativeDayPublicationError> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V2 fresh source");
++    let source = request.v2_source.ok_or_else(bad)?;
++    let index = usize::try_from(request.day_ordinal).map_err(|_| bad())?;
++    let day = source.common.days.get(index).ok_or_else(bad)?;
++    let envelope = super::supplied_native::day_envelope(source.common, index).map_err(|_| bad())?;
++    let plant =
++        super::supplied_native::qualified_plant_free(&day.plant_free_day).map_err(|_| bad())?;
++    let expected_envelope = serde_json::to_value((
++        &envelope.binding,
++        &envelope.identity,
++        envelope.requests(),
++        envelope.rain_receipts(),
++    ))
++    .map_err(|_| bad())?;
++    let actual_envelope = serde_json::to_value((
++        value.get("binding").ok_or_else(bad)?,
++        value.get("identity").ok_or_else(bad)?,
++        value.get("requests").ok_or_else(bad)?,
++        value.get("rain_receipts").ok_or_else(bad)?,
++    ))
++    .map_err(|_| bad())?;
++    if !v5_json_bits_eq(Some(&expected_envelope), Some(&actual_envelope))
++        || !v5_json_bits_eq(
++            Some(&serde_json::to_value(plant.declaration()).map_err(|_| bad())?),
++            value.get("plant_free"),
++        )
++    {
++        return Err(bad());
++    }
++    let cold = source.cold_day.publication_custody();
++    if cold.run_id != request.run_id
++        || cold.day_ordinal != request.day_ordinal
++        || cold.utc_date != request.utc_date
++        || value
++            .get("cold_snow")
++            .and_then(|cold_snow| cold_snow.get("control"))
++            .and_then(serde_json::Value::as_str)
++            != Some("ASSUMED_FOR_EXECUTION")
++        || value
++            .get("cold_snow")
++            .and_then(|cold_snow| cold_snow.get("raw_basis_sha256"))
++            .and_then(serde_json::Value::as_str)
++            != Some(cold.raw_basis_sha256.as_str())
++    {
++        return Err(bad());
++    }
++    let records = value
++        .get("cold_snow")
++        .and_then(|cold_snow| cold_snow.get("clocks"))
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    if records.len() != 48 || cold.utc_hours.len() != 48 || cold.endpoint_receipts_json.len() != 48
++    {
++        return Err(bad());
++    }
++    if request.day_ordinal == 0 {
++        let initial = v2_source_state(source.initial_state, source.parameters)?;
++        if !v5_json_bits_eq(value.get("initial_state"), Some(&initial)) {
++            return Err(NativeDayPublicationError::InvalidRequest(
++                "sink V2 fresh initial state",
++            ));
++        }
++        let first = source.cold_source.clocks.first().ok_or_else(bad)?;
++        let initial_cover = serde_json::json!({
++            "fraction":0.0,"history_kg_m2":0.0,"prior_drainage_kg_m2":0.0,
++            "shape_exponent":8.0,"sigma_topo_m":25.0,
++            "next_clock":{"tile":0,"provider":0,"ordinal":first.clock_ordinal,
++                "exact_start_seconds":first.start_epoch_s,"exact_end_seconds":first.end_epoch_s}
++        });
++        let cold_snow = value.get("cold_snow").ok_or_else(bad)?;
++        if !cold_snow
++            .get("initial_snow")
++            .is_some_and(serde_json::Value::is_null)
++            || !v5_json_bits_eq(cold_snow.get("initial_cover"), Some(&initial_cover))
++        {
++            return Err(NativeDayPublicationError::InvalidRequest(
++                "sink V2 fresh cold seed",
++            ));
++        }
++    }
++    for (index, record) in records.iter().enumerate() {
++        let clock = v2_public_cold_clock(record).ok_or_else(bad)?;
++        let source_clock = source.cold_source.clocks.get(index).ok_or_else(bad)?;
++        let identity = clock
++            .get("identity")
++            .and_then(serde_json::Value::as_object)
++            .ok_or_else(bad)?;
++        let index_u64 = u64::try_from(index).map_err(|_| bad())?;
++        let ordinal = request
++            .day_ordinal
++            .checked_mul(48)
++            .and_then(|base| base.checked_add(index_u64))
++            .ok_or_else(bad)?;
++        let start = envelope
++            .identity
++            .start_epoch_s
++            .checked_add(index_u64.checked_mul(1800).ok_or_else(bad)?)
++            .ok_or_else(bad)?;
++        if identity.get("tile").and_then(serde_json::Value::as_u64) != Some(0)
++            || identity.get("provider").and_then(serde_json::Value::as_u64) != Some(0)
++            || identity.get("ordinal").and_then(serde_json::Value::as_u64) != Some(ordinal)
++            || identity
++                .get("exact_start_seconds")
++                .and_then(serde_json::Value::as_u64)
++                != Some(start)
++            || identity
++                .get("exact_end_seconds")
++                .and_then(serde_json::Value::as_u64)
++                != start.checked_add(1800)
++            || clock
++                .get("request_interval_id")
++                .and_then(serde_json::Value::as_u64)
++                != envelope
++                    .requests()
++                    .get(index / 2)
++                    .map(|item| item.interval_id)
++            || clock
++                .get("thermal_interval_id")
++                .and_then(serde_json::Value::as_u64)
++                != Some(source_clock.thermal_interval_id)
++            || clock
++                .get("cover_proposal_id")
++                .and_then(serde_json::Value::as_u64)
++                != Some(source_clock.cover_proposal_id)
++        {
++            return Err(bad());
++        }
++        let expected_endpoint = cold.endpoint_receipts_json[index]
++            .as_ref()
++            .map(|raw| serde_json::from_str::<serde_json::Value>(raw).map_err(|_| bad()))
++            .transpose()?
++            .unwrap_or(serde_json::Value::Null);
++        if !v5_json_bits_eq(clock.get("endpoint_receipt"), Some(&expected_endpoint)) {
++            return Err(bad());
++        }
++        validate_v2_public_radiation(
++            clock,
++            cold,
++            index,
++            &day.requests[index / 2].forcing,
++            source_clock
++                .start_epoch_s
++                .checked_sub(
++                    u64::try_from(index % 2)
++                        .map_err(|_| bad())?
++                        .checked_mul(1800)
++                        .ok_or_else(bad)?,
++                )
++                .ok_or_else(bad)?,
++        )?;
++    }
++    Ok(())
++}
++
++fn v2_source_state(
++    state: &openwepp_hillslope_orchestrator::NativeGroundState,
++    parameters: &openwepp_hillslope_orchestrator::NativeGroundParameters,
++) -> Result<serde_json::Value, NativeDayPublicationError> {
++    let phases =
++        openwepp_hillslope_orchestrator::project_native_ground_soil_phases(state, parameters)
++            .map_err(|_| {
++                NativeDayPublicationError::InvalidRequest("sink V2 fresh initial state")
++            })?;
++    if phases.len() != state.soil.len() {
++        return Err(NativeDayPublicationError::InvalidRequest(
++            "sink V2 fresh initial state",
++        ));
++    }
++    let capacity = match state.litter.capacity_state {
++        openwepp_hillslope_orchestrator::NativeGroundCapacityState::Free => "Free",
++        openwepp_hillslope_orchestrator::NativeGroundCapacityState::CapacityActive => {
++            "CapacityActive"
++        }
++    };
++    Ok(serde_json::json!({"litter":{
++        "total_water_kg_m2":state.litter.total_water.as_kg_m2(),"capacity_state":capacity,
++        "liquid_kg_m2":state.litter.liquid.as_kg_m2(),"ice_kg_m2":state.litter.ice.as_kg_m2(),
++        "enthalpy_j_m2":state.litter.enthalpy.as_j_m2(),"temperature_k":state.litter.temperature.as_kelvin()},
++        "soil":state.soil.iter().zip(phases).map(|(soil, phase)| serde_json::json!({
++            "total_water_kg_m2":soil.total_water.as_kg_m2(),"liquid_kg_m2":phase.liquid.as_kg_m2(),
++            "ice_kg_m2":phase.ice.as_kg_m2(),"enthalpy_j_m2":soil.enthalpy.as_j_m2(),
++            "temperature_k":soil.temperature.as_kelvin()})).collect::<Vec<_>>() }))
++}
++
++fn v2_public_cold_clock(record: &serde_json::Value) -> Option<&serde_json::Value> {
++    for key in ["cold", "phase", "common_node"] {
++        if let Some(value) = record.get(key) {
++            return Some(value);
++        }
++    }
++    Some(record)
++}
++
++fn validate_v2_public_radiation(
++    clock: &serde_json::Value,
++    custody: &openwepp_hillslope_orchestrator::DirectGenericColdPublicationCustody,
++    index: usize,
++    forcing: &crate::hillslope::supplied_native::Forcing,
++    hour_start_epoch_s: u64,
++) -> Result<(), NativeDayPublicationError> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V2 fresh radiation");
++    // The complete source forcing (including all four SW components and LW)
++    // is already bit-bound through the fresh envelope above. A null radiation
++    // projection is the canonical bare-arrival branch only; occupied snow
++    // clocks retain radiation even when their geometry is dark.
++    let Some(radiation) = clock
++        .get("radiation")
++        .and_then(serde_json::Value::as_object)
++    else {
++        return if clock
++            .get("pre_snow")
++            .is_some_and(serde_json::Value::is_null)
++        {
++            Ok(())
++        } else {
++            Err(bad())
++        };
++    };
++    let hourly = radiation
++        .get("hourly_sw_w_m2")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    let shortwave = hourly
++        .iter()
++        .map(|value| value.as_f64().ok_or_else(bad))
++        .collect::<Result<Vec<_>, _>>()?;
++    let shortwave: [f64; 4] = shortwave.try_into().map_err(|_| bad())?;
++    let geometry = openwepp_hillslope_orchestrator::prepare_cold_radiation_geometry(
++        custody.latitude_deg,
++        custody.longitude_deg,
++        custody.utc_year,
++        custody.utc_day_of_year,
++        *custody.utc_hours.get(index).ok_or_else(bad)?,
++        shortwave,
++    )
++    .map_err(|_| bad())?;
++    let expected_clock = geometry.clock_shortwave_w_m2()[index % 2];
++    if radiation
++        .get("raw_basis_sha256")
++        .and_then(serde_json::Value::as_str)
++        != Some(custody.raw_basis_sha256.as_str())
++    {
++        return Err(NativeDayPublicationError::InvalidRequest(
++            "sink V2 fresh radiation basis",
++        ));
++    }
++    if radiation
++        .get("latitude_deg")
++        .and_then(serde_json::Value::as_f64)
++        .is_none_or(|value| value.to_bits() != custody.latitude_deg.to_bits())
++        || radiation
++            .get("longitude_deg")
++            .and_then(serde_json::Value::as_f64)
++            .is_none_or(|value| value.to_bits() != custody.longitude_deg.to_bits())
++    {
++        return Err(NativeDayPublicationError::InvalidRequest(
++            "sink V2 fresh radiation site",
++        ));
++    }
++    if radiation
++        .get("utc_year")
++        .and_then(serde_json::Value::as_i64)
++        != Some(i64::from(custody.utc_year))
++        || radiation
++            .get("utc_day_of_year")
++            .and_then(serde_json::Value::as_u64)
++            != Some(u64::from(custody.utc_day_of_year))
++    {
++        return Err(NativeDayPublicationError::InvalidRequest(
++            "sink V2 fresh radiation date",
++        ));
++    }
++    if radiation
++        .get("hour_start_epoch_s")
++        .and_then(serde_json::Value::as_u64)
++        != Some(hour_start_epoch_s)
++    {
++        return Err(NativeDayPublicationError::InvalidRequest(
++            "sink V2 fresh radiation hour",
++        ));
++    }
++    if !v5_json_bits_eq(
++        radiation.get("hourly_sw_w_m2"),
++        Some(&serde_json::json!([
++            forcing.sw_direct_vis_w_m2,
++            forcing.sw_diffuse_vis_w_m2,
++            forcing.sw_direct_nir_w_m2,
++            forcing.sw_diffuse_nir_w_m2,
++        ])),
++    ) || radiation
++        .get("lw_down_w_m2")
++        .and_then(serde_json::Value::as_f64)
++        .is_none_or(|value| value.to_bits() != forcing.lw_down_w_m2.to_bits())
++    {
++        return Err(NativeDayPublicationError::InvalidRequest(
++            "sink V2 fresh radiation forcing",
++        ));
++    }
++    if radiation.get("daylight_clock_mask")
++        != Some(&serde_json::json!(geometry.daylight_clock_mask()))
++        || radiation.get("effective_cosine")
++            != Some(&serde_json::json!(geometry.effective_cosine()))
++    {
++        return Err(NativeDayPublicationError::InvalidRequest(
++            "sink V2 fresh radiation geometry",
++        ));
++    }
++    if radiation.get("clock_sw_w_m2") != Some(&serde_json::json!(expected_clock)) {
++        return Err(NativeDayPublicationError::InvalidRequest(
++            "sink V2 fresh radiation geometry",
++        ));
++    }
+     Ok(())
+ }
+ 
+@@ -2410,6 +2751,7 @@ fn validate_v5_material_history_readback(
+                 sink_bytes: &bytes,
+                 v4_parameters: None,
+                 v5_source: Some(source),
++                v2_source: None,
+             };
+             validate_retry(&prior_request, &result, &manifest)?;
+             let prior_value = duplicate_free_json(&bytes).map_err(|_| bad())?;
+@@ -2739,6 +3081,7 @@ fn validate_v5_biology_readback(
+             sink_bytes: &bytes,
+             v4_parameters: None,
+             v5_source: Some(source),
++            v2_source: None,
+         };
+         validate_retry(&prior_request, &result, &manifest)?;
+         Some(authenticated_v5_checkpoint_witness(
+@@ -3646,7 +3989,10 @@ fn validate_v5_plant_readback(
+ /// JSON's `Value` equality deliberately treats `-0.0 == 0.0`.  Published
+ /// state and receipt custody is binary64 custody, so every number joins by
+ /// bits while objects/arrays retain their closed-order-independent shape.
+-fn v5_json_bits_eq(left: Option<&serde_json::Value>, right: Option<&serde_json::Value>) -> bool {
++pub(crate) fn v5_json_bits_eq(
++    left: Option<&serde_json::Value>,
++    right: Option<&serde_json::Value>,
++) -> bool {
+     match (left, right) {
+         (Some(serde_json::Value::Number(left)), Some(serde_json::Value::Number(right))) => left
+             .as_f64()
+@@ -10168,6 +10514,7 @@ mod tests {
+             supplied_pointer: "supplied.json",
+             sink_bytes: bytes,
+             v5_source: None,
++            v2_source: None,
+             v4_parameters: None,
+         }
+     }
+@@ -10183,6 +10530,7 @@ mod tests {
+             supplied_pointer: "supplied.json",
+             sink_bytes: bytes,
+             v5_source: None,
++            v2_source: None,
+             v4_parameters: None,
+         }
+     }
+@@ -10198,6 +10546,7 @@ mod tests {
+             supplied_pointer: "supplied.json",
+             sink_bytes: bytes,
+             v5_source: None,
++            v2_source: None,
+             v4_parameters: None,
+         }
+     }
+@@ -10277,6 +10626,7 @@ mod tests {
+             supplied_pointer: "four-day-dry-restart-v2.json",
+             sink_bytes: ACTUAL_V4_R8_DAY_TWO,
+             v5_source: None,
++            v2_source: None,
+             v4_parameters: None,
+         };
+         assert!(matches!(
+@@ -10486,6 +10836,7 @@ mod tests {
+             supplied_pointer: "supplied.json",
+             sink_bytes: &candidate_bytes,
+             v5_source: None,
++            v2_source: None,
+             v4_parameters: Some(&column.parameters),
+         };
+         let raw_clocks = candidate["cold_snow"]["clocks"].as_array().unwrap();
+@@ -11108,6 +11459,7 @@ mod tests {
+             supplied_pointer: "supplied.json",
+             sink_bytes: &sink,
+             v5_source: None,
++            v2_source: None,
+             v4_parameters: None,
+         };
+         publish_native_day(&request).expect("publish real serializer sink");
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+index de950d0a4..02fedbd03 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -23,7 +23,7 @@ use crate::shared::{
+ 
+ use super::supplied_native::{self, SuppliedNativeGroundRunV1};
+ use super::supplied_native_publication::{
+-    AtomicCreateOnly, NativeDayPublication, atomic_create_only,
++    AtomicCreateOnly, NativeDayPublication, NativeDayV2Source, atomic_create_only,
+     authenticated_v4_checkpoint_witness, authenticated_v5_checkpoint_witness,
+     preview_native_day_manifest, publish_native_day, read_regular,
+     recover_authenticated_native_day,
+@@ -203,6 +203,83 @@ struct RestartContextWire {
+     committed_day_manifest_sha256: String,
+ }
+ 
++#[derive(Clone, Copy)]
++enum SuppliedRestartProtocol {
++    V2,
++    V3,
++}
++
++impl SuppliedRestartProtocol {
++    const fn restart_existing(self) -> &'static str {
++        match self {
++            Self::V2 => "supplied_native_v2.restart_existing",
++            Self::V3 => "supplied_native_v3.restart_existing",
++        }
++    }
++
++    #[cfg(test)]
++    const fn restart_interrupted(self) -> &'static str {
++        match self {
++            Self::V2 => "supplied_native_v2.restart_interrupted",
++            Self::V3 => "supplied_native_v3.restart_interrupted",
++        }
++    }
++
++    const fn sink_wire(self) -> &'static str {
++        match self {
++            Self::V2 => "supplied_native_v2",
++            Self::V3 => "supplied_native_v3",
++        }
++    }
++
++    const fn public_set(self) -> &'static str {
++        match self {
++            Self::V2 => "supplied_native_v2.completed_set",
++            Self::V3 => "supplied_native_v3.completed_set",
++        }
++    }
++}
++
++#[derive(Clone, Copy, PartialEq, Eq)]
++enum PublicDaySet {
++    Empty,
++    ValidConsecutivePrefix,
++    ValidComplete,
++}
++
++struct RestartPaths {
++    checkpoint: PathBuf,
++    envelope: PathBuf,
++    sink_stage: PathBuf,
++    manifest_stage: PathBuf,
++    transaction: PathBuf,
++    marker: PathBuf,
++}
++
++struct StagedRestartBytes {
++    envelope: Vec<u8>,
++    checkpoint: Vec<u8>,
++    sink: Vec<u8>,
++    manifest: Vec<u8>,
++    transaction: Vec<u8>,
++}
++
++struct CheckpointReady {
++    checkpoint_sha256: String,
++    committed_day_ordinal: u64,
++    committed_day_interval_id: u64,
++    receipt_field: &'static str,
++}
++
++#[derive(Clone, Copy)]
++enum RestartStageBoundary {
++    Envelope,
++    Checkpoint,
++    SinkStage,
++    ManifestStage,
++    Transaction,
++}
++
+ impl From<RestartContextWire> for DirectSuppliedNativeV2RestartContext {
+     fn from(value: RestartContextWire) -> Self {
+         Self {
+@@ -334,16 +411,15 @@ fn qualified_restart_prefix_ids(
+ }
+ 
+ fn emit_checkpoint_ready_to(
+-    checkpoint_sha256: &str,
+-    context: &DirectSuppliedNativeV2RestartContext,
++    receipt: &CheckpointReady,
+     receipt_field: &'static str,
+     writer: &mut impl Write,
+ ) -> Result<(), HillslopeCliError> {
+     let receipt = serde_json::json!({
+         "schema": "openwepp.supplied-native-checkpoint-ready-v1",
+-        "checkpoint_sha256": checkpoint_sha256,
+-        "committed_day_ordinal": context.committed_day_ordinal,
+-        "committed_day_interval_id": context.committed_day_interval_id,
++        "checkpoint_sha256": receipt.checkpoint_sha256,
++        "committed_day_ordinal": receipt.committed_day_ordinal,
++        "committed_day_interval_id": receipt.committed_day_interval_id,
+     });
+     let bytes = serde_json::to_vec(&receipt).map_err(|_| admission(receipt_field))?;
+     writer
+@@ -354,25 +430,218 @@ fn emit_checkpoint_ready_to(
+ }
+ 
+ fn emit_checkpoint_ready(
+-    checkpoint_sha256: &str,
+-    context: &DirectSuppliedNativeV2RestartContext,
++    receipt: &CheckpointReady,
+     receipt_field: &'static str,
+ ) -> Result<(), HillslopeCliError> {
+     #[cfg(test)]
+     if let Some(mode) = TEST_RECEIPT_FAILURE.with(|fault| (fault.get() != 0).then_some(fault.get()))
+     {
+         let mut writer = FailingReceiptWriter { mode };
+-        return emit_checkpoint_ready_to(checkpoint_sha256, context, receipt_field, &mut writer);
++        return emit_checkpoint_ready_to(receipt, receipt_field, &mut writer);
+     }
+     let stderr = std::io::stderr();
+-    emit_checkpoint_ready_to(
+-        checkpoint_sha256,
+-        context,
+-        receipt_field,
+-        &mut stderr.lock(),
++    emit_checkpoint_ready_to(receipt, receipt_field, &mut stderr.lock())
++}
++
++fn publish_visible_then_install_marker(
++    protocol: SuppliedRestartProtocol,
++    marker_path: &Path,
++    publish_visible_pair: impl FnOnce() -> Result<(), HillslopeCliError>,
++    verify_visible_pair: impl FnOnce() -> Result<(), HillslopeCliError>,
++    marker_after_visibility: impl FnOnce() -> Result<Vec<u8>, HillslopeCliError>,
++) -> Result<(), HillslopeCliError> {
++    publish_visible_pair()?;
++    #[cfg(test)]
++    if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_LINK) {
++        return Err(admission(protocol.restart_interrupted()));
++    }
++    verify_visible_pair()?;
++    let marker = marker_after_visibility()?;
++    #[cfg(test)]
++    if test_restart_interrupt(TEST_RESTART_INTERRUPT_BEFORE_MARKER) {
++        return Err(admission(protocol.restart_interrupted()));
++    }
++    if !matches!(
++        atomic_create_only(marker_path, &marker)
++            .map_err(|error| sink_commit_wire(error, protocol.sink_wire()))?,
++        AtomicCreateOnly::Created
++    ) {
++        return Err(admission(protocol.restart_existing()));
++    }
++    Ok(())
++}
++
++fn stage_then_publish_stopped_prefix(
++    protocol: SuppliedRestartProtocol,
++    paths: &RestartPaths,
++    staged: &StagedRestartBytes,
++    receipt: &CheckpointReady,
++    publish_visible_pair: impl FnOnce() -> Result<(), HillslopeCliError>,
++    verify_visible_pair: impl FnOnce() -> Result<(), HillslopeCliError>,
++    marker_after_visibility: impl FnOnce() -> Result<Vec<u8>, HillslopeCliError>,
++) -> Result<(), HillslopeCliError> {
++    emit_checkpoint_ready(receipt, receipt.receipt_field)?;
++    persist_restart_component(
++        protocol,
++        &paths.envelope,
++        &staged.envelope,
++        RestartStageBoundary::Envelope,
++    )?;
++    persist_restart_component(
++        protocol,
++        &paths.checkpoint,
++        &staged.checkpoint,
++        RestartStageBoundary::Checkpoint,
++    )?;
++    persist_restart_component(
++        protocol,
++        &paths.sink_stage,
++        &staged.sink,
++        RestartStageBoundary::SinkStage,
++    )?;
++    persist_restart_component(
++        protocol,
++        &paths.manifest_stage,
++        &staged.manifest,
++        RestartStageBoundary::ManifestStage,
++    )?;
++    persist_restart_component(
++        protocol,
++        &paths.transaction,
++        &staged.transaction,
++        RestartStageBoundary::Transaction,
++    )?;
++    publish_visible_then_install_marker(
++        protocol,
++        &paths.marker,
++        publish_visible_pair,
++        verify_visible_pair,
++        marker_after_visibility,
+     )
+ }
+ 
++fn persist_restart_component(
++    protocol: SuppliedRestartProtocol,
++    path: &Path,
++    bytes: &[u8],
++    boundary: RestartStageBoundary,
++) -> Result<(), HillslopeCliError> {
++    if !matches!(
++        atomic_create_only(path, bytes)
++            .map_err(|error| sink_commit_wire(error, protocol.sink_wire()))?,
++        AtomicCreateOnly::Created
++    ) {
++        return Err(admission(protocol.restart_existing()));
++    }
++    #[cfg(not(test))]
++    let _ = boundary;
++    #[cfg(test)]
++    {
++        let interrupt = match boundary {
++            RestartStageBoundary::Envelope => TEST_RESTART_INTERRUPT_AFTER_ENVELOPE,
++            RestartStageBoundary::Checkpoint => TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT,
++            RestartStageBoundary::SinkStage => TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE,
++            RestartStageBoundary::ManifestStage => TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE,
++            RestartStageBoundary::Transaction => TEST_RESTART_INTERRUPT_AFTER_STAGE,
++        };
++        if test_restart_interrupt(interrupt) {
++            return Err(admission(protocol.restart_interrupted()));
++        }
++    }
++    Ok(())
++}
++
++/// Read-only public custody scan for an ordinary (no-checkpoint) retry. A
++/// valid prefix remains untrusted and follows normal execution from day zero;
++/// only a complete, source-qualified set may skip daily execution.
++fn scan_completed_public_days<T>(
++    protocol: SuppliedRestartProtocol,
++    day_dir: &Path,
++    expected: &[T],
++    mut interval_id: impl FnMut(&T) -> u64,
++    mut validate_pair: impl FnMut(&T, &[u8], &[u8]) -> Result<(), HillslopeCliError>,
++) -> Result<PublicDaySet, HillslopeCliError> {
++    let mut ancestor = Some(day_dir);
++    while let Some(path) = ancestor {
++        match fs::symlink_metadata(path) {
++            Ok(metadata) if metadata.file_type().is_symlink() || !metadata.file_type().is_dir() => {
++                return Err(admission(protocol.public_set()));
++            }
++            Ok(_) => {}
++            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
++            Err(source) => {
++                return Err(HillslopeCliError::Io {
++                    path: path.to_path_buf(),
++                    source,
++                });
++            }
++        }
++        ancestor = path.parent();
++    }
++    let entries = match fs::read_dir(day_dir) {
++        Ok(entries) => entries,
++        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
++            return Ok(PublicDaySet::Empty);
++        }
++        Err(source) => {
++            return Err(HillslopeCliError::Io {
++                path: day_dir.to_path_buf(),
++                source,
++            });
++        }
++    };
++    let mut names = BTreeSet::new();
++    for entry in entries {
++        let entry = entry.map_err(|source| HillslopeCliError::Io {
++            path: day_dir.to_path_buf(),
++            source,
++        })?;
++        let name = entry
++            .file_name()
++            .into_string()
++            .map_err(|_| admission(protocol.public_set()))?;
++        if !names.insert(name) {
++            return Err(admission(protocol.public_set()));
++        }
++    }
++    let expected_names = expected
++        .iter()
++        .flat_map(|day| {
++            let id = interval_id(day);
++            [format!("day-{id}.json"), format!("day-{id}.manifest.json")]
++        })
++        .collect::<BTreeSet<_>>();
++    if names.iter().any(|name| !expected_names.contains(name)) {
++        return Err(admission(protocol.public_set()));
++    }
++    let mut seen = false;
++    let mut missing = false;
++    for day in expected {
++        let id = interval_id(day);
++        let sink_path = day_dir.join(format!("day-{id}.json"));
++        let manifest_path = day_dir.join(format!("day-{id}.manifest.json"));
++        let sink = read_v3_optional_regular(&sink_path, protocol.public_set())?;
++        let manifest = read_v3_optional_regular(&manifest_path, protocol.public_set())?;
++        match (sink, manifest) {
++            (None, None) => missing = true,
++            (Some(sink), Some(manifest)) if !missing => {
++                seen = true;
++                validate_pair(day, &sink, &manifest)?;
++            }
++            (Some(_), Some(_)) | (Some(_), None) | (None, Some(_)) => {
++                return Err(admission(protocol.public_set()));
++            }
++        }
++    }
++    Ok(if !seen {
++        PublicDaySet::Empty
++    } else if missing {
++        PublicDaySet::ValidConsecutivePrefix
++    } else {
++        PublicDaySet::ValidComplete
++    })
++}
++
+ fn supplied_restart_option(
+     argv: &[String],
+     surface: &'static str,
+@@ -492,6 +761,7 @@ pub(super) fn select_and_execute(
+             .map_err(|_| admission("supplied_native_v3.header"))?;
+         let (stop_after_commit, resume) =
+             supplied_restart_option(argv, "supplied_native_v3.restart_argument")?;
++        let ordinary_no_resume = resume.is_none();
+         let final_manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
+             request
+                 .output_dir
+@@ -757,6 +1027,7 @@ pub(super) fn select_and_execute(
+                 supplied_pointer: &config.supplied_pointer,
+                 sink_bytes: &sink,
+                 v5_source: Some(&input),
++                v2_source: None,
+                 v4_parameters: None,
+             };
+             if preview_native_day_manifest(&witness_request)
+@@ -814,27 +1085,81 @@ pub(super) fn select_and_execute(
+                     &supplied_digest,
+                     "supplied_native_v3.binding_snapshot",
+                 )?;
+-                recover_authenticated_native_day(&witness_request)
+-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?;
+-                let marker = SuppliedNativeV3RestartMarker {
+-                    schema: "openwepp.supplied-native-v3-restart-marker-v1".into(),
+-                    checkpoint_sha256: expected_digest,
+-                    context: RestartContextV3Wire::from(&context),
+-                };
+-                if !matches!(
+-                    atomic_create_only(
+-                        &marker_path,
+-                        &serde_json::to_vec(&marker)
+-                            .map_err(|_| admission("supplied_native_v3.restart_marker"))?
+-                    )
+-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v3.restart_existing"));
+-                }
++                publish_visible_then_install_marker(
++                    SuppliedRestartProtocol::V3,
++                    &marker_path,
++                    || {
++                        recover_authenticated_native_day(&witness_request)
++                            .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))
++                    },
++                    || {
++                        if read_regular(&sink_path)
++                            .map_err(|_| admission("supplied_native_v3.restart_prefix"))?
++                            != sink
++                            || read_regular(&manifest_path)
++                                .map_err(|_| admission("supplied_native_v3.restart_prefix"))?
++                                != staged_manifest
++                        {
++                            return Err(admission("supplied_native_v3.restart_prefix"));
++                        }
++                        Ok(())
++                    },
++                    || {
++                        serde_json::to_vec(&SuppliedNativeV3RestartMarker {
++                            schema: "openwepp.supplied-native-v3-restart-marker-v1".into(),
++                            checkpoint_sha256: expected_digest.clone(),
++                            context: RestartContextV3Wire::from(&context),
++                        })
++                        .map_err(|_| admission("supplied_native_v3.restart_marker"))
++                    },
++                )?;
+             }
+             start_index = 1;
+         }
++        if ordinary_no_resume {
++            let day_dir = config
++                .native_daily
++                .join(input.run_binding.run_id.to_string())
++                .join("lane-000");
++            if scan_completed_public_days(
++                SuppliedRestartProtocol::V3,
++                &day_dir,
++                &input.days,
++                |day| day.identity.day_interval_id,
++                |day, sink, manifest| {
++                    let publication = NativeDayPublication {
++                        native_daily: &config.native_daily,
++                        run_id: input.run_binding.run_id,
++                        day_ordinal: day.identity.day_ordinal,
++                        day_interval_id: day.identity.day_interval_id,
++                        utc_date: &day.identity.utc_date,
++                        supplied_json_sha256: &supplied_digest,
++                        runfile_sha256: &run_digest,
++                        supplied_pointer: &config.supplied_pointer,
++                        sink_bytes: sink,
++                        v5_source: Some(&input),
++                        v2_source: None,
++                        v4_parameters: None,
++                    };
++                    if preview_native_day_manifest(&publication)
++                        .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?
++                        != manifest
++                    {
++                        return Err(admission("supplied_native_v3.completed_set"));
++                    }
++                    authenticated_v5_checkpoint_witness(
++                        sink,
++                        &sha256_bytes_hex(sink),
++                        &publication,
++                    )
++                    .map_err(|_| admission("supplied_native_v3.completed_set"))?;
++                    Ok(())
++                },
++            )? == PublicDaySet::ValidComplete
++            {
++                start_index = input.days.len();
++            }
++        }
+         // A late final-manifest failure leaves an already authenticated daily
+         // suffix.  Reconstruct its manifests from the freshly qualified input
+         // before declaring completion; never replay a solver day merely to
+@@ -874,6 +1199,7 @@ pub(super) fn select_and_execute(
+                     supplied_pointer: &config.supplied_pointer,
+                     sink_bytes: &sink,
+                     v5_source: Some(&input),
++                    v2_source: None,
+                     v4_parameters: None,
+                 };
+                 if preview_native_day_manifest(&publication)
+@@ -971,6 +1297,7 @@ pub(super) fn select_and_execute(
+                 supplied_pointer: &config.supplied_pointer,
+                 sink_bytes: &sink,
+                 v5_source: Some(&input),
++                v2_source: None,
+                 v4_parameters: None,
+             };
+             if stop_after_commit {
+@@ -1045,112 +1372,66 @@ pub(super) fn select_and_execute(
+                     manifest: manifest.clone(),
+                     transaction: transaction.clone(),
+                 };
+-                emit_checkpoint_ready(
+-                    &transaction.checkpoint_sha256,
+-                    &DirectSuppliedNativeV2RestartContext {
+-                        runfile_sha256: context.runfile_sha256.clone(),
+-                        supplied_sha256: context.supplied_sha256.clone(),
+-                        committed_day_ordinal: context.committed_day_ordinal,
+-                        committed_day_interval_id: context.committed_day_interval_id,
+-                        committed_sink_sha256: context.committed_sink_sha256.clone(),
+-                        committed_day_manifest_sha256: context
+-                            .committed_day_manifest_sha256
+-                            .clone(),
+-                    },
+-                    "supplied_native_v3.restart_receipt",
+-                )?;
+                 let envelope_bytes = serde_json::to_vec(&custody)
+                     .map_err(|_| admission("supplied_native_v3.restart_envelope"))?;
+-                if !matches!(
+-                    atomic_create_only(
+-                        &checkpoint_path.with_extension("envelope.json"),
+-                        &envelope_bytes,
+-                    )
+-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v3.restart_existing"));
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_ENVELOPE) {
+-                    return Err(admission("supplied_native_v3.restart_interrupted"));
+-                }
+-                if !matches!(
+-                    atomic_create_only(&checkpoint_path, &checkpoint)
+-                        .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v3.restart_existing"));
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT) {
+-                    return Err(admission("supplied_native_v3.restart_interrupted"));
+-                }
+-                if !matches!(
+-                    atomic_create_only(&checkpoint_path.with_extension("sink.stage"), &sink)
+-                        .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v3.restart_existing"));
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE) {
+-                    return Err(admission("supplied_native_v3.restart_interrupted"));
+-                }
+-                if !matches!(
+-                    atomic_create_only(
+-                        &checkpoint_path.with_extension("manifest.stage"),
+-                        &manifest
+-                    )
+-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v3.restart_existing"));
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE) {
+-                    return Err(admission("supplied_native_v3.restart_interrupted"));
+-                }
+                 let transaction_bytes = serde_json::to_vec(&transaction)
+                     .map_err(|_| admission("supplied_native_v3.restart_marker"))?;
+-                if !matches!(
+-                    atomic_create_only(
+-                        &checkpoint_path.with_extension("transaction.json"),
+-                        &transaction_bytes,
+-                    )
+-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v3.restart_existing"));
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_STAGE) {
+-                    return Err(admission("supplied_native_v3.restart_interrupted"));
+-                }
+-                publish_native_day(&publication)
+-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?;
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_LINK)
+-                    || test_restart_interrupt(TEST_RESTART_INTERRUPT_BEFORE_MARKER)
+-                {
+-                    return Err(admission("supplied_native_v3.restart_interrupted"));
+-                }
+-                let marker = SuppliedNativeV3RestartMarker {
+-                    schema: "openwepp.supplied-native-v3-restart-marker-v1".into(),
++                let paths = RestartPaths {
++                    envelope: checkpoint_path.with_extension("envelope.json"),
++                    sink_stage: checkpoint_path.with_extension("sink.stage"),
++                    manifest_stage: checkpoint_path.with_extension("manifest.stage"),
++                    transaction: checkpoint_path.with_extension("transaction.json"),
++                    marker: checkpoint_path.with_extension("marker.json"),
++                    checkpoint: checkpoint_path.clone(),
++                };
++                let staged = StagedRestartBytes {
++                    envelope: envelope_bytes,
++                    checkpoint,
++                    sink: sink.clone(),
++                    manifest: manifest.clone(),
++                    transaction: transaction_bytes,
++                };
++                let receipt = CheckpointReady {
+                     checkpoint_sha256: transaction.checkpoint_sha256.clone(),
+-                    context: RestartContextV3Wire::from(&context),
++                    committed_day_ordinal: context.committed_day_ordinal,
++                    committed_day_interval_id: context.committed_day_interval_id,
++                    receipt_field: "supplied_native_v3.restart_receipt",
+                 };
+-                if !matches!(
+-                    atomic_create_only(
+-                        &checkpoint_path.with_extension("marker.json"),
+-                        &serde_json::to_vec(&marker)
+-                            .map_err(|_| admission("supplied_native_v3.restart_marker"))?
+-                    )
+-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v3.restart_existing"));
+-                }
++                let sink_path = day_dir.join(format!("day-{}.json", day.identity.day_interval_id));
++                let manifest_path = day_dir.join(format!(
++                    "day-{}.manifest.json",
++                    day.identity.day_interval_id
++                ));
++                stage_then_publish_stopped_prefix(
++                    SuppliedRestartProtocol::V3,
++                    &paths,
++                    &staged,
++                    &receipt,
++                    || {
++                        publish_native_day(&publication)
++                            .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))
++                    },
++                    || {
++                        if read_regular(&sink_path)
++                            .map_err(|_| admission("supplied_native_v3.restart_prefix"))?
++                            != sink
++                            || read_regular(&manifest_path)
++                                .map_err(|_| admission("supplied_native_v3.restart_prefix"))?
++                                != manifest
++                        {
++                            return Err(admission("supplied_native_v3.restart_prefix"));
++                        }
++                        Ok(())
++                    },
++                    || {
++                        serde_json::to_vec(&SuppliedNativeV3RestartMarker {
++                            schema: "openwepp.supplied-native-v3-restart-marker-v1".into(),
++                            checkpoint_sha256: transaction.checkpoint_sha256.clone(),
++                            context: RestartContextV3Wire::from(&context),
++                        })
++                        .map_err(|_| admission("supplied_native_v3.restart_marker"))
++                    },
++                )?;
+                 return Ok(Some(HillslopeRunReport {
+                     output_pass: PathBuf::new(),
+                     output_loss: PathBuf::new(),
+@@ -1256,6 +1537,7 @@ pub(super) fn select_and_execute(
+         let supplied_digest = sha256_bytes_hex(&supplied_bytes);
+         let (stop_after_commit, resume_checkpoint) =
+             supplied_restart_option(argv, "supplied_native_v2.restart_argument")?;
++        let ordinary_no_resume = resume_checkpoint.is_none();
+         let final_manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
+             request
+                 .output_dir
+@@ -1359,6 +1641,16 @@ pub(super) fn select_and_execute(
+                                 .map_err(|_| admission("supplied_native_v2.restart_cursor"))?,
+                         )
+                         .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?;
++                    let day_dir = config
++                        .native_daily
++                        .join(projection.common.run_binding.run_id.to_string())
++                        .join("lane-000");
++                    let sink_path =
++                        day_dir.join(format!("day-{}.json", day.identity.day_interval_id));
++                    let day_manifest_path = day_dir.join(format!(
++                        "day-{}.manifest.json",
++                        day.identity.day_interval_id
++                    ));
+                     let sink = fs::read(checkpoint_path.with_extension("sink.stage"))
+                         .ok()
+                         .or_else(|| envelope.as_ref().map(|value| value.sink.clone()))
+@@ -1385,6 +1677,27 @@ pub(super) fn select_and_execute(
+                         supplied_pointer: &config.supplied_pointer,
+                         sink_bytes: &sink,
+                         v5_source: None,
++                        v2_source: Some(NativeDayV2Source {
++                            common: &projection.common,
++                            initial_state: &fresh_column.state,
++                            parameters: &fresh_column.parameters,
++                            cold_source: projection
++                                .cold_days
++                                .get(
++                                    usize::try_from(context.committed_day_ordinal).map_err(
++                                        |_| admission("supplied_native_v2.restart_cursor"),
++                                    )?,
++                                )
++                                .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
++                            cold_day: cold_run
++                                .days()
++                                .get(
++                                    usize::try_from(context.committed_day_ordinal).map_err(
++                                        |_| admission("supplied_native_v2.restart_cursor"),
++                                    )?,
++                                )
++                                .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
++                        }),
+                         v4_parameters: Some(&fresh_column.parameters),
+                     };
+                     if preview_native_day_manifest(&publication).map_err(sink_commit)? != manifest {
+@@ -1456,20 +1769,39 @@ pub(super) fn select_and_execute(
+                             },
+                         )?;
+                     restored_from_transaction = true;
+-                    recover_authenticated_native_day(&publication)
+-                        .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+-                    let marker = SuppliedNativeRestartMarker {
++                    let marker_context = transaction.context.clone();
++                    publish_visible_then_install_marker(
++                        SuppliedRestartProtocol::V2,
++                        &marker_path,
++                        || {
++                            recover_authenticated_native_day(&publication)
++                                .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))
++                        },
++                        || {
++                            if read_regular(&sink_path)
++                                .map_err(|_| admission("supplied_native_v2.restart_prefix"))?
++                                != sink
++                                || read_regular(&day_manifest_path)
++                                    .map_err(|_| admission("supplied_native_v2.restart_prefix"))?
++                                    != manifest
++                            {
++                                return Err(admission("supplied_native_v2.restart_prefix"));
++                            }
++                            Ok(())
++                        },
++                        || {
++                            serde_json::to_vec(&SuppliedNativeRestartMarker {
++                                schema: "openwepp.supplied-native-v2-restart-marker-v1".into(),
++                                checkpoint_sha256: expected_checkpoint_digest.clone(),
++                                context: marker_context,
++                            })
++                            .map_err(|_| admission("supplied_native_v2.restart_marker"))
++                        },
++                    )?;
++                    SuppliedNativeRestartMarker {
+                         schema: "openwepp.supplied-native-v2-restart-marker-v1".into(),
+                         checkpoint_sha256: expected_checkpoint_digest.clone(),
+                         context: transaction.context,
+-                    };
+-                    let bytes = serde_json::to_vec(&marker)
+-                        .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
+-                    match atomic_create_only(&marker_path, &bytes).map_err(sink_commit)? {
+-                        AtomicCreateOnly::Created => marker,
+-                        AtomicCreateOnly::AlreadyExists => {
+-                            return Err(admission("supplied_native_v2.restart_existing"));
+-                        }
+                     }
+                 }
+                 Err(source) => {
+@@ -1525,6 +1857,25 @@ pub(super) fn select_and_execute(
+                 supplied_pointer: &config.supplied_pointer,
+                 sink_bytes: &committed_sink,
+                 v5_source: None,
++                v2_source: Some(NativeDayV2Source {
++                    common: &projection.common,
++                    initial_state: &fresh_column.state,
++                    parameters: &fresh_column.parameters,
++                    cold_source: projection
++                        .cold_days
++                        .get(
++                            usize::try_from(context.committed_day_ordinal)
++                                .map_err(|_| admission("supplied_native_v2.restart_cursor"))?,
++                        )
++                        .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
++                    cold_day: cold_run
++                        .days()
++                        .get(
++                            usize::try_from(context.committed_day_ordinal)
++                                .map_err(|_| admission("supplied_native_v2.restart_cursor"))?,
++                        )
++                        .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
++                }),
+                 v4_parameters: Some(&fresh_column.parameters),
+             };
+             if preview_native_day_manifest(&committed_publication).map_err(sink_commit)?
+@@ -1600,6 +1951,100 @@ pub(super) fn select_and_execute(
+             )
+             .map_err(|_| admission("supplied_native_v2.restart_cursor"))?;
+         }
++        if ordinary_no_resume {
++            let day_dir = config
++                .native_daily
++                .join(projection.common.run_binding.run_id.to_string())
++                .join("lane-000");
++            let mut predecessor = None;
++            if scan_completed_public_days(
++                SuppliedRestartProtocol::V2,
++                &day_dir,
++                &projection.common.days,
++                |day| day.identity.day_interval_id,
++                |day, sink, manifest| {
++                    let value: serde_json::Value = serde_json::from_slice(sink)
++                        .map_err(|_| admission("supplied_native_v2.completed_set"))?;
++                    let cold = value
++                        .get("cold_snow")
++                        .ok_or_else(|| admission("supplied_native_v2.completed_set"))?;
++                    if let Some((state, snow, cover)) = predecessor.as_ref() {
++                        if !super::supplied_native_publication::v5_json_bits_eq(
++                            value.get("initial_state"),
++                            Some(state),
++                        ) || !super::supplied_native_publication::v5_json_bits_eq(
++                            cold.get("initial_snow"),
++                            Some(snow),
++                        ) || !super::supplied_native_publication::v5_json_bits_eq(
++                            cold.get("initial_cover"),
++                            Some(cover),
++                        ) {
++                            return Err(admission("supplied_native_v2.completed_set"));
++                        }
++                    }
++                    let index = usize::try_from(day.identity.day_ordinal)
++                        .map_err(|_| admission("supplied_native_v2.completed_set"))?;
++                    let publication = NativeDayPublication {
++                        native_daily: &config.native_daily,
++                        run_id: projection.common.run_binding.run_id,
++                        day_ordinal: day.identity.day_ordinal,
++                        day_interval_id: day.identity.day_interval_id,
++                        utc_date: &day.identity.utc_date,
++                        supplied_json_sha256: &supplied_digest,
++                        runfile_sha256: &run_digest,
++                        supplied_pointer: &config.supplied_pointer,
++                        sink_bytes: sink,
++                        v5_source: None,
++                        v2_source: Some(NativeDayV2Source {
++                            common: &projection.common,
++                            initial_state: &fresh_column.state,
++                            parameters: &fresh_column.parameters,
++                            cold_source: projection
++                                .cold_days
++                                .get(index)
++                                .ok_or_else(|| admission("supplied_native_v2.completed_set"))?,
++                            cold_day: cold_run
++                                .days()
++                                .get(index)
++                                .ok_or_else(|| admission("supplied_native_v2.completed_set"))?,
++                        }),
++                        v4_parameters: Some(&fresh_column.parameters),
++                    };
++                    if preview_native_day_manifest(&publication).map_err(sink_commit)? != manifest {
++                        return Err(admission("supplied_native_v2.completed_set"));
++                    }
++                    let hours = day
++                        .identity
++                        .day_ordinal
++                        .checked_add(1)
++                        .and_then(|ordinal| ordinal.checked_mul(48))
++                        .ok_or_else(|| admission("supplied_native_v2.completed_set"))?;
++                    authenticated_v4_checkpoint_witness(
++                        sink,
++                        &sha256_bytes_hex(sink),
++                        &fresh_column.parameters,
++                        hours,
++                    )
++                    .map_err(sink_commit)?;
++                    predecessor = Some((
++                        value
++                            .get("final_state")
++                            .cloned()
++                            .ok_or_else(|| admission("supplied_native_v2.completed_set"))?,
++                        cold.get("final_snow")
++                            .cloned()
++                            .ok_or_else(|| admission("supplied_native_v2.completed_set"))?,
++                        cold.get("final_cover")
++                            .cloned()
++                            .ok_or_else(|| admission("supplied_native_v2.completed_set"))?,
++                    ));
++                    Ok(())
++                },
++            )? == PublicDaySet::ValidComplete
++            {
++                start_index = packets.len();
++            }
++        }
+         let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+         for index in start_index..packets.len() {
+             recheck_snapshot(
+@@ -1656,6 +2101,19 @@ pub(super) fn select_and_execute(
+                 supplied_pointer: &config.supplied_pointer,
+                 sink_bytes: &sink,
+                 v5_source: None,
++                v2_source: Some(NativeDayV2Source {
++                    common: &projection.common,
++                    initial_state: &fresh_column.state,
++                    parameters: &fresh_column.parameters,
++                    cold_source: projection
++                        .cold_days
++                        .get(index)
++                        .ok_or_else(|| admission("supplied_native_v2.cold_run"))?,
++                    cold_day: cold_run
++                        .days()
++                        .get(index)
++                        .ok_or_else(|| admission("supplied_native_v2.cold_run"))?,
++                }),
+                 v4_parameters: result
+                     .has_common_node_continuation()
+                     .then(|| result.result().inventory().admitted_parameters()),
+@@ -1699,11 +2157,6 @@ pub(super) fn select_and_execute(
+                     manifest_sha256: sha256_bytes_hex(&manifest_bytes),
+                     context: RestartContextWire::from(&context),
+                 };
+-                emit_checkpoint_ready(
+-                    &transaction.checkpoint_sha256,
+-                    &context,
+-                    "supplied_native_v2.restart_receipt",
+-                )?;
+                 let envelope = SuppliedNativeRestartEnvelope {
+                     schema: "openwepp.supplied-native-v2-restart-envelope-v1".into(),
+                     checkpoint: checkpoint.as_bytes().to_vec(),
+@@ -1719,109 +2172,78 @@ pub(super) fn select_and_execute(
+                 };
+                 let envelope_bytes = serde_json::to_vec(&envelope)
+                     .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
+-                if !matches!(
+-                    atomic_create_only(&envelope_path, &envelope_bytes).map_err(sink_commit)?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v2.restart_existing"));
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_ENVELOPE) {
+-                    return Err(admission("supplied_native_v2.restart_interrupted"));
+-                }
+-                match atomic_create_only(&checkpoint_path, checkpoint.as_bytes())
+-                    .map_err(sink_commit)?
+-                {
+-                    AtomicCreateOnly::Created => {}
+-                    AtomicCreateOnly::AlreadyExists => {
+-                        return Err(admission("supplied_native_v2.restart_existing"));
+-                    }
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_CHECKPOINT) {
+-                    return Err(admission("supplied_native_v2.restart_interrupted"));
+-                }
+-                if !matches!(
+-                    atomic_create_only(&sink_stage, &sink).map_err(sink_commit)?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v2.restart_existing"));
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE) {
+-                    return Err(admission("supplied_native_v2.restart_interrupted"));
+-                }
+-                if !matches!(
+-                    atomic_create_only(&manifest_stage, &manifest_bytes).map_err(sink_commit)?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v2.restart_existing"));
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_MANIFEST_STAGE) {
+-                    return Err(admission("supplied_native_v2.restart_interrupted"));
+-                }
+                 let bytes = serde_json::to_vec(&transaction)
+                     .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
+-                if !matches!(
+-                    atomic_create_only(&transaction_path, &bytes).map_err(sink_commit)?,
+-                    AtomicCreateOnly::Created
+-                ) {
+-                    return Err(admission("supplied_native_v2.restart_existing"));
+-                }
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_STAGE) {
+-                    return Err(admission("supplied_native_v2.restart_interrupted"));
+-                }
+-            }
+-            publish_native_day(&publication)
+-                .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+-            frame = candidate;
+-            if stop_after_commit {
+-                let day_dir = config
+-                    .native_daily
+-                    .join(projection.common.run_binding.run_id.to_string())
+-                    .join("lane-000");
++                let paths = RestartPaths {
++                    checkpoint: checkpoint_path.clone(),
++                    envelope: envelope_path,
++                    sink_stage,
++                    manifest_stage,
++                    transaction: transaction_path,
++                    marker: checkpoint_path.with_extension("marker.json"),
++                };
++                let staged = StagedRestartBytes {
++                    envelope: envelope_bytes,
++                    checkpoint: checkpoint.as_bytes().to_vec(),
++                    sink: sink.clone(),
++                    manifest: manifest_bytes.clone(),
++                    transaction: bytes,
++                };
++                let receipt = CheckpointReady {
++                    checkpoint_sha256: transaction.checkpoint_sha256.clone(),
++                    committed_day_ordinal: context.committed_day_ordinal,
++                    committed_day_interval_id: context.committed_day_interval_id,
++                    receipt_field: "supplied_native_v2.restart_receipt",
++                };
+                 let sink_path = day_dir.join(format!("day-{}.json", identity.day_interval_id));
+                 let day_manifest_path =
+                     day_dir.join(format!("day-{}.manifest.json", identity.day_interval_id));
+-                let context = DirectSuppliedNativeV2RestartContext {
+-                    runfile_sha256: run_digest.clone(),
+-                    supplied_sha256: supplied_digest.clone(),
+-                    committed_day_ordinal: identity.day_ordinal,
+-                    committed_day_interval_id: identity.day_interval_id,
+-                    committed_sink_sha256: sha256_file_hex(&sink_path)
+-                        .map_err(|_| admission("supplied_native_v2.restart_prefix"))?,
+-                    committed_day_manifest_sha256: sha256_file_hex(&day_manifest_path)
+-                        .map_err(|_| admission("supplied_native_v2.restart_prefix"))?,
+-                };
+-                let checkpoint_path =
+-                    day_dir.join(format!("day-{}.restart.json", identity.day_interval_id));
+-                let checkpoint =
+-                    fs::read(&checkpoint_path).map_err(|source| HillslopeCliError::Io {
+-                        path: checkpoint_path.clone(),
+-                        source,
+-                    })?;
+-                let marker = SuppliedNativeRestartMarker {
+-                    schema: "openwepp.supplied-native-v2-restart-marker-v1".into(),
+-                    checkpoint_sha256: sha256_bytes_hex(&checkpoint),
+-                    context: RestartContextWire::from(&context),
+-                };
+-                let marker_bytes = serde_json::to_vec(&marker)
+-                    .map_err(|_| admission("supplied_native_v2.restart_marker"))?;
+                 let marker_path = checkpoint_path.with_extension("marker.json");
+-                #[cfg(test)]
+-                if test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_LINK)
+-                    || test_restart_interrupt(TEST_RESTART_INTERRUPT_BEFORE_MARKER)
+-                {
+-                    return Err(admission("supplied_native_v2.restart_interrupted"));
+-                }
+-                match atomic_create_only(&marker_path, &marker_bytes).map_err(sink_commit)? {
+-                    AtomicCreateOnly::Created => {}
+-                    AtomicCreateOnly::AlreadyExists => {
+-                        return Err(admission("supplied_native_v2.restart_existing"));
+-                    }
+-                }
++                stage_then_publish_stopped_prefix(
++                    SuppliedRestartProtocol::V2,
++                    &paths,
++                    &staged,
++                    &receipt,
++                    || {
++                        publish_native_day(&publication)
++                            .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))
++                    },
++                    || {
++                        if sha256_file_hex(&sink_path)
++                            .map_err(|_| admission("supplied_native_v2.restart_prefix"))?
++                            != context.committed_sink_sha256
++                            || sha256_file_hex(&day_manifest_path)
++                                .map_err(|_| admission("supplied_native_v2.restart_prefix"))?
++                                != context.committed_day_manifest_sha256
++                        {
++                            return Err(admission("supplied_native_v2.restart_prefix"));
++                        }
++                        Ok(())
++                    },
++                    || {
++                        let visible_context = DirectSuppliedNativeV2RestartContext {
++                            runfile_sha256: run_digest.clone(),
++                            supplied_sha256: supplied_digest.clone(),
++                            committed_day_ordinal: identity.day_ordinal,
++                            committed_day_interval_id: identity.day_interval_id,
++                            committed_sink_sha256: sha256_file_hex(&sink_path)
++                                .map_err(|_| admission("supplied_native_v2.restart_prefix"))?,
++                            committed_day_manifest_sha256: sha256_file_hex(&day_manifest_path)
++                                .map_err(|_| admission("supplied_native_v2.restart_prefix"))?,
++                        };
++                        let visible_checkpoint =
++                            fs::read(&checkpoint_path).map_err(|source| HillslopeCliError::Io {
++                                path: checkpoint_path.clone(),
++                                source,
++                            })?;
++                        serde_json::to_vec(&SuppliedNativeRestartMarker {
++                            schema: "openwepp.supplied-native-v2-restart-marker-v1".into(),
++                            checkpoint_sha256: sha256_bytes_hex(&visible_checkpoint),
++                            context: RestartContextWire::from(&visible_context),
++                        })
++                        .map_err(|_| admission("supplied_native_v2.restart_marker"))
++                    },
++                )?;
+                 return Ok(Some(HillslopeRunReport {
+                     output_pass: PathBuf::new(),
+                     output_loss: PathBuf::new(),
+@@ -1831,6 +2253,9 @@ pub(super) fn select_and_execute(
+                     native_daily_result: Some(sink_path),
+                 }));
+             }
++            publish_native_day(&publication)
++                .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
++            frame = candidate;
+             #[cfg(test)]
+             test_mutate_after_day_commit(index, &runfile_path, &config.supplied_path);
+         }
+@@ -1966,6 +2391,7 @@ pub(super) fn select_and_execute(
+             supplied_pointer: &config.supplied_pointer,
+             sink_bytes: &sink,
+             v5_source: None,
++            v2_source: None,
+             v4_parameters: None,
+         })
+         .map_err(sink_commit)?;
+@@ -2443,21 +2869,7 @@ fn write_final_manifest_v3(
+         input_checksums: inputs.clone(),
+         output_checksums: outputs.clone(),
+     };
+-    let bytes = serde_json::to_vec(&value)
+-        .map_err(|source| HillslopeCliError::ManifestSerialize { source })?;
+-    if let Some(parent) = path.parent() {
+-        fs::create_dir_all(parent).map_err(|source| HillslopeCliError::OutputDirectoryCreate {
+-            path: parent.to_path_buf(),
+-            source,
+-        })?;
+-    }
+-    match atomic_create_only(path, &bytes) {
+-        Ok(AtomicCreateOnly::Created) => Ok(()),
+-        Ok(AtomicCreateOnly::AlreadyExists) => {
+-            validate_existing_final_manifest(path, &value, "supplied_native_v3")
+-        }
+-        Err(error) => Err(native_final_publication(error, "supplied_native_v3")),
+-    }
++    install_or_validate_final_manifest(path, &value, "supplied_native_v3")
+ }
+ 
+ #[allow(clippy::too_many_arguments)]
+@@ -2533,7 +2945,15 @@ fn write_final_manifest(
+         input_checksums: inputs.clone(),
+         output_checksums: outputs.clone(),
+     };
+-    let bytes = serde_json::to_vec(&value)
++    install_or_validate_final_manifest(path, &value, wire)
++}
++
++fn install_or_validate_final_manifest(
++    path: &Path,
++    value: &NativeFinalManifest,
++    wire: &'static str,
++) -> Result<(), HillslopeCliError> {
++    let bytes = serde_json::to_vec(value)
+         .map_err(|source| HillslopeCliError::ManifestSerialize { source })?;
+     if let Some(parent) = path.parent() {
+         fs::create_dir_all(parent).map_err(|source| HillslopeCliError::OutputDirectoryCreate {
+@@ -2543,7 +2963,7 @@ fn write_final_manifest(
+     }
+     match atomic_create_only(path, &bytes) {
+         Ok(AtomicCreateOnly::Created) => Ok(()),
+-        Ok(AtomicCreateOnly::AlreadyExists) => validate_existing_final_manifest(path, &value, wire),
++        Ok(AtomicCreateOnly::AlreadyExists) => validate_existing_final_manifest(path, value, wire),
+         Err(error) => Err(native_final_publication(error, wire)),
+     }
+ }

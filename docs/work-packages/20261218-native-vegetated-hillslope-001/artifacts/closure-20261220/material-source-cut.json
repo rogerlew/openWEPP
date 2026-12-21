@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-20T21:18:07.956848+00:00",
+  "base": "823d7442ced6ee59328038b9a86593a600109a6f",
+  "predecessor_patch": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/terminal-recovery-r1/implementation.patch",
+  "cut_patch_sha256": "993f0db3dfdbe812f66d97787576dcee346edd8f820b9960e7daf187e765809e",
+  "files": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs": "b0b5fcb8bc5c6d4299e3066ed543d984e8b978202de0f81300b4eabeba9fa698",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "ccd598f607bf10cf06da934869c3244faaf524a616e8c2ed5925b73810ad421a",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs": "6f3f000d31d96366eda15876f9bedf4b523571d197137dc8648cf7e93436a913",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "dc9f7a45afbcb890f887f2cc1a39bf3b506644512da780535b427ad3596b1f5f",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "a4f352db58ca930c3ea6caa731e61b94ada4f1672ed78eb525b9ef9c8831a4c2",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "7c17ac23523f0e0de3e751ba3bf955ca738d875b05db9ef86c49ef52d1e873ad",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "9bdabd7075fb97ac1983456f39ffda4c8379318eda340a1a09937a633662a178",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "10e9d35ee80d215012639c0b6a8c97c913fcdeee2cd1478d376b64a5b497c851"
+  },
+  "scope": "Material correction review cut; ordinary retry intentionally red; not package qualification"
+}

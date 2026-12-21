@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID edc6964a-8809-48d0-92bc-e8f46d4b11ee with nextest profile: default
+    Starting 1 test across 1 binary (373 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_preserves_prefix_and_resumes_without_replay
+────────────
+     Summary [ 107.992s] 1 test run: 1 passed (1 slow), 373 skipped

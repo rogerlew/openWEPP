@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--check"
+  ],
+  "start": "2026-12-20T21:59:32.641884+00:00",
+  "contract_sha256": "4add224812bbec6c576486f00644bb7ade6eab324513c2fe14bbfa55c4f01f1f",
+  "exit": 0,
+  "end": "2026-12-20T21:59:32.690306+00:00",
+  "contract_unchanged": true
+}

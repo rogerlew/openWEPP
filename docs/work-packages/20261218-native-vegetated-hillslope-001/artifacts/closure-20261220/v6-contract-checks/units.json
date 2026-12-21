@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    ".venv/bin/python",
+    "tools/release/check_sc_unit_compliance.py",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-20T21:39:18.292762+00:00",
+  "contract_sha256": "39894983c6d224ebb53f35f67f56c747bcf3723210b1ee09c28a32843015b0cb",
+  "exit": 0,
+  "end_utc": "2026-12-20T21:39:19.432577+00:00",
+  "contract_unchanged": true
+}

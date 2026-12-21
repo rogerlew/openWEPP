@@ -517,6 +517,7 @@ fn packet_from_sources(
         provider_id: column.provider_id.clone(),
         area_id: column.area_id.clone(),
         tile_id: column.tile_id.clone(),
+        calendar_date: "rme-plant-free".to_string(),
         day_index: date.index(),
         start: ElapsedTimeSeconds::try_new(start)
             .map_err(|_| RmePlantFreeError::Scenario("clock"))?,
@@ -599,6 +600,7 @@ fn packet_from_sources(
                 eu_m: depth(pt_demand_m)?,
             },
         },
+        v3_weather_binding: None,
     }));
     Ok(day)
 }

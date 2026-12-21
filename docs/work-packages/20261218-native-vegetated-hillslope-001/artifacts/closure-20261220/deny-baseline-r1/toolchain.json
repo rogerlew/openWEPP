@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "env",
+    "TMPDIR=/workdir/tmp-c1",
+    "tools/dev/develop",
+    "env",
+    "TMPDIR=/workdir/tmp-c1",
+    "bash",
+    "-c",
+    "cargo deny --version && cargo --version && rustc -Vv"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "start_utc": "2026-12-21T01:42:18.618748+00:00",
+  "exit": 0,
+  "end_utc": "2026-12-21T01:42:19.940591+00:00"
+}

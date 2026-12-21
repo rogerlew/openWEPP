@@ -68,13 +68,34 @@ check clippy tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnin
 check doctests tools/dev/heavy cargo test --workspace --doc --locked
 check auth11 tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract --status-level fail
 check physical tools/dev/heavy cargo nextest run --test land_surface_energy_balance_authority_contract --test joint_native_enthalpy_authority_contract --test snow_terminal_enthalpy_event_numerics_contract --status-level fail
+# Retain the actual original-stage/V5 bit measurements emitted by this test.
+check v6-capture tools/dev/heavy cargo nextest run -p openwepp-runner v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink --success-output immediate --status-level fail
 check full tools/dev/heavy cargo nextest run --workspace --profile full --no-fail-fast --status-level fail
-# No dependency, lockfile or security-policy input changes in the declared scope.
-# Inherited ten dependency findings remain adoption/release holds; reassess this
-# selection if terminal diff adds such an input.
+# Local feature/dev-dependency instrumentation triggers the manifest-policy check
+# even without third-party or lockfile changes. A pass closes none of the ten
+# inherited dependency adoption/release holds. The default release build below
+# must omit the test hooks.
+check deny tools/dev/heavy cargo deny check
 check assurance tools/dev/heavy cargo run --quiet -p openwepp-assurance -- verify-generation --base-ref 15763d7f6d5d4125333d9b7583424c714f5f5ea4
 check placeholders bash -c 'git diff --unified=0 "$1" -- crates tests | rg "^\+[^+].*(todo!|unimplemented!)"; test "$?" -eq 1' bash "$base"
-check build tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill
+check build tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill --message-format=json-render-diagnostics
+check release-features .venv/bin/python - "$out/build.log" <<'FEATURES'
+import json
+import sys
+from pathlib import Path
+artifacts = []
+for line in Path(sys.argv[1]).read_text().splitlines():
+    if not line.startswith("{"):
+        continue
+    value = json.loads(line)
+    if (value.get("reason") == "compiler-artifact"
+            and value.get("target", {}).get("name") == "openwepp_hillslope_orchestrator"):
+        artifacts.append(value)
+if not artifacts or any(value["features"] for value in artifacts):
+    raise SystemExit("Default release must include the orchestrator with no test instrumentation features")
+print(json.dumps({"default_release_orchestrator_features": [value["features"] for value in artifacts],
+                  "artifact_paths": [value["filenames"] for value in artifacts]}, indent=2))
+FEATURES
 printf '%s\n' "$CARGO_TARGET_DIR/release/openwepp-cli-hill" > "$out/binary.path"
 sha256sum "$CARGO_TARGET_DIR/release/openwepp-cli-hill" > "$out/binary.sha256"
 git ls-files --others --exclude-standard -- "${build_input_paths[@]}" > "$out/untracked-build-inputs.after"

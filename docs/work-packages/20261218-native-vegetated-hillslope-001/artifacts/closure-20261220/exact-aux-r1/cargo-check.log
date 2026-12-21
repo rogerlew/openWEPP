@@ -1,0 +1,137 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0599]: no method named `insert` found for struct `ValidatedPublicOutputsSnapshot` in the current scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1669:23
+     |
+ 252 | struct ValidatedPublicOutputsSnapshot {
+     | ------------------------------------- method `insert` not found for this struct
+...
+1669 |             published.insert(
+     |             ----------^^^^^^ method not found in `ValidatedPublicOutputsSnapshot`
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `insert`, perhaps you need to implement it:
+             candidate #1: `toml_edit::table::TableLike`
+help: some of the expressions' fields have a method of the same name
+     |
+1669 |             published.auxiliary_paths.insert(
+     |                       ++++++++++++++++
+1669 |             published.files.insert(
+     |                       ++++++
+
+error[E0599]: no method named `insert` found for struct `ValidatedPublicOutputsSnapshot` in the current scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1675:23
+     |
+ 252 | struct ValidatedPublicOutputsSnapshot {
+     | ------------------------------------- method `insert` not found for this struct
+...
+1675 |             published.insert(
+     |             ----------^^^^^^ method not found in `ValidatedPublicOutputsSnapshot`
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `insert`, perhaps you need to implement it:
+             candidate #1: `toml_edit::table::TableLike`
+help: some of the expressions' fields have a method of the same name
+     |
+1675 |             published.auxiliary_paths.insert(
+     |                       ++++++++++++++++
+1675 |             published.files.insert(
+     |                       ++++++
+
+error[E0599]: no method named `len` found for struct `ValidatedPublicOutputsSnapshot` in the current scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:1711:20
+     |
+ 252 | struct ValidatedPublicOutputsSnapshot {
+     | ------------------------------------- method `len` not found for this struct
+...
+1711 |         if outputs.len() != input.days.len().saturating_mul(2) {
+     |                    ^^^ method not found in `ValidatedPublicOutputsSnapshot`
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following traits define an item `len`, perhaps you need to implement one of them:
+             candidate #1: `ArrayBuilder`
+             candidate #2: `ExactSizeIterator`
+             candidate #3: `Len`
+             candidate #4: `Length`
+             candidate #5: `arrow_array::Array`
+             candidate #6: `flatbuffers::builder::Allocator`
+             candidate #7: `parquet::column::writer::encoder::ColumnValues`
+             candidate #8: `toml_edit::table::TableLike`
+             candidate #9: `winnow::stream::AsChar`
+help: some of the expressions' fields have a method of the same name
+     |
+1711 |         if outputs.auxiliary_paths.len() != input.days.len().saturating_mul(2) {
+     |                    ++++++++++++++++
+1711 |         if outputs.files.len() != input.days.len().saturating_mul(2) {
+     |                    ++++++
+
+error[E0599]: no method named `insert` found for struct `ValidatedPublicOutputsSnapshot` in the current scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2541:23
+     |
+ 252 | struct ValidatedPublicOutputsSnapshot {
+     | ------------------------------------- method `insert` not found for this struct
+...
+2541 |             published.insert(
+     |             ----------^^^^^^ method not found in `ValidatedPublicOutputsSnapshot`
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `insert`, perhaps you need to implement it:
+             candidate #1: `toml_edit::table::TableLike`
+help: some of the expressions' fields have a method of the same name
+     |
+2541 |             published.auxiliary_paths.insert(
+     |                       ++++++++++++++++
+2541 |             published.files.insert(
+     |                       ++++++
+
+error[E0599]: no method named `insert` found for struct `ValidatedPublicOutputsSnapshot` in the current scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2547:23
+     |
+ 252 | struct ValidatedPublicOutputsSnapshot {
+     | ------------------------------------- method `insert` not found for this struct
+...
+2547 |             published.insert(
+     |             ----------^^^^^^ method not found in `ValidatedPublicOutputsSnapshot`
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `insert`, perhaps you need to implement it:
+             candidate #1: `toml_edit::table::TableLike`
+help: some of the expressions' fields have a method of the same name
+     |
+2547 |             published.auxiliary_paths.insert(
+     |                       ++++++++++++++++
+2547 |             published.files.insert(
+     |                       ++++++
+
+error[E0599]: no method named `len` found for struct `ValidatedPublicOutputsSnapshot` in the current scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:2562:20
+     |
+ 252 | struct ValidatedPublicOutputsSnapshot {
+     | ------------------------------------- method `len` not found for this struct
+...
+2562 |         if outputs.len() != projection.common.days.len().saturating_mul(2) {
+     |                    ^^^ method not found in `ValidatedPublicOutputsSnapshot`
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following traits define an item `len`, perhaps you need to implement one of them:
+             candidate #1: `ArrayBuilder`
+             candidate #2: `ExactSizeIterator`
+             candidate #3: `Len`
+             candidate #4: `Length`
+             candidate #5: `arrow_array::Array`
+             candidate #6: `flatbuffers::builder::Allocator`
+             candidate #7: `parquet::column::writer::encoder::ColumnValues`
+             candidate #8: `toml_edit::table::TableLike`
+             candidate #9: `winnow::stream::AsChar`
+help: some of the expressions' fields have a method of the same name
+     |
+2562 |         if outputs.auxiliary_paths.len() != projection.common.days.len().saturating_mul(2) {
+     |                    ++++++++++++++++
+2562 |         if outputs.files.len() != projection.common.days.len().saturating_mul(2) {
+     |                    ++++++
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `openwepp-runner` (lib) due to 6 previous errors

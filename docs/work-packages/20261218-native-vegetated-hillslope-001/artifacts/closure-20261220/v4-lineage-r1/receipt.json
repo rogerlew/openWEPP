@@ -1,0 +1,28 @@
+{
+  "source_before_publication_sha256": "c08694e87de9501f0b0bd880498bf365a9e684ab298afa1bd6b95773ffd8fc33",
+  "source_after": {
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "21911791a7e8f6eb12efc5fd02da645ca39055675db7b5182104196e839319a3",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "3729d5b194ac08b2b478fb2e0748582e1a03c4cff390c1361506be2a8641e6be"
+  },
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "commands": [
+    {
+      "argv": "TMPDIR=/workdir/tmp-c1 tools/dev/develop env TMPDIR=/workdir/tmp-c1 CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery tools/dev/heavy cargo nextest run -p openwepp-runner --lib hillslope::supplied_native_publication::tests",
+      "exit": 0,
+      "result": "42 passed, 0 failed",
+      "log": "publication-nextest.log"
+    },
+    {
+      "argv": "TMPDIR=/workdir/tmp-c1 tools/dev/develop env TMPDIR=/workdir/tmp-c1 CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery cargo fmt --check",
+      "exit": 0,
+      "result": "formatted source accepted",
+      "log": "fmt-check.log"
+    },
+    {
+      "argv": "TMPDIR=/workdir/tmp-c1 tools/dev/develop env TMPDIR=/workdir/tmp-c1 CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery tools/dev/heavy cargo clippy -p openwepp-runner --lib --tests -- -D warnings",
+      "exit": 101,
+      "result": "no supplied_native_publication.rs diagnostics after the final rerun; remaining six diagnostics are owned supplied_native_runfile.rs diagnostics",
+      "log": "publication-clippy.log"
+    }
+  ]
+}

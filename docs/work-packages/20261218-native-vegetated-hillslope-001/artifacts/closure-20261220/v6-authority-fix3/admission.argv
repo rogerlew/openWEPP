@@ -1,0 +1,1 @@
+bash tools/release/check_science_contract_admission.sh --base-ref 823d7442c --worktree

@@ -61,6 +61,19 @@ pub struct DirectNativeGroundHourlyDayInput {
     /// v13 branch. It is carried even on earlier hours so candidate validation
     /// proves one immutable daily source rather than installing a default.
     pub root_demand: DirectNativeGroundRootDemandWitness,
+    /// V3-only sealed weather/hydraulic identity.  Legacy V1/V2 packets keep
+    /// this absent; V3 execution requires an exact join to its growth seal.
+    pub v3_weather_binding: Option<DirectNativeV3WeatherBinding>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeV3WeatherBinding {
+    pub temperature_max_c: f64,
+    pub temperature_min_c: f64,
+    pub radiation_mj_m2: f64,
+    pub monthly_temperature_max_c: [f64; 12],
+    pub monthly_temperature_min_c: [f64; 12],
+    pub soil_depth_m: f64,
 }
 
 impl DirectNativeGroundHourlyDayInput {
@@ -69,7 +82,11 @@ impl DirectNativeGroundHourlyDayInput {
         binding: &DirectNativeGroundBinding,
         day_index: usize,
     ) -> Result<(), DirectRuntimeError> {
-        if self.source_id.is_empty() || self.provider_id.is_empty() || self.area_id.is_empty() {
+        if self.source_id.is_empty()
+            || self.provider_id.is_empty()
+            || self.area_id.is_empty()
+            || self.identity.calendar_date.is_empty()
+        {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: "native_ground_day_input.identity",
             });
@@ -650,17 +667,21 @@ impl<'a> DirectPublicationRecord<'a> {
         if day_frame.native_ground_owner.is_some() || day_frame.native_ground_day_input.is_some() {
             return Self::from_native_day_frame(day_frame);
         }
-        Ok(Self::Legacy(DirectPublicationDayRow::from_day_frame_with_water_balance(
-            day_frame,
-            day_input,
-            lane,
-            pre_day,
-            outgoing,
-            active_routing,
-        )?))
+        Ok(Self::Legacy(
+            DirectPublicationDayRow::from_day_frame_with_water_balance(
+                day_frame,
+                day_input,
+                lane,
+                pre_day,
+                outgoing,
+                active_routing,
+            )?,
+        ))
     }
 
-    pub(crate) fn reject_before_legacy_callback(&self) -> Result<&DirectPublicationDayRow, DirectRuntimeError> {
+    pub(crate) fn reject_before_legacy_callback(
+        &self,
+    ) -> Result<&DirectPublicationDayRow, DirectRuntimeError> {
         match self {
             Self::Legacy(row) => Ok(row),
             Self::Native(_) => Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
@@ -1641,14 +1662,12 @@ mod cqr_publication_tests {
                 field: "frost_layer_carry_projection.layer_index"
             })
         ));
-        assert!(
-            DirectFrostLayerCarryProjection {
-                fine_layer_count: 0,
-                ..valid
-            }
-            .validate_for_layer(1, &DirectSubsurfaceLayerState::neutral())
-            .is_err()
-        );
+        assert!(DirectFrostLayerCarryProjection {
+            fine_layer_count: 0,
+            ..valid
+        }
+        .validate_for_layer(1, &DirectSubsurfaceLayerState::neutral())
+        .is_err());
     }
 
     #[test]

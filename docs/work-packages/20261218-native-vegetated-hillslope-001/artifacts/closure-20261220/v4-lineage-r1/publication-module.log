@@ -1,0 +1,54 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.67s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/debug/deps/openwepp_runner-41b733172f7e346a)
+
+running 42 tests
+test hillslope::supplied_native_publication::tests::duplicate_free_json_rejects_nested_duplicate_and_accepts_reordered_header ... ok
+test hillslope::supplied_native_publication::tests::impossible_interval_or_calendar_identity_is_rejected_before_writing ... ok
+test hillslope::supplied_native_publication::tests::cleanup_failure_retains_primary_and_cleanup_context ... ok
+test hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked ... ok
+test hillslope::supplied_native_publication::tests::first_publish_and_identical_retry_leave_bytes_unchanged ... ok
+test hillslope::supplied_native_publication::tests::raced_result_replacement_is_preserved_during_rollback ... ok
+test hillslope::supplied_native_publication::tests::conflicting_or_orphaned_targets_reject ... ok
+test hillslope::supplied_native_publication::tests::malformed_duplicate_and_nonregular_targets_preserve_sentinel ... ok
+test hillslope::supplied_native_publication::tests::sparse_sink_header_rejects_each_nonmatching_identity_before_writing ... ok
+test hillslope::supplied_native_publication::tests::v3_endpoint_energy_scale_keeps_owner_endpoints_on_one_rhs ... ok
+test hillslope::supplied_native_publication::tests::v3_gross_phase_total_groups_nonnegative_soil_before_litter ... ok
+test hillslope::supplied_native_publication::tests::symlink_target_preserves_sentinel ... ok
+test hillslope::supplied_native_publication::tests::v2_sink_closed_grammar_rejects_malformed_variants_before_filesystem_mutation ... ok
+test hillslope::supplied_native_publication::tests::unknown_manifest_field_rejects_without_touching_result ... ok
+test hillslope::supplied_native_publication::tests::v3_owner_energy_scale_keeps_mixed_sign_owners_on_one_canonical_rhs ... ok
+test hillslope::supplied_native_publication::tests::late_failure_cleans_only_new_result_and_keeps_earlier_day ... ok
+test hillslope::supplied_native_publication::tests::published_parts_apply_canonical_rain_calorics_without_sink_ledger ... ok
+test hillslope::supplied_native_publication::tests::actual_r8_v4_sink_rejects_missing_fresh_parameters_before_publication ... ok
+test hillslope::supplied_native_publication::tests::real_native_daily_serializer_sink_publishes_with_exact_identity ... ok
+test hillslope::supplied_native_publication::tests::v2_semantic_reader_binds_daily_endpoints_and_shared_hour_zero_prestate ... ok
+test hillslope::supplied_native_publication::tests::v3_raw_ground_rejects_hourly_vapor_and_wb14_aliases ... ok
+test hillslope::supplied_native_publication::tests::v3_two_clock_receipt_pairing_does_not_regroup_two_layer_melt_freeze_terms ... ok
+test hillslope::supplied_native_publication::tests::v3_wb14_partition_uses_uncancelled_three_term_ingress_scale ... ok
+test hillslope::supplied_native_publication::tests::v3_raw_ground_admits_independent_internal_transfer_melt_fixture ... ok
+test hillslope::supplied_native_publication::tests::v5_internal_transport_direction_uses_owner_predicate ... ok
+test hillslope::supplied_native_publication::tests::v5_local_balance_keeps_gross_operands_and_rejects_nonfinite ... ok
+test hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed ... ok
+test hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject ... ok
+test hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control ... ok
+test hillslope::supplied_native_publication::tests::v3_raw_ground_rejects_internal_edge_and_bridge_aliases ... ok
+test hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined ... ok
+test hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical ... ok
+test hillslope::supplied_native_publication::tests::actual_r8_v4_sink_rejects_absent_retirement_before_checkpoint_witness ... ok
+test hillslope::supplied_native_publication::tests::v5_reader_rejects_missing_source_and_unmodified_historical_output ... ok
+test hillslope::supplied_native_publication::tests::v3_raw_ground_plant_export_fixture_closes_tagged_egress_shape ... ok
+test hillslope::supplied_native_publication::tests::actual_r6_v4_sink_yields_authenticated_checkpoint_witness ... ok
+test hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare ... ok
+test hillslope::supplied_native_publication::tests::actual_v3_sink_header_binds_canonical_identity_domains_and_receipts ... ok
+test hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_public_accounting_object_grammar ... ok
+test hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison ... ok
+test hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar ... ok
+test hillslope::supplied_native_publication::tests::actual_r6_v4_reader_rejects_all_frozen_sc48_poison_recipes ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 333 filtered out; finished in 2.77s
+

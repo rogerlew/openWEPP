@@ -1,0 +1,469 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0425]: cannot find value `sink_path` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5715:24
+     |
+5715 |             fs::write(&sink_path, &original_sink).expect("restore replacement sink");
+     |                        ^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `original_sink` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5715:36
+     |
+5715 |             fs::write(&sink_path, &original_sink).expect("restore replacement sink");
+     |                                    ^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `manifest_path` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5716:24
+     |
+5716 |             fs::write(&manifest_path, &original_manifest).expect("restore replacement manifest");
+     |                        ^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `original_manifest` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5716:40
+     |
+5716 |             fs::write(&manifest_path, &original_manifest).expect("restore replacement manifest");
+     |                                        ^^^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-runner` (lib test) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.40s
+────────────
+ Nextest run ID 4ce3cde8-ae09-4f50-9d45-44b15ec73fa0 with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+        FAIL [  24.841s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 24.83s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (242024) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5670:17:
+    stage forcing reaches V2 completed-set semantic validation: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh source
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  24.844s] 1 test run: 0 passed, 1 failed, 465 skipped
+        FAIL [  24.841s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 24.83s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (242024) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5670:17:
+    stage forcing reaches V2 completed-set semantic validation: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh source
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.38s
+────────────
+ Nextest run ID 64c1e892-aac0-42e2-a157-07f01a4efb12 with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+        FAIL [  24.638s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 24.63s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (245444) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5588:21:
+    assertion `left == right` failed: closed V2 clock shape
+      left: 12
+     right: 15
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  24.640s] 1 test run: 0 passed, 1 failed, 465 skipped
+        FAIL [  24.638s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 24.63s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (245444) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5588:21:
+    assertion `left == right` failed: closed V2 clock shape
+      left: 12
+     right: 15
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.84s
+────────────
+ Nextest run ID 9d7b62a4-49a5-4fdc-a81c-0156943945dc with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+        FAIL [  24.805s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 24.80s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (248770) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5670:17:
+    stage radiation carried fraction reaches V2 source semantic validation: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh radiation cover
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  24.808s] 1 test run: 0 passed, 1 failed, 465 skipped
+        FAIL [  24.805s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 24.80s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (248770) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5670:17:
+    stage radiation carried fraction reaches V2 source semantic validation: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh radiation cover
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.03s
+────────────
+ Nextest run ID 347bae23-8c82-47ed-ae10-031211cc0a16 with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+        FAIL [  25.607s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 25.60s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation carried fraction source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (252087) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5675:17:
+    stage radiation effective cosine reaches V2 source semantic validation: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh radiation geometry
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  25.610s] 1 test run: 0 passed, 1 failed, 465 skipped
+        FAIL [  25.607s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 25.60s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation carried fraction source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (252087) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5675:17:
+    stage radiation effective cosine reaches V2 source semantic validation: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh radiation geometry
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.68s
+────────────
+ Nextest run ID 361d3b9a-e43e-4166-b0d6-69d50054e763 with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+        FAIL [  24.614s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 24.61s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (255593) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5678:17:
+    stage forcing preserves V2 typed source semantics: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh source
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  24.616s] 1 test run: 0 passed, 1 failed, 465 skipped
+        FAIL [  24.614s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 24.61s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (255593) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5678:17:
+    stage forcing preserves V2 typed source semantics: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh source
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.11s
+────────────
+ Nextest run ID c7780cfa-3c04-4c55-a823-663cf7371748 with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+        FAIL [  26.954s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 26.95s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation carried fraction source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation effective cosine source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (258918) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5678:17:
+    stage radiation shortwave signed zero preserves V2 typed source semantics: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh radiation geometry
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  26.956s] 1 test run: 0 passed, 1 failed, 465 skipped
+        FAIL [  26.954s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 26.95s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation carried fraction source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation effective cosine source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry' (258918) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5678:17:
+    stage radiation shortwave signed zero preserves V2 typed source semantics: CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.sink_commit: supplied_native_v2.sink_commit: invalid native daily publication request: sink V2 fresh radiation geometry
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.55s
+────────────
+ Nextest run ID 8f429f80-b17e-469c-8d06-e47701b40d92 with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 64.97s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation carried fraction source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation effective cosine source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation shortwave signed zero source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage completed-set replacement: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage ordinary final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage repeat final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 install forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install radiation carried fraction source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install radiation effective cosine source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install radiation shortwave signed zero source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install completed-set replacement: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install ordinary final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install repeat final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+────────────
+     Summary [  64.977s] 1 test run: 1 passed (1 slow), 465 skipped
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.07s
+────────────
+ Nextest run ID 8c32162f-5782-4c67-a43d-efce38eb54fe with nextest profile: default
+    Starting 1 test across 14 binaries (465 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 65.11s
+
+  stderr ───
+    actual-entry receipt v2 baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 stage forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation carried fraction source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation effective cosine source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage radiation shortwave signed zero source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage completed-set replacement: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage ordinary final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 stage repeat final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install fault baseline: native_ground=95 generic_cold_clock=1 hourly_soil_transport=48
+    actual-entry receipt v2 install forcing source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install cold metadata source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install radiation carried fraction source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install radiation effective cosine source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install radiation shortwave signed zero source rejection: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install completed-set replacement: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install ordinary final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt v2 install repeat final retry: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+────────────
+     Summary [  65.121s] 1 test run: 1 passed (1 slow), 465 skipped

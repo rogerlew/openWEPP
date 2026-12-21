@@ -1,0 +1,1144 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs
+index f68db2867..c7820d135 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs
+@@ -176,7 +176,6 @@ mod storage;
+ mod subhourly_generation;
+ mod subsurface;
+ 
+-pub(crate) use decomposition::native_cropland_flat_residue_water_factor;
+ pub use decomposition::{
+     CroplandResidueCustodyState, CroplandResidueCustodyUpdate, CroplandResidueEnvironments,
+     CroplandResidueWaterFactorGrid, DirectDecompositionAction, DirectDecompositionActiveContext,
+@@ -188,7 +187,8 @@ pub use decomposition::{
+     NativeCroplandWcfCell, NativeMaterialCustody, NativeMaterialPool, NativeMaterialPoolOperation,
+     NativeMaterialSplitMass, NativeMaterialTransition, NativeMaterialTransitionInput,
+     cropland_flat_residue_water_factor, cropland_residue_environment_audit,
+-    cropland_residue_environments, native_material_transition, residue_ground_cover_fraction,
++    cropland_residue_environments, native_cropland_flat_residue_water_factor,
++    native_material_transition, residue_ground_cover_fraction,
+ };
+ pub use diagnostic_events::{
+     DirectEvapotranspirationTraceEvent, DirectPercolationTraceEvent,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+index ad1608cb7..c323c615f 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+@@ -350,7 +350,7 @@ impl DirectNativeInitialBiologyReceipt {
+         &self.state
+     }
+ 
+-    pub(crate) fn native_cropland_residue_seed(
++    pub fn native_cropland_residue_seed(
+         &self,
+     ) -> Result<crate::runtime_inputs::DirectNativeCroplandResidueSeed, DirectRuntimeError> {
+         crate::runtime_inputs::build_hillslope_pl_runtime_surfaces_for_management_ofe(
+@@ -581,6 +581,101 @@ pub struct DirectNativeMaterialGenesis {
+     pub source_flat_mass_kg_m2: f64,
+ }
+ 
++/// Immutable material genesis reconstructed from parsed management before any
++/// native owner is created.  Public readback uses this same projection as the
++/// installer; it never obtains genesis by deserializing private custody.
++#[derive(Debug, Clone, PartialEq)]
++pub struct DirectNativeMaterialGenesisProjection {
++    pub genesis: DirectNativeMaterialGenesis,
++    pub initial_pools: [crate::direct_runtime::NativeMaterialSplitMass; 5],
++    pub physical_flat_mass_kg_m2: f64,
++}
++
++fn valid_native_cropland_residue_seed(
++    seed: &crate::runtime_inputs::DirectNativeCroplandResidueSeed,
++) -> bool {
++    (0.0..=1.0).contains(&seed.interrill_weight)
++        && seed.residue_id != 0
++        && seed.oratea.is_finite() && seed.oratea >= 0.0
++        && seed.orater.is_finite() && seed.orater >= 0.0
++        && seed.fact.is_finite() && (0.0..=1.0).contains(&seed.fact)
++        && seed.interrill_mass_kg_m2.is_finite() && seed.interrill_mass_kg_m2 >= 0.0
++        && seed.rill_mass_kg_m2.is_finite() && seed.rill_mass_kg_m2 >= 0.0
++        && seed.root_mass_kg_m2.is_finite() && seed.root_mass_kg_m2 >= 0.0
++        && seed.buried_mass_kg_m2.is_finite() && seed.buried_mass_kg_m2 >= 0.0
++        && matches!(seed.rtyp, 1 | 2)
++        && seed.raw_rspace_m.is_finite() && seed.raw_width_m.is_finite()
++        && seed.raw_ridge_cover.is_finite() && seed.raw_rill_cover.is_finite()
++        && seed.rspace_m.is_finite() && seed.rspace_m > 0.0
++        && seed.width_m.is_finite() && (0.0..=seed.rspace_m).contains(&seed.width_m)
++        && seed.ridge_cover.is_finite() && seed.rill_cover.is_finite()
++        && (0.0..=0.999).contains(&seed.ridge_cover)
++        && (0.0..=0.999).contains(&seed.rill_cover)
++        && seed.interrill_weight.to_bits() == ((seed.rspace_m - seed.width_m) / seed.rspace_m).to_bits()
++}
++
++pub fn project_native_cropland_material_genesis(
++    seed: &crate::runtime_inputs::DirectNativeCroplandResidueSeed,
++    management_sha256: String,
++    management_ofe_index: usize,
++    litter_dry_density_kg_m3: f64,
++) -> Result<DirectNativeMaterialGenesisProjection, DirectRuntimeError> {
++    if management_sha256.len() != 64
++        || !management_sha256.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
++        || management_ofe_index != 1
++        || !valid_native_cropland_residue_seed(seed)
++        || !litter_dry_density_kg_m3.is_finite()
++        || litter_dry_density_kg_m3 <= 0.0
++    {
++        return Err(DirectRuntimeError::DirectDomainViolation {
++            field: "native_cropland_residue_seed",
++        });
++    }
++    let physical_flat_mass_kg_m2 = seed.interrill_weight * seed.interrill_mass_kg_m2
++        + (1.0 - seed.interrill_weight) * seed.rill_mass_kg_m2;
++    let initial_pools = [
++        crate::direct_runtime::NativeMaterialSplitMass {
++            total_kg_m2: 0.0,
++            physical_kg_m2: 0.0,
++            numerical_kg_m2: 0.0,
++        },
++        crate::direct_runtime::NativeMaterialSplitMass { total_kg_m2: seed.rill_mass_kg_m2, physical_kg_m2: seed.rill_mass_kg_m2, numerical_kg_m2: 0.0 },
++        crate::direct_runtime::NativeMaterialSplitMass { total_kg_m2: seed.interrill_mass_kg_m2, physical_kg_m2: seed.interrill_mass_kg_m2, numerical_kg_m2: 0.0 },
++        crate::direct_runtime::NativeMaterialSplitMass { total_kg_m2: seed.buried_mass_kg_m2, physical_kg_m2: seed.buried_mass_kg_m2, numerical_kg_m2: 0.0 },
++        crate::direct_runtime::NativeMaterialSplitMass { total_kg_m2: seed.root_mass_kg_m2, physical_kg_m2: seed.root_mass_kg_m2, numerical_kg_m2: 0.0 },
++    ];
++    Ok(DirectNativeMaterialGenesisProjection {
++        genesis: DirectNativeMaterialGenesis {
++            management_sha256,
++            management_ofe_index,
++            initial_source_index: seed.initial_source_index,
++            imodel: 1,
++            residue_id: seed.residue_id,
++            cover_coefficient: seed.cover_coefficient,
++            rtyp: seed.rtyp,
++            raw_rspace_m: seed.raw_rspace_m,
++            raw_width_m: seed.raw_width_m,
++            raw_ridge_cover: seed.raw_ridge_cover,
++            raw_rill_cover: seed.raw_rill_cover,
++            rspace_m: seed.rspace_m,
++            width_m: seed.width_m,
++            ridge_cover: seed.ridge_cover,
++            rill_cover: seed.rill_cover,
++            interrill_weight: seed.interrill_weight,
++            oratea_per_day: seed.oratea,
++            orater_per_day: seed.orater,
++            fact: seed.fact,
++            raw_dead_root_kg_m2: seed.root_mass_kg_m2,
++            raw_buried_kg_m2: seed.buried_mass_kg_m2,
++            dry_density_kg_m3: litter_dry_density_kg_m3,
++            initial_pools,
++            source_flat_mass_kg_m2: physical_flat_mass_kg_m2,
++        },
++        initial_pools,
++        physical_flat_mass_kg_m2,
++    })
++}
++
+ /// Closed material-owner custody embedded in `NativeVegetatedMidnightV3`.
+ /// The day records themselves remain private to Direct; their three
+ /// externally consumed identities are retained here beside the complete
+@@ -626,7 +721,8 @@ fn same_native_wcf(left: &crate::direct_runtime::NativeCroplandWcf, right: &crat
+ }
+ 
+ /// Canonical source identity and Ridge-first material event projection (NG50).
+-fn native_material_dry_event(
++#[must_use]
++pub fn native_material_dry_event(
+     identity: &DirectNativeGroundDayIdentity,
+     residue_id: u32,
+     interrill_weight: f64,
+@@ -823,6 +919,20 @@ impl DirectNativeDailyInventory {
+     }
+ }
+ impl DirectNativeMaterialEvent {
++    /// Builds an event from public, source-qualified replay primitives.  This
++    /// cannot install an owner or alter private history custody.
++    #[must_use]
++    pub fn from_public_replay(
++        report: crate::native_ground::NativeGroundDryResidueEventReport,
++        parameters_before: crate::native_ground::NativeGroundParameters,
++        parameters_after: crate::native_ground::NativeGroundParameters,
++        pre_soil_phases: Box<[crate::native_ground::NativeGroundSoilPhase]>,
++        post_soil_phases: Box<[crate::native_ground::NativeGroundSoilPhase]>,
++        wcf: crate::direct_runtime::NativeCroplandWcf,
++        genesis: DirectNativeMaterialGenesis,
++    ) -> Self {
++        Self { report, parameters_before, parameters_after, pre_soil_phases, post_soil_phases, wcf, genesis, history: Vec::new() }
++    }
+     #[must_use]
+     pub fn wcf(&self) -> &crate::direct_runtime::NativeCroplandWcf {
+         &self.wcf
+@@ -4140,47 +4250,20 @@ impl DirectRunFrame {
+                 .ok_or(DirectRuntimeError::MissingDirectUpstream {
+                     upstream: "native cropland residue owner",
+                 })?;
+-        if owner.native_cropland_residue_custody.is_some()
+-            || !(0.0..=1.0).contains(&seed.interrill_weight)
+-            || seed.residue_id == 0
+-            || !seed.oratea.is_finite()
+-            || seed.oratea < 0.0
+-            || !seed.orater.is_finite()
+-            || seed.orater < 0.0
+-            || !seed.fact.is_finite()
+-            || !(0.0..=1.0).contains(&seed.fact)
+-            || !seed.interrill_mass_kg_m2.is_finite()
+-            || seed.interrill_mass_kg_m2 < 0.0
+-            || !seed.rill_mass_kg_m2.is_finite()
+-            || seed.rill_mass_kg_m2 < 0.0
+-            || !seed.root_mass_kg_m2.is_finite()
+-            || seed.root_mass_kg_m2 < 0.0
+-            || !seed.buried_mass_kg_m2.is_finite()
+-            || seed.buried_mass_kg_m2 < 0.0
+-            || !matches!(seed.rtyp, 1 | 2)
+-            || !seed.raw_rspace_m.is_finite()
+-            || !seed.raw_width_m.is_finite()
+-            || !seed.raw_ridge_cover.is_finite()
+-            || !seed.raw_rill_cover.is_finite()
+-            || !seed.rspace_m.is_finite()
+-            || seed.rspace_m <= 0.0
+-            || !seed.width_m.is_finite()
+-            || !(0.0..=seed.rspace_m).contains(&seed.width_m)
+-            || !seed.ridge_cover.is_finite()
+-            || !seed.rill_cover.is_finite()
+-            || !(0.0..=0.999).contains(&seed.ridge_cover)
+-            || !(0.0..=0.999).contains(&seed.rill_cover)
+-            || seed.interrill_weight.to_bits()
+-                != ((seed.rspace_m - seed.width_m) / seed.rspace_m).to_bits()
+-        {
++        if owner.native_cropland_residue_custody.is_some() || !valid_native_cropland_residue_seed(seed) {
+             return Err(DirectRuntimeError::DirectDomainViolation {
+                 field: "native_cropland_residue_seed",
+             });
+         }
+-        let physical_flat = seed.interrill_weight * seed.interrill_mass_kg_m2
+-            + (1.0 - seed.interrill_weight) * seed.rill_mass_kg_m2;
+         let parameters = owner.consumer.soil_parameters();
+         let dry_density_kg_m3 = parameters.litter_dry_density_kg_m3;
++        let genesis_projection = project_native_cropland_material_genesis(
++            seed,
++            management_sha256,
++            management_ofe_index,
++            dry_density_kg_m3,
++        )?;
++        let physical_flat = genesis_projection.physical_flat_mass_kg_m2;
+         let projected_depth = physical_flat / parameters.litter_dry_density_kg_m3;
+         let projected_dry_mass = projected_depth * parameters.litter_dry_density_kg_m3;
+         if !projected_depth.is_finite()
+@@ -4195,33 +4278,7 @@ impl DirectRunFrame {
+             .consumer
+             .bootstrap_dry_residue_binding(&owner.binding.provider_id, &owner.binding.area_id)
+             .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+-        let initial_pools = [
+-            crate::direct_runtime::NativeMaterialSplitMass {
+-                total_kg_m2: 0.0,
+-                physical_kg_m2: 0.0,
+-                numerical_kg_m2: 0.0,
+-            },
+-            crate::direct_runtime::NativeMaterialSplitMass {
+-                total_kg_m2: seed.rill_mass_kg_m2,
+-                physical_kg_m2: seed.rill_mass_kg_m2,
+-                numerical_kg_m2: 0.0,
+-            },
+-            crate::direct_runtime::NativeMaterialSplitMass {
+-                total_kg_m2: seed.interrill_mass_kg_m2,
+-                physical_kg_m2: seed.interrill_mass_kg_m2,
+-                numerical_kg_m2: 0.0,
+-            },
+-            crate::direct_runtime::NativeMaterialSplitMass {
+-                total_kg_m2: seed.buried_mass_kg_m2,
+-                physical_kg_m2: seed.buried_mass_kg_m2,
+-                numerical_kg_m2: 0.0,
+-            },
+-            crate::direct_runtime::NativeMaterialSplitMass {
+-                total_kg_m2: seed.root_mass_kg_m2,
+-                physical_kg_m2: seed.root_mass_kg_m2,
+-                numerical_kg_m2: 0.0,
+-            },
+-        ];
++        let initial_pools = genesis_projection.initial_pools;
+         let material = crate::direct_runtime::NativeMaterialCustody::new(initial_pools)?;
+         owner.native_cropland_residue_custody = Some(DirectNativeCroplandResidueCustody {
+             material,
+@@ -4236,32 +4293,7 @@ impl DirectRunFrame {
+             root_export_kg_m2: 0.0,
+             buried_export_kg_m2: 0.0,
+             hydraulic_references: lane.subsurface_layers.clone(),
+-            genesis: DirectNativeMaterialGenesis {
+-                management_sha256,
+-                management_ofe_index,
+-                initial_source_index: seed.initial_source_index,
+-                imodel: 1,
+-                residue_id: seed.residue_id,
+-                cover_coefficient: seed.cover_coefficient,
+-                rtyp: seed.rtyp,
+-                raw_rspace_m: seed.raw_rspace_m,
+-                raw_width_m: seed.raw_width_m,
+-                raw_ridge_cover: seed.raw_ridge_cover,
+-                raw_rill_cover: seed.raw_rill_cover,
+-                rspace_m: seed.rspace_m,
+-                width_m: seed.width_m,
+-                ridge_cover: seed.ridge_cover,
+-                rill_cover: seed.rill_cover,
+-                interrill_weight: seed.interrill_weight,
+-                oratea_per_day: seed.oratea,
+-                orater_per_day: seed.orater,
+-                fact: seed.fact,
+-                raw_dead_root_kg_m2: seed.root_mass_kg_m2,
+-                raw_buried_kg_m2: seed.buried_mass_kg_m2,
+-                dry_density_kg_m3,
+-                initial_pools,
+-                source_flat_mass_kg_m2: physical_flat,
+-            },
++            genesis: genesis_projection.genesis,
+             history: Vec::new(),
+         });
+         Ok(())
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
+index 134565e53..42b80462d 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
+@@ -783,7 +783,7 @@ pub struct NativeCroplandWcf {
+ /// The input phases are the actual native pre-material liquid/ice state.  The
+ /// source layers contribute only immutable hydraulic references; in particular
+ /// their `theta_m` and frozen fields are deliberately not read here.
+-pub(crate) fn native_cropland_flat_residue_water_factor(
++pub fn native_cropland_flat_residue_water_factor(
+     phases: &[crate::native_ground::NativeGroundSoilPhase],
+     parameters: &crate::native_ground::NativeGroundParameters,
+     source_layers: &[DirectSubsurfaceLayerState],
+diff --git a/crates/openwepp-hillslope-orchestrator/src/lib.rs b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+index 2eac1af82..2f80ee3eb 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/lib.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+@@ -41,10 +41,11 @@ pub use native_ground::{
+     NativeGroundSnowMeltReceipt, NativeGroundSnowMeltReport, NativeGroundSnowMeltRequest,
+     NativeGroundSoilLayer, NativeGroundSoilPhase, NativeGroundState, NativeGroundStepTrace,
+     SnowTerminalReceipt, advance_native_ground, advance_native_ground_with_profile,
+-    native_liquid_temperature_from_supplied_enthalpy, prepare_cold_radiation_geometry,
+-    prepare_cold_thermal_optics, project_native_ground_mass_temperature_seed,
+-    project_native_ground_seed, project_native_ground_soil_phases,
+-    validate_boundary_forcing_domain, validate_native_ground_common_node_state_report,
++    calculate_dry_residue_event, native_liquid_temperature_from_supplied_enthalpy,
++    prepare_cold_radiation_geometry, prepare_cold_thermal_optics,
++    project_native_ground_mass_temperature_seed, project_native_ground_seed,
++    project_native_ground_soil_phases, validate_boundary_forcing_domain,
++    validate_native_ground_common_node_state_report,
+ };
+ 
+ pub use native_parameters::{
+@@ -130,10 +131,12 @@ pub use direct_runtime::{
+     DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness,
+     DirectNativeHourlyReceiptSnapshot, DirectNativeHydraulicInternalSource,
+     DirectNativeInitialBiologyReceipt, DirectNativeMaterialDay, DirectNativeMaterialEvent,
+-    DirectNativeMaterialGenesis, DirectNativeMidnightCheckpoint, DirectNativeTransportEdgeSnapshot,
+-    DirectNativeWb14PartitionSnapshot, DirectNoIrsCapProof, DirectNoIrsDiscoveryMode,
+-    DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit, DirectNoIrsRunScope,
+-    DirectNormalizationDownstreamOperands, DirectNormalizationInputs,
++    DirectNativeMaterialFlatReceiver, DirectNativeMaterialGenesis,
++    DirectNativeMaterialGenesisProjection, DirectNativeMaterialMassReceiver,
++    DirectNativeMaterialReceivers, DirectNativeMidnightCheckpoint,
++    DirectNativeTransportEdgeSnapshot, DirectNativeWb14PartitionSnapshot, DirectNoIrsCapProof,
++    DirectNoIrsDiscoveryMode, DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit,
++    DirectNoIrsRunScope, DirectNormalizationDownstreamOperands, DirectNormalizationInputs,
+     DirectNormalizationShadowProjection, DirectNormalizationSpanReport, DirectNormalizationState,
+     DirectPeakRunoffDownstreamOperands, DirectPeakRunoffShadowProjection,
+     DirectPeakRunoffSpanReport, DirectPeakRunoffState, DirectPercolationDownstreamOperands,
+@@ -194,8 +197,9 @@ pub use direct_runtime::{
+     cropland_flat_residue_water_factor, cropland_residue_environment_audit,
+     cropland_residue_environments, derive_pmet_atmospheric, derive_wave1_slope_segments,
+     direct_native_canopy_height_m, direct_runtime_audit_snapshot, erosion_sheart,
++    native_cropland_flat_residue_water_factor, native_material_dry_event,
+     native_material_transition, project_material_history_v5,
+-    record_direct_runtime_compatibility_edge_invocation,
++    project_native_cropland_material_genesis, record_direct_runtime_compatibility_edge_invocation,
+     record_direct_runtime_ksatadj_effective_conductivity_evaluation,
+     reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
+     validate_direct_native_canopy_height_parameters, wave1_classifier_shear,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index 7d4174983..f1accacf2 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -612,7 +612,7 @@ pub struct NativeGroundDryResidueEventReport {
+ 
+ /// Pure NG50 dry-material projection used by the owner and private custody replay.
+ /// Lineage, chronology, replay sets and owner installation remain with the caller.
+-pub(crate) fn calculate_dry_residue_event(
++pub fn calculate_dry_residue_event(
+     prestate: &NativeGroundState,
+     parameters: &NativeGroundParameters,
+     event: &NativeGroundDryResidueEvent,
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native.rs b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+index 4a211c9a5..fc9a68ab2 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+@@ -270,6 +270,15 @@ pub(crate) fn initial_column_v3(
+     })
+ }
+ 
++/// Reconstruct the immutable hydraulic references used by native material WCF
++/// directly from the qualified runfile.  This has no frame or owner side effect.
++pub(crate) fn material_hydraulic_references_v3(
++    input: &SuppliedNativeGroundRunV3,
++) -> Result<Vec<DirectSubsurfaceLayerState>, SuppliedNativeConversionError> {
++    validate_v3_header(input)?;
++    Ok(input.hydraulics.layers.iter().map(layer_state).collect())
++}
++
+ /// Parse and bind the V3 management source without constructing a native
+ /// owner.  Readback uses this exact receipt path so a historical check cannot
+ /// install state or consume a day cursor.
+@@ -3195,6 +3204,13 @@ pub(crate) mod tests {
+         let (mut frame, surfaces) = initial_frame_v3(&input).expect("qualified initial frame");
+         let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+         let residue = surfaces.native_cropland_residue_seed.clone().expect("residue seed");
++        let source_column = super::initial_column_v3(&input, &residue).expect("qualified source column");
++        assert!(openwepp_hillslope_orchestrator::project_native_cropland_material_genesis(
++            &residue,
++            "A".repeat(64),
++            input.vegetated.management_ofe_index,
++            source_column.parameters.litter_dry_density_kg_m3,
++        ).is_err(), "public material genesis rejects noncanonical digest text");
+         let weather = |index: usize| {
+             let day = &input.days[index];
+             openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeAnnualGrowthWeather { calendar_date: day.identity.utc_date.clone(), day_index: index, source_year: super::v3_source_year(&input.days[0].identity.utc_date, &day.identity.utc_date).expect("year"), runtime_day_of_year: super::calendar(&day.identity.utc_date).expect("date").julian_day, temperature_max_c: day.growth_weather.temperature_max_c, temperature_min_c: day.growth_weather.temperature_min_c, radiation_mj_m2: day.growth_weather.radiation_mj_m2, monthly_temperature_max_c: day.growth_weather.monthly_temperature_max_c, monthly_temperature_min_c: day.growth_weather.monthly_temperature_min_c, soil_depth_m: input.hydraulics.subsurface.soil_depth_m, pmet_source: Some(super::v3_pmet_source(&day.pmet_atmosphere).expect("pmet")) }
+@@ -3255,7 +3271,63 @@ pub(crate) mod tests {
+         let material_history_alias_bytes = serde_json::to_vec(&material_history_alias).expect("rehashed material V5 JSON");
+         let rehashed_material_sink_sha256 = crate::shared::sha256_bytes_hex(&material_history_alias_bytes);
+         let material_history_alias_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &material_history_alias_bytes, ..expected_v5_request.clone() };
+-        let rehashed_material_v5 = crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&material_history_alias_bytes, &rehashed_material_sink_sha256, &material_history_alias_request).expect("typed rehashed material V5 witness");
++        assert!(
++            crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(
++                &material_history_alias_bytes,
++                &rehashed_material_sink_sha256,
++                &material_history_alias_request,
++            )
++            .is_err(),
++            "standalone public material history must reject a coherent rehashed dry-mass forgery"
++        );
++        let mut genesis_alias = authentic_v5.clone();
++        let raw_width = genesis_alias["material"]["genesis"]["raw_width_m"]
++            .as_f64()
++            .expect("published source raw width");
++        genesis_alias["material"]["genesis"]["raw_width_m"] = serde_json::json!(raw_width + 0.125);
++        let genesis_alias_bytes = serde_json::to_vec(&genesis_alias).expect("rehashed genesis V5 JSON");
++        let genesis_alias_request = crate::hillslope::supplied_native_publication::NativeDayPublication {
++            sink_bytes: &genesis_alias_bytes,
++            ..expected_v5_request.clone()
++        };
++        assert!(
++            crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(
++                &genesis_alias_bytes,
++                &crate::shared::sha256_bytes_hex(&genesis_alias_bytes),
++                &genesis_alias_request,
++            )
++            .is_err(),
++            "fresh parsed management genesis must reject a coherent rehashed source primitive"
++        );
++        // These finite, internally well-shaped changes used to pass the public
++        // grammar.  The standalone reader must reconstruct them from fresh
++        // source and canonical material primitives, without a private owner.
++        for path in [
++            "/material/days/0/tave_c",
++            "/material/days/0/precipitation_m",
++            "/material/days/0/wcf_cells/0/above_residual_liquid_m",
++            "/material/days/0/flat_receiver/mass_kg_m2",
++            "/material/days/0/operations/0/rate_per_day",
++        ] {
++            let mut changed = authentic_v5.clone();
++            let primitive = changed
++                .pointer_mut(path)
++                .expect("published material reconstruction primitive");
++            *primitive = serde_json::json!(primitive.as_f64().expect("finite primitive") + 0.125);
++            assert_v5_rejected(&changed, "sink V5 material history readback");
++        }
++        // Litter ice has no soil-phase cache alias: this is a domain-valid
++        // signed-zero change that reaches the public material prestate join.
++        let mut initial_state_signed_zero = authentic_v5.clone();
++        assert_eq!(
++            initial_state_signed_zero["initial_state"]["litter"]["ice_kg_m2"].as_f64(),
++            Some(0.0)
++        );
++        initial_state_signed_zero["initial_state"]["litter"]["ice_kg_m2"] = serde_json::json!(-0.0_f64);
++        assert_v5_rejected(
++            &initial_state_signed_zero,
++            "sink V5 material history readback",
++        );
+         let mut wrong_area = authentic_v5.clone();
+         wrong_area["binding"]["area_m2"] = serde_json::json!(input.run_binding.area_m2 + 1.0);
+         assert_v5_rejected(&wrong_area, "sink V5 source envelope");
+@@ -3465,24 +3537,103 @@ pub(crate) mod tests {
+         terminal_mutation.final_water_stress = 0.0;
+         let (mut terminal_rejected, _) = initial_frame_v3(&input).expect("fresh witness frame");
+         assert!(terminal_rejected.restore_supplied_native_v3_checkpoint_bytes(0, checkpoint.as_bytes(), &context, &DirectSuppliedNativeV3RestoreInputs { percolation: &percolation, subsurface: &subsurface, expected_v5: &terminal_mutation, expected_supplied_receipt_ids: &expected_supplied_receipt_ids, expected_precipitation_m, next_day_date: &input.days[1].identity.utc_date, residue_seed: &residue }).is_err(), "V5 terminal mutation must fail before owner replacement");
+-        // This is a re-authenticated full-V5 witness mutation, not a checkpoint
+-        // edit: a valid digest can never turn one retained history primitive
+-        // into an installable owner.  Keep the complete owner atomic on error.
++        // Keep the direct private restore boundary independently exercised.
++        // Public admission rejects the JSON forgery above; this typed mutation
++        // proves the owner comparison itself remains atomic if a future caller
++        // reaches it with an otherwise authenticated expected witness.
++        let mut material_terminal = expected_v5.clone();
++        material_terminal.material_history.days[0].after.dry_mass_kg_m2 += 0.125;
+         let (mut material_rejected, _) = initial_frame_v3(&input).expect("fresh material witness frame");
+         let material_before = material_rejected.clone();
+         let material_before_debug = format!("{material_before:#?}");
+-        let material_context = DirectSuppliedNativeV3RestartContext { committed_sink_sha256: rehashed_material_sink_sha256.clone(), ..context.clone() };
+-        let checkpoint_text = std::str::from_utf8(checkpoint.as_bytes()).expect("checkpoint UTF-8");
+-        let material_checkpoint = checkpoint_text.replacen(&format!("\"committed_sink_sha256\":\"{}\"", context.committed_sink_sha256), &format!("\"committed_sink_sha256\":\"{rehashed_material_sink_sha256}\""), 1).into_bytes();
+-        let material_inputs = DirectSuppliedNativeV3RestoreInputs { percolation: &percolation, subsurface: &subsurface, expected_v5: &rehashed_material_v5, expected_supplied_receipt_ids: &expected_supplied_receipt_ids, expected_precipitation_m, next_day_date: &input.days[1].identity.utc_date, residue_seed: &residue };
+-        assert_eq!(material_rejected.restore_supplied_native_v3_checkpoint_bytes(0, &material_checkpoint, &material_context, &material_inputs), Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.terminal_witness" }));
+-        assert_eq!(format!("{material_rejected:#?}"), material_before_debug, "full V5 material history mutation must preserve every owner bit");
+-        assert_eq!(material_rejected, material_before, "full V5 material history mutation must be atomic");
++        assert_eq!(
++            material_rejected.restore_supplied_native_v3_checkpoint_bytes(
++                0,
++                checkpoint.as_bytes(),
++                &context,
++                &DirectSuppliedNativeV3RestoreInputs {
++                    percolation: &percolation,
++                    subsurface: &subsurface,
++                    expected_v5: &material_terminal,
++                    expected_supplied_receipt_ids: &expected_supplied_receipt_ids,
++                    expected_precipitation_m,
++                    next_day_date: &input.days[1].identity.utc_date,
++                    residue_seed: &residue,
++                },
++            ),
++            Err(DirectRuntimeError::DirectDomainViolation {
++                field: "supplied_native_v3.checkpoint.terminal_witness"
++            })
++        );
++        assert_eq!(format!("{material_rejected:#?}"), material_before_debug);
++        assert_eq!(material_rejected, material_before);
+         restored.restore_supplied_native_v3_checkpoint_bytes(0, checkpoint.as_bytes(), &context, &DirectSuppliedNativeV3RestoreInputs { percolation: &percolation, subsurface: &subsurface, expected_v5: &expected_v5, expected_supplied_receipt_ids: &expected_supplied_receipt_ids, expected_precipitation_m, next_day_date: &input.days[1].identity.utc_date, residue_seed: &residue }).expect("fresh restore");
+         let run_day_two = |candidate: &mut openwepp_hillslope_orchestrator::DirectRunFrame| { let seal = DirectFrameExecutor::prepare_supplied_native_annual_biology(candidate, weather(1)).expect("day one biology"); let packet = v3_day_packet(&input, 1, &seal, &residue).expect("day one packet"); let envelope = super::v3_day_envelope(&input, 1).expect("day one envelope"); let result = executor.run_supplied_native_v3_daily_packet(candidate, &packet, &envelope, &seal).expect("day one commit"); openwepp_hillslope_output::native_daily_sink::render_native_vegetated_daily_sink_v5(&result).expect("day one sink") };
+         let uninterrupted_day_two = run_day_two(&mut frame);
+         let restored_day_two = run_day_two(&mut restored);
+         assert_eq!(uninterrupted_day_two, restored_day_two);
++        // This is the public D1 positive: unlike the checkpoint restore above,
++        // admission must reconstruct both material days from the immutable D0
++        // daily final state and fresh source, with no owner available.
++        let day_one_request = crate::hillslope::supplied_native_publication::NativeDayPublication {
++            native_daily: &native_daily,
++            run_id: input.run_binding.run_id,
++            day_ordinal: 1,
++            day_interval_id: 2,
++            utc_date: &input.days[1].identity.utc_date,
++            supplied_json_sha256: &context.supplied_sha256,
++            runfile_sha256: &context.runfile_sha256,
++            supplied_pointer: "test",
++            sink_bytes: &restored_day_two,
++            v4_parameters: None,
++            v5_source: Some(&input),
++        };
++        crate::hillslope::supplied_native_publication::publish_native_day(&day_one_request)
++            .expect("publish genuine day-one V5 with public material history");
++        let daily_dir = native_daily.join(input.run_binding.run_id.to_string()).join("lane-000");
++        let d0_sink = daily_dir.join("day-1.json");
++        let d0_manifest = daily_dir.join("day-1.manifest.json");
++        let d1_sink = daily_dir.join("day-2.json");
++        let d1_manifest = daily_dir.join("day-2.manifest.json");
++        let genuine_d0 = std::fs::read(&d0_sink).expect("genuine D0");
++        let genuine_d0_manifest = std::fs::read(&d0_manifest).expect("genuine D0 manifest");
++        let genuine_d1 = std::fs::read(&d1_sink).expect("genuine D1");
++        let genuine_d1_manifest = std::fs::read(&d1_manifest).expect("genuine D1 manifest");
++        // Change D0's transition and mirror it into D1's retained prefix;
++        // update D0's manifest hash so no superficial digest join can reject it.
++        let mut forged_d0: serde_json::Value = serde_json::from_slice(&genuine_d0).expect("D0 JSON");
++        let rate = forged_d0["material"]["days"][0]["operations"][0]["rate_per_day"].as_f64().expect("rate");
++        forged_d0["material"]["days"][0]["operations"][0]["rate_per_day"] = serde_json::json!(rate + 0.125);
++        let forged_d0 = serde_json::to_vec(&forged_d0).expect("forged D0 bytes");
++        let mut forged_manifest: serde_json::Value = serde_json::from_slice(&genuine_d0_manifest).expect("D0 manifest JSON");
++        forged_manifest["sink_sha256"] = serde_json::json!(crate::shared::sha256_bytes_hex(&forged_d0));
++        let forged_manifest = serde_json::to_vec(&forged_manifest).expect("matching D0 manifest");
++        let mut forged_d1: serde_json::Value = serde_json::from_slice(&genuine_d1).expect("D1 JSON");
++        forged_d1["material"]["days"][0]["operations"][0]["rate_per_day"] = serde_json::json!(rate + 0.125);
++        let forged_d1 = serde_json::to_vec(&forged_d1).expect("coherent D1 prefix");
++        std::fs::write(&d0_sink, &forged_d0).expect("install forged D0");
++        std::fs::write(&d0_manifest, &forged_manifest).expect("install matching D0 manifest");
++        let forged_d1_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &forged_d1, ..day_one_request.clone() };
++        let error = crate::hillslope::supplied_native_publication::publish_native_day(&forged_d1_request).expect_err("source-bound material reader rejects coherent D0/D1 forgery");
++        assert!(matches!(error, crate::hillslope::supplied_native_publication::NativeDayPublicationError::InvalidRequest("sink V5 material history readback")), "unexpected coherent-prefix guard: {error}");
++        assert_eq!(std::fs::read(&d1_sink).expect("D1 after rejection"), genuine_d1);
++        assert_eq!(std::fs::read(&d1_manifest).expect("D1 manifest after rejection"), genuine_d1_manifest);
++        std::fs::write(&d0_sink, &genuine_d0).expect("restore D0");
++        std::fs::write(&d0_manifest, &genuine_d0_manifest).expect("restore D0 manifest");
++        crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&genuine_d1, &crate::shared::sha256_bytes_hex(&genuine_d1), &day_one_request).expect("restored D0 permits genuine D1 readback");
++        let mut parameter_alias: serde_json::Value = serde_json::from_slice(&genuine_d1).expect("D1 parameter JSON");
++        let conductivity = parameter_alias["parameters_after"]["soil_solid_k_w_m_k"][0].as_f64().expect("conductivity");
++        parameter_alias["parameters_before"]["soil_solid_k_w_m_k"][0] = serde_json::json!(conductivity + 0.125);
++        parameter_alias["parameters_after"]["soil_solid_k_w_m_k"][0] = serde_json::json!(conductivity + 0.125);
++        let parameter_alias = serde_json::to_vec(&parameter_alias).expect("parameter alias bytes");
++        let parameter_alias_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &parameter_alias, ..day_one_request.clone() };
++        assert!(crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&parameter_alias, &crate::shared::sha256_bytes_hex(&parameter_alias), &parameter_alias_request).is_err(), "material parameters must be source-bound");
++        let mut signed_zero_alias: serde_json::Value = serde_json::from_slice(&genuine_d1).expect("D1 signed-zero JSON");
++        assert_eq!(signed_zero_alias["material"]["days"][0]["operations"][1]["fact_debit"]["numerical_kg_m2"].as_f64(), Some(0.0));
++        signed_zero_alias["material"]["days"][0]["operations"][1]["fact_debit"]["numerical_kg_m2"] = serde_json::json!(-0.0_f64);
++        let signed_zero_alias = serde_json::to_vec(&signed_zero_alias).expect("signed-zero alias bytes");
++        let signed_zero_request = crate::hillslope::supplied_native_publication::NativeDayPublication { sink_bytes: &signed_zero_alias, ..day_one_request.clone() };
++        assert!(crate::hillslope::supplied_native_publication::authenticated_v5_checkpoint_witness(&signed_zero_alias, &crate::shared::sha256_bytes_hex(&signed_zero_alias), &signed_zero_request).is_err(), "material signed-zero alias must reject by bits");
+         let day_two_request = crate::hillslope::supplied_native_publication::NativeDayPublication {
+             native_daily: &native_daily,
+             run_id: input.run_binding.run_id,
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+index efba2d1ba..620d1c720 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_publication.rs
+@@ -9,7 +9,7 @@ use std::io::Write;
+ use std::path::{Path, PathBuf};
+ use std::time::{SystemTime, UNIX_EPOCH};
+ 
+-use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
++use openwepp_unit_boundary::{AreaEnergy, AreaMass, ElapsedTimeSeconds, TemperatureKelvin};
+ use serde::de::{self, MapAccess, Visitor};
+ use serde::{Deserialize, Deserializer, Serialize};
+ use sha2::{Digest, Sha256};
+@@ -1048,6 +1048,48 @@ fn validate_v5_material(
+                 "sink V5 material receiver",
+             ));
+         }
++        // This is a public, source-independent reconstruction of the dry
++        // geometry primitive.  A checkpoint's private material pool may
++        // provide an additional comparison, but a daily public record must
++        // not admit a coherent rehash that changes its dry mass while leaving
++        // the retained capacity witness unchanged.
++        for geometry in [&day["before"], &day["after"]] {
++            let geometry = v5_object(
++                geometry,
++                &[
++                    "physical_flat_mass_kg_m2",
++                    "depth_m",
++                    "dry_mass_kg_m2",
++                    "dry_capacity_j_m2_k",
++                    "density_kg_m3",
++                    "specific_heat_j_kg_k",
++                    "projection_residual_kg_m2",
++                ],
++            )?;
++            let dry_mass = geometry["dry_mass_kg_m2"]
++                .as_f64()
++                .filter(|value| value.is_finite() && *value >= 0.0)
++                .ok_or(NativeDayPublicationError::InvalidRequest(
++                    "sink V5 material geometry",
++                ))?;
++            let capacity = geometry["dry_capacity_j_m2_k"]
++                .as_f64()
++                .filter(|value| value.is_finite() && *value >= 0.0)
++                .ok_or(NativeDayPublicationError::InvalidRequest(
++                    "sink V5 material geometry",
++                ))?;
++            let specific_heat = geometry["specific_heat_j_kg_k"]
++                .as_f64()
++                .filter(|value| value.is_finite() && *value > 0.0)
++                .ok_or(NativeDayPublicationError::InvalidRequest(
++                    "sink V5 material geometry",
++                ))?;
++            if capacity.to_bits() != (dry_mass * specific_heat).to_bits() {
++                return Err(NativeDayPublicationError::InvalidRequest(
++                    "sink V5 material geometry",
++                ));
++            }
++        }
+     }
+     Ok(())
+ }
+@@ -1413,9 +1455,461 @@ fn validate_v5_vegetated_sink(
+         top.get("parameters_before"),
+         top.get("parameters_after"),
+     )?;
++    validate_v5_material_source_genesis(material, source)?;
++    validate_v5_material_history_readback(value, material, request, source)?;
+     validate_v5_biology_readback(value, request, source, source_day)
+ }
+ 
++/// Reconstruct the immutable day-zero material genesis directly from the
++/// qualified management source and actual initial column.  This deliberately
++/// does not construct a frame or inspect private checkpoint custody.
++fn validate_v5_material_source_genesis(
++    material: &serde_json::Map<String, serde_json::Value>,
++    source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
++) -> Result<(), NativeDayPublicationError> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V5 material source");
++    let receipt =
++        crate::hillslope::supplied_native::initial_biology_receipt_v3(source).map_err(|_| bad())?;
++    let seed = receipt.native_cropland_residue_seed().map_err(|_| bad())?;
++    let column =
++        crate::hillslope::supplied_native::initial_column_v3(source, &seed).map_err(|_| bad())?;
++    let projection = openwepp_hillslope_orchestrator::project_native_cropland_material_genesis(
++        &seed,
++        source.vegetated.management_sha256.clone(),
++        source.vegetated.management_ofe_index,
++        column.parameters.litter_dry_density_kg_m3,
++    )
++    .map_err(|_| bad())?;
++    let actual = material
++        .get("genesis")
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++    let expected = &projection.genesis;
++    let same = |key: &str, value: f64| {
++        actual
++            .get(key)
++            .and_then(serde_json::Value::as_f64)
++            .is_some_and(|x| x.to_bits() == value.to_bits())
++    };
++    if actual
++        .get("management_sha256")
++        .and_then(serde_json::Value::as_str)
++        != Some(expected.management_sha256.as_str())
++        || actual
++            .get("management_ofe_index")
++            .and_then(serde_json::Value::as_u64)
++            != u64::try_from(expected.management_ofe_index).ok()
++        || actual
++            .get("initial_source_index")
++            .and_then(serde_json::Value::as_u64)
++            != u64::try_from(expected.initial_source_index).ok()
++        || actual
++            .get("source_residue_index")
++            .and_then(serde_json::Value::as_u64)
++            != Some(u64::from(expected.residue_id))
++        || actual.get("imodel").and_then(serde_json::Value::as_u64) != Some(1)
++        || actual.get("rtyp").and_then(serde_json::Value::as_u64)
++            != u64::try_from(expected.rtyp).ok()
++        || ![
++            ("raw_rspace_m", expected.raw_rspace_m),
++            ("raw_width_m", expected.raw_width_m),
++            ("raw_ridge_cover", expected.raw_ridge_cover),
++            ("raw_rill_cover", expected.raw_rill_cover),
++            ("cover_coefficient", expected.cover_coefficient),
++            ("oratea_per_day", expected.oratea_per_day),
++            ("orater_per_day", expected.orater_per_day),
++            ("fact", expected.fact),
++            ("raw_dead_root_kg_m2", expected.raw_dead_root_kg_m2),
++            ("raw_buried_kg_m2", expected.raw_buried_kg_m2),
++            ("rspace_m", expected.rspace_m),
++            ("width_m", expected.width_m),
++            ("ridge_cover", expected.ridge_cover),
++            ("rill_cover", expected.rill_cover),
++            ("interrill_weight", expected.interrill_weight),
++            ("dry_density_kg_m3", expected.dry_density_kg_m3),
++        ]
++        .into_iter()
++        .all(|(key, value)| same(key, value))
++    {
++        return Err(bad());
++    }
++    let pools = actual
++        .get("initial_pools")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?;
++    if pools.len() != expected.initial_pools.len()
++        || pools
++            .iter()
++            .zip(expected.initial_pools)
++            .any(|(actual, expected)| {
++                actual
++                    .get("total_kg_m2")
++                    .and_then(serde_json::Value::as_f64)
++                    .is_none_or(|x| x.to_bits() != expected.total_kg_m2.to_bits())
++                    || actual
++                        .get("physical_kg_m2")
++                        .and_then(serde_json::Value::as_f64)
++                        .is_none_or(|x| x.to_bits() != expected.physical_kg_m2.to_bits())
++                    || actual
++                        .get("numerical_kg_m2")
++                        .and_then(serde_json::Value::as_f64)
++                        .is_none_or(|x| x.to_bits() != expected.numerical_kg_m2.to_bits())
++            })
++    {
++        return Err(bad());
++    }
++    Ok(())
++}
++
++/// Public-only material-history replay.  It starts from the qualified initial
++/// column, then from each already validated immutable daily final state; it
++/// never opens a frame, checkpoint, owner, or thermal solver.
++#[allow(clippy::too_many_lines)]
++fn validate_v5_material_history_readback(
++    value: &serde_json::Value,
++    material: &serde_json::Map<String, serde_json::Value>,
++    request: &NativeDayPublication<'_>,
++    source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
++) -> Result<(), NativeDayPublicationError> {
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V5 material history readback");
++    let receipt =
++        crate::hillslope::supplied_native::initial_biology_receipt_v3(source).map_err(|_| bad())?;
++    let seed = receipt.native_cropland_residue_seed().map_err(|_| bad())?;
++    let column =
++        crate::hillslope::supplied_native::initial_column_v3(source, &seed).map_err(|_| bad())?;
++    let genesis = openwepp_hillslope_orchestrator::project_native_cropland_material_genesis(
++        &seed,
++        source.vegetated.management_sha256.clone(),
++        source.vegetated.management_ofe_index,
++        column.parameters.litter_dry_density_kg_m3,
++    )
++    .map_err(|_| bad())?
++    .genesis;
++    let actual = serde_json::from_value::<openwepp_hillslope_orchestrator::MaterialHistoryV5>(
++        serde_json::Value::Object(material.clone()),
++    )
++    .map_err(|_| bad())?;
++    let hydraulic = crate::hillslope::supplied_native::material_hydraulic_references_v3(source)
++        .map_err(|_| bad())?;
++    let expected_day_count = usize::try_from(request.day_ordinal)
++        .ok()
++        .and_then(|x| x.checked_add(1))
++        .ok_or_else(bad)?;
++    if actual.days.len() != expected_day_count {
++        return Err(bad());
++    }
++    let mut history = Vec::with_capacity(actual.days.len());
++    let mut pools = genesis.initial_pools;
++    for index in 0..actual.days.len() {
++        let day = source.days.get(index).ok_or_else(bad)?;
++        let (parameters_before, prestate) = if index == 0 {
++            (column.parameters.clone(), column.state.clone())
++        } else {
++            let prior = source.days.get(index - 1).ok_or_else(bad)?;
++            let base = request
++                .native_daily
++                .join(request.run_id.to_string())
++                .join("lane-000");
++            let stem = format!("day-{}", prior.identity.day_interval_id);
++            let result = base.join(format!("{stem}.json"));
++            let manifest = base.join(format!("{stem}.manifest.json"));
++            let bytes = read_regular(&result)?;
++            let prior_request = NativeDayPublication {
++                native_daily: request.native_daily,
++                run_id: request.run_id,
++                day_ordinal: prior.identity.day_ordinal,
++                day_interval_id: prior.identity.day_interval_id,
++                utc_date: &prior.identity.utc_date,
++                supplied_json_sha256: request.supplied_json_sha256,
++                runfile_sha256: request.runfile_sha256,
++                supplied_pointer: request.supplied_pointer,
++                sink_bytes: &bytes,
++                v4_parameters: None,
++                v5_source: Some(source),
++            };
++            validate_retry(&prior_request, &result, &manifest)?;
++            let prior_value = duplicate_free_json(&bytes).map_err(|_| bad())?;
++            let parameters = v5_parameters(prior_value.get("parameters_after").ok_or_else(bad)?)?;
++            let state =
++                v5_decode_state(prior_value.get("final_state").ok_or_else(bad)?, &parameters)?;
++            (parameters, state)
++        };
++        let phases = openwepp_hillslope_orchestrator::project_native_ground_soil_phases(
++            &prestate,
++            &parameters_before,
++        )
++        .map_err(|_| bad())?;
++        let wcf = openwepp_hillslope_orchestrator::native_cropland_flat_residue_water_factor(
++            &phases,
++            &parameters_before,
++            &hydraulic,
++        )
++        .map_err(|_| bad())?;
++        let precipitation_m = day.rain_receipts.iter().map(|x| x.mass_kg_m2).sum::<f64>() / 1000.0;
++        let environment = openwepp_hillslope_orchestrator::cropland_residue_environment_audit(
++            day.growth_weather.temperature_max_c,
++            day.growth_weather.temperature_min_c,
++            precipitation_m,
++            wcf.flat_water_factor,
++        )
++        .map_err(|_| bad())?;
++        let transition = openwepp_hillslope_orchestrator::native_material_transition(
++            openwepp_hillslope_orchestrator::NativeMaterialTransitionInput {
++                pools,
++                environment: [
++                    environment.standing_environment,
++                    environment.flat_environment,
++                    environment.flat_environment,
++                    environment.flat_environment,
++                    environment.flat_environment,
++                ],
++                oratea_per_day: genesis.oratea_per_day,
++                orater_per_day: genesis.orater_per_day,
++                fact: genesis.fact,
++                source_residue_index: genesis.residue_id,
++            },
++        )
++        .map_err(|_| bad())?;
++        let identity = openwepp_hillslope_orchestrator::DirectNativeGroundDayIdentity {
++            source_id: day.identity.source_id.clone(),
++            provider_id: day.identity.provider_id.clone(),
++            tile_id: day.identity.tile_id.clone(),
++            area_id: day.identity.area_id.clone(),
++            calendar_date: day.identity.utc_date.clone(),
++            day_index: index,
++            start: ElapsedTimeSeconds::try_new(
++                day.identity
++                    .start_epoch_s
++                    .to_string()
++                    .parse()
++                    .map_err(|_| bad())?,
++            )
++            .map_err(|_| bad())?,
++            end: ElapsedTimeSeconds::try_new(
++                day.identity
++                    .end_epoch_s
++                    .to_string()
++                    .parse()
++                    .map_err(|_| bad())?,
++            )
++            .map_err(|_| bad())?,
++        };
++        let event = openwepp_hillslope_orchestrator::native_material_dry_event(
++            &identity,
++            genesis.residue_id,
++            genesis.interrill_weight,
++            parameters_before.litter_depth_m * parameters_before.litter_dry_density_kg_m3,
++            &transition.pools,
++            &transition.operations,
++        );
++        let (parameters_after, report) =
++            openwepp_hillslope_orchestrator::calculate_dry_residue_event(
++                &prestate,
++                &parameters_before,
++                &event,
++            )
++            .map_err(|_| bad())?;
++        let post_phases = openwepp_hillslope_orchestrator::project_native_ground_soil_phases(
++            &report.poststate,
++            &parameters_after,
++        )
++        .map_err(|_| bad())?;
++        let receivers = openwepp_hillslope_orchestrator::DirectNativeMaterialReceivers {
++            flat: openwepp_hillslope_orchestrator::DirectNativeMaterialFlatReceiver {
++                receiver_id: report.flat_receiver.receiver_id.clone(),
++                receiver_lineage: report.flat_receiver.receiver_lineage.clone(),
++                source_pools: [
++                    openwepp_hillslope_orchestrator::NativeMaterialPool::Ridge,
++                    openwepp_hillslope_orchestrator::NativeMaterialPool::Rill,
++                ],
++                consumed_mass_kg_m2: report.flat_receiver.mass_kg_m2,
++                signed_enthalpy_j_m2: report.external_energy_j_m2,
++            },
++            root: openwepp_hillslope_orchestrator::DirectNativeMaterialMassReceiver {
++                receiver_id: report.root_receiver.receiver_id.clone(),
++                receiver_lineage: report.root_receiver.receiver_lineage.clone(),
++                source_pool: openwepp_hillslope_orchestrator::NativeMaterialPool::Root,
++                consumed_mass_kg_m2: report.root_receiver.mass_kg_m2,
++            },
++            buried: openwepp_hillslope_orchestrator::DirectNativeMaterialMassReceiver {
++                receiver_id: report.buried_receiver.receiver_id.clone(),
++                receiver_lineage: report.buried_receiver.receiver_lineage.clone(),
++                source_pool: openwepp_hillslope_orchestrator::NativeMaterialPool::Buried,
++                consumed_mass_kg_m2: report.buried_receiver.mass_kg_m2,
++            },
++        };
++        history.push(openwepp_hillslope_orchestrator::DirectNativeMaterialDay {
++            identity,
++            event: openwepp_hillslope_orchestrator::DirectNativeMaterialEvent::from_public_replay(
++                report,
++                parameters_before,
++                parameters_after,
++                phases.into_boxed_slice(),
++                post_phases.into_boxed_slice(),
++                wcf,
++                genesis.clone(),
++            ),
++            precipitation_m,
++            temperature_max_c: day.growth_weather.temperature_max_c,
++            temperature_min_c: day.growth_weather.temperature_min_c,
++            temperature_factor: environment.temperature_factor,
++            standing_water_factor: environment.standing_water_factor,
++            flat_water_factor: environment.flat_water_factor,
++            environment: [
++                environment.standing_environment,
++                environment.flat_environment,
++                environment.flat_environment,
++                environment.flat_environment,
++                environment.flat_environment,
++            ],
++            operations: transition.operations,
++            pools_before: pools,
++            pools_after: transition.pools,
++            receivers,
++        });
++        pools = transition.pools;
++    }
++    let expected = openwepp_hillslope_orchestrator::project_material_history_v5(&genesis, &history)
++        .map_err(|_| bad())?;
++    if !v5_json_bits_eq(
++        Some(&serde_json::to_value(expected).map_err(|_| bad())?),
++        Some(&serde_json::Value::Object(material.clone())),
++    ) {
++        return Err(bad());
++    }
++    // Bind the current record's full immutable daily-final endpoint too.  This
++    // prevents a valid material prefix from being attached to a foreign day.
++    let current_parameters_before = v5_parameters(value.get("parameters_before").ok_or_else(bad)?)?;
++    let current_parameters = v5_parameters(value.get("parameters_after").ok_or_else(bad)?)?;
++    let current_material = history.last().ok_or_else(bad)?;
++    if !same_native_parameters(
++        &current_parameters_before,
++        &current_material.event.parameters_before,
++    ) || !same_native_parameters(
++        &current_parameters,
++        &current_material.event.parameters_after,
++    ) {
++        return Err(bad());
++    }
++    let initial_state = v5_decode_state(
++        value.get("initial_state").ok_or_else(bad)?,
++        &current_material.event.parameters_before,
++    )?;
++    if !same_native_state(&initial_state, &current_material.event.report.prestate) {
++        return Err(bad());
++    }
++    let _ = v5_decode_state(
++        value.get("final_state").ok_or_else(bad)?,
++        &current_parameters,
++    )?;
++    Ok(())
++}
++
++fn same_native_state(
++    left: &openwepp_hillslope_orchestrator::NativeGroundState,
++    right: &openwepp_hillslope_orchestrator::NativeGroundState,
++) -> bool {
++    left.litter.total_water.as_kg_m2().to_bits() == right.litter.total_water.as_kg_m2().to_bits()
++        && left.litter.capacity_state == right.litter.capacity_state
++        && left.litter.liquid.as_kg_m2().to_bits() == right.litter.liquid.as_kg_m2().to_bits()
++        && left.litter.ice.as_kg_m2().to_bits() == right.litter.ice.as_kg_m2().to_bits()
++        && left.litter.enthalpy.as_j_m2().to_bits() == right.litter.enthalpy.as_j_m2().to_bits()
++        && left.litter.temperature.as_kelvin().to_bits()
++            == right.litter.temperature.as_kelvin().to_bits()
++        && left.soil.len() == right.soil.len()
++        && left.soil.iter().zip(&right.soil).all(|(left, right)| {
++            left.total_water.as_kg_m2().to_bits() == right.total_water.as_kg_m2().to_bits()
++                && left.enthalpy.as_j_m2().to_bits() == right.enthalpy.as_j_m2().to_bits()
++                && left.temperature.as_kelvin().to_bits() == right.temperature.as_kelvin().to_bits()
++        })
++}
++
++fn same_native_parameters(
++    left: &openwepp_hillslope_orchestrator::NativeGroundParameters,
++    right: &openwepp_hillslope_orchestrator::NativeGroundParameters,
++) -> bool {
++    left.litter_depth_m.to_bits() == right.litter_depth_m.to_bits()
++        && left.litter_dry_density_kg_m3.to_bits() == right.litter_dry_density_kg_m3.to_bits()
++        && left.litter_specific_heat_j_kg_k.to_bits() == right.litter_specific_heat_j_kg_k.to_bits()
++        && [
++            (&left.soil_depth_m, &right.soil_depth_m),
++            (&left.soil_porosity, &right.soil_porosity),
++            (
++                &left.soil_solid_heat_capacity_j_m3_k,
++                &right.soil_solid_heat_capacity_j_m3_k,
++            ),
++            (&left.soil_suction_m, &right.soil_suction_m),
++            (&left.soil_b, &right.soil_b),
++            (&left.soil_solid_k_w_m_k, &right.soil_solid_k_w_m_k),
++            (&left.soil_dry_k_w_m_k, &right.soil_dry_k_w_m_k),
++        ]
++        .iter()
++        .all(|(left, right)| {
++            left.len() == right.len()
++                && left
++                    .iter()
++                    .zip(right.iter())
++                    .all(|(left, right)| left.to_bits() == right.to_bits())
++        })
++}
++
++fn v5_decode_state(
++    value: &serde_json::Value,
++    parameters: &openwepp_hillslope_orchestrator::NativeGroundParameters,
++) -> Result<openwepp_hillslope_orchestrator::NativeGroundState, NativeDayPublicationError> {
++    v5_state(value, parameters)?;
++    let bad = || NativeDayPublicationError::InvalidRequest("sink V5 material history readback");
++    let litter = value
++        .get("litter")
++        .and_then(serde_json::Value::as_object)
++        .ok_or_else(bad)?;
++    let number = |map: &serde_json::Map<String, serde_json::Value>, key| {
++        map.get(key)
++            .and_then(serde_json::Value::as_f64)
++            .filter(|x| x.is_finite())
++            .ok_or_else(bad)
++    };
++    let capacity_state = match litter
++        .get("capacity_state")
++        .and_then(serde_json::Value::as_str)
++    {
++        Some("Free") => openwepp_hillslope_orchestrator::NativeGroundCapacityState::Free,
++        Some("CapacityActive") => {
++            openwepp_hillslope_orchestrator::NativeGroundCapacityState::CapacityActive
++        }
++        _ => return Err(bad()),
++    };
++    let soil = value
++        .get("soil")
++        .and_then(serde_json::Value::as_array)
++        .ok_or_else(bad)?
++        .iter()
++        .map(|x| {
++            let x = x.as_object().ok_or_else(bad)?;
++            Ok(openwepp_hillslope_orchestrator::NativeGroundSoilLayer {
++                total_water: AreaMass::try_new(number(x, "total_water_kg_m2")?)
++                    .map_err(|_| bad())?,
++                enthalpy: AreaEnergy::try_new(number(x, "enthalpy_j_m2")?).map_err(|_| bad())?,
++                temperature: TemperatureKelvin::try_new(number(x, "temperature_k")?)
++                    .map_err(|_| bad())?,
++            })
++        })
++        .collect::<Result<Vec<_>, NativeDayPublicationError>>()?;
++    Ok(openwepp_hillslope_orchestrator::NativeGroundState {
++        litter: openwepp_hillslope_orchestrator::NativeGroundLitter {
++            total_water: AreaMass::try_new(number(litter, "total_water_kg_m2")?)
++                .map_err(|_| bad())?,
++            capacity_state,
++            liquid: AreaMass::try_new(number(litter, "liquid_kg_m2")?).map_err(|_| bad())?,
++            ice: AreaMass::try_new(number(litter, "ice_kg_m2")?).map_err(|_| bad())?,
++            enthalpy: AreaEnergy::try_new(number(litter, "enthalpy_j_m2")?).map_err(|_| bad())?,
++            temperature: TemperatureKelvin::try_new(number(litter, "temperature_k")?)
++                .map_err(|_| bad())?,
++        },
++        soil,
++    })
++}
++
+ /// Recomputes only source-owned pure biology and atmosphere.  It deliberately
+ /// has no frame, owner, seal, checkpoint, or hydraulic-plan entrypoint.
+ #[allow(
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+index e1c109929..b7488be0a 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -3238,6 +3238,7 @@ mod tests {
+                 "native.run.toml",
+             ),
+         ] {
++            reset_test_solver_invocations();
+             let dir = test_dir(label);
+             write_native_runfile(&dir, &fixture());
+             let manifest = dir.join("output/final.json");
+@@ -4312,7 +4313,6 @@ mod tests {
+                 false,
+             ),
+         ] {
+-            reset_test_solver_invocations();
+             let dir = test_dir(label);
+             write_native_v3_runfile_bytes(&dir, v3_limited_fixture());
+             let manifest = dir.join("output/final.json");
+@@ -4647,6 +4647,7 @@ mod tests {
+                 .expect("baseline final JSON");
+ 
+         for (label, stage, install) in [("stage", true, false), ("install", false, true)] {
++            reset_test_solver_invocations();
+             let dir = test_dir(&format!("r3-v3-final-{label}"));
+             write_native_v2_runfile(&dir, &r3_phase_fixture());
+             let manifest = dir.join("output/final.json");
+@@ -4667,6 +4668,11 @@ mod tests {
+                 "{label} leaves no owned final stage"
+             );
+             execute_native(&dir, manifest.clone()).expect("single final retry");
++            assert_eq!(
++                test_solver_invocations(),
++                2,
++                "{label}: ordinary final-only retry must not replay committed days"
++            );
+             let bytes = fs::read(&manifest).expect("retried final manifest");
+             let semantic: serde_json::Value = serde_json::from_slice(&bytes).expect("final JSON");
+             for field in ["schema", "engine", "source_commit", "binary_sha256"] {
