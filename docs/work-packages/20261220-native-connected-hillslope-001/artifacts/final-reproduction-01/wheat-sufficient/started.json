@@ -1,0 +1,27 @@
+{
+  "status": "execution only; scientific acceptance requires independent audit",
+  "argv": [
+    "/workdir/.cache/openwepp/connected-20261220-final-candidate/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/final-reproduction-01/wheat-sufficient",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/final-reproduction-01/wheat-sufficient/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-connected-20261220",
+  "inputs": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91"
+  },
+  "binary": "/workdir/.cache/openwepp/connected-20261220-final-candidate/openwepp-cli-hill",
+  "binary_sha256_before": "b4f78bec1f9556f356c2b77232dc5011e060b6078799df3c319be2710bccf2b5",
+  "worker": null,
+  "worker_sha256_before": null,
+  "build_record": "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/qualification-02/final-build-record.json",
+  "build_record_sha256": "4262cfe1990d7f2ab0477b56b04fe7cf2f662d0c6bb86881347e88d4fe6e87ec",
+  "driver_sha256": "a9f1d5845f24732b93bb6fdf613b712ebe3e6dbcebfdc02b09a25e945ae1260f",
+  "start_utc": "2026-12-21T12:29:05.730790+00:00"
+}

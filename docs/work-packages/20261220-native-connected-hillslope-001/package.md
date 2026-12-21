@@ -2,20 +2,18 @@
 
 ## Principal decision, 2026-12-20 Pacific
 
-**IN PROGRESS; connected delivery NOT QUALIFIED.** Actual standalone CLI and
-supervised worker complete the frozen connected two-day job with byte-identical
-full lane bodies. Independent connected reconstruction verifies water/heat
-transfer, measurable downstream response and whole-hillslope closure for probe02. Baseline wheat,
-the corrected wet upper and isolated lower two-day controls pass. The
-narrow warm-vapor extension and exact rain-receipt publication correction have
-focused evidence, and QA has closed the four numerical coverage findings. V4
-transfer production joins have same-reviewer static clearance; focused custody,
-reader, recovery and fault tests pass. Terminal evidence review and full clean
-qualification are pending. Actual probe02 fresh-process restart reproduces both paired days and rejects
-completed replay without mutation. Production merge and fresh-checkout
-reproduction have not run. Hard implementation stop:
-2026-12-21 12:52 UTC, from the conservative 04:52 UTC start, with no excluded
-waits to date. Runtime is non-blocking for this package.
+**FUNCTIONAL QUALIFICATION PASSED; fresh-checkout reproduction pending.**
+Clean source `f52da890ea9959f8ba30f2241103f4e7329629e0` passes all3,195 full
+workspace tests (42 existing skips), strict lint and applicable authority gates.
+Actual final CLI/worker execution, independent water/heat reconstruction,
+fresh-process connected restart and protected wheat/dry/snow controls pass.
+Both original independent reviewers cleared the source; primary final evidence
+review clears delivery. Production push and fresh-checkout reproduction follow.
+The ten inherited dependency findings remain FAIL (unchanged) under this
+package's explicit functional exception; no default/adoption or wider-domain
+qualification is claimed. Hard stop remains 2026-12-21 12:52 UTC from the
+conservative04:52 UTC start, with no excluded waits. Runtime is non-blocking.
+
 
 Deliver one reproducible, snow-free, two-day hillslope
 job with two unequal-area overland flow elements (OFEs). Water leaving
@@ -1654,3 +1652,57 @@ Unchanged late-failure/localizer controls retain first full-run coverage and
 will run again in full qualification; no additional focused control run is
 claimed. Source writer is stopped. Original primary/QA reviewers reconcile the
 terminal lint-only changes while the parent freezes the local commit.
+
+
+## Qualified candidate and production delivery, 12:30 UTC
+
+Ran: `artifacts/qualification-02` freezes clean f52da890e and passes all source,
+HEAD/index/driver/untracked-input identity checks. Full workspace:3,195 passed,
+42 existing skips,1,295.872s with the documented16-thread scheduling override.
+All26 recorded requirements except dependencies exit0. Dependency checking is
+FAIL inherited/unchanged: the ten explicit adoption/release holds remain; no
+new waiver or claim of all-dependency PASS is made. Default release features
+are `[[]]`; release build1m45s. Same primary and QA reviewers clear the exact
+three-file correction and its final focused/lint captures.
+
+`qualification-02/final-build-record.json` binds the complete source-file map,
+release evidence and immutable executables at
+`/workdir/.cache/openwepp/connected-20261220-final-candidate`:
+CLI SHA256 `b4f78bec1f9556f356c2b77232dc5011e060b6078799df3c319be2710bccf2b5`,
+worker `d178607b12b443dac8c606090acd8d7f764a466608093d5719eb8cb1122e380f`.
+`artifacts/final-reproduction-01/verification.json` passes with unchanged source,
+helper, fixture, build-record and binary identities. All10 commands succeed:
+connected CLI/worker bytes match, separate-process restart/prefix/final-manifest
+comparison passes, completed replay rejects without mutation, independent audit
+passes, and protected wheat and dry/snow daily bytes remain unchanged.
+CLI wall6.231626585s/user6.134744s/system0.076824s; worker wall6.144641631s/
+user6.076885s/system0.045402s. These are execution observations, not a new
+performance qualification; the budget remains non-blocking for this package.
+
+Primary independent final audit confirms absolute donor/receiver transfers
+2,851.952722868kg and1,039,849,230.470J, lower response+11.053139778 and
++10.527043273kg/m² on days1/2, independent whole-run water residual6.87e-11kg
+(bound6.49e-4kg) and heat residual1.11e-4J (bound395.8J). Public component,
+hourly source/depth, outlet/deep/plant classification and cross-day owner joins
+are verified. This establishes the frozen supplied job, not broad forcing,
+empirical calibration, erosion, watershed PASS or native default adoption.
+
+The second reviewed copy release removed only133 redundant executable copies
+from `/workdir/owc.5ke1sz`. Manifest SHA256
+`df0b36ba19e57673dd68a664f48ceab8bdedac3ca862a1246b510e43707ba771`;
+fsynced deletion journal SHA256
+`1d637c510e80359f39770af37dd521298b8d53d0fec12bfc2fd6899324f8a329`.
+Execution held both heavy locks and the target lock, checked process inode users,
+re-statted/rehashed each selected file, and verified all4,500 protected entries
+plus the retained exact reference afterward. Available space65,811,881,984bytes.
+The exact second-run test executable remains at
+`/workdir/.cache/openwepp/connected-20261220-qualification-02-retained/native-test-binary`,
+SHA256 `6ec9ef72ff0355de1ce13f033bb27b87b1468994375d9391089f103a05636b70`.
+No source/output/fixture/log or pinned binary was removed.
+
+Push the qualified source and these records by fast-forward to origin/main,
+then build a separate target in a fresh detached checkout of that remote head.
+Fresh reproduction must use its own source-bound build record and repeat the
+same functional/protected experiment. Final evidence/publication-only commits
+may reuse unchanged executable evidence under testing strategy section10,
+with explicit source/input/helper identity comparison and bounded review.

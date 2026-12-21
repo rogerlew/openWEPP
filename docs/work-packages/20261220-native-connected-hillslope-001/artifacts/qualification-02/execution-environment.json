@@ -1,0 +1,10 @@
+{
+  "source_commit": "f52da890ea9959f8ba30f2241103f4e7329629e0",
+  "OPENWEPP_HEAVY_TEST_THREADS": 16,
+  "logical_cpus": 16,
+  "CARGO_TARGET_DIR": "/workdir/.cache/openwepp/connected-20261220-implementation",
+  "outer_TMPDIR": "/workdir/.cache/openwepp/connected-20261220-scratch",
+  "qualification_TMPDIR": "/workdir/owc.5ke1sz",
+  "hard_stop_utc": "2026-12-21T12:52:00Z",
+  "source_edits_prohibited_while_running": true
+}

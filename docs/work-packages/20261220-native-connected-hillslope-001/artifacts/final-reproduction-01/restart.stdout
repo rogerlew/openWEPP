@@ -1,0 +1,10 @@
+{
+  "binary_sha256": "b4f78bec1f9556f356c2b77232dc5011e060b6078799df3c319be2710bccf2b5",
+  "baseline_record_sha256": "12df8369cd6b1afa4e303e5d92c8142540d0c14b4fea5dc5fc41f00601c25dd7",
+  "driver_sha256": "f1131adfab3eb3d4d1f414079b4ce0b51246ec99fdf4c6bfc80fefa912b55024",
+  "daily_pair_bytes_equal": true,
+  "final_manifests_equal_except_declared_volatile_fields": true,
+  "committed_prefix_unchanged": true,
+  "completed_replay_rejected_without_mutation": true,
+  "limits": "Run one fresh-process connected restart and compare public pair bytes.\n\nThis proves byte equivalence and prefix preservation. Solver no-replay requires\nthe separately recorded instrumented transaction tests; timing is not proof.\n"
+}

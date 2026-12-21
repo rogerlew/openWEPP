@@ -1,0 +1,47 @@
+{
+  "status": "execution only; scientific acceptance requires independent audit",
+  "argv": [
+    "/workdir/.cache/openwepp/connected-20261220-final-candidate/open_wepp_runner",
+    "run-hillslope",
+    "--hillslope-binary",
+    "/workdir/.cache/openwepp/connected-20261220-final-candidate/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/final-reproduction-01/connected-worker",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/final-reproduction-01/connected-worker/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-connected-20261220",
+  "inputs": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "binary": "/workdir/.cache/openwepp/connected-20261220-final-candidate/openwepp-cli-hill",
+  "binary_sha256_before": "b4f78bec1f9556f356c2b77232dc5011e060b6078799df3c319be2710bccf2b5",
+  "worker": "/workdir/.cache/openwepp/connected-20261220-final-candidate/open_wepp_runner",
+  "worker_sha256_before": "d178607b12b443dac8c606090acd8d7f764a466608093d5719eb8cb1122e380f",
+  "build_record": "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/qualification-02/final-build-record.json",
+  "build_record_sha256": "4262cfe1990d7f2ab0477b56b04fe7cf2f662d0c6bb86881347e88d4fe6e87ec",
+  "driver_sha256": "a9f1d5845f24732b93bb6fdf613b712ebe3e6dbcebfdc02b09a25e945ae1260f",
+  "start_utc": "2026-12-21T12:28:45.574166+00:00",
+  "exit": 0,
+  "wall_seconds": 6.144641630991828,
+  "user_cpu_seconds": 6.076885,
+  "system_cpu_seconds": 0.045402,
+  "end_utc": "2026-12-21T12:28:51.718941+00:00",
+  "binary_sha256_after": "b4f78bec1f9556f356c2b77232dc5011e060b6078799df3c319be2710bccf2b5",
+  "worker_sha256_after": "d178607b12b443dac8c606090acd8d7f764a466608093d5719eb8cb1122e380f",
+  "input_sha256_after": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "public_output_sha256": {
+    "native-days/2026122001/connected-pair/day-1.json": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+    "native-days/2026122001/connected-pair/day-2.json": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112",
+    "output/openwepp_hillslope_run_manifest.json": "2007f2f70db0f8442da0245e7db10b41c29613205b2ae09d748d62a867008b19"
+  },
+  "execution_identity_unchanged": true
+}

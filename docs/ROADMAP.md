@@ -55,8 +55,8 @@ plus unobserved publication time.
    under the commissioned eight-active-hour ceiling ending December 21 at
    12:52 UTC. The actual CLI and worker demonstrate unequal-area transfer,
    downstream response and independently reconstructed water/heat closure.
-   Complete public balances, connected restart, fault recovery and qualification
-   before production delivery; current work remains unqualified.
+   Public balances, connected restart, fault recovery, full regression and final
+   functional controls pass. Complete production delivery and fresh-checkout reproduction.
 2. Use the integrated result to scope remaining management, routing and
    consumer gaps. Resolve the ten dependency findings before adoption.
 3. Retain refreeze, exact-boundary, wider forcing and cover qualification

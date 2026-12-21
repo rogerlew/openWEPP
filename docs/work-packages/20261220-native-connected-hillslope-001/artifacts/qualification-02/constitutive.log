@@ -1,0 +1,7 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-connected-20261220)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+────────────
+ Nextest run ID 20e745fa-ec5a-4c2b-bda4-1d7747bd3cc0 with nextest profile: default
+    Starting 17 tests across 3 binaries
+────────────
+     Summary [   0.484s] 17 tests run: 17 passed, 0 skipped
