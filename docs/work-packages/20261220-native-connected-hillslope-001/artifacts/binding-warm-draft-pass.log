@@ -1,0 +1,8 @@
+Command:
+`python3 tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md`
+
+Result: `PASS ... 32 binding exposure row(s) fully consolidated`.
+
+Source state: detached base `bb88f816e0547616330b2ec268adba570b897d88`
+with the active uncommitted package diff; full Revision 54 is located before
+the Binding Exposure Index, so the checker recognizes its canonical invariant.

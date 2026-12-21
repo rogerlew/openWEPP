@@ -1,0 +1,94 @@
+Evidence class: Ran independent Python arithmetic; no production Rust helper imported.
+
+Command:
+  .venv/bin/python docs/work-packages/20261220-native-connected-hillslope-001/artifacts/independent-correctness/warm-vapor-fixture-oracle.py
+
+git_head=bb88f816e0547616330b2ec268adba570b897d88
+native_ground_sha256=84b6c195a98c9b2730aa5774e53c6a2997d20afc619552f229c237f4b7b4e7d7
+fixture=parameters()+boundary()+warm_wet_state()+forcing(280,0)
+box_temperature_k=[280,280]
+soil_temperature_k=[273.15,273.15]
+qair=0
+B_kg_m2=2.4
+Cd_j_m2_k=3000.0
+es_pa=991.8566210178411
+ell_max_per_k=0.06872777348336483
+q_kg_kg=0.006111286185114329
+qprime_max_per_k=0.00042157500043558596
+rho_kg_m3=1.260668873018638
+g_ground_m_s=0.07979589486337701
+r_kg_m2_s=0.10059620084892722
+
+One-layer fixture, soil_depths_m=[0.1], soil water=0, soil k=0.2 W/m/K,
+C1=110000 J/m2/K. Row order is [mass,litter,soil1], all s^-1.
+
+box=[.1B,.2B]
+  M=[0.24,0.48] kg/m2
+  sin_max=0.5877852522924731
+  ET=4.049684190402252e-06 kg/m2/s/K
+  EM=0.00023650565076503775 1/s
+  D=118.91315691885531 W/m2/K
+  BMM=0.000365868970106258 1/s
+  BHM=10743.216559230996 W/m2/(kg/m2)
+  B1M=129.32851997768424 W/m2/(kg/m2)
+  rows=[0.0033141562822572284,0.03332783788090767,0.0004140626539313062]
+  L=0.03332783788090767 1/s
+  limit=15.002473361358739 s
+
+box=[.4B,.6B]
+  M=[0.96,1.44] kg/m2
+  sin_max=1.0
+  ET=2.775694837212634e-05 kg/m2/s/K
+  EM=0.0004023674460062092 1/s
+  D=187.0537186235362 W/m2/K
+  BMM=0.0014273383683641038 1/s
+  BHM=9618.814934449634 W/m2/(kg/m2)
+  B1M=73.90752989938856 W/m2/(kg/m2)
+  rows=[0.012929280171113819,0.029841109308270324,0.00024225394878131558]
+  L=0.029841109308270324 1/s
+  limit=16.755409285720734 s
+
+box=[.8B,.9B]
+  M=[1.92,2.16] kg/m2
+  sin_max=0.5877852522924732
+  ET=4.137102514835135e-05 kg/m2/s/K
+  EM=0.0002365056507650378 1/s
+  D=226.18489051902915 W/m2/K
+  BMM=0.001351231099386666 1/s
+  BHM=7387.4905730456585 W/m2/(kg/m2)
+  B1M=47.08114636866272 W/m2/(kg/m2)
+  rows=[0.012239876575247898,0.0229217882439751,0.00015910363206715958]
+  L=0.0229217882439751 1/s
+  limit=21.813306827464608 s
+
+Two-layer extension uses only the first two explicit test values from
+three_layer_parameters(): soil_depths_m=[0.1,0.2], porosity=[.45,.45],
+solid_heat_capacity=[2e6,2e6], dry_k=[.2,.2], with zero water and Tf for both.
+K12=1.3333333333333333 W/m2/K; C2=220000 J/m2/K. No new physical parameter
+value was introduced. Row order is [mass,litter,soil1,soil2], all s^-1.
+
+box=[.1B,.2B]
+  sin_max=0.5877852522924731
+  ET=4.049684190402252e-06
+  EM=0.00023650565076503775
+  rows=[0.0033141562822572284,0.03332783788090767,0.00043224447211312434,1.818181818181818e-05]
+  L=0.03332783788090767
+  limit=15.002473361358739
+
+box=[.4B,.6B]
+  sin_max=1.0
+  ET=2.775694837212634e-05
+  EM=0.0004023674460062092
+  rows=[0.012929280171113819,0.029841109308270324,0.0002604357669631338,1.818181818181818e-05]
+  L=0.029841109308270324
+  limit=16.755409285720734
+
+box=[.8B,.9B]
+  sin_max=0.5877852522924732
+  ET=4.137102514835135e-05
+  EM=0.0002365056507650378
+  rows=[0.012239876575247898,0.0229217882439751,0.00017728545024897776,1.818181818181818e-05]
+  L=0.0229217882439751
+  limit=21.813306827464608
+
+status=PASS independent operand oracle only; trajectory/production acceptance not implied

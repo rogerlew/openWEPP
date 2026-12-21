@@ -1,0 +1,199 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+   Compiling proc-macro2 v1.0.106
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.45
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.4
+   Compiling serde_core v1.0.228
+   Compiling serde v1.0.228
+   Compiling zerocopy v0.8.48
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.0
+   Compiling num-traits v0.2.19
+   Compiling libc v0.2.186
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.17.1
+   Compiling itoa v1.0.18
+   Compiling getrandom v0.3.4
+   Compiling ryu v1.0.23
+   Compiling ahash v0.8.12
+   Compiling lexical-util v1.0.7
+   Compiling crc32fast v1.5.0
+   Compiling syn v2.0.117
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling bytes v1.11.1
+   Compiling digest v0.10.7
+   Compiling indexmap v2.14.0
+   Compiling arrow-schema v54.3.1
+   Compiling adler2 v2.0.1
+   Compiling iana-time-zone v0.1.65
+   Compiling cpufeatures v0.2.17
+   Compiling semver v1.0.28
+   Compiling num-integer v0.1.46
+   Compiling num-complex v0.4.6
+   Compiling once_cell v1.21.4
+   Compiling num-bigint v0.4.6
+   Compiling num-iter v0.1.45
+   Compiling unsafe-libyaml v0.2.11
+   Compiling simd-adler32 v0.3.9
+   Compiling rustc_version v0.4.1
+   Compiling miniz_oxide v0.8.9
+   Compiling chrono v0.4.44
+   Compiling sha2 v0.10.9
+   Compiling hashbrown v0.15.5
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-sim-contract)
+   Compiling num-rational v0.4.2
+   Compiling flate2 v1.1.9
+   Compiling flatbuffers v24.12.23
+   Compiling lexical-write-integer v1.0.6
+   Compiling num v0.4.3
+   Compiling lexical-parse-integer v1.0.6
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-unit-boundary)
+   Compiling lexical-write-float v1.0.6
+   Compiling lexical-parse-float v1.0.6
+   Compiling paste v1.0.15
+   Compiling zmij v1.0.21
+   Compiling bitflags v1.3.2
+   Compiling snap v1.1.1
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-topology)
+   Compiling lexical-core v1.0.6
+   Compiling ordered-float v2.10.1
+   Compiling serde_derive v1.0.228
+   Compiling zerocopy-derive v0.8.48
+   Compiling atoi v2.0.0
+   Compiling base64 v0.22.1
+   Compiling serde_json v1.0.157
+   Compiling integer-encoding v3.0.4
+   Compiling powerfmt v0.2.0
+   Compiling either v1.19.0
+   Compiling byteorder v1.5.0
+   Compiling static_assertions v1.1.0
+   Compiling itertools v0.10.5
+   Compiling twox-hash v1.6.3
+   Compiling thrift v0.17.0
+   Compiling deranged v0.5.8
+   Compiling memchr v2.8.0
+   Compiling num-conv v0.2.2
+   Compiling time-core v0.1.8
+   Compiling seq-macro v0.3.6
+   Compiling lazy_static v1.5.0
+   Compiling tinyvec v1.13.3
+   Compiling astro-float-num v0.3.7
+   Compiling time v0.3.47
+   Compiling unicode-normalization v0.1.26
+   Compiling winnow v0.7.15
+   Compiling toml_write v0.1.2
+   Compiling openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-comparator-metadata)
+   Compiling openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-plant-phenology)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-summary-accumulator)
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling toml_datetime v0.6.11
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-meteorology)
+   Compiling serde_spanned v0.6.9
+   Compiling openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-legacy-bridge)
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-management-schema)
+   Compiling toml_edit v0.22.27
+   Compiling half v2.7.1
+   Compiling arrow-buffer v54.3.1
+   Compiling arrow-data v54.3.1
+   Compiling toml v0.8.23
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-input-contract)
+   Compiling arrow-array v54.3.1
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+   Compiling arrow-select v54.3.1
+   Compiling arrow-ipc v54.3.1
+   Compiling arrow-cast v54.3.1
+   Compiling parquet v54.3.1
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+warning: function `initial_frame_v4` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:420:15
+    |
+420 | pub(crate) fn initial_frame_v4(
+    |               ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `SuppliedNativeGroundRunV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1660:19
+     |
+1660 | pub(crate) struct SuppliedNativeGroundRunV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `SuppliedNativeTopologyV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1669:19
+     |
+1669 | pub(crate) struct SuppliedNativeTopologyV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `SuppliedNativeTopologyEdgeV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1675:19
+     |
+1675 | pub(crate) struct SuppliedNativeTopologyEdgeV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `SuppliedNativeGroundLaneV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1682:19
+     |
+1682 | pub(crate) struct SuppliedNativeGroundLaneV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `NativeInterOfeTransferHourV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1696:19
+     |
+1696 | pub(crate) struct NativeInterOfeTransferHourV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `extract_v4_upstream_transfer` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1705:15
+     |
+1705 | pub(crate) fn extract_v4_upstream_transfer(
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `run_v4_connected_day` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1789:15
+     |
+1789 | pub(crate) fn run_v4_connected_day(
+     |               ^^^^^^^^^^^^^^^^^^^^
+
+warning: method `v3_projection` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1861:19
+     |
+1857 | impl SuppliedNativeGroundLaneV4 {
+     | ------------------------------- method in this implementation
+...
+1861 |     pub(crate) fn v3_projection(&self) -> SuppliedNativeGroundRunV3 {
+     |                   ^^^^^^^^^^^^^
+
+warning: function `decode_v4` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2342:15
+     |
+2342 | pub(crate) fn decode_v4(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV4, serde_json::Error> {
+     |               ^^^^^^^^^
+
+warning: function `validate_v4_header` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2349:15
+     |
+2349 | pub(crate) fn validate_v4_header(
+     |               ^^^^^^^^^^^^^^^^^^
+
+warning: function `same_v4_biological_weather` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2410:4
+     |
+2410 | fn same_v4_biological_weather(left: &DayV3, right: &DayV3) -> bool {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `openwepp-runner` (lib) generated 12 warnings
+    Finished `release` profile [optimized] target(s) in 1m 49s

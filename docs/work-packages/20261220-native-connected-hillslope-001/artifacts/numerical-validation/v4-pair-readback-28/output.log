@@ -1,0 +1,15 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.24s
+────────────
+ Nextest run ID 7673ce9f-7727-4819-b9ef-65f12e3df7f8 with nextest profile: default
+    Starting 1 test across 1 binary (384 tests skipped)
+────────────
+     Summary [  39.221s] 1 test run: 1 passed, 384 skipped

@@ -1,0 +1,11 @@
+{
+  "status": "PROSPECTIVE; NOT RUN",
+  "files": {
+    "inputs/connected/case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "inputs/connected/input.json": "34eebc96f2cfc965bc3823f8f1624691f30916e43f50b5525ba08ed1b3bba061",
+    "inputs/isolated-lower/case.run": "cd246d82ca5bcf29958a357d8ebe0688a74954ce287eeb6698ddc17b771d7374",
+    "inputs/isolated-lower/input.json": "46ca5cbc2c6a4b73683241807905f4243b1efbf8891158447e4279146ef1588c",
+    "inputs/upstream-control/case.run": "c74c41415b0e4368148cafa49079b72ac4264c7db2c695464ac4a56754d59550",
+    "inputs/upstream-control/input.json": "40b8a45e07bcc0296c148460fe4cf4700d6875f1d2ec50a06786ed3c62100b26"
+  }
+}

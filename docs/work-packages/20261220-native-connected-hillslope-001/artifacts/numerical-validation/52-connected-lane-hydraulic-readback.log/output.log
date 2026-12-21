@@ -1,0 +1,44 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+warning: function `material_hydraulic_references_v3` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:283:15
+    |
+283 | pub(crate) fn material_hydraulic_references_v3(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib) generated 1 warning
+warning: `openwepp-runner` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.26s
+────────────
+ Nextest run ID d4ec4d18-b646-465e-9b5a-da4259afe7c8 with nextest profile: default
+    Starting 1 test across 14 binaries (472 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+
+running 1 test
+connected lane 0 readback: native daily publication has invalid existing nonregular target
+
+thread 'hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs' (844139) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4285:14:
+closed connected V4 runfile: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.pair_readback" } }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs ... FAILED
+
+failures:
+
+failures:
+    hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 386 filtered out; finished in 30.93s
+
+        FAIL [  30.933s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+  Cancelling due to test failure: 
+────────────
+     Summary [  30.935s] 1 test run: 0 passed, 1 failed, 472 skipped
+        FAIL [  30.933s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+error: test run failed

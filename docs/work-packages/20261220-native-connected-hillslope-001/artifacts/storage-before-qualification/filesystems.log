@@ -1,0 +1,4 @@
+Filesystem                            1B-blocks          Used    Available Use% Mounted on
+/dev/mapper/workdir_crypt         1426659713024 1333312376832  93330558976  94% /workdir
+/dev/mapper/tmp_crypt              539961516032  539944738816            0 100% /tmp
+/dev/mapper/ubuntu--vg-ubuntu--lv  499680116736  331587928064 142634651648  70% /

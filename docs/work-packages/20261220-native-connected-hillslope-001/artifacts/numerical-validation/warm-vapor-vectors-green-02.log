@@ -1,0 +1,11 @@
+Source checkpoint: detached base `bb88f816e0547616330b2ec268adba570b897d88`
+plus active uncommitted warm-vapor implementation and tests.
+
+Command:
+`TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch tools/dev/develop bash -lc 'export TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch CARGO_TARGET_DIR=/workdir/.cache/openwepp/connected-20261220-implementation; tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator warm_vapor_support_factor_and_availability_boxes warm_vapor_tf_uses_gdot_not_hdot --no-fail-fast'`
+
+Result: exit 0; 2 passed, 0 failed. The availability vector uses endpoints
+`.1,.2,.4,.6,.8,.9 B`; it invokes the direct analytic candidate certificate at
+`.49/L` and `.51/L`, rather than the minimum of old and new controller ceilings.
+The Tf vector constructs radiative forcing with `hdot=-.5*Lf*E` and verifies
+the required opposite `gdot=.5*Lf*E` selection.

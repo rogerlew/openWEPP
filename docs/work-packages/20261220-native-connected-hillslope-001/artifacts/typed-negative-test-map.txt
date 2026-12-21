@@ -1,0 +1,17 @@
+Static extraction from /root/restart_map; no execution, edits or acceptance. Root condensed response. Verify offsets against current source.
+
+Typed factory: DirectRunFrame::from_typed_inputs_with_native_initial_biology_v4,00_core_frames.rs4356+, weather Vec<Vec<DirectNativeAnnualGrowthWeather>>. Valid argument preparation initial_frame_v4 in runner supplied_native.rs427-534. Factory installs both weather batches through full V3 semantic validator. Direct malformed future date/non-successor/day-of-year/source-year, NaN max/min/radiation/monthly fields expect DirectDomainViolation field supplied_native_v4.weather_batch. Runner JSON/header rejection alone does not exercise factory.
+
+PMET: DirectNativeV3PmetSource runtime_inputs/01_management.rs169-187; build with v3_pmet_source then mutate typed kcb/rawp toNaN or malformed sidecaridentity. Validator core00 lines4092-4187, errors supplied_native_v4.weather_batch for source/date join or supplied_native_v4.pmet_batch for PMET/domain. Inline valid weather builder runner supplied_native.rs3606-3626.
+
+Duplicate binding: mutate typed DirectNativeGroundInitialColumn / DirectLaneConstructorInputs before factory, not JSON. Factory gate validate_closed_v4_constructor_inputs core00 lines4013-4028 and normalconstructor. Existing JSON-only vectors supplied_native.rs3579-3594 provider/tile/area. Executor owner mismatch validates topology/biology at03_executor2241+.
+
+Existing transfer harness: supplied_native.rs3597+ v4_transfer_receipt_vectors_reject_before_lower_mutation obtains realpair, lowerbiologyseal, runs lower executor with beforeframe clone. Existing source-swap only swaps componentorder, not equal-mass wrong sourceedge. DirectFrameExecutor::run_supplied_native_v4_daily_packet03_executor2241+. Error labels: transfer_capability, transfer_receipt_custody, transfer_edge_custody, transfer_wb14_custody, transfer_hour, area_ratio, transfer_receiver_basis (all prefix supplied_native_v4.).
+
+Replay: after valid materialize_v4_transfer_receipts installs3receipts, rematerialize samecap/lowerinput: emptyreceiptprecondition03_executor2478-2493 rejects transfer_capability. Executor replay samecommittedframe/day/cap must reject without frame mutation.
+
+Nonfinite: tests must reach actual typed boundary without bypassing unit guards. AreaMass/AreaEnergy::try_new rejectsNaN; alternatively raw donor gross edge amount_m is candidate injection before mint. Private orchestrator scope may be needed; no public capability-forging API.
+
+Equal-mass wrong edge: test mint_v4_transfer_capability matcher03_executor2380-2407 with distinct donor layer/soil-layer lineage or sink identity despite equalmass. Matcher requires source layer/lineage, receiver lineage native-hydraulic-{sink}, mass/debitmass/debitenthalpy and absent receivercredit. Expected transfer_edge_custody. Opaque capability and hour fields are private/pub(crate) to orchestrator; runner cannot forge them. Use actual private source seam, not another component-order test.
+
+Capability definition01_publication79-126; mint03_executor2356-2473 validates actual gross/transport identity and forward depth*1000; materialize2478-2524 validates receiver/replay/intervals and stages24x3 beforeassignment. These functions are relevant retained behavior, not suggestions to weaken privacy.

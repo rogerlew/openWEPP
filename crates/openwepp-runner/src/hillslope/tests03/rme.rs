@@ -1060,6 +1060,8 @@ mod rme_june {
             area_id,
             requests: hours,
             rain_receipts,
+            inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+            v4_transfer_capability: None,
             wb14: DirectNativeGroundWb14Witness {
                 identity: identity.clone(),
                 tile_id,

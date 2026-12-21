@@ -3,6 +3,7 @@
 //! This module deliberately has no executor dependency: the caller owns the
 //! private candidate and may install it only after this function succeeds.
 
+use std::cell::RefCell;
 use std::fmt;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -28,6 +29,33 @@ struct V5BiologyReadback {
     eto_mm_day: f64,
     kcb_adjusted: f64,
     rawp: f64,
+}
+
+/// Private semantic custody for the connected-lane-only import table.  The
+/// legacy V5/V6 wire body is validated unchanged after this context is held.
+#[derive(Clone)]
+struct ConnectedImportContext {
+    hours: [Vec<ConnectedImport>; 24],
+    previous_lane_bodies: Vec<Vec<u8>>,
+    authenticated_depths: RefCell<[Option<ConnectedTransferDepths>; 24]>,
+}
+
+#[derive(Clone, Copy)]
+#[allow(
+    clippy::struct_field_names,
+    reason = "The explicit unit suffix is part of the publication wire vocabulary."
+)]
+pub(crate) struct ConnectedTransferDepths {
+    pub wb14_runoff_m: f64,
+    pub top_saturation_m: f64,
+    pub lateral_m: f64,
+}
+
+#[derive(Clone)]
+struct ConnectedImport {
+    mass_kg_m2: f64,
+    enthalpy_j_m2: f64,
+    source_lineage: String,
 }
 
 /// The already-admitted identities and raw-input digests binding one sink.
@@ -1872,6 +1900,20 @@ fn validate_v5_vegetated_sink(
     value: &serde_json::Value,
     request: &NativeDayPublication<'_>,
 ) -> Result<(), NativeDayPublicationError> {
+    validate_v5_vegetated_sink_inner(value, request, 0, None)
+}
+
+#[allow(
+    clippy::too_many_lines,
+    clippy::items_after_statements,
+    reason = "The versioned sink validator keeps exact wire keys next to their admission checks."
+)]
+fn validate_v5_vegetated_sink_inner(
+    value: &serde_json::Value,
+    request: &NativeDayPublication<'_>,
+    expected_lane: u64,
+    imports: Option<&ConnectedImportContext>,
+) -> Result<(), NativeDayPublicationError> {
     let source = request
         .v5_source
         .ok_or(NativeDayPublicationError::InvalidRequest(
@@ -1885,8 +1927,13 @@ fn validate_v5_vegetated_sink(
         .ok_or(NativeDayPublicationError::InvalidRequest(
             "sink V5 fresh source",
         ))?;
-    let source_envelope = super::supplied_native::v3_day_envelope(source, source_day)
-        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V5 fresh source"))?;
+    let source_envelope = super::supplied_native::v3_day_envelope_at_lane(
+        source,
+        source_day,
+        u32::try_from(expected_lane)
+            .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V5 fresh source"))?,
+    )
+    .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V5 fresh source"))?;
     if day.identity.utc_date != request.utc_date || source.run_binding.run_id != request.run_id {
         return Err(NativeDayPublicationError::InvalidRequest(
             "sink V5 fresh source",
@@ -1937,7 +1984,7 @@ fn validate_v5_vegetated_sink(
         .ok_or(NativeDayPublicationError::InvalidRequest("sink identity"))?;
     let number = |key: &str| sink.get(key).and_then(serde_json::Value::as_u64);
     if number("run_id") != Some(request.run_id)
-        || number("lane_id") != Some(0)
+        || number("lane_id") != Some(expected_lane)
         || number("day_ordinal") != Some(request.day_ordinal)
         || number("day_interval_id") != Some(request.day_interval_id)
     {
@@ -1980,7 +2027,7 @@ fn validate_v5_vegetated_sink(
         }
     }
     validate_v5_inherited_envelope(value, &source_envelope)?;
-    validate_v5_native_accounting(value, request.day_ordinal)?;
+    validate_v5_native_accounting(value, request.day_ordinal, imports)?;
     let vegetation = top
         .get("vegetation")
         .and_then(serde_json::Value::as_object)
@@ -2053,9 +2100,17 @@ fn validate_v5_vegetated_sink(
         top.get("parameters_before"),
         top.get("parameters_after"),
     )?;
-    validate_v5_material_source_genesis(material, source)?;
-    validate_v5_material_history_readback(value, material, request, source)?;
-    let _ = validate_v5_biology_readback(value, request, source, source_day)?;
+    validate_v5_material_source_genesis(material, source, expected_lane)?;
+    validate_v5_material_history_readback(
+        value,
+        material,
+        request,
+        source,
+        expected_lane,
+        imports,
+    )?;
+    let _ =
+        validate_v5_biology_readback(value, request, source, source_day, expected_lane, imports)?;
     Ok(())
 }
 
@@ -2106,6 +2161,15 @@ const V6_UPTAKE_FIELDS: &[&str] = &[
 fn validate_v6_vegetated_sink(
     value: &serde_json::Value,
     request: &NativeDayPublication<'_>,
+) -> Result<(), NativeDayPublicationError> {
+    validate_v6_vegetated_sink_inner(value, request, 0, None)
+}
+
+fn validate_v6_vegetated_sink_inner(
+    value: &serde_json::Value,
+    request: &NativeDayPublication<'_>,
+    expected_lane: u64,
+    imports: Option<&ConnectedImportContext>,
 ) -> Result<(), NativeDayPublicationError> {
     let top = value
         .as_object()
@@ -2192,8 +2256,8 @@ fn validate_v6_vegetated_sink(
         .ok_or(NativeDayPublicationError::InvalidRequest("sink V6 grammar"))?;
     inherited_top.remove("hydraulic_witness");
     inherited_top.insert("version".to_owned(), serde_json::json!(5));
-    validate_v5_vegetated_sink(&inherited, request)?;
-    validate_v6_forward_hydraulic_readback(value, request, hours, uptake)
+    validate_v5_vegetated_sink_inner(&inherited, request, expected_lane, imports)?;
+    validate_v6_forward_hydraulic_readback(value, request, hours, uptake, expected_lane, imports)
 }
 
 fn validate_v6_receipt_extras(
@@ -2267,13 +2331,16 @@ fn validate_v6_forward_hydraulic_readback(
     request: &NativeDayPublication<'_>,
     hours: &[serde_json::Value],
     uptake: &serde_json::Map<String, serde_json::Value>,
+    expected_lane: u64,
+    imports: Option<&ConnectedImportContext>,
 ) -> Result<(), NativeDayPublicationError> {
     let bad = || NativeDayPublicationError::InvalidRequest("sink V6 hydraulic readback");
     let source = request.v5_source.ok_or_else(bad)?;
     let day_index = usize::try_from(request.day_ordinal).map_err(|_| bad())?;
     let day = source.days.get(day_index).ok_or_else(bad)?;
-    let biology = validate_v5_biology_readback(value, request, source, day_index)
-        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 biology readback"))?;
+    let biology =
+        validate_v5_biology_readback(value, request, source, day_index, expected_lane, imports)
+            .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 biology readback"))?;
     let root = crate::hillslope::supplied_native::v3_root_demand_witness(
         source,
         day_index,
@@ -2284,8 +2351,11 @@ fn validate_v6_forward_hydraulic_readback(
         biology.rawp,
     )
     .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 root demand"))?;
-    let (percolation, subsurface) = crate::hillslope::supplied_native::v3_hydraulic_inputs(source)
-        .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 hydraulic source"))?;
+    let (percolation, subsurface) = crate::hillslope::supplied_native::v3_hydraulic_inputs_at_lane(
+        source,
+        u32::try_from(expected_lane).map_err(|_| bad())?,
+    )
+    .map_err(|_| NativeDayPublicationError::InvalidRequest("sink V6 hydraulic source"))?;
     let parameters = v5_parameters(value.get("parameters_after").ok_or_else(bad)?)?;
     let depths: Vec<f64> = percolation.layers.iter().map(|x| x.depth_m).collect();
     let porosity: Vec<f64> = percolation.layers.iter().map(|x| x.porosity).collect();
@@ -2487,6 +2557,22 @@ fn validate_v6_forward_hydraulic_readback(
             .and_then(serde_json::Value::as_f64)
             .filter(|x| x.is_finite())
             .ok_or_else(bad)?;
+        let inter_ofe_receipts =
+            imports.map_or_else(
+                || Ok(Vec::new()),
+                |context| {
+                    context.hours[index]
+                        .iter()
+                        .map(|receipt| {
+                            Ok(openwepp_hillslope_orchestrator::NativeWb14ReadbackInterOfeReceipt {
+                            source_lineage: &receipt.source_lineage,
+                            mass: AreaMass::try_new(receipt.mass_kg_m2).map_err(|_| bad())?,
+                            energy: AreaEnergy::try_new(receipt.enthalpy_j_m2).map_err(|_| bad())?,
+                        })
+                        })
+                        .collect::<Result<Vec<_>, NativeDayPublicationError>>()
+                },
+            )?;
         let proposal = wb14
             .propose_hour(
                 wb_day,
@@ -2510,6 +2596,7 @@ fn validate_v6_forward_hydraulic_readback(
                     source_lineage: &source_rain.receiver_lineage,
                     drain_mass: AreaMass::try_new(drain_mass).map_err(|_| bad())?,
                     drain_energy: AreaEnergy::try_new(drain_energy).map_err(|_| bad())?,
+                    inter_ofe_receipts: &inter_ofe_receipts,
                 },
             )
             .map_err(|_| {
@@ -2548,7 +2635,7 @@ fn validate_v6_forward_hydraulic_readback(
                     interval_id: source_request.interval_id,
                     hour_index: index,
                     day_index,
-                    lane_index: 0,
+                    lane_index: usize::try_from(expected_lane).map_err(|_| bad())?,
                     phases: &phases,
                     depths_m: &depths,
                     porosities: &porosity,
@@ -2567,6 +2654,30 @@ fn validate_v6_forward_hydraulic_readback(
             .get("edges")
             .and_then(serde_json::Value::as_array)
             .ok_or_else(bad)?;
+        if let Some(context) = imports {
+            let mut top_saturation_m = 0.0;
+            let mut lateral_m = 0.0;
+            for edge in &rebuilt.gross_edges {
+                if let openwepp_hillslope_orchestrator::NativeHydraulicReadbackEdge::ExternalEgress { amount_m, sink, .. } = edge {
+                    match *sink {
+                        "TopSaturation" => top_saturation_m += amount_m,
+                        "Lateral" => lateral_m += amount_m,
+                        _ => {}
+                    }
+                }
+            }
+            if !(proposal.runoff_m.is_finite()
+                && top_saturation_m.is_finite()
+                && lateral_m.is_finite())
+            {
+                return Err(bad());
+            }
+            context.authenticated_depths.borrow_mut()[index] = Some(ConnectedTransferDepths {
+                wb14_runoff_m: proposal.runoff_m,
+                top_saturation_m,
+                lateral_m,
+            });
+        }
         if published_edges.len() != rebuilt.gross_edges.len() {
             return Err(NativeDayPublicationError::InvalidRequest(
                 "sink V6 hydraulic edge count",
@@ -2830,13 +2941,16 @@ fn v6_transport_closure_edges(
 fn validate_v5_material_source_genesis(
     material: &serde_json::Map<String, serde_json::Value>,
     source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
+    expected_lane: u64,
 ) -> Result<(), NativeDayPublicationError> {
     let bad = || NativeDayPublicationError::InvalidRequest("sink V5 material source");
+    let lane = u32::try_from(expected_lane).map_err(|_| bad())?;
     let receipt =
-        crate::hillslope::supplied_native::initial_biology_receipt_v3(source).map_err(|_| bad())?;
+        crate::hillslope::supplied_native::initial_biology_receipt_v3_at_lane(source, lane)
+            .map_err(|_| bad())?;
     let seed = receipt.native_cropland_residue_seed().map_err(|_| bad())?;
-    let column =
-        crate::hillslope::supplied_native::initial_column_v3(source, &seed).map_err(|_| bad())?;
+    let column = crate::hillslope::supplied_native::initial_column_v3_at_lane(source, &seed, lane)
+        .map_err(|_| bad())?;
     let projection = openwepp_hillslope_orchestrator::project_native_cropland_material_genesis(
         &seed,
         source.vegetated.management_sha256.clone(),
@@ -2934,13 +3048,17 @@ fn validate_v5_material_history_readback(
     material: &serde_json::Map<String, serde_json::Value>,
     request: &NativeDayPublication<'_>,
     source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
+    expected_lane: u64,
+    imports: Option<&ConnectedImportContext>,
 ) -> Result<(), NativeDayPublicationError> {
     let bad = || NativeDayPublicationError::InvalidRequest("sink V5 material history readback");
+    let lane = u32::try_from(expected_lane).map_err(|_| bad())?;
     let receipt =
-        crate::hillslope::supplied_native::initial_biology_receipt_v3(source).map_err(|_| bad())?;
+        crate::hillslope::supplied_native::initial_biology_receipt_v3_at_lane(source, lane)
+            .map_err(|_| bad())?;
     let seed = receipt.native_cropland_residue_seed().map_err(|_| bad())?;
-    let column =
-        crate::hillslope::supplied_native::initial_column_v3(source, &seed).map_err(|_| bad())?;
+    let column = crate::hillslope::supplied_native::initial_column_v3_at_lane(source, &seed, lane)
+        .map_err(|_| bad())?;
     let genesis = openwepp_hillslope_orchestrator::project_native_cropland_material_genesis(
         &seed,
         source.vegetated.management_sha256.clone(),
@@ -2953,8 +3071,9 @@ fn validate_v5_material_history_readback(
         serde_json::Value::Object(material.clone()),
     )
     .map_err(|_| bad())?;
-    let hydraulic = crate::hillslope::supplied_native::material_hydraulic_references_v3(source)
-        .map_err(|_| bad())?;
+    let hydraulic =
+        crate::hillslope::supplied_native::material_hydraulic_references_v3_at_lane(source, lane)
+            .map_err(|_| bad())?;
     let expected_day_count = usize::try_from(request.day_ordinal)
         .ok()
         .and_then(|x| x.checked_add(1))
@@ -2970,30 +3089,34 @@ fn validate_v5_material_history_readback(
             (column.parameters.clone(), column.state.clone())
         } else {
             let prior = source.days.get(index - 1).ok_or_else(bad)?;
-            let base = request
-                .native_daily
-                .join(request.run_id.to_string())
-                .join("lane-000");
-            let stem = format!("day-{}", prior.identity.day_interval_id);
-            let result = base.join(format!("{stem}.json"));
-            let manifest = base.join(format!("{stem}.manifest.json"));
-            let bytes = read_regular(&result)?;
-            let prior_request = NativeDayPublication {
-                native_daily: request.native_daily,
-                run_id: request.run_id,
-                day_ordinal: prior.identity.day_ordinal,
-                day_interval_id: prior.identity.day_interval_id,
-                utc_date: &prior.identity.utc_date,
-                supplied_json_sha256: request.supplied_json_sha256,
-                runfile_sha256: request.runfile_sha256,
-                supplied_pointer: request.supplied_pointer,
-                sink_bytes: &bytes,
-                v4_parameters: None,
-                v5_source: Some(source),
-                v2_source: None,
+            let prior_value = if let Some(imports) = imports {
+                connected_previous_lane_value(imports, source, prior.identity.day_ordinal)?
+            } else {
+                let base = request
+                    .native_daily
+                    .join(request.run_id.to_string())
+                    .join("lane-000");
+                let stem = format!("day-{}", prior.identity.day_interval_id);
+                let result = base.join(format!("{stem}.json"));
+                let manifest = base.join(format!("{stem}.manifest.json"));
+                let bytes = read_regular(&result)?;
+                let prior_request = NativeDayPublication {
+                    native_daily: request.native_daily,
+                    run_id: request.run_id,
+                    day_ordinal: prior.identity.day_ordinal,
+                    day_interval_id: prior.identity.day_interval_id,
+                    utc_date: &prior.identity.utc_date,
+                    supplied_json_sha256: request.supplied_json_sha256,
+                    runfile_sha256: request.runfile_sha256,
+                    supplied_pointer: request.supplied_pointer,
+                    sink_bytes: &bytes,
+                    v4_parameters: None,
+                    v5_source: Some(source),
+                    v2_source: None,
+                };
+                validate_retry(&prior_request, &result, &manifest)?;
+                duplicate_free_json(&bytes).map_err(|_| bad())?
             };
-            validate_retry(&prior_request, &result, &manifest)?;
-            let prior_value = duplicate_free_json(&bytes).map_err(|_| bad())?;
             let parameters = v5_parameters(prior_value.get("parameters_after").ok_or_else(bad)?)?;
             let state =
                 v5_decode_state(prior_value.get("final_state").ok_or_else(bad)?, &parameters)?;
@@ -3286,6 +3409,8 @@ fn validate_v5_biology_readback(
     request: &NativeDayPublication<'_>,
     source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
     day_index: usize,
+    expected_lane: u64,
+    imports: Option<&ConnectedImportContext>,
 ) -> Result<V5BiologyReadback, NativeDayPublicationError> {
     let bad = || NativeDayPublicationError::InvalidRequest("sink V5 biology readback");
     let vegetation = value
@@ -3293,41 +3418,52 @@ fn validate_v5_biology_readback(
         .and_then(serde_json::Value::as_object)
         .ok_or_else(bad)?;
     let day = source.days.get(day_index).ok_or_else(bad)?;
-    let receipt =
-        crate::hillslope::supplied_native::initial_biology_receipt_v3(source).map_err(|_| bad())?;
+    let receipt = crate::hillslope::supplied_native::initial_biology_receipt_v3_at_lane(
+        source,
+        u32::try_from(expected_lane).map_err(|_| bad())?,
+    )
+    .map_err(|_| bad())?;
     let prior_seed = if day_index == 0 {
         None
     } else {
         let prior_index = day_index.checked_sub(1).ok_or_else(bad)?;
         let prior_day = source.days.get(prior_index).ok_or_else(bad)?;
-        let base = request
-            .native_daily
-            .join(request.run_id.to_string())
-            .join("lane-000");
-        let stem = format!("day-{}", prior_day.identity.day_interval_id);
-        let result = base.join(format!("{stem}.json"));
-        let manifest = base.join(format!("{stem}.manifest.json"));
-        let bytes = read_regular(&result)?;
-        let prior_request = NativeDayPublication {
-            native_daily: request.native_daily,
-            run_id: request.run_id,
-            day_ordinal: prior_day.identity.day_ordinal,
-            day_interval_id: prior_day.identity.day_interval_id,
-            utc_date: &prior_day.identity.utc_date,
-            supplied_json_sha256: request.supplied_json_sha256,
-            runfile_sha256: request.runfile_sha256,
-            supplied_pointer: request.supplied_pointer,
-            sink_bytes: &bytes,
-            v4_parameters: None,
-            v5_source: Some(source),
-            v2_source: None,
-        };
-        validate_retry(&prior_request, &result, &manifest)?;
-        Some(authenticated_v5_checkpoint_witness(
-            &bytes,
-            &sha256_hex(&bytes),
-            &prior_request,
-        )?)
+        if let Some(imports) = imports {
+            Some(connected_previous_lane_witness(
+                imports,
+                source,
+                prior_day.identity.day_ordinal,
+            )?)
+        } else {
+            let base = request
+                .native_daily
+                .join(request.run_id.to_string())
+                .join("lane-000");
+            let stem = format!("day-{}", prior_day.identity.day_interval_id);
+            let result = base.join(format!("{stem}.json"));
+            let manifest = base.join(format!("{stem}.manifest.json"));
+            let bytes = read_regular(&result)?;
+            let prior_request = NativeDayPublication {
+                native_daily: request.native_daily,
+                run_id: request.run_id,
+                day_ordinal: prior_day.identity.day_ordinal,
+                day_interval_id: prior_day.identity.day_interval_id,
+                utc_date: &prior_day.identity.utc_date,
+                supplied_json_sha256: request.supplied_json_sha256,
+                runfile_sha256: request.runfile_sha256,
+                supplied_pointer: request.supplied_pointer,
+                sink_bytes: &bytes,
+                v4_parameters: None,
+                v5_source: Some(source),
+                v2_source: None,
+            };
+            validate_retry(&prior_request, &result, &manifest)?;
+            Some(authenticated_v5_checkpoint_witness(
+                &bytes,
+                &sha256_hex(&bytes),
+                &prior_request,
+            )?)
+        }
     };
     let initial = vegetation
         .get("initial_source")
@@ -3597,6 +3733,7 @@ fn v5_bio_bits(
 fn validate_v5_native_accounting(
     value: &serde_json::Value,
     day_ordinal: u64,
+    imports: Option<&ConnectedImportContext>,
 ) -> Result<(), NativeDayPublicationError> {
     let bad = || NativeDayPublicationError::InvalidRequest("sink V5 native accounting");
     let diagnostics = value
@@ -3746,7 +3883,7 @@ fn validate_v5_native_accounting(
         return Err(bad());
     }
     validate_v5_plant_readback(value, before.soil_depth_m.len())?;
-    validate_v5_numeric_accounting(value)?;
+    validate_v5_numeric_accounting(value, imports)?;
     Ok(())
 }
 
@@ -4260,6 +4397,7 @@ pub(crate) fn v5_json_bits_eq(
 #[allow(clippy::too_many_lines)] // Exact retained numeric accounting fold.
 fn validate_v5_numeric_accounting(
     value: &serde_json::Value,
+    imports: Option<&ConnectedImportContext>,
 ) -> Result<(), NativeDayPublicationError> {
     let bad = || NativeDayPublicationError::InvalidRequest("sink V5 native accounting");
     let diagnostics = value
@@ -4303,13 +4441,20 @@ fn validate_v5_numeric_accounting(
     let mut internal_conductive = 0.;
     let mut snow_contact = 0.;
     let mut scale = [0.; 4];
-    for (hour, partition) in hours.iter().zip(partitions) {
+    for (hour_index, (hour, partition)) in hours.iter().zip(partitions).enumerate() {
         let hour = hour.as_object().ok_or_else(bad)?;
         let ledger = hour
             .get("ledger")
             .and_then(serde_json::Value::as_object)
             .ok_or_else(bad)?;
         let partition = partition.as_object().ok_or_else(bad)?;
+        let (runon_mass, runon_energy) = imports.map_or((0.0, 0.0), |context| {
+            context.hours[hour_index]
+                .iter()
+                .fold((0.0, 0.0), |(mass, energy), receipt| {
+                    (mass + receipt.mass_kg_m2, energy + receipt.enthalpy_j_m2)
+                })
+        });
         for (ledger_key, auth_key) in V5_LEDGER_AUTH_MAP {
             *ledger_totals.get_mut(auth_key).ok_or_else(bad)? += number(ledger, ledger_key)?;
         }
@@ -4340,9 +4485,20 @@ fn validate_v5_numeric_accounting(
             let runoff = number(partition, &format!("runoff_{unit}"))?;
             if (ingress - infiltration - retention).abs()
                 > tolerance + 1e-8 * (ingress.abs() + infiltration.abs() + retention.abs())
-                || (number(ledger, drain)? - ingress - runoff).abs()
+                || (number(ledger, drain)? + if axis == 0 { runon_mass } else { runon_energy }
+                    - ingress
+                    - runoff)
+                    .abs()
                     > tolerance
-                        + 1e-8 * (number(ledger, drain)?.abs() + ingress.abs() + runoff.abs())
+                        + 1e-8
+                            * (number(ledger, drain)?.abs()
+                                + if axis == 0 {
+                                    runon_mass.abs()
+                                } else {
+                                    runon_energy.abs()
+                                }
+                                + ingress.abs()
+                                + runoff.abs())
             {
                 return Err(bad());
             }
@@ -5169,6 +5325,211 @@ pub(crate) fn authenticated_v6_checkpoint_witness(
         ));
     }
     authenticated_v5_checkpoint_witness(sink_bytes, expected_sha256, request)
+}
+
+fn connected_import_context(
+    value: &serde_json::Value,
+    source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
+    day_ordinal: u64,
+    previous_lane_bodies: Vec<Vec<u8>>,
+) -> Result<ConnectedImportContext, NativeDayPublicationError> {
+    let bad = || NativeDayPublicationError::InvalidRequest("connected imports");
+    let day = source
+        .days
+        .get(usize::try_from(day_ordinal).map_err(|_| bad())?)
+        .ok_or_else(bad)?;
+    let lane = source.lane.lane_id;
+    let imports = value
+        .get("inter_ofe_liquid_receipts")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    if imports.len() != 24 {
+        return Err(bad());
+    }
+    let mut hours: [Vec<ConnectedImport>; 24] = std::array::from_fn(|_| Vec::new());
+    for (hour, row) in imports.iter().enumerate() {
+        let row = row.as_object().ok_or_else(bad)?;
+        if row.len() != 3
+            || row.get("hour_ordinal").and_then(serde_json::Value::as_u64) != Some(hour as u64)
+            || row.get("interval_id").and_then(serde_json::Value::as_u64)
+                != Some(day.requests[hour].interval_id)
+        {
+            return Err(bad());
+        }
+        let components = row
+            .get("components")
+            .and_then(serde_json::Value::as_array)
+            .ok_or_else(bad)?;
+        let expected = if lane == 0 {
+            &[][..]
+        } else if lane == 1 {
+            &["wb14_runoff", "top_saturation", "lateral"][..]
+        } else {
+            return Err(bad());
+        };
+        if components.len() != expected.len() {
+            return Err(bad());
+        }
+        for (item, component) in components.iter().zip(expected) {
+            let item = item.as_object().ok_or_else(bad)?;
+            let label = match *component {
+                "wb14_runoff" => "wb14-runoff",
+                "top_saturation" => "top-saturation",
+                "lateral" => "lateral",
+                _ => return Err(bad()),
+            };
+            let lineage = format!("native-connected-v4:lane0-to-lane1:{label}:hour{hour}");
+            let mass = item
+                .get("mass_kg_m2")
+                .and_then(serde_json::Value::as_f64)
+                .filter(|value| value.is_finite() && *value >= 0.0)
+                .ok_or_else(bad)?;
+            let enthalpy = item
+                .get("enthalpy_j_m2")
+                .and_then(serde_json::Value::as_f64)
+                .filter(|value| value.is_finite())
+                .ok_or_else(bad)?;
+            if item.len() != 4
+                || item.get("component").and_then(serde_json::Value::as_str) != Some(*component)
+                || item
+                    .get("receiver_lineage")
+                    .and_then(serde_json::Value::as_str)
+                    != Some(lineage.as_str())
+            {
+                return Err(bad());
+            }
+            hours[hour].push(ConnectedImport {
+                mass_kg_m2: mass,
+                enthalpy_j_m2: enthalpy,
+                source_lineage: lineage,
+            });
+        }
+    }
+    Ok(ConnectedImportContext {
+        hours,
+        previous_lane_bodies,
+        authenticated_depths: RefCell::new([None; 24]),
+    })
+}
+
+fn connected_previous_lane_value(
+    imports: &ConnectedImportContext,
+    source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
+    day_ordinal: u64,
+) -> Result<serde_json::Value, NativeDayPublicationError> {
+    let bad = || NativeDayPublicationError::InvalidRequest("connected prior lane");
+    let index = usize::try_from(day_ordinal).map_err(|_| bad())?;
+    let bytes = imports.previous_lane_bodies.get(index).ok_or_else(bad)?;
+    validate_connected_lane_body(
+        bytes,
+        source,
+        day_ordinal,
+        imports.previous_lane_bodies[..index].to_vec(),
+    )?;
+    let mut value = duplicate_free_json(bytes).map_err(|_| bad())?;
+    let top = value.as_object_mut().ok_or_else(bad)?;
+    top.insert(
+        "schema".to_owned(),
+        serde_json::json!("openwepp.native-daily-sink"),
+    );
+    top.insert("version".to_owned(), serde_json::json!(6));
+    top.remove("inter_ofe_liquid_receipts");
+    Ok(value)
+}
+
+fn connected_previous_lane_witness(
+    imports: &ConnectedImportContext,
+    source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
+    day_ordinal: u64,
+) -> Result<
+    openwepp_hillslope_orchestrator::DirectSuppliedNativeV3ExpectedV5,
+    NativeDayPublicationError,
+> {
+    let value = connected_previous_lane_value(imports, source, day_ordinal)?;
+    v5_terminal_witness_from_value(&value, "connected-prior")
+}
+
+/// Closed semantic admission for a connected-pair lane body. It uses the
+/// established V6 reader after translating only the new outer wrapper, and
+/// never renders, solves, or observes live state.
+pub(crate) fn validate_connected_lane_body(
+    bytes: &[u8],
+    source: &crate::hillslope::supplied_native::SuppliedNativeGroundRunV3,
+    day_ordinal: u64,
+    previous_lane_bodies: Vec<Vec<u8>>,
+) -> Result<[ConnectedTransferDepths; 24], NativeDayPublicationError> {
+    let mut value = duplicate_free_json(bytes)
+        .map_err(|_| NativeDayPublicationError::InvalidRequest("connected lane JSON grammar"))?;
+    if value.get("schema").and_then(serde_json::Value::as_str)
+        != Some("openwepp.native-connected-lane")
+        || value.get("version").and_then(serde_json::Value::as_u64) != Some(1)
+    {
+        return Err(NativeDayPublicationError::InvalidRequest(
+            "connected lane header",
+        ));
+    }
+    let imports = connected_import_context(&value, source, day_ordinal, previous_lane_bodies)?;
+    let day = source
+        .days
+        .get(
+            usize::try_from(day_ordinal)
+                .map_err(|_| NativeDayPublicationError::InvalidRequest("connected lane day"))?,
+        )
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "connected lane day",
+        ))?;
+    let top = value
+        .as_object_mut()
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "connected lane JSON grammar",
+        ))?;
+    top.insert(
+        "schema".into(),
+        serde_json::json!("openwepp.native-daily-sink"),
+    );
+    top.insert("version".into(), serde_json::json!(6));
+    top.remove("inter_ofe_liquid_receipts");
+    let request = NativeDayPublication {
+        native_daily: Path::new("connected-lane"),
+        run_id: source.run_binding.run_id,
+        day_ordinal,
+        day_interval_id: day.identity.day_interval_id,
+        utc_date: &day.identity.utc_date,
+        supplied_json_sha256: "",
+        runfile_sha256: "",
+        supplied_pointer: "connected",
+        sink_bytes: &[],
+        v4_parameters: None,
+        v5_source: Some(source),
+        v2_source: None,
+    };
+    validate_v6_vegetated_sink_inner(
+        &value,
+        &request,
+        u64::from(source.lane.lane_id),
+        Some(&imports),
+    )?;
+    imports
+        .authenticated_depths
+        .into_inner()
+        .into_iter()
+        .collect::<Option<Vec<_>>>()
+        .and_then(|values| values.try_into().ok())
+        .ok_or(NativeDayPublicationError::InvalidRequest(
+            "connected lane transfer depths",
+        ))
+}
+
+pub(crate) fn connected_lane_terminal_witness(
+    bytes: &[u8],
+    digest: &str,
+) -> Result<
+    openwepp_hillslope_orchestrator::DirectSuppliedNativeV3ExpectedV5,
+    NativeDayPublicationError,
+> {
+    let value = duplicate_free_json(bytes)
+        .map_err(|_| NativeDayPublicationError::InvalidRequest("connected lane JSON grammar"))?;
+    v5_terminal_witness_from_value(&value, digest)
 }
 
 #[allow(clippy::too_many_lines)] // Full typed terminal witness decoding.
@@ -6687,7 +7048,7 @@ fn validate_v3_wire_typed_and_hourly(
     Ok(())
 }
 
-fn duplicate_free_json(bytes: &[u8]) -> Result<serde_json::Value, serde_json::Error> {
+pub(crate) fn duplicate_free_json(bytes: &[u8]) -> Result<serde_json::Value, serde_json::Error> {
     struct Strict;
     impl<'de> de::DeserializeSeed<'de> for Strict {
         type Value = serde_json::Value;
@@ -10482,14 +10843,14 @@ pub(crate) fn atomic_create_only(
     bytes: &[u8],
 ) -> Result<AtomicCreateOnly, NativeDayPublicationError> {
     #[cfg(test)]
-    if test_final_manifest_stage_failure() {
+    if test_final_manifest_stage_failure(final_path) {
         return Err(NativeDayPublicationError::Conflict(
             "injected final-manifest staging failure",
         ));
     }
     let staged = stage_bytes_with_prefix(final_path, bytes, ".native-final", None)?;
     #[cfg(test)]
-    if test_final_manifest_install_failure() {
+    if test_final_manifest_install_failure(final_path) {
         return combine_cleanup(
             NativeDayPublicationError::Conflict("injected final-manifest install failure"),
             remove_owned_file(&staged),
@@ -10722,6 +11083,7 @@ thread_local! {
     static REPLACE_STAGE_BEFORE_CLEANUP: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static FAIL_FINAL_MANIFEST_STAGE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static FAIL_FINAL_MANIFEST_INSTALL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static FINAL_MANIFEST_FAILURE_TARGET: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
     static DAY_PUBLICATION_FAILURE: std::cell::Cell<Option<DayPublicationFault>> = const { std::cell::Cell::new(None) };
 }
 #[cfg(test)]
@@ -10740,18 +11102,33 @@ pub(crate) fn set_test_day_publication_failure(fault: Option<DayPublicationFault
 pub(crate) fn set_test_final_manifest_failure(stage: bool, install: bool) {
     FAIL_FINAL_MANIFEST_STAGE.with(|value| value.set(stage));
     FAIL_FINAL_MANIFEST_INSTALL.with(|value| value.set(install));
+    FINAL_MANIFEST_FAILURE_TARGET.with(|value| *value.borrow_mut() = None);
+}
+#[cfg(test)]
+pub(crate) fn set_test_final_manifest_failure_for_path(
+    path: Option<PathBuf>,
+    stage: bool,
+    install: bool,
+) {
+    FAIL_FINAL_MANIFEST_STAGE.with(|value| value.set(stage));
+    FAIL_FINAL_MANIFEST_INSTALL.with(|value| value.set(install));
+    FINAL_MANIFEST_FAILURE_TARGET.with(|value| *value.borrow_mut() = path);
 }
 #[cfg(test)]
 pub(crate) fn set_test_day_manifest_publication_failure(enabled: bool) {
     set_test_day_publication_failure(enabled.then_some(DayPublicationFault::ManifestLink));
 }
 #[cfg(test)]
-fn test_final_manifest_stage_failure() -> bool {
+fn test_final_manifest_stage_failure(path: &Path) -> bool {
     FAIL_FINAL_MANIFEST_STAGE.with(std::cell::Cell::get)
+        && FINAL_MANIFEST_FAILURE_TARGET
+            .with(|target| target.borrow().as_ref().is_none_or(|value| value == path))
 }
 #[cfg(test)]
-fn test_final_manifest_install_failure() -> bool {
+fn test_final_manifest_install_failure(path: &Path) -> bool {
     FAIL_FINAL_MANIFEST_INSTALL.with(std::cell::Cell::get)
+        && FINAL_MANIFEST_FAILURE_TARGET
+            .with(|target| target.borrow().as_ref().is_none_or(|value| value == path))
 }
 #[cfg(test)]
 fn test_manifest_publication_failure() -> bool {

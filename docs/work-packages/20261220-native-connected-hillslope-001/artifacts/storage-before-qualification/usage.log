@@ -1,0 +1,17 @@
+510G	/workdir/.cache/openwepp/targets
+1.9G	/workdir/openWEPP/target
+18G	/workdir/.cache/openwepp/connected-20261220-implementation
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-upower.service-nmQ00V': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-phpsessionclean.service-nIGmPP': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-bluetooth.service-8VGXp4': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-bolt.service-tkUAUu': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-polkit.service-ejDJV8': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-ModemManager.service-LFQwm8': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-fwupd.service-UOdjvZ': Permission denied
+du: cannot read directory '/tmp/snap-private-tmp': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-chrony.service-ZItsnh': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-systemd-logind.service-yAiaPN': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-switcheroo-control.service-a8ucZ4': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-colord.service-6Kzsth': Permission denied
+du: cannot read directory '/tmp/systemd-private-5ba58f85f688464dab6b282888a094ec-power-profiles-daemon.service-OOX4nC': Permission denied
+503G	/tmp

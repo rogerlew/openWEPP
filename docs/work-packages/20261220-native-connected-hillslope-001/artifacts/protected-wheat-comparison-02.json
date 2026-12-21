@@ -1,0 +1,38 @@
+[
+  {
+    "arm": "limited",
+    "day": 1,
+    "baseline": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/limited/native-days/2026121801/lane-000/day-1.json",
+    "candidate": "docs/work-packages/20261220-native-connected-hillslope-001/artifacts/protected-wheat-limited-02/native-days/2026121801/lane-000/day-1.json",
+    "baseline_sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+    "candidate_sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+    "exact_bytes_equal": true
+  },
+  {
+    "arm": "limited",
+    "day": 2,
+    "baseline": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/limited/native-days/2026121801/lane-000/day-2.json",
+    "candidate": "docs/work-packages/20261220-native-connected-hillslope-001/artifacts/protected-wheat-limited-02/native-days/2026121801/lane-000/day-2.json",
+    "baseline_sha256": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3",
+    "candidate_sha256": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3",
+    "exact_bytes_equal": true
+  },
+  {
+    "arm": "sufficient",
+    "day": 1,
+    "baseline": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/sufficient/native-days/2026121801/lane-000/day-1.json",
+    "candidate": "docs/work-packages/20261220-native-connected-hillslope-001/artifacts/protected-wheat-sufficient-02/native-days/2026121801/lane-000/day-1.json",
+    "baseline_sha256": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a",
+    "candidate_sha256": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a",
+    "exact_bytes_equal": true
+  },
+  {
+    "arm": "sufficient",
+    "day": 2,
+    "baseline": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/sufficient/native-days/2026121801/lane-000/day-2.json",
+    "candidate": "docs/work-packages/20261220-native-connected-hillslope-001/artifacts/protected-wheat-sufficient-02/native-days/2026121801/lane-000/day-2.json",
+    "baseline_sha256": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7",
+    "candidate_sha256": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7",
+    "exact_bytes_equal": true
+  }
+]

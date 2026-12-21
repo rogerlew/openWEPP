@@ -1,0 +1,25 @@
+{
+  "base": "bb88f816e0547616330b2ec268adba570b897d88",
+  "cwd": "/workdir/openWEPP-connected-20261220",
+  "argv": [
+    "/workdir/.cache/openwepp/connected-20261220-baseline/release/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/baseline/control",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/baseline/control/output",
+    "--policy",
+    "compat"
+  ],
+  "started_utc": "2026-12-21T04:59:33.286499+00:00",
+  "exit": 0,
+  "wall_seconds": 0.5021448740153573,
+  "cpu_user_seconds": 0.406837,
+  "cpu_system_seconds": 0.082994,
+  "binary_sha256": "8d64a914bc8816e5dcdeb58104dd261cd76ff8ea0bcdd9b6e6976d69b0cfadbf",
+  "inputs": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+  }
+}

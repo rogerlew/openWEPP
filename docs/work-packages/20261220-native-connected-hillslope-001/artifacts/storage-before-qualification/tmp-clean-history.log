@@ -1,0 +1,29 @@
+Dec 14 14:07:27 ow-dev-01 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Dec 14 14:07:29 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Dec 14 14:07:29 ow-dev-01 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Dec 14 14:07:29 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Consumed 1.220s CPU time over 2.418s wall clock time, 128.6M memory peak.
+Dec 15 14:08:01 ow-dev-01 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Dec 15 14:08:06 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Dec 15 14:08:06 ow-dev-01 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Dec 15 14:08:06 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Consumed 3.631s CPU time over 5.398s wall clock time, 212.9M memory peak.
+-- Boot 5ba58f85f688464dab6b282888a094ec --
+Dec 16 08:49:20 ow-dev-01 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Dec 16 08:49:29 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Dec 16 08:49:29 ow-dev-01 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Dec 16 08:49:29 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Consumed 2.387s CPU time over 8.174s wall clock time, 788.9M memory peak.
+Dec 17 08:49:29 ow-dev-01 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Dec 17 08:49:37 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Dec 17 08:49:37 ow-dev-01 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Dec 17 08:49:37 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Consumed 1.645s CPU time over 7.553s wall clock time, 398.1M memory peak.
+Dec 18 08:49:29 ow-dev-01 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Dec 18 08:49:40 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Dec 18 08:49:40 ow-dev-01 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Dec 18 08:49:40 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Consumed 4.189s CPU time over 10.861s wall clock time, 556.8M memory peak.
+Dec 19 08:49:29 ow-dev-01 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Dec 19 08:49:39 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Dec 19 08:49:39 ow-dev-01 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Dec 19 08:49:39 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Consumed 1.616s CPU time over 9.954s wall clock time, 589M memory peak.
+Dec 20 08:49:32 ow-dev-01 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Dec 20 08:49:42 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Dec 20 08:49:42 ow-dev-01 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Dec 20 08:49:42 ow-dev-01 systemd[1]: systemd-tmpfiles-clean.service: Consumed 1.731s CPU time over 10.330s wall clock time, 648.8M memory peak.

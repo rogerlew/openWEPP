@@ -1,0 +1,17 @@
+{
+  "evidence_class": "Ran: public JSON comparison preserving numeric representations; header schema/version excluded explicitly",
+  "days": [
+    {
+      "day": 1,
+      "differing_fields_excluding_schema_version": [],
+      "connected_file_sha256": "fb2314854ada0e4baae0ead1a5bf05e3c2de9f924e31bf5019cd605ef50b29e2",
+      "control_file_sha256": "2fbae82522a556c4da0bc7453e4c7d955b277deb792c066d0e42fa44932556af"
+    },
+    {
+      "day": 2,
+      "differing_fields_excluding_schema_version": [],
+      "connected_file_sha256": "db763c8f28a70610aa6686810cd4b9b2dde75625eb771248753a266421189927",
+      "control_file_sha256": "39e71218276bfd695898c6761f123d7e92446fffbc33bfb5ae03850a17436fdd"
+    }
+  ]
+}

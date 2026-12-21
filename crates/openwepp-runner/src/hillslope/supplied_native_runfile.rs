@@ -32,6 +32,7 @@ use super::supplied_native_publication::{
 const NATIVE_KEY: &str = "supplied_native_ground_v1";
 const NATIVE_V2_KEY: &str = "supplied_native_ground_v2";
 const NATIVE_V3_KEY: &str = "supplied_native_ground_v3";
+const NATIVE_V4_KEY: &str = "supplied_native_ground_v4";
 
 struct NativeRunfile {
     run_name: String,
@@ -108,6 +109,34 @@ struct SuppliedNativeV4Checkpoint {
     published: Vec<SuppliedNativeV3PublishedDay>,
     next_day_seed: serde_json::Value,
     committed: bool,
+}
+
+/// Closed connected-native custody wrapper.  The opaque lane bytes remain the
+/// shared V3 midnight codec; V5 only binds the two-lane transaction around it.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuppliedNativeV5Checkpoint {
+    schema: String,
+    version: u8,
+    runfile_sha256: String,
+    supplied_json_sha256: String,
+    topology: supplied_native::SuppliedNativeTopologyV4,
+    lanes: [SuppliedNativeV5CheckpointLane; 2],
+    committed_pair: Vec<u8>,
+    committed_pair_sha256: String,
+    committed_day: supplied_native::DayIdentity,
+    pending_transfer: [(); 0],
+    committed: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuppliedNativeV5CheckpointLane {
+    binding: supplied_native::Binding,
+    hydraulics: supplied_native::Hydraulics,
+    management_sha256: String,
+    sidecar_sha256: String,
+    native_midnight_bytes: Vec<u8>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -207,6 +236,7 @@ struct RestartContextWire {
 enum SuppliedRestartProtocol {
     V2,
     V3,
+    V4,
 }
 
 impl SuppliedRestartProtocol {
@@ -214,6 +244,7 @@ impl SuppliedRestartProtocol {
         match self {
             Self::V2 => "supplied_native_v2.restart_existing",
             Self::V3 => "supplied_native_v3.restart_existing",
+            Self::V4 => "supplied_native_v4.restart_existing",
         }
     }
 
@@ -222,6 +253,7 @@ impl SuppliedRestartProtocol {
         match self {
             Self::V2 => "supplied_native_v2.restart_interrupted",
             Self::V3 => "supplied_native_v3.restart_interrupted",
+            Self::V4 => "supplied_native_v4.restart_interrupted",
         }
     }
 
@@ -229,6 +261,7 @@ impl SuppliedRestartProtocol {
         match self {
             Self::V2 => "supplied_native_v2",
             Self::V3 => "supplied_native_v3",
+            Self::V4 => "supplied_native_v4",
         }
     }
 
@@ -236,6 +269,7 @@ impl SuppliedRestartProtocol {
         match self {
             Self::V2 => "supplied_native_v2.completed_set",
             Self::V3 => "supplied_native_v3.completed_set",
+            Self::V4 => "supplied_native_v4.completed_set",
         }
     }
 }
@@ -541,6 +575,31 @@ fn validate_v3_restart_envelope(
     Ok(envelope)
 }
 
+/// V4 connected restart reuses the staged custody transaction.  Its checkpoint
+/// supplies the two-lane state binding; the generic transaction authenticates
+/// the one visible connected-pair record before either lane owner is restored.
+fn validate_v4_restart_envelope(
+    envelope: SuppliedNativeRestartEnvelope,
+) -> Result<SuppliedNativeRestartEnvelope, HillslopeCliError> {
+    let transaction = &envelope.transaction;
+    if envelope.schema != "openwepp.supplied-native-v4-restart-envelope-v1"
+        || transaction.schema != "openwepp.supplied-native-v4-restart-transaction-v1"
+        || !is_canonical_sha256(&transaction.checkpoint_sha256)
+        || !is_canonical_sha256(&transaction.sink_sha256)
+        || !is_canonical_sha256(&transaction.manifest_sha256)
+        || sha256_bytes_hex(&envelope.checkpoint) != transaction.checkpoint_sha256
+        || sha256_bytes_hex(&envelope.sink) != transaction.sink_sha256
+        || sha256_bytes_hex(&envelope.manifest) != transaction.manifest_sha256
+        || transaction.sink_sha256 != transaction.manifest_sha256
+        || envelope.sink != envelope.manifest
+        || transaction.context.committed_sink_sha256 != transaction.sink_sha256
+        || transaction.context.committed_day_manifest_sha256 != transaction.manifest_sha256
+    {
+        return Err(admission("supplied_native_v4.restart_envelope"));
+    }
+    Ok(envelope)
+}
+
 /// Reconstruct the only admissible pre-restart receipt and request prefixes
 /// from freshly qualified input. Both markerless recovery and marker-present
 /// restore use this one path so their history admission cannot diverge.
@@ -692,12 +751,18 @@ fn persist_restart_component(
     bytes: &[u8],
     boundary: RestartStageBoundary,
 ) -> Result<(), HillslopeCliError> {
-    if !matches!(
-        atomic_create_only(path, bytes)
-            .map_err(|error| sink_commit_wire(error, protocol.sink_wire()))?,
-        AtomicCreateOnly::Created
-    ) {
-        return Err(admission(protocol.restart_existing()));
+    match atomic_create_only(path, bytes)
+        .map_err(|error| sink_commit_wire(error, protocol.sink_wire()))?
+    {
+        AtomicCreateOnly::Created => {}
+        AtomicCreateOnly::AlreadyExists => {
+            // A retained component is admissible only when it is the exact
+            // staged byte custody object.  In particular, a stale checkpoint
+            // may not be overwritten or silently adopted.
+            if read_regular(path).map_err(|_| admission(protocol.restart_existing()))? != bytes {
+                return Err(admission(protocol.restart_existing()));
+            }
+        }
     }
     #[cfg(not(test))]
     let _ = boundary;
@@ -922,17 +987,23 @@ pub(super) fn select_and_execute(
     let v1 = inputs.contains_key(NATIVE_KEY);
     let v2 = inputs.contains_key(NATIVE_V2_KEY);
     let v3 = inputs.contains_key(NATIVE_V3_KEY);
-    if !v1 && !v2 && !v3 {
+    let v4 = inputs.contains_key(NATIVE_V4_KEY);
+    if !v1 && !v2 && !v3 && !v4 {
         return Ok(None);
     }
     if v1 && v2 {
         return Err(admission("supplied_native_v2.both_pointers"));
     }
-    if usize::from(v1) + usize::from(v2) + usize::from(v3) != 1 {
+    if usize::from(v1) + usize::from(v2) + usize::from(v3) + usize::from(v4) != 1 {
         return Err(admission("supplied_native_v3.pointer_selection"));
     }
     if request.legacy_sidecar_discovery {
-        return Err(if v3 {
+        return Err(if v4 {
+            parse_for(
+                "--legacy-sidecar-discovery is forbidden for supplied native runs",
+                "supplied_native_v4",
+            )
+        } else if v3 {
             parse_for(
                 "--legacy-sidecar-discovery is forbidden for supplied native runs",
                 "supplied_native_v3",
@@ -949,7 +1020,9 @@ pub(super) fn select_and_execute(
     let config = parse_native_runfile(
         &doc,
         &runfile_path,
-        if v3 {
+        if v4 {
+            NATIVE_V4_KEY
+        } else if v3 {
             NATIVE_V3_KEY
         } else if v2 {
             NATIVE_V2_KEY
@@ -958,7 +1031,9 @@ pub(super) fn select_and_execute(
         },
     )
     .map_err(|error| {
-        if v3 {
+        if v4 {
+            relabel_parse(error, "supplied_native_v4")
+        } else if v3 {
             relabel_parse(error, "supplied_native_v3")
         } else if v2 {
             relabel_parse(error, "supplied_native_v2")
@@ -971,6 +1046,16 @@ pub(super) fn select_and_execute(
             path: config.supplied_path.clone(),
             source,
         })?;
+    if v4 {
+        return execute_v4_connected(
+            request,
+            argv,
+            &runfile_path,
+            &runfile_bytes,
+            &config,
+            &supplied_bytes,
+        );
+    }
     if v3 {
         let input = supplied_native::decode_v3(&supplied_bytes)
             .map_err(|_| admission("supplied_native_v3.schema"))?;
@@ -3064,6 +3149,1356 @@ fn test_mutate_before_markerless_recovery(runfile: &Path, supplied: &Path) {
     });
 }
 
+#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_lines,
+    reason = "The connected execution transaction deliberately retains its atomic stages together."
+)]
+fn execute_v4_connected(
+    request: &HillslopeRunRequest,
+    argv: &[String],
+    runfile_path: &Path,
+    runfile_bytes: &[u8],
+    config: &NativeRunfile,
+    supplied_bytes: &[u8],
+) -> Result<Option<HillslopeRunReport>, HillslopeCliError> {
+    let input = supplied_native::decode_v4(supplied_bytes)
+        .map_err(|_| admission("supplied_native_v4.schema"))?;
+    supplied_native::validate_v4_header(&input)
+        .map_err(|_| admission("supplied_native_v4.header"))?;
+    let (stop_after_commit, resume) =
+        supplied_restart_option(argv, "supplied_native_v4.restart_argument")?;
+    if (stop_after_commit || resume.is_some())
+        && (input.lanes[0].days.len() < 2 || input.lanes[1].days.len() < 2)
+    {
+        return Err(admission("supplied_native_v4.restart_first_midnight"));
+    }
+    let run_digest = sha256_bytes_hex(runfile_bytes);
+    let supplied_digest = sha256_bytes_hex(supplied_bytes);
+    let final_manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
+        request
+            .output_dir
+            .join("openwepp_hillslope_run_manifest.json")
+    });
+    if final_manifest_path.exists() {
+        return Err(admission("supplied_native_v4.completed"));
+    }
+    let pair_dir = config
+        .native_daily
+        .join(input.lanes[0].binding.run_id.to_string())
+        .join("connected-pair");
+    fs::create_dir_all(&pair_dir).map_err(|source| HillslopeCliError::Io {
+        path: pair_dir.clone(),
+        source,
+    })?;
+    // An ordinary retry after final-run-manifest failure consumes only the
+    // public connected pairs.  It must not construct/restore a checkpoint or
+    // dispatch either day's solver.
+    if resume.is_none() {
+        let expected_names = input.lanes[0]
+            .days
+            .iter()
+            .map(|day| format!("day-{}.json", day.identity.day_interval_id))
+            .collect::<BTreeSet<_>>();
+        let names = fs::read_dir(&pair_dir)
+            .map_err(|source| HillslopeCliError::Io {
+                path: pair_dir.clone(),
+                source,
+            })?
+            .map(|entry| {
+                entry.map_err(|source| HillslopeCliError::Io {
+                    path: pair_dir.clone(),
+                    source,
+                })
+            })
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter()
+            .map(|entry| {
+                entry
+                    .file_name()
+                    .into_string()
+                    .map_err(|_| admission("supplied_native_v4.completed_set"))
+            })
+            .collect::<Result<BTreeSet<_>, _>>()?;
+        let restart_path = pair_dir.join(format!(
+            "day-{}.restart.json",
+            input.lanes[0].days[0].identity.day_interval_id
+        ));
+        let restart_names = [
+            restart_path
+                .file_name()
+                .and_then(|value| value.to_str())
+                .ok_or_else(|| admission("supplied_native_v4.completed_set"))?
+                .to_owned(),
+            restart_path
+                .with_extension("envelope.json")
+                .file_name()
+                .and_then(|value| value.to_str())
+                .ok_or_else(|| admission("supplied_native_v4.completed_set"))?
+                .to_owned(),
+            restart_path
+                .with_extension("sink.stage")
+                .file_name()
+                .and_then(|value| value.to_str())
+                .ok_or_else(|| admission("supplied_native_v4.completed_set"))?
+                .to_owned(),
+            restart_path
+                .with_extension("manifest.stage")
+                .file_name()
+                .and_then(|value| value.to_str())
+                .ok_or_else(|| admission("supplied_native_v4.completed_set"))?
+                .to_owned(),
+            restart_path
+                .with_extension("transaction.json")
+                .file_name()
+                .and_then(|value| value.to_str())
+                .ok_or_else(|| admission("supplied_native_v4.completed_set"))?
+                .to_owned(),
+            restart_path
+                .with_extension("marker.json")
+                .file_name()
+                .and_then(|value| value.to_str())
+                .ok_or_else(|| admission("supplied_native_v4.completed_set"))?
+                .to_owned(),
+        ]
+        .into_iter()
+        .collect::<BTreeSet<_>>();
+        let names_with_restart = expected_names
+            .union(&restart_names)
+            .cloned()
+            .collect::<BTreeSet<_>>();
+        if names == expected_names || names == names_with_restart {
+            let mut outputs = ValidatedPublicOutputsSnapshot::default();
+            let mut prior = Vec::new();
+            for (index, day) in input.lanes[0].days.iter().enumerate() {
+                let path = pair_dir.join(format!("day-{}.json", day.identity.day_interval_id));
+                let (bytes, snapshot) =
+                    capture_public_output(&path, "supplied_native_v4.completed_set")?;
+                validate_v4_connected_pair_wire(&bytes, &input, index, &prior)?;
+                prior.push(bytes);
+                outputs.files.insert(path, snapshot);
+            }
+            if names == names_with_restart {
+                let envelope: SuppliedNativeRestartEnvelope = serde_json::from_slice(
+                    &read_regular(&restart_path.with_extension("envelope.json"))
+                        .map_err(|_| admission("supplied_native_v4.restart_envelope"))?,
+                )
+                .map_err(|_| admission("supplied_native_v4.restart_envelope"))?;
+                let envelope = validate_v4_restart_envelope(envelope)?;
+                let checkpoint = read_regular(&restart_path)
+                    .map_err(|_| admission("supplied_native_v4.restart_custody"))?;
+                let checkpoint_value: SuppliedNativeV5Checkpoint =
+                    serde_json::from_slice(&checkpoint)
+                        .map_err(|_| admission("supplied_native_v4.restart_custody"))?;
+                let context = RestartContextWire {
+                    runfile_sha256: run_digest.clone(),
+                    supplied_sha256: supplied_digest.clone(),
+                    committed_day_ordinal: input.lanes[0].days[0].identity.day_ordinal,
+                    committed_day_interval_id: input.lanes[0].days[0].identity.day_interval_id,
+                    committed_sink_sha256: sha256_bytes_hex(&prior[0]),
+                    committed_day_manifest_sha256: sha256_bytes_hex(&prior[0]),
+                };
+                let marker: SuppliedNativeRestartMarker = serde_json::from_slice(
+                    &read_regular(&restart_path.with_extension("marker.json"))
+                        .map_err(|_| admission("supplied_native_v4.restart_marker"))?,
+                )
+                .map_err(|_| admission("supplied_native_v4.restart_marker"))?;
+                if checkpoint != envelope.checkpoint
+                    || sha256_bytes_hex(&checkpoint) != envelope.transaction.checkpoint_sha256
+                    || read_regular(&restart_path.with_extension("transaction.json"))
+                        .map_err(|_| admission("supplied_native_v4.restart_envelope"))?
+                        != serde_json::to_vec(&envelope.transaction)
+                            .map_err(|_| admission("supplied_native_v4.restart_envelope"))?
+                    || read_regular(&restart_path.with_extension("sink.stage"))
+                        .map_err(|_| admission("supplied_native_v4.restart_envelope"))?
+                        != envelope.sink
+                    || read_regular(&restart_path.with_extension("manifest.stage"))
+                        .map_err(|_| admission("supplied_native_v4.restart_envelope"))?
+                        != envelope.manifest
+                    || marker.schema != "openwepp.supplied-native-v4-restart-marker-v1"
+                    || marker.checkpoint_sha256 != envelope.transaction.checkpoint_sha256
+                    || serde_json::to_vec(&marker.context).ok() != serde_json::to_vec(&context).ok()
+                    || serde_json::to_vec(&envelope.transaction.context).ok()
+                        != serde_json::to_vec(&context).ok()
+                    || envelope.sink != prior[0]
+                    || checkpoint_value.schema != "openwepp.supplied-native-ground.checkpoint"
+                    || checkpoint_value.version != 5
+                    || !checkpoint_value.committed
+                    || !checkpoint_value.pending_transfer.is_empty()
+                    || checkpoint_value.runfile_sha256 != run_digest
+                    || checkpoint_value.supplied_json_sha256 != supplied_digest
+                    || checkpoint_value.topology != input.topology
+                    || checkpoint_value.committed_day != input.lanes[0].days[0].identity
+                    || checkpoint_value.committed_pair != prior[0]
+                    || checkpoint_value.committed_pair_sha256 != sha256_bytes_hex(&prior[0])
+                {
+                    return Err(admission("supplied_native_v4.restart_custody"));
+                }
+                for lane in 0..2 {
+                    let saved = &checkpoint_value.lanes[lane];
+                    if serde_json::to_vec(&saved.binding).ok()
+                        != serde_json::to_vec(&input.lanes[lane].binding).ok()
+                        || serde_json::to_vec(&saved.hydraulics).ok()
+                            != serde_json::to_vec(&input.lanes[lane].hydraulics).ok()
+                        || saved.management_sha256 != input.lanes[lane].vegetated.management_sha256
+                        || saved.sidecar_sha256
+                            != input.lanes[lane].days[0].pmet_atmosphere.sidecar_sha256
+                    {
+                        return Err(admission("supplied_native_v4.restart_custody"));
+                    }
+                }
+                for path in [
+                    restart_path.clone(),
+                    restart_path.with_extension("envelope.json"),
+                    restart_path.with_extension("sink.stage"),
+                    restart_path.with_extension("manifest.stage"),
+                    restart_path.with_extension("transaction.json"),
+                    restart_path.with_extension("marker.json"),
+                ] {
+                    retain_existing_auxiliary_path(
+                        &mut outputs,
+                        path,
+                        "supplied_native_v4.restart_auxiliary",
+                    )?;
+                }
+            }
+            recheck_snapshot(
+                runfile_path,
+                &run_digest,
+                &config.supplied_path,
+                &supplied_digest,
+                "supplied_native_v4.binding_snapshot",
+            )?;
+            let output_checksums = final_manifest_outputs(Some(&outputs), "supplied_native_v4")?;
+            write_final_manifest_common(
+                &final_manifest_path,
+                request,
+                argv,
+                runfile_path,
+                config,
+                &run_digest,
+                &supplied_digest,
+                &output_checksums,
+                "supplied_native_v4",
+                Some(&outputs),
+            )?;
+            let optional_outputs = input.lanes[0]
+                .days
+                .iter()
+                .map(|day| pair_dir.join(format!("day-{}.json", day.identity.day_interval_id)))
+                .collect();
+            return Ok(Some(HillslopeRunReport {
+                output_pass: PathBuf::new(),
+                output_loss: PathBuf::new(),
+                optional_outputs,
+                manifest_path: final_manifest_path,
+                sidecar_warnings: Vec::new(),
+                native_daily_result: input.lanes[0]
+                    .days
+                    .last()
+                    .map(|day| pair_dir.join(format!("day-{}.json", day.identity.day_interval_id))),
+            }));
+        }
+        if !names.is_empty() {
+            return Err(admission("supplied_native_v4.completed_set"));
+        }
+    }
+    let (mut frame, surfaces) = supplied_native::initial_frame_v4(&input).map_err(convert)?;
+    let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+    let mut outputs = ValidatedPublicOutputsSnapshot::default();
+    let mut start_index = 0;
+    if let Some((resume_path, digest)) = resume {
+        let paths = RestartPaths {
+            envelope: resume_path.with_extension("envelope.json"),
+            sink_stage: resume_path.with_extension("sink.stage"),
+            manifest_stage: resume_path.with_extension("manifest.stage"),
+            transaction: resume_path.with_extension("transaction.json"),
+            marker: resume_path.with_extension("marker.json"),
+            checkpoint: resume_path.clone(),
+        };
+        let envelope_bytes = read_regular(&paths.envelope)
+            .map_err(|_| admission("supplied_native_v4.restart_envelope"))?;
+        let envelope = validate_v4_restart_envelope(
+            serde_json::from_slice(&envelope_bytes)
+                .map_err(|_| admission("supplied_native_v4.restart_envelope"))?,
+        )?;
+        let transaction_bytes = read_regular(&paths.transaction)
+            .map_err(|_| admission("supplied_native_v4.restart_envelope"))?;
+        if transaction_bytes
+            != serde_json::to_vec(&envelope.transaction)
+                .map_err(|_| admission("supplied_native_v4.restart_envelope"))?
+            || read_regular(&paths.sink_stage)
+                .map_err(|_| admission("supplied_native_v4.restart_envelope"))?
+                != envelope.sink
+            || read_regular(&paths.manifest_stage)
+                .map_err(|_| admission("supplied_native_v4.restart_envelope"))?
+                != envelope.manifest
+        {
+            return Err(admission("supplied_native_v4.restart_envelope"));
+        }
+        let marker = read_v3_optional_regular(&paths.marker, "supplied_native_v4.restart_marker")?
+            .map(|bytes| {
+                serde_json::from_slice::<SuppliedNativeRestartMarker>(&bytes)
+                    .map_err(|_| admission("supplied_native_v4.restart_marker"))
+            })
+            .transpose()?;
+        let raw = read_regular(&resume_path)
+            .map_err(|_| admission("supplied_native_v4.restart_wrapper"))?;
+        if raw != envelope.checkpoint
+            || sha256_bytes_hex(&raw) != digest
+            || digest != envelope.transaction.checkpoint_sha256
+        {
+            return Err(admission("supplied_native_v4.restart_digest"));
+        }
+        let checkpoint: SuppliedNativeV5Checkpoint = serde_json::from_slice(&raw)
+            .map_err(|_| admission("supplied_native_v4.restart_wrapper"))?;
+        if checkpoint.schema != "openwepp.supplied-native-ground.checkpoint"
+            || checkpoint.version != 5
+            || !checkpoint.committed
+            || !checkpoint.pending_transfer.is_empty()
+            || checkpoint.runfile_sha256 != run_digest
+            || checkpoint.supplied_json_sha256 != supplied_digest
+            || checkpoint.topology != input.topology
+            || checkpoint.committed_day != input.lanes[0].days[0].identity
+            || sha256_bytes_hex(&checkpoint.committed_pair) != checkpoint.committed_pair_sha256
+        {
+            return Err(admission("supplied_native_v4.restart_custody"));
+        }
+        let expected_context = RestartContextWire {
+            runfile_sha256: run_digest.clone(),
+            supplied_sha256: supplied_digest.clone(),
+            committed_day_ordinal: checkpoint.committed_day.day_ordinal,
+            committed_day_interval_id: checkpoint.committed_day.day_interval_id,
+            committed_sink_sha256: checkpoint.committed_pair_sha256.clone(),
+            committed_day_manifest_sha256: checkpoint.committed_pair_sha256.clone(),
+        };
+        if serde_json::to_vec(&envelope.transaction.context)
+            .map_err(|_| admission("supplied_native_v4.restart_custody"))?
+            != serde_json::to_vec(&expected_context)
+                .map_err(|_| admission("supplied_native_v4.restart_custody"))?
+            || marker.as_ref().is_some_and(|marker| {
+                marker.schema != "openwepp.supplied-native-v4-restart-marker-v1"
+                    || marker.checkpoint_sha256 != envelope.transaction.checkpoint_sha256
+                    || serde_json::to_vec(&marker.context).ok()
+                        != serde_json::to_vec(&expected_context).ok()
+            })
+        {
+            return Err(admission("supplied_native_v4.restart_custody"));
+        }
+        validate_v4_connected_pair_wire(&checkpoint.committed_pair, &input, 0, &[])?;
+        for lane in 0..2 {
+            let saved = &checkpoint.lanes[lane];
+            if serde_json::to_vec(&saved.binding)
+                .map_err(|_| admission("supplied_native_v4.restart_custody"))?
+                != serde_json::to_vec(&input.lanes[lane].binding)
+                    .map_err(|_| admission("supplied_native_v4.restart_custody"))?
+                || serde_json::to_vec(&saved.hydraulics)
+                    .map_err(|_| admission("supplied_native_v4.restart_custody"))?
+                    != serde_json::to_vec(&input.lanes[lane].hydraulics)
+                        .map_err(|_| admission("supplied_native_v4.restart_custody"))?
+                || saved.management_sha256 != input.lanes[lane].vegetated.management_sha256
+                || saved.sidecar_sha256 != input.lanes[lane].days[0].pmet_atmosphere.sidecar_sha256
+            {
+                return Err(admission("supplied_native_v4.restart_custody"));
+            }
+        }
+        let prefix_path = pair_dir.join(format!(
+            "day-{}.json",
+            checkpoint.committed_day.day_interval_id
+        ));
+        if read_regular(&prefix_path)
+            .map_err(|_| admission("supplied_native_v4.restart_custody"))?
+            != checkpoint.committed_pair
+            || checkpoint.committed_pair != envelope.sink
+        {
+            return Err(admission("supplied_native_v4.restart_custody"));
+        }
+        let pair: serde_json::Value =
+            super::supplied_native_publication::duplicate_free_json(&checkpoint.committed_pair)
+                .map_err(|_| admission("supplied_native_v4.restart_custody"))?;
+        let bodies = pair
+            .get("lane_bodies")
+            .and_then(serde_json::Value::as_array)
+            .filter(|v| v.len() == 2)
+            .ok_or_else(|| admission("supplied_native_v4.restart_custody"))?;
+        let mut candidate = frame.clone();
+        for lane in 0..2 {
+            let body = serde_json::to_vec(&bodies[lane])
+                .map_err(|_| admission("supplied_native_v4.restart_custody"))?;
+            let context = DirectSuppliedNativeV3RestartContext {
+                runfile_sha256: run_digest.clone(),
+                supplied_sha256: supplied_digest.clone(),
+                management_sha256: input.lanes[lane].vegetated.management_sha256.clone(),
+                sidecar_sha256: input.lanes[lane].days[0]
+                    .pmet_atmosphere
+                    .sidecar_sha256
+                    .clone(),
+                committed_day_ordinal: 0,
+                committed_day_interval_id: input.lanes[lane].days[0].identity.day_interval_id,
+                committed_sink_sha256: sha256_bytes_hex(&body),
+                committed_day_manifest_sha256: checkpoint.committed_pair_sha256.clone(),
+            };
+            let (percolation, subsurface) = supplied_native::v3_hydraulic_inputs_at_lane(
+                &input.lanes[lane].v3_projection(),
+                u32::try_from(lane).map_err(|_| admission("supplied_native_v4.restart_lane"))?,
+            )
+            .map_err(convert)?;
+            let expected_v5 = super::supplied_native_publication::connected_lane_terminal_witness(
+                &body,
+                &sha256_bytes_hex(&body),
+            )
+            .map_err(|_| admission("supplied_native_v4.restart_custody"))?;
+            let expected_supplied_receipt_ids = input.lanes[lane].days[0]
+                .rain_receipts
+                .iter()
+                .map(|receipt| receipt.receipt_id.clone())
+                .collect::<BTreeSet<_>>();
+            let expected_precipitation_m = input.lanes[lane].days[0]
+                .rain_receipts
+                .iter()
+                .map(|receipt| receipt.mass_kg_m2)
+                .sum::<f64>()
+                / 1000.0;
+            let residue_seed = surfaces[lane]
+                .native_cropland_residue_seed
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.restart_custody"))?;
+            candidate
+                .restore_supplied_native_v3_checkpoint_bytes(
+                    lane,
+                    &checkpoint.lanes[lane].native_midnight_bytes,
+                    &context,
+                    &DirectSuppliedNativeV3RestoreInputs {
+                        percolation: &percolation,
+                        subsurface: &subsurface,
+                        expected_v5: &expected_v5,
+                        expected_supplied_receipt_ids: &expected_supplied_receipt_ids,
+                        expected_precipitation_m,
+                        next_day_date: &input.lanes[lane].days[1].identity.utc_date,
+                        residue_seed,
+                    },
+                )
+                .map_err(
+                    |source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source },
+                )?;
+        }
+        recheck_snapshot(
+            runfile_path,
+            &run_digest,
+            &config.supplied_path,
+            &supplied_digest,
+            "supplied_native_v4.binding_snapshot",
+        )?;
+        if read_regular(&prefix_path).map_err(|_| admission("supplied_native_v4.restart_prefix"))?
+            != checkpoint.committed_pair
+        {
+            return Err(admission("supplied_native_v4.restart_prefix"));
+        }
+        if marker.is_none() {
+            publish_visible_then_install_marker(
+                SuppliedRestartProtocol::V4,
+                &paths.marker,
+                || Ok(()),
+                || {
+                    if read_regular(&prefix_path)
+                        .map_err(|_| admission("supplied_native_v4.restart_prefix"))?
+                        != checkpoint.committed_pair
+                    {
+                        return Err(admission("supplied_native_v4.restart_prefix"));
+                    }
+                    Ok(())
+                },
+                || {
+                    serde_json::to_vec(&SuppliedNativeRestartMarker {
+                        schema: "openwepp.supplied-native-v4-restart-marker-v1".into(),
+                        checkpoint_sha256: envelope.transaction.checkpoint_sha256.clone(),
+                        context: expected_context.clone(),
+                    })
+                    .map_err(|_| admission("supplied_native_v4.restart_marker"))
+                },
+            )?;
+        }
+        frame = candidate;
+        retain_validated_public_output(
+            &mut outputs,
+            prefix_path,
+            checkpoint.committed_pair_sha256.clone(),
+        );
+        for path in [
+            paths.checkpoint,
+            paths.envelope,
+            paths.sink_stage,
+            paths.manifest_stage,
+            paths.transaction,
+            paths.marker,
+        ] {
+            retain_existing_auxiliary_path(
+                &mut outputs,
+                path,
+                "supplied_native_v4.restart_auxiliary",
+            )?;
+        }
+        start_index = 1;
+    }
+    for day_index in start_index..input.lanes[0].days.len() {
+        recheck_snapshot(
+            runfile_path,
+            &run_digest,
+            &config.supplied_path,
+            &supplied_digest,
+            "supplied_native_v4.binding_snapshot",
+        )?;
+        let (upper, lower, transfer) = supplied_native::run_v4_connected_day(
+            &executor, &mut frame, &surfaces, &input, day_index,
+        )
+        .map_err(convert)?;
+        #[cfg(test)]
+        test_observe_solver_invocation(day_index);
+        let upper_body_bytes = openwepp_hillslope_output::native_daily_sink::render_native_connected_vegetated_lane_body(&upper)
+            .map_err(|_| admission("supplied_native_v4.upper_body"))?;
+        let lower_body_bytes = openwepp_hillslope_output::native_daily_sink::render_native_connected_vegetated_lane_body(&lower)
+            .map_err(|_| admission("supplied_native_v4.lower_body"))?;
+        let upper_body: serde_json::Value =
+            super::supplied_native_publication::duplicate_free_json(&upper_body_bytes)
+                .map_err(|_| admission("supplied_native_v4.upper_body"))?;
+        let lower_body: serde_json::Value =
+            super::supplied_native_publication::duplicate_free_json(&lower_body_bytes)
+                .map_err(|_| admission("supplied_native_v4.lower_body"))?;
+        let identity = &input.lanes[0].days[day_index].identity;
+        let wire = serde_json::json!({
+            "schema": "openwepp-native-connected-day-pair-v1",
+            "version": 1,
+            "run_id": input.lanes[0].binding.run_id,
+            "identity": {
+                "day_ordinal": identity.day_ordinal,
+                "day_interval_id": identity.day_interval_id,
+                "utc_date": identity.utc_date,
+            },
+            "lanes": [
+                {"lane_id": upper.lane_id(), "area_m2": upper.area_m2(), "source_id": input.lanes[0].binding.source_id, "provider_id": input.lanes[0].binding.provider_id, "tile_id": input.lanes[0].binding.tile_id, "area_id": input.lanes[0].binding.area_id},
+                {"lane_id": lower.lane_id(), "area_m2": lower.area_m2(), "source_id": input.lanes[1].binding.source_id, "provider_id": input.lanes[1].binding.provider_id, "tile_id": input.lanes[1].binding.tile_id, "area_id": input.lanes[1].binding.area_id},
+            ],
+            "lane_bodies": [upper_body, lower_body],
+            "receiver_area_ratio": input.lanes[0].binding.area_m2 / input.lanes[1].binding.area_m2,
+            "transfers": transfer.iter().map(|value| serde_json::json!({
+                "hour_ordinal": value.hour_ordinal, "interval_id": value.interval_id,
+                "wb14_runoff": {"depth_m_donor":value.wb14_runoff_depth_m,"mass_kg_m2_donor": value.wb14_runoff_mass_kg_m2, "enthalpy_j_m2_donor": value.wb14_runoff_enthalpy_j_m2,"depth_m_receiver":value.wb14_runoff_depth_m_receiver, "mass_kg_m2_receiver": value.wb14_runoff_mass_kg_m2_receiver, "enthalpy_j_m2_receiver": value.wb14_runoff_enthalpy_j_m2_receiver},
+                "top_saturation": {"depth_m_donor":value.top_saturation_depth_m,"mass_kg_m2_donor": value.top_saturation_mass_kg_m2, "enthalpy_j_m2_donor": value.top_saturation_enthalpy_j_m2,"depth_m_receiver":value.top_saturation_depth_m_receiver, "mass_kg_m2_receiver": value.top_saturation_mass_kg_m2_receiver, "enthalpy_j_m2_receiver": value.top_saturation_enthalpy_j_m2_receiver},
+                "lateral": {"depth_m_donor":value.lateral_depth_m,"mass_kg_m2_donor": value.lateral_mass_kg_m2, "enthalpy_j_m2_donor": value.lateral_enthalpy_j_m2,"depth_m_receiver":value.lateral_depth_m_receiver, "mass_kg_m2_receiver": value.lateral_mass_kg_m2_receiver, "enthalpy_j_m2_receiver": value.lateral_enthalpy_j_m2_receiver},
+            })).collect::<Vec<_>>(),
+            "hydraulic_outlet": connected_hydraulic_outlet(&lower_body, lower.area_m2())?,
+            "whole_hillslope_budget": connected_whole_hillslope_budget(&upper_body, upper.area_m2(), &lower_body, lower.area_m2())?,
+        });
+        validate_v4_pair_numeric_values(&wire)?;
+        let bytes =
+            serde_json::to_vec(&wire).map_err(|_| admission("supplied_native_v4.pair_wire"))?;
+        let prior_pairs = (0..day_index)
+            .map(|prior_index| {
+                let prior = &input.lanes[0].days[prior_index].identity;
+                read_regular(&pair_dir.join(format!("day-{}.json", prior.day_interval_id)))
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        validate_v4_connected_pair_wire(&bytes, &input, day_index, &prior_pairs)?;
+        let path = pair_dir.join(format!("day-{}.json", identity.day_interval_id));
+        if stop_after_commit && day_index == 0 {
+            let pair_sha256 = sha256_bytes_hex(&bytes);
+            let lanes = [0_usize, 1_usize]
+                .map(|lane| {
+                    let lane_body = serde_json::to_vec(&wire["lane_bodies"][lane])
+                        .map_err(|_| admission("supplied_native_v4.restart_daily"))?;
+                    let context = DirectSuppliedNativeV3RestartContext {
+                        runfile_sha256: run_digest.clone(),
+                        supplied_sha256: supplied_digest.clone(),
+                        management_sha256: input.lanes[lane].vegetated.management_sha256.clone(),
+                        sidecar_sha256: input.lanes[lane].days[0]
+                            .pmet_atmosphere
+                            .sidecar_sha256
+                            .clone(),
+                        committed_day_ordinal: 0,
+                        committed_day_interval_id: identity.day_interval_id,
+                        committed_sink_sha256: sha256_bytes_hex(&lane_body),
+                        committed_day_manifest_sha256: pair_sha256.clone(),
+                    };
+                    let native_midnight_bytes =
+                        frame
+                            .serialize_supplied_native_v3_checkpoint(lane, &context)
+                            .map_err(|source| {
+                                HillslopeCliError::SuppliedNativeGroundDirectRuntime { source }
+                            })?
+                            .as_bytes()
+                            .to_vec();
+                    Ok(SuppliedNativeV5CheckpointLane {
+                        binding: input.lanes[lane].binding.clone(),
+                        hydraulics: input.lanes[lane].hydraulics.clone(),
+                        management_sha256: context.management_sha256,
+                        sidecar_sha256: context.sidecar_sha256,
+                        native_midnight_bytes,
+                    })
+                })
+                .into_iter()
+                .collect::<Result<Vec<_>, HillslopeCliError>>()?;
+            let checkpoint = serde_json::to_vec(&SuppliedNativeV5Checkpoint {
+                schema: "openwepp.supplied-native-ground.checkpoint".into(),
+                version: 5,
+                runfile_sha256: run_digest.clone(),
+                supplied_json_sha256: supplied_digest.clone(),
+                topology: input.topology.clone(),
+                lanes: lanes
+                    .try_into()
+                    .map_err(|_| admission("supplied_native_v4.restart_wrapper"))?,
+                committed_pair: bytes.clone(),
+                committed_pair_sha256: pair_sha256.clone(),
+                committed_day: identity.clone(),
+                pending_transfer: [],
+                committed: true,
+            })
+            .map_err(|_| admission("supplied_native_v4.restart_wrapper"))?;
+            let checkpoint_path =
+                pair_dir.join(format!("day-{}.restart.json", identity.day_interval_id));
+            let context = RestartContextWire {
+                runfile_sha256: run_digest.clone(),
+                supplied_sha256: supplied_digest.clone(),
+                committed_day_ordinal: identity.day_ordinal,
+                committed_day_interval_id: identity.day_interval_id,
+                committed_sink_sha256: pair_sha256.clone(),
+                committed_day_manifest_sha256: pair_sha256.clone(),
+            };
+            let transaction = SuppliedNativeRestartTransaction {
+                schema: "openwepp.supplied-native-v4-restart-transaction-v1".into(),
+                checkpoint_sha256: sha256_bytes_hex(&checkpoint),
+                sink_sha256: pair_sha256.clone(),
+                manifest_sha256: pair_sha256.clone(),
+                context: context.clone(),
+            };
+            let envelope = SuppliedNativeRestartEnvelope {
+                schema: "openwepp.supplied-native-v4-restart-envelope-v1".into(),
+                checkpoint: checkpoint.clone(),
+                sink: bytes.clone(),
+                // A connected pair is one inseparable public object.  The
+                // shared sink/manifest stages therefore carry the same exact
+                // pair bytes, with both digests bound by the envelope.
+                manifest: bytes.clone(),
+                transaction: transaction.clone(),
+            };
+            let paths = RestartPaths {
+                envelope: checkpoint_path.with_extension("envelope.json"),
+                sink_stage: checkpoint_path.with_extension("sink.stage"),
+                manifest_stage: checkpoint_path.with_extension("manifest.stage"),
+                transaction: checkpoint_path.with_extension("transaction.json"),
+                marker: checkpoint_path.with_extension("marker.json"),
+                checkpoint: checkpoint_path.clone(),
+            };
+            let staged = StagedRestartBytes {
+                envelope: serde_json::to_vec(&envelope)
+                    .map_err(|_| admission("supplied_native_v4.restart_envelope"))?,
+                checkpoint,
+                sink: bytes.clone(),
+                manifest: bytes.clone(),
+                transaction: serde_json::to_vec(&transaction)
+                    .map_err(|_| admission("supplied_native_v4.restart_marker"))?,
+            };
+            let receipt = CheckpointReady {
+                checkpoint_sha256: transaction.checkpoint_sha256.clone(),
+                committed_day_ordinal: identity.day_ordinal,
+                committed_day_interval_id: identity.day_interval_id,
+                receipt_field: "supplied_native_v4.restart_receipt",
+            };
+            stage_then_publish_stopped_prefix(
+                SuppliedRestartProtocol::V4,
+                &paths,
+                &staged,
+                &receipt,
+                || match atomic_create_only(&path, &bytes)
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+                {
+                    AtomicCreateOnly::Created => Ok(()),
+                    AtomicCreateOnly::AlreadyExists => {
+                        let existing = read_regular(&path)
+                            .map_err(|_| admission("supplied_native_v4.restart_prefix"))?;
+                        if existing != bytes {
+                            return Err(admission("supplied_native_v4.pair_conflict"));
+                        }
+                        Ok(())
+                    }
+                },
+                || {
+                    if read_regular(&path)
+                        .map_err(|_| admission("supplied_native_v4.restart_prefix"))?
+                        != bytes
+                    {
+                        return Err(admission("supplied_native_v4.restart_prefix"));
+                    }
+                    Ok(())
+                },
+                || {
+                    serde_json::to_vec(&SuppliedNativeRestartMarker {
+                        schema: "openwepp.supplied-native-v4-restart-marker-v1".into(),
+                        checkpoint_sha256: transaction.checkpoint_sha256.clone(),
+                        context: context.clone(),
+                    })
+                    .map_err(|_| admission("supplied_native_v4.restart_marker"))
+                },
+            )?;
+            return Ok(Some(HillslopeRunReport {
+                output_pass: PathBuf::new(),
+                output_loss: PathBuf::new(),
+                optional_outputs: vec![checkpoint_path],
+                manifest_path: PathBuf::new(),
+                sidecar_warnings: Vec::new(),
+                native_daily_result: Some(path),
+            }));
+        }
+        match atomic_create_only(&path, &bytes)
+            .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+        {
+            AtomicCreateOnly::Created => {}
+            AtomicCreateOnly::AlreadyExists => {
+                let existing = read_regular(&path)
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?;
+                validate_v4_connected_pair_wire(&existing, &input, day_index, &prior_pairs)?;
+                if existing != bytes {
+                    return Err(admission("supplied_native_v4.pair_conflict"));
+                }
+            }
+        }
+        retain_validated_public_output(&mut outputs, path, sha256_bytes_hex(&bytes));
+    }
+    if outputs.files.len() != input.lanes[0].days.len() {
+        return Err(admission("supplied_native_v4.completed_set"));
+    }
+    recheck_snapshot(
+        runfile_path,
+        &run_digest,
+        &config.supplied_path,
+        &supplied_digest,
+        "supplied_native_v4.binding_snapshot",
+    )?;
+    let output_checksums = final_manifest_outputs(Some(&outputs), "supplied_native_v4")?;
+    write_final_manifest_common(
+        &final_manifest_path,
+        request,
+        argv,
+        runfile_path,
+        config,
+        &run_digest,
+        &supplied_digest,
+        &output_checksums,
+        "supplied_native_v4",
+        Some(&outputs),
+    )?;
+    let optional_outputs = input.lanes[0]
+        .days
+        .iter()
+        .map(|day| pair_dir.join(format!("day-{}.json", day.identity.day_interval_id)))
+        .collect::<Vec<_>>();
+    Ok(Some(HillslopeRunReport {
+        output_pass: PathBuf::new(),
+        output_loss: PathBuf::new(),
+        optional_outputs,
+        manifest_path: final_manifest_path,
+        sidecar_warnings: Vec::new(),
+        native_daily_result: input.lanes[0]
+            .days
+            .last()
+            .map(|day| pair_dir.join(format!("day-{}.json", day.identity.day_interval_id))),
+    }))
+}
+
+fn connected_hydraulic_outlet(
+    body: &serde_json::Value,
+    area_m2: f64,
+) -> Result<serde_json::Value, HillslopeCliError> {
+    let bad = || admission("supplied_native_v4.pair_budget");
+    let parts = body
+        .pointer("/diagnostics/wb14_partitions")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    let hours = body
+        .pointer("/diagnostics/hourly")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    if parts.len() != 24 || hours.len() != 24 || !area_m2.is_finite() || area_m2 <= 0.0 {
+        return Err(bad());
+    }
+    let component = |name: &str| -> Result<(f64, f64), HillslopeCliError> {
+        let mut mass = 0.;
+        let mut energy = 0.;
+        if name == "wb14_runoff" {
+            for part in parts {
+                mass += part
+                    .get("runoff_kg_m2")
+                    .and_then(serde_json::Value::as_f64)
+                    .filter(|v| v.is_finite())
+                    .ok_or_else(bad)?;
+                energy += part
+                    .get("runoff_j_m2")
+                    .and_then(serde_json::Value::as_f64)
+                    .filter(|v| v.is_finite())
+                    .ok_or_else(bad)?;
+            }
+        } else {
+            let sink = if name == "top_saturation" {
+                "TopSaturation"
+            } else {
+                "Lateral"
+            };
+            for hour in hours {
+                for edge in hour
+                    .get("edges")
+                    .and_then(serde_json::Value::as_array)
+                    .ok_or_else(bad)?
+                {
+                    if edge.get("kind").and_then(serde_json::Value::as_str)
+                        == Some("external_egress")
+                        && edge.get("sink").and_then(serde_json::Value::as_str) == Some(sink)
+                    {
+                        mass += edge
+                            .get("mass_kg_m2")
+                            .and_then(serde_json::Value::as_f64)
+                            .filter(|v| v.is_finite())
+                            .ok_or_else(bad)?;
+                        energy += edge
+                            .get("enthalpy_j_m2")
+                            .and_then(serde_json::Value::as_f64)
+                            .filter(|v| v.is_finite())
+                            .ok_or_else(bad)?;
+                    }
+                }
+            }
+        }
+        let result = (mass * area_m2, energy * area_m2);
+        (result.0.is_finite() && result.1.is_finite())
+            .then_some(result)
+            .ok_or_else(bad)
+    };
+    let wb14 = component("wb14_runoff")?;
+    let top = component("top_saturation")?;
+    let lateral = component("lateral")?;
+    let total = (wb14.0 + top.0 + lateral.0, wb14.1 + top.1 + lateral.1);
+    if !(total.0.is_finite() && total.1.is_finite()) {
+        return Err(bad());
+    }
+    Ok(
+        serde_json::json!({"wb14_runoff":{"mass_kg":wb14.0,"enthalpy_j":wb14.1},"top_saturation":{"mass_kg":top.0,"enthalpy_j":top.1},"lateral":{"mass_kg":lateral.0,"enthalpy_j":lateral.1},"total":{"mass_kg":total.0,"enthalpy_j":total.1}}),
+    )
+}
+
+#[allow(
+    clippy::too_many_lines,
+    reason = "The whole-hillslope budget remains a single independently auditable reconstruction."
+)]
+fn connected_whole_hillslope_budget(
+    upper: &serde_json::Value,
+    upper_area_m2: f64,
+    lower: &serde_json::Value,
+    lower_area_m2: f64,
+) -> Result<serde_json::Value, HillslopeCliError> {
+    let bad = || admission("supplied_native_v4.pair_budget");
+    let outlet = connected_hydraulic_outlet(lower, lower_area_m2)?;
+    let lane = |body: &serde_json::Value, area: f64, key: &str| -> Result<f64, HillslopeCliError> {
+        body.pointer(key)
+            .and_then(serde_json::Value::as_f64)
+            .filter(|v| v.is_finite())
+            .map(|v| v * area)
+            .ok_or_else(bad)
+    };
+    let sum = |key: &str| -> Result<f64, HillslopeCliError> {
+        let value = lane(upper, upper_area_m2, key)? + lane(lower, lower_area_m2, key)?;
+        value.is_finite().then_some(value).ok_or_else(bad)
+    };
+    let add = |left: f64, right: f64| -> Result<f64, HillslopeCliError> {
+        let value = left + right;
+        value.is_finite().then_some(value).ok_or_else(bad)
+    };
+    let state = |body: &serde_json::Value,
+                 area: f64,
+                 endpoint: &str|
+     -> Result<(f64, f64), HillslopeCliError> {
+        let root = body
+            .pointer(endpoint)
+            .and_then(serde_json::Value::as_object)
+            .ok_or_else(bad)?;
+        let litter = root
+            .get("litter")
+            .and_then(serde_json::Value::as_object)
+            .ok_or_else(bad)?;
+        let mut mass = litter
+            .get("total_water_kg_m2")
+            .and_then(serde_json::Value::as_f64)
+            .filter(|v| v.is_finite())
+            .ok_or_else(bad)?;
+        let mut energy = litter
+            .get("enthalpy_j_m2")
+            .and_then(serde_json::Value::as_f64)
+            .filter(|v| v.is_finite())
+            .ok_or_else(bad)?;
+        for soil in root
+            .get("soil")
+            .and_then(serde_json::Value::as_array)
+            .ok_or_else(bad)?
+        {
+            mass += soil
+                .get("total_water_kg_m2")
+                .and_then(serde_json::Value::as_f64)
+                .filter(|v| v.is_finite())
+                .ok_or_else(bad)?;
+            energy += soil
+                .get("enthalpy_j_m2")
+                .and_then(serde_json::Value::as_f64)
+                .filter(|v| v.is_finite())
+                .ok_or_else(bad)?;
+        }
+        let mass = mass * area;
+        let energy = energy * area;
+        (mass.is_finite() && energy.is_finite())
+            .then_some((mass, energy))
+            .ok_or_else(bad)
+    };
+    let storage = |endpoint: &str| -> Result<(f64, f64), HillslopeCliError> {
+        let (um, ue) = state(upper, upper_area_m2, endpoint)?;
+        let (lm, le) = state(lower, lower_area_m2, endpoint)?;
+        let result = (um + lm, ue + le);
+        (result.0.is_finite() && result.1.is_finite())
+            .then_some(result)
+            .ok_or_else(bad)
+    };
+    let deep = |body: &serde_json::Value, area: f64| -> Result<(f64, f64), HillslopeCliError> {
+        let mut mass = 0.0;
+        let mut energy = 0.0;
+        for hour in body
+            .pointer("/diagnostics/hourly")
+            .and_then(serde_json::Value::as_array)
+            .filter(|v| v.len() == 24)
+            .ok_or_else(bad)?
+        {
+            for edge in hour
+                .get("edges")
+                .and_then(serde_json::Value::as_array)
+                .ok_or_else(bad)?
+            {
+                if edge.get("kind").and_then(serde_json::Value::as_str) == Some("external_egress")
+                    && matches!(
+                        edge.get("sink").and_then(serde_json::Value::as_str),
+                        Some("BottomPercolation" | "TileDrain")
+                    )
+                {
+                    mass += edge
+                        .get("mass_kg_m2")
+                        .and_then(serde_json::Value::as_f64)
+                        .filter(|v| v.is_finite())
+                        .ok_or_else(bad)?;
+                    energy += edge
+                        .get("enthalpy_j_m2")
+                        .and_then(serde_json::Value::as_f64)
+                        .filter(|v| v.is_finite())
+                        .ok_or_else(bad)?;
+                }
+            }
+        }
+        let result = (mass * area, energy * area);
+        (result.0.is_finite() && result.1.is_finite())
+            .then_some(result)
+            .ok_or_else(bad)
+    };
+    let initial = storage("/initial_state")?;
+    let final_state = storage("/final_state")?;
+    let upper_deep = deep(upper, upper_area_m2)?;
+    let lower_deep = deep(lower, lower_area_m2)?;
+    let deep_loss = (upper_deep.0 + lower_deep.0, upper_deep.1 + lower_deep.1);
+    let mass_bound =
+        sum("/residuals/mass_scale_kg_m2")? * 1e-8 + (upper_area_m2 + lower_area_m2) * 1e-9;
+    let energy_bound =
+        sum("/residuals/energy_scale_j_m2")? * 1e-8 + (upper_area_m2 + lower_area_m2) * 1e-6;
+    if ![deep_loss.0, deep_loss.1, mass_bound, energy_bound]
+        .iter()
+        .all(|v| v.is_finite())
+    {
+        return Err(bad());
+    }
+    let vapor_mass_in = add(
+        sum("/authoritative/vapor_liquid_mass_in_kg_m2")?,
+        sum("/authoritative/vapor_ice_mass_in_kg_m2")?,
+    )?;
+    let vapor_mass_out = add(
+        sum("/authoritative/vapor_liquid_mass_out_kg_m2")?,
+        sum("/authoritative/vapor_ice_mass_out_kg_m2")?,
+    )?;
+    let vapor_energy_in = add(
+        sum("/authoritative/liquid_energy_in_j_m2")?,
+        sum("/authoritative/ice_energy_in_j_m2")?,
+    )?;
+    let vapor_energy_out = add(
+        sum("/authoritative/liquid_energy_out_j_m2")?,
+        sum("/authoritative/ice_energy_out_j_m2")?,
+    )?;
+    Ok(
+        serde_json::json!({"initial_storage":{"mass_kg":initial.0,"enthalpy_j":initial.1},"final_storage":{"mass_kg":final_state.0,"enthalpy_j":final_state.1},"rain":{"mass_kg":sum("/authoritative/rain_mass_in_kg_m2")?,"enthalpy_j":sum("/authoritative/rain_energy_in_j_m2")?},"vapor":{"mass_in_kg":vapor_mass_in,"mass_out_kg":vapor_mass_out,"enthalpy_in_j":vapor_energy_in,"enthalpy_out_j":vapor_energy_out},"plant_export":{"mass_kg":sum("/authoritative/plant_export_mass_debit_kg_m2")?,"enthalpy_j":sum("/authoritative/plant_export_energy_debit_j_m2")?},"deep_loss":{"mass_kg":deep_loss.0,"enthalpy_j":deep_loss.1},"hydraulic_outlet":outlet,"closure":{"mass_residual_kg":sum("/residuals/mass_kg_m2")?,"enthalpy_residual_j":sum("/residuals/energy_j_m2")?,"mass_bound_kg":mass_bound,"enthalpy_bound_j":energy_bound}}),
+    )
+}
+
+fn validate_v4_pair_numeric_values(value: &serde_json::Value) -> Result<(), HillslopeCliError> {
+    fn walk(value: &serde_json::Value) -> bool {
+        match value {
+            serde_json::Value::Number(number) => number.as_f64().is_some_and(f64::is_finite),
+            serde_json::Value::Array(values) => values.iter().all(walk),
+            serde_json::Value::Object(values) => values.values().all(walk),
+            _ => true,
+        }
+    }
+    walk(value)
+        .then_some(())
+        .ok_or_else(|| admission("supplied_native_v4.pair_nonfinite"))
+}
+
+#[allow(
+    clippy::too_many_lines,
+    reason = "The strict pair reader retains all exact-key and identity checks together."
+)]
+fn validate_v4_connected_pair_wire(
+    bytes: &[u8],
+    input: &supplied_native::SuppliedNativeGroundRunV4,
+    day_index: usize,
+    prior_pairs: &[Vec<u8>],
+) -> Result<(), HillslopeCliError> {
+    let bad = || admission("supplied_native_v4.pair_readback");
+    let wire: serde_json::Value =
+        super::supplied_native_publication::duplicate_free_json(bytes).map_err(|_| bad())?;
+    let object = wire.as_object().ok_or_else(bad)?;
+    exact_json_keys(
+        object,
+        &[
+            "schema",
+            "version",
+            "run_id",
+            "identity",
+            "lanes",
+            "lane_bodies",
+            "receiver_area_ratio",
+            "transfers",
+            "hydraulic_outlet",
+            "whole_hillslope_budget",
+        ],
+        &bad,
+    )
+    .map_err(|_| admission("supplied_native_v4.pair_root_keys"))?;
+    if object.get("schema").and_then(serde_json::Value::as_str)
+        != Some("openwepp-native-connected-day-pair-v1")
+        || object.get("version").and_then(serde_json::Value::as_u64) != Some(1)
+        || object.get("run_id").and_then(serde_json::Value::as_u64)
+            != Some(input.lanes[0].binding.run_id)
+    {
+        return Err(bad());
+    }
+    let identity = object
+        .get("identity")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    exact_json_keys(
+        identity,
+        &["day_ordinal", "day_interval_id", "utc_date"],
+        &bad,
+    )
+    .map_err(|_| admission("supplied_native_v4.pair_identity_keys"))?;
+    let day = &input.lanes[0].days[day_index].identity;
+    if identity
+        .get("day_ordinal")
+        .and_then(serde_json::Value::as_u64)
+        != Some(day.day_ordinal)
+        || identity
+            .get("day_interval_id")
+            .and_then(serde_json::Value::as_u64)
+            != Some(day.day_interval_id)
+        || identity.get("utc_date").and_then(serde_json::Value::as_str)
+            != Some(day.utc_date.as_str())
+    {
+        return Err(bad());
+    }
+    let lanes = object
+        .get("lanes")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    if lanes.len() != 2 {
+        return Err(bad());
+    }
+    for (index, lane) in lanes.iter().enumerate() {
+        let value = lane.as_object().ok_or_else(bad)?;
+        exact_json_keys(
+            value,
+            &[
+                "lane_id",
+                "area_m2",
+                "source_id",
+                "provider_id",
+                "tile_id",
+                "area_id",
+            ],
+            &bad,
+        )
+        .map_err(|_| admission("supplied_native_v4.pair_lane_keys"))?;
+        let expected = &input.lanes[index].binding;
+        if value.get("lane_id").and_then(serde_json::Value::as_u64) != Some(index as u64)
+            || value
+                .get("area_m2")
+                .and_then(serde_json::Value::as_f64)
+                .map(f64::to_bits)
+                != Some(expected.area_m2.to_bits())
+            || value.get("source_id").and_then(serde_json::Value::as_str)
+                != Some(expected.source_id.as_str())
+            || value.get("provider_id").and_then(serde_json::Value::as_str)
+                != Some(expected.provider_id.as_str())
+            || value.get("tile_id").and_then(serde_json::Value::as_str)
+                != Some(expected.tile_id.as_str())
+            || value.get("area_id").and_then(serde_json::Value::as_str)
+                != Some(expected.area_id.as_str())
+        {
+            return Err(bad());
+        }
+    }
+    let bodies = object
+        .get("lane_bodies")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    if bodies.len() != 2 {
+        return Err(bad());
+    }
+    let mut upper_depths = None;
+    for (index, actual) in bodies.iter().enumerate() {
+        if actual.get("schema").and_then(serde_json::Value::as_str)
+            != Some("openwepp.native-connected-lane")
+            || actual.get("version").and_then(serde_json::Value::as_u64) != Some(1)
+            || actual
+                .pointer("/sink_id/lane_id")
+                .and_then(serde_json::Value::as_u64)
+                != Some(index as u64)
+        {
+            return Err(bad());
+        }
+        let bytes = serde_json::to_vec(actual).map_err(|_| bad())?;
+        let previous_lane_bodies = prior_pairs
+            .iter()
+            .map(|prior| -> Result<_, HillslopeCliError> {
+                let prior: serde_json::Value =
+                    super::supplied_native_publication::duplicate_free_json(prior)
+                        .map_err(|_| bad())?;
+                let lanes = prior
+                    .get("lane_bodies")
+                    .and_then(serde_json::Value::as_array)
+                    .ok_or_else(bad)?;
+                serde_json::to_vec(lanes.get(index).ok_or_else(bad)?).map_err(|_| bad())
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let depths = super::supplied_native_publication::validate_connected_lane_body(
+            &bytes,
+            &input.lanes[index].v3_projection(),
+            day.day_ordinal,
+            previous_lane_bodies,
+        )
+        .map_err(|_| admission("supplied_native_v4.pair_lane_body"))?;
+        if index == 0 {
+            upper_depths = Some(depths);
+        }
+    }
+    let outlet = connected_hydraulic_outlet(&bodies[1], input.lanes[1].binding.area_m2)?;
+    let budget = connected_whole_hillslope_budget(
+        &bodies[0],
+        input.lanes[0].binding.area_m2,
+        &bodies[1],
+        input.lanes[1].binding.area_m2,
+    )?;
+    if !super::supplied_native_publication::v5_json_bits_eq(
+        object.get("hydraulic_outlet"),
+        Some(&outlet),
+    ) || !super::supplied_native_publication::v5_json_bits_eq(
+        object.get("whole_hillslope_budget"),
+        Some(&budget),
+    ) {
+        return Err(admission("supplied_native_v4.pair_budget"));
+    }
+    let ratio = input.lanes[0].binding.area_m2 / input.lanes[1].binding.area_m2;
+    if object
+        .get("receiver_area_ratio")
+        .and_then(serde_json::Value::as_f64)
+        .map(f64::to_bits)
+        != Some(ratio.to_bits())
+    {
+        return Err(bad());
+    }
+    let hours = object
+        .get("transfers")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    if hours.len() != 24 {
+        return Err(bad());
+    }
+    let upper_partitions = bodies[0]
+        .pointer("/diagnostics/wb14_partitions")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    let upper_hours = bodies[0]
+        .pointer("/diagnostics/hourly")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    let lower_imports = bodies[1]
+        .get("inter_ofe_liquid_receipts")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(bad)?;
+    if [
+        upper_partitions.len(),
+        upper_hours.len(),
+        lower_imports.len(),
+    ] != [24; 3]
+    {
+        return Err(bad());
+    }
+    for (hour, wire_hour) in hours.iter().enumerate() {
+        let value = wire_hour.as_object().ok_or_else(bad)?;
+        exact_json_keys(
+            value,
+            &[
+                "hour_ordinal",
+                "interval_id",
+                "wb14_runoff",
+                "top_saturation",
+                "lateral",
+            ],
+            &bad,
+        )
+        .map_err(|_| admission("supplied_native_v4.pair_transfer_keys"))?;
+        if value
+            .get("hour_ordinal")
+            .and_then(serde_json::Value::as_u64)
+            != Some(hour as u64)
+        {
+            return Err(bad());
+        }
+        if value.get("interval_id").and_then(serde_json::Value::as_u64)
+            != Some(input.lanes[0].days[day_index].requests[hour].interval_id)
+        {
+            return Err(bad());
+        }
+        let partition = upper_partitions[hour].as_object().ok_or_else(bad)?;
+        let authenticated_depth = upper_depths.ok_or_else(bad)?[hour];
+        let number = |object: &serde_json::Map<String, serde_json::Value>, key| {
+            object
+                .get(key)
+                .and_then(serde_json::Value::as_f64)
+                .filter(|number| number.is_finite())
+                .ok_or_else(bad)
+        };
+        let component_from_edges = |sink: &str| -> Result<(f64, f64), HillslopeCliError> {
+            let edges = upper_hours[hour]
+                .get("edges")
+                .and_then(serde_json::Value::as_array)
+                .ok_or_else(bad)?;
+            let mut mass = 0.0;
+            let mut energy = 0.0;
+            for edge in edges {
+                let edge = edge.as_object().ok_or_else(bad)?;
+                if edge.get("kind").and_then(serde_json::Value::as_str) == Some("external_egress")
+                    && edge.get("sink").and_then(serde_json::Value::as_str) == Some(sink)
+                {
+                    mass += number(edge, "mass_kg_m2")?;
+                    energy += number(edge, "enthalpy_j_m2")?;
+                }
+            }
+            Ok((mass, energy))
+        };
+        let wb14 = (
+            number(partition, "runoff_kg_m2")?,
+            number(partition, "runoff_j_m2")?,
+        );
+        let top = component_from_edges("TopSaturation")?;
+        let lateral = component_from_edges("Lateral")?;
+        let lower = lower_imports[hour].as_object().ok_or_else(bad)?;
+        if lower.get("interval_id").and_then(serde_json::Value::as_u64)
+            != Some(input.lanes[1].days[day_index].requests[hour].interval_id)
+        {
+            return Err(bad());
+        }
+        for ((name, mass, energy), label) in [
+            (("wb14_runoff", wb14.0, wb14.1), "wb14-runoff"),
+            (("top_saturation", top.0, top.1), "top-saturation"),
+            (("lateral", lateral.0, lateral.1), "lateral"),
+        ] {
+            let component = value
+                .get(name)
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            exact_json_keys(
+                component,
+                &[
+                    "depth_m_donor",
+                    "mass_kg_m2_donor",
+                    "enthalpy_j_m2_donor",
+                    "depth_m_receiver",
+                    "mass_kg_m2_receiver",
+                    "enthalpy_j_m2_receiver",
+                ],
+                &bad,
+            )
+            .map_err(|_| admission("supplied_native_v4.pair_component_keys"))?;
+            let component_number = |name| {
+                component
+                    .get(name)
+                    .and_then(serde_json::Value::as_f64)
+                    .ok_or_else(bad)
+            };
+            let receiver_mass = mass * ratio;
+            let receiver_energy = energy * ratio;
+            let receipt = lower
+                .get("components")
+                .and_then(serde_json::Value::as_array)
+                .and_then(|components| {
+                    components.iter().find(|receipt| {
+                        receipt.get("component").and_then(serde_json::Value::as_str) == Some(name)
+                    })
+                })
+                .and_then(serde_json::Value::as_object)
+                .ok_or_else(bad)?;
+            let donor_depth = component_number("depth_m_donor")?;
+            let receiver_depth = component_number("depth_m_receiver")?;
+            let expected_depth = match name {
+                "wb14_runoff" => authenticated_depth.wb14_runoff_m,
+                "top_saturation" => authenticated_depth.top_saturation_m,
+                "lateral" => authenticated_depth.lateral_m,
+                _ => return Err(bad()),
+            };
+            if donor_depth.to_bits() != expected_depth.to_bits()
+                || (donor_depth * 1000.0).to_bits() != mass.to_bits()
+                || component_number("mass_kg_m2_donor")?.to_bits() != mass.to_bits()
+                || component_number("enthalpy_j_m2_donor")?.to_bits() != energy.to_bits()
+                || receiver_depth.to_bits() != (donor_depth * ratio).to_bits()
+                || component_number("mass_kg_m2_receiver")?.to_bits() != receiver_mass.to_bits()
+                || component_number("enthalpy_j_m2_receiver")?.to_bits()
+                    != receiver_energy.to_bits()
+                || number(receipt, "mass_kg_m2")?.to_bits() != receiver_mass.to_bits()
+                || number(receipt, "enthalpy_j_m2")?.to_bits() != receiver_energy.to_bits()
+                || receipt
+                    .get("receiver_lineage")
+                    .and_then(serde_json::Value::as_str)
+                    != Some(
+                        format!("native-connected-v4:lane0-to-lane1:{label}:hour{hour}").as_str(),
+                    )
+            {
+                return Err(bad());
+            }
+        }
+    }
+    Ok(())
+}
+
+fn exact_json_keys(
+    actual: &serde_json::Map<String, serde_json::Value>,
+    expected: &[&str],
+    bad: &impl Fn() -> HillslopeCliError,
+) -> Result<(), HillslopeCliError> {
+    if actual.len() != expected.len() || expected.iter().any(|key| !actual.contains_key(*key)) {
+        return Err(bad());
+    }
+    Ok(())
+}
+
 fn parse_native_runfile(
     doc: &toml::Value,
     runfile: &Path,
@@ -3375,6 +4810,7 @@ fn install_or_validate_final_manifest(
         recheck_validated_public_outputs(
             outputs,
             match wire {
+                "supplied_native_v4" => "supplied_native_v4.completed_set",
                 "supplied_native_v3" => "supplied_native_v3.completed_set",
                 "supplied_native_v2" => "supplied_native_v2.completed_set",
                 _ => "supplied_native_v1.sink_commit",
@@ -3412,7 +4848,9 @@ fn sink_commit(error: impl std::fmt::Display) -> HillslopeCliError {
 fn sink_commit_wire(error: impl std::fmt::Display, wire: &'static str) -> HillslopeCliError {
     HillslopeCliError::SuppliedNativeGroundAdmission {
         source: supplied_native::sink_commit_error(
-            if wire == "supplied_native_v3" {
+            if wire == "supplied_native_v4" {
+                "supplied_native_v4.sink_commit"
+            } else if wire == "supplied_native_v3" {
                 "supplied_native_v3.sink_commit"
             } else if wire == "supplied_native_v2" {
                 "supplied_native_v2.sink_commit"
@@ -3572,9 +5010,13 @@ mod tests {
     use crate::policy::SidecarPolicy;
     use crate::{HillslopeRuntimeSelectionPolicy, execute_hillslope_run_with_runtime_policy};
 
+    use super::super::supplied_native::{
+        set_test_v4_fail_after_upper, take_test_v4_upper_completions,
+    };
     use super::super::supplied_native_publication::{
         DayPublicationFault, set_test_day_manifest_publication_failure,
         set_test_day_publication_failure, set_test_final_manifest_failure,
+        set_test_final_manifest_failure_for_path,
     };
     use super::{
         TEST_MUTATE_RUNFILE_AFTER_DAY_ONE, TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE,
@@ -3672,6 +5114,67 @@ mod tests {
         )
         .expect("V3 runfile");
         fs::write(dir.join("supplied.json"), supplied).expect("exact V3 supplied input");
+    }
+
+    fn write_native_v4_runfile_bytes(dir: &Path, supplied: &[u8]) {
+        fs::write(
+            dir.join("native.run.toml"),
+            "schema = \"openwepp-hillslope-runfile-v1\"\nrun_name = \"native-v4-connected\"\nunit_system = \"metric\"\n\n[inputs]\nsupplied_native_ground_v4 = \"supplied.json\"\n\n[outputs]\nnative_daily = \"native-days\"\n",
+        )
+        .expect("V4 runfile");
+        fs::write(dir.join("supplied.json"), supplied).expect("exact V4 supplied input");
+    }
+
+    fn v4_connected_fixture() -> &'static [u8] {
+        include_bytes!(
+            "../../../../docs/work-packages/20261220-native-connected-hillslope-001/inputs/connected/input.json"
+        )
+    }
+
+    fn v4_three_day_engineering_fixture() -> Vec<u8> {
+        let mut value: serde_json::Value =
+            serde_json::from_slice(v4_connected_fixture()).expect("frozen V4 fixture JSON");
+        for lane in value["lanes"].as_array_mut().expect("two lanes") {
+            let mut day = lane["days"][1].clone();
+            for key in ["identity", "wb14/identity"] {
+                let identity = if key == "identity" {
+                    &mut day["identity"]
+                } else {
+                    &mut day["wb14"]["identity"]
+                };
+                identity["day_ordinal"] = serde_json::json!(2);
+                identity["utc_date"] = serde_json::json!("1990-05-11");
+                identity["start_epoch_s"] = serde_json::json!(172_800);
+                identity["end_epoch_s"] = serde_json::json!(259_200);
+                identity["day_interval_id"] = serde_json::json!(3);
+            }
+            for (hour, request) in day["requests"]
+                .as_array_mut()
+                .expect("hourly requests")
+                .iter_mut()
+                .enumerate()
+            {
+                request["interval_id"] = serde_json::json!(49 + hour);
+                request["start_epoch_s"] = serde_json::json!(172_800 + hour * 3600);
+            }
+            for (hour, receipt) in day["rain_receipts"]
+                .as_array_mut()
+                .expect("hourly rain")
+                .iter_mut()
+                .enumerate()
+            {
+                receipt["receipt_id"] = serde_json::json!(format!("engineering-day-2-hour-{hour}"));
+                receipt["utc_date"] = serde_json::json!("1990-05-11");
+                receipt["day_ordinal"] = serde_json::json!(2);
+                receipt["interval_id"] = serde_json::json!(49 + hour);
+                receipt["start_epoch_s"] = serde_json::json!(172_800 + hour * 3600);
+                receipt["end_epoch_s"] = serde_json::json!(176_400 + hour * 3600);
+                receipt["receiver_lineage"] =
+                    serde_json::json!(format!("engineering-lineage-{}", 49 + hour));
+            }
+            lane["days"].as_array_mut().expect("lane days").push(day);
+        }
+        serde_json::to_vec(&value).expect("three-day engineering fixture")
     }
 
     fn v3_limited_fixture() -> &'static [u8] {
@@ -3913,6 +5416,712 @@ mod tests {
             &argv,
             HillslopeRuntimeSelectionPolicy::default(),
         )
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The authenticated-pair integration assertion retains its frozen fixture reconstruction."
+    )]
+    fn supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs() {
+        let dir = test_dir("v4-connected-runfile");
+        write_native_v4_runfile_bytes(&dir, v4_connected_fixture());
+        let worker_dir = dir.clone();
+        let report = std::thread::Builder::new()
+            .name("v4-connected-runfile".to_string())
+            .stack_size(32 * 1024 * 1024)
+            .spawn(move || execute_native(&worker_dir, worker_dir.join("output/final.json")))
+            .expect("V4 worker starts")
+            .join()
+            .expect("V4 worker does not panic")
+            .expect("closed connected V4 runfile");
+        assert_eq!(report.optional_outputs.len(), 2);
+        let mut pair: serde_json::Value = serde_json::from_slice(
+            &fs::read(&report.optional_outputs[0]).expect("first paired-day result"),
+        )
+        .expect("paired-day JSON");
+        assert_eq!(pair["schema"], "openwepp-native-connected-day-pair-v1");
+        assert_eq!(pair["version"], 1);
+        assert_eq!(pair["lanes"][0]["lane_id"], 0);
+        assert_eq!(pair["lanes"][1]["lane_id"], 1);
+        assert_eq!(pair["transfers"].as_array().map(Vec::len), Some(24));
+        let input =
+            super::supplied_native::decode_v4(v4_connected_fixture()).expect("connected V4 input");
+        let _transfers: [super::supplied_native::NativeInterOfeTransferHourV4; 24] =
+            pair["transfers"]
+                .as_array()
+                .expect("24 transfer rows")
+                .iter()
+                .map(|hour| {
+                    let number = |component: &str, field: &str| {
+                        hour[component][field]
+                            .as_f64()
+                            .expect("finite transfer operand")
+                    };
+                    super::supplied_native::NativeInterOfeTransferHourV4 {
+                        hour_ordinal: u8::try_from(hour["hour_ordinal"].as_u64().expect("hour"))
+                            .expect("fixture hour fits u8"),
+                        interval_id: hour["interval_id"].as_u64().expect("interval"),
+                        wb14_runoff_depth_m: number("wb14_runoff", "depth_m_donor"),
+                        wb14_runoff_mass_kg_m2: number("wb14_runoff", "mass_kg_m2_donor"),
+                        wb14_runoff_enthalpy_j_m2: number("wb14_runoff", "enthalpy_j_m2_donor"),
+                        top_saturation_mass_kg_m2: number("top_saturation", "mass_kg_m2_donor"),
+                        top_saturation_enthalpy_j_m2: number(
+                            "top_saturation",
+                            "enthalpy_j_m2_donor",
+                        ),
+                        lateral_mass_kg_m2: number("lateral", "mass_kg_m2_donor"),
+                        lateral_enthalpy_j_m2: number("lateral", "enthalpy_j_m2_donor"),
+                        top_saturation_depth_m: number("top_saturation", "depth_m_donor"),
+                        lateral_depth_m: number("lateral", "depth_m_donor"),
+                        wb14_runoff_mass_kg_m2_receiver: number(
+                            "wb14_runoff",
+                            "mass_kg_m2_receiver",
+                        ),
+                        wb14_runoff_enthalpy_j_m2_receiver: number(
+                            "wb14_runoff",
+                            "enthalpy_j_m2_receiver",
+                        ),
+                        top_saturation_mass_kg_m2_receiver: number(
+                            "top_saturation",
+                            "mass_kg_m2_receiver",
+                        ),
+                        top_saturation_enthalpy_j_m2_receiver: number(
+                            "top_saturation",
+                            "enthalpy_j_m2_receiver",
+                        ),
+                        lateral_mass_kg_m2_receiver: number("lateral", "mass_kg_m2_receiver"),
+                        lateral_enthalpy_j_m2_receiver: number("lateral", "enthalpy_j_m2_receiver"),
+                        wb14_runoff_depth_m_receiver: number("wb14_runoff", "depth_m_receiver"),
+                        top_saturation_depth_m_receiver: number(
+                            "top_saturation",
+                            "depth_m_receiver",
+                        ),
+                        lateral_depth_m_receiver: number("lateral", "depth_m_receiver"),
+                    }
+                })
+                .collect::<Vec<_>>()
+                .try_into()
+                .expect("24 transfer rows");
+        let authentic_pair = pair.clone();
+        let poison =
+            pair["lane_bodies"][1]["inter_ofe_liquid_receipts"][0]["components"][0]["mass_kg_m2"]
+                .as_f64()
+                .expect("published lower WB14 import");
+        let mut budget_pair = pair.clone();
+        pair["lane_bodies"][1]["inter_ofe_liquid_receipts"][0]["components"][0]["mass_kg_m2"] =
+            serde_json::json!(poison + 1.0);
+        assert!(
+            super::validate_v4_connected_pair_wire(
+                &serde_json::to_vec(&pair).expect("poisoned pair bytes"),
+                &input,
+                0,
+                &[],
+            )
+            .is_err(),
+            "semantic readback must reject a poisoned accepted import"
+        );
+        let total = budget_pair["whole_hillslope_budget"]["hydraulic_outlet"]["total"]["mass_kg"]
+            .as_f64()
+            .expect("published hydraulic outlet total");
+        budget_pair["whole_hillslope_budget"]["hydraulic_outlet"]["total"]["mass_kg"] =
+            serde_json::json!(total + 1.0);
+        let budget_error = super::validate_v4_connected_pair_wire(
+            &serde_json::to_vec(&budget_pair).expect("poisoned budget bytes"),
+            &input,
+            0,
+            &[],
+        )
+        .expect_err("poisoned outlet total must reject");
+        assert!(format!("{budget_error:?}").contains("supplied_native_v4.pair_budget"));
+        let assert_pair_error = |value: &serde_json::Value, expected: &str| {
+            let error = super::validate_v4_connected_pair_wire(
+                &serde_json::to_vec(value).expect("pair JSON"),
+                &input,
+                0,
+                &[],
+            )
+            .expect_err("tampered pair rejects");
+            assert!(
+                format!("{error:?}").contains(expected),
+                "expected {expected}: {error:?}"
+            );
+        };
+        let mut swapped_lanes = authentic_pair.clone();
+        swapped_lanes["lanes"]
+            .as_array_mut()
+            .expect("lane identities")
+            .swap(0, 1);
+        assert_pair_error(&swapped_lanes, "supplied_native_v4.pair_readback");
+        let mut lower_lane_identity = authentic_pair.clone();
+        lower_lane_identity["lane_bodies"][1]["sink_id"]["lane_id"] = serde_json::json!(0);
+        assert_pair_error(&lower_lane_identity, "supplied_native_v4.pair_readback");
+        let mut root_extra = authentic_pair.clone();
+        root_extra["unexpected"] = serde_json::json!(true);
+        assert_pair_error(&root_extra, "supplied_native_v4.pair_root_keys");
+        let mut identity_extra = authentic_pair.clone();
+        identity_extra["identity"]["unexpected"] = serde_json::json!(true);
+        assert_pair_error(&identity_extra, "supplied_native_v4.pair_identity_keys");
+        let mut lane_extra = authentic_pair.clone();
+        lane_extra["lanes"][0]["unexpected"] = serde_json::json!(true);
+        assert_pair_error(&lane_extra, "supplied_native_v4.pair_lane_keys");
+        let mut transfer_extra = authentic_pair.clone();
+        transfer_extra["transfers"][0]["unexpected"] = serde_json::json!(true);
+        assert_pair_error(&transfer_extra, "supplied_native_v4.pair_transfer_keys");
+        let mut component_extra = authentic_pair.clone();
+        component_extra["transfers"][0]["wb14_runoff"]["unexpected"] = serde_json::json!(true);
+        assert_pair_error(&component_extra, "supplied_native_v4.pair_component_keys");
+        let mut swapped_interval = authentic_pair.clone();
+        swapped_interval["transfers"][0]["interval_id"] = serde_json::json!(0);
+        assert_pair_error(&swapped_interval, "supplied_native_v4.pair_readback");
+        let mut adjacent_depth = authentic_pair.clone();
+        let depth = adjacent_depth["transfers"][0]["top_saturation"]["depth_m_donor"]
+            .as_f64()
+            .expect("published donor depth");
+        let next_depth = f64::from_bits(depth.to_bits() + 1);
+        assert_eq!((depth * 1000.0).to_bits(), (next_depth * 1000.0).to_bits());
+        adjacent_depth["transfers"][0]["top_saturation"]["depth_m_donor"] =
+            serde_json::json!(next_depth);
+        let ratio = adjacent_depth["receiver_area_ratio"]
+            .as_f64()
+            .expect("receiver ratio");
+        let receiver_depth = next_depth * ratio;
+        assert_eq!(receiver_depth.to_bits(), (next_depth * ratio).to_bits());
+        adjacent_depth["transfers"][0]["top_saturation"]["depth_m_receiver"] =
+            serde_json::json!(receiver_depth);
+        assert_pair_error(&adjacent_depth, "supplied_native_v4.pair_readback");
+        let mut initial_storage = authentic_pair.clone();
+        let initial = initial_storage["whole_hillslope_budget"]["initial_storage"]["mass_kg"]
+            .as_f64()
+            .expect("initial store");
+        initial_storage["whole_hillslope_budget"]["initial_storage"]["mass_kg"] =
+            serde_json::json!(initial + 1.0);
+        assert_pair_error(&initial_storage, "supplied_native_v4.pair_budget");
+        let mut deep_loss = authentic_pair.clone();
+        let deep = deep_loss["whole_hillslope_budget"]["deep_loss"]["mass_kg"]
+            .as_f64()
+            .expect("deep loss");
+        deep_loss["whole_hillslope_budget"]["deep_loss"]["mass_kg"] = serde_json::json!(deep + 1.0);
+        assert_pair_error(&deep_loss, "supplied_native_v4.pair_budget");
+        let encoded = String::from_utf8(serde_json::to_vec(&authentic_pair).expect("pair JSON"))
+            .expect("JSON is UTF-8");
+        let duplicate_root = format!("{{\"schema\":\"duplicate\",{}", &encoded[1..]);
+        let duplicate_error =
+            super::validate_v4_connected_pair_wire(duplicate_root.as_bytes(), &input, 0, &[])
+                .expect_err("raw duplicate root key rejects");
+        assert!(format!("{duplicate_error:?}").contains("supplied_native_v4.pair_readback"));
+        let upper_body = authentic_pair["lane_bodies"][0].clone();
+        let lower_body = authentic_pair["lane_bodies"][1].clone();
+        let upper_area = input.lanes[0].binding.area_m2;
+        let lower_area = input.lanes[1].binding.area_m2;
+        let outlet = super::connected_hydraulic_outlet(&upper_body, upper_area)
+            .expect("upper outlet summary");
+        let budget = super::connected_whole_hillslope_budget(
+            &upper_body,
+            upper_area,
+            &lower_body,
+            lower_area,
+        )
+        .expect("upper/lower budget");
+        let mut tile_drain = upper_body.clone();
+        let edge = tile_drain["diagnostics"]["hourly"]
+            .as_array_mut()
+            .expect("hourly diagnostics")
+            .iter_mut()
+            .flat_map(|hour| hour["edges"].as_array_mut().expect("hourly edges"))
+            .find(|edge| {
+                edge["kind"] == "external_egress"
+                    && edge["sink"] == "BottomPercolation"
+                    && edge["mass_kg_m2"].as_f64().is_some_and(|mass| mass > 0.0)
+            })
+            .expect("positive upper BottomPercolation edge");
+        edge["sink"] = serde_json::json!("TileDrain");
+        assert_eq!(
+            super::connected_hydraulic_outlet(&tile_drain, upper_area).expect("TileDrain outlet"),
+            outlet,
+            "TileDrain is not a connected carry/outlet"
+        );
+        assert_eq!(
+            super::connected_whole_hillslope_budget(
+                &tile_drain,
+                upper_area,
+                &lower_body,
+                lower_area
+            )
+            .expect("TileDrain budget"),
+            budget,
+            "TileDrain remains classified with deep loss"
+        );
+        let mut overflow = lower_body.clone();
+        overflow["diagnostics"]["wb14_partitions"][0]["runoff_kg_m2"] = serde_json::json!(1e308);
+        overflow["diagnostics"]["wb14_partitions"][1]["runoff_kg_m2"] = serde_json::json!(1e308);
+        let overflow_error = super::connected_hydraulic_outlet(&overflow, lower_area)
+            .expect_err("finite aggregate overflow rejects");
+        assert!(format!("{overflow_error:?}").contains("supplied_native_v4.pair_budget"));
+        assert!(!dir.join("native-days/2026122001/lane-000").exists());
+        assert!(report.manifest_path.exists());
+    }
+
+    #[test]
+    fn supplied_v4_three_day_reader_requires_the_full_predecessor_chain() {
+        let dir = test_dir("v4-three-day-reader");
+        let fixture = v4_three_day_engineering_fixture();
+        write_native_v4_runfile_bytes(&dir, &fixture);
+        let worker_dir = dir.clone();
+        let report = std::thread::Builder::new()
+            .name("v4-three-day-reader".to_string())
+            .stack_size(32 * 1024 * 1024)
+            .spawn(move || execute_native(&worker_dir, worker_dir.join("output/final.json")))
+            .expect("three-day worker starts")
+            .join()
+            .expect("three-day worker does not panic")
+            .expect("three-day engineering fixture runs");
+        assert_eq!(report.optional_outputs.len(), 3);
+        let input = super::supplied_native::decode_v4(&fixture).expect("three-day input decodes");
+        let pairs = report
+            .optional_outputs
+            .iter()
+            .map(|path| fs::read(path).expect("published pair bytes"))
+            .collect::<Vec<_>>();
+        super::validate_v4_connected_pair_wire(&pairs[2], &input, 2, &pairs[..2])
+            .expect("day three accepts both authentic predecessors");
+        let mut poisoned_day_one: serde_json::Value =
+            serde_json::from_slice(&pairs[0]).expect("first pair JSON");
+        poisoned_day_one["lane_bodies"][0]["sink_id"]["lane_id"] = serde_json::json!(1);
+        let poisoned = serde_json::to_vec(&poisoned_day_one).expect("poisoned predecessor bytes");
+        let error = super::validate_v4_connected_pair_wire(
+            &pairs[2],
+            &input,
+            2,
+            &[poisoned, pairs[1].clone()],
+        )
+        .expect_err("day three rejects poisoned first predecessor");
+        assert!(format!("{error:?}").contains("supplied_native_v4.pair_lane_body"));
+    }
+
+    #[test]
+    fn supplied_v4_stop_after_commit_persists_v5_pair_checkpoint() {
+        let dir = test_dir("v4-connected-stop");
+        write_native_v4_runfile_bytes(&dir, v4_connected_fixture());
+        let mut argv = native_argv(&dir);
+        argv.push("--supplied-native-stop-after-commit".into());
+        let report = std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn({
+                let dir = dir.clone();
+                move || execute_native_with_argv(&dir, dir.join("output/final.json"), argv)
+            })
+            .expect("worker")
+            .join()
+            .expect("join")
+            .expect("stopped V4");
+        let pair_dir = dir.join("native-days/2026122001/connected-pair");
+        let checkpoint = pair_dir.join("day-1.restart.json");
+        let checkpoint: serde_json::Value =
+            serde_json::from_slice(&fs::read(&checkpoint).expect("checkpoint")).expect("JSON");
+        assert_eq!(checkpoint["version"], 5);
+        assert_eq!(checkpoint["pending_transfer"], serde_json::json!([]));
+        assert!(pair_dir.join("day-1.json").exists());
+        assert!(!pair_dir.join("day-2.json").exists());
+        assert!(!report.manifest_path.exists());
+    }
+
+    #[test]
+    fn supplied_v4_stop_then_resume_matches_uninterrupted_pairs() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let stopped = test_dir("v4-connected-resume");
+                write_native_v4_runfile_bytes(&stopped, v4_connected_fixture());
+                let mut stop = native_argv(&stopped);
+                stop.push("--supplied-native-stop-after-commit".into());
+                reset_test_solver_invocations();
+                let checkpoint =
+                    execute_native_with_argv(&stopped, stopped.join("output/final.json"), stop)
+                        .expect("stop")
+                        .optional_outputs
+                        .remove(0);
+                assert_eq!(test_solver_invocations(), 1, "stop executes only day zero");
+                let digest =
+                    crate::shared::sha256_bytes_hex(&fs::read(&checkpoint).expect("checkpoint"));
+                let mut resume = native_argv(&stopped);
+                resume.extend([
+                    "--supplied-native-resume".into(),
+                    checkpoint.display().to_string(),
+                    "--supplied-native-checkpoint-sha256".into(),
+                    digest,
+                ]);
+                reset_test_solver_invocations();
+                execute_native_with_argv(&stopped, stopped.join("output/final.json"), resume)
+                    .expect("resume");
+                assert_eq!(
+                    test_solver_invocations(),
+                    1,
+                    "resume does not replay day zero"
+                );
+                let fresh = test_dir("v4-connected-fresh");
+                write_native_v4_runfile_bytes(&fresh, v4_connected_fixture());
+                execute_native(&fresh, fresh.join("output/final.json")).expect("fresh");
+                let pairs = |dir: &Path| {
+                    [1_u64, 2]
+                        .into_iter()
+                        .map(|day| {
+                            fs::read(dir.join(format!(
+                                "native-days/2026122001/connected-pair/day-{day}.json"
+                            )))
+                            .expect("pair")
+                        })
+                        .collect::<Vec<_>>()
+                };
+                assert_eq!(pairs(&stopped), pairs(&fresh));
+            })
+            .expect("resume worker")
+            .join()
+            .expect("resume worker join");
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The restore poison matrix uses one isolated fixture lifecycle."
+    )]
+    fn supplied_v4_markerless_and_poisoned_context_restore_are_fail_closed() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let dir = test_dir("v4-markerless");
+                write_native_v4_runfile_bytes(&dir, v4_connected_fixture());
+                let mut stop = native_argv(&dir);
+                stop.push("--supplied-native-stop-after-commit".into());
+                set_test_restart_interrupt(TEST_RESTART_INTERRUPT_AFTER_SINK_LINK);
+                let interrupted =
+                    execute_native_with_argv(&dir, dir.join("output/final.json"), stop)
+                        .expect_err("visible pair before marker interrupts");
+                set_test_restart_interrupt(0);
+                assert_eq!(interrupted.code(), "CLIHILL-E-020");
+                let checkpoint =
+                    dir.join("native-days/2026122001/connected-pair/day-1.restart.json");
+                let mut resume = native_argv(&dir);
+                resume.extend([
+                    "--supplied-native-resume".into(),
+                    checkpoint.display().to_string(),
+                    "--supplied-native-checkpoint-sha256".into(),
+                    crate::shared::sha256_bytes_hex(&fs::read(&checkpoint).expect("checkpoint")),
+                ]);
+                reset_test_solver_invocations();
+                execute_native_with_argv(&dir, dir.join("output/final.json"), resume)
+                    .expect("markerless recovery");
+                assert_eq!(
+                    test_solver_invocations(),
+                    1,
+                    "markerless recovery does not replay day zero"
+                );
+                assert!(checkpoint.with_extension("marker.json").is_file());
+
+                let poison = test_dir("v4-context-poison");
+                write_native_v4_runfile_bytes(&poison, v4_connected_fixture());
+                let mut stop = native_argv(&poison);
+                stop.push("--supplied-native-stop-after-commit".into());
+                let checkpoint =
+                    execute_native_with_argv(&poison, poison.join("output/final.json"), stop)
+                        .expect("stop")
+                        .optional_outputs
+                        .remove(0);
+                let transaction = checkpoint.with_extension("transaction.json");
+                let mut value: serde_json::Value =
+                    serde_json::from_slice(&fs::read(&transaction).expect("transaction"))
+                        .expect("JSON");
+                value["context"]["runfile_sha256"] = serde_json::json!("0".repeat(64));
+                fs::write(
+                    &transaction,
+                    serde_json::to_vec(&value).expect("transaction bytes"),
+                )
+                .expect("poison transaction");
+                let envelope = checkpoint.with_extension("envelope.json");
+                let mut value: serde_json::Value =
+                    serde_json::from_slice(&fs::read(&envelope).expect("envelope")).expect("JSON");
+                value["transaction"]["context"]["runfile_sha256"] =
+                    serde_json::json!("0".repeat(64));
+                fs::write(
+                    &envelope,
+                    serde_json::to_vec(&value).expect("envelope bytes"),
+                )
+                .expect("poison envelope");
+                let marker = checkpoint.with_extension("marker.json");
+                let mut value: serde_json::Value =
+                    serde_json::from_slice(&fs::read(&marker).expect("marker")).expect("JSON");
+                value["context"]["runfile_sha256"] = serde_json::json!("0".repeat(64));
+                fs::write(&marker, serde_json::to_vec(&value).expect("marker bytes"))
+                    .expect("poison marker");
+                let mut resume = native_argv(&poison);
+                resume.extend([
+                    "--supplied-native-resume".into(),
+                    checkpoint.display().to_string(),
+                    "--supplied-native-checkpoint-sha256".into(),
+                    crate::shared::sha256_bytes_hex(&fs::read(&checkpoint).expect("checkpoint")),
+                ]);
+                reset_test_solver_invocations();
+                assert!(
+                    execute_native_with_argv(&poison, poison.join("output/final.json"), resume)
+                        .is_err()
+                );
+                assert_eq!(
+                    test_solver_invocations(),
+                    0,
+                    "poison rejects before any solver day"
+                );
+                assert!(
+                    !poison
+                        .join("native-days/2026122001/connected-pair/day-2.json")
+                        .exists()
+                );
+
+                let opaque = test_dir("v4-opaque-poison-markerless");
+                write_native_v4_runfile_bytes(&opaque, v4_connected_fixture());
+                let mut stop = native_argv(&opaque);
+                stop.push("--supplied-native-stop-after-commit".into());
+                let checkpoint =
+                    execute_native_with_argv(&opaque, opaque.join("output/final.json"), stop)
+                        .expect("stop")
+                        .optional_outputs
+                        .remove(0);
+                let mut checkpoint_json: serde_json::Value =
+                    serde_json::from_slice(&fs::read(&checkpoint).expect("checkpoint"))
+                        .expect("JSON");
+                let byte = checkpoint_json["lanes"][0]["native_midnight_bytes"][0]
+                    .as_u64()
+                    .expect("opaque byte");
+                checkpoint_json["lanes"][0]["native_midnight_bytes"][0] =
+                    serde_json::json!(u8::try_from(byte ^ 1).expect("byte poison stays u8"));
+                let checkpoint_bytes =
+                    serde_json::to_vec(&checkpoint_json).expect("poison checkpoint bytes");
+                let checkpoint_sha = crate::shared::sha256_bytes_hex(&checkpoint_bytes);
+                fs::write(&checkpoint, &checkpoint_bytes).expect("poison checkpoint");
+                let envelope = checkpoint.with_extension("envelope.json");
+                let mut envelope_json: serde_json::Value =
+                    serde_json::from_slice(&fs::read(&envelope).expect("envelope")).expect("JSON");
+                envelope_json["checkpoint"] = serde_json::json!(checkpoint_bytes);
+                envelope_json["transaction"]["checkpoint_sha256"] =
+                    serde_json::json!(checkpoint_sha.clone());
+                fs::write(
+                    &envelope,
+                    serde_json::to_vec(&envelope_json).expect("envelope bytes"),
+                )
+                .expect("poison envelope");
+                let transaction = checkpoint.with_extension("transaction.json");
+                let mut transaction_json: serde_json::Value =
+                    serde_json::from_slice(&fs::read(&transaction).expect("transaction"))
+                        .expect("JSON");
+                transaction_json["checkpoint_sha256"] = serde_json::json!(checkpoint_sha.clone());
+                fs::write(
+                    &transaction,
+                    serde_json::to_vec(&transaction_json).expect("transaction bytes"),
+                )
+                .expect("poison transaction");
+                let marker = checkpoint.with_extension("marker.json");
+                fs::remove_file(&marker).expect("remove marker");
+                let mut resume = native_argv(&opaque);
+                resume.extend([
+                    "--supplied-native-resume".into(),
+                    checkpoint.display().to_string(),
+                    "--supplied-native-checkpoint-sha256".into(),
+                    checkpoint_sha,
+                ]);
+                assert!(
+                    execute_native_with_argv(&opaque, opaque.join("output/final.json"), resume)
+                        .is_err()
+                );
+                assert!(
+                    !marker.exists(),
+                    "semantic opaque restore failure must not install marker"
+                );
+            })
+            .expect("worker")
+            .join()
+            .expect("worker join");
+    }
+
+    #[test]
+    fn supplied_v4_one_day_without_restart_option_remains_admissible() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let dir = test_dir("v4-one-day-ordinary");
+                let mut input: serde_json::Value =
+                    serde_json::from_slice(v4_connected_fixture()).expect("V4 fixture JSON");
+                for lane in input["lanes"].as_array_mut().expect("lanes") {
+                    lane["days"].as_array_mut().expect("days").truncate(1);
+                }
+                write_native_v4_runfile_bytes(
+                    &dir,
+                    &serde_json::to_vec(&input).expect("one-day JSON"),
+                );
+                execute_native(&dir, dir.join("output/final.json"))
+                    .expect("ordinary one-day V4 run");
+            })
+            .expect("worker")
+            .join()
+            .expect("worker join");
+    }
+
+    #[test]
+    fn supplied_v4_final_only_retry_reuses_authenticated_pairs_without_solver() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let dir = test_dir("v4-final-only-retry");
+                write_native_v4_runfile_bytes(&dir, v4_connected_fixture());
+                let manifest = dir.join("output/final.json");
+                reset_test_solver_invocations();
+                set_test_final_manifest_failure_for_path(Some(manifest.clone()), true, false);
+                assert!(execute_native(&dir, manifest.clone()).is_err());
+                set_test_final_manifest_failure_for_path(None, false, false);
+                assert!(
+                    test_solver_invocations() > 0,
+                    "fault follows real pair execution"
+                );
+                let pair_dir = dir.join("native-days/2026122001/connected-pair");
+                let before = [1_u64, 2].map(|day| {
+                    fs::read(pair_dir.join(format!("day-{day}.json"))).expect("retained pair")
+                });
+                assert!(!manifest.exists());
+                reset_test_solver_invocations();
+                execute_native(&dir, manifest.clone()).expect("final-only retry");
+                assert_eq!(test_solver_invocations(), 0, "retry does not replay a day");
+                assert_eq!(
+                    before,
+                    [1_u64, 2].map(|day| fs::read(pair_dir.join(format!("day-{day}.json")))
+                        .expect("pair unchanged"))
+                );
+                assert!(manifest.is_file());
+                assert!(
+                    execute_native(&dir, manifest).is_err(),
+                    "completed replay rejects"
+                );
+            })
+            .expect("worker")
+            .join()
+            .expect("worker join");
+    }
+
+    #[test]
+    fn supplied_v4_stopped_resume_late_final_fault_then_ordinary_retry_is_zero_replay() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let dir = test_dir("v4-stop-resume-final-only");
+                write_native_v4_runfile_bytes(&dir, v4_connected_fixture());
+                let manifest = dir.join("output/final.json");
+                let mut stop = native_argv(&dir);
+                stop.push("--supplied-native-stop-after-commit".into());
+                let checkpoint = execute_native_with_argv(&dir, manifest.clone(), stop)
+                    .expect("stop")
+                    .optional_outputs
+                    .remove(0);
+                let mut resume = native_argv(&dir);
+                resume.extend([
+                    "--supplied-native-resume".into(),
+                    checkpoint.display().to_string(),
+                    "--supplied-native-checkpoint-sha256".into(),
+                    crate::shared::sha256_bytes_hex(&fs::read(&checkpoint).expect("checkpoint")),
+                ]);
+                set_test_final_manifest_failure_for_path(Some(manifest.clone()), true, false);
+                assert!(execute_native_with_argv(&dir, manifest.clone(), resume).is_err());
+                set_test_final_manifest_failure_for_path(None, false, false);
+                let pair_dir = dir.join("native-days/2026122001/connected-pair");
+                let before = [1_u64, 2]
+                    .map(|day| fs::read(pair_dir.join(format!("day-{day}.json"))).expect("pair"));
+                reset_test_solver_invocations();
+                execute_native(&dir, manifest.clone()).expect("ordinary final-only retry");
+                assert_eq!(test_solver_invocations(), 0);
+                assert_eq!(
+                    before,
+                    [1_u64, 2].map(
+                        |day| fs::read(pair_dir.join(format!("day-{day}.json"))).expect("pair")
+                    )
+                );
+            })
+            .expect("worker")
+            .join()
+            .expect("worker join");
+    }
+
+    #[test]
+    fn supplied_v4_paired_publication_fault_leaves_no_pair_and_retries() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let dir = test_dir("v4-paired-publication-fault");
+                write_native_v4_runfile_bytes(&dir, v4_connected_fixture());
+                let manifest = dir.join("output/final.json");
+                let pair_dir = dir.join("native-days/2026122001/connected-pair");
+                let day_one = pair_dir.join("day-1.json");
+                set_test_final_manifest_failure_for_path(Some(day_one.clone()), true, false);
+                reset_test_solver_invocations();
+                assert!(execute_native(&dir, manifest.clone()).is_err());
+                set_test_final_manifest_failure_for_path(None, false, false);
+                assert!(
+                    test_solver_invocations() > 0,
+                    "fault follows real connected candidate execution"
+                );
+                assert!(!day_one.exists());
+                assert!(!pair_dir.join("day-2.json").exists());
+                reset_test_solver_invocations();
+                execute_native(&dir, manifest.clone()).expect("retry");
+                assert!(
+                    test_solver_invocations() > 0,
+                    "retry performs the uncommitted work"
+                );
+                assert!(day_one.is_file());
+                assert!(pair_dir.join("day-2.json").is_file());
+                assert!(manifest.is_file());
+            })
+            .expect("worker")
+            .join()
+            .expect("worker join");
+    }
+
+    #[test]
+    fn supplied_v4_downstream_after_upper_fault_rolls_back_and_retries() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let dir = test_dir("v4-after-upper-fault");
+                write_native_v4_runfile_bytes(&dir, v4_connected_fixture());
+                let manifest = dir.join("output/final.json");
+                set_test_v4_fail_after_upper(true);
+                let error = execute_native(&dir, manifest.clone()).expect_err("after-upper fault");
+                set_test_v4_fail_after_upper(false);
+                assert!(format!("{error:?}").contains("supplied_native_v4.test_after_upper"));
+                assert_eq!(
+                    take_test_v4_upper_completions(),
+                    1,
+                    "real upper completed before downstream fault"
+                );
+                let pair_dir = dir.join("native-days/2026122001/connected-pair");
+                assert!(!pair_dir.join("day-1.json").exists());
+                assert!(!pair_dir.join("day-2.json").exists());
+                assert!(!manifest.exists());
+                execute_native(&dir, manifest.clone()).expect("retry");
+                assert!(pair_dir.join("day-1.json").is_file());
+                assert!(pair_dir.join("day-2.json").is_file());
+                assert!(manifest.is_file());
+                let fresh = test_dir("v4-after-upper-fresh");
+                write_native_v4_runfile_bytes(&fresh, v4_connected_fixture());
+                execute_native(&fresh, fresh.join("output/final.json")).expect("fresh baseline");
+                for day in [1_u64, 2] {
+                    assert_eq!(
+                        fs::read(pair_dir.join(format!("day-{day}.json"))).expect("retry pair"),
+                        fs::read(fresh.join(format!(
+                            "native-days/2026122001/connected-pair/day-{day}.json"
+                        )))
+                        .expect("fresh pair"),
+                    );
+                }
+            })
+            .expect("worker")
+            .join()
+            .expect("worker join");
     }
 
     fn day_pair_bytes(dir: &Path) -> BTreeMap<String, Vec<u8>> {

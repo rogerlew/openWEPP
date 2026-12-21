@@ -8,7 +8,7 @@ and [roadmap](../ROADMAP.md#functional-model-recovery).
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Connected native hillslope | [next ExecPlan](20261220-native-connected-hillslope-001/package.md) | Planned. Two unequal-area OFEs, nonzero transfer, public balances and restart. |
+| Connected native hillslope | [active execution](20261220-native-connected-hillslope-001/package.md) | IN PROGRESS under the commissioned eight-active-hour ceiling. Connected delivery is not yet qualified; current evidence and remaining requirements are in the package. |
 | Vegetated native hillslope | [qualified delivery](20261218-native-vegetated-hillslope-001/package.md) | COMPLETE. All four findings closed. Source f254e8134 merged and reproduced. Dependency and default adoption remain open. |
 | Cold snow depletion and continuation | [qualified delivery](20261218-native-snow-bare-return-001/package.md) | PASS for the modeled 96-clock job through bare return and V4 restart. Source and evidence published. |
 | Snowy midnight restart | [published restart](20261217-native-snow-restart-001/package.md) | Restart mechanics qualified. The subsequent cold snow package resolved the frozen clock-52 failure. |

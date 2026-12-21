@@ -1,0 +1,53 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.92s
+────────────
+ Nextest run ID 7ba67c84-85f1-49ad-a831-b2a6ee1d0017 with nextest profile: default
+    Starting 1 test across 1 binary (382 tests skipped)
+        FAIL [  15.804s] (1/1) openwepp-runner hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 382 filtered out; finished in 15.80s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology' (705459) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3521:14:
+    two-OFE V4 candidate commits together: Direct(DirectDayExecutionFailure { lane_index: 1, day_index: 0, detail: "direct runtime field native_daily_inventory.floor_drain_hour_closure violates its direct-domain constraints" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  15.806s] 1 test run: 0 passed, 1 failed, 382 skipped
+        FAIL [  15.804s] (1/1) openwepp-runner hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 382 filtered out; finished in 15.80s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology' (705459) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3521:14:
+    two-OFE V4 candidate commits together: Direct(DirectDayExecutionFailure { lane_index: 1, day_index: 0, detail: "direct runtime field native_daily_inventory.floor_drain_hour_closure violates its direct-domain constraints" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

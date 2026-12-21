@@ -1,0 +1,1 @@
+tools/dev/heavy cargo nextest run -p openwepp-runner supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs v4_rejects_closed_constructor_and_future_lane_poisons -p openwepp-hillslope-orchestrator warm_active_vapor_localizer_replays_from_immutable_state 

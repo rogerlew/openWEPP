@@ -1,0 +1,7 @@
+Recovered from the exact parent tool result after the original log was replaced
+by a writer summary. Parent owns this artifact; it is not a new execution.
+Command: .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+Exit: 1
+
+FAIL docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 1 issue(s)
+- NATIVEGROUND-WARM-VAPOR-SUPPORT: referenced binding ID INV-NATIVEGROUND-054 not present in contract

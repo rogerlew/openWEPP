@@ -52,8 +52,11 @@ connected hillslope. The last recorded effort was 73.8022 active hours
 plus unobserved publication time.
 
 1. Execute the [connected hillslope ExecPlan](work-packages/20261220-native-connected-hillslope-001/package.md)
-   when commissioned. Require two unequal-area OFEs, a measured downstream
-   response, water and heat closure, public outlet results and restart.
+   under the commissioned eight-active-hour ceiling ending December 21 at
+   12:52 UTC. The actual CLI and worker demonstrate unequal-area transfer,
+   downstream response and independently reconstructed water/heat closure.
+   Complete public balances, connected restart, fault recovery and qualification
+   before production delivery; current work remains unqualified.
 2. Use the integrated result to scope remaining management, routing and
    consumer gaps. Resolve the ten dependency findings before adoption.
 3. Retain refreeze, exact-boundary, wider forcing and cover qualification

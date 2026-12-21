@@ -1097,6 +1097,33 @@ pub struct NativeWb14ReadbackHour<'a> {
     pub source_lineage: &'a str,
     pub drain_mass: openwepp_unit_boundary::AreaMass,
     pub drain_energy: openwepp_unit_boundary::AreaEnergy,
+    /// Sealed upstream liquid receipts in the production pool order, after
+    /// the local floor-drain receipt.
+    pub inter_ofe_receipts: &'a [NativeWb14ReadbackInterOfeReceipt<'a>],
+}
+
+#[derive(Clone, Copy)]
+pub struct NativeWb14ReadbackInterOfeReceipt<'a> {
+    pub source_lineage: &'a str,
+    pub mass: openwepp_unit_boundary::AreaMass,
+    pub energy: openwepp_unit_boundary::AreaEnergy,
+}
+
+fn native_wb14_ordered_receipts(
+    local: &crate::direct_runtime::runoff::native_wb14_receiver::NativeWb14HourlyReceipt,
+    imports: &[NativeWb14ReadbackInterOfeReceipt<'_>],
+    component_field: &'static str,
+    hour_field: &'static str,
+) -> Result<Vec<crate::direct_runtime::runoff::native_wb14_receiver::NativeWb14HourlyReceipt>, DirectRuntimeError> {
+    use crate::direct_runtime::runoff::native_wb14_receiver::NativeWb14HourlyReceipt;
+    let mut receipts = vec![local.clone()];
+    for (component_index, receipt) in imports.iter().enumerate() {
+        let component_offset = u64::try_from(component_index).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: component_field })?;
+        let hour_offset = u64::try_from(local.hour).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: hour_field })?.checked_mul(3).and_then(|value| value.checked_add(component_offset)).ok_or(DirectRuntimeError::DirectDomainViolation { field: component_field })?;
+        let id = u64::MAX.checked_sub(hour_offset).ok_or(DirectRuntimeError::DirectDomainViolation { field: component_field })?;
+        receipts.push(NativeWb14HourlyReceipt { id, provider: local.provider.clone(), tile: local.tile.clone(), area: local.area.clone(), day: local.day, hour: local.hour, start: local.start, end: local.end, source_lineage: receipt.source_lineage.to_owned(), receiver_lineage: local.receiver_lineage.clone(), mass: receipt.mass, energy: receipt.energy });
+    }
+    Ok(receipts)
 }
 
 pub struct NativeWb14ReadbackProposal {
@@ -1122,7 +1149,10 @@ impl NativeWb14ReadbackSession {
         hour: NativeWb14ReadbackHour<'_>,
     ) -> Result<NativeWb14ReadbackProposal, DirectRuntimeError> {
         use crate::direct_runtime::runoff::native_wb14_receiver::{Binding, NativeWb14HourlyReceipt};
-        let (next, proposal) = self.receiver.propose_hour(Binding { provider: day.provider.to_owned(), tile: day.tile.to_owned(), area: day.area.to_owned(), day: day.day_index, receiver_lineage: day.receiver_lineage.to_owned() }, hour.hour_index, vec![NativeWb14HourlyReceipt { id: hour.interval_id, provider: day.provider.to_owned(), tile: day.tile.to_owned(), area: day.area.to_owned(), day: day.day_index, hour: hour.hour_index, start: hour.start, end: hour.end, source_lineage: hour.source_lineage.to_owned(), receiver_lineage: day.receiver_lineage.to_owned(), mass: hour.drain_mass, energy: hour.drain_energy }])?;
+        let binding = Binding { provider: day.provider.to_owned(), tile: day.tile.to_owned(), area: day.area.to_owned(), day: day.day_index, receiver_lineage: day.receiver_lineage.to_owned() };
+        let local = NativeWb14HourlyReceipt { id: hour.interval_id, provider: day.provider.to_owned(), tile: day.tile.to_owned(), area: day.area.to_owned(), day: day.day_index, hour: hour.hour_index, start: hour.start, end: hour.end, source_lineage: hour.source_lineage.to_owned(), receiver_lineage: day.receiver_lineage.to_owned(), mass: hour.drain_mass, energy: hour.drain_energy };
+        let receipts = native_wb14_ordered_receipts(&local, hour.inter_ofe_receipts, "native_wb14_readback.component", "native_wb14_readback.hour")?;
+        let (next, proposal) = self.receiver.propose_hour(binding, hour.hour_index, receipts)?;
         self.receiver = next;
         Ok(NativeWb14ReadbackProposal { ingress_m: proposal.infiltration.as_meters() + proposal.retention.as_meters(), ingress_energy_j_m2: proposal.infiltration_energy.as_j_m2() + proposal.retention_energy.as_j_m2(), infiltration_m: proposal.infiltration.as_meters(), retention_m: proposal.retention.as_meters(), runoff_m: proposal.runoff.as_meters(), infiltration_energy_j_m2: proposal.infiltration_energy.as_j_m2(), retention_energy_j_m2: proposal.retention_energy.as_j_m2(), runoff_energy_j_m2: proposal.runoff_energy.as_j_m2() })
     }
@@ -1313,6 +1343,26 @@ impl NativeDirectHydraulicHour {
             pre_swu_scratch_m,
         })
     }
+}
+
+fn v4_external_egress_edge_matches(
+    edge: &crate::direct_runtime::DirectNativeTransportEdgeSnapshot<'_>,
+    donor_layer: usize,
+    sink: &str,
+    expected_mass: f64,
+) -> bool {
+    let expected_receiver = format!("native-hydraulic-{sink}");
+    matches!(edge.transfer(), crate::NativeGroundLiquidTransfer::ExternalEgress {
+        donor_layer: actual_layer, donor_lineage, receiver_lineage, mass,
+    } if *actual_layer == donor_layer
+        && donor_lineage == &format!("soil-layer:{donor_layer}")
+        && receiver_lineage == &expected_receiver
+        && mass.as_kg_m2().to_bits() == expected_mass.to_bits()
+        && edge.mass().as_kg_m2().to_bits() == expected_mass.to_bits()
+        && edge.donor_debit_mass().is_some_and(|value| value.as_kg_m2().to_bits() == expected_mass.to_bits())
+        && edge.donor_debit_enthalpy().is_some_and(|value| value.as_j_m2().to_bits() == edge.enthalpy().as_j_m2().to_bits())
+        && edge.receiver_credit_mass().is_none()
+        && edge.receiver_credit_enthalpy().is_none())
 }
 
 impl DirectFrameExecutor {
@@ -2052,29 +2102,66 @@ impl DirectFrameExecutor {
         frame: &DirectRunFrame,
         weather: crate::runtime_inputs::DirectNativeAnnualGrowthWeather,
     ) -> Result<DirectSuppliedNativeAnnualBiology, DirectRuntimeError> {
-        if frame.lanes.len() != 1 || frame.laned_active.is_some() {
+        Self::prepare_supplied_native_annual_biology_at_lane(frame, weather, 0, 1)
+    }
+
+    /// Builds one sealed V4 lane result only on the constructor-qualified,
+    /// fixed two-lane frame.  The caller may select a member lane but cannot
+    /// mint an arbitrary multi-lane topology or reuse this entry point on V3.
+    pub fn prepare_supplied_native_v4_annual_biology(
+        frame: &DirectRunFrame,
+        weather: crate::runtime_inputs::DirectNativeAnnualGrowthWeather,
+        lane_index: usize,
+    ) -> Result<DirectSuppliedNativeAnnualBiology, DirectRuntimeError> {
+        if !frame.is_closed_v4_connected() || frame.lanes.len() != 2 || lane_index >= 2 {
             return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "supplied_native_v3.annual_biology_binding",
+                field: "supplied_native_v4.annual_biology_binding",
             });
         }
-        let receipt = frame.native_initial_biology_receipt(0).ok_or(
+        Self::prepare_supplied_native_annual_biology_at_lane(frame, weather, lane_index, 2)
+    }
+
+    /// Shared private lane implementation for the fixed V3 and V4 wrappers.
+    #[allow(clippy::too_many_lines)]
+    fn prepare_supplied_native_annual_biology_at_lane(
+        frame: &DirectRunFrame,
+        weather: crate::runtime_inputs::DirectNativeAnnualGrowthWeather,
+        lane_index: usize,
+        expected_lane_count: usize,
+    ) -> Result<DirectSuppliedNativeAnnualBiology, DirectRuntimeError> {
+        if frame.lanes.len() != expected_lane_count || frame.laned_active.is_some() {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v4.annual_biology_binding",
+            });
+        }
+        let receipt = frame.native_initial_biology_receipt(lane_index).ok_or(
             DirectRuntimeError::DirectDomainViolation {
                 field: "supplied_native_v3.management_receipt",
             },
         )?;
         if receipt.run_id() != Some(frame.identity.run_id)
-            || receipt.lane_index() != Some(0)
+            || receipt.lane_index() != Some(lane_index)
             || receipt.management_ofe_index() != 1
         {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: "supplied_native_v3.management_receipt",
             });
         }
-        let batch = frame.v3_qualified_weather.as_ref().ok_or(
-            DirectRuntimeError::DirectDomainViolation {
-                field: "supplied_native_v3.weather_batch",
-            },
-        )?;
+        let batch = if frame.is_closed_v4_connected() {
+            frame
+                .v4_qualified_weather
+                .as_ref()
+                .and_then(|batches| batches.get(lane_index))
+                .ok_or(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v4.weather_batch",
+                })?
+        } else {
+            frame.v3_qualified_weather.as_ref().ok_or(
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v3.weather_batch",
+                },
+            )?
+        };
         if !batch
             .get(weather.day_index)
             .is_some_and(|qualified| same_v3_weather_bits(qualified, &weather))
@@ -2084,8 +2171,8 @@ impl DirectFrameExecutor {
             });
         }
         if weather.day_index == 0
-            && (receipt.state() != frame.lanes[0].plant_growth_state.as_ref()
-                || receipt.water_stress().to_bits() != frame.lanes[0].plant_water_stress.to_bits())
+            && (receipt.state() != frame.lanes[lane_index].plant_growth_state.as_ref()
+                || receipt.water_stress().to_bits() != frame.lanes[lane_index].plant_water_stress.to_bits())
         {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: "supplied_native_v3.initial_biology_custody",
@@ -2093,12 +2180,12 @@ impl DirectFrameExecutor {
         }
         let (committed_state, committed_ws) =
             frame
-                .native_biology_custody(0)
+                .native_biology_custody(lane_index)
                 .ok_or(DirectRuntimeError::DirectDomainViolation {
                     field: "supplied_native_v3.biological_custody",
                 })?;
-        if committed_state != *frame.lanes[0].plant_growth_state
-            || committed_ws.to_bits() != frame.lanes[0].plant_water_stress.to_bits()
+        if committed_state != *frame.lanes[lane_index].plant_growth_state
+            || committed_ws.to_bits() != frame.lanes[lane_index].plant_water_stress.to_bits()
         {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: "supplied_native_v3.biological_custody",
@@ -2107,8 +2194,8 @@ impl DirectFrameExecutor {
         let day_index = weather.day_index;
         let calendar_date = weather.calendar_date.clone();
         let inputs = receipt.annual_growth_inputs(
-            *frame.lanes[0].plant_growth_state,
-            frame.lanes[0].plant_water_stress,
+            *frame.lanes[lane_index].plant_growth_state,
+            frame.lanes[lane_index].plant_water_stress,
             &weather,
         )?;
         let biology = inputs.compute_annual_biology()?;
@@ -2138,7 +2225,7 @@ impl DirectFrameExecutor {
             inputs,
             biology,
             run_id: frame.identity.run_id,
-            lane_index: 0,
+            lane_index,
             day_index,
             calendar_date,
             weather_binding: crate::direct_runtime::DirectNativeV3WeatherBinding {
@@ -2178,19 +2265,314 @@ impl DirectFrameExecutor {
         envelope: &crate::supplied_native_contract::SuppliedNativeDayEnvelope,
         biology_seal: &DirectSuppliedNativeAnnualBiology,
     ) -> Result<crate::direct_runtime::DirectVegetatedNativeDailyResult, DirectRuntimeError> {
+        if packet
+            .native_ground_day_input
+            .as_deref()
+            .is_some_and(|native| native.v4_transfer_capability.is_some() || native.inter_ofe_liquid_receipts.iter().any(|hour| !hour.is_empty()))
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v3.inter_ofe_receipt",
+            });
+        }
+        self.run_supplied_native_vegetated_daily_packet_at_lane(
+            frame,
+            packet,
+            envelope,
+            biology_seal,
+            0,
+            1,
+            "supplied_native_v3.topology",
+        )
+    }
+
+    /// Executes one member of the closed V4 pair.  The ordinary V3 wrapper
+    /// remains singleton; this route is available only on a constructor-bound
+    /// V4 frame and always uses its fixed two-lane topology.
+    pub fn run_supplied_native_v4_daily_packet(
+        &self,
+        frame: &mut DirectRunFrame,
+        packet: &DirectPublicationDayInput,
+        envelope: &crate::supplied_native_contract::SuppliedNativeDayEnvelope,
+        biology_seal: &DirectSuppliedNativeAnnualBiology,
+        lane_index: usize,
+    ) -> Result<crate::direct_runtime::DirectVegetatedNativeDailyResult, DirectRuntimeError> {
+        if !frame.is_closed_v4_connected() || frame.lanes.len() != 2 || lane_index >= 2 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v4.topology",
+            });
+        }
+        if lane_index == 0 {
+            if packet.native_ground_day_input.as_deref().is_some_and(|native| {
+                native.v4_transfer_capability.is_some()
+                    || native.inter_ofe_liquid_receipts.iter().any(|hour| !hour.is_empty())
+            }) {
+                return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.upstream_transfer" });
+            }
+        } else {
+            let native = packet.native_ground_day_input.as_deref().ok_or(
+                DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_capability" },
+            )?;
+            let capability = native.v4_transfer_capability.as_deref().ok_or(
+                DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_capability" },
+            )?;
+            let upper_owner = frame.lanes[0].native_ground_owner.as_ref().ok_or(
+                DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_capability" },
+            )?;
+            if capability.schema != "openwepp.native-inter-ofe-liquid-transfer" || capability.version != 1
+                || capability.run_id != frame.identity.run_id || capability.donor_lane != 0
+                || capability.receiver_lane != 1 || capability.day_index != native.identity.day_index
+                || capability.day_ordinal != u64::try_from(native.identity.day_index).ok().unwrap_or(u64::MAX)
+                || capability.day_interval_id != capability.day_ordinal.saturating_add(1)
+                || capability.receiver_area_m2.to_bits() != frame.lanes[lane_index].area_m2.to_bits()
+                || capability.receiver_source_id != native.source_id
+                || capability.receiver_provider_id != native.provider_id
+                || capability.receiver_tile_id != native.wb14.tile_id
+                || capability.receiver_area_id != native.area_id
+                || capability.donor_area_m2.to_bits() != frame.lanes[0].area_m2.to_bits()
+                || capability.donor_source_id != upper_owner.binding.source_id
+                || capability.donor_provider_id != upper_owner.binding.provider_id
+                || capability.donor_tile_id != upper_owner.binding.tile_id
+                || capability.donor_area_id != upper_owner.binding.area_id
+                || capability.donor_final_state.as_ref() != upper_owner.consumer.state()
+                || frame.lanes[0].native_daily_inventory.as_deref() != Some(capability.donor_inventory.as_ref())
+                || capability.calendar_date != native.identity.calendar_date
+                || capability.start_s.to_bits() != native.identity.start.as_seconds().to_bits()
+                || capability.end_s.to_bits() != native.identity.end.as_seconds().to_bits()
+                || native.inter_ofe_liquid_receipts.iter().any(|hour| hour.len() != 3)
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_capability" });
+            }
+            let ratio = capability.donor_area_m2 / capability.receiver_area_m2;
+            if !ratio.is_finite() || ratio <= 0.0 || capability.hours.iter().zip(&native.requests).zip(&native.inter_ofe_liquid_receipts).enumerate().any(|(hour_index, ((expected, request), actual))| {
+                let expected_values = [
+                    (crate::direct_runtime::DirectNativeGroundInterOfeLiquidComponent::Wb14Runoff, expected.wb14_mass.as_kg_m2() * ratio, expected.wb14_enthalpy.as_j_m2() * ratio, "wb14-runoff"),
+                    (crate::direct_runtime::DirectNativeGroundInterOfeLiquidComponent::TopSaturation, expected.top_mass.as_kg_m2() * ratio, expected.top_enthalpy.as_j_m2() * ratio, "top-saturation"),
+                    (crate::direct_runtime::DirectNativeGroundInterOfeLiquidComponent::Lateral, expected.lateral_mass.as_kg_m2() * ratio, expected.lateral_enthalpy.as_j_m2() * ratio, "lateral"),
+                ];
+                expected.hour_ordinal != u8::try_from(hour_index).unwrap_or(u8::MAX)
+                    || (expected.wb14_depth_m.as_meters() * 1000.0).to_bits() != expected.wb14_mass.as_kg_m2().to_bits()
+                    || (expected.top_depth_m.as_meters() * 1000.0).to_bits() != expected.top_mass.as_kg_m2().to_bits()
+                    || (expected.lateral_depth_m.as_meters() * 1000.0).to_bits() != expected.lateral_mass.as_kg_m2().to_bits()
+                    || expected.interval_id != request.interval.interval_id || actual.iter().zip(expected_values).any(|(receipt, (component, mass, enthalpy, label))|
+                    receipt.component != component
+                        || receipt.mass.as_kg_m2().to_bits() != mass.to_bits()
+                        || receipt.enthalpy.as_j_m2().to_bits() != enthalpy.to_bits()
+                        || receipt.receiver_lineage != format!("native-connected-v4:lane0-to-lane1:{label}:hour{hour_index}")
+                )
+            }) {
+                return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_receipt_custody" });
+            }
+        }
+        self.run_supplied_native_vegetated_daily_packet_at_lane(
+            frame,
+            packet,
+            envelope,
+            biology_seal,
+            lane_index,
+            2,
+            "supplied_native_v4.topology",
+        )
+    }
+
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The sealed edge-to-transfer custody transaction is intentionally contiguous."
+    )]
+    pub fn mint_v4_transfer_capability(
+        upper: &crate::direct_runtime::DirectVegetatedNativeDailyResult,
+        lower: &crate::direct_runtime::DirectNativeGroundHourlyDayInput,
+        receiver_area_m2: f64,
+    ) -> Result<crate::direct_runtime::DirectNativeV4TransferCapability, DirectRuntimeError> {
+        if upper.lane_id() != 0
+            || lower.identity.day_index != upper.day_index()
+            || lower.identity.calendar_date != upper.envelope().identity.utc_date
+            || !receiver_area_m2.is_finite()
+            || receiver_area_m2 <= 0.0
+            || !lower.inter_ofe_liquid_receipts.iter().all(Vec::is_empty)
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_capability" });
+        }
+        let hours = upper
+            .inventory()
+            .receipt_snapshots()
+            .enumerate()
+            .map(|(hour_ordinal, receipt)| {
+                let partition = receipt.wb14_partition();
+                let component = |sink: &'static str| -> Result<_, DirectRuntimeError> {
+                    let mut total_mass = 0.0;
+                    let mut total_enthalpy = 0.0;
+                    let mut total_depth = 0.0;
+                    let gross = receipt.gross_edges().collect::<Vec<_>>();
+                    let transport = receipt.transport_edges().collect::<Vec<_>>();
+                    let mut used = vec![false; transport.len()];
+                    for edge in gross {
+                        let crate::direct_runtime::DirectNativeGrossEdgeSnapshot::ExternalEgress {
+                            donor_layer, amount_m, sink: edge_sink,
+                        } = edge else { continue };
+                        if edge_sink != sink { continue; }
+                        let expected_mass = amount_m * 1000.0;
+                        let found = transport.iter().enumerate().find(|(index, edge)| {
+                            !used[*index]
+                                && v4_external_egress_edge_matches(
+                                    edge,
+                                    donor_layer,
+                                    sink,
+                                    expected_mass,
+                                )
+                        });
+                        let Some((index, edge)) = found else {
+                            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_edge_custody" });
+                        };
+                        used[index] = true;
+                        total_mass += edge.mass().as_kg_m2();
+                        total_enthalpy += edge.enthalpy().as_j_m2();
+                        total_depth += amount_m;
+                    }
+                    if !total_mass.is_finite() || total_mass < 0.0 || !total_enthalpy.is_finite() {
+                        return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_edge_custody" });
+                    }
+                    if (total_depth * 1000.0).to_bits() != total_mass.to_bits() {
+                        return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_depth_mass" });
+                    }
+                    Ok((
+                        openwepp_unit_boundary::WaterDepthMeters::try_new(total_depth).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_edge_custody" })?,
+                        openwepp_unit_boundary::AreaMass::try_new(total_mass).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_edge_custody" })?,
+                        openwepp_unit_boundary::AreaEnergy::try_new(total_enthalpy).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_edge_custody" })?,
+                    ))
+                };
+                let (top_depth, top_mass, top_enthalpy) = component("TopSaturation")?;
+                let (lateral_depth, lateral_mass, lateral_enthalpy) = component("Lateral")?;
+                if !partition.runoff_mass.as_kg_m2().is_finite()
+                    || partition.runoff_mass.as_kg_m2() < 0.0
+                    || !partition.runoff_energy.as_j_m2().is_finite()
+                    || (partition.runoff_depth_m.as_meters() * 1000.0).to_bits()
+                        != partition.runoff_mass.as_kg_m2().to_bits()
+                {
+                    return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_wb14_custody" });
+                }
+                Ok(crate::direct_runtime::DirectNativeV4TransferHour {
+                    hour_ordinal: u8::try_from(hour_ordinal).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_hour" })?,
+                    interval_id: receipt.request().interval.interval_id,
+                    wb14_depth_m: partition.runoff_depth_m,
+                    wb14_mass: partition.runoff_mass,
+                    wb14_enthalpy: partition.runoff_energy,
+                    top_depth_m: top_depth,
+                    top_mass,
+                    top_enthalpy,
+                    lateral_depth_m: lateral_depth,
+                    lateral_mass,
+                    lateral_enthalpy,
+                })
+            })
+            .collect::<Result<Vec<_>, _>>()?
+            .try_into()
+            .map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_hour_count" })?;
+        Ok(crate::direct_runtime::DirectNativeV4TransferCapability {
+            schema: "openwepp.native-inter-ofe-liquid-transfer",
+            version: 1,
+            run_id: upper.run_id(), donor_lane: 0, receiver_lane: 1,
+            day_index: upper.day_index(), day_ordinal: upper.envelope().identity.day_ordinal,
+            day_interval_id: upper.envelope().identity.day_interval_id,
+            donor_area_m2: upper.area_m2(), receiver_area_m2,
+            donor_source_id: upper.packet().source_id.clone(),
+            donor_provider_id: upper.packet().provider_id.clone(),
+            donor_tile_id: upper.packet().wb14.tile_id.clone(),
+            donor_area_id: upper.packet().area_id.clone(),
+            receiver_source_id: lower.source_id.clone(),
+            receiver_provider_id: lower.provider_id.clone(),
+            receiver_tile_id: lower.wb14.tile_id.clone(),
+            receiver_area_id: lower.area_id.clone(),
+            calendar_date: lower.identity.calendar_date.clone(),
+            start_s: lower.identity.start.as_seconds(),
+            end_s: lower.identity.end.as_seconds(),
+            donor_final_state: Box::new(upper.inventory().final_state().clone()),
+            donor_inventory: Box::new(upper.inventory().clone()),
+            hours,
+        })
+    }
+
+    /// Materialize exactly the sealed donor result on the receiver basis.
+    /// The caller receives no constructor for a V4 receipt; any later packet
+    /// alteration is rejected again by `run_supplied_native_v4_daily_packet`.
+    pub fn materialize_v4_transfer_receipts(
+        capability: &crate::direct_runtime::DirectNativeV4TransferCapability,
+        lower: &mut crate::direct_runtime::DirectNativeGroundHourlyDayInput,
+    ) -> Result<(), DirectRuntimeError> {
+        if lower.source_id != capability.receiver_source_id
+            || lower.provider_id != capability.receiver_provider_id
+            || lower.wb14.tile_id != capability.receiver_tile_id
+            || lower.area_id != capability.receiver_area_id
+            || lower.identity.calendar_date != capability.calendar_date
+            || lower.identity.day_index != capability.day_index
+            || lower.identity.start.as_seconds().to_bits() != capability.start_s.to_bits()
+            || lower.identity.end.as_seconds().to_bits() != capability.end_s.to_bits()
+            || !lower.inter_ofe_liquid_receipts.iter().all(Vec::is_empty)
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_capability" });
+        }
+        let ratio = capability.donor_area_m2 / capability.receiver_area_m2;
+        if !ratio.is_finite() || ratio <= 0.0 {
+            return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.area_ratio" });
+        }
+        let mut staged = std::array::from_fn(|_| Vec::with_capacity(3));
+        for (hour_index, (hour, request)) in capability.hours.iter().zip(&lower.requests).enumerate() {
+            if hour.interval_id != request.interval.interval_id {
+                return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_hour" });
+            }
+            for (component, mass, enthalpy, label) in [
+                (crate::direct_runtime::DirectNativeGroundInterOfeLiquidComponent::Wb14Runoff, hour.wb14_mass, hour.wb14_enthalpy, "wb14-runoff"),
+                (crate::direct_runtime::DirectNativeGroundInterOfeLiquidComponent::TopSaturation, hour.top_mass, hour.top_enthalpy, "top-saturation"),
+                (crate::direct_runtime::DirectNativeGroundInterOfeLiquidComponent::Lateral, hour.lateral_mass, hour.lateral_enthalpy, "lateral"),
+            ] {
+                let mass = mass.as_kg_m2() * ratio;
+                let enthalpy = enthalpy.as_j_m2() * ratio;
+                staged[hour_index].push(
+                    crate::direct_runtime::DirectNativeGroundInterOfeLiquidReceipt {
+                        component,
+                        mass: openwepp_unit_boundary::AreaMass::try_new(mass).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_receiver_basis" })?,
+                        enthalpy: openwepp_unit_boundary::AreaEnergy::try_new(enthalpy).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.transfer_receiver_basis" })?,
+                        receiver_lineage: format!("native-connected-v4:lane0-to-lane1:{label}:hour{hour_index}"),
+                    },
+                );
+            }
+        }
+        // All 24×3 conversions and identities are complete before the caller
+        // packet receives any receipt; a late failure cannot leave a partial
+        // lower candidate behind.
+        lower.inter_ofe_liquid_receipts = staged;
+        Ok(())
+    }
+
+    /// Shared private lane implementation for the fixed V3 and V4 wrappers.
+    #[allow(
+        clippy::too_many_lines,
+        clippy::too_many_arguments,
+        reason = "The shared V3/V4 lane transaction keeps topology witnesses explicit."
+    )]
+    fn run_supplied_native_vegetated_daily_packet_at_lane(
+        &self,
+        frame: &mut DirectRunFrame,
+        packet: &DirectPublicationDayInput,
+        envelope: &crate::supplied_native_contract::SuppliedNativeDayEnvelope,
+        biology_seal: &DirectSuppliedNativeAnnualBiology,
+        lane_index: usize,
+        expected_lane_count: usize,
+        topology_field: &'static str,
+    ) -> Result<crate::direct_runtime::DirectVegetatedNativeDailyResult, DirectRuntimeError> {
         if self.mode != DirectExecutorMode::ProductionDirect
-            || frame.lanes.len() != 1
+            || frame.lanes.len() != expected_lane_count
+            || lane_index >= frame.lanes.len()
             || frame.laned_active.is_some()
         {
             return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "supplied_native_v3.topology",
+                field: topology_field,
             });
         }
         if biology_seal.run_id != frame.identity.run_id
-            || biology_seal.lane_index != 0
-            || biology_seal.inputs.state_before != *frame.lanes[0].plant_growth_state
+            || biology_seal.lane_index != lane_index
+            || biology_seal.inputs.state_before != *frame.lanes[lane_index].plant_growth_state
             || biology_seal.inputs.water_stress.to_bits()
-                != frame.lanes[0].plant_water_stress.to_bits()
+                != frame.lanes[lane_index].plant_water_stress.to_bits()
             || biology_seal.biology.state_before() != biology_seal.inputs.state_before
             || biology_seal.biology.water_stress().to_bits()
                 != biology_seal.inputs.water_stress.to_bits()
@@ -2199,7 +2581,7 @@ impl DirectFrameExecutor {
                 field: "supplied_native_v3.annual_biology_binding",
             });
         }
-        if frame.native_initial_biology_receipt(0) != Some(&biology_seal.receipt) {
+        if frame.native_initial_biology_receipt(lane_index) != Some(&biology_seal.receipt) {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: "supplied_native_v3.management_receipt",
             });
@@ -2293,7 +2675,7 @@ impl DirectFrameExecutor {
                     field: "supplied_native_v3.day_cursor",
                 });
             }
-            let mut day_frame = frame.seed_day_frame(0, day_index)?;
+            let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
             Self::apply_publication_day_input(&mut day_frame, packet)?;
             let (temperature_max_c, temperature_min_c) =
                 biology_seal.material_temperature_bounds_c();
@@ -2436,7 +2818,7 @@ impl DirectFrameExecutor {
             day_frame.annual_growth = biology_seal.biology.into_native_owner_state();
             let mut counters = DirectExecutionCounters::default();
             Self::run_day_spans_hydrology(&mut day_frame, &mut counters, None)
-                .map_err(|source| Self::day_execution_failure(&day_frame, 0, day_index, &source))?;
+                .map_err(|source| Self::day_execution_failure(&day_frame, lane_index, day_index, &source))?;
             let inventory = day_frame.native_daily_inventory.clone().ok_or(
                 DirectRuntimeError::MissingDirectUpstream {
                     upstream: "supplied native v3 daily inventory",
@@ -2469,9 +2851,9 @@ impl DirectFrameExecutor {
             frame.commit_day_frame(&day_frame)?;
             Ok(crate::direct_runtime::DirectVegetatedNativeDailyResult {
                 run_id: frame.identity.run_id,
-                lane_id: 0,
+                lane_id: u32::try_from(lane_index).map_err(|_| DirectRuntimeError::LaneIdOverflow { lane_index })?,
                 day_index,
-                area_m2: frame.lanes[0].area_m2,
+                area_m2: frame.lanes[lane_index].area_m2,
                 envelope: envelope.clone(),
                 packet: supplied.clone(),
                 biology: biology_seal.biology,
@@ -5061,6 +5443,20 @@ impl DirectFrameExecutor {
                     field: "native_ground.floor_drain_energy",
                 })?,
             };
+            // The native receiver pools all same-support arrivals before its
+            // single chronological WB14 segment.  Local precipitation remains
+            // solely in `rain`; upstream components are separate hydraulic
+            // receipts carrying their sealed donor enthalpy.
+            let inter_ofe_runon_mass = packet.inter_ofe_liquid_receipts[hour]
+                .iter()
+                .map(|incoming| incoming.mass.as_kg_m2())
+                .sum::<f64>();
+            let inter_ofe_runon_energy = packet.inter_ofe_liquid_receipts[hour]
+                .iter()
+                .map(|incoming| incoming.enthalpy.as_j_m2())
+                .sum::<f64>();
+            let inter_ofe_receipts = packet.inter_ofe_liquid_receipts[hour].iter().map(|incoming| NativeWb14ReadbackInterOfeReceipt { source_lineage: &incoming.receiver_lineage, mass: incoming.mass, energy: incoming.enthalpy }).collect::<Vec<_>>();
+            let wb14_receipts = native_wb14_ordered_receipts(&receipt, &inter_ofe_receipts, "native_ground_day_input.inter_ofe_liquid_receipt", "native_ground_day_input.inter_ofe_liquid_receipt")?;
             let (next_wb14, wb14_hour) = wb14.propose_hour(
                 Binding {
                     provider: packet.provider_id.clone(),
@@ -5070,7 +5466,7 @@ impl DirectFrameExecutor {
                     receiver_lineage: witness.receiver_lineage.clone(),
                 },
                 hour,
-                vec![receipt],
+                wb14_receipts,
             )?;
             let native_ingress_m = openwepp_unit_boundary::WaterDepthMeters::try_new(
                 wb14_hour.infiltration.as_meters() + wb14_hour.retention.as_meters(),
@@ -5111,6 +5507,16 @@ impl DirectFrameExecutor {
                     }
                 })?,
                 wb14_ingress_energy,
+                inter_ofe_runon_mass: AreaMass::try_new(inter_ofe_runon_mass).map_err(|_| {
+                    DirectRuntimeError::DirectDomainViolation {
+                        field: "native_transport.inter_ofe_runon_mass",
+                    }
+                })?,
+                inter_ofe_runon_energy: AreaEnergy::try_new(inter_ofe_runon_energy).map_err(|_| {
+                    DirectRuntimeError::DirectDomainViolation {
+                        field: "native_transport.inter_ofe_runon_energy",
+                    }
+                })?,
                 wb14_infiltration_mass: AreaMass::try_new(
                     wb14_hour.infiltration.as_meters() * 1000.0,
                 )
@@ -5124,6 +5530,7 @@ impl DirectFrameExecutor {
                     })?,
                 wb14_retention_energy: wb14_hour.retention_energy,
                 recorder_ingress_mass,
+                wb14_runoff_depth_m: wb14_hour.runoff,
                 wb14_runoff_mass: AreaMass::try_new(wb14_hour.runoff.as_meters() * 1000.0)
                     .map_err(|_| DirectRuntimeError::DirectDomainViolation {
                         field: "native_transport.wb14_runoff_mass",
@@ -5383,6 +5790,53 @@ mod cqr_executor_tests {
     use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
     use sha2::Digest;
 
+    #[test]
+    fn v4_external_egress_matcher_rejects_equal_mass_wrong_source_identity() {
+        let mass = AreaMass::try_new(2.0).expect("positive mass");
+        let enthalpy = AreaEnergy::try_new(6.0).expect("finite enthalpy");
+        let receipt = crate::native_ground::hourly_transport::HourlySoilTransportEdgeReceipt {
+            transfer: crate::NativeGroundLiquidTransfer::ExternalEgress {
+                donor_layer: 1,
+                donor_lineage: "soil-layer:1".to_owned(),
+                receiver_lineage: "native-hydraulic-TopSaturation".to_owned(),
+                mass,
+            },
+            mass,
+            enthalpy,
+            donor_debit_mass: Some(mass),
+            receiver_credit_mass: None,
+            donor_debit_enthalpy: Some(enthalpy),
+            receiver_credit_enthalpy: None,
+        };
+        let snapshot = crate::direct_runtime::DirectNativeTransportEdgeSnapshot { edge: &receipt };
+        assert!(v4_external_egress_edge_matches(&snapshot, 1, "TopSaturation", 2.0));
+        for transfer in [
+            crate::NativeGroundLiquidTransfer::ExternalEgress {
+                donor_layer: 0,
+                donor_lineage: "soil-layer:0".to_owned(),
+                receiver_lineage: "native-hydraulic-TopSaturation".to_owned(),
+                mass,
+            },
+            crate::NativeGroundLiquidTransfer::ExternalEgress {
+                donor_layer: 1,
+                donor_lineage: "foreign-layer".to_owned(),
+                receiver_lineage: "native-hydraulic-TopSaturation".to_owned(),
+                mass,
+            },
+            crate::NativeGroundLiquidTransfer::ExternalEgress {
+                donor_layer: 1,
+                donor_lineage: "soil-layer:1".to_owned(),
+                receiver_lineage: "native-hydraulic-Lateral".to_owned(),
+                mass,
+            },
+        ] {
+            let mut wrong = receipt.clone();
+            wrong.transfer = transfer;
+            let snapshot = crate::direct_runtime::DirectNativeTransportEdgeSnapshot { edge: &wrong };
+            assert!(!v4_external_egress_edge_matches(&snapshot, 1, "TopSaturation", 2.0));
+        }
+    }
+
     fn native_parameters() -> NativeGroundParameters {
         NativeGroundParameters {
             litter_depth_m: 0.02,
@@ -5520,6 +5974,8 @@ mod cqr_executor_tests {
             area_id: "qualified-area".to_string(),
             requests: hours.clone().map(|(request, _)| request),
             rain_receipts: hours.map(|(_, rain)| rain),
+            inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+            v4_transfer_capability: None,
             wb14: DirectNativeGroundWb14Witness {
                 identity: crate::direct_runtime::DirectNativeGroundDayIdentity {
                     source_id: "qualified-native-source".to_string(),

@@ -1,0 +1,6 @@
+TARGET   SOURCE                    FSTYPE OPTIONS
+/workdir /dev/mapper/workdir_crypt ext4   rw,relatime,stripe=64
+TARGET SOURCE                FSTYPE OPTIONS
+/tmp   /dev/mapper/tmp_crypt ext4   rw,nosuid,nodev,relatime,stripe=64
+TARGET SOURCE                            FSTYPE OPTIONS
+/      /dev/mapper/ubuntu--vg-ubuntu--lv ext4   rw,relatime

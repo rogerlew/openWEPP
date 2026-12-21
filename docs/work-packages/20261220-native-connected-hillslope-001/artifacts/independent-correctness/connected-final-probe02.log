@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/independent-correctness/connected-final-reconstruction.py", line 748, in <module>
+    main()
+  File "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/independent-correctness/connected-final-reconstruction.py", line 571, in main
+    pair, raw = audit_pair(
+                ^^^^^^^^^^^
+  File "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/independent-correctness/connected-final-reconstruction.py", line 466, in audit_pair
+    raise AssertionError(f"{path}: whole hillslope budget")
+AssertionError: docs/work-packages/20261220-native-connected-hillslope-001/artifacts/connected-cli-02/native-days/2026122001/connected-pair/day-2.json: whole hillslope budget

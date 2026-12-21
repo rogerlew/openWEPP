@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/workdir/.cache/openwepp/connected-20261220-baseline/release/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/baseline/singleton-rejection",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/baseline/singleton-rejection/output",
+    "--policy",
+    "compat"
+  ],
+  "utc": "2026-12-21T05:02:33.305748+00:00",
+  "exit": 1,
+  "wall_seconds": 0.0019148020073771477,
+  "mutation": "V3 lane.lane_id 0 -> 1; all other supplied values unchanged",
+  "stderr": "CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.schema: supplied_native_v3.header\n"
+}

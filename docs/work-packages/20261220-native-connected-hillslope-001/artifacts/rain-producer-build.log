@@ -1,0 +1,48 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-connected-inputs’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-connected-inputs': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/connected-inputs
+  scratch: /tmp/openwepp-roger-connected-inputs
+  cache:   /workdir/.cache/openwepp
+error[E0599]: no function or associated item named `from_kg_m2` found for struct `AreaMass` in the current scope
+   --> docs/work-packages/20261220-native-connected-hillslope-001/artifacts/rain-producer.rs:15:25
+    |
+ 15 |         mass: AreaMass::from_kg_m2(number(3)?).map_err(|e| e.to_string())?,
+    |                         ^^^^^^^^^^ function or associated item not found in `AreaMass`
+    |
+note: if you're trying to build a new `AreaMass`, consider using `AreaMass::try_new` which returns `Result<AreaMass, BoundaryError>`
+   --> crates/openwepp-unit-boundary/src/lib.rs:913:5
+    |
+913 |     pub fn try_new(value_kg_m2: f64) -> Result<Self, BoundaryError> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: there is a method `as_kg_m2` with a similar name, but with different arguments
+   --> crates/openwepp-unit-boundary/src/lib.rs:920:5
+    |
+920 |     pub const fn as_kg_m2(self) -> f64 {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no function or associated item named `from_kelvin` found for struct `TemperatureKelvin` in the current scope
+   --> docs/work-packages/20261220-native-connected-hillslope-001/artifacts/rain-producer.rs:16:45
+    |
+ 16 |         air_temperature: TemperatureKelvin::from_kelvin(number(1)?).map_err(|e| e.to_string())?,
+    |                                             ^^^^^^^^^^^ function or associated item not found in `TemperatureKelvin`
+    |
+note: if you're trying to build a new `TemperatureKelvin` consider using one of the following associated functions:
+      TemperatureKelvin::try_new
+      TemperatureKelvin::from_celsius
+   --> crates/openwepp-unit-boundary/src/lib.rs:879:5
+    |
+879 |     pub fn try_new(value_k: f64) -> Result<Self, BoundaryError> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+892 |     pub fn from_celsius(value_c: TemperatureCelsius) -> Result<Self, BoundaryError> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: there is a method `as_kelvin` with a similar name, but with different arguments
+   --> crates/openwepp-unit-boundary/src/lib.rs:898:5
+    |
+898 |     pub const fn as_kelvin(self) -> f64 {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0599`.

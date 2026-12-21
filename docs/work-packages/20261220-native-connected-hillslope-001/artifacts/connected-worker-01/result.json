@@ -1,0 +1,47 @@
+{
+  "status": "execution only; scientific acceptance requires independent audit",
+  "argv": [
+    "/workdir/.cache/openwepp/connected-20261220-connected-probe-01/open_wepp_runner",
+    "run-hillslope",
+    "--hillslope-binary",
+    "/workdir/.cache/openwepp/connected-20261220-connected-probe-01/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/connected-worker-01",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/connected-worker-01/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-connected-20261220",
+  "inputs": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "binary": "/workdir/.cache/openwepp/connected-20261220-connected-probe-01/openwepp-cli-hill",
+  "binary_sha256_before": "0ac9da95c98a543b144a8ee2be5e069270e8010c0c82af2c205ec117a4ecb40a",
+  "worker": "/workdir/.cache/openwepp/connected-20261220-connected-probe-01/open_wepp_runner",
+  "worker_sha256_before": "3b3e7f0ff32433e186c60b8b1a62f707b2c82dfb6f9d68e6a5ed4f179f0b1056",
+  "build_record": "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/numerical-validation/release-connected-probe-01/build-record.json",
+  "build_record_sha256": "8bfa651c4f25070fc1d1e900c6f9081c9b782f4866a188f2d3cf0609694886bd",
+  "driver_sha256": "a9f1d5845f24732b93bb6fdf613b712ebe3e6dbcebfdc02b09a25e945ae1260f",
+  "start_utc": "2026-12-21T07:56:56.368777+00:00",
+  "exit": 0,
+  "wall_seconds": 5.940403137996327,
+  "user_cpu_seconds": 5.878473,
+  "system_cpu_seconds": 0.044095999999999996,
+  "end_utc": "2026-12-21T07:57:02.309320+00:00",
+  "binary_sha256_after": "0ac9da95c98a543b144a8ee2be5e069270e8010c0c82af2c205ec117a4ecb40a",
+  "worker_sha256_after": "3b3e7f0ff32433e186c60b8b1a62f707b2c82dfb6f9d68e6a5ed4f179f0b1056",
+  "input_sha256_after": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "public_output_sha256": {
+    "native-days/2026122001/connected-pair/day-1.json": "fb2314854ada0e4baae0ead1a5bf05e3c2de9f924e31bf5019cd605ef50b29e2",
+    "native-days/2026122001/connected-pair/day-2.json": "db763c8f28a70610aa6686810cd4b9b2dde75625eb771248753a266421189927",
+    "output/openwepp_hillslope_run_manifest.json": "c7bd9f02d588b920823e0d9fd4c3f66c4e9259476554252d32b4b0dddfad4712"
+  },
+  "execution_identity_unchanged": true
+}

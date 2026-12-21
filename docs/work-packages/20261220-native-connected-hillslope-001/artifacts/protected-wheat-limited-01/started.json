@@ -1,0 +1,27 @@
+{
+  "status": "execution only; scientific acceptance requires independent audit",
+  "argv": [
+    "/workdir/.cache/openwepp/connected-20261220-connected-probe-01/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/protected-wheat-limited-01",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/protected-wheat-limited-01/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-connected-20261220",
+  "inputs": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+  },
+  "binary": "/workdir/.cache/openwepp/connected-20261220-connected-probe-01/openwepp-cli-hill",
+  "binary_sha256_before": "0ac9da95c98a543b144a8ee2be5e069270e8010c0c82af2c205ec117a4ecb40a",
+  "worker": null,
+  "worker_sha256_before": null,
+  "build_record": "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/numerical-validation/release-connected-probe-01/build-record.json",
+  "build_record_sha256": "8bfa651c4f25070fc1d1e900c6f9081c9b782f4866a188f2d3cf0609694886bd",
+  "driver_sha256": "a9f1d5845f24732b93bb6fdf613b712ebe3e6dbcebfdc02b09a25e945ae1260f",
+  "start_utc": "2026-12-21T08:45:12.515552+00:00"
+}

@@ -294,6 +294,7 @@ struct NativeDailySinkContext<'a> {
     inward_snow: Option<&'a [(f64, f64); 24]>,
     energy_scope: DailyEnergyScope,
     material_product_enthalpy_out_j_m2: Option<f64>,
+    connected_lane: bool,
 }
 
 macro_rules! v3_phase_values {
@@ -351,6 +352,22 @@ pub fn render_native_daily_sink(
 pub fn render_native_vegetated_daily_sink_v5(
     result: &DirectVegetatedNativeDailyResult,
 ) -> Result<Vec<u8>, NativeDailySinkError> {
+    render_native_vegetated_daily_sink_v5_inner(result, false)
+}
+
+pub fn render_native_connected_vegetated_lane_body(
+    result: &DirectVegetatedNativeDailyResult,
+) -> Result<Vec<u8>, NativeDailySinkError> {
+    render_native_vegetated_daily_sink_v6_inner(result, true)
+}
+
+fn render_native_vegetated_daily_sink_v5_inner(
+    result: &DirectVegetatedNativeDailyResult,
+    connected_lane: bool,
+) -> Result<Vec<u8>, NativeDailySinkError> {
+    if connected_lane && result.lane_id() > 1 {
+        return bad("native_connected_lane.identity");
+    }
     let inventory = result.inventory();
     let packet = result.packet();
     if packet.identity.day_index != result.day_index() {
@@ -379,6 +396,7 @@ pub fn render_native_vegetated_daily_sink_v5(
             inward_snow: None,
             energy_scope: DailyEnergyScope::Separate,
             material_product_enthalpy_out_j_m2: Some(q),
+            connected_lane,
         },
     )?;
     let plant_credits = result.plant_egress();
@@ -416,7 +434,14 @@ pub fn render_native_vegetated_daily_sink_v5(
 pub fn render_native_vegetated_daily_sink_v6(
     result: &DirectVegetatedNativeDailyResult,
 ) -> Result<Vec<u8>, NativeDailySinkError> {
-    let v5 = render_native_vegetated_daily_sink_v5(result)?;
+    render_native_vegetated_daily_sink_v6_inner(result, false)
+}
+
+fn render_native_vegetated_daily_sink_v6_inner(
+    result: &DirectVegetatedNativeDailyResult,
+    connected_lane: bool,
+) -> Result<Vec<u8>, NativeDailySinkError> {
+    let v5 = render_native_vegetated_daily_sink_v5_inner(result, connected_lane)?;
     let mut value: serde_json::Value =
         serde_json::from_slice(&v5).map_err(|_| NativeDailySinkError::Serialize)?;
     let inventory = result.inventory();
@@ -482,7 +507,29 @@ pub fn render_native_vegetated_daily_sink_v6(
     let top = value
         .as_object_mut()
         .ok_or(NativeDailySinkError::Serialize)?;
-    top.insert("version".to_owned(), serde_json::json!(6));
+    if connected_lane {
+        top.insert(
+            "schema".to_owned(),
+            serde_json::json!("openwepp.native-connected-lane"),
+        );
+        top.insert("version".to_owned(), serde_json::json!(1));
+        let imports = result.packet().inter_ofe_liquid_receipts.iter().enumerate().map(|(hour, receipts)| {
+            serde_json::json!({"hour_ordinal":hour,"interval_id":result.packet().requests[hour].interval.interval_id,"components":receipts.iter().map(|receipt| {
+                let component = match receipt.component {
+                    openwepp_hillslope_orchestrator::DirectNativeGroundInterOfeLiquidComponent::Wb14Runoff => "wb14_runoff",
+                    openwepp_hillslope_orchestrator::DirectNativeGroundInterOfeLiquidComponent::TopSaturation => "top_saturation",
+                    openwepp_hillslope_orchestrator::DirectNativeGroundInterOfeLiquidComponent::Lateral => "lateral",
+                };
+                serde_json::json!({"component":component,"mass_kg_m2":receipt.mass.as_kg_m2(),"enthalpy_j_m2":receipt.enthalpy.as_j_m2(),"receiver_lineage":receipt.receiver_lineage})
+            }).collect::<Vec<_>>()})
+        }).collect::<Vec<_>>();
+        top.insert(
+            "inter_ofe_liquid_receipts".to_owned(),
+            serde_json::Value::Array(imports),
+        );
+    } else {
+        top.insert("version".to_owned(), serde_json::json!(6));
+    }
     top.insert("hydraulic_witness".to_owned(), serde_json::json!({"hours":hours,"uptake":uptake.ok_or(NativeDailySinkError::Invalid{field:"native_daily_v6.uptake"})?}));
     serde_json::to_vec(&value).map_err(|_| NativeDailySinkError::Serialize)
 }
@@ -647,8 +694,9 @@ fn accumulate_native_daily_sink(
         inward_snow,
         energy_scope,
         material_product_enthalpy_out_j_m2,
+        connected_lane,
     } = context;
-    if lane_id != 0 || inventory.receipt_count() != 24 {
+    if (!connected_lane && lane_id != 0) || inventory.receipt_count() != 24 {
         return bad("native_daily.cardinality");
     }
     if let Some(inward) = inward_snow {
@@ -698,10 +746,17 @@ fn accumulate_native_daily_sink(
         {
             return bad("native_daily.inward_snow_drain_pair");
         }
+        // The native inventory has already closure-validated `l` as the raw
+        // adaptive thermal integral.  Publication deliberately substitutes
+        // only the sealed supplied-rain custody fields before accumulating
+        // public/authenticated totals, avoiding a rounded add/subtract rebase.
+        let mut public_ledger = l.clone();
+        public_ledger.rain_mass_in = rain.mass_kg_m2;
+        public_ledger.rain_energy_in = rain.enthalpy_j_m2;
         add(
             &mut a,
             &mut sc,
-            l,
+            &public_ledger,
             rr,
             allow_snow_contact,
             contact_scales.map_or(rr.snow_contact_out.abs(), |scales| scales[h]),
@@ -771,13 +826,13 @@ fn accumulate_native_daily_sink(
                 liquid_out_kg_m2: l.liquid_out,
                 ice_in_kg_m2: l.ice_in,
                 ice_out_kg_m2: l.ice_out,
-                rain_mass_in_kg_m2: l.rain_mass_in,
+                rain_mass_in_kg_m2: rain.mass_kg_m2,
                 drain_mass_out_kg_m2: l.drain_mass_out,
                 liquid_energy_in_j_m2: l.liquid_energy_in,
                 liquid_energy_out_j_m2: l.liquid_energy_out,
                 ice_energy_in_j_m2: l.ice_energy_in,
                 ice_energy_out_j_m2: l.ice_energy_out,
-                rain_energy_in_j_m2: l.rain_energy_in,
+                rain_energy_in_j_m2: rain.enthalpy_j_m2,
                 drain_energy_out_j_m2: l.drain_energy_out,
                 vapor_energy_in_j_m2: l.vapor_energy_in,
                 vapor_energy_out_j_m2: l.vapor_energy_out,
@@ -882,6 +937,7 @@ fn render_native_daily_sink_inner(
             inward_snow,
             energy_scope,
             material_product_enthalpy_out_j_m2: None,
+            connected_lane: false,
         },
     )?;
     serde_json::to_vec(&Sink {
@@ -2869,7 +2925,11 @@ fn wb(
         w.retention_energy.as_j_m2(),
         w.runoff_energy.as_j_m2(),
     );
-    for x in [im, inf, ret, run, ih, infh, reth, runh] {
+    let (runon_m, runon_h) = (
+        w.inter_ofe_runon_mass.as_kg_m2(),
+        w.inter_ofe_runon_energy.as_j_m2(),
+    );
+    for x in [im, inf, ret, run, ih, infh, reth, runh, runon_m, runon_h] {
         finite(x)?;
     }
     if (im - inf - ret).abs() > 1e-9 + 1e-8 * (im.abs() + inf.abs() + ret.abs())
@@ -2879,10 +2939,10 @@ fn wb(
             field: "wb14_ingress",
         });
     }
-    if (l.drain_mass_out - im - run).abs()
-        > 1e-9 + 1e-8 * (l.drain_mass_out.abs() + im.abs() + run.abs())
-        || (l.drain_energy_out - ih - runh).abs()
-            > 1e-6 + 1e-8 * (l.drain_energy_out.abs() + ih.abs() + runh.abs())
+    if (l.drain_mass_out + runon_m - im - run).abs()
+        > 1e-9 + 1e-8 * (l.drain_mass_out.abs() + runon_m.abs() + im.abs() + run.abs())
+        || (l.drain_energy_out + runon_h - ih - runh).abs()
+            > 1e-6 + 1e-8 * (l.drain_energy_out.abs() + runon_h.abs() + ih.abs() + runh.abs())
     {
         return Err(NativeDailySinkError::Closure {
             field: "wb14_floor",
@@ -3015,7 +3075,7 @@ mod tests {
         NativeGroundCommonNodeIntegralsReport, NativeGroundCommonNodeStateReport,
         NativeGroundLedger, NativeGroundLitter, NativeGroundSoilLayer, NativeGroundState,
     };
-    use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+    use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin, WaterDepthMeters};
 
     use super::{
         Auth, Litter, NativeDailySinkError, PhaseClosure, Scales, Soil, State, add, closure,
@@ -3120,10 +3180,13 @@ mod tests {
             DirectNativeWb14PartitionSnapshot {
                 ingress_mass: mass(10.0),
                 ingress_energy: energy(100.0),
+                inter_ofe_runon_mass: mass(0.0),
+                inter_ofe_runon_energy: energy(0.0),
                 infiltration_mass: mass(6.0),
                 infiltration_energy: energy(60.0),
                 retention_mass: mass(4.0),
                 retention_energy: energy(40.0),
+                runoff_depth_m: WaterDepthMeters::try_new(0.002).expect("finite test depth"),
                 runoff_mass: mass(2.0),
                 runoff_energy: energy(20.0),
             },

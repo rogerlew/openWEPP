@@ -1,0 +1,37 @@
+{
+  "status": "execution only; scientific acceptance requires independent audit",
+  "argv": [
+    "/workdir/.cache/openwepp/connected-20261220-numerical-probe-01/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/wet-upper-correction-01",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/wet-upper-correction-01/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-connected-20261220",
+  "inputs": {
+    "case.run": "c74c41415b0e4368148cafa49079b72ac4264c7db2c695464ac4a56754d59550",
+    "input.json": "43d0ac79f126f2e07e6b18582a5e1f83fed89956ffdad24f5431137605b95fc3"
+  },
+  "binary": "/workdir/.cache/openwepp/connected-20261220-numerical-probe-01/openwepp-cli-hill",
+  "binary_sha256_before": "8942ad783391a90d14b4620ee17efb73d8f97dcecb5a577fa826396786ec87a5",
+  "build_record": "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/numerical-validation/release-probe-01/build-record.json",
+  "build_record_sha256": "bcbf7421fa79ba7e459a95e0f8f2d57bfd6b6bfa5f2b1c9acccfc32242e26b6d",
+  "driver_sha256": "512ec5d76a85774cd50bfb5a4b69d969097fc7be88d64b570479edabf1336f27",
+  "start_utc": "2026-12-21T06:18:13.979743+00:00",
+  "exit": 1,
+  "wall_seconds": 2.7574052429990843,
+  "user_cpu_seconds": 2.754218,
+  "system_cpu_seconds": 0.0020000000000000018,
+  "end_utc": "2026-12-21T06:18:16.737329+00:00",
+  "binary_sha256_after": "8942ad783391a90d14b4620ee17efb73d8f97dcecb5a577fa826396786ec87a5",
+  "input_sha256_after": {
+    "case.run": "c74c41415b0e4368148cafa49079b72ac4264c7db2c695464ac4a56754d59550",
+    "input.json": "43d0ac79f126f2e07e6b18582a5e1f83fed89956ffdad24f5431137605b95fc3"
+  },
+  "public_output_sha256": {},
+  "execution_identity_unchanged": true
+}

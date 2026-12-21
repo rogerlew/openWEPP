@@ -1,0 +1,22 @@
+{
+  "binary_sha256": "0ac9da95c98a543b144a8ee2be5e069270e8010c0c82af2c205ec117a4ecb40a",
+  "allowed_final_manifest_differences": [
+    "argv",
+    "invoked_utc",
+    "run-root prefix in paths"
+  ],
+  "results": [
+    {
+      "kind": "dry",
+      "daily_bytes_equal": true,
+      "day1_untouched": true,
+      "completion": true
+    },
+    {
+      "kind": "snow",
+      "daily_bytes_equal": true,
+      "day1_untouched": true,
+      "completion": true
+    }
+  ]
+}

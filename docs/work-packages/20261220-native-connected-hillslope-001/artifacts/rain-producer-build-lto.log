@@ -1,0 +1,6 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-connected-inputs’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-connected-inputs': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/connected-inputs
+  scratch: /tmp/openwepp-roger-connected-inputs
+  cache:   /workdir/.cache/openwepp

@@ -1,0 +1,46 @@
+[
+  {
+    "day": 1,
+    "cli_sha256": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+    "worker_sha256": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+    "entrypoint_bytes_equal": true,
+    "lanes": [
+      {
+        "lane": 0,
+        "probe01_shared_field_differences": [],
+        "new_fields": [
+          "inter_ofe_liquid_receipts"
+        ]
+      },
+      {
+        "lane": 1,
+        "probe01_shared_field_differences": [],
+        "new_fields": [
+          "inter_ofe_liquid_receipts"
+        ]
+      }
+    ]
+  },
+  {
+    "day": 2,
+    "cli_sha256": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112",
+    "worker_sha256": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112",
+    "entrypoint_bytes_equal": true,
+    "lanes": [
+      {
+        "lane": 0,
+        "probe01_shared_field_differences": [],
+        "new_fields": [
+          "inter_ofe_liquid_receipts"
+        ]
+      },
+      {
+        "lane": 1,
+        "probe01_shared_field_differences": [],
+        "new_fields": [
+          "inter_ofe_liquid_receipts"
+        ]
+      }
+    ]
+  }
+]

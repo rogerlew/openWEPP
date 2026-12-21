@@ -1,0 +1,47 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.31s
+────────────
+ Nextest run ID 938faad0-cda9-4ec1-b4d4-f2888f4078cf with nextest profile: default
+    Starting 1 test across 14 binaries (480 tests skipped)
+        FAIL [   0.229s] (1/1) openwepp-runner hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 394 filtered out; finished in 0.22s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons' (1052399) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3667:13:
+    prepared typed V4 poison 4 reaches factory field supplied_native_v4.constructor: Direct(InvalidLaneTopology { lane_index: 1, lane_id: 0, upstream_lane_id: 1, downstream_lane_id: 0 })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.230s] 1 test run: 0 passed, 1 failed, 480 skipped
+        FAIL [   0.229s] (1/1) openwepp-runner hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 394 filtered out; finished in 0.22s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons' (1052399) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3667:13:
+    prepared typed V4 poison 4 reaches factory field supplied_native_v4.constructor: Direct(InvalidLaneTopology { lane_index: 1, lane_id: 0, upstream_lane_id: 1, downstream_lane_id: 0 })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

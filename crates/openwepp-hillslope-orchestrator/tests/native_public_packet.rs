@@ -32,6 +32,8 @@ fn construct_packets(
         area_id: "area".into(),
         requests,
         rain_receipts,
+        inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+        v4_transfer_capability: None,
         wb14: DirectNativeGroundWb14Witness {
             identity: DirectNativeGroundDayIdentity {
                 source_id: "source".into(),

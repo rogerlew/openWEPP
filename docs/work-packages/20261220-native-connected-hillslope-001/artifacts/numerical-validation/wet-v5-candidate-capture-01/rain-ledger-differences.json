@@ -1,0 +1,40 @@
+{
+  "status": "diagnostic differences only; no acceptance or predicate amendment",
+  "candidate_sha256": "52149a431a1b88307e5337bfd340fb8d0f3ce41e2435368680d13340bf5fe297",
+  "rows": [
+    {
+      "hour": 0,
+      "mass": {
+        "integrated": 22.44444444444443,
+        "supplied": 22.444444444444443,
+        "difference": -1.4210854715202004e-14,
+        "integrated_hex": "0x1.671c71c71c718p+4",
+        "supplied_hex": "0x1.671c71c71c71cp+4"
+      },
+      "energy": {
+        "integrated": 8080391.240279929,
+        "supplied": 8080391.240280387,
+        "difference": -4.5821070671081543e-07,
+        "integrated_hex": "0x1.ed301cf60bf11p+22",
+        "supplied_hex": "0x1.ed301cf60c0fdp+22"
+      }
+    },
+    {
+      "hour": 1,
+      "mass": {
+        "integrated": 17.95555555555581,
+        "supplied": 17.955555555555556,
+        "difference": 2.5579538487363607e-13,
+        "integrated_hex": "0x1.1f49f49f49f92p+4",
+        "supplied_hex": "0x1.1f49f49f49f4ap+4"
+      },
+      "energy": {
+        "integrated": 6464312.992224892,
+        "supplied": 6464312.99222431,
+        "difference": 5.820766091346741e-07,
+        "integrated_hex": "0x1.8a8ce3f809cd5p+22",
+        "supplied_hex": "0x1.8a8ce3f809a64p+22"
+      }
+    }
+  ]
+}

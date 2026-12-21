@@ -1,0 +1,23 @@
+Review response text, /root/correctness, 2026-12-21 UTC.
+File links and inline Markdown formatting normalized to plain text.
+
+Static review of exact observed cut:
+
+- High — SC-NATIVEGROUND-001.md:6250: actual Jacobian derivatives are incorrectly replaced by conservative maxima ET, EM, D, and KM. Restore actual branch derivatives and D_actual; keep bounds separate.
+- High — SC-NATIVEGROUND-001.md:6223: g denotes both H−LfM and aerodynamic conductance.
+- High — h in hL<=.5 is undefined. It must be the full elementary support, even when the certificate prefix ends earlier.
+- Medium — one-layer soil must omit every K12 term, not only K12/C2.
+- Medium — define es_lo/es_hi, pointwise derivatives/coefficients, units, and Murphy–Koop monotonic facts; clarify Mhi=B as certificate-boundary evidence only.
+- Medium — Revision 54 is absent from historical/binding-exposure metadata.
+
+Revision 27’s intended atomicity distinction is correct, but the observed cut remains blocked:
+
+- Final-manifest recovery says singular “pair”; a two-day run must retain and requalify the complete authenticated set of committed paired days.
+- INV-NATIVEPARAM-025 contains a malformed, duplicated prose splice.
+
+Observed hashes:
+
+- SC-NATIVEGROUND: dcefd253219888fcb48b693d4a9cc0b4122396897eefa16ad7d35b28a906295a
+- SC-NATIVEPARAM: b006e33627487b70f4ee252bacfecc5ac99d1cd1541df3269d467c74d7ed57f1
+
+Canonical acceptance is blocked on these corrections. No production source or build was reviewed.

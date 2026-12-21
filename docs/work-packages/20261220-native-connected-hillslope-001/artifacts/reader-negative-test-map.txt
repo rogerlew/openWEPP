@@ -1,0 +1,64 @@
+QA /root/qa read-only coverage map, 2026-12-21. Advice, not proof.
+
+Existing tests cover two-day positive readback, imported-receipt poison,
+and outlet-summary poison. Reuse those rather than duplicate assertions.
+
+Remaining vectors:
+- Genuine three-day predecessor chain, with a poisoned earlier predecessor.
+- Actual lane identity swap (lane0/lane1), not merely an array order swap.
+- Raw duplicate keys and extra keys at root/identity/lane/transfer/component.
+- Wrong/swapped intervals and donor depth, including adjacent depth preimages
+  whose multiplication by1000 yields the same rounded mass.
+- Storage, deep loss and outlet summary poisons with exact semantic error.
+- TileDrain included as deep loss and excluded from connected carry/outlet.
+- Finite inputs that overflow an aggregate must reject, not serialize null.
+
+Exact error routing observed by QA:
+root/identity/lane/transfer/component extras:
+  supplied_native_v4.pair_root_keys
+  supplied_native_v4.pair_identity_keys
+  supplied_native_v4.pair_lane_keys
+  supplied_native_v4.pair_transfer_keys
+  supplied_native_v4.pair_component_keys
+identity/interval/depth/ratio: supplied_native_v4.pair_readback
+nested lane or predecessor: supplied_native_v4.pair_lane_body
+storage/deep/outlet summary mismatch or overflow: supplied_native_v4.pair_budget
+
+Inspect the actual source for duplicate-key parser error spelling. Use exact
+expected variants/fields, unchanged scientific tolerances, real frozen fixture
+where integration matters, and private helpers only where needed to exercise
+otherwise hard-to-reach finite overflow or TileDrain filtering.
+
+Root fixture inspection for a bounded three-day engineering prefix test:
+The frozen two-day experiment must remain unchanged. In the test only, clone
+last day for each lane and explicitly label it a repeated-weather engineering
+fixture (not a third observed CLIGEN day). Retag both day.identity and
+wb14.identity: day_ordinal2, utc_date1990-05-11, start_epoch_s172800,
+end_epoch_s259200, day_interval_id3. Each of24requests shifts interval_id by24
+and start_epoch_s by86400. Each rain receipt shifts day/date, interval_id,
+start/end epochs, and gets a new receipt_id plus receiver_lineage for its new
+interval. Growth weather/PMET/canopy fields have no separate date field in this
+fixture. Retain supported physical values and explicit repeat assumption.
+Run the genuine third day before checking a poisoned first predecessor; do not
+use an already invalid pair or merely relabel a two-day output as a positive.
+
+QA helper extraction, 2026-12-21 about11:00 UTC (advice, not evidence):
+- `connected_hydraulic_outlet(body, area)` and
+  `connected_whole_hillslope_budget(upper, upper_area, lower, lower_area)`
+  are private helpers in supplied_native_runfile.rs near3908/3991.
+- For TileDrain classification, discover an external_egress BottomPercolation
+  edge under diagnostics.hourly[*].edges[*], require positive finite mass,
+  then change only sink to TileDrain and compare helper outputs. Use UPPER
+  body: actual frozen upper has positive BottomPercolation; lower deep loss
+  is zero. Root corrected QA's lower-body suggestion to avoid a missing or
+  vacuous zero edge. Deep summary should remain identical and hydraulic
+  outlet helper should remain identical; transfer selection admits only
+  TopSaturation/Lateral. This is helper-level classification, not a claim
+  that a tampered authoritative lane body passes full readback.
+- Aggregate overflow: clone lane body; change two finite
+  diagnostics.wb14_partitions[0/1].runoff_kg_m2 operands to1e308.
+  connected_hydraulic_outlet must return exact pair_budget error, never null.
+- Isolated actual lane identity: change ONLY
+  lane_bodies[1].sink_id.lane_id to0 in authentic pair. Validator should
+  return supplied_native_v4.pair_readback. Swapping whole metadata entries
+  changes other bindings and does not isolate this obligation.

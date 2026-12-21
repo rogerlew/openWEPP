@@ -1,0 +1,1 @@
+env TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch tools/dev/develop env TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch CARGO_TARGET_DIR=/workdir/.cache/openwepp/connected-20261220-implementation tools/dev/heavy cargo nextest run -p openwepp-runner --lib supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs 

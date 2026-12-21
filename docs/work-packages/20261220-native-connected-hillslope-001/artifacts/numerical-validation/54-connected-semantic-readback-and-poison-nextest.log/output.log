@@ -1,0 +1,71 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+error[E0433]: cannot find module or crate `supplied_native` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4316:21
+     |
+4316 |         let input = supplied_native::decode_v4(v4_connected_fixture()).expect("connected V4 input");
+     |                     ^^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `supplied_native`
+     |
+help: to make use of source file crates/openwepp-runner/src/hillslope/supplied_native.rs, use `mod supplied_native` in this file to declare the module
+    -->  crates/openwepp-runner/src/lib.rs:4:1
+     |
+   4 + mod supplied_native;
+     |
+help: consider importing this module
+     |
+3897 +     use crate::hillslope::supplied_native;
+     |
+
+error[E0433]: cannot find module or crate `supplied_native` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4317:25
+     |
+4317 |         let transfers: [supplied_native::NativeInterOfeTransferHourV4; 24] = pair["transfers"]
+     |                         ^^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `supplied_native`
+     |
+help: to make use of source file crates/openwepp-runner/src/hillslope/supplied_native.rs, use `mod supplied_native` in this file to declare the module
+    -->  crates/openwepp-runner/src/lib.rs:4:1
+     |
+   4 + mod supplied_native;
+     |
+help: consider importing this module
+     |
+3897 +     use crate::hillslope::supplied_native;
+     |
+
+error[E0433]: cannot find module or crate `supplied_native` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4327:17
+     |
+4327 |                 supplied_native::NativeInterOfeTransferHourV4 {
+     |                 ^^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `supplied_native`
+     |
+help: to make use of source file crates/openwepp-runner/src/hillslope/supplied_native.rs, use `mod supplied_native` in this file to declare the module
+    -->  crates/openwepp-runner/src/lib.rs:4:1
+     |
+   4 + mod supplied_native;
+     |
+help: consider importing this module
+     |
+3897 +     use crate::hillslope::supplied_native;
+     |
+
+error[E0425]: cannot find function `validate_v4_connected_pair_wire` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4365:13
+     |
+4365 |             validate_v4_connected_pair_wire(
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+     |
+help: consider importing this function
+     |
+3897 +     use crate::hillslope::supplied_native_runfile::validate_v4_connected_pair_wire;
+     |
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `openwepp-runner` (lib test) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

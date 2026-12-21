@@ -86,7 +86,7 @@ pub fn validate_native_ground_common_node_contact_report(
 }
 
 #[cfg(test)]
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::{collections::BTreeSet, fmt, sync::Arc};
 
 use crate::snow_cover::{
@@ -118,6 +118,41 @@ thread_local! {
     static TEST_LATE_FINE_NUMERICAL_FAILURE: Cell<bool> = const { Cell::new(false) };
     static TEST_REFRESHED_CFL_FAILURE: Cell<bool> = const { Cell::new(false) };
     static TEST_COARSE_SOLID_OVERFLOW: Cell<bool> = const { Cell::new(false) };
+    static TEST_WARM_VAPOR_OBSERVATION_ENABLED: Cell<bool> = const { Cell::new(false) };
+    static TEST_WARM_VAPOR_OBSERVATIONS: RefCell<Vec<WarmVaporObservation>> = const { RefCell::new(Vec::new()) };
+}
+#[cfg(test)]
+#[derive(Debug, Clone)]
+struct WarmVaporObservation {
+    es_hi: f64,
+    ell: f64,
+    qprime: f64,
+    rows: Vec<f64>,
+    start_mass: Option<f64>,
+    step_s: Option<f64>,
+    limit: Option<f64>,
+}
+#[cfg(test)]
+struct WarmVaporObservationGuard;
+#[cfg(test)]
+impl WarmVaporObservationGuard {
+    fn arm() -> Self {
+        TEST_WARM_VAPOR_OBSERVATION_ENABLED.with(|enabled| enabled.set(true));
+        TEST_WARM_VAPOR_OBSERVATIONS.with(|observations| observations.borrow_mut().clear());
+        Self
+    }
+
+    fn take() -> Vec<WarmVaporObservation> {
+        TEST_WARM_VAPOR_OBSERVATIONS
+            .with(|observations| std::mem::take(&mut *observations.borrow_mut()))
+    }
+}
+#[cfg(test)]
+impl Drop for WarmVaporObservationGuard {
+    fn drop(&mut self) {
+        TEST_WARM_VAPOR_OBSERVATION_ENABLED.with(|enabled| enabled.set(false));
+        TEST_WARM_VAPOR_OBSERVATIONS.with(|observations| observations.borrow_mut().clear());
+    }
 }
 #[cfg(test)]
 struct LateFineFailureGuard;
@@ -4297,16 +4332,24 @@ impl NativeGroundParameters {
     }
 }
 
+fn murphy_koop_liquid_es(t: f64) -> f64 {
+    (54.842_763 - 6763.22 / t - 4.210 * t.ln()
+        + 0.000_367 * t
+        + (0.0415 * (t - 218.8)).tanh() * (53.878 - 1331.22 / t - 9.44523 * t.ln() + 0.014_025 * t))
+        .exp()
+}
+
 fn qsat(t: f64, p: f64, ice: bool) -> Result<f64, NativeGroundError> {
     let ln = if ice {
         9.550_426 - 5723.265 / t + 3.53068 * t.ln() - 0.007_283_32 * t
     } else {
-        54.842_763 - 6763.22 / t - 4.210 * t.ln()
-            + 0.000_367 * t
-            + (0.0415 * (t - 218.8)).tanh()
-                * (53.878 - 1331.22 / t - 9.44523 * t.ln() + 0.014_025 * t)
+        return qsat_from_es(murphy_koop_liquid_es(t), p);
     };
     let e = ln.exp();
+    qsat_from_es(e, p)
+}
+
+fn qsat_from_es(e: f64, p: f64) -> Result<f64, NativeGroundError> {
     if !valid(e) || p <= e {
         return Err(NativeGroundError::Invalid("Murphy--Koop pressure"));
     }
@@ -4776,7 +4819,8 @@ fn wet_thermal_step_limit(
 ) -> Result<WetThermalSupport, NativeGroundError> {
     let cap = rates.cap;
     let h = s.litter.enthalpy.as_j_m2();
-    let warm = h - LF * rates.m > 0.0 || (h - LF * rates.m == 0.0 && rates.hdot > 0.0);
+    let warm =
+        h - LF * rates.m > 0.0 || (h - LF * rates.m == 0.0 && rates.hdot - LF * (-rates.el) > 0.0);
     let frozen =
         rates.w == 0.0 && rates.ice == rates.m && (h < 0.0 || (h == 0.0 && rates.hdot < 0.0));
     if rain
@@ -4788,12 +4832,12 @@ fn wet_thermal_step_limit(
     {
         return Ok(WetThermalSupport::NotApplicable);
     }
-    if rates.el != 0.0 || rates.ei != 0.0 {
-        return if warm {
-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
-        } else {
-            Ok(WetThermalSupport::NotApplicable)
-        };
+    let mut active_vapor_limit = None;
+    // Revision 54 retains the ordinary controller and obtains the active
+    // vapor ceiling from the candidate certificate; cold support remains
+    // outside this warm/all-liquid branch.
+    if rates.ei != 0.0 && !warm {
+        return Ok(WetThermalSupport::NotApplicable);
     }
     if !(250.0..=320.0).contains(&rates.lt) || warm && rates.lt < TF || frozen && rates.lt > TF {
         return Ok(WetThermalSupport::Rejected);
@@ -4816,6 +4860,9 @@ fn wet_thermal_step_limit(
                 WetThermalSupport::Rejected
             });
         }
+    }
+    if warm {
+        active_vapor_limit = Some(warm_vapor_support_limit(s, p, b, forcing, rates)?);
     }
     let kl = 0.1 + 0.03 * rates.w / (1000.0 * p.litter_depth_m);
     let (_, ice, _) = soil_phase(
@@ -4841,7 +4888,203 @@ fn wet_thermal_step_limit(
     if !limit.is_finite() || limit <= 0.0 {
         return Err(NativeGroundError::Numerical("warm wet support"));
     }
-    Ok(WetThermalSupport::Limited(limit.min(900.0)))
+    Ok(WetThermalSupport::Limited(
+        limit
+            .min(active_vapor_limit.unwrap_or(f64::INFINITY))
+            .min(900.0),
+    ))
+}
+
+/// Revision 54's analytic, scaled Jacobian support ceiling.  This is one
+/// canonical warm-regime solver certificate, not a convergence fallback.
+#[allow(clippy::too_many_lines)]
+fn warm_vapor_support_limit(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rates: &StageRates,
+) -> Result<f64, NativeGroundError> {
+    let m = s.litter.total_water.as_kg_m2();
+    let cap = rates.cap;
+    let t = s.litter.temperature.as_kelvin();
+    if !(m > 0.0 && m < cap && (TF..=320.0).contains(&t)) || rates.ei != 0.0 {
+        return Err(NativeGroundError::Numerical("warm vapor support domain"));
+    }
+    let mut soil_lo = Vec::with_capacity(s.soil.len());
+    let mut soil_hi = Vec::with_capacity(s.soil.len());
+    for (i, soil) in s.soil.iter().enumerate() {
+        let ts = soil.temperature.as_kelvin();
+        let (w, ice, _) = soil_phase(ts, soil.total_water.as_kg_m2(), p, i)?;
+        if ice != 0.0 || !(TF..=320.0).contains(&ts) {
+            return Err(NativeGroundError::Numerical("warm vapor soil domain"));
+        }
+        soil_lo.push(ts);
+        soil_hi.push(ts);
+        let _ = w;
+    }
+    warm_vapor_box_limit(s, p, b, f, m, m, t, t, &soil_lo, &soil_hi)
+}
+
+#[allow(clippy::too_many_lines, clippy::too_many_arguments)]
+fn warm_vapor_box_limit(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    mlo: f64,
+    mhi: f64,
+    tlo: f64,
+    thi: f64,
+    soil_lo: &[f64],
+    soil_hi: &[f64],
+) -> Result<f64, NativeGroundError> {
+    let cap = 1000.0 * 0.12 * p.litter_depth_m;
+    let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+    if !(mlo > 0.0
+        && mlo <= mhi
+        && mhi <= cap
+        && (TF..=320.0).contains(&tlo)
+        && (TF..=320.0).contains(&thi)
+        && tlo <= thi
+        && soil_lo.len() == s.soil.len()
+        && soil_hi.len() == s.soil.len())
+    {
+        return Err(NativeGroundError::Numerical("warm vapor box domain"));
+    }
+    let es_lo = murphy_koop_liquid_es(tlo);
+    let es_hi = murphy_koop_liquid_es(thi);
+    let vp = |x: f64| 1331.22 / x.powi(2) - 9.44523 / x + 0.014_025;
+    let ap = |x: f64| 6763.22 / x.powi(2) - 4.210 / x + 0.000_367;
+    let u = |x: f64| 0.0415 * (x - 218.8);
+    let ell = ap(tlo)
+        + u(tlo).tanh() * vp(tlo).max(vp(thi))
+        + 0.0415 * (53.878 - 1331.22 / tlo - 9.44523 * tlo.ln() + 0.014_025 * tlo)
+            / u(thi).cosh().powi(2);
+    if !(es_lo.is_finite()
+        && es_hi.is_finite()
+        && es_lo > 0.0
+        && es_hi > 0.0
+        && b.pressure_pa > es_hi
+        && ell.is_finite()
+        && ell > 0.0)
+    {
+        return Err(NativeGroundError::Invalid("Murphy--Koop pressure"));
+    }
+    let qlo = 0.622 * es_lo / (b.pressure_pa - 0.378 * es_lo);
+    let qhi = 0.622 * es_hi / (b.pressure_pa - 0.378 * es_hi);
+    let qprime = 0.622 * b.pressure_pa * es_hi * ell / (b.pressure_pa - 0.378 * es_hi).powi(2);
+    let alo = 0.5 * (1.0 - (std::f64::consts::PI * mlo / cap).cos());
+    let ahi = 0.5 * (1.0 - (std::f64::consts::PI * mhi / cap).cos());
+    let sin_max = if mlo <= cap / 2.0 && cap / 2.0 <= mhi {
+        1.0
+    } else {
+        (std::f64::consts::PI * mlo / cap)
+            .sin()
+            .max((std::f64::consts::PI * mhi / cap).sin())
+    };
+    let rho = b.pressure_pa / (287.05 * f.boundary_temperature.as_kelvin());
+    let r = rho * conductance(b)?;
+    let evap = f.specific_humidity_kg_kg <= ahi * qhi;
+    let cond = f.specific_humidity_kg_kg >= qlo;
+    let et = r
+        * qprime
+        * if cond {
+            1.0
+        } else if evap {
+            ahi
+        } else {
+            0.0
+        };
+    let em = if evap {
+        r * std::f64::consts::PI * sin_max * qhi / (2.0 * cap)
+    } else {
+        0.0
+    };
+    let eout = r * (ahi * qhi - f.specific_humidity_kg_kg).max(0.0);
+    let cmin = cd + CW * mlo;
+    let h_liquid_max = LF + CW * (thi - TF);
+    let h_vapor_max = (LF + 2.501e6 + CPV * (thi - TF))
+        .max(LF + 2.501e6 + CPV * (f.boundary_temperature.as_kelvin() - TF));
+    let kl_lo = 0.1 + 0.03 * mlo / (1000.0 * p.litter_depth_m);
+    let kl_hi = 0.1 + 0.03 * mhi / (1000.0 * p.litter_depth_m);
+    let (_, ice0, _) = soil_phase(soil_lo[0], s.soil[0].total_water.as_kg_m2(), p, 0)?;
+    let k1 = k_soil(soil_lo[0], s.soil[0].total_water.as_kg_m2(), ice0, p, 0)?;
+    let khi = 1.0 / (p.litter_depth_m / kl_hi + p.soil_depth_m[0] / k1);
+    let km = 0.03 / (1000.0 * (p.litter_depth_m + p.soil_depth_m[0] * kl_lo / k1).powi(2));
+    let d = r * 1004.64
+        + 4.0 * b.emissivity * SIGMA * thi.powi(3)
+        + khi
+        + h_vapor_max * et
+        + CPV * eout;
+    let delta_lo = tlo - soil_hi[0];
+    let delta_hi = thi - soil_lo[0];
+    let dp = delta_hi.max(0.0);
+    let dn = (-delta_lo).max(0.0);
+    let bmm = em.max(et * h_liquid_max / cmin);
+    let bhm = (d * h_liquid_max / cmin + km * dn).max(km * dp + h_vapor_max * em);
+    let b1m = (km * dp).max(km * dn + khi * h_liquid_max / cmin);
+    let hvref = LF + 2.501e6 + CPV * (320.0 - TF);
+    let c = |i: usize| {
+        p.soil_depth_m[i] * (1.0 - p.soil_porosity[i]) * p.soil_solid_heat_capacity_j_m3_k[i]
+            + CW * s.soil[i].total_water.as_kg_m2()
+    };
+    let mut rows = vec![bmm + hvref * et / cmin, d / cmin + khi / c(0) + bhm / hvref];
+    let mut ks = Vec::with_capacity(s.soil.len());
+    for (i, soil) in s.soil.iter().enumerate() {
+        let (w, ice, _) = soil_phase(soil_lo[i], soil.total_water.as_kg_m2(), p, i)?;
+        if ice != 0.0 {
+            return Err(NativeGroundError::Numerical("warm vapor soil domain"));
+        }
+        ks.push(k_soil(soil_lo[i], w, ice, p, i)?);
+    }
+    let face = |i: usize| {
+        1.0 / (p.soil_depth_m[i] / (2.0 * ks[i]) + p.soil_depth_m[i + 1] / (2.0 * ks[i + 1]))
+    };
+    if s.soil.len() == 1 {
+        rows.push(khi / cmin + khi / c(0) + b1m / hvref);
+    } else {
+        let k12 = face(0);
+        rows.push(khi / cmin + (khi + k12) / c(0) + k12 / c(1) + b1m / hvref);
+        for i in 1..s.soil.len() {
+            let prev = face(i - 1);
+            let next = if i + 1 < s.soil.len() { face(i) } else { 0.0 };
+            rows.push(
+                prev / c(i - 1)
+                    + (prev + next) / c(i)
+                    + if next > 0.0 { next / c(i + 1) } else { 0.0 },
+            );
+        }
+    }
+    #[cfg(test)]
+    TEST_WARM_VAPOR_OBSERVATION_ENABLED.with(|enabled| {
+        if enabled.get() {
+            TEST_WARM_VAPOR_OBSERVATIONS.with(|observations| {
+                observations.borrow_mut().push(WarmVaporObservation {
+                    es_hi,
+                    ell,
+                    qprime,
+                    rows: rows.clone(),
+                    start_mass: None,
+                    step_s: None,
+                    limit: None,
+                });
+            });
+        }
+    });
+    let l = rows.into_iter().fold(0.0_f64, f64::max);
+    if !(alo.is_finite()
+        && qlo.is_finite()
+        && qhi.is_finite()
+        && et.is_finite()
+        && em.is_finite()
+        && d.is_finite()
+        && l.is_finite()
+        && l > 0.0)
+    {
+        return Err(NativeGroundError::Numerical("warm vapor Jacobian"));
+    }
+    Ok(0.5 / l)
 }
 
 #[allow(clippy::float_cmp)] // The certificate rejects any exact mass or phase change in the warm Euler regime.
@@ -4860,6 +5103,12 @@ fn wet_thermal_candidate_certificate(
         WetThermalSupport::NotApplicable => return Ok(true),
         WetThermalSupport::Rejected => return Ok(false),
         WetThermalSupport::Limited(_) => {}
+    }
+    let warm = start.litter.enthalpy.as_j_m2() - LF * start.litter.total_water.as_kg_m2() > 0.0
+        || (start.litter.enthalpy.as_j_m2() - LF * start.litter.total_water.as_kg_m2() == 0.0
+            && rates.hdot - LF * (-rates.el) > 0.0);
+    if warm {
+        return warm_vapor_candidate_certificate(start, end, p, b, f, &rates, step_s);
     }
     let start_mass = start.litter.total_water.as_kg_m2();
     let end_mass = end.litter.total_water.as_kg_m2();
@@ -4963,6 +5212,112 @@ fn wet_thermal_candidate_certificate(
     let lower = availability * qsat(high, b.pressure_pa, frozen)?;
     let upper = qsat(low, b.pressure_pa, frozen)?;
     Ok(lower <= f.specific_humidity_kg_kg && f.specific_humidity_kg_kg <= upper)
+}
+
+/// Computes only a support box.  The returned prefix cannot alter physical
+/// receipt duration or event ownership; the fine localizer still owns events.
+#[allow(clippy::too_many_lines)]
+#[allow(clippy::float_cmp)] // Exact state preservation is a certificate invariant, including signed zero.
+fn warm_vapor_candidate_certificate(
+    start: &NativeGroundState,
+    end: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rates: &StageRates,
+    step_s: f64,
+) -> Result<bool, TrialFailure> {
+    if !(step_s.is_finite() && step_s > 0.0) {
+        return Ok(false);
+    }
+    let m0 = start.litter.total_water.as_kg_m2();
+    let h0 = start.litter.enthalpy.as_j_m2();
+    let mdot = -rates.el;
+    let hdot = rates.hdot;
+    let mend = end.litter.total_water.as_kg_m2();
+    if !(mend.is_finite() && mend > 0.0 && mend <= rates.cap)
+        || end.soil.iter().zip(&start.soil).any(|(after, before)| {
+            !after.enthalpy.as_j_m2().is_finite()
+                || after.total_water.as_kg_m2() != before.total_water.as_kg_m2()
+        })
+    {
+        return Ok(false);
+    }
+    let mut tau = step_s;
+    let g0 = h0 - LF * m0;
+    let gdot = hdot - LF * mdot;
+    if g0 >= 0.0 && gdot < 0.0 {
+        let root = -g0 / gdot;
+        if root > 0.0 && root <= step_s {
+            tau = tau.min(root);
+        }
+    }
+    for (i, soil) in start.soil.iter().enumerate() {
+        let boundary = LF * soil.total_water.as_kg_m2();
+        let sd = rates.faces[i] - rates.faces.get(i + 1).copied().unwrap_or(0.0);
+        let v0 = soil.enthalpy.as_j_m2() - boundary;
+        if v0 >= 0.0 && sd < 0.0 {
+            let root = -v0 / sd;
+            if root > 0.0 && root <= step_s {
+                tau = tau.min(root);
+            }
+        }
+    }
+    let mp = m0 + tau * mdot;
+    let hp = h0 + tau * hdot;
+    let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+    let tp = TF + (hp - LF * mp) / (cd + CW * mp);
+    if !(mp > 0.0 && mp <= rates.cap && tp.is_finite() && (TF..=320.0).contains(&tp)) {
+        return Ok(false);
+    }
+    let mut slo = Vec::with_capacity(start.soil.len());
+    let mut shi = Vec::with_capacity(start.soil.len());
+    for (i, soil) in start.soil.iter().enumerate() {
+        let sp = soil.enthalpy.as_j_m2()
+            + tau * (rates.faces[i] - rates.faces.get(i + 1).copied().unwrap_or(0.0));
+        let (t, w, ice) = soil_inverse(sp, soil.total_water.as_kg_m2(), p, i)?;
+        let ts = soil.temperature.as_kelvin();
+        if ice != 0.0
+            || w != soil.total_water.as_kg_m2()
+            || !(TF..=320.0).contains(&t)
+            || !(TF..=320.0).contains(&ts)
+        {
+            return Ok(false);
+        }
+        slo.push(ts.min(t));
+        shi.push(ts.max(t));
+    }
+    // The endpoint above is checked for ordinary candidate domain only.  It
+    // cannot supply a certificate temperature beyond an earlier crossing.
+    let limit = warm_vapor_box_limit(
+        start,
+        p,
+        b,
+        f,
+        m0.min(mp),
+        m0.max(mp),
+        start.litter.temperature.as_kelvin().min(tp),
+        start.litter.temperature.as_kelvin().max(tp),
+        &slo,
+        &shi,
+    )?;
+    #[cfg(test)]
+    TEST_WARM_VAPOR_OBSERVATION_ENABLED.with(|enabled| {
+        if enabled.get() {
+            TEST_WARM_VAPOR_OBSERVATIONS.with(|observations| {
+                observations.borrow_mut().push(WarmVaporObservation {
+                    es_hi: f64::NAN,
+                    ell: f64::NAN,
+                    qprime: f64::NAN,
+                    rows: Vec::new(),
+                    start_mass: Some(m0),
+                    step_s: Some(step_s),
+                    limit: Some(limit),
+                });
+            });
+        }
+    });
+    Ok(step_s <= limit)
 }
 
 #[allow(clippy::too_many_lines)]
@@ -5798,6 +6153,22 @@ fn fine_probe_with_trace(
     h: f64,
     record_trace: bool,
 ) -> Result<FineOutcome, NativeGroundError> {
+    #[cfg(test)]
+    TEST_WARM_VAPOR_OBSERVATION_ENABLED.with(|enabled| {
+        if enabled.get() {
+            TEST_WARM_VAPOR_OBSERVATIONS.with(|observations| {
+                observations.borrow_mut().push(WarmVaporObservation {
+                    es_hi: f64::NAN,
+                    ell: f64::NAN,
+                    qprime: f64::NAN,
+                    rows: Vec::new(),
+                    start_mass: Some(s.litter.total_water.as_kg_m2()),
+                    step_s: Some(h),
+                    limit: None,
+                });
+            });
+        }
+    });
     let half = match trial_with_trace(s, p, b, f, rain, h * 0.5, record_trace) {
         TrialOutcome::Complete(result) => result,
         TrialOutcome::WithdrawalSupportLimited(phase, journal, prefix_pieces) => {
@@ -5849,6 +6220,22 @@ fn fine_probe_with_trace(
             prefix_pieces: half.pieces.clone(),
         });
     }
+    #[cfg(test)]
+    TEST_WARM_VAPOR_OBSERVATION_ENABLED.with(|enabled| {
+        if enabled.get() {
+            TEST_WARM_VAPOR_OBSERVATIONS.with(|observations| {
+                observations.borrow_mut().push(WarmVaporObservation {
+                    es_hi: f64::NAN,
+                    ell: f64::NAN,
+                    qprime: f64::NAN,
+                    rows: Vec::new(),
+                    start_mass: Some(half.state.litter.total_water.as_kg_m2()),
+                    step_s: Some(h * 0.5),
+                    limit: None,
+                });
+            });
+        }
+    });
     let end = match trial_with_trace(&half.state, p, b, f, rain, h * 0.5, record_trace) {
         TrialOutcome::Complete(result) => result,
         TrialOutcome::WithdrawalSupportLimited(phase, mut journal, prefix_pieces) => {
@@ -8034,6 +8421,22 @@ mod tests {
         value
     }
 
+    #[test]
+    fn rev54_expected_admission_active_warm_evaporation() {
+        let s = warm_wet_state();
+        assert!(
+            elementary(
+                &s,
+                &parameters(),
+                &boundary(),
+                &forcing(280.0, 0.0),
+                None,
+                0.1,
+            )
+            .is_ok()
+        );
+    }
+
     fn frozen_wet_state() -> NativeGroundState {
         let p = parameters();
         let m = 0.2;
@@ -8116,7 +8519,7 @@ mod tests {
         assert_eq!(
             wet_thermal_step_limit(&frozen, &p, &b, &forcing(272.0, 0.0), None, &frozen_rates)
                 .expect("frozen cold-soil dispatch"),
-            WetThermalSupport::NotApplicable
+            WetThermalSupport::Rejected
         );
         let cap = 1000.0 * 0.12 * p.litter_depth_m;
         let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / cap).cos());
@@ -8220,7 +8623,7 @@ mod tests {
     }
 
     #[test]
-    fn warm_wet_support_requires_exact_zero_vapor_deadband() {
+    fn warm_vapor_support_admits_deadbands_and_adjacent_active_branches() {
         let p = parameters();
         let b = boundary();
         let s = warm_wet_state();
@@ -8236,19 +8639,9 @@ mod tests {
             );
         }
         let outside = forcing(280.0, next_down_nonnegative(lower));
-        assert!(matches!(
-            elementary(&s, &p, &b, &outside, None, 1.0),
-            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
-                "warm wet active vapor"
-            )))
-        ));
+        assert!(elementary(&s, &p, &b, &outside, None, 1.0).is_ok());
         let outside = forcing(280.0, next_up_nonnegative(qsat_l));
-        assert!(matches!(
-            elementary(&s, &p, &b, &outside, None, 1.0),
-            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
-                "warm wet active vapor"
-            )))
-        ));
+        assert!(elementary(&s, &p, &b, &outside, None, 1.0).is_ok());
     }
 
     #[test]
@@ -8272,6 +8665,8 @@ mod tests {
         else {
             panic!("warm support");
         };
+        let before = start.clone();
+        let guard = WarmVaporObservationGuard::arm();
         match localize_boundary(&start, &p, &b, &f, None, support) {
             Ok(Localized::Complete(h, _)) => assert!(h > 0.0 && h < support),
             Ok(Localized::WithdrawalSupportLimited) => panic!("withdrawal support"),
@@ -8279,6 +8674,77 @@ mod tests {
             Ok(Localized::NumericalSupportLimited) => panic!("numerical support"),
             Err(error) => panic!("{error:?}"),
         }
+        let observations = WarmVaporObservationGuard::take();
+        drop(guard);
+        assert_eq!(
+            start, before,
+            "localizer replays from immutable caller state"
+        );
+        let replay_starts = observations
+            .iter()
+            .filter_map(|observation| observation.start_mass.zip(observation.step_s))
+            .collect::<Vec<_>>();
+        assert!(
+            replay_starts.len() >= 4,
+            "localizer performed production fine replays"
+        );
+        assert!(
+            replay_starts
+                .windows(2)
+                .any(|pair| pair[0].1.to_bits() != pair[1].1.to_bits())
+        );
+    }
+
+    #[test]
+    fn warm_active_vapor_localizer_replays_from_immutable_state() {
+        let p = parameters();
+        let b = boundary();
+        let mut start = warm_wet_state();
+        let mass = start.litter.total_water.as_kg_m2();
+        let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+        start.litter.temperature = temp(TF + 0.05).expect("near-plateau warm temperature");
+        start.litter.enthalpy =
+            energy(LF * mass + (cd + CW * mass) * 0.05).expect("near-plateau warm enthalpy");
+        let mut forcing = forcing(TF, 0.0);
+        forcing.lw_down_w_m2 = 0.0;
+        let rates = stage_rates(&start, &p, &b, &forcing, None).expect("active-vapor rates");
+        assert!(rates.el > 0.0 && rates.hdot - LF * (-rates.el) < 0.0);
+        let WetThermalSupport::Limited(support) =
+            wet_thermal_step_limit(&start, &p, &b, &forcing, None, &rates)
+                .expect("active-vapor support")
+        else {
+            panic!("warm active-vapor support");
+        };
+        let before = start.clone();
+        let guard = WarmVaporObservationGuard::arm();
+        let localized = localize_boundary(&start, &p, &b, &forcing, None, support)
+            .expect("active-vapor localization");
+        let observations = WarmVaporObservationGuard::take();
+        drop(guard);
+        assert_eq!(start, before, "localizer does not mutate caller state");
+        let Localized::Complete(step, fine) = localized else {
+            panic!("active vapor localizer completes");
+        };
+        assert!(step > 0.0 && step < support);
+        assert!(fine_journal_has_events(&fine));
+        assert!(
+            fine.half.receipt.ledger.liquid_out > 0.0 || fine.end.receipt.ledger.liquid_out > 0.0
+        );
+        let starts = observations
+            .iter()
+            .filter_map(|observation| observation.start_mass.zip(observation.step_s))
+            .collect::<Vec<_>>();
+        assert!(
+            starts.len() >= 4
+                && starts
+                    .windows(2)
+                    .any(|pair| pair[0].1.to_bits() != pair[1].1.to_bits())
+        );
+        assert!(
+            starts
+                .iter()
+                .any(|(start_mass, _)| start_mass.to_bits() != mass.to_bits())
+        );
     }
 
     #[test]
@@ -8340,7 +8806,7 @@ mod tests {
     }
 
     #[test]
-    fn warm_wet_support_bounds_perturbation_and_rolls_back_active_vapor() {
+    fn warm_vapor_support_bounds_perturbation_and_admits_active_vapor() {
         let p = parameters();
         let b = boundary();
         let mut start = warm_wet_state();
@@ -8363,11 +8829,398 @@ mod tests {
 
         let mut rejected = start.clone();
         let active_vapor = forcing(280.01, next_down_nonnegative(lower));
+        advance_native_ground(&mut rejected, &p, &b, &active_vapor, &interval(), 1.0, None)
+            .expect("active-vapor continuation");
+        assert!(rejected.litter.total_water.as_kg_m2() < start.litter.total_water.as_kg_m2());
+    }
+
+    #[test]
+    fn warm_vapor_murphy_koop_bound_reference_rows() {
+        let pressure = 97_964.671_196_563_02;
+        let references: [(f64, f64, f64, f64, f64); 3] = [
+            (
+                273.15,
+                273.15,
+                611.212_697_826_794_6,
+                0.072_675_629_809_081_04,
+                0.000_283_369_404_856_852_9,
+            ),
+            (
+                280.0,
+                282.0,
+                1_136.755_272_071_822_4,
+                0.068_754_213_724_671_28,
+                0.000_500_616_764_119_318_1,
+            ),
+            (
+                319.0,
+                320.0,
+                10_545.481_658_386_181,
+                0.051_131_131_569_344_145,
+                0.003_720_102_187_280_330_4,
+            ),
+        ];
+        for (lo, hi, expected_es, expected_ell, expected_qprime) in references {
+            let mut boundary = boundary();
+            boundary.pressure_pa = pressure;
+            let state = warm_wet_state();
+            let guard = WarmVaporObservationGuard::arm();
+            warm_vapor_box_limit(
+                &state,
+                &parameters(),
+                &boundary,
+                &forcing(lo, 0.0),
+                state.litter.total_water.as_kg_m2(),
+                state.litter.total_water.as_kg_m2(),
+                lo,
+                hi,
+                &[280.0],
+                &[280.0],
+            )
+            .expect("production Murphy--Koop bound");
+            let observations = WarmVaporObservationGuard::take();
+            drop(guard);
+            let observed = observations
+                .iter()
+                .find(|observation| observation.es_hi.is_finite())
+                .expect("production component observation");
+            assert!((observed.es_hi - expected_es).abs() < 1e-9);
+            assert!((observed.ell - expected_ell).abs() < 1e-14);
+            assert!((observed.qprime - expected_qprime).abs() < 1e-15);
+        }
+    }
+
+    #[test]
+    fn warm_vapor_support_factor_and_availability_boxes() {
+        let p = parameters();
+        let b = boundary();
+        let mut s = warm_wet_state();
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        // Actual boxes; the middle interval crosses B/2 and takes sin_max=1.
+        for (lo_fraction, hi_fraction, expected_limit) in [
+            (0.1, 0.2, 15.002_473_361_358_739),
+            (0.4, 0.6, 16.755_409_285_720_734),
+            (0.8, 0.9, 21.813_306_827_464_608),
+        ] {
+            let m = cap * lo_fraction;
+            let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+            s.litter.total_water = mass(m).expect("box mass");
+            s.litter.liquid = mass(m).expect("box liquid");
+            s.litter.enthalpy = energy(LF * m + (cd + CW * m) * (280.0 - TF)).expect("box H");
+            let f = forcing(280.0, 0.0);
+            let analytic = warm_vapor_box_limit(
+                &s,
+                &p,
+                &b,
+                &f,
+                cap * lo_fraction,
+                cap * hi_fraction,
+                280.0,
+                280.0,
+                &[s.soil[0].temperature.as_kelvin()],
+                &[s.soil[0].temperature.as_kelvin()],
+            )
+            .expect("box analytic limit");
+            assert!(analytic.is_finite() && analytic > 0.0);
+            assert!((analytic - expected_limit).abs() < 1e-11, "{analytic}");
+            let l = 0.5 / analytic;
+            assert!(0.49 / l * l <= 0.5);
+            assert!(0.51 / l * l > 0.5);
+        }
+        let s = warm_wet_state();
+        let f = forcing(280.0, 0.0);
+        let m = s.litter.total_water.as_kg_m2();
+        let limit = warm_vapor_box_limit(
+            &s,
+            &p,
+            &b,
+            &f,
+            m,
+            m,
+            280.0,
+            280.0,
+            &[s.soil[0].temperature.as_kelvin()],
+            &[s.soil[0].temperature.as_kelvin()],
+        )
+        .expect("singleton limit");
+        for (factor, expected) in [(0.98, true), (1.02, false)] {
+            let h = factor * limit;
+            let end = elementary_with_rates(
+                &s,
+                &p,
+                h,
+                stage_rates(&s, &p, &b, &f, None).expect("singleton rates"),
+            )
+            .expect("matching candidate")
+            .0;
+            assert_eq!(
+                warm_vapor_candidate_certificate(
+                    &s,
+                    &end,
+                    &p,
+                    &b,
+                    &f,
+                    &stage_rates(&s, &p, &b, &f, None).expect("certificate rates"),
+                    h
+                )
+                .expect("certificate"),
+                expected
+            );
+        }
+    }
+
+    #[test]
+    fn warm_vapor_two_layer_box_observes_bottom_row() {
+        let mut parameters = parameters();
+        parameters.soil_depth_m.push(0.2);
+        parameters.soil_porosity.push(0.45);
+        parameters.soil_solid_heat_capacity_j_m3_k.push(2.0e6);
+        parameters.soil_suction_m.push(0.2);
+        parameters.soil_b.push(4.0);
+        parameters.soil_solid_k_w_m_k.push(2.5);
+        parameters.soil_dry_k_w_m_k.push(0.2);
+        let mut state = warm_wet_state();
+        state.soil[0].temperature = temp(280.0).expect("warm top soil");
+        state.soil[0].enthalpy = energy(110_000.0 * (280.0 - TF)).expect("warm top enthalpy");
+        state.soil.push(NativeGroundSoilLayer {
+            total_water: mass(0.0).expect("dry lower soil"),
+            enthalpy: energy(220_000.0 * (280.0 - TF)).expect("warm lower enthalpy"),
+            temperature: temp(280.0).expect("warm lower soil"),
+        });
+        let mass = state.litter.total_water.as_kg_m2();
+        let guard = WarmVaporObservationGuard::arm();
+        let limit = warm_vapor_box_limit(
+            &state,
+            &parameters,
+            &boundary(),
+            &forcing(280.0, 0.0),
+            mass,
+            mass,
+            280.0,
+            280.0,
+            &[280.0, 280.0],
+            &[280.0, 280.0],
+        )
+        .expect("two-layer production box");
+        let observations = WarmVaporObservationGuard::take();
+        drop(guard);
+        let observed = observations
+            .iter()
+            .find(|observation| observation.rows.len() == 4)
+            .expect("production two-layer rows");
+        assert!(limit.is_finite() && limit > 0.0);
+        assert!(
+            observed
+                .rows
+                .iter()
+                .all(|row| row.is_finite() && *row > 0.0)
+        );
+        assert!(
+            (observed.rows[3] - 1.0 / 55_000.0).abs() < 1e-18,
+            "bottom production row: {}",
+            observed.rows[3]
+        );
+    }
+
+    #[test]
+    fn warm_vapor_near_zero_and_zero_water_keep_distinct_routes() {
+        let parameters = parameters();
+        let boundary = boundary();
+        let mut near_zero = warm_wet_state();
+        let mass0 = 1e-6;
+        let cd = parameters.litter_depth_m
+            * parameters.litter_dry_density_kg_m3
+            * parameters.litter_specific_heat_j_kg_k;
+        near_zero.litter.total_water = mass(mass0).expect("near-zero water");
+        near_zero.litter.liquid = mass(mass0).expect("near-zero liquid");
+        near_zero.litter.ice = mass(0.0).expect("no ice");
+        near_zero.litter.temperature = temp(280.0).expect("warm near-zero litter");
+        near_zero.litter.enthalpy =
+            energy(LF * mass0 + (cd + CW * mass0) * (280.0 - TF)).expect("near-zero enthalpy");
+        let (near_zero_end, receipt) = elementary(
+            &near_zero,
+            &parameters,
+            &boundary,
+            &forcing(280.0, 0.0),
+            None,
+            0.1,
+        )
+        .expect("near-zero warm evolution");
+        let rates = stage_rates(
+            &near_zero,
+            &parameters,
+            &boundary,
+            &forcing(280.0, 0.0),
+            None,
+        )
+        .expect("near-zero rates");
+        assert!(rates.el > 0.0);
         assert!(matches!(
-            advance_native_ground(&mut rejected, &p, &b, &active_vapor, &interval(), 1.0, None),
-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+            wet_thermal_step_limit(
+                &near_zero,
+                &parameters,
+                &boundary,
+                &forcing(280.0, 0.0),
+                None,
+                &rates
+            )
+            .expect("near-zero support"),
+            WetThermalSupport::Limited(limit) if limit.is_finite() && limit > 0.0
         ));
-        assert_eq!(rejected, start);
+        assert!(
+            near_zero_end.litter.total_water.as_kg_m2() > 0.0
+                && near_zero_end.litter.total_water.as_kg_m2() < mass0
+        );
+        assert!(receipt.ledger.liquid_out > 0.0);
+        let guard = WarmVaporObservationGuard::arm();
+        assert!(
+            warm_vapor_candidate_certificate(
+                &near_zero,
+                &near_zero_end,
+                &parameters,
+                &boundary,
+                &forcing(280.0, 0.0),
+                &rates,
+                0.1,
+            )
+            .expect("near-zero certificate")
+        );
+        let observations = WarmVaporObservationGuard::take();
+        drop(guard);
+        assert!(observations.iter().any(|observation| {
+            observation.start_mass == Some(mass0)
+                && observation.step_s == Some(0.1)
+                && observation
+                    .limit
+                    .is_some_and(|limit| limit.is_finite() && limit > 0.0)
+        }));
+        let mut zero = near_zero.clone();
+        zero.litter.total_water = mass(0.0).expect("zero water");
+        zero.litter.liquid = mass(0.0).expect("zero liquid");
+        zero.litter.enthalpy = energy(cd * (280.0 - TF)).expect("dry enthalpy");
+        assert!(matches!(
+            warm_vapor_box_limit(
+                &zero,
+                &parameters,
+                &boundary,
+                &forcing(280.0, 0.0),
+                0.0,
+                0.0,
+                280.0,
+                280.0,
+                &[280.0],
+                &[280.0],
+            ),
+            Err(NativeGroundError::Numerical("warm vapor box domain"))
+        ));
+        let (_, receipt) = elementary(
+            &zero,
+            &parameters,
+            &boundary,
+            &forcing(280.0, 0.0),
+            None,
+            0.1,
+        )
+        .expect("dry route remains valid");
+        assert_eq!(receipt.ledger.liquid_out, 0.0);
+    }
+
+    #[test]
+    fn warm_vapor_tf_uses_gdot_not_hdot() {
+        let p = parameters();
+        let b = boundary();
+        let mut s = warm_wet_state();
+        let m = s.litter.total_water.as_kg_m2();
+        s.litter.enthalpy = energy(LF * m).expect("Tf H");
+        s.litter.temperature = temp(TF).expect("Tf T");
+        let mut f = forcing(TF, 0.0);
+        let initial = stage_rates(&s, &p, &b, &f, None).expect("rates");
+        f.lw_down_w_m2 += (-0.5 * LF * initial.el - initial.hdot) / b.emissivity;
+        let r = stage_rates(&s, &p, &b, &f, None).expect("forced rates");
+        let gdot = r.hdot - LF * (-r.el);
+        assert!(r.hdot < 0.0 && gdot > 0.0);
+        assert!((r.hdot + 0.5 * LF * r.el).abs() < 1e-9);
+        assert_eq!(
+            matches!(
+                wet_thermal_step_limit(&s, &p, &b, &f, None, &r).expect("support"),
+                WetThermalSupport::Limited(_)
+            ),
+            gdot > 0.0
+        );
+    }
+
+    #[test]
+    fn warm_vapor_condensation_retains_boundary_donor_enthalpy() {
+        let p = parameters();
+        let b = boundary();
+        let s = warm_wet_state();
+        let q = qsat(280.0, b.pressure_pa, false).expect("qs") + 0.001;
+        let f = forcing(285.0, q);
+        let (_, receipt) = elementary(&s, &p, &b, &f, None, 0.1).expect("condensation");
+        let hv = LF + 2.501e6 + CPV * (285.0 - TF);
+        assert!(receipt.ledger.liquid_in > 0.0);
+        assert!((receipt.ledger.vapor_energy_in - hv * receipt.ledger.liquid_in).abs() < 1e-6);
+    }
+
+    #[test]
+    fn warm_vapor_hard_pressure_and_regime_exclusions() {
+        let p = parameters();
+        let mut b = boundary();
+        let s = warm_wet_state();
+        b.pressure_pa = murphy_koop_liquid_es(280.0);
+        assert!(matches!(
+            elementary(&s, &p, &b, &forcing(280.0, 0.0), None, 0.1),
+            Err(TrialFailure::Guard(NativeGroundError::Invalid(
+                "Murphy--Koop pressure"
+            )))
+        ));
+        let b = boundary();
+        let mut capacity = warm_wet_state();
+        capacity.litter.capacity_state = NativeGroundCapacityState::CapacityActive;
+        let rates =
+            stage_rates(&capacity, &p, &b, &forcing(280.0, 0.0), None).expect("capacity rates");
+        assert_eq!(
+            wet_thermal_step_limit(&capacity, &p, &b, &forcing(280.0, 0.0), None, &rates)
+                .expect("capacity exclusion"),
+            WetThermalSupport::NotApplicable
+        );
+        let mut icy = warm_wet_state();
+        icy.litter.liquid = mass(0.0).expect("no liquid");
+        icy.litter.ice = icy.litter.total_water;
+        let rates = stage_rates(&icy, &p, &b, &forcing(280.0, 0.0), None).expect("icy rates");
+        assert_eq!(
+            wet_thermal_step_limit(&icy, &p, &b, &forcing(280.0, 0.0), None, &rates)
+                .expect("icy exclusion"),
+            WetThermalSupport::NotApplicable
+        );
+    }
+
+    #[test]
+    fn warm_active_vapor_refreshes_coarse_and_fine_starts() {
+        let p = parameters();
+        let b = boundary();
+        let s = warm_wet_state();
+        let f = forcing(280.0, 0.0);
+        let mut state = s.clone();
+        let mut trace = Vec::new();
+        let guard = WarmVaporObservationGuard::arm();
+        advance_native_ground(&mut state, &p, &b, &f, &interval(), 0.2, Some(&mut trace))
+            .expect("refined controller");
+        let observations = WarmVaporObservationGuard::take();
+        drop(guard);
+        assert!(!trace.is_empty());
+        let starts = observations
+            .iter()
+            .filter_map(|observation| observation.start_mass.zip(observation.step_s))
+            .collect::<Vec<_>>();
+        assert!(starts.iter().any(|(mass, step)| {
+            mass.to_bits() == s.litter.total_water.as_kg_m2().to_bits() && *step > 0.0
+        }));
+        assert!(
+            starts
+                .iter()
+                .any(|(mass, step)| *mass < s.litter.total_water.as_kg_m2() && *step > 0.0)
+        );
     }
 
     #[test]
@@ -8427,23 +9280,21 @@ mod tests {
         assert_eq!(no_receipt, zero_receipt);
         assert_eq!(none_receipt, zero_receipt_result);
 
-        let mut rollback = warm_wet_state();
+        let mut active_state = warm_wet_state();
         let active = forcing(280.0, next_down_nonnegative(a * qsat_l));
-        assert!(matches!(
-            advance_native_ground_with_profile_and_rain(
-                &mut rollback,
-                &p,
-                &b,
-                &active,
-                &interval(),
-                NATIVE_HOURLY_SUPPORT_S,
-                NativeGroundNumericalProfile::practical(),
-                Some(&zero),
-                None,
-            ),
-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
-        ));
-        assert_eq!(rollback, warm_wet_state());
+        advance_native_ground_with_profile_and_rain(
+            &mut active_state,
+            &p,
+            &b,
+            &active,
+            &interval(),
+            NATIVE_HOURLY_SUPPORT_S,
+            NativeGroundNumericalProfile::practical(),
+            Some(&zero),
+            None,
+        )
+        .expect("zero-receipt active vapor");
+        assert!(active_state.litter.total_water.as_kg_m2().is_finite());
     }
 
     #[test]

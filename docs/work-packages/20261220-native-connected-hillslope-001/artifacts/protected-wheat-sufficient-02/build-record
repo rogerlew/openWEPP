@@ -1,0 +1,21 @@
+{
+  "base": "bb88f816e0547616330b2ec268adba570b897d88",
+  "source_patch_sha256": "f154979daedefbaa45fbacac6f4f6fd0bff294e4a2a8d9cfa52841e348ca7f3e",
+  "evidence": "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/numerical-validation/release-connected-probe-02",
+  "build_started": "2026-12-21T09:49:45Z",
+  "build_ended": "2026-12-21T09:51:16Z",
+  "source_stable": true,
+  "orchestrator_features": [
+    []
+  ],
+  "binaries": {
+    "openwepp-cli-hill": {
+      "path": "/workdir/.cache/openwepp/connected-20261220-connected-probe-02/openwepp-cli-hill",
+      "sha256": "7401fb7c31d3c6b391de637d326ef5269e2600974a4d487f2a7d1895e8b46897"
+    },
+    "open_wepp_runner": {
+      "path": "/workdir/.cache/openwepp/connected-20261220-connected-probe-02/open_wepp_runner",
+      "sha256": "57e892fd7317a80e3a7130da762ac9cb9b1813dc696ec038d7971eaaf0c7e0db"
+    }
+  }
+}

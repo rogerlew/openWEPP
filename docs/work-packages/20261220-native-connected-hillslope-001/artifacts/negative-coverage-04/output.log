@@ -1,0 +1,47 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.89s
+────────────
+ Nextest run ID 90b1556b-c108-42c2-9eb0-fce378a56c2a with nextest profile: default
+    Starting 2 tests across 21 binaries (1479 tests skipped)
+        FAIL [  40.441s] (2/2) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 394 filtered out; finished in 40.44s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs' (1029908) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5499:13:
+    SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.pair_readback" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  40.446s] 2 tests run: 1 passed, 1 failed, 1479 skipped
+        FAIL [  40.441s] (2/2) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 394 filtered out; finished in 40.44s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs' (1029908) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5499:13:
+    SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.pair_readback" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

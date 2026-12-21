@@ -1,0 +1,9 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "native-connected-two-day"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v4 = "input.json"
+
+[outputs]
+native_daily = "native-days"

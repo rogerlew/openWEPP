@@ -1,0 +1,17 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+warning: unused variable: `expected_receiver`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2414:29
+     |
+2414 |                         let expected_receiver = format!("native-hydraulic-{sink}");
+     |                             ^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_expected_receiver`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 1 warning (run `cargo fix --lib -p openwepp-hillslope-orchestrator` to apply 1 suggestion)
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.78s
+────────────
+ Nextest run ID 9d965154-10b0-49cf-a42f-886f9c5a015d with nextest profile: default
+    Starting 1 test across 7 binaries (1000 tests skipped)
+────────────
+     Summary [   0.008s] 1 test run: 1 passed, 1000 skipped

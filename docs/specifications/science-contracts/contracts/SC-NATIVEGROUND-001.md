@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 52
+contract_version: 54
 producer_scope: [default-off native-ground caller and forcing packet]
-consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
+consumer_scope: [persistent native litter and fixed-grid finite-volume soil state, bounded connected-native liquid-transfer receipt, warm-vapor support certificate]
 evidence_level: static
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 supersedes: []
 superseded_by: []
 ---
@@ -30,6 +30,10 @@ ordinary-supplied-v3-vegetated one-OFE, two-day, snow-free annual-crop route.
 V1--V5 public receipt grammars and bytes remain unchanged. Static authority
 permits candidate execution; implementation/runtime qualification remains HOLD
 until the delivery obligations below are independently satisfied.
+
+Revision 54 adopts the bounded ordinary warm/free/all-liquid active-vapor
+support below. It changes no physical rate, receipt, tolerance, event owner,
+controller, forcing, or common-node RK4; qualification remains HOLD.
 
 ## Authority anchors
 
@@ -3502,10 +3506,157 @@ exercise `INV-NATIVEGROUND-050` and its C3--C8 vectors; dual independent review
 and source-level exposure/units lint remain blocking. This is an obligation, not
 evidence that a target or fixture is presently accepted.
 
+### Revision 53: connected-native liquid transfer receipt
+
+This revision applies only to `SC-NATIVEPARAM-001` Revision 27's V4
+two-OFE, snow-free route. It adds no thermal solver, phase rule, tolerance,
+or inferred temperature. A `NativeInterOfeLiquidTransferV1` hour is a real
+liquid ingress receipt at the receiving native/WB14 transaction, not rain and
+not a diagnostic aggregate. Its mass and enthalpy are the matched upstream
+accepted liquid debit and therefore retain the actual donor caloric state.
+
+Before a receiving hour begins, validate its run/binding/day/hour/interval
+identity, edge direction, finite component depths/mass/enthalpy and exact
+donor mass identity. Scale donor-area mass and enthalpy only once by
+`A_from/A_to`; this receiver-basis pair is its sole native heat/mass ingress.
+The receiving transaction consumes it once alongside the explicit WB14 carry
+components. A missing donor receipt, synthetic enthalpy, duplicate consumption,
+cross-bound receipt, or a residual between donor debit and receiver credit is
+a typed failure before candidate mutation. A zero local-rain hour is not a
+reason to drop a valid transfer or its heat.
+
+The public V4 native daily readback retains a non-additive transfer custody
+view with donor/recipient identities, both area bases, and all 24 separately
+reconstructed WB14-runoff, TopSaturation, and Lateral component mass/enthalpy
+values. It must not publish only a combined surface or liquid energy total:
+component-specific fields are required to detect source swapping and numerical
+compensation. Its native-column external balance treats it as receipt ingress;
+the hillslope balance removes only the matching pair. The value may not be
+relabeled as precipitation, local runoff, or outlet export.
+Checkpoint/restart retains unconsumed or committed transfer identity with the
+two owners and rejects replay before state replacement. `INV-NATIVEGROUND-053`
+requires exact hourly donor/recipient custody, separate water/energy
+reconstruction, no-local-rain consumption, and atomic failure/retry proof.
+
+## Revision 54. Warm free all-liquid vapor support
+
+[DIRECT][Static] This amendment supersedes **only** the revision-45/46
+warm-litter fixed-mass/active-vapor support wording. It does not supersede the
+frozen support, physical equations, `stage_rates`, Euler/full-two-half method,
+receipts, LTE, event tolerance, controller, or rejection budget. It admits the
+ordinary snow-free, FREE, all-liquid litter regime with `0<M<B`, fixed-water
+warm/all-liquid soil, no rain/material ingress/drainage, and `Tf<=T<=320 K`.
+It includes zero-vapor starts. Cold/icy, dry, capacity-active, receiverless and
+all other states retain their existing typed route.
+
+For the immutable Euler start, `Mdot=-El`, `Hdot=hdot`, `g=H-Lf*M`; at `g=0`
+the outgoing warm test is `gdot=Hdot-Lf*Mdot` (not `Hdot`). On an elementary
+piece, `M(t)=M0+t*Mdot`, `H(t)=H0+t*Hdot`, and
+`T(t)=Tf+(H(t)-Lf*M(t))/(Cd+cw*M(t))`. Its derivative numerator is constant,
+so positive-denominator start and prefix-end temperatures bound the complete
+fractional-linear prefix. The earliest directed litter `g=0` or warm-soil
+intersection, calculated using variable `M(t)`, bounds certificate arithmetic
+only: it never truncates receipts, projects state, or owns event chronology.
+Positive mass, free capacity and warm/all-liquid litter and soil are required
+through that prefix.
+
+Use scales `B` for `M` and `B*hv_ref` for every enthalpy coordinate, where
+`hv_ref=Lf+2.501e6+cpv*(320-Tf)=2921085.1 J kg^-1`. First bound the singleton
+start, then the complete start/prefix box; refresh both at each coarse start,
+both sequential fine starts, and localization replay. For `Mlo..Mhi` and
+`Tlo..Thi`, with `0<Mlo<=Mhi<=B`, define `Cmin=Cd+cw*Mlo`,
+`hlmax=Lf+cw*(Thi-Tf)`, `r=rho*g_ground`, and `As=r*1004.64`; the caloric
+phase coordinate remains distinctly `g_phase=H-Lf*M`. Here `h` is the full
+elementary requested support, even when an earlier intersection bounds only
+the certificate. `Mhi=B` is certificate-boundary evidence only under the
+stated positive/free-capacity guards.
+
+Let `es_lo=es(Tlo)`, `es_hi=es(Thi)`, in Pa, and `u(T)=.0415(T-218.8)`,
+`V(T)=53.878-1331.22/T-9.44523*ln(T)+.014025*T`,
+`V'(T)=1331.22/T^2-9.44523/T+.014025`, and
+`A'(T)=6763.22/T^2-4.210/T+.000367`. With canonical Murphy--Koop `es`,
+`ell_max=A'(Tlo)+tanh(u(Tlo))*max(V'(Tlo),V'(Thi))+
+.0415*V(Tlo)/cosh(u(Thi))^2`; require finite positive `ell_max` and
+`P>es_hi`. Set `qlo=.622*es_lo/(P-.378*es_lo)`,
+`qhi=.622*es_hi/(P-.378*es_hi)`, and
+`qprime_max=.622*P*es_hi*ell_max/(P-.378*es_hi)^2`.
+
+Set `alo=.5*(1-cos(pi*Mlo/B))`, `ahi=.5*(1-cos(pi*Mhi/B))`, and
+`sin_max=1` when the box contains `B/2`, otherwise the endpoint maximum;
+`aprime_max=pi*sin_max/(2B)`. With both one-sided derivatives retained at
+each deadband, `evap_possible=(qair<=ahi*qhi)`,
+`cond_possible=(qair>=qlo)`,
+`ET=r*qprime_max*max(if evap_possible {ahi} else {0}, if cond_possible {1} else {0})`,
+`EM=if evap_possible {r*aprime_max*qhi} else {0}`, and
+`Eout=r*max(ahi*qhi-qair,0)`. Let
+`hv_out=Lf+2.501e6+cpv*(Thi-Tf)`, `hv_in=Lf+2.501e6+cpv*(Tair-Tf)`, and
+`hvmax=max(hv_out,hv_in)`.
+
+For the existing fixed-water `k_soil`,
+`kl_lo=.1+.03*Mlo/(1000*dl)`, `kl_hi=.1+.03*Mhi/(1000*dl)`,
+`Klo=1/(dl/kl_lo+d1/k1)`, `Khi=1/(dl/kl_hi+d1/k1)`, and
+`KM=.03/[1000*(dl+d1*kl_lo/k1)^2]`. Set
+`R=4*epsilon*sigma*Thi^3` and
+`D=As+R+Khi+hvmax*ET+cpv*Eout`. The signed rows are
+`JMM=-E_M+E_T*hl/C`, `JMH=-E_T/C`, `JHH=-D_actual/C`,
+`JHM=D_actual*hl/C-K_M*(T-T1)-hv*E_M`, and
+`J1M=K_M*(T-T1)-K*hl/C`.
+At each point, with `C=Cd+cw*M`, `hl=Lf+cw*(T-Tf)`, actual branch values
+`E_T,E_M,K_M,K,hv,hv_T`, the derivative rows above use
+`D_actual=As+4*epsilon*sigma*T^3+K+hv*E_T+E*hv_T`; evaporation has
+`hv_T=cpv`, while condensation/deadband has zero. `ET,EM,KM,D` below are
+conservative box bounds, not substitutions into physical rates. `ET` is
+`kg m^-2 s^-1 K^-1`, `EM` is `s^-1`, `KM` is
+`W m^-2 K^-1 (kg m^-2)^-1`, `D` is `W m^-2 K^-1`, `L` is `s^-1`, and
+the elementary `h` is `s`. Their absolute box row bounds are
+`BMM=max(EM,ET*hlmax/Cmin)`,
+`BHM=max(D*hlmax/Cmin+KM*delta_negative,KM*delta_positive+hvmax*EM)`,
+`B1M=max(KM*delta_positive,KM*delta_negative+Khi*hlmax/Cmin)`, where
+`delta_lo=Tlo-T1_hi`, `delta_hi=Thi-T1_lo`,
+`delta_positive=max(delta_hi,0)`, `delta_negative=max(-delta_lo,0)`.
+Thus `L_mass=BMM+hv_ref*ET/Cmin`,
+`L_litter=D/Cmin+Khi/C1+BHM/hv_ref`,
+`L_soil1=Khi/Cmin+(Khi+K12)/C1+K12/C2+B1M/hv_ref`, and each internal row is
+`L_soili=Kprev/Cprev+(Kprev+Knext)/Ci+Knext/Cnext`; omit every `K12` term for
+one layer and omitted bottom-neighbor terms. Require finite positive denominators,
+finite nonnegative rows and finite positive `L=max(rows)`, then require
+`h*L<=.5`. This proves bounded Jacobian resolution (`||I+hJ||<=1.5`), not
+contraction; no sampled derivative, fitted coefficient, clipping, epsilon or
+normalization is permitted.
+
+The regression references at `P=97964.67119656302 Pa` are respectively
+`[273.15,273.15]:(611.2126978267946,.07267562980908104,.0002833694048568529)`,
+`[280,282]:(1136.7552720718224,.06875421372467128,.0005006167641193181)`, and
+`[319,320]:(10545.481658386181,.051131131569344145,.0037201021872803304)` for
+`(es_hi,ell_max,qprime_max)`. `A'` decreases on the interval, `V<0` decreases,
+and `V'` has its sole interior minimum at `2662.44/9.44523 K`; together with
+monotone `es` and its rational humidity prefactor this proves the analytic
+Murphy--Koop bound. Finite eligible certificate/ceiling failure is
+the shared `NumericalSupportLimited` halve/replay response; pressure/saturation,
+nonfinite, domain, capacity, conservation and ownership faults stay hard typed
+errors.
+
+Required red-before-production evidence covers evaporation, condensation,
+both humidity deadbands and adjacent values, middle availability derivative,
+`.49/L`/`.51/L`, opposite-sign `hdot`/`gdot` at Tf, near-dry/capacity/icy and
+pressure exclusions, coarse/fine/localization refresh, one-layer/bottom rows,
+phase-event ownership, unchanged closure, and frozen wet upper/connected arms.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-054` | Active-vapor warm support uses variable-M prefix and analytic full-box Jacobian resolution only in the stated ordinary regime. | REF-NG-002; archived warm-vapor advice; independent static review | Finite support failure halves/replays; hard physical/domain failures unchanged. |
+
+## Change log
+
+| Date | Version | Change |
+|---|---:|---|
+| 2026-12-21 | 54 | Narrowly superseded revision-45/46 warm fixed-mass/active-vapor support with variable-mass prefix and analytic scaled-Jacobian certificate; all other regimes and controller authority retained. |
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
+| `NATIVEGROUND-WARM-VAPOR-SUPPORT` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-054` | `dual-independent-review-required` | Narrow snow-free FREE all-liquid variable-mass warm-vapor support and formula regressions only; runtime qualification remains pending. |
 | `NATIVEGROUND-V3-MATERIAL-RECEIVER` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-050` | `dual-independent-review-complete` | Native-only T/P/N split, matched external mass/enthalpy receiver, wet/geometry custody and V3 restart namespace; Dual-reviewed static authority; runtime qualification and default activation remain HOLD. |
 | `NATIVEGROUND-ARRIVAL` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-022` | `hard-invariant-native-ground-runtime-v1` | Timed dry deposition and occupied-clock exclusion. |
 | `NATIVEGROUND-ARRIVAL-SWE-CACHE` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-043` | `prospective-review-required` | Receipt-coordinate material/enthalpy remain authoritative; bounded SWE cache remains attached to the native-owner candidate/commit/retry lineage without grammar change. |
@@ -3516,6 +3667,7 @@ evidence that a target or fixture is presently accepted.
 | `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `NATIVEGROUND-RME-RESULT` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/api.rs`; `crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-017, INV-NATIVEGROUND-027` | `hard-invariant-native-ground-runtime-v1` | Closed receipt-derived RME daily result only. Legacy publication remains guarded. |
 | `NATIVEGROUND-V6-RECEIPT-SUPPLEMENT` | Revision 52 accepted-receipt supplement | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-052` | `dual-independent-review-complete` | Bounded V6 authority adopted for the existing vegetated V3 route only; V1--V5 unchanged; implementation/runtime qualification HOLD pending the delivery gate. |
+| `NATIVEGROUND-CONNECTED-V4-TRANSFER` | Revision 53 connected liquid receipt | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-053` | `dual-independent-review-required` | Default-off two-OFE V4 transfer custody only; source-energy inference and legacy/routed-surface coupling remain prohibited. |
 | `NATIVEGROUND-PAIR` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/watershed_supervisor.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-029` | `hard-invariant-native-ground-runtime-v1` | Closed June 2022 pair only. |
 | `NATIVEGROUND-MAY-DAYLIGHT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-035` | `hard-invariant-native-ground-runtime-v1` | Three daylight hours through 16 UTC. |
 | `NATIVEGROUND-MAY-SUNRISE` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-034` | `hard-invariant-native-ground-runtime-v1` | First solar forcing and third dry receipt. |
@@ -3555,6 +3707,7 @@ reserved to later authority.
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
 | `2026-12-20` | `52` | `Codex` | Adopted dual-reviewed bounded V6 physical-view, checkpoint and final-only authority for the existing vegetated V3 route; predicates, tolerances and V1–V5 unchanged; implementation/runtime qualification HOLD pending the delivery gate. |
+| `2026-12-21` | `53` | `Codex` | Added default-off connected-native liquid-transfer custody: actual donor liquid enthalpy, one receiver-area conversion, public reconstruction and two-owner restart/fault binding. |
 | `2026-12-13` | `17` | `Codex` | Added the guarded plant-free RME June diagnostic without public activation. |
 | `2026-12-14` | `26` | `Codex` | Added the sealed, receipt-derived RME result with an untrusted audit boundary and no legacy publication. |
 | `2026-12-14` | `28` | `Codex` | Two contiguous dry RME days with first-midnight restart. |

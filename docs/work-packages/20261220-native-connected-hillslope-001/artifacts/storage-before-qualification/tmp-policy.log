@@ -1,0 +1,579 @@
+# /usr/lib/tmpfiles.d/00rsyslog.conf
+# Override systemd's default tmpfiles.d/var.conf to make /var/log writable by
+# the syslog group, so that rsyslog can run as user.
+# See tmpfiles.d(5) for details.
+
+# Type Path    Mode UID  GID  Age Argument
+z /var/log 0775 root syslog -
+z /var/log/auth.log 0640 syslog adm -
+z /var/log/mail.err 0640 syslog adm -
+z /var/log/mail.log 0640 syslog adm -
+z /var/log/kern.log 0640 syslog adm -
+z /var/log/syslog 0640 syslog adm -
+d /var/spool/rsyslog 0700 syslog adm -
+
+# /usr/lib/tmpfiles.d/20-systemd-osc-context.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+L$ /etc/profile.d/80-systemd-osc-context.sh - - - - /usr/lib/systemd/profile.d/80-systemd-osc-context.sh
+
+# /usr/lib/tmpfiles.d/20-systemd-shell-extra.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+L$ /etc/profile.d/70-systemd-shell-extra.sh - - - - /usr/lib/systemd/profile.d/70-systemd-shell-extra.sh
+
+# /usr/lib/tmpfiles.d/20-systemd-ssh-generator.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+L$ /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf - - - - /usr/lib/systemd/ssh_config.d/20-systemd-ssh-proxy.conf
+d /run/sshd 0755
+
+# /usr/lib/tmpfiles.d/20-systemd-stub.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+# Copy systemd-stub provided metadata such as PCR signature and public key file
+# from initrd into /run/, so that it will survive the initrd stage
+
+C /run/systemd/stub/profile 0444 root root - /.extra/profile
+C /run/systemd/stub/os-release 0444 root root - /.extra/os-release
+
+C /run/systemd/tpm2-pcr-signature.json 0444 root root - /.extra/tpm2-pcr-signature.json
+C /run/systemd/tpm2-pcr-public-key.pem 0444 root root - /.extra/tpm2-pcr-public-key.pem
+
+# /usr/lib/tmpfiles.d/apport.conf
+d /var/lib/apport 0755 root root -
+d /var/lib/apport/coredump 0755 root root 3d
+
+# /usr/lib/tmpfiles.d/colord.conf
+d /var/lib/colord 0755 colord colord
+d /var/lib/colord/icc 0755 colord colord
+Z /var/lib/colord - colord colord
+
+# /usr/lib/tmpfiles.d/credstore.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+d /etc/credstore 0700 root root
+d /etc/credstore.encrypted 0700 root root
+z /run/credstore 0700 root root
+z /run/credstore.encrypted 0700 root root
+
+# /usr/lib/tmpfiles.d/cron-daemon-common.conf
+d /var/spool/cron/crontabs 1730 root crontab
+
+# /usr/lib/tmpfiles.d/cryptsetup.conf
+d /run/cryptsetup 0700 root root -
+
+# /usr/lib/tmpfiles.d/dbus.conf
+# Fields: type; path; mode; uid; gid; age; argument (symlink target)
+
+# Make ${localstatedir}/lib/dbus (required for systemd < 237)
+# Adjust mode and ownership if it already exists.
+d /var/lib/dbus 0755 - - -
+
+# Make ${localstatedir}/lib/dbus/machine-id a symlink to /etc/machine-id
+# if it does not already exist
+L /var/lib/dbus/machine-id - - - - /etc/machine-id
+
+# /usr/lib/tmpfiles.d/debian.conf
+#  This file is part of the debianisation of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU General Public License as published by
+#  the Free Software Foundation; either version 2 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details
+
+# Type Path    Mode UID  GID  Age Argument
+L /run/shm     -    -    -    -   /dev/shm
+d /run/sendsigs.omit.d 0755 root root -
+d /run/lock    1777 root root -   -
+
+L+ /etc/mtab   -    -    -    -  ../proc/self/mounts
+L+ /etc/default/locale - - -  -  ../locale.conf
+L+ /etc/vconsole.conf  - - -  -  default/keyboard
+
+C! /etc/nsswitch.conf - - - -
+C! /etc/pam.d - - - -
+C! /etc/issue - - - -
+
+# /usr/lib/tmpfiles.d/gnome-remote-desktop-tmpfiles.conf
+# tmpfiles.d file to ensure the existence of the home directory for gnome-remote-desktop user
+d /var/lib/gnome-remote-desktop 0700 gnome-remote-desktop gnome-remote-desktop
+d /etc/gnome-remote-desktop 0755 gnome-remote-desktop gnome-remote-desktop
+
+# /usr/lib/tmpfiles.d/gvfsd-fuse-tmpfiles.conf
+# This is a systemd tmpfiles.d configuration file
+#
+# tmpfiles.d defaults are set to clean /run/user every now and then
+# which includes our gvfs-fuse mount being mounted in /run/user/<id>/gvfs
+#
+# This file adds an exclusion rule so that user data don't get automatically
+# cleaned up (i.e. destroyed).
+#
+# Due to our fuse mount restrictions root can't access nor stat the mountpoint
+# resulting in warning spitted out by the systemd-tmpfiles process. Please
+# ignore it for the time being until proper solution is found:
+# https://bugzilla.gnome.org/show_bug.cgi?id=560658
+
+x /run/user/*/gvfs
+
+# /usr/lib/tmpfiles.d/home.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+Q /home 0755 - - -
+q /srv 0755 - - -
+
+# /usr/lib/tmpfiles.d/journal-nocow.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+# Set the NOCOW attribute for directories of journal files. This flag
+# is inherited by their new files and sub-directories. Matters only
+# for btrfs filesystems.
+#
+# WARNING: Enabling the NOCOW attribute improves journal performance
+#     substantially, but also disables the btrfs checksum logic. In
+#     btrfs RAID filesystems the checksums are needed for rebuilding
+#     corrupted files. Without checksums such rebuilds are not
+#     possible.
+#
+# In a single-disk filesystem (or a filesystem without redundancy)
+# enabling the NOCOW attribute for journal files is safe, because
+# they have their own checksums and a rebuilding wouldn't be possible
+# in any case.
+
+h /var/log/journal - - - - +C
+h /var/log/journal/%m - - - - +C
+h /var/log/journal/remote - - - - +C
+
+# /usr/lib/tmpfiles.d/legacy.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+# The functionality provided by these files and directories has been replaced
+# by newer interfaces. Their use is discouraged on legacy-free systems. This
+# configuration is provided to maintain backward compatibility.
+
+L /var/lock - - - - ../run/lock
+L$ /var/log/README - - - - ../../usr/share/doc/systemd/README.logs
+
+# /run/lock/subsys is used for serializing SysV service execution, and
+# hence without use on SysV-less systems.
+d /run/lock/subsys 0755 root root -
+
+# /usr/lib/tmpfiles.d/libselinux1.conf
+# See tmpfiles.d(5) for details
+
+# Type Path    Mode UID  GID  Age Argument
+d /run/setrans 0755 root root -   -
+
+# /usr/lib/tmpfiles.d/lvm2.conf
+d /run/lock/lvm 0700 root root -
+d /run/lvm 0700 root root -
+
+# /usr/lib/tmpfiles.d/man-db.conf
+d /var/cache/man 0755 man man a:1w
+x /var/cache/man/index*
+x /var/cache/man/*/index*
+
+# /etc/tmpfiles.d/nix-daemon.conf -> /nix/store/irfrbndi76zhkvqsfhmsn4a99iafck29-nix-2.35.2/lib/tmpfiles.d/nix-daemon.conf
+d /nix/var/nix/daemon-socket 0755 root root -  -
+d /nix/var/nix/builds        0755 root root 7d -
+
+# /usr/lib/tmpfiles.d/nm-openvpn-tmpfiles.conf
+D /var/lib/openvpn/chroot 0755 nm-openvpn nm-openvpn
+
+# /usr/lib/tmpfiles.d/openssh-client.conf
+x /tmp/ssh-*
+
+# /usr/lib/tmpfiles.d/openssh-server.conf
+x /tmp/sshauth.*
+
+# /usr/lib/tmpfiles.d/openvpn.conf
+d /run/openvpn-client 0710 root root -
+d /run/openvpn-server 0710 root root -
+d	/run/openvpn	0755	root	root	-	-
+
+# /usr/lib/tmpfiles.d/passwd.conf
+# If a password operation is in progress and we lose power, stale lockfiles
+# can be left behind.  Clear them on boot.
+r! /etc/gshadow.lock
+r! /etc/shadow.lock
+r! /etc/passwd.lock
+r! /etc/group.lock
+r! /etc/subuid.lock
+r! /etc/subgid.lock
+
+# /usr/lib/tmpfiles.d/polkit-tmpfiles.conf
+# Pre-create the subdirectory so that administrator cannot forget to set appropriate mode and ownership.
+# It should have as minimal privileges as possible to ensure polkitd cannot change .rules files if it gets hijacked.
+d /etc/polkit-1/rules.d 0750 root polkitd - -
+
+# /usr/lib/tmpfiles.d/provision.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+# Provision additional login messages from credentials, if they are set. Note
+# that these lines are NOPs if the credentials are not set or if the files
+# already exist.
+f^ /etc/motd.d/50-provision.conf - - - - login.motd
+f^ /etc/issue.d/50-provision.conf - - - - login.issue
+
+# Provision a /etc/hosts file from credentials.
+f^ /etc/hosts - - - - network.hosts
+
+# Provision SSH key for root
+d- /root :0700 root :root -
+d- /root/.ssh :0700 root :root -
+f^ /root/.ssh/authorized_keys :0600 root :root - ssh.authorized_keys.root
+
+# /etc/tmpfiles.d/screen-cleanup.conf
+# This file is generated by /var/lib/dpkg/info/screen.postinst upon package configuration
+d /run/screen 1777 root utmp
+
+# /usr/lib/tmpfiles.d/snapd.conf
+D! /tmp/snap-private-tmp 0700 root root -
+
+# Allow removing content in the private tmp folders without affecting the
+# architectural structure of the folders themselves.
+X /tmp/snap-private-tmp
+X /tmp/snap-private-tmp/*/tmp
+x /tmp/snap-private-tmp/*/tmp/.snap
+
+# /usr/lib/tmpfiles.d/speech-dispatcher.conf
+d /run/speech-dispatcher				0750 speech-dispatcher audio -
+d /run/speech-dispatcher/.cache				0750 speech-dispatcher audio -
+L /run/speech-dispatcher/.speech-dispatcher		-    speech-dispatcher audio - /run/speech-dispatcher
+L /run/speech-dispatcher/.cache/speech-dispatcher	-    speech-dispatcher audio - /run/speech-dispatcher
+L /run/speech-dispatcher/log				-    speech-dispatcher audio - /var/log/speech-dispatcher
+
+# /usr/lib/tmpfiles.d/spice-vdagentd.conf
+# spice-vdagentd needs this and does not create it itself
+d /run/spice-vdagentd 0755 root root -
+
+# /usr/lib/tmpfiles.d/sssd-tmpfiles.conf
+d /run/sssd 775 sssd sssd -
+
+# /usr/lib/tmpfiles.d/static-nodes-permissions.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# This file adds permissions on top of static-nodes.conf generated by
+# kmod-static-nodes.service. Rules specified here should match the
+# permissions specified for udev in 50-udev-default.rules.
+
+z /dev/snd/seq      0660 - audio -
+z /dev/snd/timer    0660 - audio -
+z /dev/loop-control 0660 - disk  -
+z /dev/net/tun      0666 - -     -
+z /dev/fuse         0666 - -     -
+z /dev/vfio/vfio    0666 - -     -
+z /dev/kvm          0660 - kvm -
+z /dev/vhost-net    0660 - kvm -
+z /dev/vhost-vsock  0660 - kvm -
+
+# /run/tmpfiles.d/static-nodes.conf
+c! /dev/cuse 0600 - - - 10:203
+c! /dev/autofs 0600 - - - 10:235
+c! /dev/btrfs-control 0600 - - - 10:234
+c! /dev/nvram 0600 - - - 10:144
+c! /dev/userio 0600 - - - 10:240
+c! /dev/uhid 0600 - - - 10:239
+d /dev/vfio 0755 - - -
+c! /dev/vfio/vfio 0600 - - - 10:196
+c! /dev/vhci 0600 - - - 10:137
+c! /dev/vhost-net 0600 - - - 10:238
+c! /dev/vhost-vsock 0600 - - - 10:241
+d /dev/snd 0755 - - -
+c! /dev/snd/timer 0600 - - - 116:33
+d /dev/snd 0755 - - -
+c! /dev/snd/seq 0600 - - - 116:1
+c! /dev/zfs 0600 - - - 10:249
+
+# /usr/lib/tmpfiles.d/sudo.conf
+D /run/sudo 0711 root root
+
+# /usr/lib/tmpfiles.d/systemd-network.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+d$ /run/systemd/netif        0755 systemd-network systemd-network -
+d$ /run/systemd/netif/links  0755 systemd-network systemd-network -
+d$ /run/systemd/netif/leases 0755 systemd-network systemd-network -
+d$ /var/lib/systemd/network  0755 systemd-network systemd-network -
+
+# /usr/lib/tmpfiles.d/systemd-nologin.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5), systemd-user-sessions.service(8) and pam_nologin(8).
+
+f+! /run/nologin 0644 - - - "System is booting up. Unprivileged users are not permitted to log in yet. Please come back later. For technical details, see pam_nologin(8)."
+
+# /usr/lib/tmpfiles.d/systemd-pstore.conf
+# SPDX-License-Identifier: LGPL-2.1-or-later
+#
+# The systemd-pstore.service(1) archives the contents of /sys/fs/pstore
+# upon boot so that there is room for a subsequent dump. This service
+# is enabled with:
+#  systemctl enable systemd-pstore
+#
+# With the service enabled, the kernel still needs to be configured
+# to write data into the pstore. The kernel has two parameters,
+# crash_kexec_post_notifiers and printk.always_kmsg_dump, that
+# control writes into pstore.
+#
+# The crash_kexec_post_notifiers parameter enables the kernel to write
+# dmesg (including stack trace) into pstore upon a panic even if kdump
+# is loaded, only needed if you want to use pstore with kdump. Without
+# this parameter, kdump could block writing to pstore for stability
+# reason. Note this increases the risk of kdump failure even if pstore
+# is not available.
+#
+# The printk.always_kmsg_dump parameter enables the kernel to write dmesg
+# upon a normal shutdown (shutdown, reboot, halt).
+#
+# To configure the kernel parameters, uncomment the appropriate
+# lines below. The value written is either 'Y' to enable the
+# kernel parameter, or 'N' to disable the kernel parameter.
+#
+# After making a change to this file, do:
+#  systemd-tmpfiles --create path/to/tmpfiles.d/systemd-pstore.conf
+#
+# These changes are automatically applied on future re-boots.
+
+d /var/lib/systemd/pstore 0755 root root 14d
+#w- /sys/module/printk/parameters/always_kmsg_dump - - - - Y
+#w- /sys/module/kernel/parameters/crash_kexec_post_notifiers - - - - Y
+
+# /usr/lib/tmpfiles.d/systemd-resolve.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+L! /etc/resolv.conf - - - - ../run/systemd/resolve/stub-resolv.conf
+
+# /usr/lib/tmpfiles.d/systemd-tmp.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+# Exclude namespace mountpoints created with PrivateTmp=yes
+x /tmp/systemd-private-%b-*
+X /tmp/systemd-private-%b-*/tmp
+x /var/tmp/systemd-private-%b-*
+X /var/tmp/systemd-private-%b-*/tmp
+
+# Remove top-level private temporary directories on each boot
+R! /tmp/systemd-private-*
+R! /var/tmp/systemd-private-*
+
+# Handle lost systemd-coredump temp files. They could be lost on old filesystems,
+# for example, after hard reboot.
+x  /var/lib/systemd/coredump/.#core*.%b*
+r! /var/lib/systemd/coredump/.#*
+
+# /usr/lib/tmpfiles.d/systemd.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+d /run/user 0755 root root -
+
+d /run/systemd/ask-password 0755 root root -
+d$ /run/systemd/seats 0755 root root -
+d$ /run/systemd/sessions 0755 root root -
+d$ /run/systemd/users 0755 root root -
+d /run/systemd/machines 0755 root root -
+d$ /run/systemd/shutdown 0755 root root -
+
+d /run/log 0755 root root -
+
+z /run/log/journal 2755 root systemd-journal - -
+Z /run/log/journal/%m ~2750 root systemd-journal - -
+a+ /run/log/journal    - - - - d:group::r-x,d:group:adm:r-x,group::r-x,group:adm:r-x
+A+ /run/log/journal/%m - - - - d:group:adm:r-x,group:adm:r-X
+
+z /var/log/journal 2755 root systemd-journal - -
+z /var/log/journal/%m 2755 root systemd-journal - -
+z /var/log/journal/%m/system.journal 0640 root systemd-journal - -
+a+ /var/log/journal    - - - - d:group::r-x,d:group:adm:r-x,group::r-x,group:adm:r-x
+a+ /var/log/journal/%m - - - - d:group:adm:r-x,group:adm:r-x
+a+ /var/log/journal/%m/system.journal - - - - group:adm:r--
+
+d /var/lib/systemd 0755 root root -
+d /var/lib/systemd/coredump 0755 root root 2w
+# Files and directories in /var/lib/systemd/ephemeral-trees are locked by pid 1 to prevent tmpfiles from
+# removing them, and tmpfiles is told to clean up anything in /var/lib/systemd/ephemeral-trees that isn't
+# locked unconditionally.
+d /var/lib/systemd/ephemeral-trees 0755 root root 0
+
+d /var/lib/private 0700 root root -
+d /var/log/private 0700 root root -
+d /var/cache/private 0700 root root -
+
+# /etc/tmpfiles.d/tmp.conf
+# Keep agent scratch space bounded on the dedicated encrypted NVMe.
+# systemd-tmpfiles checks directory/file timestamps and cleans daily.
+q /tmp 1777 root root 3d
+
+# /usr/lib/tmpfiles.d/tmux.conf
+x /tmp/tmux-*
+
+# /usr/lib/tmpfiles.d/tpm-udev.conf
+# Handle tpm mode and owers in containers
+z /dev/tpm[0-9]*   0660 tss root
+z /dev/tpmrm[0-9]* 0660 tss tss
+d /var/lib/tpm     0755 tss tss
+
+# /usr/lib/tmpfiles.d/tpm2-tss-fapi.conf
+#Type   Path                                           Mode User Group Age         Argument
+d       /var/lib/tpm2-tss/system/keystore   2775 tss  tss   -           -
+a+      /var/lib/tpm2-tss/system/keystore   -    -    -     -           default:group:tss:rwx
+d       /run/tpm2-tss/eventlog                2775 tss  tss   -           -
+a+      /run/tpm2-tss/eventlog                -    -    -     -           default:group:tss:rwx
+z-	/sys/kernel/security/tpm[0-9]/binary_bios_measurements	0440  root tss	-	    -
+z-	/sys/kernel/security/ima/binary_runtime_measurements	0440  root tss	-	    -
+
+# /usr/lib/tmpfiles.d/udisks2.conf
+d /run/media 0755 root root
+
+# /usr/lib/tmpfiles.d/uuidd-tmpfiles.conf
+# This file is part of uuidd.
+#
+# See tmpfiles.d(5) for details
+#
+d /run/uuidd 2775 uuidd uuidd -
+d /var/lib/libuuid 2775 uuidd uuidd -
+
+# /usr/lib/tmpfiles.d/var.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+q /var 0755 - - -
+
+L /var/run - - - - ../run
+
+d /var/log 0755 - - -
+
+d /var/cache 0755 - - -
+
+d /var/lib 0755 - - -
+
+d /var/spool 0755 - - -
+
+# /usr/lib/tmpfiles.d/x11.conf
+#  This file is part of systemd.
+#
+#  systemd is free software; you can redistribute it and/or modify it
+#  under the terms of the GNU Lesser General Public License as published by
+#  the Free Software Foundation; either version 2.1 of the License, or
+#  (at your option) any later version.
+
+# See tmpfiles.d(5) for details.
+
+# Make sure these are created by default so that nobody else can
+# or empty them at startup
+D! /tmp/.X11-unix 1777 root root 10d
+D! /tmp/.ICE-unix 1777 root root 10d
+D! /tmp/.XIM-unix 1777 root root 10d
+D! /tmp/.font-unix 1777 root root 10d
+
+# Unlink the X11 lock files
+r! /tmp/.X[0-9]*-lock

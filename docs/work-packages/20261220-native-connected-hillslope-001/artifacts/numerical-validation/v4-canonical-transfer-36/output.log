@@ -1,0 +1,49 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.58s
+────────────
+ Nextest run ID d63a7699-8e7d-4eeb-9b8f-8e39ab8f3e43 with nextest profile: default
+    Starting 1 test across 14 binaries (470 tests skipped)
+        FAIL [  14.149s] (1/1) openwepp-runner hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 14.14s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology' (745562) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3610:14:
+    two-OFE V4 candidate commits together: Direct(DirectDomainViolation { field: "supplied_native_v4.transfer_receipt_custody" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  14.152s] 1 test run: 0 passed, 1 failed, 470 skipped
+        FAIL [  14.149s] (1/1) openwepp-runner hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 14.14s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology' (745562) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3610:14:
+    two-OFE V4 candidate commits together: Direct(DirectDomainViolation { field: "supplied_native_v4.transfer_receipt_custody" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

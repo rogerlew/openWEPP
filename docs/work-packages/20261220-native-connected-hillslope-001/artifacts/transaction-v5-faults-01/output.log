@@ -1,0 +1,7 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.22s
+────────────
+ Nextest run ID 9d8891b3-2dc5-42fe-be8e-557ca557806e with nextest profile: default
+    Starting 4 tests across 14 binaries (476 tests skipped)
+────────────
+     Summary [  83.893s] 4 tests run: 4 passed (2 slow), 476 skipped

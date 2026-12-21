@@ -1,0 +1,16 @@
+Command:
+  .venv/bin/python docs/work-packages/20261220-native-connected-hillslope-001/artifacts/independent-correctness/warm-vapor-bound-audit.py
+
+git_head=bb88f816e0547616330b2ec268adba570b897d88
+advice_sha256=1c96a13b78cf1b3dbadc6acdfdd2fe772cf07926cac4aa6ffb892c847b848f66
+native_ground_sha256=86c1f8bb13f366db68bfc2aa76ee39c655be3994689fbe7c063753e43934ada4
+seed=1463898701 (0x5741524d)
+mk_boxes=10000 coupled_boxes=5000
+reference=(273.15, 273.15) es_hi=611.2126978267946 ell=0.07267562980908104 qprime=0.0002833694048568529
+reference=(280.0, 282.0) es_hi=1136.7552720718224 ell=0.06875421372467128 qprime=0.0005006167641193181
+reference=(319.0, 320.0) es_hi=10545.481658386181 ell=0.051131131569344145 qprime=0.0037201021872803304
+max_sampled_dln_es_minus_bound=-5.2865848088057277e-09
+max_sampled_qprime_minus_bound=-1.1953282429404827e-08
+max_sampled_scaled_row_sum_minus_bound=0
+sampled_branch_counts evaporation=19088 condensation=17963
+status=PASS (supporting sampling only; analytic proof remains controlling)

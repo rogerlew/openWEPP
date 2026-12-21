@@ -1,6 +1,7 @@
 use crate::direct_runtime::no_irs_cap::DirectStrictV1SourceReceipt;
 use openwepp_unit_boundary::{
-    FiniteDimensionless, LinearRateMetersPerSecond, SignedDailyDepthMillimeters, WaterDepthMeters,
+    AreaEnergy, AreaMass, FiniteDimensionless, LinearRateMetersPerSecond,
+    SignedDailyDepthMillimeters, WaterDepthMeters,
 };
 
 /// Immutable native root-demand operands, with an explicit source lineage.
@@ -56,6 +57,15 @@ pub struct DirectNativeGroundHourlyDayInput {
     pub area_id: String,
     pub requests: [crate::NativeGroundRunRequest; 24],
     pub rain_receipts: [crate::NativeGroundHourlyRainReceipt; 24],
+    /// A separately-custodied upstream native-liquid arrival.  It is not
+    /// precipitation and therefore must not replace or be folded into the
+    /// source rain receipt at the wire boundary.  The native executor admits
+    /// it as a distinct WB14 caloric-pool receipt after local litter/rain
+    /// physics has completed.
+    pub inter_ofe_liquid_receipts: [Vec<DirectNativeGroundInterOfeLiquidReceipt>; 24],
+    /// Only the V4 executor factory may mint this opaque custody witness.
+    /// Bare liquid receipts are never an authorization to execute a V4 lane.
+    pub v4_transfer_capability: Option<Box<DirectNativeV4TransferCapability>>,
     pub wb14: DirectNativeGroundWb14Witness,
     /// Qualified Direct root and atmospheric demand lineage for the hour-24
     /// v13 branch. It is carried even on earlier hours so candidate validation
@@ -64,6 +74,111 @@ pub struct DirectNativeGroundHourlyDayInput {
     /// V3-only sealed weather/hydraulic identity.  Legacy V1/V2 packets keep
     /// this absent; V3 execution requires an exact join to its growth seal.
     pub v3_weather_binding: Option<DirectNativeV3WeatherBinding>,
+}
+
+/// Opaque completed-upper-result custody for the one admitted V4 edge.
+/// Fields intentionally remain private: JSON callers cannot construct or
+/// modify a transfer capability.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeV4TransferCapability {
+    pub(crate) schema: &'static str,
+    pub(crate) version: u8,
+    pub(crate) run_id: u64,
+    pub(crate) donor_lane: u32,
+    pub(crate) receiver_lane: u32,
+    pub(crate) day_index: usize,
+    pub(crate) day_ordinal: u64,
+    pub(crate) day_interval_id: u64,
+    pub(crate) donor_area_m2: f64,
+    pub(crate) receiver_area_m2: f64,
+    pub(crate) donor_source_id: String,
+    pub(crate) donor_provider_id: String,
+    pub(crate) donor_tile_id: String,
+    pub(crate) donor_area_id: String,
+    pub(crate) receiver_source_id: String,
+    pub(crate) receiver_provider_id: String,
+    pub(crate) receiver_tile_id: String,
+    pub(crate) receiver_area_id: String,
+    pub(crate) calendar_date: String,
+    pub(crate) start_s: f64,
+    pub(crate) end_s: f64,
+    pub(crate) donor_final_state: Box<crate::native_ground::NativeGroundState>,
+    pub(crate) donor_inventory: Box<crate::direct_runtime::DirectNativeDailyInventory>,
+    pub(crate) hours: [DirectNativeV4TransferHour; 24],
+}
+
+/// Private donor-basis operands retained inside the completed-result
+/// capability.  They are deliberately not the public packet receipts: the
+/// receiver basis is derived once, at capability materialization.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct DirectNativeV4TransferHour {
+    pub(crate) hour_ordinal: u8,
+    pub(crate) interval_id: u64,
+    pub(crate) wb14_depth_m: WaterDepthMeters,
+    pub(crate) wb14_mass: AreaMass,
+    pub(crate) wb14_enthalpy: AreaEnergy,
+    pub(crate) top_depth_m: WaterDepthMeters,
+    pub(crate) top_mass: AreaMass,
+    pub(crate) top_enthalpy: AreaEnergy,
+    pub(crate) lateral_depth_m: WaterDepthMeters,
+    pub(crate) lateral_mass: AreaMass,
+    pub(crate) lateral_enthalpy: AreaEnergy,
+}
+
+/// Read-only reporting projection of the authenticated V4 capability.  It is
+/// intentionally a value view: public output cannot feed operands back into
+/// the executor or mint a new transfer.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DirectNativeV4TransferHourView {
+    pub hour_ordinal: u8,
+    pub interval_id: u64,
+    pub wb14_depth_m: f64,
+    pub wb14_mass_kg_m2: f64,
+    pub wb14_enthalpy_j_m2: f64,
+    pub top_depth_m: f64,
+    pub top_mass_kg_m2: f64,
+    pub top_enthalpy_j_m2: f64,
+    pub lateral_depth_m: f64,
+    pub lateral_mass_kg_m2: f64,
+    pub lateral_enthalpy_j_m2: f64,
+}
+
+impl DirectNativeV4TransferCapability {
+    #[must_use]
+    pub fn transfer_hour_views(&self) -> [DirectNativeV4TransferHourView; 24] {
+        self.hours.map(|hour| DirectNativeV4TransferHourView {
+            hour_ordinal: hour.hour_ordinal,
+            interval_id: hour.interval_id,
+            wb14_depth_m: hour.wb14_depth_m.as_meters(),
+            wb14_mass_kg_m2: hour.wb14_mass.as_kg_m2(),
+            wb14_enthalpy_j_m2: hour.wb14_enthalpy.as_j_m2(),
+            top_depth_m: hour.top_depth_m.as_meters(),
+            top_mass_kg_m2: hour.top_mass.as_kg_m2(),
+            top_enthalpy_j_m2: hour.top_enthalpy.as_j_m2(),
+            lateral_depth_m: hour.lateral_depth_m.as_meters(),
+            lateral_mass_kg_m2: hour.lateral_mass.as_kg_m2(),
+            lateral_enthalpy_j_m2: hour.lateral_enthalpy.as_j_m2(),
+        })
+    }
+}
+
+/// One accepted upstream native-hydraulic liquid arrival on the receiver's
+/// area basis.  Its energy is the actual donor debit, not a temperature-based
+/// reconstruction.  Component custody remains with the V4 public receipt;
+/// this receiver operand deliberately carries only the physical mixture input.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeGroundInterOfeLiquidReceipt {
+    pub component: DirectNativeGroundInterOfeLiquidComponent,
+    pub mass: AreaMass,
+    pub enthalpy: AreaEnergy,
+    pub receiver_lineage: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DirectNativeGroundInterOfeLiquidComponent {
+    Wb14Runoff,
+    TopSaturation,
+    Lateral,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -77,6 +192,10 @@ pub struct DirectNativeV3WeatherBinding {
 }
 
 impl DirectNativeGroundHourlyDayInput {
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The exact hourly binding checks intentionally remain adjacent for auditability."
+    )]
     pub(crate) fn validate_for_binding(
         &self,
         binding: &DirectNativeGroundBinding,
@@ -164,6 +283,29 @@ impl DirectNativeGroundHourlyDayInput {
                 .map_err(|_| DirectRuntimeError::DirectDomainViolation {
                     field: "native_ground_day_input.rain_receipt",
                 })?;
+            let mut components = [false; 3];
+            for receipt in &self.inter_ofe_liquid_receipts[usize::from(hour)] {
+                let component = match receipt.component {
+                    DirectNativeGroundInterOfeLiquidComponent::Wb14Runoff => 0,
+                    DirectNativeGroundInterOfeLiquidComponent::TopSaturation => 1,
+                    DirectNativeGroundInterOfeLiquidComponent::Lateral => 2,
+                };
+                if !receipt.mass.as_kg_m2().is_finite()
+                    || !receipt.enthalpy.as_j_m2().is_finite()
+                    || receipt.mass.as_kg_m2() < 0.0
+                    || receipt.receiver_lineage.is_empty()
+                    || (receipt.mass.as_kg_m2() == 0.0 && receipt.enthalpy.as_j_m2() != 0.0)
+                {
+                    return Err(DirectRuntimeError::DirectDomainViolation {
+                        field: "native_ground_day_input.inter_ofe_liquid_receipt",
+                    });
+                }
+                if std::mem::replace(&mut components[component], true) {
+                    return Err(DirectRuntimeError::DirectDomainViolation {
+                        field: "native_ground_day_input.inter_ofe_liquid_component",
+                    });
+                }
+            }
         }
         Ok(())
     }

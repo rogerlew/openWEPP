@@ -1,0 +1,26 @@
+{
+  "source_base": "bb88f816e0547616330b2ec268adba570b897d88",
+  "source_scope": "frozen pre-edit baseline release binary; current worktree edits not in executable",
+  "argv": [
+    "/workdir/.cache/openwepp/connected-20261220-baseline/release/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/wet-upper-control",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/wet-upper-control/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-connected-20261220",
+  "started_utc": "2026-12-21T05:23:06.363243+00:00",
+  "exit": 1,
+  "wall_seconds": 0.0346579349716194,
+  "cpu_user_seconds": 0.031375,
+  "cpu_system_seconds": 0.003036,
+  "binary_sha256": "8d64a914bc8816e5dcdeb58104dd261cd76ff8ea0bcdd9b6e6976d69b0cfadbf",
+  "inputs": {
+    "case.run": "c74c41415b0e4368148cafa49079b72ac4264c7db2c695464ac4a56754d59550",
+    "input.json": "43d0ac79f126f2e07e6b18582a5e1f83fed89956ffdad24f5431137605b95fc3"
+  }
+}

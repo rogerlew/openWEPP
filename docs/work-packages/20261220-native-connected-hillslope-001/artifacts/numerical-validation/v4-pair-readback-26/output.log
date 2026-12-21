@@ -1,0 +1,55 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.58s
+────────────
+ Nextest run ID fa632f86-c6b4-4665-b5e2-94c17786ebc6 with nextest profile: default
+    Starting 1 test across 1 binary (384 tests skipped)
+        FAIL [   0.115s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs' (723803) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4161:14:
+    closed connected V4 runfile: SuppliedNativeGroundDirectRuntime { source: DirectDomainViolation { field: "supplied_native_v4.constructor" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.117s] 1 test run: 0 passed, 1 failed, 384 skipped
+        FAIL [   0.115s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs' (723803) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4161:14:
+    closed connected V4 runfile: SuppliedNativeGroundDirectRuntime { source: DirectDomainViolation { field: "supplied_native_v4.constructor" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

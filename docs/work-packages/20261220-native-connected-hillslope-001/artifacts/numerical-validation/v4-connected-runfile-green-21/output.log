@@ -1,0 +1,37 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.42s
+────────────
+ Nextest run ID da0bd601-e249-491a-90bf-8e2e1b94b618 with nextest profile: default
+    Starting 1 test across 1 binary (384 tests skipped)
+     SIGABRT [   1.291s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+  stdout ───
+
+    running 1 test
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs' (714407) has overflowed its stack
+    fatal runtime error: stack overflow, aborting
+
+    (test aborted with signal 6: SIGABRT)
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   1.293s] 1 test run: 0 passed, 1 failed, 384 skipped
+     SIGABRT [   1.291s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+  stdout ───
+
+    running 1 test
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs' (714407) has overflowed its stack
+    fatal runtime error: stack overflow, aborting
+
+    (test aborted with signal 6: SIGABRT)
+
+error: test run failed

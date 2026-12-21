@@ -1,0 +1,23 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+error[E0433]: cannot find type `SuppliedNativeConversionError` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3648:25
+     |
+3648 |                     Err(SuppliedNativeConversionError::Direct(
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `SuppliedNativeConversionError`
+     |
+help: an enum with a similar name exists
+     |
+3648 -                     Err(SuppliedNativeConversionError::Direct(
+3648 +                     Err(SuppliedNativeGroundAdmissionError::Direct(
+     |
+help: consider importing this enum
+     |
+3474 +     use crate::hillslope::supplied_native::SuppliedNativeConversionError;
+     |
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --package openwepp-hillslope-orchestrator` exited with code 101

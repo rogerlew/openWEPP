@@ -1,0 +1,1 @@
+tools/dev/heavy cargo nextest run -p openwepp-runner supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs 

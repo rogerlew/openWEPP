@@ -1,0 +1,17 @@
+{
+  "status": "exploratory numerical and supplied-rain custody correction; not qualified",
+  "base": "bb88f816e0547616330b2ec268adba570b897d88",
+  "command": "env TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch tools/dev/develop env TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch CARGO_TARGET_DIR=/workdir/.cache/openwepp/connected-20261220-implementation tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill",
+  "start_utc": "2026-12-21T06:33:01Z",
+  "end_utc": "2026-12-21T06:34:27Z",
+  "source_patch_sha256": "6f8e5f8c109c240aa9fac347e4816be6142cd28dd63dd3f833aead3b98aa1f13",
+  "native_ground_source": "3b7b1ca36514508f72a2d3f0d705796f0bc65a08d009744fb2d564f07bdd20d6  crates/openwepp-hillslope-orchestrator/src/native_ground.rs",
+  "source_stable": true,
+  "binary": "/workdir/.cache/openwepp/connected-20261220-numerical-probe-02/openwepp-cli-hill",
+  "binary_sha256": "186af7bf5c5a8c5934547769f0e3a969339417444d0de61fec7d7ecfc725706e",
+  "known_limitations": [
+    "V4 runfile/publication not wired",
+    "four numerical QA coverage gaps and full validation pending",
+    "12 dead-code warnings from unfinished V4 route"
+  ]
+}

@@ -1,0 +1,1 @@
+tools/dev/heavy cargo nextest run -p openwepp-runner v4_rejects_closed_constructor_and_future_lane_poisons -p openwepp-hillslope-orchestrator warm_active_vapor_localizer_replays_from_immutable_state 

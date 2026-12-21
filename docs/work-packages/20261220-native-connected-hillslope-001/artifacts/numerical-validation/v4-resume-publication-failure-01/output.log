@@ -1,0 +1,31 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.04s
+────────────
+ Nextest run ID 3dee80b0-9a99-4f5f-ae55-d202393be3dd with nextest profile: default
+    Starting 1 test across 14 binaries (474 tests skipped)
+     SIGABRT [   1.220s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs
+  stdout ───
+
+    running 1 test
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs' (931425) has overflowed its stack
+    fatal runtime error: stack overflow, aborting
+
+    (test aborted with signal 6: SIGABRT)
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   1.222s] 1 test run: 0 passed, 1 failed, 474 skipped
+     SIGABRT [   1.220s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs
+  stdout ───
+
+    running 1 test
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs' (931425) has overflowed its stack
+    fatal runtime error: stack overflow, aborting
+
+    (test aborted with signal 6: SIGABRT)
+
+error: test run failed

@@ -1,0 +1,62 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-warm-red-0a5b1a0f8a9f’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-warm-red-0a5b1a0f8a9f': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-warm-red-0a5b1a0f8a9f
+  scratch: /tmp/openwepp-roger-openWEPP-warm-red-0a5b1a0f8a9f
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-warm-red/crates/openwepp-unit-boundary)
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-warm-red/crates/openwepp-sim-contract)
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-warm-red/crates/openwepp-management-schema)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-warm-red/crates/openwepp-meteorology)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-warm-red/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-warm-red/crates/openwepp-topology)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-warm-red/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-warm-red/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-warm-red/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.43s
+────────────
+ Nextest run ID 7e381ec2-b26b-49db-92be-f7d720f82a5b with nextest profile: default
+    Starting 1 test across 7 binaries (990 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::rev54_expected_admission_active_warm_evaporation
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::rev54_expected_admission_active_warm_evaporation ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::rev54_expected_admission_active_warm_evaporation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 963 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::rev54_expected_admission_active_warm_evaporation' (682644) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:8040:9:
+    assertion failed: elementary(&s, &parameters(), &boundary(), &forcing(280.0, 0.0), None,
+            0.1).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.008s] 1 test run: 0 passed, 1 failed, 990 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::tests::rev54_expected_admission_active_warm_evaporation
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::rev54_expected_admission_active_warm_evaporation ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::rev54_expected_admission_active_warm_evaporation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 963 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::rev54_expected_admission_active_warm_evaporation' (682644) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:8040:9:
+    assertion failed: elementary(&s, &parameters(), &boundary(), &forcing(280.0, 0.0), None,
+            0.1).is_ok()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,47 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.25s
+────────────
+ Nextest run ID e09664c9-be65-42ee-bcba-fbf24aa744d3 with nextest profile: default
+    Starting 1 test across 14 binaries (481 tests skipped)
+        FAIL [   0.108s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 395 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain' (1076704) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5594:14:
+    three-day engineering fixture runs: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.schema" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.110s] 1 test run: 0 passed, 1 failed, 481 skipped
+        FAIL [   0.108s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 395 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain' (1076704) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5594:14:
+    three-day engineering fixture runs: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.schema" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

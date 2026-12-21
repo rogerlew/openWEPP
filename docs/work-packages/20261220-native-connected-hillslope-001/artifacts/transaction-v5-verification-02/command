@@ -1,0 +1,1 @@
+tools/dev/heavy cargo nextest run -p openwepp-runner -E test\(supplied_v4_stop_then_resume_matches_uninterrupted_pairs\)\ \|\ test\(supplied_v4_markerless_and_poisoned_context_restore_are_fail_closed\)\ \|\ test\(supplied_v4_one_day_without_restart_option_remains_admissible\) --status-level fail 

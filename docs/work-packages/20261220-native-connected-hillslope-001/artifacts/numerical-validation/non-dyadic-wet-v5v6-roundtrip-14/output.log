@@ -1,0 +1,91 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+warning: function `initial_frame_v4` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:420:15
+    |
+420 | pub(crate) fn initial_frame_v4(
+    |               ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `SuppliedNativeGroundRunV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1660:19
+     |
+1660 | pub(crate) struct SuppliedNativeGroundRunV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `SuppliedNativeTopologyV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1669:19
+     |
+1669 | pub(crate) struct SuppliedNativeTopologyV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `SuppliedNativeTopologyEdgeV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1675:19
+     |
+1675 | pub(crate) struct SuppliedNativeTopologyEdgeV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `SuppliedNativeGroundLaneV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1682:19
+     |
+1682 | pub(crate) struct SuppliedNativeGroundLaneV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `NativeInterOfeTransferHourV4` is never constructed
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1696:19
+     |
+1696 | pub(crate) struct NativeInterOfeTransferHourV4 {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `extract_v4_upstream_transfer` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1705:15
+     |
+1705 | pub(crate) fn extract_v4_upstream_transfer(
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `run_v4_connected_day` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1789:15
+     |
+1789 | pub(crate) fn run_v4_connected_day(
+     |               ^^^^^^^^^^^^^^^^^^^^
+
+warning: method `v3_projection` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1861:19
+     |
+1857 | impl SuppliedNativeGroundLaneV4 {
+     | ------------------------------- method in this implementation
+...
+1861 |     pub(crate) fn v3_projection(&self) -> SuppliedNativeGroundRunV3 {
+     |                   ^^^^^^^^^^^^^
+
+warning: function `decode_v4` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2342:15
+     |
+2342 | pub(crate) fn decode_v4(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV4, serde_json::Error> {
+     |               ^^^^^^^^^
+
+warning: function `validate_v4_header` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2349:15
+     |
+2349 | pub(crate) fn validate_v4_header(
+     |               ^^^^^^^^^^^^^^^^^^
+
+warning: function `same_v4_biological_weather` is never used
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2410:4
+     |
+2410 | fn same_v4_biological_weather(left: &DayV3, right: &DayV3) -> bool {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `openwepp-runner` (lib) generated 12 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.90s
+────────────
+ Nextest run ID 4992462d-e7da-4e74-b61e-a48762d0b982 with nextest profile: default
+    Starting 1 test across 14 binaries (468 tests skipped)
+────────────
+     Summary [  14.244s] 1 test run: 1 passed, 468 skipped

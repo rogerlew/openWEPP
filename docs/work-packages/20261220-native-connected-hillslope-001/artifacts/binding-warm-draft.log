@@ -1,0 +1,8 @@
+FAIL docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 1 issue(s)
+- Initial strict exposure failure: `NATIVEGROUND-WARM-VAPOR-SUPPORT` referenced
+  `INV-NATIVEGROUND-054` after the Binding Exposure Index, whereas the checker
+  accepts canonical IDs only before that index.
+- Fixed by placing the canonical INV-054 declaration before the index while
+  retaining its detailed Revision 54 table. Ran:
+  `python3 tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md`
+  Result: PASS, 32 binding exposure rows fully consolidated.

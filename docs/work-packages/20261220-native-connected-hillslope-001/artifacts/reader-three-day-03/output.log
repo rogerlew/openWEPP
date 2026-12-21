@@ -1,0 +1,8 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.55s
+────────────
+ Nextest run ID b80fef7b-516c-4630-bf88-a33db9edd3cc with nextest profile: default
+    Starting 1 test across 14 binaries (481 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+────────────
+     Summary [  60.163s] 1 test run: 1 passed (1 slow), 481 skipped

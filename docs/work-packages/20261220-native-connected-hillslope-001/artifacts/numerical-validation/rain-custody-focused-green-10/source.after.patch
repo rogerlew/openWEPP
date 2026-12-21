@@ -1,0 +1,2198 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+index 30bb18156..f39543e91 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+@@ -436,6 +436,30 @@ impl DirectNativeInitialBiologyReceipt {
+         self.lane_index = Some(lane_index);
+         Ok(self)
+     }
++
++    fn bind_v4_connected(
++        mut self,
++        run_id: u64,
++        lane_index: usize,
++        state: &DirectGrowthStateSurface,
++        water_stress: f64,
++    ) -> Result<Self, DirectRuntimeError> {
++        if self.management_ofe_index != 1 || self.management_sha256.is_none() {
++            return Err(DirectRuntimeError::DirectDomainViolation {
++                field: "native_initial_biology.v4_management_source",
++            });
++        }
++        if self.run_id.is_some() || self.lane_index.is_some() || self.state != *state
++            || self.water_stress.to_bits() != water_stress.to_bits()
++        {
++            return Err(DirectRuntimeError::DirectDomainViolation {
++                field: "native_initial_biology.v4_binding",
++            });
++        }
++        self.run_id = Some(run_id);
++        self.lane_index = Some(lane_index);
++        Ok(self)
++    }
+ }
+ 
+ /// Immutable identity and fully supplied initial state for one native column.
+@@ -4221,6 +4245,21 @@ impl DirectRunFrame {
+         Ok(frame)
+     }
+ 
++    pub fn from_typed_inputs_with_native_initial_biology_v4(
++        inputs: DirectRunConstructorInputs,
++        native_columns: Vec<Option<Box<DirectNativeGroundInitialColumn>>>,
++        native_initial_biology: Vec<Option<DirectNativeInitialBiologyReceipt>>,
++    ) -> Result<Self, DirectRuntimeError> {
++        if native_columns.len() != inputs.identity.lane_count {
++            return Err(DirectRuntimeError::FrameLaneCountMismatch { identity_lane_count: inputs.identity.lane_count, actual_lane_count: native_columns.len() });
++        }
++        let mut frame = Self::from_constructor_inputs_with_native_initial_biology_v4(inputs, native_initial_biology)?;
++        for (lane, column) in frame.lanes.iter_mut().zip(native_columns) {
++            if let Some(column) = column { lane.attach_native_ground_column(*column)?; }
++        }
++        Ok(frame)
++    }
++
+     /// Installs parser-owned cropland residue custody exactly once.  The
+     /// initial native litter dry mass must equal the weighted physical source
+     /// ground mass; roots are an external below-ground ledger, never thermal
+@@ -4232,9 +4271,17 @@ impl DirectRunFrame {
+     pub fn install_native_cropland_residue_seed(
+         &mut self,
+         seed: &crate::runtime_inputs::DirectNativeCroplandResidueSeed,
++    ) -> Result<(), DirectRuntimeError> {
++        self.install_native_cropland_residue_seed_at_lane(seed, 0)
++    }
++
++    pub fn install_native_cropland_residue_seed_at_lane(
++        &mut self,
++        seed: &crate::runtime_inputs::DirectNativeCroplandResidueSeed,
++        lane_index: usize,
+     ) -> Result<(), DirectRuntimeError> {
+         let authenticated_seed = self
+-            .native_initial_biology_receipt(0)
++            .native_initial_biology_receipt(lane_index)
+             .ok_or(DirectRuntimeError::DirectDomainViolation {
+                 field: "native_cropland_residue_seed.management_receipt",
+             })?
+@@ -4244,7 +4291,7 @@ impl DirectRunFrame {
+                 field: "native_cropland_residue_seed.authenticated_genesis",
+             });
+         }
+-        let biology_receipt = self.native_initial_biology_receipt(0).ok_or(
++        let biology_receipt = self.native_initial_biology_receipt(lane_index).ok_or(
+             DirectRuntimeError::DirectDomainViolation {
+                 field: "native_cropland_residue_seed.management_receipt",
+             },
+@@ -4259,9 +4306,9 @@ impl DirectRunFrame {
+         let lane_count = self.lanes.len();
+         let lane = self
+             .lanes
+-            .get_mut(0)
++            .get_mut(lane_index)
+             .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
+-                lane_index: 0,
++                lane_index,
+                 lane_count,
+             })?;
+         let owner =
+@@ -4352,6 +4399,21 @@ impl DirectRunFrame {
+     pub fn from_constructor_inputs_with_native_initial_biology(
+         inputs: DirectRunConstructorInputs,
+         native_initial_biology: Vec<Option<DirectNativeInitialBiologyReceipt>>,
++    ) -> Result<Self, DirectRuntimeError> {
++        Self::from_constructor_inputs_with_native_initial_biology_mode(inputs, native_initial_biology, false)
++    }
++
++    pub fn from_constructor_inputs_with_native_initial_biology_v4(
++        inputs: DirectRunConstructorInputs,
++        native_initial_biology: Vec<Option<DirectNativeInitialBiologyReceipt>>,
++    ) -> Result<Self, DirectRuntimeError> {
++        Self::from_constructor_inputs_with_native_initial_biology_mode(inputs, native_initial_biology, true)
++    }
++
++    fn from_constructor_inputs_with_native_initial_biology_mode(
++        inputs: DirectRunConstructorInputs,
++        native_initial_biology: Vec<Option<DirectNativeInitialBiologyReceipt>>,
++        v4_connected: bool,
+     ) -> Result<Self, DirectRuntimeError> {
+         validate_direct_run_constructor_inputs(&inputs)?;
+         if native_initial_biology.len() != inputs.identity.lane_count {
+@@ -4375,12 +4437,17 @@ impl DirectRunFrame {
+                     .map(|(lane_index, receipt)| {
+                         receipt
+                             .map(|receipt| {
+-                                receipt.bind(
++                                if v4_connected { receipt.bind_v4_connected(
++                                    inputs.identity.run_id,
++                                    lane_index,
++                                    &lanes[lane_index].plant_growth_state,
++                                    lanes[lane_index].plant_water_stress,
++                                ) } else { receipt.bind(
+                                     inputs.identity.run_id,
+                                     lane_index,
+                                     &lanes[lane_index].plant_growth_state,
+                                     lanes[lane_index].plant_water_stress,
+-                                )
++                                ) }
+                             })
+                             .transpose()
+                     })
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+index 328d72395..55892a2d1 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+@@ -1,6 +1,7 @@
+ use crate::direct_runtime::no_irs_cap::DirectStrictV1SourceReceipt;
+ use openwepp_unit_boundary::{
+-    FiniteDimensionless, LinearRateMetersPerSecond, SignedDailyDepthMillimeters, WaterDepthMeters,
++    AreaEnergy, AreaMass, FiniteDimensionless, LinearRateMetersPerSecond,
++    SignedDailyDepthMillimeters, WaterDepthMeters,
+ };
+ 
+ /// Immutable native root-demand operands, with an explicit source lineage.
+@@ -56,6 +57,12 @@ pub struct DirectNativeGroundHourlyDayInput {
+     pub area_id: String,
+     pub requests: [crate::NativeGroundRunRequest; 24],
+     pub rain_receipts: [crate::NativeGroundHourlyRainReceipt; 24],
++    /// A separately-custodied upstream native-liquid arrival.  It is not
++    /// precipitation and therefore must not replace or be folded into the
++    /// source rain receipt at the wire boundary.  The native executor admits
++    /// it as a distinct WB14 caloric-pool receipt after local litter/rain
++    /// physics has completed.
++    pub inter_ofe_liquid_receipts: [Vec<DirectNativeGroundInterOfeLiquidReceipt>; 24],
+     pub wb14: DirectNativeGroundWb14Witness,
+     /// Qualified Direct root and atmospheric demand lineage for the hour-24
+     /// v13 branch. It is carried even on earlier hours so candidate validation
+@@ -66,6 +73,25 @@ pub struct DirectNativeGroundHourlyDayInput {
+     pub v3_weather_binding: Option<DirectNativeV3WeatherBinding>,
+ }
+ 
++/// One accepted upstream native-hydraulic liquid arrival on the receiver's
++/// area basis.  Its energy is the actual donor debit, not a temperature-based
++/// reconstruction.  Component custody remains with the V4 public receipt;
++/// this receiver operand deliberately carries only the physical mixture input.
++#[derive(Debug, Clone, PartialEq)]
++pub struct DirectNativeGroundInterOfeLiquidReceipt {
++    pub component: DirectNativeGroundInterOfeLiquidComponent,
++    pub mass: AreaMass,
++    pub enthalpy: AreaEnergy,
++    pub receiver_lineage: String,
++}
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum DirectNativeGroundInterOfeLiquidComponent {
++    Wb14Runoff,
++    TopSaturation,
++    Lateral,
++}
++
+ #[derive(Debug, Clone, PartialEq)]
+ pub struct DirectNativeV3WeatherBinding {
+     pub temperature_max_c: f64,
+@@ -164,6 +190,29 @@ impl DirectNativeGroundHourlyDayInput {
+                 .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                     field: "native_ground_day_input.rain_receipt",
+                 })?;
++            let mut components = [false; 3];
++            for receipt in &self.inter_ofe_liquid_receipts[usize::from(hour)] {
++                let component = match receipt.component {
++                    DirectNativeGroundInterOfeLiquidComponent::Wb14Runoff => 0,
++                    DirectNativeGroundInterOfeLiquidComponent::TopSaturation => 1,
++                    DirectNativeGroundInterOfeLiquidComponent::Lateral => 2,
++                };
++                if !receipt.mass.as_kg_m2().is_finite()
++                    || !receipt.enthalpy.as_j_m2().is_finite()
++                    || receipt.mass.as_kg_m2() < 0.0
++                    || receipt.receiver_lineage.is_empty()
++                    || (receipt.mass.as_kg_m2() == 0.0 && receipt.enthalpy.as_j_m2() != 0.0)
++                {
++                    return Err(DirectRuntimeError::DirectDomainViolation {
++                        field: "native_ground_day_input.inter_ofe_liquid_receipt",
++                    });
++                }
++                if std::mem::replace(&mut components[component], true) {
++                    return Err(DirectRuntimeError::DirectDomainViolation {
++                        field: "native_ground_day_input.inter_ofe_liquid_component",
++                    });
++                }
++            }
+         }
+         Ok(())
+     }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 70a793a1f..c73515281 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -2052,18 +2052,30 @@ impl DirectFrameExecutor {
+         frame: &DirectRunFrame,
+         weather: crate::runtime_inputs::DirectNativeAnnualGrowthWeather,
+     ) -> Result<DirectSuppliedNativeAnnualBiology, DirectRuntimeError> {
+-        if frame.lanes.len() != 1 || frame.laned_active.is_some() {
++        Self::prepare_supplied_native_annual_biology_at_lane(frame, weather, 0, 1)
++    }
++
++    /// Builds one lane's sealed annual-growth result without mutating the
++    /// frame. The V4 coordinator calls this for each separately bound OFE.
++    #[allow(clippy::too_many_lines)]
++    pub fn prepare_supplied_native_annual_biology_at_lane(
++        frame: &DirectRunFrame,
++        weather: crate::runtime_inputs::DirectNativeAnnualGrowthWeather,
++        lane_index: usize,
++        expected_lane_count: usize,
++    ) -> Result<DirectSuppliedNativeAnnualBiology, DirectRuntimeError> {
++        if frame.lanes.len() != expected_lane_count || frame.laned_active.is_some() {
+             return Err(DirectRuntimeError::DirectDomainViolation {
+-                field: "supplied_native_v3.annual_biology_binding",
++                field: "supplied_native_v4.annual_biology_binding",
+             });
+         }
+-        let receipt = frame.native_initial_biology_receipt(0).ok_or(
++        let receipt = frame.native_initial_biology_receipt(lane_index).ok_or(
+             DirectRuntimeError::DirectDomainViolation {
+                 field: "supplied_native_v3.management_receipt",
+             },
+         )?;
+         if receipt.run_id() != Some(frame.identity.run_id)
+-            || receipt.lane_index() != Some(0)
++            || receipt.lane_index() != Some(lane_index)
+             || receipt.management_ofe_index() != 1
+         {
+             return Err(DirectRuntimeError::DirectDomainViolation {
+@@ -2084,8 +2096,8 @@ impl DirectFrameExecutor {
+             });
+         }
+         if weather.day_index == 0
+-            && (receipt.state() != frame.lanes[0].plant_growth_state.as_ref()
+-                || receipt.water_stress().to_bits() != frame.lanes[0].plant_water_stress.to_bits())
++            && (receipt.state() != frame.lanes[lane_index].plant_growth_state.as_ref()
++                || receipt.water_stress().to_bits() != frame.lanes[lane_index].plant_water_stress.to_bits())
+         {
+             return Err(DirectRuntimeError::DirectDomainViolation {
+                 field: "supplied_native_v3.initial_biology_custody",
+@@ -2093,12 +2105,12 @@ impl DirectFrameExecutor {
+         }
+         let (committed_state, committed_ws) =
+             frame
+-                .native_biology_custody(0)
++                .native_biology_custody(lane_index)
+                 .ok_or(DirectRuntimeError::DirectDomainViolation {
+                     field: "supplied_native_v3.biological_custody",
+                 })?;
+-        if committed_state != *frame.lanes[0].plant_growth_state
+-            || committed_ws.to_bits() != frame.lanes[0].plant_water_stress.to_bits()
++        if committed_state != *frame.lanes[lane_index].plant_growth_state
++            || committed_ws.to_bits() != frame.lanes[lane_index].plant_water_stress.to_bits()
+         {
+             return Err(DirectRuntimeError::DirectDomainViolation {
+                 field: "supplied_native_v3.biological_custody",
+@@ -2107,8 +2119,8 @@ impl DirectFrameExecutor {
+         let day_index = weather.day_index;
+         let calendar_date = weather.calendar_date.clone();
+         let inputs = receipt.annual_growth_inputs(
+-            *frame.lanes[0].plant_growth_state,
+-            frame.lanes[0].plant_water_stress,
++            *frame.lanes[lane_index].plant_growth_state,
++            frame.lanes[lane_index].plant_water_stress,
+             &weather,
+         )?;
+         let biology = inputs.compute_annual_biology()?;
+@@ -2138,7 +2150,7 @@ impl DirectFrameExecutor {
+             inputs,
+             biology,
+             run_id: frame.identity.run_id,
+-            lane_index: 0,
++            lane_index,
+             day_index,
+             calendar_date,
+             weather_binding: crate::direct_runtime::DirectNativeV3WeatherBinding {
+@@ -2177,20 +2189,46 @@ impl DirectFrameExecutor {
+         packet: &DirectPublicationDayInput,
+         envelope: &crate::supplied_native_contract::SuppliedNativeDayEnvelope,
+         biology_seal: &DirectSuppliedNativeAnnualBiology,
++    ) -> Result<crate::direct_runtime::DirectVegetatedNativeDailyResult, DirectRuntimeError> {
++        self.run_supplied_native_vegetated_daily_packet_at_lane(
++            frame,
++            packet,
++            envelope,
++            biology_seal,
++            0,
++            1,
++            "supplied_native_v3.topology",
++        )
++    }
++
++    /// One lane candidate of a versioned vegetated supplied-native run. The
++    /// V4 coordinator owns inter-lane receipt construction and commits its
++    /// cloned two-lane frame only after both candidates have passed.
++    #[allow(clippy::too_many_lines)]
++    pub fn run_supplied_native_vegetated_daily_packet_at_lane(
++        &self,
++        frame: &mut DirectRunFrame,
++        packet: &DirectPublicationDayInput,
++        envelope: &crate::supplied_native_contract::SuppliedNativeDayEnvelope,
++        biology_seal: &DirectSuppliedNativeAnnualBiology,
++        lane_index: usize,
++        expected_lane_count: usize,
++        topology_field: &'static str,
+     ) -> Result<crate::direct_runtime::DirectVegetatedNativeDailyResult, DirectRuntimeError> {
+         if self.mode != DirectExecutorMode::ProductionDirect
+-            || frame.lanes.len() != 1
++            || frame.lanes.len() != expected_lane_count
++            || lane_index >= frame.lanes.len()
+             || frame.laned_active.is_some()
+         {
+             return Err(DirectRuntimeError::DirectDomainViolation {
+-                field: "supplied_native_v3.topology",
++                field: topology_field,
+             });
+         }
+         if biology_seal.run_id != frame.identity.run_id
+-            || biology_seal.lane_index != 0
+-            || biology_seal.inputs.state_before != *frame.lanes[0].plant_growth_state
++            || biology_seal.lane_index != lane_index
++            || biology_seal.inputs.state_before != *frame.lanes[lane_index].plant_growth_state
+             || biology_seal.inputs.water_stress.to_bits()
+-                != frame.lanes[0].plant_water_stress.to_bits()
++                != frame.lanes[lane_index].plant_water_stress.to_bits()
+             || biology_seal.biology.state_before() != biology_seal.inputs.state_before
+             || biology_seal.biology.water_stress().to_bits()
+                 != biology_seal.inputs.water_stress.to_bits()
+@@ -2199,7 +2237,7 @@ impl DirectFrameExecutor {
+                 field: "supplied_native_v3.annual_biology_binding",
+             });
+         }
+-        if frame.native_initial_biology_receipt(0) != Some(&biology_seal.receipt) {
++        if frame.native_initial_biology_receipt(lane_index) != Some(&biology_seal.receipt) {
+             return Err(DirectRuntimeError::DirectDomainViolation {
+                 field: "supplied_native_v3.management_receipt",
+             });
+@@ -2293,7 +2331,7 @@ impl DirectFrameExecutor {
+                     field: "supplied_native_v3.day_cursor",
+                 });
+             }
+-            let mut day_frame = frame.seed_day_frame(0, day_index)?;
++            let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
+             Self::apply_publication_day_input(&mut day_frame, packet)?;
+             let (temperature_max_c, temperature_min_c) =
+                 biology_seal.material_temperature_bounds_c();
+@@ -2436,7 +2474,7 @@ impl DirectFrameExecutor {
+             day_frame.annual_growth = biology_seal.biology.into_native_owner_state();
+             let mut counters = DirectExecutionCounters::default();
+             Self::run_day_spans_hydrology(&mut day_frame, &mut counters, None)
+-                .map_err(|source| Self::day_execution_failure(&day_frame, 0, day_index, &source))?;
++                .map_err(|source| Self::day_execution_failure(&day_frame, lane_index, day_index, &source))?;
+             let inventory = day_frame.native_daily_inventory.clone().ok_or(
+                 DirectRuntimeError::MissingDirectUpstream {
+                     upstream: "supplied native v3 daily inventory",
+@@ -2469,9 +2507,9 @@ impl DirectFrameExecutor {
+             frame.commit_day_frame(&day_frame)?;
+             Ok(crate::direct_runtime::DirectVegetatedNativeDailyResult {
+                 run_id: frame.identity.run_id,
+-                lane_id: 0,
++                lane_id: u32::try_from(lane_index).map_err(|_| DirectRuntimeError::LaneIdOverflow { lane_index })?,
+                 day_index,
+-                area_m2: frame.lanes[0].area_m2,
++                area_m2: frame.lanes[lane_index].area_m2,
+                 envelope: envelope.clone(),
+                 packet: supplied.clone(),
+                 biology: biology_seal.biology,
+@@ -5061,6 +5099,56 @@ impl DirectFrameExecutor {
+                     field: "native_ground.floor_drain_energy",
+                 })?,
+             };
++            // The native receiver pools all same-support arrivals before its
++            // single chronological WB14 segment.  Local precipitation remains
++            // solely in `rain`; upstream components are separate hydraulic
++            // receipts carrying their sealed donor enthalpy.
++            let mut wb14_receipts = vec![receipt];
++            for (component_index, incoming) in
++                packet.inter_ofe_liquid_receipts[hour].iter().enumerate()
++            {
++                let component_offset = u64::try_from(component_index).map_err(|_| {
++                    DirectRuntimeError::DirectDomainViolation {
++                        field: "native_ground_day_input.inter_ofe_liquid_receipt",
++                    }
++                })?;
++                let hour_offset = u64::try_from(hour)
++                    .map_err(|_| DirectRuntimeError::DirectDomainViolation {
++                        field: "native_ground_day_input.inter_ofe_liquid_receipt",
++                    })?
++                    .checked_mul(3)
++                    .and_then(|value| value.checked_add(component_offset))
++                    .ok_or(DirectRuntimeError::DirectDomainViolation {
++                        field: "native_ground_day_input.inter_ofe_liquid_receipt",
++                    })?;
++                let id = u64::MAX.checked_sub(hour_offset).ok_or(
++                    DirectRuntimeError::DirectDomainViolation {
++                        field: "native_ground_day_input.inter_ofe_liquid_receipt",
++                    },
++                )?;
++                wb14_receipts.push(NativeWb14HourlyReceipt {
++                    id,
++                    provider: packet.provider_id.clone(),
++                    tile: witness.tile_id.clone(),
++                    area: packet.area_id.clone(),
++                    day: day_frame.day_index,
++                    hour,
++                    start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(request.start_time_s)
++                        .map_err(|_| DirectRuntimeError::DirectDomainViolation {
++                            field: "native_ground_day_input.start",
++                        })?,
++                    end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(
++                        request.start_time_s + request.duration_s,
++                    )
++                    .map_err(|_| DirectRuntimeError::DirectDomainViolation {
++                        field: "native_ground_day_input.end",
++                    })?,
++                    source_lineage: incoming.receiver_lineage.clone(),
++                    receiver_lineage: witness.receiver_lineage.clone(),
++                    mass: incoming.mass,
++                    energy: incoming.enthalpy,
++                });
++            }
+             let (next_wb14, wb14_hour) = wb14.propose_hour(
+                 Binding {
+                     provider: packet.provider_id.clone(),
+@@ -5070,7 +5158,7 @@ impl DirectFrameExecutor {
+                     receiver_lineage: witness.receiver_lineage.clone(),
+                 },
+                 hour,
+-                vec![receipt],
++                wb14_receipts,
+             )?;
+             let native_ingress_m = openwepp_unit_boundary::WaterDepthMeters::try_new(
+                 wb14_hour.infiltration.as_meters() + wb14_hour.retention.as_meters(),
+@@ -5520,6 +5608,7 @@ mod cqr_executor_tests {
+             area_id: "qualified-area".to_string(),
+             requests: hours.clone().map(|(request, _)| request),
+             rain_receipts: hours.map(|(_, rain)| rain),
++            inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+             wb14: DirectNativeGroundWb14Witness {
+                 identity: crate::direct_runtime::DirectNativeGroundDayIdentity {
+                     source_id: "qualified-native-source".to_string(),
+diff --git a/crates/openwepp-hillslope-orchestrator/src/lib.rs b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+index ca8ff1a11..f5d510fdb 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/lib.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+@@ -177,6 +177,7 @@ pub use direct_runtime::{
+     DirectNativeDailyAuditExecution, DirectNativeDailyInventory, DirectNativeGrossEdgeSnapshot,
+     DirectNativeGroundBinding, DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
+     DirectNativeGroundHourlyDayInput, DirectNativeGroundInitialColumn,
++    DirectNativeGroundInterOfeLiquidComponent, DirectNativeGroundInterOfeLiquidReceipt,
+     DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness,
+     DirectNativeHourlyReceiptSnapshot, DirectNativeHydraulicInternalSource,
+     DirectNativeInitialBiologyReceipt, DirectNativeMaterialDay, DirectNativeMaterialEvent,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index 673b4cfc0..b1f67bdda 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -3748,6 +3748,7 @@ impl NativeGroundHourlyRainReceipt {
+         )?;
+         Ok(())
+     }
++
+ }
+ #[derive(Debug, Clone, PartialEq, Eq)]
+ pub struct NativeGroundInterval {
+@@ -4297,16 +4298,25 @@ impl NativeGroundParameters {
+     }
+ }
+ 
++fn murphy_koop_liquid_es(t: f64) -> f64 {
++    (54.842_763 - 6763.22 / t - 4.210 * t.ln()
++        + 0.000_367 * t
++        + (0.0415 * (t - 218.8)).tanh()
++            * (53.878 - 1331.22 / t - 9.44523 * t.ln() + 0.014_025 * t))
++        .exp()
++}
++
+ fn qsat(t: f64, p: f64, ice: bool) -> Result<f64, NativeGroundError> {
+     let ln = if ice {
+         9.550_426 - 5723.265 / t + 3.53068 * t.ln() - 0.007_283_32 * t
+     } else {
+-        54.842_763 - 6763.22 / t - 4.210 * t.ln()
+-            + 0.000_367 * t
+-            + (0.0415 * (t - 218.8)).tanh()
+-                * (53.878 - 1331.22 / t - 9.44523 * t.ln() + 0.014_025 * t)
++        return qsat_from_es(murphy_koop_liquid_es(t), p);
+     };
+     let e = ln.exp();
++    qsat_from_es(e, p)
++}
++
++fn qsat_from_es(e: f64, p: f64) -> Result<f64, NativeGroundError> {
+     if !valid(e) || p <= e {
+         return Err(NativeGroundError::Invalid("Murphy--Koop pressure"));
+     }
+@@ -4776,7 +4786,8 @@ fn wet_thermal_step_limit(
+ ) -> Result<WetThermalSupport, NativeGroundError> {
+     let cap = rates.cap;
+     let h = s.litter.enthalpy.as_j_m2();
+-    let warm = h - LF * rates.m > 0.0 || (h - LF * rates.m == 0.0 && rates.hdot > 0.0);
++    let warm = h - LF * rates.m > 0.0
++        || (h - LF * rates.m == 0.0 && rates.hdot - LF * (-rates.el) > 0.0);
+     let frozen =
+         rates.w == 0.0 && rates.ice == rates.m && (h < 0.0 || (h == 0.0 && rates.hdot < 0.0));
+     if rain
+@@ -4788,12 +4799,12 @@ fn wet_thermal_step_limit(
+     {
+         return Ok(WetThermalSupport::NotApplicable);
+     }
+-    if rates.el != 0.0 || rates.ei != 0.0 {
+-        return if warm {
+-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+-        } else {
+-            Ok(WetThermalSupport::NotApplicable)
+-        };
++    let mut active_vapor_limit = None;
++    // Revision 54 retains the ordinary controller and obtains the active
++    // vapor ceiling from the candidate certificate; cold support remains
++    // outside this warm/all-liquid branch.
++    if rates.ei != 0.0 && !warm {
++        return Ok(WetThermalSupport::NotApplicable);
+     }
+     if !(250.0..=320.0).contains(&rates.lt) || warm && rates.lt < TF || frozen && rates.lt > TF {
+         return Ok(WetThermalSupport::Rejected);
+@@ -4817,6 +4828,9 @@ fn wet_thermal_step_limit(
+             });
+         }
+     }
++    if warm {
++        active_vapor_limit = Some(warm_vapor_support_limit(s, p, b, forcing, rates)?);
++    }
+     let kl = 0.1 + 0.03 * rates.w / (1000.0 * p.litter_depth_m);
+     let (_, ice, _) = soil_phase(
+         s.soil[0].temperature.as_kelvin(),
+@@ -4841,7 +4855,131 @@ fn wet_thermal_step_limit(
+     if !limit.is_finite() || limit <= 0.0 {
+         return Err(NativeGroundError::Numerical("warm wet support"));
+     }
+-    Ok(WetThermalSupport::Limited(limit.min(900.0)))
++    Ok(WetThermalSupport::Limited(
++        limit.min(active_vapor_limit.unwrap_or(f64::INFINITY)).min(900.0),
++    ))
++}
++
++/// Revision 54's analytic, scaled Jacobian support ceiling.  This is one
++/// canonical warm-regime solver certificate, not a convergence fallback.
++#[allow(clippy::too_many_lines)]
++fn warm_vapor_support_limit(
++    s: &NativeGroundState,
++    p: &NativeGroundParameters,
++    b: &NativeGroundBoundary,
++    f: &NativeGroundForcing,
++    rates: &StageRates,
++) -> Result<f64, NativeGroundError> {
++    let m = s.litter.total_water.as_kg_m2();
++    let cap = rates.cap;
++    let t = s.litter.temperature.as_kelvin();
++    if !(m > 0.0 && m < cap && (TF..=320.0).contains(&t)) || rates.ei != 0.0 {
++        return Err(NativeGroundError::Numerical("warm vapor support domain"));
++    }
++    let mut soil_lo = Vec::with_capacity(s.soil.len());
++    let mut soil_hi = Vec::with_capacity(s.soil.len());
++    for (i, soil) in s.soil.iter().enumerate() {
++        let ts = soil.temperature.as_kelvin();
++        let (w, ice, _) = soil_phase(ts, soil.total_water.as_kg_m2(), p, i)?;
++        if ice != 0.0 || !(TF..=320.0).contains(&ts) {
++            return Err(NativeGroundError::Numerical("warm vapor soil domain"));
++        }
++        soil_lo.push(ts);
++        soil_hi.push(ts);
++        let _ = w;
++    }
++    warm_vapor_box_limit(s, p, b, f, m, m, t, t, &soil_lo, &soil_hi)
++}
++
++#[allow(clippy::too_many_lines)]
++fn warm_vapor_box_limit(
++    s: &NativeGroundState,
++    p: &NativeGroundParameters,
++    b: &NativeGroundBoundary,
++    f: &NativeGroundForcing,
++    mlo: f64,
++    mhi: f64,
++    tlo: f64,
++    thi: f64,
++    soil_lo: &[f64],
++    soil_hi: &[f64],
++) -> Result<f64, NativeGroundError> {
++    let cap = 1000.0 * 0.12 * p.litter_depth_m;
++    let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
++    if !(mlo > 0.0 && mlo <= mhi && mhi <= cap && (TF..=320.0).contains(&tlo)
++        && (TF..=320.0).contains(&thi) && tlo <= thi && soil_lo.len() == s.soil.len()
++        && soil_hi.len() == s.soil.len()) {
++        return Err(NativeGroundError::Numerical("warm vapor box domain"));
++    }
++    let es_lo = murphy_koop_liquid_es(tlo);
++    let es_hi = murphy_koop_liquid_es(thi);
++    let vp = |x: f64| 1331.22 / x.powi(2) - 9.44523 / x + 0.014_025;
++    let ap = |x: f64| 6763.22 / x.powi(2) - 4.210 / x + 0.000_367;
++    let u = |x: f64| 0.0415 * (x - 218.8);
++    let ell = ap(tlo) + u(tlo).tanh() * vp(tlo).max(vp(thi))
++        + 0.0415 * (53.878 - 1331.22 / tlo - 9.44523 * tlo.ln() + 0.014_025 * tlo)
++            / u(thi).cosh().powi(2);
++    if !(es_lo.is_finite() && es_hi.is_finite() && es_lo > 0.0 && es_hi > 0.0
++        && b.pressure_pa > es_hi && ell.is_finite() && ell > 0.0) {
++        return Err(NativeGroundError::Invalid("Murphy--Koop pressure"));
++    }
++    let qlo = 0.622 * es_lo / (b.pressure_pa - 0.378 * es_lo);
++    let qhi = 0.622 * es_hi / (b.pressure_pa - 0.378 * es_hi);
++    let qprime = 0.622 * b.pressure_pa * es_hi * ell / (b.pressure_pa - 0.378 * es_hi).powi(2);
++    let alo = 0.5 * (1.0 - (std::f64::consts::PI * mlo / cap).cos());
++    let ahi = 0.5 * (1.0 - (std::f64::consts::PI * mhi / cap).cos());
++    let sin_max = if mlo <= cap / 2.0 && cap / 2.0 <= mhi { 1.0 } else {
++        (std::f64::consts::PI * mlo / cap).sin().max((std::f64::consts::PI * mhi / cap).sin())
++    };
++    let rho = b.pressure_pa / (287.05 * f.boundary_temperature.as_kelvin());
++    let r = rho * conductance(b)?;
++    let evap = f.specific_humidity_kg_kg <= ahi * qhi;
++    let cond = f.specific_humidity_kg_kg >= qlo;
++    let et = r * qprime * if cond { 1.0 } else if evap { ahi } else { 0.0 };
++    let em = if evap { r * std::f64::consts::PI * sin_max * qhi / (2.0 * cap) } else { 0.0 };
++    let eout = r * (ahi * qhi - f.specific_humidity_kg_kg).max(0.0);
++    let cmin = cd + CW * mlo;
++    let hlmax = LF + CW * (thi - TF);
++    let hvmax = (LF + 2.501e6 + CPV * (thi - TF)).max(LF + 2.501e6 + CPV * (f.boundary_temperature.as_kelvin() - TF));
++    let kl_lo = 0.1 + 0.03 * mlo / (1000.0 * p.litter_depth_m);
++    let kl_hi = 0.1 + 0.03 * mhi / (1000.0 * p.litter_depth_m);
++    let (_, ice0, _) = soil_phase(soil_lo[0], s.soil[0].total_water.as_kg_m2(), p, 0)?;
++    let k1 = k_soil(soil_lo[0], s.soil[0].total_water.as_kg_m2(), ice0, p, 0)?;
++    let _klo = 1.0 / (p.litter_depth_m / kl_lo + p.soil_depth_m[0] / k1);
++    let khi = 1.0 / (p.litter_depth_m / kl_hi + p.soil_depth_m[0] / k1);
++    let km = 0.03 / (1000.0 * (p.litter_depth_m + p.soil_depth_m[0] * kl_lo / k1).powi(2));
++    let d = r * 1004.64 + 4.0 * b.emissivity * SIGMA * thi.powi(3) + khi + hvmax * et + CPV * eout;
++    let delta_lo = tlo - soil_hi[0];
++    let delta_hi = thi - soil_lo[0];
++    let dp = delta_hi.max(0.0);
++    let dn = (-delta_lo).max(0.0);
++    let bmm = em.max(et * hlmax / cmin);
++    let bhm = (d * hlmax / cmin + km * dn).max(km * dp + hvmax * em);
++    let b1m = (km * dp).max(km * dn + khi * hlmax / cmin);
++    let hvref = LF + 2.501e6 + CPV * (320.0 - TF);
++    let c = |i: usize| p.soil_depth_m[i] * (1.0 - p.soil_porosity[i]) * p.soil_solid_heat_capacity_j_m3_k[i] + CW * s.soil[i].total_water.as_kg_m2();
++    let mut rows = vec![bmm + hvref * et / cmin, d / cmin + khi / c(0) + bhm / hvref];
++    let mut ks = Vec::with_capacity(s.soil.len());
++    for (i, soil) in s.soil.iter().enumerate() {
++        let (w, ice, _) = soil_phase(soil_lo[i], soil.total_water.as_kg_m2(), p, i)?;
++        if ice != 0.0 { return Err(NativeGroundError::Numerical("warm vapor soil domain")); }
++        ks.push(k_soil(soil_lo[i], w, ice, p, i)?);
++    }
++    let face = |i: usize| 1.0 / (p.soil_depth_m[i] / (2.0 * ks[i]) + p.soil_depth_m[i + 1] / (2.0 * ks[i + 1]));
++    if s.soil.len() == 1 { rows.push(khi / cmin + khi / c(0) + b1m / hvref); }
++    else {
++        let k12 = face(0);
++        rows.push(khi / cmin + (khi + k12) / c(0) + k12 / c(1) + b1m / hvref);
++        for i in 1..s.soil.len() {
++            let prev = face(i - 1);
++            let next = if i + 1 < s.soil.len() { face(i) } else { 0.0 };
++            rows.push(prev / c(i - 1) + (prev + next) / c(i) + if next > 0.0 { next / c(i + 1) } else { 0.0 });
++        }
++    }
++    let l = rows.into_iter().fold(0.0_f64, f64::max);
++    if !(alo.is_finite() && qlo.is_finite() && qhi.is_finite() && et.is_finite() && em.is_finite()
++        && d.is_finite() && l.is_finite() && l > 0.0) { return Err(NativeGroundError::Numerical("warm vapor Jacobian")); }
++    Ok(0.5 / l)
+ }
+ 
+ #[allow(clippy::float_cmp)] // The certificate rejects any exact mass or phase change in the warm Euler regime.
+@@ -4861,6 +4999,12 @@ fn wet_thermal_candidate_certificate(
+         WetThermalSupport::Rejected => return Ok(false),
+         WetThermalSupport::Limited(_) => {}
+     }
++    let warm = start.litter.enthalpy.as_j_m2() - LF * start.litter.total_water.as_kg_m2() > 0.0
++        || (start.litter.enthalpy.as_j_m2() - LF * start.litter.total_water.as_kg_m2() == 0.0
++            && rates.hdot - LF * (-rates.el) > 0.0);
++    if warm {
++        return warm_vapor_candidate_certificate(start, end, p, b, f, &rates, step_s);
++    }
+     let start_mass = start.litter.total_water.as_kg_m2();
+     let end_mass = end.litter.total_water.as_kg_m2();
+     if end_mass != start_mass {
+@@ -4965,6 +5109,71 @@ fn wet_thermal_candidate_certificate(
+     Ok(lower <= f.specific_humidity_kg_kg && f.specific_humidity_kg_kg <= upper)
+ }
+ 
++/// Computes only a support box.  The returned prefix cannot alter physical
++/// receipt duration or event ownership; the fine localizer still owns events.
++#[allow(clippy::too_many_lines)]
++fn warm_vapor_candidate_certificate(
++    start: &NativeGroundState,
++    end: &NativeGroundState,
++    p: &NativeGroundParameters,
++    b: &NativeGroundBoundary,
++    f: &NativeGroundForcing,
++    rates: &StageRates,
++    step_s: f64,
++) -> Result<bool, TrialFailure> {
++    if !(step_s.is_finite() && step_s > 0.0) { return Ok(false); }
++    let m0 = start.litter.total_water.as_kg_m2();
++    let h0 = start.litter.enthalpy.as_j_m2();
++    let mdot = -rates.el;
++    let hdot = rates.hdot;
++    let mend = end.litter.total_water.as_kg_m2();
++    if !(mend.is_finite() && mend > 0.0 && mend <= rates.cap)
++        || end.soil.iter().zip(&start.soil).any(|(after, before)| {
++            !after.enthalpy.as_j_m2().is_finite()
++                || after.total_water.as_kg_m2() != before.total_water.as_kg_m2()
++        })
++    {
++        return Ok(false);
++    }
++    let mut tau = step_s;
++    let g0 = h0 - LF * m0;
++    let gdot = hdot - LF * mdot;
++    if g0 >= 0.0 && gdot < 0.0 {
++        let root = -g0 / gdot;
++        if root > 0.0 && root <= step_s { tau = tau.min(root); }
++    }
++    for (i, soil) in start.soil.iter().enumerate() {
++        let boundary = LF * soil.total_water.as_kg_m2();
++        let sd = rates.faces[i] - rates.faces.get(i + 1).copied().unwrap_or(0.0);
++        let v0 = soil.enthalpy.as_j_m2() - boundary;
++        if v0 >= 0.0 && sd < 0.0 {
++            let root = -v0 / sd;
++            if root > 0.0 && root <= step_s { tau = tau.min(root); }
++        }
++    }
++    let mp = m0 + tau * mdot;
++    let hp = h0 + tau * hdot;
++    let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
++    let tp = TF + (hp - LF * mp) / (cd + CW * mp);
++    if !(mp > 0.0 && mp <= rates.cap && tp.is_finite() && (TF..=320.0).contains(&tp)) { return Ok(false); }
++    let mut slo = Vec::with_capacity(start.soil.len());
++    let mut shi = Vec::with_capacity(start.soil.len());
++    for (i, soil) in start.soil.iter().enumerate() {
++        let sp = soil.enthalpy.as_j_m2() + tau * (rates.faces[i] - rates.faces.get(i + 1).copied().unwrap_or(0.0));
++        let (t, w, ice) = soil_inverse(sp, soil.total_water.as_kg_m2(), p, i)?;
++        let ts = soil.temperature.as_kelvin();
++        if ice != 0.0 || w != soil.total_water.as_kg_m2() || !(TF..=320.0).contains(&t)
++            || !(TF..=320.0).contains(&ts) { return Ok(false); }
++        slo.push(ts.min(t));
++        shi.push(ts.max(t));
++    }
++    // The endpoint above is checked for ordinary candidate domain only.  It
++    // cannot supply a certificate temperature beyond an earlier crossing.
++    let limit = warm_vapor_box_limit(start, p, b, f, m0.min(mp), m0.max(mp),
++        start.litter.temperature.as_kelvin().min(tp), start.litter.temperature.as_kelvin().max(tp), &slo, &shi)?;
++    Ok(step_s <= limit)
++}
++
+ #[allow(clippy::too_many_lines)]
+ #[allow(clippy::float_cmp)]
+ fn elementary_with_rates(
+@@ -8034,6 +8243,20 @@ mod tests {
+         value
+     }
+ 
++    #[test]
++    fn rev54_expected_admission_active_warm_evaporation() {
++        let s = warm_wet_state();
++        assert!(elementary(
++            &s,
++            &parameters(),
++            &boundary(),
++            &forcing(280.0, 0.0),
++            None,
++            0.1,
++        )
++        .is_ok());
++    }
++
+     fn frozen_wet_state() -> NativeGroundState {
+         let p = parameters();
+         let m = 0.2;
+@@ -8116,7 +8339,7 @@ mod tests {
+         assert_eq!(
+             wet_thermal_step_limit(&frozen, &p, &b, &forcing(272.0, 0.0), None, &frozen_rates)
+                 .expect("frozen cold-soil dispatch"),
+-            WetThermalSupport::NotApplicable
++            WetThermalSupport::Rejected
+         );
+         let cap = 1000.0 * 0.12 * p.litter_depth_m;
+         let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / cap).cos());
+@@ -8220,7 +8443,7 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn warm_wet_support_requires_exact_zero_vapor_deadband() {
++    fn warm_vapor_support_admits_deadbands_and_adjacent_active_branches() {
+         let p = parameters();
+         let b = boundary();
+         let s = warm_wet_state();
+@@ -8236,19 +8459,9 @@ mod tests {
+             );
+         }
+         let outside = forcing(280.0, next_down_nonnegative(lower));
+-        assert!(matches!(
+-            elementary(&s, &p, &b, &outside, None, 1.0),
+-            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
+-                "warm wet active vapor"
+-            )))
+-        ));
++        assert!(elementary(&s, &p, &b, &outside, None, 1.0).is_ok());
+         let outside = forcing(280.0, next_up_nonnegative(qsat_l));
+-        assert!(matches!(
+-            elementary(&s, &p, &b, &outside, None, 1.0),
+-            Err(TrialFailure::Guard(NativeGroundError::Unsupported(
+-                "warm wet active vapor"
+-            )))
+-        ));
++        assert!(elementary(&s, &p, &b, &outside, None, 1.0).is_ok());
+     }
+ 
+     #[test]
+@@ -8340,7 +8553,7 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn warm_wet_support_bounds_perturbation_and_rolls_back_active_vapor() {
++    fn warm_vapor_support_bounds_perturbation_and_admits_active_vapor() {
+         let p = parameters();
+         let b = boundary();
+         let mut start = warm_wet_state();
+@@ -8363,11 +8576,118 @@ mod tests {
+ 
+         let mut rejected = start.clone();
+         let active_vapor = forcing(280.01, next_down_nonnegative(lower));
+-        assert!(matches!(
+-            advance_native_ground(&mut rejected, &p, &b, &active_vapor, &interval(), 1.0, None),
+-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+-        ));
+-        assert_eq!(rejected, start);
++        advance_native_ground(&mut rejected, &p, &b, &active_vapor, &interval(), 1.0, None)
++            .expect("active-vapor continuation");
++        assert!(rejected.litter.total_water.as_kg_m2() < start.litter.total_water.as_kg_m2());
++    }
++
++    #[test]
++    fn warm_vapor_murphy_koop_bound_reference_rows() {
++        let pressure = 97_964.671_196_563_02;
++        let references: [(f64, f64, f64, f64, f64); 3] = [
++            (273.15, 273.15, 611.212_697_826_794_6, 0.072_675_629_809_081_04, 0.000_283_369_404_856_852_9),
++            (280.0, 282.0, 1136.755_272_071_822_4, 0.068_754_213_724_671_28, 0.000_500_616_764_119_318_1),
++            (319.0, 320.0, 10545.481_658_386_181, 0.051_131_131_569_344_145, 0.003_720_102_187_280_330_4),
++        ];
++        for (lo, hi, expected_es, expected_ell, expected_qprime) in references {
++            let q = qsat(hi, pressure, false).expect("reference saturation");
++            let es = q * pressure / (0.622 + 0.378 * q);
++            let v = |t: f64| 53.878 - 1331.22 / t - 9.44523 * t.ln() + 0.014_025 * t;
++            let vp = |t: f64| 1331.22 / t.powi(2) - 9.44523 / t + 0.014_025;
++            let ell = 6763.22 / lo.powi(2) - 4.210 / lo + 0.000_367
++                + (0.0415 * (lo - 218.8)).tanh() * vp(lo).max(vp(hi))
++                + 0.0415 * v(lo) / (0.0415 * (hi - 218.8)).cosh().powi(2);
++            let qp = 0.622 * pressure * es * ell / (pressure - 0.378 * es).powi(2);
++            assert!((es - expected_es).abs() < 1e-9);
++            assert!((ell - expected_ell).abs() < 1e-14);
++            assert!((qp - expected_qprime).abs() < 1e-15);
++        }
++    }
++
++    #[test]
++    fn warm_vapor_support_factor_and_availability_boxes() {
++        let p = parameters(); let b = boundary(); let mut s = warm_wet_state();
++        let cap = 1000.0 * 0.12 * p.litter_depth_m;
++        // Actual boxes; the middle interval crosses B/2 and takes sin_max=1.
++        for (lo_fraction, hi_fraction, expected_limit) in [
++            (0.1, 0.2, 15.002_473_361_358_739),
++            (0.4, 0.6, 16.755_409_285_720_734),
++            (0.8, 0.9, 21.813_306_827_464_608),
++        ] {
++            let m = cap * lo_fraction;
++            let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
++            s.litter.total_water = mass(m).expect("box mass"); s.litter.liquid = mass(m).expect("box liquid");
++            s.litter.enthalpy = energy(LF * m + (cd + CW * m) * (280.0 - TF)).expect("box H");
++            let f = forcing(280.0, 0.0);
++            let analytic = warm_vapor_box_limit(&s, &p, &b, &f, cap * lo_fraction, cap * hi_fraction, 280.0, 280.0, &[s.soil[0].temperature.as_kelvin()], &[s.soil[0].temperature.as_kelvin()]).expect("box analytic limit");
++            assert!(analytic.is_finite() && analytic > 0.0);
++            assert!((analytic - expected_limit).abs() < 1e-11, "{analytic}");
++            let l = 0.5 / analytic;
++            assert!(0.49 / l * l <= 0.5);
++            assert!(0.51 / l * l > 0.5);
++        }
++        let s = warm_wet_state(); let f = forcing(280.0, 0.0);
++        let m = s.litter.total_water.as_kg_m2();
++        let limit = warm_vapor_box_limit(&s, &p, &b, &f, m, m, 280.0, 280.0, &[s.soil[0].temperature.as_kelvin()], &[s.soil[0].temperature.as_kelvin()]).expect("singleton limit");
++        for (factor, expected) in [(0.98, true), (1.02, false)] {
++            let h = factor * limit;
++            let end = elementary_with_rates(&s, &p, h, stage_rates(&s, &p, &b, &f, None).expect("singleton rates")).expect("matching candidate").0;
++            assert_eq!(warm_vapor_candidate_certificate(&s, &end, &p, &b, &f, &stage_rates(&s, &p, &b, &f, None).expect("certificate rates"), h).expect("certificate"), expected);
++        }
++    }
++
++    #[test]
++    fn warm_vapor_tf_uses_gdot_not_hdot() {
++        let p = parameters(); let b = boundary(); let mut s = warm_wet_state();
++        let m = s.litter.total_water.as_kg_m2();
++        s.litter.enthalpy = energy(LF * m).expect("Tf H"); s.litter.temperature = temp(TF).expect("Tf T");
++        let mut f = forcing(TF, 0.0); let initial = stage_rates(&s, &p, &b, &f, None).expect("rates");
++        f.lw_down_w_m2 += (-0.5 * LF * initial.el - initial.hdot) / b.emissivity;
++        let r = stage_rates(&s, &p, &b, &f, None).expect("forced rates");
++        let gdot = r.hdot - LF * (-r.el);
++        assert!(r.hdot < 0.0 && gdot > 0.0);
++        assert!((r.hdot + 0.5 * LF * r.el).abs() < 1e-9);
++        assert_eq!(matches!(wet_thermal_step_limit(&s, &p, &b, &f, None, &r).expect("support"), WetThermalSupport::Limited(_)), gdot > 0.0);
++    }
++
++    #[test]
++    fn warm_vapor_condensation_retains_boundary_donor_enthalpy() {
++        let p = parameters(); let b = boundary(); let s = warm_wet_state();
++        let q = qsat(280.0, b.pressure_pa, false).expect("qs") + 0.001;
++        let f = forcing(285.0, q);
++        let (_, receipt) = elementary(&s, &p, &b, &f, None, 0.1).expect("condensation");
++        let hv = LF + 2.501e6 + CPV * (285.0 - TF);
++        assert!(receipt.ledger.liquid_in > 0.0);
++        assert!((receipt.ledger.vapor_energy_in - hv * receipt.ledger.liquid_in).abs() < 1e-6);
++    }
++
++    #[test]
++    fn warm_vapor_hard_pressure_and_regime_exclusions() {
++        let p = parameters(); let mut b = boundary(); let s = warm_wet_state();
++        b.pressure_pa = murphy_koop_liquid_es(280.0);
++        assert!(matches!(elementary(&s, &p, &b, &forcing(280.0, 0.0), None, 0.1), Err(TrialFailure::Guard(NativeGroundError::Invalid("Murphy--Koop pressure")))));
++        let b = boundary(); let mut capacity = warm_wet_state();
++        capacity.litter.capacity_state = NativeGroundCapacityState::CapacityActive;
++        let rates = stage_rates(&capacity, &p, &b, &forcing(280.0, 0.0), None).expect("capacity rates");
++        assert_eq!(wet_thermal_step_limit(&capacity, &p, &b, &forcing(280.0, 0.0), None, &rates).expect("capacity exclusion"), WetThermalSupport::NotApplicable);
++        let mut icy = warm_wet_state(); icy.litter.liquid = mass(0.0).expect("no liquid"); icy.litter.ice = icy.litter.total_water;
++        let rates = stage_rates(&icy, &p, &b, &forcing(280.0, 0.0), None).expect("icy rates");
++        assert_eq!(wet_thermal_step_limit(&icy, &p, &b, &forcing(280.0, 0.0), None, &rates).expect("icy exclusion"), WetThermalSupport::NotApplicable);
++    }
++
++    #[test]
++    fn warm_active_vapor_refreshes_coarse_and_fine_starts() {
++        let p = parameters(); let b = boundary(); let s = warm_wet_state();
++        let f = forcing(280.0, 0.0);
++        let start_rates = stage_rates(&s, &p, &b, &f, None).expect("start rates");
++        let WetThermalSupport::Limited(first_limit) = wet_thermal_step_limit(&s, &p, &b, &f, None, &start_rates).expect("first limit") else { panic!("warm selected"); };
++        let mid = elementary(&s, &p, &b, &f, None, first_limit.min(0.1)).expect("first fine").0;
++        let mid_rates = stage_rates(&mid, &p, &b, &f, None).expect("mid rates");
++        let WetThermalSupport::Limited(second_limit) = wet_thermal_step_limit(&mid, &p, &b, &f, None, &mid_rates).expect("second limit") else { panic!("warm refreshed"); };
++        assert!(first_limit.is_finite() && second_limit.is_finite() && first_limit > 0.0 && second_limit > 0.0);
++        let mut state = s.clone(); let mut trace = Vec::new();
++        advance_native_ground(&mut state, &p, &b, &f, &interval(), 0.2, Some(&mut trace)).expect("refined controller");
++        assert!(!trace.is_empty());
+     }
+ 
+     #[test]
+@@ -8427,11 +8747,10 @@ mod tests {
+         assert_eq!(no_receipt, zero_receipt);
+         assert_eq!(none_receipt, zero_receipt_result);
+ 
+-        let mut rollback = warm_wet_state();
++        let mut active_state = warm_wet_state();
+         let active = forcing(280.0, next_down_nonnegative(a * qsat_l));
+-        assert!(matches!(
+-            advance_native_ground_with_profile_and_rain(
+-                &mut rollback,
++        advance_native_ground_with_profile_and_rain(
++                &mut active_state,
+                 &p,
+                 &b,
+                 &active,
+@@ -8440,10 +8759,8 @@ mod tests {
+                 NativeGroundNumericalProfile::practical(),
+                 Some(&zero),
+                 None,
+-            ),
+-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+-        ));
+-        assert_eq!(rollback, warm_wet_state());
++            ).expect("zero-receipt active vapor");
++        assert!(active_state.litter.total_water.as_kg_m2().is_finite());
+     }
+ 
+     #[test]
+diff --git a/crates/openwepp-hillslope-orchestrator/tests/native_public_packet.rs b/crates/openwepp-hillslope-orchestrator/tests/native_public_packet.rs
+index 2efb40052..06fe77582 100644
+--- a/crates/openwepp-hillslope-orchestrator/tests/native_public_packet.rs
++++ b/crates/openwepp-hillslope-orchestrator/tests/native_public_packet.rs
+@@ -32,6 +32,7 @@ fn construct_packets(
+         area_id: "area".into(),
+         requests,
+         rain_receipts,
++        inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+         wb14: DirectNativeGroundWb14Witness {
+             identity: DirectNativeGroundDayIdentity {
+                 source_id: "source".into(),
+diff --git a/crates/openwepp-hillslope-output/src/native_daily_sink.rs b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+index 5cfbafbe3..741b66355 100644
+--- a/crates/openwepp-hillslope-output/src/native_daily_sink.rs
++++ b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+@@ -706,6 +706,13 @@ fn accumulate_native_daily_sink(
+             allow_snow_contact,
+             contact_scales.map_or(rr.snow_contact_out.abs(), |scales| scales[h]),
+         )?;
++        // The thermal receipt retains its adaptive quadrature for its own
++        // closure check.  Public supplied-rain custody is the sealed hourly
++        // receipt, whose exact bits the V5/V6 reader joins to this ledger.
++        // Rebase only the public/accounting rain operands after that raw
++        // thermal validation; never feed these values back into the solver.
++        a.rain_mass_in_kg_m2 += rain.mass.as_kg_m2() - l.rain_mass_in;
++        a.rain_energy_in_j_m2 += rain.enthalpy.as_j_m2() - l.rain_energy_in;
+         vapor_in += l.vapor_energy_in;
+         vapor_out += l.vapor_energy_out;
+         let (edges, p) = edges(&s, &mut a, &mut sc)?;
+@@ -771,13 +778,13 @@ fn accumulate_native_daily_sink(
+                 liquid_out_kg_m2: l.liquid_out,
+                 ice_in_kg_m2: l.ice_in,
+                 ice_out_kg_m2: l.ice_out,
+-                rain_mass_in_kg_m2: l.rain_mass_in,
++                rain_mass_in_kg_m2: rain.mass.as_kg_m2(),
+                 drain_mass_out_kg_m2: l.drain_mass_out,
+                 liquid_energy_in_j_m2: l.liquid_energy_in,
+                 liquid_energy_out_j_m2: l.liquid_energy_out,
+                 ice_energy_in_j_m2: l.ice_energy_in,
+                 ice_energy_out_j_m2: l.ice_energy_out,
+-                rain_energy_in_j_m2: l.rain_energy_in,
++                rain_energy_in_j_m2: rain.enthalpy.as_j_m2(),
+                 drain_energy_out_j_m2: l.drain_energy_out,
+                 vapor_energy_in_j_m2: l.vapor_energy_in,
+                 vapor_energy_out_j_m2: l.vapor_energy_out,
+diff --git a/crates/openwepp-runner/src/hillslope/rme_plant_free.rs b/crates/openwepp-runner/src/hillslope/rme_plant_free.rs
+index 298bfe181..ad30d495a 100644
+--- a/crates/openwepp-runner/src/hillslope/rme_plant_free.rs
++++ b/crates/openwepp-runner/src/hillslope/rme_plant_free.rs
+@@ -574,6 +574,7 @@ fn packet_from_sources(
+         area_id: column.area_id.clone(),
+         requests: requests.clone(),
+         rain_receipts,
++        inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+         wb14: DirectNativeGroundWb14Witness {
+             identity: identity.clone(),
+             tile_id: column.tile_id,
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native.rs b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+index 0c3fb94f3..772c2cc0c 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native.rs
+@@ -11,6 +11,7 @@ use openwepp_hillslope_orchestrator::supplied_native_contract::{
+ use openwepp_hillslope_orchestrator::{
+     DirectDecompositionInputs, DirectLaneConstructorInputs, DirectNativeGroundDayIdentity,
+     DirectNativeGroundDemandWitness, DirectNativeGroundHourlyDayInput,
++    DirectNativeGroundInterOfeLiquidComponent, DirectNativeGroundInterOfeLiquidReceipt,
+     DirectNativeGroundInitialColumn, DirectNativeGroundRootDemandWitness,
+     DirectNativeGroundWb14Witness, DirectPercolationInputs, DirectPublicationCalendarDay,
+     DirectPublicationDayInput, DirectRunConstructorInputs, DirectRunFrame, DirectRunIdentity,
+@@ -179,7 +180,11 @@ pub(crate) fn initial_column_v3(
+     input: &SuppliedNativeGroundRunV3,
+     residue_seed: &openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeCroplandResidueSeed,
+ ) -> Result<DirectNativeGroundInitialColumn, SuppliedNativeConversionError> {
+-    validate_v3_header(input)?;
++    initial_column_v3_at_lane(input, residue_seed, 0)
++}
++
++fn initial_column_v3_at_lane(input: &SuppliedNativeGroundRunV3, residue_seed: &openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeCroplandResidueSeed, lane: u32) -> Result<DirectNativeGroundInitialColumn, SuppliedNativeConversionError> {
++    validate_v3_header_at_lane(input, lane)?;
+     let p = &input.initial.native_parameters;
+     let seed = &input.initial.mass_temperature_seed;
+     let n = p.soil_depth_m.len();
+@@ -288,7 +293,11 @@ pub(crate) fn initial_biology_receipt_v3(
+     openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt,
+     SuppliedNativeConversionError,
+ > {
+-    validate_v3_header(input)?;
++    initial_biology_receipt_v3_at_lane(input, 0)
++}
++
++fn initial_biology_receipt_v3_at_lane(input: &SuppliedNativeGroundRunV3, lane: u32) -> Result<openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt, SuppliedNativeConversionError> {
++    validate_v3_header_at_lane(input, lane)?;
+     if sha256_bytes_hex(input.vegetated.management_utf8.as_bytes())
+         != input.vegetated.management_sha256
+     {
+@@ -404,6 +413,123 @@ pub(crate) fn initial_frame_v3(
+     Ok((frame, surfaces))
+ }
+ 
++/// Build the two independent native owners only after the closed V4 topology
++/// and both complete per-lane V3 payloads have qualified.  The common weather
++/// batch is installed once only because `validate_v4_header` has already
++/// rejected unequal biological-weather/PMET source operands for every day.
++pub(crate) fn initial_frame_v4(
++    input: &SuppliedNativeGroundRunV4,
++) -> Result<
++    (
++        DirectRunFrame,
++        Vec<openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces>,
++    ),
++    SuppliedNativeConversionError,
++> {
++    validate_v4_header(input)?;
++    let projections = input
++        .lanes
++        .iter()
++        .map(SuppliedNativeGroundLaneV4::v3_projection)
++        .collect::<Vec<_>>();
++    let mut lanes = Vec::with_capacity(2);
++    let mut columns = Vec::with_capacity(2);
++    let mut biology = Vec::with_capacity(2);
++    let mut surfaces = Vec::with_capacity(2);
++    for (lane_index, lane_input) in projections.iter().enumerate() {
++        let receipt = initial_biology_receipt_v3_at_lane(lane_input, lane_index as u32)?;
++        let management = openwepp_input_contract::parsers::management::parse_management_from_str(
++            &lane_input.vegetated.management_utf8,
++            openwepp_input_contract::parsers::management::ParseMode::Strict,
++        )
++        .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v4.management"))?;
++        let surface = openwepp_hillslope_orchestrator::runtime_inputs::build_hillslope_pl_runtime_surfaces_for_management_ofe(
++            &management,
++            lane_input.vegetated.management_ofe_index,
++        )
++        .map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v4.management"))?;
++        let residue = surface.native_cropland_residue_seed.clone().ok_or(
++            SuppliedNativeConversionError::Invalid("supplied_native_v4.cropland_residue_seed"),
++        )?;
++        let column = initial_column_v3_at_lane(lane_input, &residue, lane_index as u32)?;
++        let mut lane = DirectLaneConstructorInputs::from_topology(lane_index, 2, lane_input.days.len())
++            .map_err(SuppliedNativeConversionError::Direct)?;
++        lane.area_m2 = lane_input.run_binding.area_m2;
++        lane.plant_growth_state = Box::new(*receipt.state());
++        lane.plant_water_stress = receipt.water_stress();
++        lane.subsurface_layers = lane_input
++            .hydraulics
++            .layers
++            .iter()
++            .map(|value| DirectSubsurfaceLayerState {
++                theta_m: value.theta_m,
++                field_capacity_m: value.field_capacity_m,
++                upper_limit_m: value.upper_limit_m,
++                conductivity_m_s: value.conductivity_m_s,
++                depth_m: value.depth_m,
++                residual_theta: value.residual_theta_1,
++                frozen_depth_m: value.frozen_depth_m,
++                frozen_water_m: value.frozen_water_m,
++                porosity: value.porosity_1,
++                field_capacity_theta: value.field_capacity_theta_1,
++                coca: value.coca_1,
++                lateral_conductivity_m_s: value.lateral_conductivity_m_s,
++            })
++            .collect();
++        lane.water.soil_water_m = lane_input.hydraulics.layers.iter().map(|value| value.theta_m).sum();
++        lanes.push(lane);
++        columns.push(Some(Box::new(column)));
++        biology.push(Some(receipt));
++        surfaces.push(surface);
++    }
++    let identity = DirectRunIdentity::new(
++        projections[0].run_binding.run_id,
++        1,
++        2,
++        projections[0].days.len(),
++    )
++    .map_err(SuppliedNativeConversionError::Direct)?;
++    let mut frame = DirectRunFrame::from_typed_inputs_with_native_initial_biology_v4(
++        DirectRunConstructorInputs::new(identity, lanes),
++        columns,
++        biology,
++    )
++    .map_err(SuppliedNativeConversionError::Direct)?;
++    let first = &projections[0];
++    let first_date = &first.days[0].identity.utc_date;
++    let weather = first
++        .days
++        .iter()
++        .enumerate()
++        .map(|(day_index, day)| {
++            Ok(openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeAnnualGrowthWeather {
++                calendar_date: day.identity.utc_date.clone(),
++                day_index,
++                source_year: v3_source_year(first_date, &day.identity.utc_date)?,
++                runtime_day_of_year: calendar(&day.identity.utc_date)?.julian_day,
++                temperature_max_c: day.growth_weather.temperature_max_c,
++                temperature_min_c: day.growth_weather.temperature_min_c,
++                radiation_mj_m2: day.growth_weather.radiation_mj_m2,
++                monthly_temperature_max_c: day.growth_weather.monthly_temperature_max_c,
++                monthly_temperature_min_c: day.growth_weather.monthly_temperature_min_c,
++                soil_depth_m: first.hydraulics.subsurface.soil_depth_m,
++                pmet_source: Some(v3_pmet_source(&day.pmet_atmosphere)?),
++            })
++        })
++        .collect::<Result<Vec<_>, SuppliedNativeConversionError>>()?;
++    frame
++        .install_v3_qualified_weather_batch(weather)
++        .map_err(SuppliedNativeConversionError::Direct)?;
++    for (lane_index, surface) in surfaces.iter().enumerate() {
++        let seed = surface.native_cropland_residue_seed.as_ref().ok_or(
++            SuppliedNativeConversionError::Invalid("supplied_native_v4.cropland_residue_seed"),
++        )?;
++        frame.install_native_cropland_residue_seed_at_lane(seed, lane_index)
++            .map_err(SuppliedNativeConversionError::Direct)?;
++    }
++    Ok((frame, surfaces))
++}
++
+ /// Requalifies the immutable day-zero hydraulic source without constructing a
+ /// biological seal or executing any day-zero physics. Fresh V3 restart uses
+ /// this exact conversion before restoring its opaque Direct owner.
+@@ -560,6 +686,7 @@ pub(crate) fn v3_day_packet(
+         area_id: input.run_binding.area_id.clone(),
+         requests,
+         rain_receipts,
++        inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+         wb14: DirectNativeGroundWb14Witness {
+             identity: identity.clone(),
+             tile_id: day.wb14.tile_id.clone(),
+@@ -714,6 +841,7 @@ pub(crate) fn day_packet(
+         area_id: input.run_binding.area_id.clone(),
+         requests,
+         rain_receipts,
++        inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+         wb14: DirectNativeGroundWb14Witness {
+             identity: identity.clone(),
+             tile_id: day.wb14.tile_id.clone(),
+@@ -1511,7 +1639,7 @@ pub(crate) struct SuppliedNativeGroundRunV2 {
+ /// Closed vegetated alternative.  It deliberately has no plant-free
+ /// declaration and no caller-owned root/LAI surface: those are constructed
+ /// only after the managed annual calculation has run.
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct SuppliedNativeGroundRunV3 {
+     pub schema: String,
+@@ -1524,8 +1652,228 @@ pub(crate) struct SuppliedNativeGroundRunV3 {
+     pub days: Vec<DayV3>,
+ }
+ 
++/// Closed two-OFE admission DTO.  The ordinary V3 route remains deliberately
++/// singleton; V4 is the only wire shape permitted to express the package's
++/// fixed directed connection.
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct SuppliedNativeGroundRunV4 {
++    pub schema: String,
++    pub version: u32,
++    pub topology: SuppliedNativeTopologyV4,
++    pub lanes: Vec<SuppliedNativeGroundLaneV4>,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct SuppliedNativeTopologyV4 {
++    pub edges: Vec<SuppliedNativeTopologyEdgeV4>,
++}
++
+ #[derive(Debug, Deserialize)]
+ #[serde(deny_unknown_fields)]
++pub(crate) struct SuppliedNativeTopologyEdgeV4 {
++    pub from_lane: usize,
++    pub to_lane: usize,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub(crate) struct SuppliedNativeGroundLaneV4 {
++    pub binding: Binding,
++    pub lane: Lane,
++    pub initial: Initial,
++    pub hydraulics: Hydraulics,
++    pub vegetated: VegetatedV3,
++    pub days: Vec<DayV3>,
++}
++
++/// Immutable per-hour donor-basis custody extracted from accepted upstream
++/// native receipts.  This deliberately mirrors the V3 sink's ordered
++/// gross-edge/transport-edge join rather than reconstructing heat from an
++/// endpoint temperature.
++#[derive(Debug, Clone, Copy, PartialEq)]
++pub(crate) struct NativeInterOfeTransferHourV4 {
++    pub wb14_runoff_mass_kg_m2: f64,
++    pub wb14_runoff_enthalpy_j_m2: f64,
++    pub top_saturation_mass_kg_m2: f64,
++    pub top_saturation_enthalpy_j_m2: f64,
++    pub lateral_mass_kg_m2: f64,
++    pub lateral_enthalpy_j_m2: f64,
++}
++
++pub(crate) fn extract_v4_upstream_transfer(
++    result: &openwepp_hillslope_orchestrator::DirectVegetatedNativeDailyResult,
++) -> Result<[NativeInterOfeTransferHourV4; 24], SuppliedNativeConversionError> {
++    let hours = result
++        .inventory()
++        .receipt_snapshots()
++        .map(|receipt| {
++            let partition = receipt.wb14_partition();
++            let gross = receipt.gross_edges().collect::<Vec<_>>();
++            let transport = receipt.transport_edges().collect::<Vec<_>>();
++            if gross.len() != transport.len() {
++                return Err(SuppliedNativeConversionError::Invalid(
++                    "supplied_native_v4.transfer_edge_cardinality",
++                ));
++            }
++            let mut top_mass = 0.0;
++            let mut top_enthalpy = 0.0;
++            let mut lateral_mass = 0.0;
++            let mut lateral_enthalpy = 0.0;
++            for (gross, transport) in gross.iter().zip(transport) {
++                let (amount_m, sink) = match gross {
++                    openwepp_hillslope_orchestrator::DirectNativeGrossEdgeSnapshot::ExternalEgress {
++                        amount_m, sink, ..
++                    } if *sink == "TopSaturation" || *sink == "Lateral" => (*amount_m, *sink),
++                    _ => continue,
++                };
++                let mass = transport.mass().as_kg_m2();
++                let enthalpy = transport.enthalpy().as_j_m2();
++                if !amount_m.is_finite()
++                    || amount_m < 0.0
++                    || !mass.is_finite()
++                    || mass < 0.0
++                    || !enthalpy.is_finite()
++                    || (amount_m * 1000.0).to_bits() != mass.to_bits()
++                    || transport
++                        .donor_debit_mass()
++                        .is_none_or(|debit| debit.as_kg_m2().to_bits() != mass.to_bits())
++                    || transport
++                        .donor_debit_enthalpy()
++                        .is_none_or(|debit| debit.as_j_m2().to_bits() != enthalpy.to_bits())
++                {
++                    return Err(SuppliedNativeConversionError::Invalid(
++                        "supplied_native_v4.transfer_edge_custody",
++                    ));
++                }
++                if sink == "TopSaturation" {
++                    top_mass += mass;
++                    top_enthalpy += enthalpy;
++                } else {
++                    lateral_mass += mass;
++                    lateral_enthalpy += enthalpy;
++                }
++            }
++            let runoff_mass = partition.runoff_mass.as_kg_m2();
++            let runoff_enthalpy = partition.runoff_energy.as_j_m2();
++            if !runoff_mass.is_finite()
++                || runoff_mass < 0.0
++                || !runoff_enthalpy.is_finite()
++                || !top_mass.is_finite()
++                || !top_enthalpy.is_finite()
++                || !lateral_mass.is_finite()
++                || !lateral_enthalpy.is_finite()
++            {
++                return Err(SuppliedNativeConversionError::Invalid(
++                    "supplied_native_v4.transfer_component",
++                ));
++            }
++            Ok(NativeInterOfeTransferHourV4 {
++                wb14_runoff_mass_kg_m2: runoff_mass,
++                wb14_runoff_enthalpy_j_m2: runoff_enthalpy,
++                top_saturation_mass_kg_m2: top_mass,
++                top_saturation_enthalpy_j_m2: top_enthalpy,
++                lateral_mass_kg_m2: lateral_mass,
++                lateral_enthalpy_j_m2: lateral_enthalpy,
++            })
++        })
++        .collect::<Result<Vec<_>, _>>()?;
++    hours.try_into().map_err(|_| {
++        SuppliedNativeConversionError::Invalid("supplied_native_v4.transfer_hour_count")
++    })
++}
++
++/// Execute one closed V4 two-OFE day on an all-frame candidate.  Only the
++/// complete pair replaces the caller's frame.
++pub(crate) fn run_v4_connected_day(
++    executor: &openwepp_hillslope_orchestrator::DirectFrameExecutor,
++    frame: &mut DirectRunFrame,
++    surfaces: &[openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces],
++    input: &SuppliedNativeGroundRunV4,
++    day_index: usize,
++) -> Result<
++    (
++        openwepp_hillslope_orchestrator::DirectVegetatedNativeDailyResult,
++        openwepp_hillslope_orchestrator::DirectVegetatedNativeDailyResult,
++        [NativeInterOfeTransferHourV4; 24],
++    ),
++    SuppliedNativeConversionError,
++> {
++    validate_v4_header(input)?;
++    if surfaces.len() != 2 || day_index >= input.lanes[0].days.len() {
++        return Err(SuppliedNativeConversionError::Invalid("supplied_native_v4.day_cursor"));
++    }
++    let lanes = input.lanes.iter().map(SuppliedNativeGroundLaneV4::v3_projection).collect::<Vec<_>>();
++    let weather = |lane: usize| -> Result<_, SuppliedNativeConversionError> {
++        let day = &lanes[lane].days[day_index];
++        Ok(openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeAnnualGrowthWeather {
++            calendar_date: day.identity.utc_date.clone(), day_index,
++            source_year: v3_source_year(&lanes[lane].days[0].identity.utc_date, &day.identity.utc_date)?,
++            runtime_day_of_year: calendar(&day.identity.utc_date)?.julian_day,
++            temperature_max_c: day.growth_weather.temperature_max_c,
++            temperature_min_c: day.growth_weather.temperature_min_c,
++            radiation_mj_m2: day.growth_weather.radiation_mj_m2,
++            monthly_temperature_max_c: day.growth_weather.monthly_temperature_max_c,
++            monthly_temperature_min_c: day.growth_weather.monthly_temperature_min_c,
++            soil_depth_m: lanes[lane].hydraulics.subsurface.soil_depth_m,
++            pmet_source: Some(v3_pmet_source(&day.pmet_atmosphere)?),
++        })
++    };
++    let mut candidate = frame.clone();
++    let upper_seal = openwepp_hillslope_orchestrator::DirectFrameExecutor::prepare_supplied_native_annual_biology_at_lane(&candidate, weather(0)?, 0, 2).map_err(SuppliedNativeConversionError::Direct)?;
++    let lower_seal = openwepp_hillslope_orchestrator::DirectFrameExecutor::prepare_supplied_native_annual_biology_at_lane(&candidate, weather(1)?, 1, 2).map_err(SuppliedNativeConversionError::Direct)?;
++    let residue = |lane: usize| surfaces[lane].native_cropland_residue_seed.as_ref().ok_or(SuppliedNativeConversionError::Invalid("supplied_native_v4.cropland_residue_seed"));
++    let upper_packet = v3_day_packet(&lanes[0], day_index, &upper_seal, residue(0)?)?;
++    let upper_envelope = v3_day_envelope(&lanes[0], day_index)?;
++    let upper = executor.run_supplied_native_vegetated_daily_packet_at_lane(&mut candidate, &upper_packet, &upper_envelope, &upper_seal, 0, 2, "supplied_native_v4.topology").map_err(SuppliedNativeConversionError::Direct)?;
++    let transfer = extract_v4_upstream_transfer(&upper)?;
++    let ratio = lanes[0].run_binding.area_m2 / lanes[1].run_binding.area_m2;
++    if !ratio.is_finite() || ratio <= 0.0 { return Err(SuppliedNativeConversionError::Invalid("supplied_native_v4.area_ratio")); }
++    let mut lower_packet = v3_day_packet(&lanes[1], day_index, &lower_seal, residue(1)?)?;
++    let lower_input = lower_packet.native_ground_day_input.as_mut().ok_or(SuppliedNativeConversionError::Invalid("supplied_native_v4.downstream_packet"))?;
++    for (hour, source) in transfer.iter().enumerate() {
++        for (component, mass, enthalpy, label) in [
++            (DirectNativeGroundInterOfeLiquidComponent::Wb14Runoff, source.wb14_runoff_mass_kg_m2, source.wb14_runoff_enthalpy_j_m2, "wb14-runoff"),
++            (DirectNativeGroundInterOfeLiquidComponent::TopSaturation, source.top_saturation_mass_kg_m2, source.top_saturation_enthalpy_j_m2, "top-saturation"),
++            (DirectNativeGroundInterOfeLiquidComponent::Lateral, source.lateral_mass_kg_m2, source.lateral_enthalpy_j_m2, "lateral"),
++        ] {
++            let (mass, enthalpy) = (mass * ratio, enthalpy * ratio);
++            if !mass.is_finite() || mass < 0.0 || !enthalpy.is_finite() { return Err(SuppliedNativeConversionError::Invalid("supplied_native_v4.transfer_receiver_basis")); }
++            lower_input.inter_ofe_liquid_receipts[hour].push(DirectNativeGroundInterOfeLiquidReceipt {
++                component,
++                mass: AreaMass::try_new(mass).map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v4.transfer_receiver_basis"))?,
++                enthalpy: AreaEnergy::try_new(enthalpy).map_err(|_| SuppliedNativeConversionError::Invalid("supplied_native_v4.transfer_receiver_basis"))?,
++                receiver_lineage: format!("native-connected-v4:lane0-to-lane1:{label}:hour{hour}"),
++            });
++        }
++    }
++    let lower_envelope = v3_day_envelope(&lanes[1], day_index)?;
++    let lower = executor.run_supplied_native_vegetated_daily_packet_at_lane(&mut candidate, &lower_packet, &lower_envelope, &lower_seal, 1, 2, "supplied_native_v4.topology").map_err(SuppliedNativeConversionError::Direct)?;
++    *frame = candidate;
++    Ok((upper, lower, transfer))
++}
++
++impl SuppliedNativeGroundLaneV4 {
++    /// Reuse the complete V3 per-lane qualification without widening its
++    /// singleton wire grammar.  V4 owns only the outer topology and replaces
++    /// the V3 root binding spelling.
++    pub(crate) fn v3_projection(&self) -> SuppliedNativeGroundRunV3 {
++        SuppliedNativeGroundRunV3 {
++            schema: "openwepp.supplied-native-ground".to_string(),
++            version: 3,
++            run_binding: self.binding.clone(),
++            lane: self.lane.clone(),
++            initial: self.initial.clone(),
++            hydraulics: self.hydraulics.clone(),
++            vegetated: self.vegetated.clone(),
++            days: self.days.clone(),
++        }
++    }
++}
++
++#[derive(Debug, Clone, Deserialize)]
++#[serde(deny_unknown_fields)]
+ pub(crate) struct VegetatedV3 {
+     pub management_utf8: String,
+     pub management_sha256: String,
+@@ -1533,7 +1881,7 @@ pub(crate) struct VegetatedV3 {
+     pub provenance: Provenance,
+ }
+ 
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct DayV3 {
+     pub identity: DayIdentity,
+@@ -1546,7 +1894,7 @@ pub(crate) struct DayV3 {
+     pub pmet_atmosphere: PmetAtmosphereV3,
+ }
+ 
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct GrowthWeatherV3 {
+     pub temperature_max_c: f64,
+@@ -1556,7 +1904,7 @@ pub(crate) struct GrowthWeatherV3 {
+     pub monthly_temperature_min_c: [f64; 12],
+ }
+ 
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct CanopyBoundaryV3 {
+     pub canopy_provider_id: String,
+@@ -1564,7 +1912,7 @@ pub(crate) struct CanopyBoundaryV3 {
+     pub provenance: Provenance,
+ }
+ 
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct PmetAtmosphereV3 {
+     pub sidecar_utf8: String,
+@@ -1683,7 +2031,7 @@ pub(crate) struct NativeParameters {
+     pub soil_solid_k_w_m_k: Vec<f64>,
+     pub soil_dry_k_w_m_k: Vec<f64>,
+ }
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct Seed {
+     pub litter_total_water_kg_m2: f64,
+@@ -1692,7 +2040,7 @@ pub(crate) struct Seed {
+     pub soil_total_water_kg_m2: Vec<f64>,
+     pub soil_temperature_k: Vec<f64>,
+ }
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct Initial {
+     pub binding: Binding,
+@@ -1767,7 +2115,7 @@ pub(crate) struct DayIdentity {
+     pub end_epoch_s: u64,
+     pub day_interval_id: u64,
+ }
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct Forcing {
+     pub boundary_temperature_k: f64,
+@@ -1781,7 +2129,7 @@ pub(crate) struct Forcing {
+     pub ground_snow_kg_m2: f64,
+     pub terminal_packet: bool,
+ }
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct Boundary {
+     pub provider_id: String,
+@@ -1799,7 +2147,7 @@ pub(crate) struct Boundary {
+     pub emissivity_1: f64,
+     pub neutral: bool,
+ }
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct Request {
+     pub interval_id: u64,
+@@ -1812,7 +2160,7 @@ pub(crate) struct Request {
+     pub boundary: Boundary,
+     pub provenance: Provenance,
+ }
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ // These names are the versioned supplied-native wire schema.
+ #[allow(clippy::struct_field_names)]
+@@ -1838,7 +2186,7 @@ pub(crate) struct Receipt {
+     pub receiver_lineage: String,
+     pub provenance: Provenance,
+ }
+-#[derive(Debug, Deserialize)]
++#[derive(Debug, Clone, Deserialize)]
+ #[serde(deny_unknown_fields)]
+ pub(crate) struct Wb14 {
+     pub identity: DayIdentity,
+@@ -1991,9 +2339,116 @@ pub(crate) fn decode_v3(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV3, serde
+     serde_json::from_slice(bytes)
+ }
+ 
++pub(crate) fn decode_v4(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV4, serde_json::Error> {
++    serde_json::from_slice(bytes)
++}
++
++/// V4 topology admission runs before any owner can be constructed.  Detailed
++/// V3 packet qualification is intentionally performed by the V4 executor for
++/// each lane before it mutates either lane's candidate frame.
++pub(crate) fn validate_v4_header(
++    input: &SuppliedNativeGroundRunV4,
++) -> Result<(), SuppliedNativeConversionError> {
++    if input.schema != "openwepp.supplied-native-ground"
++        || input.version != 4
++        || input.lanes.len() != 2
++        || input.topology.edges.len() != 1
++        || input.topology.edges[0].from_lane != 0
++        || input.topology.edges[0].to_lane != 1
++    {
++        return Err(SuppliedNativeConversionError::Invalid(
++            "supplied_native_v4.topology",
++        ));
++    }
++    let upstream = &input.lanes[0];
++    let downstream = &input.lanes[1];
++    if upstream.lane.lane_id != 0
++        || downstream.lane.lane_id != 1
++        || upstream.binding.run_id != downstream.binding.run_id
++        || !upstream.binding.area_m2.is_finite()
++        || !downstream.binding.area_m2.is_finite()
++        || upstream.binding.area_m2 <= 0.0
++        || downstream.binding.area_m2 <= 0.0
++        || upstream.binding.area_id == downstream.binding.area_id
++        || upstream.binding.tile_id == downstream.binding.tile_id
++        || upstream.binding.provider_id == downstream.binding.provider_id
++        || !same_binding(&upstream.binding, &upstream.initial.binding)
++        || !same_binding(&downstream.binding, &downstream.initial.binding)
++        || upstream.days.is_empty()
++        || upstream.days.len() != downstream.days.len()
++    {
++        return Err(SuppliedNativeConversionError::Invalid(
++            "supplied_native_v4.binding",
++        ));
++    }
++    validate_v3_header_at_lane(&upstream.v3_projection(), 0).map_err(|_| {
++        SuppliedNativeConversionError::Invalid("supplied_native_v4.upstream_packet")
++    })?;
++    validate_v3_header_at_lane(&downstream.v3_projection(), 1).map_err(|_| {
++        SuppliedNativeConversionError::Invalid("supplied_native_v4.downstream_packet")
++    })?;
++    for (upstream_day, downstream_day) in upstream.days.iter().zip(&downstream.days) {
++        if upstream_day.identity.utc_date != downstream_day.identity.utc_date
++            || upstream_day.identity.start_epoch_s != downstream_day.identity.start_epoch_s
++            || upstream_day.identity.end_epoch_s != downstream_day.identity.end_epoch_s
++            || upstream_day.identity.day_ordinal != downstream_day.identity.day_ordinal
++            || upstream_day.identity.day_interval_id != downstream_day.identity.day_interval_id
++        {
++            return Err(SuppliedNativeConversionError::Invalid(
++                "supplied_native_v4.day_topology",
++            ));
++        }
++        if !same_v4_biological_weather(upstream_day, downstream_day) {
++            return Err(SuppliedNativeConversionError::Invalid(
++                "supplied_native_v4.biological_weather",
++            ));
++        }
++    }
++    Ok(())
++}
++
++fn same_v4_biological_weather(left: &DayV3, right: &DayV3) -> bool {
++    let left_weather = &left.growth_weather;
++    let right_weather = &right.growth_weather;
++    let left_pmet = &left.pmet_atmosphere;
++    let right_pmet = &right.pmet_atmosphere;
++    left_weather.temperature_max_c.to_bits() == right_weather.temperature_max_c.to_bits()
++        && left_weather.temperature_min_c.to_bits() == right_weather.temperature_min_c.to_bits()
++        && left_weather.radiation_mj_m2.to_bits() == right_weather.radiation_mj_m2.to_bits()
++        && left_weather
++            .monthly_temperature_max_c
++            .iter()
++            .zip(right_weather.monthly_temperature_max_c)
++            .all(|(left, right)| left.to_bits() == right.to_bits())
++        && left_weather
++            .monthly_temperature_min_c
++            .iter()
++            .zip(right_weather.monthly_temperature_min_c)
++            .all(|(left, right)| left.to_bits() == right.to_bits())
++        && left_pmet.sidecar_utf8 == right_pmet.sidecar_utf8
++        && left_pmet.sidecar_sha256 == right_pmet.sidecar_sha256
++        && left_pmet.management_crop_name == right_pmet.management_crop_name
++        && left_pmet.sidecar_crop_key == right_pmet.sidecar_crop_key
++        && left_pmet.latitude_degrees.to_bits() == right_pmet.latitude_degrees.to_bits()
++        && left_pmet.elevation_m.to_bits() == right_pmet.elevation_m.to_bits()
++        && left_pmet.dew_point_c.to_bits() == right_pmet.dew_point_c.to_bits()
++        && left_pmet.wind10m_m_s.to_bits() == right_pmet.wind10m_m_s.to_bits()
++        && left_pmet.provenance == right_pmet.provenance
++}
++
+ #[allow(clippy::too_many_lines)] // Closed V3 source-admission matrix.
+ pub(crate) fn validate_v3_header(
+     input: &SuppliedNativeGroundRunV3,
++) -> Result<(), SuppliedNativeConversionError> {
++    validate_v3_header_at_lane(input, 0)
++}
++
++/// Per-lane V3 payload qualification reused by the closed V4 wrapper.  The
++/// V3 public wire remains lane zero only; V4 supplies its prevalidated lane
++/// position explicitly and never treats the management OFE index as lane ID.
++fn validate_v3_header_at_lane(
++    input: &SuppliedNativeGroundRunV3,
++    expected_lane_id: u32,
+ ) -> Result<(), SuppliedNativeConversionError> {
+     if input.schema != "openwepp.supplied-native-ground"
+         || input.version != 3
+@@ -2008,7 +2463,7 @@ pub(crate) fn validate_v3_header(
+             "supplied_native_v3.header",
+         ));
+     }
+-    if input.lane.lane_id != 0
++    if input.lane.lane_id != expected_lane_id
+         || input.days.is_empty()
+         || !same_binding(&input.run_binding, &input.initial.binding)
+         || !valid_provenance(&input.initial.provenance)
+@@ -2938,9 +3393,10 @@ fn validate_complete_semantics(input: &SuppliedNativeGroundRunV1) -> Result<(),
+ pub(crate) mod tests {
+     use super::validate_required_nullable_presence;
+     use super::{
+-        admission, day_envelope, day_packet, decode, decode_v2, decode_v3, initial_column,
+-        initial_frame, initial_frame_v3, qualified_plant_free, v3_day_packet,
+-        validate_canonical_receipts, validate_canonical_requests, validate_header,
++        admission, day_envelope, day_packet, decode, decode_v2, decode_v3, decode_v4, initial_column,
++        initial_frame, initial_frame_v3, initial_frame_v4, qualified_plant_free,
++        run_v4_connected_day, v3_day_envelope, v3_day_packet,
++        validate_canonical_receipts, validate_canonical_requests, validate_header, validate_v4_header,
+         validate_warm_bare_semantics,
+     };
+     use crate::errors::SuppliedNativeGroundAdmissionError;
+@@ -2964,6 +3420,113 @@ pub(crate) mod tests {
+             .expect("package-owned V3 fixture remains schema-valid")
+     }
+ 
++    #[test]
++    fn v4_admits_only_the_closed_ordered_two_ofe_topology() {
++        fn replace_exact_string(value: &mut serde_json::Value, from: &str, to: &str) {
++            match value {
++                serde_json::Value::String(text) if text == from => *text = to.to_string(),
++                serde_json::Value::Array(values) => values
++                    .iter_mut()
++                    .for_each(|child| replace_exact_string(child, from, to)),
++                serde_json::Value::Object(values) => values
++                    .values_mut()
++                    .for_each(|child| replace_exact_string(child, from, to)),
++                _ => {}
++            }
++        }
++        let mut upstream: serde_json::Value = serde_json::from_str(include_str!(
++            "../../../../tests/fixtures/native_supplied/v3_engineering_forcing.json"
++        ))
++        .expect("V3 fixture is JSON");
++        upstream["days"][0]["growth_weather"]["radiation_mj_m2"] = serde_json::json!(16.81968);
++        let binding = upstream
++            .as_object_mut()
++            .expect("V3 root object")
++            .remove("run_binding")
++            .expect("V3 binding");
++        let upstream_object = upstream.as_object_mut().expect("V3 root object");
++        upstream_object.remove("schema");
++        upstream_object.remove("version");
++        upstream
++            .as_object_mut()
++            .expect("V3 root object")
++            .insert("binding".to_string(), binding.clone());
++        let mut downstream = upstream.clone();
++        for (from, to) in [
++            ("ofe-1", "ofe-downstream"),
++            ("v3-modeled-weather", "v4-downstream-weather"),
++            ("preston-mn-p4-cli-1990", "preston-mn-p4-cli-1990-downstream"),
++        ] {
++            replace_exact_string(&mut downstream, from, to);
++        }
++        let down_binding = downstream["binding"]
++            .as_object_mut()
++            .expect("binding object");
++        down_binding.insert("area_id".to_string(), serde_json::json!("ofe-downstream"));
++        down_binding.insert("tile_id".to_string(), serde_json::json!("ofe-downstream"));
++        down_binding.insert("provider_id".to_string(), serde_json::json!("v4-downstream-weather"));
++        down_binding.insert("area_m2".to_string(), serde_json::json!(750.0));
++        downstream["lane"]["lane_id"] = serde_json::json!(1);
++        downstream["initial"]["binding"] = downstream["binding"].clone();
++        let input = serde_json::json!({
++            "schema": "openwepp.supplied-native-ground",
++            "version": 4,
++            "topology": {"edges": [{"from_lane": 0, "to_lane": 1}]},
++            "lanes": [upstream, downstream],
++        });
++        let input = decode_v4(&serde_json::to_vec(&input).expect("V4 fixture reserializes"))
++            .expect("closed V4 decoder");
++        validate_v4_header(&input).expect("ordered two-OFE V4 topology qualifies");
++        let execution_input = decode_v4(include_bytes!(
++            "../../../../docs/work-packages/20261220-native-connected-hillslope-001/inputs/connected/input.json"
++        )).expect("frozen four-cell V4 input decodes");
++        validate_v4_header(&execution_input).expect("frozen four-cell V4 qualifies");
++        let (mut frame, surfaces) = initial_frame_v4(&execution_input).expect("V4 frame qualification");
++        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
++        let (upper, lower, transfer) = run_v4_connected_day(&executor, &mut frame, &surfaces, &execution_input, 0)
++            .expect("two-OFE V4 candidate commits together");
++        assert_eq!(upper.lane_id(), 0);
++        assert_eq!(lower.lane_id(), 1);
++        assert_eq!(lower.packet().inter_ofe_liquid_receipts[0].len(), 3);
++        assert!(transfer.iter().all(|hour| {
++            hour.wb14_runoff_mass_kg_m2 >= 0.0
++                && hour.top_saturation_mass_kg_m2 >= 0.0
++                && hour.lateral_mass_kg_m2 >= 0.0
++        }));
++    }
++
++    #[test]
++    fn indexed_vegetated_candidate_rejects_foreign_lane_before_packet_mutation() {
++        let input = v3_wheat_fixture();
++        let (mut frame, surfaces) = initial_frame_v3(&input).expect("qualified V3 frame");
++        let weather = v3_weather(&input);
++        let seal = DirectFrameExecutor::prepare_supplied_native_annual_biology(&frame, weather)
++            .expect("qualified biology");
++        let residue = surfaces
++            .native_cropland_residue_seed
++            .as_ref()
++            .expect("qualified residue");
++        let packet = v3_day_packet(&input, 0, &seal, residue).expect("qualified packet");
++        let envelope = v3_day_envelope(&input, 0).expect("qualified envelope");
++        let error = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
++            .run_supplied_native_vegetated_daily_packet_at_lane(
++                &mut frame,
++                &packet,
++                &envelope,
++                &seal,
++                1,
++                1,
++                "supplied_native_v4.topology",
++            )
++            .expect_err("foreign lane must reject before indexing");
++        assert!(matches!(
++            error,
++            DirectRuntimeError::DirectDomainViolation {
++                field: "supplied_native_v4.topology"
++            }
++        ));
++    }
++
+     fn v3_weather(
+         input: &super::SuppliedNativeGroundRunV3,
+     ) -> openwepp_hillslope_orchestrator::runtime_inputs::DirectNativeAnnualGrowthWeather {
+diff --git a/crates/openwepp-runner/src/hillslope/tests03/rme.rs b/crates/openwepp-runner/src/hillslope/tests03/rme.rs
+index ebc71c006..d7ec9879e 100644
+--- a/crates/openwepp-runner/src/hillslope/tests03/rme.rs
++++ b/crates/openwepp-runner/src/hillslope/tests03/rme.rs
+@@ -1060,6 +1060,7 @@ mod rme_june {
+             area_id,
+             requests: hours,
+             rain_receipts,
++            inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+             wb14: DirectNativeGroundWb14Witness {
+                 identity: identity.clone(),
+                 tile_id,
+diff --git a/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md b/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+index d1b8b42d3..01b3593fa 100644
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + land-surface-energy/soil reviewer
+-contract_version: 52
++contract_version: 54
+ producer_scope: [default-off native-ground caller and forcing packet]
+-consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
++consumer_scope: [persistent native litter and fixed-grid finite-volume soil state, bounded connected-native liquid-transfer receipt, warm-vapor support certificate]
+ evidence_level: static
+-last_reviewed: 2026-12-20
++last_reviewed: 2026-12-21
+ supersedes: []
+ superseded_by: []
+ ---
+@@ -31,6 +31,10 @@ V1--V5 public receipt grammars and bytes remain unchanged. Static authority
+ permits candidate execution; implementation/runtime qualification remains HOLD
+ until the delivery obligations below are independently satisfied.
+ 
++Revision 54 adopts the bounded ordinary warm/free/all-liquid active-vapor
++support below. It changes no physical rate, receipt, tolerance, event owner,
++controller, forcing, or common-node RK4; qualification remains HOLD.
++
+ ## Authority anchors
+ 
+ | Anchor | Source | Binding use |
+@@ -3502,10 +3506,157 @@ exercise `INV-NATIVEGROUND-050` and its C3--C8 vectors; dual independent review
+ and source-level exposure/units lint remain blocking. This is an obligation, not
+ evidence that a target or fixture is presently accepted.
+ 
++### Revision 53: connected-native liquid transfer receipt
++
++This revision applies only to `SC-NATIVEPARAM-001` Revision 27's V4
++two-OFE, snow-free route. It adds no thermal solver, phase rule, tolerance,
++or inferred temperature. A `NativeInterOfeLiquidTransferV1` hour is a real
++liquid ingress receipt at the receiving native/WB14 transaction, not rain and
++not a diagnostic aggregate. Its mass and enthalpy are the matched upstream
++accepted liquid debit and therefore retain the actual donor caloric state.
++
++Before a receiving hour begins, validate its run/binding/day/hour/interval
++identity, edge direction, finite component depths/mass/enthalpy and exact
++donor mass identity. Scale donor-area mass and enthalpy only once by
++`A_from/A_to`; this receiver-basis pair is its sole native heat/mass ingress.
++The receiving transaction consumes it once alongside the explicit WB14 carry
++components. A missing donor receipt, synthetic enthalpy, duplicate consumption,
++cross-bound receipt, or a residual between donor debit and receiver credit is
++a typed failure before candidate mutation. A zero local-rain hour is not a
++reason to drop a valid transfer or its heat.
++
++The public V4 native daily readback retains a non-additive transfer custody
++view with donor/recipient identities, both area bases, and all 24 separately
++reconstructed WB14-runoff, TopSaturation, and Lateral component mass/enthalpy
++values. It must not publish only a combined surface or liquid energy total:
++component-specific fields are required to detect source swapping and numerical
++compensation. Its native-column external balance treats it as receipt ingress;
++the hillslope balance removes only the matching pair. The value may not be
++relabeled as precipitation, local runoff, or outlet export.
++Checkpoint/restart retains unconsumed or committed transfer identity with the
++two owners and rejects replay before state replacement. `INV-NATIVEGROUND-053`
++requires exact hourly donor/recipient custody, separate water/energy
++reconstruction, no-local-rain consumption, and atomic failure/retry proof.
++
++## Revision 54. Warm free all-liquid vapor support
++
++[DIRECT][Static] This amendment supersedes **only** the revision-45/46
++warm-litter fixed-mass/active-vapor support wording. It does not supersede the
++frozen support, physical equations, `stage_rates`, Euler/full-two-half method,
++receipts, LTE, event tolerance, controller, or rejection budget. It admits the
++ordinary snow-free, FREE, all-liquid litter regime with `0<M<B`, fixed-water
++warm/all-liquid soil, no rain/material ingress/drainage, and `Tf<=T<=320 K`.
++It includes zero-vapor starts. Cold/icy, dry, capacity-active, receiverless and
++all other states retain their existing typed route.
++
++For the immutable Euler start, `Mdot=-El`, `Hdot=hdot`, `g=H-Lf*M`; at `g=0`
++the outgoing warm test is `gdot=Hdot-Lf*Mdot` (not `Hdot`). On an elementary
++piece, `M(t)=M0+t*Mdot`, `H(t)=H0+t*Hdot`, and
++`T(t)=Tf+(H(t)-Lf*M(t))/(Cd+cw*M(t))`. Its derivative numerator is constant,
++so positive-denominator start and prefix-end temperatures bound the complete
++fractional-linear prefix. The earliest directed litter `g=0` or warm-soil
++intersection, calculated using variable `M(t)`, bounds certificate arithmetic
++only: it never truncates receipts, projects state, or owns event chronology.
++Positive mass, free capacity and warm/all-liquid litter and soil are required
++through that prefix.
++
++Use scales `B` for `M` and `B*hv_ref` for every enthalpy coordinate, where
++`hv_ref=Lf+2.501e6+cpv*(320-Tf)=2921085.1 J kg^-1`. First bound the singleton
++start, then the complete start/prefix box; refresh both at each coarse start,
++both sequential fine starts, and localization replay. For `Mlo..Mhi` and
++`Tlo..Thi`, with `0<Mlo<=Mhi<=B`, define `Cmin=Cd+cw*Mlo`,
++`hlmax=Lf+cw*(Thi-Tf)`, `r=rho*g_ground`, and `As=r*1004.64`; the caloric
++phase coordinate remains distinctly `g_phase=H-Lf*M`. Here `h` is the full
++elementary requested support, even when an earlier intersection bounds only
++the certificate. `Mhi=B` is certificate-boundary evidence only under the
++stated positive/free-capacity guards.
++
++Let `es_lo=es(Tlo)`, `es_hi=es(Thi)`, in Pa, and `u(T)=.0415(T-218.8)`,
++`V(T)=53.878-1331.22/T-9.44523*ln(T)+.014025*T`,
++`V'(T)=1331.22/T^2-9.44523/T+.014025`, and
++`A'(T)=6763.22/T^2-4.210/T+.000367`. With canonical Murphy--Koop `es`,
++`ell_max=A'(Tlo)+tanh(u(Tlo))*max(V'(Tlo),V'(Thi))+
++.0415*V(Tlo)/cosh(u(Thi))^2`; require finite positive `ell_max` and
++`P>es_hi`. Set `qlo=.622*es_lo/(P-.378*es_lo)`,
++`qhi=.622*es_hi/(P-.378*es_hi)`, and
++`qprime_max=.622*P*es_hi*ell_max/(P-.378*es_hi)^2`.
++
++Set `alo=.5*(1-cos(pi*Mlo/B))`, `ahi=.5*(1-cos(pi*Mhi/B))`, and
++`sin_max=1` when the box contains `B/2`, otherwise the endpoint maximum;
++`aprime_max=pi*sin_max/(2B)`. With both one-sided derivatives retained at
++each deadband, `evap_possible=(qair<=ahi*qhi)`,
++`cond_possible=(qair>=qlo)`,
++`ET=r*qprime_max*max(if evap_possible {ahi} else {0}, if cond_possible {1} else {0})`,
++`EM=if evap_possible {r*aprime_max*qhi} else {0}`, and
++`Eout=r*max(ahi*qhi-qair,0)`. Let
++`hv_out=Lf+2.501e6+cpv*(Thi-Tf)`, `hv_in=Lf+2.501e6+cpv*(Tair-Tf)`, and
++`hvmax=max(hv_out,hv_in)`.
++
++For the existing fixed-water `k_soil`,
++`kl_lo=.1+.03*Mlo/(1000*dl)`, `kl_hi=.1+.03*Mhi/(1000*dl)`,
++`Klo=1/(dl/kl_lo+d1/k1)`, `Khi=1/(dl/kl_hi+d1/k1)`, and
++`KM=.03/[1000*(dl+d1*kl_lo/k1)^2]`. Set
++`R=4*epsilon*sigma*Thi^3` and
++`D=As+R+Khi+hvmax*ET+cpv*Eout`. The signed rows are
++`JMM=-E_M+E_T*hl/C`, `JMH=-E_T/C`, `JHH=-D_actual/C`,
++`JHM=D_actual*hl/C-K_M*(T-T1)-hv*E_M`, and
++`J1M=K_M*(T-T1)-K*hl/C`.
++At each point, with `C=Cd+cw*M`, `hl=Lf+cw*(T-Tf)`, actual branch values
++`E_T,E_M,K_M,K,hv,hv_T`, the derivative rows above use
++`D_actual=As+4*epsilon*sigma*T^3+K+hv*E_T+E*hv_T`; evaporation has
++`hv_T=cpv`, while condensation/deadband has zero. `ET,EM,KM,D` below are
++conservative box bounds, not substitutions into physical rates. `ET` is
++`kg m^-2 s^-1 K^-1`, `EM` is `s^-1`, `KM` is
++`W m^-2 K^-1 (kg m^-2)^-1`, `D` is `W m^-2 K^-1`, `L` is `s^-1`, and
++the elementary `h` is `s`. Their absolute box row bounds are
++`BMM=max(EM,ET*hlmax/Cmin)`,
++`BHM=max(D*hlmax/Cmin+KM*delta_negative,KM*delta_positive+hvmax*EM)`,
++`B1M=max(KM*delta_positive,KM*delta_negative+Khi*hlmax/Cmin)`, where
++`delta_lo=Tlo-T1_hi`, `delta_hi=Thi-T1_lo`,
++`delta_positive=max(delta_hi,0)`, `delta_negative=max(-delta_lo,0)`.
++Thus `L_mass=BMM+hv_ref*ET/Cmin`,
++`L_litter=D/Cmin+Khi/C1+BHM/hv_ref`,
++`L_soil1=Khi/Cmin+(Khi+K12)/C1+K12/C2+B1M/hv_ref`, and each internal row is
++`L_soili=Kprev/Cprev+(Kprev+Knext)/Ci+Knext/Cnext`; omit every `K12` term for
++one layer and omitted bottom-neighbor terms. Require finite positive denominators,
++finite nonnegative rows and finite positive `L=max(rows)`, then require
++`h*L<=.5`. This proves bounded Jacobian resolution (`||I+hJ||<=1.5`), not
++contraction; no sampled derivative, fitted coefficient, clipping, epsilon or
++normalization is permitted.
++
++The regression references at `P=97964.67119656302 Pa` are respectively
++`[273.15,273.15]:(611.2126978267946,.07267562980908104,.0002833694048568529)`,
++`[280,282]:(1136.7552720718224,.06875421372467128,.0005006167641193181)`, and
++`[319,320]:(10545.481658386181,.051131131569344145,.0037201021872803304)` for
++`(es_hi,ell_max,qprime_max)`. `A'` decreases on the interval, `V<0` decreases,
++and `V'` has its sole interior minimum at `2662.44/9.44523 K`; together with
++monotone `es` and its rational humidity prefactor this proves the analytic
++Murphy--Koop bound. Finite eligible certificate/ceiling failure is
++the shared `NumericalSupportLimited` halve/replay response; pressure/saturation,
++nonfinite, domain, capacity, conservation and ownership faults stay hard typed
++errors.
++
++Required red-before-production evidence covers evaporation, condensation,
++both humidity deadbands and adjacent values, middle availability derivative,
++`.49/L`/`.51/L`, opposite-sign `hdot`/`gdot` at Tf, near-dry/capacity/icy and
++pressure exclusions, coarse/fine/localization refresh, one-layer/bottom rows,
++phase-event ownership, unchanged closure, and frozen wet upper/connected arms.
++
++| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
++|---|---|---|---|
++| `INV-NATIVEGROUND-054` | Active-vapor warm support uses variable-M prefix and analytic full-box Jacobian resolution only in the stated ordinary regime. | REF-NG-002; archived warm-vapor advice; independent static review | Finite support failure halves/replays; hard physical/domain failures unchanged. |
++
++## Change log
++
++| Date | Version | Change |
++|---|---:|---|
++| 2026-12-21 | 54 | Narrowly superseded revision-45/46 warm fixed-mass/active-vapor support with variable-mass prefix and analytic scaled-Jacobian certificate; all other regimes and controller authority retained. |
++
+ ## Binding Exposure Index
+ 
+ | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+ |---|---|---|---|---|---|---|
++| `NATIVEGROUND-WARM-VAPOR-SUPPORT` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-054` | `dual-independent-review-required` | Narrow snow-free FREE all-liquid variable-mass warm-vapor support and formula regressions only; runtime qualification remains pending. |
+ | `NATIVEGROUND-V3-MATERIAL-RECEIVER` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-050` | `dual-independent-review-complete` | Native-only T/P/N split, matched external mass/enthalpy receiver, wet/geometry custody and V3 restart namespace; Dual-reviewed static authority; runtime qualification and default activation remain HOLD. |
+ | `NATIVEGROUND-ARRIVAL` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-022` | `hard-invariant-native-ground-runtime-v1` | Timed dry deposition and occupied-clock exclusion. |
+ | `NATIVEGROUND-ARRIVAL-SWE-CACHE` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-043` | `prospective-review-required` | Receipt-coordinate material/enthalpy remain authoritative; bounded SWE cache remains attached to the native-owner candidate/commit/retry lineage without grammar change. |
+@@ -3516,6 +3667,7 @@ evidence that a target or fixture is presently accepted.
+ | `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
+ | `NATIVEGROUND-RME-RESULT` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/api.rs`; `crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-017, INV-NATIVEGROUND-027` | `hard-invariant-native-ground-runtime-v1` | Closed receipt-derived RME daily result only. Legacy publication remains guarded. |
+ | `NATIVEGROUND-V6-RECEIPT-SUPPLEMENT` | Revision 52 accepted-receipt supplement | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-052` | `dual-independent-review-complete` | Bounded V6 authority adopted for the existing vegetated V3 route only; V1--V5 unchanged; implementation/runtime qualification HOLD pending the delivery gate. |
++| `NATIVEGROUND-CONNECTED-V4-TRANSFER` | Revision 53 connected liquid receipt | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-053` | `dual-independent-review-required` | Default-off two-OFE V4 transfer custody only; source-energy inference and legacy/routed-surface coupling remain prohibited. |
+ | `NATIVEGROUND-PAIR` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/watershed_supervisor.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-029` | `hard-invariant-native-ground-runtime-v1` | Closed June 2022 pair only. |
+ | `NATIVEGROUND-MAY-DAYLIGHT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-035` | `hard-invariant-native-ground-runtime-v1` | Three daylight hours through 16 UTC. |
+ | `NATIVEGROUND-MAY-SUNRISE` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-034` | `hard-invariant-native-ground-runtime-v1` | First solar forcing and third dry receipt. |
+@@ -3555,6 +3707,7 @@ reserved to later authority.
+ | Date UTC | Version | Author | Change |
+ |---|---|---|---|
+ | `2026-12-20` | `52` | `Codex` | Adopted dual-reviewed bounded V6 physical-view, checkpoint and final-only authority for the existing vegetated V3 route; predicates, tolerances and V1–V5 unchanged; implementation/runtime qualification HOLD pending the delivery gate. |
++| `2026-12-21` | `53` | `Codex` | Added default-off connected-native liquid-transfer custody: actual donor liquid enthalpy, one receiver-area conversion, public reconstruction and two-owner restart/fault binding. |
+ | `2026-12-13` | `17` | `Codex` | Added the guarded plant-free RME June diagnostic without public activation. |
+ | `2026-12-14` | `26` | `Codex` | Added the sealed, receipt-derived RME result with an untrusted audit boundary and no legacy publication. |
+ | `2026-12-14` | `28` | `Codex` | Two contiguous dry RME days with first-midnight restart. |
+@@ -6169,3 +6322,4 @@ No later hour, daily completion, restart, C3 or default activation.
+ | Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+ |---|---|---|---|
+ | `INV-NATIVEGROUND-035` | Carry six cold daylight clocks and three deposits in sequence. | INV-NATIVEGROUND-033/034, INV-SNOWCOVER-002 | Reject altered support, phase, transport or closure before commit. |
++
+diff --git a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+index 138953af3..7968e84aa 100644
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + land-surface-energy/soil reviewer
+-contract_version: 26
++contract_version: 27
+ producer_scope:
+   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
+   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
+@@ -12,9 +12,9 @@ producer_scope:
+   - authenticated June management and 2 m temperature extrema for the plant-free unit plot
+ consumer_scope:
+   - explicit native-ground configuration assembly and authenticated RME native daily results
+-  - default-off ordinary single-lane supplied-native input admission; no legacy publication or activation
++  - default-off ordinary supplied-native admission, including the bounded two-OFE V4 liquid-transfer route; no legacy publication or activation
+ evidence_level: static
+-last_reviewed: 2026-12-20
++last_reviewed: 2026-12-21
+ supersedes: []
+ superseded_by: []
+ ---
+@@ -48,6 +48,12 @@ protected dry/snow controls, frame bound and full regression pass. The maintaine
+ package records the later qualification verdict. No V2, RME, snow, multi-OFE,
+ watershed, C3 or default scope is extended.
+ 
++Revision 27 is narrow static authority for the package-owned two-OFE,
++snow-free V4 supplied-native route. It does not widen V1--V3 or their
++checkpoints, activate surface routing, qualify a watershed, or select a
++default. Its sole connection is the predeclared directed liquid transfer from
++the first native OFE to the second through the existing WB14 hourly receiver.
++
+ The sole source profile is the ten contiguous depth intervals `[0,1.42] m` in
+ `inputs/data-review/rme-owner-20261211/douglas-fir-nrp1-selected-inputs.json`.
+ That extraction identifies archive SHA-256
+@@ -1607,6 +1613,93 @@ measured bit loss. V6 implementation acceptance additionally requires the
+ existing material/source history checks, independent arithmetic, protected
+ V1/V2/snow bytes, frame bound, and separate independent review.
+ 
++## Revision 27: two-OFE supplied-V4 connected-liquid authority
++
++`supplied_native_ground_v4` is a distinct recursively closed ordinary input
++alternative. V1--V3 and their output/checkpoint bytes stay exact. Its root is
++exactly `{schema,version,topology,lanes}`, where
++`schema="openwepp.supplied-native-ground"`, `version=4`, and `lanes` has exactly
++two entries in upstream-to-downstream order. Each `LaneV4` is the V3 payload
++with the V3 root wrapper `schema`/`version` omitted and `run_binding` renamed
++`binding`; its parsed management, initial
++column, hydraulics and complete day packets remain distinct. Both bindings have
++the same `run_id`, unique `area_id`, `tile_id`, and `provider_id`, and finite
++positive `area_m2`; all existing V3 native, hydraulic, biology, calendar,
++request and caloric-rain rules apply per lane. No state, management result,
++soil profile, rain receipt, or biology result is shared merely because OFEs
++are connected.
++
++`topology` is exactly `{edges:[{from_lane:0,to_lane:1}]}`. No other edge,
++self-edge, duplicate edge, reversal, cycle, disconnected lane, foreign lane
++ID, or caller-selected routing mode is admitted. Same-index lane days have
++bit-identical UTC support. Before any frame exists, their complete
++`growth_weather` and `pmet_atmosphere` objects must compare bit-identically on
++every day; unequal biological-weather/PMET inputs are unsupported and reject,
++never silently shared. Lane-specific caloric rain receipts remain distinct, so
++the declared lower rain exclusion is not silently replaced by shared
++precipitation. Every lane retains 24 contiguous ordered hourly requests. This
++is the ordinary hourly-carry/WB14 route with active surface
++routing off; a routed-surface source combined with daily-WB14 runon rejects
++before any candidate frame exists.
++
++For each accepted upstream day the engine creates exactly one private
++`NativeInterOfeLiquidTransferV1`:
++`{schema:"openwepp.native-inter-ofe-liquid-transfer",version:1,run_id,
++from_binding,to_binding,day_identity,hours:[TransferHour;24]}`. Each
++`TransferHour={hour_ordinal:u8,interval_id:u64,wb14_runoff_depth_m:nn,
++top_saturation_depth_m:nn,lateral_depth_m:nn,wb14_runoff_mass_kg_m2:nn,
++top_saturation_mass_kg_m2:nn,lateral_mass_kg_m2:nn,
++wb14_runoff_enthalpy_j_m2:number,top_saturation_enthalpy_j_m2:number,
++lateral_enthalpy_j_m2:number}` is on the donor horizontal-area basis. The
++surface components are separately the actual WB14 `Q_partition` runoff and
++the hourly top-saturation external-egress (`ui_SCrunf` lineage); lateral is
++the hourly Lateral external-egress (`ui_LfCrf` lineage). Each mass is its
++component depth times 1000 exactly once; the total transfer is their sum.
++Each component enthalpy is its matched actual donor liquid-receipt energy,
++never a temperature inferred from aggregate `Q`, precipitation, or a synthetic
++heat proxy. Component-specific mass and enthalpy remain public so swapping or
++compensating sources cannot pass a combined-total check. All components/sums
++are finite and nonnegative except signed enthalpies, which are retained. This
++transfer is not caller JSON and is not public rainfall.
++
++The receiver consumes the matching transfer once before same-index WB14
++partition. It converts every donor-area depth/mass/enthalpy to receiver-area
++basis once by `A_from/A_to`, preserving all three source components and 24-slot
++identity. A no-local-rain recipient with material transfer still obtains the
++canonical 24-hour WB14 time base. Transfer is neither local precipitation nor
++donor outlet flux. The V4 daily records publish donor/receiver-basis values,
++identities and a non-additive transfer receipt; hillslope balance cancels only
++matched donor debit and recipient credit in kg and J. Only outlet-lane export
++is an external outlet term.
++
++`CheckpointV5` is distinct and closed. It binds the complete V4 source digest,
++both bindings/hydraulics, topology, both lane midnight owners/biology seeds,
++complete committed public pair, and pending transfer. Restore requalifies all
++of them before replacing any owner. Missing, stale, replayed, duplicate,
++nonfinite, wrong-day, wrong-hour, cross-bound, topology-altered, or foreign
++transfer is a typed pre-mutation failure. A downstream candidate or paired-day
++publication fault commits neither lane day nor transfer. A final run-manifest
++fault may retain only authenticated complete paired-day records (both lanes and
++transfer custody), never a partial pair or orphan; retry requalifies all
++retained complete pairs and
++installs the missing manifest without solver replay.
++
++`INV-NATIVEPARAM-025`: V4 tests prove ordered two-lane construction, all-day
++topology validation before mutation, separated 24-slot carry, one area
++conversion, actual liquid-enthalpy custody, zero-local-rain WB14 receipt,
++recipient response, per-OFE/hillslope kg/J reconstruction, and fresh-process
++restart. They reject each named topology/receipt-custody violation and unequal
++V4 biological-weather/PMET custody, while retaining V1--V3 bytes and dry/snow
++controls.
++They also prove fresh-process restart, atomic downstream and paired-day fault
++recovery (neither lane nor transfer commits), and final-manifest recovery from
++only complete authenticated paired-day records. A manifest retry requalifies
++all retained complete pairs and installs the manifest without solver replay; no
++partial pair or orphan is
++retained.  Every named topology/receipt-custody violation and unequal V4
++biological-weather/PMET input rejects, while V1--V3 bytes and dry/snow controls
++remain retained.
++
+ ## Binding Exposure Index
+ 
+ | Entry | Source | Status | Classification | Canonical IDs | Gate | Notes |
+@@ -1635,6 +1728,7 @@ V1/V2/snow bytes, frame bound, and separate independent review.
+ | `ordinary-supplied-v2-restart` | Revision 23 complete-document restart binding | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-022` | `prospective-review-required` | Whole supplied document and external expectations are requalified before restore; no climate/default claim. |
+ | `ordinary-supplied-v3-vegetated` | Revision 24 parsed-management vegetated input | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-023` | `dual-independent-review-complete` | Bounded one-OFE annual modeled path; V1/V2 stay closed; static authority adopted, runtime qualification remains HOLD. |
+ | `ordinary-supplied-v6-hydraulic-witness` | Revision 26 capture/readback schema | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-024` | `dual-independent-review-complete` | Bounded V6 capture/emission/readback, CheckpointV4 and ordinary final-only authority adopted for the existing vegetated V3 route only; implementation/runtime qualification HOLD pending the delivery gate. |
++| `ordinary-supplied-v4-connected-liquid` | Revision 27 two-OFE connected-liquid schema | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-025` | `dual-independent-review-required` | Default-off fixed two-OFE topology; separate component water/enthalpy custody, restart and public closure are required before implementation qualification. |
+ 
+ ## Change log
+ 
+@@ -1668,3 +1762,4 @@ V1/V2/snow bytes, frame bound, and separate independent review.
+ | 2026-12-19 | 24 | Adopted static supplied-V3 vegetated annual authority after dual independent review: parsed management/OFE custody, actual shared biology to native PMET, stable gross-transfer diagnostics and versioned restart; no empirical/default promotion. |
+ | 2026-12-19 | 25 | Clarified native phase-based four-cell WCF, separate immutable R0 and liquid-projection residual, exact replay without water normalization; runtime/source qualification remains HOLD. |
+ | 2026-12-20 | 26 | Closed V6 thermal/hydraulic witness and V4-wrapper grammar, initially prospective and then adopted after complementary independent authority review for the existing bounded vegetated V3 route; predicates and V1–V5 unchanged, implementation/runtime qualification HOLD pending the delivery gate. |
++| 2026-12-21 | 27 | Added static, default-off two-OFE supplied-V4 authority: closed directed topology, separated 24-hour surface/lateral transfer with actual liquid enthalpy, exact single area conversion, per-OFE/hillslope closure, and atomic restart/publication custody. |

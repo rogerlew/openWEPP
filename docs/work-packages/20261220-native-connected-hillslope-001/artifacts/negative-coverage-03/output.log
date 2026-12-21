@@ -1,0 +1,85 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.46s
+────────────
+ Nextest run ID e960dafb-76fd-4baf-92f7-9344ad9464e4 with nextest profile: default
+    Starting 3 tests across 21 binaries (1478 tests skipped)
+        FAIL [   0.124s] (2/3) openwepp-runner hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 394 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons' (1026326) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3645:13:
+    typed nonfinite temperature_max_c reaches V4 weather factory guard
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 1 test still running
+        FAIL [  40.967s] (3/3) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 394 filtered out; finished in 40.96s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs' (1026325) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5498:13:
+    SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.pair_readback" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  40.971s] 3 tests run: 1 passed, 2 failed, 1478 skipped
+        FAIL [   0.124s] (2/3) openwepp-runner hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 394 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons' (1026326) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:3645:13:
+    typed nonfinite temperature_max_c reaches V4 weather factory guard
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  40.967s] (3/3) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 394 filtered out; finished in 40.96s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs' (1026325) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5498:13:
+    SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.pair_readback" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

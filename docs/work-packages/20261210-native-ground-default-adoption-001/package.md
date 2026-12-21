@@ -464,6 +464,24 @@ hours, the single17.6467h outage credit, hard stop and scientific milestones are
 unchanged. No additional time was credited and no milestone clock was reset by
 a test, review, repair or commit.
 
+The later [vegetation delivery](../20261218-native-vegetated-hillslope-001/package.md)
+and [connected commissioning](../20261220-native-connected-hillslope-001/package.md)
+carry a recorded cumulative73.8022 active hours plus unobserved older publication
+time. The following row uses that recorded carry; it does not reconstruct or
+erase the intervening packages' individual ledgers. The owner commissioned a
+separate eight-active-hour connected attempt starting2026-12-21 04:52UTC.
+
+| Date | Cumulative active hours | Active hours in connected attempt | Pure waits | Delegated effort | Result and decision |
+| --- | ---: | ---: | ---: | --- | --- |
+| 2026-12-21T07:33:54Z | 76.5005 plus unobserved older publication time | 2.6983 | 0 excluded | Root, one source writer, original independent reviewers and bounded read-only restart extraction; overlaps counted once | Frozen upper/isolated controls and independent water/heat audit pass. Two-lane focused execution passes; canonical transfer admission/negative tests being completed. Full public pair, restart, qualification, production merge and fresh reproduction remain open. Source handed to transfer_completion after incomplete prior returns; no scope or budget reset. Remaining5.3017h; hard stop12:52UTC. |
+| 2026-12-21T08:09:05Z | 77.0869 plus unobserved older publication time | 3.2847 | 0 excluded | Root, sole writers serialized, original independent reviewers; overlaps counted once | Actual two-day connected CLI and worker pass with identical full lane bodies. Independent transfer/response/whole-hill mass and heat reconstruction passes; lower day2 storage response+10.52704kg/m². Public outlet summary, semantic reader, restart/faults, remaining tests/full qualification/merge/reproduction remain. Reader plumbing handed to publication_completion after partial prior returns. Remaining4.7153h; hard stop12:52UTC, no reset. |
+
+| 2026-12-21T08:51:20Z | 77.7912 plus unobserved older publication time | 3.9890 | 0 excluded | Root, sole production writer, original independent primary reviewer; overlaps counted once | Four-hour boundary: actual connected CLI/worker transfer and independent closure demonstrated. Source-only reader and outlet/budget focused workflow pass; protected wheat/dry/snow bytes unchanged on probe01. Continue shared connected restart/fault implementation and outstanding vectors, then final qualification and delivery. Remaining 4.0110h; hard stop 12:52 UTC unchanged. |
+
+| 2026-12-21T09:51:34Z | 78.7950 plus unobserved older publication time | 4.9928 | 0 excluded | Root, serialized source writers, original independent reviewers; overlaps counted once | Five-hour boundary: shared stop/resume and markerless positive/one-day focused tests pass. Primary leaves markerless validation ordering and meaningful poison test open. Immutable probe02 build underway; actual restart/audit, final-only/fault recovery, coverage/full qualification/merge/fresh reproduction remain. Remaining 3.0072h; hard stop12:52 UTC unchanged. |
+
+| 2026-12-21T10:51:59Z | 79.8019 plus unobserved older publication time | 5.9997 | 0 excluded | Root, sole source writer, original independent reviewers; overlaps counted once | Six-hour boundary: actual connected/restart/independent closure demonstrated; transaction and four numerical coverage reviews clear; strict lint and actual factory/replay guards pass. Remaining custody/reader vectors, frozen full qualification, terminal review, merge and fresh reproduction stay required. Remaining2.0003h; hard stop12:52 UTC unchanged. |
+
 ### 14:40Z reassessment — finish the physical carry and publication
 
 Last accepted functional milestone remains the prescribed cold daylight full day

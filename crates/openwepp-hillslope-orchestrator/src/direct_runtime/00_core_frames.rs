@@ -436,6 +436,30 @@ impl DirectNativeInitialBiologyReceipt {
         self.lane_index = Some(lane_index);
         Ok(self)
     }
+
+    fn bind_v4_connected(
+        mut self,
+        run_id: u64,
+        lane_index: usize,
+        state: &DirectGrowthStateSurface,
+        water_stress: f64,
+    ) -> Result<Self, DirectRuntimeError> {
+        if self.management_ofe_index != 1 || self.management_sha256.is_none() {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_initial_biology.v4_management_source",
+            });
+        }
+        if self.run_id.is_some() || self.lane_index.is_some() || self.state != *state
+            || self.water_stress.to_bits() != water_stress.to_bits()
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_initial_biology.v4_binding",
+            });
+        }
+        self.run_id = Some(run_id);
+        self.lane_index = Some(lane_index);
+        Ok(self)
+    }
 }
 
 /// Immutable identity and fully supplied initial state for one native column.
@@ -1106,11 +1130,16 @@ pub(crate) struct DirectNativeHourlyReceipt {
     pub(crate) hydraulic_audit: DirectNativeHydraulicAudit,
     pub(crate) wb14_ingress_mass: openwepp_unit_boundary::AreaMass,
     pub(crate) wb14_ingress_energy: openwepp_unit_boundary::AreaEnergy,
+    /// Sealed non-rain upstream liquid pooled with the local floor drain at
+    /// this receiver's one WB14 proposal.  It is zero on every V1--V3 path.
+    pub(crate) inter_ofe_runon_mass: openwepp_unit_boundary::AreaMass,
+    pub(crate) inter_ofe_runon_energy: openwepp_unit_boundary::AreaEnergy,
     pub(crate) wb14_infiltration_mass: openwepp_unit_boundary::AreaMass,
     pub(crate) wb14_infiltration_energy: openwepp_unit_boundary::AreaEnergy,
     pub(crate) wb14_retention_mass: openwepp_unit_boundary::AreaMass,
     pub(crate) wb14_retention_energy: openwepp_unit_boundary::AreaEnergy,
     pub(crate) recorder_ingress_mass: openwepp_unit_boundary::AreaMass,
+    pub(crate) wb14_runoff_depth_m: openwepp_unit_boundary::WaterDepthMeters,
     pub(crate) wb14_runoff_mass: openwepp_unit_boundary::AreaMass,
     pub(crate) wb14_runoff_energy: openwepp_unit_boundary::AreaEnergy,
     /// V6-only transient hydraulic witness.  These original metre-domain
@@ -1307,10 +1336,13 @@ impl DirectNativeHourlyReceiptSnapshot<'_> {
         DirectNativeWb14PartitionSnapshot {
             ingress_mass: self.receipt.wb14_ingress_mass,
             ingress_energy: self.receipt.wb14_ingress_energy,
+            inter_ofe_runon_mass: self.receipt.inter_ofe_runon_mass,
+            inter_ofe_runon_energy: self.receipt.inter_ofe_runon_energy,
             infiltration_mass: self.receipt.wb14_infiltration_mass,
             infiltration_energy: self.receipt.wb14_infiltration_energy,
             retention_mass: self.receipt.wb14_retention_mass,
             retention_energy: self.receipt.wb14_retention_energy,
+            runoff_depth_m: self.receipt.wb14_runoff_depth_m,
             runoff_mass: self.receipt.wb14_runoff_mass,
             runoff_energy: self.receipt.wb14_runoff_energy,
         }
@@ -1443,10 +1475,15 @@ impl DirectNativeTransportEdgeSnapshot<'_> {
 pub struct DirectNativeWb14PartitionSnapshot {
     pub ingress_mass: openwepp_unit_boundary::AreaMass,
     pub ingress_energy: openwepp_unit_boundary::AreaEnergy,
+    /// Upstream liquid runon separately pooled with the local floor drain.
+    /// This is zero for the singleton V1--V3 routes.
+    pub inter_ofe_runon_mass: openwepp_unit_boundary::AreaMass,
+    pub inter_ofe_runon_energy: openwepp_unit_boundary::AreaEnergy,
     pub infiltration_mass: openwepp_unit_boundary::AreaMass,
     pub infiltration_energy: openwepp_unit_boundary::AreaEnergy,
     pub retention_mass: openwepp_unit_boundary::AreaMass,
     pub retention_energy: openwepp_unit_boundary::AreaEnergy,
+    pub runoff_depth_m: openwepp_unit_boundary::WaterDepthMeters,
     pub runoff_mass: openwepp_unit_boundary::AreaMass,
     pub runoff_energy: openwepp_unit_boundary::AreaEnergy,
 }
@@ -2240,15 +2277,19 @@ impl DirectNativeDailyInventory {
                 });
             }
             let floor_drain_m = r.ledger.drain_mass_out
+                + receipt.inter_ofe_runon_mass.as_kg_m2()
                 - receipt.wb14_ingress_mass.as_kg_m2()
                 - receipt.wb14_runoff_mass.as_kg_m2();
             let floor_drain_h = r.ledger.drain_energy_out
+                + receipt.inter_ofe_runon_energy.as_j_m2()
                 - receipt.wb14_ingress_energy.as_j_m2()
                 - receipt.wb14_runoff_energy.as_j_m2();
             let floor_drain_mass_scale = r.ledger.drain_mass_out.abs()
+                + receipt.inter_ofe_runon_mass.as_kg_m2().abs()
                 + receipt.wb14_ingress_mass.as_kg_m2().abs()
                 + receipt.wb14_runoff_mass.as_kg_m2().abs();
             let floor_drain_energy_scale = r.ledger.drain_energy_out.abs()
+                + receipt.inter_ofe_runon_energy.as_j_m2().abs()
                 + receipt.wb14_ingress_energy.as_j_m2().abs()
                 + receipt.wb14_runoff_energy.as_j_m2().abs();
             if floor_drain_m.abs() > 1.0e-9 + 1.0e-8 * floor_drain_mass_scale
@@ -3891,10 +3932,20 @@ impl DirectDayConstructorInputs {
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectRunFrame {
     no_irs_scope: Option<Box<no_irs_cap::BoundNoIrsScope>>,
+    /// Closed constructor provenance for the fixed two-lane V4 route.  This
+    /// is not caller-controlled topology: only the dedicated constructor can
+    /// mint it, and the executor uses it to keep V4 lane entry points closed.
+    v4_connected: bool,
     native_initial_biology: Option<std::sync::Arc<[Option<DirectNativeInitialBiologyReceipt>]>>,
     native_biology_custody: Vec<Option<(DirectGrowthStateSurface, f64)>>,
     v3_qualified_weather:
         Option<std::sync::Arc<[crate::runtime_inputs::DirectNativeAnnualGrowthWeather]>>,
+    /// Per-lane immutable weather custody for the closed V4 pair.  Biology
+    /// weather is common by admission, while each independently-bound column
+    /// retains its own hydraulic soil-depth operand.
+    v4_qualified_weather: Option<
+        std::sync::Arc<[std::sync::Arc<[crate::runtime_inputs::DirectNativeAnnualGrowthWeather]>]>,
+    >,
     pub identity: DirectRunIdentity,
     pub lanes: Vec<DirectLaneFrame>,
     pub phase_plan: DirectPhasePlan,
@@ -3962,7 +4013,33 @@ fn v3_calendar_successor(previous: V3CalendarDate, current: V3CalendarDate) -> b
         && current.day_of_year == 1
 }
 
+fn validate_closed_v4_constructor_inputs(
+    inputs: &DirectRunConstructorInputs,
+    columns: &[Option<Box<DirectNativeGroundInitialColumn>>],
+    biology: &[Option<DirectNativeInitialBiologyReceipt>],
+) -> Result<(), DirectRuntimeError> {
+    let valid = inputs.identity.lane_count == 2
+        && inputs.lanes.len() == 2
+        && columns.len() == 2
+        && biology.len() == 2
+        && inputs.lanes.iter().all(|lane| lane.area_m2.is_finite() && lane.area_m2 > 0.0)
+        && columns.iter().all(Option::is_some)
+        && columns[0].as_ref().is_some_and(|left| columns[1].as_ref().is_some_and(|right|
+            left.provider_id != right.provider_id
+                && left.tile_id != right.tile_id
+                && left.area_id != right.area_id))
+        && biology.iter().all(|receipt| receipt.as_ref().is_some_and(|receipt| receipt.management_sha256.is_some()));
+    if !valid {
+        return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v4.constructor" });
+    }
+    Ok(())
+}
+
 impl DirectRunFrame {
+    pub(crate) const fn is_closed_v4_connected(&self) -> bool {
+        self.v4_connected
+    }
+
     /// Installs the complete V3 weather batch before any biological or hourly
     /// mutation.  Individual public weather values are never accepted later
     /// unless they bitwise equal this retained batch entry.
@@ -4113,6 +4190,61 @@ impl DirectRunFrame {
         self.v3_qualified_weather = Some(std::sync::Arc::from(weather));
         Ok(())
     }
+
+    fn install_v4_qualified_weather_batches(
+        &mut self,
+        batches: Vec<Vec<crate::runtime_inputs::DirectNativeAnnualGrowthWeather>>,
+    ) -> Result<(), DirectRuntimeError> {
+        if !self.v4_connected
+            || self.lanes.len() != 2
+            || self.v4_qualified_weather.is_some()
+            || batches.len() != 2
+            || batches.iter().any(|batch| batch.len() != self.identity.day_count)
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v4.weather_batch",
+            });
+        }
+        // V4 has independent hydraulic columns, but it does not have a
+        // second, weaker weather admission path.  Reuse the complete V3
+        // semantic validator against each lane's own management receipt
+        // before installing either batch.  A malformed future day therefore
+        // cannot leave a partially capable two-lane frame.
+        for (lane_index, batch) in batches.iter().enumerate() {
+            let receipt = self.native_initial_biology_receipt(lane_index).cloned().ok_or(
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v4.weather_batch",
+                },
+            )?;
+            let mut validation = self.clone();
+            validation.native_initial_biology = Some(std::sync::Arc::from(vec![Some(receipt)]));
+            validation.v3_qualified_weather = None;
+            validation
+                .install_v3_qualified_weather_batch(batch.clone())
+                .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v4.weather_batch",
+                })?;
+        }
+        // Biology weather and PMET are common source support.  Soil depth is
+        // intentionally excluded: it remains an independently qualified
+        // property of each OFE's hydraulic column.
+        if batches[0].iter().zip(&batches[1]).any(|(left, right)| {
+            let mut left_without_soil = left.clone();
+            left_without_soil.soil_depth_m = right.soil_depth_m;
+            left_without_soil != *right
+        }) {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v4.common_weather",
+            });
+        }
+        self.v4_qualified_weather = Some(std::sync::Arc::from(
+            batches
+                .into_iter()
+                .map(std::sync::Arc::from)
+                .collect::<Vec<_>>(),
+        ));
+        Ok(())
+    }
     pub fn from_typed_inputs_with_supplied_native(
         inputs: DirectRunConstructorInputs,
         native_columns: Vec<Option<Box<DirectNativeGroundInitialColumn>>>,
@@ -4221,6 +4353,24 @@ impl DirectRunFrame {
         Ok(frame)
     }
 
+    pub fn from_typed_inputs_with_native_initial_biology_v4(
+        inputs: DirectRunConstructorInputs,
+        native_columns: Vec<Option<Box<DirectNativeGroundInitialColumn>>>,
+        native_initial_biology: Vec<Option<DirectNativeInitialBiologyReceipt>>,
+        weather: Vec<Vec<crate::runtime_inputs::DirectNativeAnnualGrowthWeather>>,
+    ) -> Result<Self, DirectRuntimeError> {
+        validate_closed_v4_constructor_inputs(&inputs, &native_columns, &native_initial_biology)?;
+        if native_columns.len() != inputs.identity.lane_count {
+            return Err(DirectRuntimeError::FrameLaneCountMismatch { identity_lane_count: inputs.identity.lane_count, actual_lane_count: native_columns.len() });
+        }
+        let mut frame = Self::from_constructor_inputs_with_native_initial_biology_v4(inputs, native_initial_biology)?;
+        for (lane, column) in frame.lanes.iter_mut().zip(native_columns) {
+            if let Some(column) = column { lane.attach_native_ground_column(*column)?; }
+        }
+        frame.install_v4_qualified_weather_batches(weather)?;
+        Ok(frame)
+    }
+
     /// Installs parser-owned cropland residue custody exactly once.  The
     /// initial native litter dry mass must equal the weighted physical source
     /// ground mass; roots are an external below-ground ledger, never thermal
@@ -4233,8 +4383,16 @@ impl DirectRunFrame {
         &mut self,
         seed: &crate::runtime_inputs::DirectNativeCroplandResidueSeed,
     ) -> Result<(), DirectRuntimeError> {
+        self.install_native_cropland_residue_seed_at_lane(seed, 0)
+    }
+
+    pub fn install_native_cropland_residue_seed_at_lane(
+        &mut self,
+        seed: &crate::runtime_inputs::DirectNativeCroplandResidueSeed,
+        lane_index: usize,
+    ) -> Result<(), DirectRuntimeError> {
         let authenticated_seed = self
-            .native_initial_biology_receipt(0)
+            .native_initial_biology_receipt(lane_index)
             .ok_or(DirectRuntimeError::DirectDomainViolation {
                 field: "native_cropland_residue_seed.management_receipt",
             })?
@@ -4244,7 +4402,7 @@ impl DirectRunFrame {
                 field: "native_cropland_residue_seed.authenticated_genesis",
             });
         }
-        let biology_receipt = self.native_initial_biology_receipt(0).ok_or(
+        let biology_receipt = self.native_initial_biology_receipt(lane_index).ok_or(
             DirectRuntimeError::DirectDomainViolation {
                 field: "native_cropland_residue_seed.management_receipt",
             },
@@ -4259,9 +4417,9 @@ impl DirectRunFrame {
         let lane_count = self.lanes.len();
         let lane = self
             .lanes
-            .get_mut(0)
+            .get_mut(lane_index)
             .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
-                lane_index: 0,
+                lane_index,
                 lane_count,
             })?;
         let owner =
@@ -4325,9 +4483,11 @@ impl DirectRunFrame {
             .collect::<Result<Vec<_>, _>>()?;
 
         Ok(Self {
+            v4_connected: false,
             native_initial_biology: None,
             native_biology_custody: vec![None; identity.lane_count],
             v3_qualified_weather: None,
+            v4_qualified_weather: None,
             identity,
             lanes,
             phase_plan: DirectPhasePlan::default(),
@@ -4353,6 +4513,21 @@ impl DirectRunFrame {
         inputs: DirectRunConstructorInputs,
         native_initial_biology: Vec<Option<DirectNativeInitialBiologyReceipt>>,
     ) -> Result<Self, DirectRuntimeError> {
+        Self::from_constructor_inputs_with_native_initial_biology_mode(inputs, native_initial_biology, false)
+    }
+
+    fn from_constructor_inputs_with_native_initial_biology_v4(
+        inputs: DirectRunConstructorInputs,
+        native_initial_biology: Vec<Option<DirectNativeInitialBiologyReceipt>>,
+    ) -> Result<Self, DirectRuntimeError> {
+        Self::from_constructor_inputs_with_native_initial_biology_mode(inputs, native_initial_biology, true)
+    }
+
+    fn from_constructor_inputs_with_native_initial_biology_mode(
+        inputs: DirectRunConstructorInputs,
+        native_initial_biology: Vec<Option<DirectNativeInitialBiologyReceipt>>,
+        v4_connected: bool,
+    ) -> Result<Self, DirectRuntimeError> {
         validate_direct_run_constructor_inputs(&inputs)?;
         if native_initial_biology.len() != inputs.identity.lane_count {
             return Err(DirectRuntimeError::FrameLaneCountMismatch {
@@ -4375,12 +4550,17 @@ impl DirectRunFrame {
                     .map(|(lane_index, receipt)| {
                         receipt
                             .map(|receipt| {
-                                receipt.bind(
+                                if v4_connected { receipt.bind_v4_connected(
                                     inputs.identity.run_id,
                                     lane_index,
                                     &lanes[lane_index].plant_growth_state,
                                     lanes[lane_index].plant_water_stress,
-                                )
+                                ) } else { receipt.bind(
+                                    inputs.identity.run_id,
+                                    lane_index,
+                                    &lanes[lane_index].plant_growth_state,
+                                    lanes[lane_index].plant_water_stress,
+                                ) }
                             })
                             .transpose()
                     })
@@ -4405,9 +4585,11 @@ impl DirectRunFrame {
             },
         );
         Ok(Self {
+            v4_connected,
             native_initial_biology,
             native_biology_custody,
             v3_qualified_weather: None,
+            v4_qualified_weather: None,
             identity: inputs.identity,
             lanes,
             phase_plan: inputs.phase_plan,
@@ -4903,7 +5085,18 @@ impl DirectRunFrame {
         let canonical = serde_json::to_vec(&dto).map_err(|_| DirectRuntimeError::DirectDomainViolation { field:"supplied_native_v3.checkpoint.encoding" })?;
         let lane = self.lanes.get(lane_index).ok_or(DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count:self.identity.lane_count })?;
         let preowner = lane.native_ground_owner.as_ref().ok_or(DirectRuntimeError::MissingDirectUpstream { upstream:"preconstructed vegetated native owner" })?;
-        let expected_weather = self.v3_qualified_weather.as_ref().and_then(|weather| weather.first()).ok_or(DirectRuntimeError::MissingDirectUpstream { upstream:"fresh supplied native v3 weather" })?;
+        let expected_weather = if self.v4_connected {
+            self.v4_qualified_weather
+                .as_ref()
+                .and_then(|batches| batches.get(lane_index))
+                .and_then(|batch| batch.first())
+                .ok_or(DirectRuntimeError::MissingDirectUpstream { upstream: "fresh supplied native v4 weather" })?
+        } else {
+            self.v3_qualified_weather
+                .as_ref()
+                .and_then(|weather| weather.first())
+                .ok_or(DirectRuntimeError::MissingDirectUpstream { upstream: "fresh supplied native v3 weather" })?
+        };
         let source_hydraulic_references = lane.subsurface_layers.clone();
         if canonical != bytes || dto.schema != "openwepp.supplied-native-ground.checkpoint" || dto.version != 3 || dto.run_id != self.identity.run_id || dto.hillslope_id != self.identity.hillslope_id || dto.lane_id != lane.lane_id || dto.binding != preowner.binding || dto.committed_day_ordinal != 0 || dto.committed_day_interval_id != 1 || self.identity.day_count < 2 || dto.runfile_sha256 != context.runfile_sha256 || dto.supplied_sha256 != context.supplied_sha256 || dto.management_sha256 != context.management_sha256 || dto.sidecar_sha256 != context.sidecar_sha256 || dto.committed_sink_sha256 != context.committed_sink_sha256 || inputs.expected_v5.sink_sha256 != context.committed_sink_sha256 || dto.committed_day_manifest_sha256 != context.committed_day_manifest_sha256 || dto.static_references != DirectNativeStaticHydraulicReferences::from_inputs(inputs.percolation, inputs.subsurface) || lane.native_daily_inventory.is_some() || preowner.consumer.last_identity().is_some() { return Err(DirectRuntimeError::DirectDomainViolation { field:"supplied_native_v3.checkpoint.binding" }); }
         let management_sha256 = dto.management_sha256.clone();

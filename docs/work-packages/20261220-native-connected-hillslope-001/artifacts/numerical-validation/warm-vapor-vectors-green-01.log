@@ -1,0 +1,9 @@
+Source checkpoint: detached base `bb88f816e0547616330b2ec268adba570b897d88`
+plus active uncommitted warm-vapor implementation and tests.
+
+Command:
+`TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch tools/dev/develop bash -lc 'export TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch CARGO_TARGET_DIR=/workdir/.cache/openwepp/connected-20261220-implementation; tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator warm_vapor_support_factor_and_availability_boxes --no-fail-fast'`
+
+Result: exit 0; 1 passed, 0 failed. The vector covers availability boxes
+centered in `.1B..2B`, `.4B..6B`, `.8B..9B` and the certificate-controller
+accept/reject sides (`.98*(.5/L)`, `1.02*(.5/L)`).

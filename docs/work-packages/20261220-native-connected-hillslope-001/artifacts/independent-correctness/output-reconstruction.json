@@ -1,0 +1,2015 @@
+{
+  "cases": [
+    {
+      "area_m2": 100.0,
+      "binary_sha256": "186af7bf5c5a8c5934547769f0e3a969339417444d0de61fec7d7ecfc725706e",
+      "build_record_sha256": "55cd97cfef976f843f2af72d8b2a5b98cc61bcd676c7961580c128e291404d47",
+      "case": "wet_upper",
+      "cross_day_handoff": {
+        "biology_bit_exact": true,
+        "date_exact": true,
+        "day2_material_post_is_first_hour_pre_bit_exact": true,
+        "parameters_bit_exact": true,
+        "state_bit_exact": true,
+        "water_stress_bit_exact": true
+      },
+      "days": [
+        {
+          "absolute_bound": {
+            "energy": 115.37724760780588,
+            "ice": 1.0000000000044944e-07,
+            "liquid": 0.00027051656753692864,
+            "mass": 0.0002705165675369282
+          },
+          "absolute_residual": {
+            "energy_j": 3.579211926840742e-06,
+            "ice_kg": -1.0125233984581428e-11,
+            "liquid_kg": 6.874500968478969e-11,
+            "mass_kg": 5.861977570020827e-11
+          },
+          "area_m2": 100.0,
+          "authoritative_operands_absolute": {
+            "external_egress_energy_j": 971495322.837734,
+            "external_egress_mass_kg": 2662.604986477542,
+            "external_ingress_energy_j": 1363375057.7146068,
+            "external_ingress_mass_kg": 3756.678408144151,
+            "floor_drain_energy_out_j": 1447915667.3627577,
+            "floor_drain_mass_out_kg": 3989.64753383797,
+            "ice_energy_in_j": 0.0,
+            "ice_energy_out_j": 0.0,
+            "internal_credit_energy_j": 267075151.38939017,
+            "internal_credit_mass_kg": 724.1499687022259,
+            "internal_debit_energy_j": 267075151.38939017,
+            "internal_debit_mass_kg": 724.1499687022259,
+            "liquid_energy_in_j": 0.0,
+            "liquid_energy_out_j": 112478484.67088951,
+            "material_product_enthalpy_out_j": 69.13679804946253,
+            "plant_export_energy_credit_j": 14717928.98555405,
+            "plant_export_energy_debit_j": 14717928.98555405,
+            "plant_export_mass_credit_kg": 39.64646659983293,
+            "plant_export_mass_debit_kg": 39.64646659983293,
+            "q_lw_j": 29074732.815017145,
+            "q_sw_j": 469946880.0000012,
+            "rain_energy_in_j": 1454470423.2504697,
+            "rain_mass_in_kg": 4040.0,
+            "sensible_j": 342694721.5756638,
+            "vapor_ice_mass_in_kg": 0.0,
+            "vapor_ice_mass_out_kg": 0.0,
+            "vapor_liquid_mass_in_kg": 0.0,
+            "vapor_liquid_mass_out_kg": 39.499192963898174
+          },
+          "authoritative_operands_per_area": {
+            "external_egress_energy_j_m2": 9714953.22837734,
+            "external_egress_mass_kg_m2": 26.626049864775418,
+            "external_ingress_energy_j_m2": 13633750.577146068,
+            "external_ingress_mass_kg_m2": 37.56678408144151,
+            "floor_drain_energy_out_j_m2": 14479156.673627578,
+            "floor_drain_mass_out_kg_m2": 39.8964753383797,
+            "ice_energy_in_j_m2": 0.0,
+            "ice_energy_out_j_m2": 0.0,
+            "internal_credit_energy_j_m2": 2670751.513893902,
+            "internal_credit_mass_kg_m2": 7.24149968702226,
+            "internal_debit_energy_j_m2": 2670751.513893902,
+            "internal_debit_mass_kg_m2": 7.24149968702226,
+            "liquid_energy_in_j_m2": 0.0,
+            "liquid_energy_out_j_m2": 1124784.8467088952,
+            "material_product_enthalpy_out_j_m2": 0.6913679804946253,
+            "plant_export_energy_credit_j_m2": 147179.2898555405,
+            "plant_export_energy_debit_j_m2": 147179.2898555405,
+            "plant_export_mass_credit_kg_m2": 0.39646466599832925,
+            "plant_export_mass_debit_kg_m2": 0.39646466599832925,
+            "q_lw_j_m2": 290747.32815017144,
+            "q_sw_j_m2": 4699468.800000012,
+            "rain_energy_in_j_m2": 14544704.232504696,
+            "rain_mass_in_kg_m2": 40.4,
+            "sensible_j_m2": 3426947.215756638,
+            "vapor_ice_mass_in_kg_m2": 0.0,
+            "vapor_ice_mass_out_kg_m2": 0.0,
+            "vapor_liquid_mass_in_kg_m2": 0.0,
+            "vapor_liquid_mass_out_kg_m2": 0.3949919296389818
+          },
+          "checks": {
+            "closure_within_canonical_bounds": true,
+            "diagnostic_sums_bit_exact": true,
+            "exact_edge_debit_credit_and_lineage": true,
+            "exact_supplied_rain_custody": true,
+            "independent_residual_bit_exact": true,
+            "independent_scale_bit_exact": true,
+            "ordered_authoritative_totals_bit_exact": true,
+            "wb14_partition_closed": true
+          },
+          "day_ordinal": 0,
+          "output_sha256": "2fbae82522a556c4da0bc7453e4c7d955b277deb792c066d0e42fa44932556af",
+          "positive_supplied_rain_hours": [
+            {
+              "absolute_enthalpy_j": 808039124.0280387,
+              "absolute_mass_kg": 2244.4444444444443,
+              "enthalpy_j_m2": 8080391.240280387,
+              "hour_ordinal": 0,
+              "interval_id": 1,
+              "mass_kg_m2": 22.444444444444443,
+              "rain_rate_kg_m2_s": 0.006234567901234568
+            },
+            {
+              "absolute_enthalpy_j": 646431299.222431,
+              "absolute_mass_kg": 1795.5555555555557,
+              "enthalpy_j_m2": 6464312.99222431,
+              "hour_ordinal": 1,
+              "interval_id": 2,
+              "mass_kg_m2": 17.955555555555556,
+              "rain_rate_kg_m2_s": 0.004987654320987654
+            }
+          ],
+          "reconstructed_residual_per_area": {
+            "energy": 3.579211926840742e-08,
+            "ice": -1.0125233984581428e-13,
+            "liquid": 6.874500968478969e-13,
+            "mass": 5.861977570020827e-13
+          },
+          "reconstructed_scale_per_area": {
+            "energy": 115377147.60780588,
+            "ice": 4.4941828036826337e-13,
+            "liquid": 270.4165675369286,
+            "mass": 270.4165675369282
+          },
+          "source_components": {
+            "bottompercolation": {
+              "absolute_enthalpy_j": 1471169.9967182493,
+              "absolute_mass_kg": 3.981397425211512,
+              "enthalpy_j_m2": 14711.699967182492,
+              "mass_kg_m2": 0.03981397425211512
+            },
+            "lateral": {
+              "absolute_enthalpy_j": 59.19640867484433,
+              "absolute_mass_kg": 0.00015954491220752825,
+              "enthalpy_j_m2": 0.5919640867484433,
+              "mass_kg_m2": 1.5954491220752825e-06
+            },
+            "plant": {
+              "absolute_enthalpy_j": 14717928.98555405,
+              "absolute_mass_kg": 39.64646659983293,
+              "enthalpy_j_m2": 147179.2898555405,
+              "mass_kg_m2": 0.39646466599832925
+            },
+            "three_component_total": {
+              "absolute_enthalpy_j": 1039846833.5036123,
+              "absolute_mass_kg": 2851.946248146316,
+              "enthalpy_j_m2": 10398468.335036123,
+              "mass_kg_m2": 28.51946248146316
+            },
+            "tiledrain": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "top_saturation": {
+              "absolute_enthalpy_j": 955306164.6590528,
+              "absolute_mass_kg": 2618.9769629075854,
+              "enthalpy_j_m2": 9553061.646590529,
+              "mass_kg_m2": 26.189769629075855
+            },
+            "wb14_runoff": {
+              "absolute_enthalpy_j": 84540609.64815083,
+              "absolute_mass_kg": 232.96912569381877,
+              "enthalpy_j_m2": 845406.0964815083,
+              "mass_kg_m2": 2.3296912569381876
+            }
+          },
+          "storage": {
+            "final_absolute": {
+              "enthalpy_j": 2457190591.512986,
+              "water_kg": 6104.9266948648
+            },
+            "final_per_area": {
+              "enthalpy_j_m2": 24571905.915129863,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 61.049266948648,
+              "water_kg_m2": 61.049266948648
+            },
+            "initial_absolute": {
+              "enthalpy_j": 2014907763.3167312,
+              "water_kg": 5000.0
+            },
+            "initial_per_area": {
+              "enthalpy_j_m2": 20149077.63316731,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 50.0,
+              "water_kg_m2": 50.0
+            }
+          },
+          "terminal": {
+            "next_date": "1990-05-10",
+            "water_stress": 1.0
+          },
+          "three_component_nonzero_hours": [
+            {
+              "hour_ordinal": 0,
+              "interval_id": 1,
+              "lateral": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 413732003.1036448,
+                "absolute_mass_kg": 1132.7180897520345,
+                "enthalpy_j_m2": 4137320.0310364477,
+                "mass_kg_m2": 11.327180897520346
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 4913850.025269432,
+                "absolute_mass_kg": 13.538659262243847,
+                "enthalpy_j_m2": 49138.50025269432,
+                "mass_kg_m2": 0.13538659262243846
+              }
+            },
+            {
+              "hour_ordinal": 1,
+              "interval_id": 2,
+              "lateral": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 541574161.5554081,
+                "absolute_mass_kg": 1486.258873155551,
+                "enthalpy_j_m2": 5415741.615554081,
+                "mass_kg_m2": 14.86258873155551
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 79626759.6228814,
+                "absolute_mass_kg": 219.43046643157493,
+                "enthalpy_j_m2": 796267.596228814,
+                "mass_kg_m2": 2.1943046643157493
+              }
+            },
+            {
+              "hour_ordinal": 7,
+              "interval_id": 8,
+              "lateral": {
+                "absolute_enthalpy_j": 0.07617885168647161,
+                "absolute_mass_kg": 2.061269411577394e-07,
+                "enthalpy_j_m2": 0.0007617885168647161,
+                "mass_kg_m2": 2.061269411577394e-09
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 8,
+              "interval_id": 9,
+              "lateral": {
+                "absolute_enthalpy_j": 0.15325514840222712,
+                "absolute_mass_kg": 4.144252131173718e-07,
+                "enthalpy_j_m2": 0.001532551484022271,
+                "mass_kg_m2": 4.144252131173718e-09
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 9,
+              "interval_id": 10,
+              "lateral": {
+                "absolute_enthalpy_j": 0.28398969519140715,
+                "absolute_mass_kg": 7.675632541390434e-07,
+                "enthalpy_j_m2": 0.0028398969519140716,
+                "mass_kg_m2": 7.675632541390434e-09
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 10,
+              "interval_id": 11,
+              "lateral": {
+                "absolute_enthalpy_j": 0.4780854182098891,
+                "absolute_mass_kg": 1.2916102051547204e-06,
+                "enthalpy_j_m2": 0.004780854182098891,
+                "mass_kg_m2": 1.2916102051547203e-08
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 11,
+              "interval_id": 12,
+              "lateral": {
+                "absolute_enthalpy_j": 0.7245752804902285,
+                "absolute_mass_kg": 1.9568061414823897e-06,
+                "enthalpy_j_m2": 0.007245752804902285,
+                "mass_kg_m2": 1.9568061414823897e-08
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 12,
+              "interval_id": 13,
+              "lateral": {
+                "absolute_enthalpy_j": 1.0269483285490715,
+                "absolute_mass_kg": 2.7724825819989512e-06,
+                "enthalpy_j_m2": 0.010269483285490714,
+                "mass_kg_m2": 2.7724825819989514e-08
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 13,
+              "interval_id": 14,
+              "lateral": {
+                "absolute_enthalpy_j": 1.3903031248181634,
+                "absolute_mass_kg": 3.752314446303929e-06,
+                "enthalpy_j_m2": 0.013903031248181635,
+                "mass_kg_m2": 3.752314446303929e-08
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 14,
+              "interval_id": 15,
+              "lateral": {
+                "absolute_enthalpy_j": 1.8214926091446684,
+                "absolute_mass_kg": 4.914705470148445e-06,
+                "enthalpy_j_m2": 0.018214926091446683,
+                "mass_kg_m2": 4.914705470148446e-08
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 15,
+              "interval_id": 16,
+              "lateral": {
+                "absolute_enthalpy_j": 2.32929559380492,
+                "absolute_mass_kg": 6.283246507928624e-06,
+                "enthalpy_j_m2": 0.023292955938049198,
+                "mass_kg_m2": 6.283246507928624e-08
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 16,
+              "interval_id": 17,
+              "lateral": {
+                "absolute_enthalpy_j": 2.9246152560682757,
+                "absolute_mass_kg": 7.887246945970914e-06,
+                "enthalpy_j_m2": 0.029246152560682755,
+                "mass_kg_m2": 7.887246945970913e-08
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 17,
+              "interval_id": 18,
+              "lateral": {
+                "absolute_enthalpy_j": 3.620703725702426,
+                "absolute_mass_kg": 9.76233649347317e-06,
+                "enthalpy_j_m2": 0.03620703725702426,
+                "mass_kg_m2": 9.76233649347317e-08
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 18,
+              "interval_id": 19,
+              "lateral": {
+                "absolute_enthalpy_j": 4.433410417932734,
+                "absolute_mass_kg": 1.1951130914143712e-05,
+                "enthalpy_j_m2": 0.04433410417932734,
+                "mass_kg_m2": 1.195113091414371e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 19,
+              "interval_id": 20,
+              "lateral": {
+                "absolute_enthalpy_j": 5.381450075359391,
+                "absolute_mass_kg": 1.4503950796671541e-05,
+                "enthalpy_j_m2": 0.053814500753593904,
+                "mass_kg_m2": 1.450395079667154e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 20,
+              "interval_id": 21,
+              "lateral": {
+                "absolute_enthalpy_j": 6.486684544540198,
+                "absolute_mass_kg": 1.74795772765033e-05,
+                "enthalpy_j_m2": 0.06486684544540199,
+                "mass_kg_m2": 1.7479577276503298e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 21,
+              "interval_id": 22,
+              "lateral": {
+                "absolute_enthalpy_j": 7.774410155429925,
+                "absolute_mass_kg": 2.0946022829424958e-05,
+                "enthalpy_j_m2": 0.07774410155429926,
+                "mass_kg_m2": 2.0946022829424956e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 22,
+              "interval_id": 23,
+              "lateral": {
+                "absolute_enthalpy_j": 9.273640265370453,
+                "absolute_mass_kg": 2.498128906216571e-05,
+                "enthalpy_j_m2": 0.09273640265370453,
+                "mass_kg_m2": 2.498128906216571e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 23,
+              "interval_id": 24,
+              "lateral": {
+                "absolute_enthalpy_j": 11.017370184143878,
+                "absolute_mass_kg": 2.9674077127743747e-05,
+                "enthalpy_j_m2": 0.11017370184143878,
+                "mass_kg_m2": 2.967407712774375e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            }
+          ],
+          "utc_date": "1990-05-09"
+        },
+        {
+          "absolute_bound": {
+            "energy": 83.59333520559049,
+            "ice": 1.0000000000058265e-07,
+            "liquid": 0.00014119232833638263,
+            "mass": 0.00014119232833638204
+          },
+          "absolute_residual": {
+            "energy_j": 5.500121160739724e-05,
+            "ice_kg": 7.105427357601002e-12,
+            "liquid_kg": 3.4638958368304884e-12,
+            "mass_kg": 1.056932319443149e-11
+          },
+          "area_m2": 100.0,
+          "authoritative_operands_absolute": {
+            "external_egress_energy_j": 34063149.60297172,
+            "external_egress_mass_kg": 92.01194714254999,
+            "external_ingress_energy_j": 44221451.58018316,
+            "external_ingress_mass_kg": 122.84739981899997,
+            "floor_drain_energy_out_j": 44221451.58018316,
+            "floor_drain_mass_out_kg": 122.84739981899997,
+            "ice_energy_in_j": 0.0,
+            "ice_energy_out_j": 0.0,
+            "internal_credit_energy_j": 231525793.89123866,
+            "internal_credit_mass_kg": 626.8423221352967,
+            "internal_debit_energy_j": 231525793.89123866,
+            "internal_debit_mass_kg": 626.8423221352967,
+            "liquid_energy_in_j": 0.0,
+            "liquid_energy_out_j": 222761442.33094147,
+            "material_product_enthalpy_out_j": 61.79641606947526,
+            "plant_export_energy_credit_j": 21715388.20766942,
+            "plant_export_energy_debit_j": 21715388.20766942,
+            "plant_export_mass_credit_kg": 58.60077208845951,
+            "plant_export_mass_debit_kg": 58.60077208845951,
+            "q_lw_j": -217387648.11651638,
+            "q_sw_j": 1259216640.0000043,
+            "rain_energy_in_j": 70473263.02281776,
+            "rain_mass_in_kg": 200.0,
+            "sensible_j": 849506740.9774383,
+            "vapor_ice_mass_in_kg": 0.0,
+            "vapor_ice_mass_out_kg": 0.0,
+            "vapor_liquid_mass_in_kg": 0.0,
+            "vapor_liquid_mass_out_kg": 78.26438449536542
+          },
+          "authoritative_operands_per_area": {
+            "external_egress_energy_j_m2": 340631.4960297172,
+            "external_egress_mass_kg_m2": 0.9201194714254999,
+            "external_ingress_energy_j_m2": 442214.5158018316,
+            "external_ingress_mass_kg_m2": 1.2284739981899997,
+            "floor_drain_energy_out_j_m2": 442214.5158018316,
+            "floor_drain_mass_out_kg_m2": 1.2284739981899997,
+            "ice_energy_in_j_m2": 0.0,
+            "ice_energy_out_j_m2": 0.0,
+            "internal_credit_energy_j_m2": 2315257.9389123865,
+            "internal_credit_mass_kg_m2": 6.268423221352967,
+            "internal_debit_energy_j_m2": 2315257.9389123865,
+            "internal_debit_mass_kg_m2": 6.268423221352967,
+            "liquid_energy_in_j_m2": 0.0,
+            "liquid_energy_out_j_m2": 2227614.4233094146,
+            "material_product_enthalpy_out_j_m2": 0.6179641606947526,
+            "plant_export_energy_credit_j_m2": 217153.8820766942,
+            "plant_export_energy_debit_j_m2": 217153.8820766942,
+            "plant_export_mass_credit_kg_m2": 0.5860077208845951,
+            "plant_export_mass_debit_kg_m2": 0.5860077208845951,
+            "q_lw_j_m2": -2173876.4811651637,
+            "q_sw_j_m2": 12592166.400000043,
+            "rain_energy_in_j_m2": 704732.6302281776,
+            "rain_mass_in_kg_m2": 2.0,
+            "sensible_j_m2": 8495067.409774384,
+            "vapor_ice_mass_in_kg_m2": 0.0,
+            "vapor_ice_mass_out_kg_m2": 0.0,
+            "vapor_liquid_mass_in_kg_m2": 0.0,
+            "vapor_liquid_mass_out_kg_m2": 0.7826438449536542
+          },
+          "checks": {
+            "closure_within_canonical_bounds": true,
+            "diagnostic_sums_bit_exact": true,
+            "exact_edge_debit_credit_and_lineage": true,
+            "exact_supplied_rain_custody": true,
+            "independent_residual_bit_exact": true,
+            "independent_scale_bit_exact": true,
+            "ordered_authoritative_totals_bit_exact": true,
+            "wb14_partition_closed": true
+          },
+          "day_ordinal": 1,
+          "output_sha256": "39e71218276bfd695898c6761f123d7e92446fffbc33bfb5ae03850a17436fdd",
+          "positive_supplied_rain_hours": [
+            {
+              "absolute_enthalpy_j": 27105101.162622217,
+              "absolute_mass_kg": 76.92307692307692,
+              "enthalpy_j_m2": 271051.01162622217,
+              "hour_ordinal": 0,
+              "interval_id": 25,
+              "mass_kg_m2": 0.7692307692307692,
+              "rain_rate_kg_m2_s": 0.00021367521367521365
+            },
+            {
+              "absolute_enthalpy_j": 27105101.162622217,
+              "absolute_mass_kg": 76.92307692307692,
+              "enthalpy_j_m2": 271051.01162622217,
+              "hour_ordinal": 1,
+              "interval_id": 26,
+              "mass_kg_m2": 0.7692307692307692,
+              "rain_rate_kg_m2_s": 0.00021367521367521365
+            },
+            {
+              "absolute_enthalpy_j": 16263060.697573334,
+              "absolute_mass_kg": 46.15384615384615,
+              "enthalpy_j_m2": 162630.60697573333,
+              "hour_ordinal": 2,
+              "interval_id": 27,
+              "mass_kg_m2": 0.46153846153846156,
+              "rain_rate_kg_m2_s": 0.0001282051282051282
+            }
+          ],
+          "reconstructed_residual_per_area": {
+            "energy": 5.500121160739724e-07,
+            "ice": 7.105427357601002e-14,
+            "liquid": 3.4638958368304884e-14,
+            "mass": 1.056932319443149e-13
+          },
+          "reconstructed_scale_per_area": {
+            "energy": 83593235.20559049,
+            "ice": 5.826450433232822e-13,
+            "liquid": 141.09232833638262,
+            "mass": 141.09232833638202
+          },
+          "source_components": {
+            "bottompercolation": {
+              "absolute_enthalpy_j": 12345364.428546326,
+              "absolute_mass_kg": 33.404700332199575,
+              "enthalpy_j_m2": 123453.64428546326,
+              "mass_kg_m2": 0.3340470033219958
+            },
+            "lateral": {
+              "absolute_enthalpy_j": 2396.9667559687687,
+              "absolute_mass_kg": 0.006474721890898711,
+              "enthalpy_j_m2": 23.969667559687686,
+              "mass_kg_m2": 6.474721890898711e-05
+            },
+            "plant": {
+              "absolute_enthalpy_j": 21715388.20766942,
+              "absolute_mass_kg": 58.60077208845951,
+              "enthalpy_j_m2": 217153.8820766942,
+              "mass_kg_m2": 0.5860077208845951
+            },
+            "three_component_total": {
+              "absolute_enthalpy_j": 2396.9667559687687,
+              "absolute_mass_kg": 0.006474721890898711,
+              "enthalpy_j_m2": 23.969667559687686,
+              "mass_kg_m2": 6.474721890898711e-05
+            },
+            "tiledrain": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "top_saturation": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "wb14_runoff": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            }
+          },
+          "storage": {
+            "final_absolute": {
+              "enthalpy_j": 2463161451.7115793,
+              "water_kg": 6134.650363226895
+            },
+            "final_per_area": {
+              "enthalpy_j_m2": 24631614.517115794,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 61.34650363226895,
+              "water_kg_m2": 61.34650363226895
+            },
+            "initial_absolute": {
+              "enthalpy_j": 2457190591.512986,
+              "water_kg": 6104.9266948648
+            },
+            "initial_per_area": {
+              "enthalpy_j_m2": 24571905.915129863,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 61.049266948648,
+              "water_kg_m2": 61.049266948648
+            }
+          },
+          "terminal": {
+            "next_date": "1990-05-11",
+            "water_stress": 1.0
+          },
+          "three_component_nonzero_hours": [
+            {
+              "hour_ordinal": 0,
+              "interval_id": 25,
+              "lateral": {
+                "absolute_enthalpy_j": 12.920476616753213,
+                "absolute_mass_kg": 3.512441039147653e-05,
+                "enthalpy_j_m2": 0.12920476616753213,
+                "mass_kg_m2": 3.512441039147653e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 1,
+              "interval_id": 26,
+              "lateral": {
+                "absolute_enthalpy_j": 15.16374536094604,
+                "absolute_mass_kg": 4.1422063103594653e-05,
+                "enthalpy_j_m2": 0.1516374536094604,
+                "mass_kg_m2": 4.1422063103594657e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 2,
+              "interval_id": 27,
+              "lateral": {
+                "absolute_enthalpy_j": 17.773020309709196,
+                "absolute_mass_kg": 4.868727727407253e-05,
+                "enthalpy_j_m2": 0.17773020309709198,
+                "mass_kg_m2": 4.868727727407253e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 3,
+              "interval_id": 28,
+              "lateral": {
+                "absolute_enthalpy_j": 20.925563191182096,
+                "absolute_mass_kg": 5.706078073903434e-05,
+                "enthalpy_j_m2": 0.20925563191182098,
+                "mass_kg_m2": 5.706078073903434e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 4,
+              "interval_id": 29,
+              "lateral": {
+                "absolute_enthalpy_j": 24.552511837178276,
+                "absolute_mass_kg": 6.670242666935947e-05,
+                "enthalpy_j_m2": 0.24552511837178276,
+                "mass_kg_m2": 6.670242666935947e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 5,
+              "interval_id": 30,
+              "lateral": {
+                "absolute_enthalpy_j": 28.689247431542736,
+                "absolute_mass_kg": 7.778849916911022e-05,
+                "enthalpy_j_m2": 0.28689247431542736,
+                "mass_kg_m2": 7.778849916911021e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 6,
+              "interval_id": 31,
+              "lateral": {
+                "absolute_enthalpy_j": 33.414950948078776,
+                "absolute_mass_kg": 9.049591658537435e-05,
+                "enthalpy_j_m2": 0.33414950948078775,
+                "mass_kg_m2": 9.049591658537435e-07
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 7,
+              "interval_id": 32,
+              "lateral": {
+                "absolute_enthalpy_j": 38.804713672320645,
+                "absolute_mass_kg": 0.00010501289654277225,
+                "enthalpy_j_m2": 0.38804713672320645,
+                "mass_kg_m2": 1.0501289654277225e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 8,
+              "interval_id": 33,
+              "lateral": {
+                "absolute_enthalpy_j": 44.93501752069093,
+                "absolute_mass_kg": 0.00012153886328320164,
+                "enthalpy_j_m2": 0.4493501752069093,
+                "mass_kg_m2": 1.2153886328320164e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 9,
+              "interval_id": 34,
+              "lateral": {
+                "absolute_enthalpy_j": 51.88491872028098,
+                "absolute_mass_kg": 0.00014028307997496832,
+                "enthalpy_j_m2": 0.5188491872028098,
+                "mass_kg_m2": 1.4028307997496832e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 10,
+              "interval_id": 35,
+              "lateral": {
+                "absolute_enthalpy_j": 59.73596771016202,
+                "absolute_mass_kg": 0.00016146287803832794,
+                "enthalpy_j_m2": 0.5973596771016202,
+                "mass_kg_m2": 1.6146287803832794e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 11,
+              "interval_id": 36,
+              "lateral": {
+                "absolute_enthalpy_j": 68.57162860374547,
+                "absolute_mass_kg": 0.0001853014811108911,
+                "enthalpy_j_m2": 0.6857162860374546,
+                "mass_kg_m2": 1.853014811108911e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 12,
+              "interval_id": 37,
+              "lateral": {
+                "absolute_enthalpy_j": 78.47643138374512,
+                "absolute_mass_kg": 0.00021202543620468914,
+                "enthalpy_j_m2": 0.7847643138374513,
+                "mass_kg_m2": 2.1202543620468914e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 13,
+              "interval_id": 38,
+              "lateral": {
+                "absolute_enthalpy_j": 89.53494130027416,
+                "absolute_mass_kg": 0.0002418616807242401,
+                "enthalpy_j_m2": 0.8953494130027416,
+                "mass_kg_m2": 2.418616807242401e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 14,
+              "interval_id": 39,
+              "lateral": {
+                "absolute_enthalpy_j": 101.8305879740707,
+                "absolute_mass_kg": 0.0002750342905246672,
+                "enthalpy_j_m2": 1.018305879740707,
+                "mass_kg_m2": 2.750342905246672e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 15,
+              "interval_id": 40,
+              "lateral": {
+                "absolute_enthalpy_j": 115.44438685473821,
+                "absolute_mass_kg": 0.00031176097018144924,
+                "enthalpy_j_m2": 1.1544438685473821,
+                "mass_kg_m2": 3.1176097018144924e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 16,
+              "interval_id": 41,
+              "lateral": {
+                "absolute_enthalpy_j": 130.45358557833404,
+                "absolute_mass_kg": 0.00035224936116010357,
+                "enthalpy_j_m2": 1.3045358557833404,
+                "mass_kg_m2": 3.522493611601036e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 17,
+              "interval_id": 42,
+              "lateral": {
+                "absolute_enthalpy_j": 146.93027017535155,
+                "absolute_mass_kg": 0.0003966932556821352,
+                "enthalpy_j_m2": 1.4693027017535156,
+                "mass_kg_m2": 3.966932556821352e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 18,
+              "interval_id": 43,
+              "lateral": {
+                "absolute_enthalpy_j": 164.93996846540898,
+                "absolute_mass_kg": 0.0004452688129523558,
+                "enthalpy_j_m2": 1.6493996846540897,
+                "mass_kg_m2": 4.452688129523558e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 19,
+              "interval_id": 44,
+              "lateral": {
+                "absolute_enthalpy_j": 184.54028935729468,
+                "absolute_mass_kg": 0.0004981308793879347,
+                "enthalpy_j_m2": 1.8454028935729467,
+                "mass_kg_m2": 4.981308793879347e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 20,
+              "interval_id": 45,
+              "lateral": {
+                "absolute_enthalpy_j": 205.77963674224705,
+                "absolute_mass_kg": 0.0005554095151515034,
+                "enthalpy_j_m2": 2.0577963674224704,
+                "mass_kg_m2": 5.554095151515033e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 21,
+              "interval_id": 46,
+              "lateral": {
+                "absolute_enthalpy_j": 228.6960350763762,
+                "absolute_mass_kg": 0.0006172068254944014,
+                "enthalpy_j_m2": 2.286960350763762,
+                "mass_kg_m2": 6.172068254944014e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 22,
+              "interval_id": 47,
+              "lateral": {
+                "absolute_enthalpy_j": 253.31609994701455,
+                "absolute_mass_kg": 0.0006835941873064913,
+                "enthalpy_j_m2": 2.5331609994701454,
+                "mass_kg_m2": 6.835941873064913e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            },
+            {
+              "hour_ordinal": 23,
+              "interval_id": 48,
+              "lateral": {
+                "absolute_enthalpy_j": 279.65276119132307,
+                "absolute_mass_kg": 0.0007546061032465566,
+                "enthalpy_j_m2": 2.7965276119132305,
+                "mass_kg_m2": 7.546061032465566e-06
+              },
+              "top_saturation": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              },
+              "wb14_runoff": {
+                "absolute_enthalpy_j": 0.0,
+                "absolute_mass_kg": 0.0,
+                "enthalpy_j_m2": 0.0,
+                "mass_kg_m2": 0.0
+              }
+            }
+          ],
+          "utc_date": "1990-05-10"
+        }
+      ],
+      "input_sha256": {
+        "case.run": "c74c41415b0e4368148cafa49079b72ac4264c7db2c695464ac4a56754d59550",
+        "input.json": "43d0ac79f126f2e07e6b18582a5e1f83fed89956ffdad24f5431137605b95fc3"
+      },
+      "manifest_hashes_verified": true,
+      "native_ground_source": "3b7b1ca36514508f72a2d3f0d705796f0bc65a08d009744fb2d564f07bdd20d6  crates/openwepp-hillslope-orchestrator/src/native_ground.rs",
+      "root": "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/wet-upper-correction-02",
+      "run_manifest_sha256": "949bf650845d1525d373909264211e297cd19873921477d3a64403b155be6c00",
+      "source_base": "bb88f816e0547616330b2ec268adba570b897d88",
+      "source_patch_sha256": "6f8e5f8c109c240aa9fac347e4816be6142cd28dd63dd3f833aead3b98aa1f13",
+      "wall_seconds": 5.511197442014236,
+      "whole_run": {
+        "absolute_residual": {
+          "energy": 5.858042353423798e-05,
+          "ice": -3.0198066269804258e-12,
+          "liquid": 7.220890552162018e-11,
+          "mass": 6.918909889463976e-11
+        },
+        "authoritative_operands_absolute": {
+          "external_egress_energy_j": 1005558472.4407058,
+          "external_egress_mass_kg": 2754.616933620092,
+          "external_ingress_energy_j": 1407596509.29479,
+          "external_ingress_mass_kg": 3879.525807963151,
+          "floor_drain_energy_out_j": 1492137118.942941,
+          "floor_drain_mass_out_kg": 4112.49493365697,
+          "ice_energy_in_j": 0.0,
+          "ice_energy_out_j": 0.0,
+          "internal_credit_energy_j": 498600945.28062886,
+          "internal_credit_mass_kg": 1350.9922908375227,
+          "internal_debit_energy_j": 498600945.28062886,
+          "internal_debit_mass_kg": 1350.9922908375227,
+          "liquid_energy_in_j": 0.0,
+          "liquid_energy_out_j": 335239927.001831,
+          "material_product_enthalpy_out_j": 130.9332141189378,
+          "plant_export_energy_credit_j": 36433317.19322347,
+          "plant_export_energy_debit_j": 36433317.19322347,
+          "plant_export_mass_credit_kg": 98.24723868829244,
+          "plant_export_mass_debit_kg": 98.24723868829244,
+          "q_lw_j": -188312915.30149925,
+          "q_sw_j": 1729163520.0000055,
+          "rain_energy_in_j": 1524943686.2732873,
+          "rain_mass_in_kg": 4240.0,
+          "sensible_j": 1192201462.5531023,
+          "vapor_ice_mass_in_kg": 0.0,
+          "vapor_ice_mass_out_kg": 0.0,
+          "vapor_liquid_mass_in_kg": 0.0,
+          "vapor_liquid_mass_out_kg": 117.7635774592636
+        },
+        "authoritative_operands_per_area": {
+          "external_egress_energy_j_m2": 10055584.724407058,
+          "external_egress_mass_kg_m2": 27.54616933620092,
+          "external_ingress_energy_j_m2": 14075965.0929479,
+          "external_ingress_mass_kg_m2": 38.79525807963151,
+          "floor_drain_energy_out_j_m2": 14921371.18942941,
+          "floor_drain_mass_out_kg_m2": 41.1249493365697,
+          "ice_energy_in_j_m2": 0.0,
+          "ice_energy_out_j_m2": 0.0,
+          "internal_credit_energy_j_m2": 4986009.452806288,
+          "internal_credit_mass_kg_m2": 13.509922908375227,
+          "internal_debit_energy_j_m2": 4986009.452806288,
+          "internal_debit_mass_kg_m2": 13.509922908375227,
+          "liquid_energy_in_j_m2": 0.0,
+          "liquid_energy_out_j_m2": 3352399.27001831,
+          "material_product_enthalpy_out_j_m2": 1.309332141189378,
+          "plant_export_energy_credit_j_m2": 364333.17193223466,
+          "plant_export_energy_debit_j_m2": 364333.17193223466,
+          "plant_export_mass_credit_kg_m2": 0.9824723868829244,
+          "plant_export_mass_debit_kg_m2": 0.9824723868829244,
+          "q_lw_j_m2": -1883129.1530149924,
+          "q_sw_j_m2": 17291635.200000055,
+          "rain_energy_in_j_m2": 15249436.862732872,
+          "rain_mass_in_kg_m2": 42.4,
+          "sensible_j_m2": 11922014.625531022,
+          "vapor_ice_mass_in_kg_m2": 0.0,
+          "vapor_ice_mass_out_kg_m2": 0.0,
+          "vapor_liquid_mass_in_kg_m2": 0.0,
+          "vapor_liquid_mass_out_kg_m2": 1.177635774592636
+        },
+        "closure_within_conservative_bound": true,
+        "conservative_sum_of_daily_bounds": {
+          "energy": 198.9705828133964,
+          "ice": 2.000000000010321e-07,
+          "liquid": 0.0004117088958733113,
+          "mass": 0.0004117088958733102
+        },
+        "initial_absolute": {
+          "enthalpy_j": 2014907763.3167312,
+          "water_kg": 5000.0
+        },
+        "source_and_terminal_components": {
+          "bottompercolation": {
+            "absolute_enthalpy_j": 13816534.425264576,
+            "absolute_mass_kg": 37.38609775741109,
+            "enthalpy_j_m2": 138165.34425264577,
+            "mass_kg_m2": 0.3738609775741109
+          },
+          "lateral": {
+            "absolute_enthalpy_j": 2456.163164643613,
+            "absolute_mass_kg": 0.006634266803106239,
+            "enthalpy_j_m2": 24.56163164643613,
+            "mass_kg_m2": 6.634266803106239e-05
+          },
+          "plant": {
+            "absolute_enthalpy_j": 36433317.19322347,
+            "absolute_mass_kg": 98.24723868829244,
+            "enthalpy_j_m2": 364333.17193223466,
+            "mass_kg_m2": 0.9824723868829244
+          },
+          "three_component_total": {
+            "absolute_enthalpy_j": 1039849230.4703683,
+            "absolute_mass_kg": 2851.952722868207,
+            "enthalpy_j_m2": 10398492.304703683,
+            "mass_kg_m2": 28.51952722868207
+          },
+          "tiledrain": {
+            "absolute_enthalpy_j": 0.0,
+            "absolute_mass_kg": 0.0,
+            "enthalpy_j_m2": 0.0,
+            "mass_kg_m2": 0.0
+          },
+          "top_saturation": {
+            "absolute_enthalpy_j": 955306164.6590528,
+            "absolute_mass_kg": 2618.9769629075854,
+            "enthalpy_j_m2": 9553061.646590529,
+            "mass_kg_m2": 26.189769629075855
+          },
+          "wb14_runoff": {
+            "absolute_enthalpy_j": 84540609.64815083,
+            "absolute_mass_kg": 232.96912569381877,
+            "enthalpy_j_m2": 845406.0964815083,
+            "mass_kg_m2": 2.3296912569381876
+          }
+        },
+        "terminal_absolute": {
+          "enthalpy_j": 2463161451.7115793,
+          "water_kg": 6134.650363226895
+        },
+        "terminal_seed": {
+          "next_date": "1990-05-11",
+          "water_stress": 1.0
+        }
+      }
+    },
+    {
+      "area_m2": 250.0,
+      "binary_sha256": "186af7bf5c5a8c5934547769f0e3a969339417444d0de61fec7d7ecfc725706e",
+      "build_record_sha256": "55cd97cfef976f843f2af72d8b2a5b98cc61bcd676c7961580c128e291404d47",
+      "case": "isolated_lower",
+      "cross_day_handoff": {
+        "biology_bit_exact": true,
+        "date_exact": true,
+        "day2_material_post_is_first_hour_pre_bit_exact": true,
+        "parameters_bit_exact": true,
+        "state_bit_exact": true,
+        "water_stress_bit_exact": true
+      },
+      "days": [
+        {
+          "absolute_bound": {
+            "energy": 57.40853602651058,
+            "ice": 2.5000000000000555e-07,
+            "liquid": 6.025000000000003e-05,
+            "mass": 6.0250000000000014e-05
+          },
+          "absolute_residual": {
+            "energy_j": -1.6490003806879372e-07,
+            "ice_kg": -5.551115123125783e-13,
+            "liquid_kg": 6.730727086790012e-13,
+            "mass_kg": 1.1796119636642288e-13
+          },
+          "area_m2": 250.0,
+          "authoritative_operands_absolute": {
+            "external_egress_energy_j": 771802.572156769,
+            "external_egress_mass_kg": 2.080729442469072,
+            "external_ingress_energy_j": 0.0,
+            "external_ingress_mass_kg": 0.0,
+            "floor_drain_energy_out_j": 0.0,
+            "floor_drain_mass_out_kg": 0.0,
+            "ice_energy_in_j": 0.0,
+            "ice_energy_out_j": 0.0,
+            "internal_credit_energy_j": 0.0,
+            "internal_credit_mass_kg": 0.0,
+            "internal_debit_energy_j": 0.0,
+            "internal_debit_mass_kg": 0.0,
+            "liquid_energy_in_j": 0.0,
+            "liquid_energy_out_j": 0.0,
+            "material_product_enthalpy_out_j": 156.92851652596846,
+            "plant_export_energy_credit_j": 771802.572156769,
+            "plant_export_energy_debit_j": 771802.572156769,
+            "plant_export_mass_credit_kg": 2.080729442469072,
+            "plant_export_mass_debit_kg": 2.080729442469072,
+            "q_lw_j": 42910084.37270842,
+            "q_sw_j": 1174867200.0000074,
+            "rain_energy_in_j": 0.0,
+            "rain_mass_in_kg": 0.0,
+            "sensible_j": 1171150964.034046,
+            "vapor_ice_mass_in_kg": 0.0,
+            "vapor_ice_mass_out_kg": 0.0,
+            "vapor_liquid_mass_in_kg": 0.0,
+            "vapor_liquid_mass_out_kg": 0.0
+          },
+          "authoritative_operands_per_area": {
+            "external_egress_energy_j_m2": 3087.210288627076,
+            "external_egress_mass_kg_m2": 0.008322917769876287,
+            "external_ingress_energy_j_m2": 0.0,
+            "external_ingress_mass_kg_m2": 0.0,
+            "floor_drain_energy_out_j_m2": 0.0,
+            "floor_drain_mass_out_kg_m2": 0.0,
+            "ice_energy_in_j_m2": 0.0,
+            "ice_energy_out_j_m2": 0.0,
+            "internal_credit_energy_j_m2": 0.0,
+            "internal_credit_mass_kg_m2": 0.0,
+            "internal_debit_energy_j_m2": 0.0,
+            "internal_debit_mass_kg_m2": 0.0,
+            "liquid_energy_in_j_m2": 0.0,
+            "liquid_energy_out_j_m2": 0.0,
+            "material_product_enthalpy_out_j_m2": 0.6277140661038738,
+            "plant_export_energy_credit_j_m2": 3087.210288627076,
+            "plant_export_energy_debit_j_m2": 3087.210288627076,
+            "plant_export_mass_credit_kg_m2": 0.008322917769876287,
+            "plant_export_mass_debit_kg_m2": 0.008322917769876287,
+            "q_lw_j_m2": 171640.33749083366,
+            "q_sw_j_m2": 4699468.80000003,
+            "rain_energy_in_j_m2": 0.0,
+            "rain_mass_in_kg_m2": 0.0,
+            "sensible_j_m2": 4684603.856136184,
+            "vapor_ice_mass_in_kg_m2": 0.0,
+            "vapor_ice_mass_out_kg_m2": 0.0,
+            "vapor_liquid_mass_in_kg_m2": 0.0,
+            "vapor_liquid_mass_out_kg_m2": 0.0
+          },
+          "checks": {
+            "closure_within_canonical_bounds": true,
+            "diagnostic_sums_bit_exact": true,
+            "exact_edge_debit_credit_and_lineage": true,
+            "exact_supplied_rain_custody": true,
+            "independent_residual_bit_exact": true,
+            "independent_scale_bit_exact": true,
+            "ordered_authoritative_totals_bit_exact": true,
+            "wb14_partition_closed": true
+          },
+          "day_ordinal": 0,
+          "output_sha256": "1e3a8a7af0dab8ec8eed11fe6b273838b79140b9272430e5065893f568098f18",
+          "positive_supplied_rain_hours": [],
+          "reconstructed_residual_per_area": {
+            "energy": -6.596001522751749e-10,
+            "ice": -2.220446049250313e-15,
+            "liquid": 2.6922908347160046e-15,
+            "mass": 4.718447854656915e-16
+          },
+          "reconstructed_scale_per_area": {
+            "energy": 22963314.41060423,
+            "ice": 2.220446049250313e-15,
+            "liquid": 24.000000000000007,
+            "mass": 24.000000000000004
+          },
+          "source_components": {
+            "bottompercolation": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "lateral": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "plant": {
+              "absolute_enthalpy_j": 771802.572156769,
+              "absolute_mass_kg": 2.080729442469072,
+              "enthalpy_j_m2": 3087.210288627076,
+              "mass_kg_m2": 0.008322917769876287
+            },
+            "three_component_total": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "tiledrain": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "top_saturation": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "wb14_runoff": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            }
+          },
+          "storage": {
+            "final_absolute": {
+              "enthalpy_j": 1591352219.129824,
+              "water_kg": 2997.919270557531
+            },
+            "final_per_area": {
+              "enthalpy_j_m2": 6365408.876519295,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 11.991677082230124,
+              "water_kg_m2": 11.991677082230124
+            },
+            "initial_absolute": {
+              "enthalpy_j": 1545497858.2918277,
+              "water_kg": 3000.0
+            },
+            "initial_per_area": {
+              "enthalpy_j_m2": 6181991.43316731,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 12.0,
+              "water_kg_m2": 12.0
+            }
+          },
+          "terminal": {
+            "next_date": "1990-05-10",
+            "water_stress": 0.18011454622053188
+          },
+          "three_component_nonzero_hours": [],
+          "utc_date": "1990-05-09"
+        },
+        {
+          "absolute_bound": {
+            "energy": 95.21133479356165,
+            "ice": 2.5000000000000555e-07,
+            "liquid": 6.0208385411150636e-05,
+            "mass": 6.020838541115062e-05
+          },
+          "absolute_residual": {
+            "energy_j": -6.689640871804237e-05,
+            "ice_kg": -5.551115123125783e-13,
+            "liquid_kg": 6.704706234650359e-13,
+            "mass_kg": 1.1535911115245767e-13
+          },
+          "area_m2": 250.0,
+          "authoritative_operands_absolute": {
+            "external_egress_energy_j": 996780.4749061152,
+            "external_egress_mass_kg": 2.6876759028186026,
+            "external_ingress_energy_j": 0.0,
+            "external_ingress_mass_kg": 0.0,
+            "floor_drain_energy_out_j": 0.0,
+            "floor_drain_mass_out_kg": 0.0,
+            "ice_energy_in_j": 0.0,
+            "ice_energy_out_j": 0.0,
+            "internal_credit_energy_j": 0.0,
+            "internal_credit_mass_kg": 0.0,
+            "internal_debit_energy_j": 0.0,
+            "internal_debit_mass_kg": 0.0,
+            "liquid_energy_in_j": 0.0,
+            "liquid_energy_out_j": 0.0,
+            "material_product_enthalpy_out_j": 154.9489725308565,
+            "plant_export_energy_credit_j": 996780.4749061152,
+            "plant_export_energy_debit_j": 996780.4749061152,
+            "plant_export_mass_credit_kg": 2.6876759028186026,
+            "plant_export_mass_debit_kg": 2.6876759028186026,
+            "q_lw_j": -587202545.3550656,
+            "q_sw_j": 3148041600.0000787,
+            "rain_energy_in_j": 0.0,
+            "rain_mass_in_kg": 0.0,
+            "sensible_j": 2555552293.473855,
+            "vapor_ice_mass_in_kg": 0.0,
+            "vapor_ice_mass_out_kg": 0.0,
+            "vapor_liquid_mass_in_kg": 0.0,
+            "vapor_liquid_mass_out_kg": 0.0
+          },
+          "authoritative_operands_per_area": {
+            "external_egress_energy_j_m2": 3987.1218996244606,
+            "external_egress_mass_kg_m2": 0.01075070361127441,
+            "external_ingress_energy_j_m2": 0.0,
+            "external_ingress_mass_kg_m2": 0.0,
+            "floor_drain_energy_out_j_m2": 0.0,
+            "floor_drain_mass_out_kg_m2": 0.0,
+            "ice_energy_in_j_m2": 0.0,
+            "ice_energy_out_j_m2": 0.0,
+            "internal_credit_energy_j_m2": 0.0,
+            "internal_credit_mass_kg_m2": 0.0,
+            "internal_debit_energy_j_m2": 0.0,
+            "internal_debit_mass_kg_m2": 0.0,
+            "liquid_energy_in_j_m2": 0.0,
+            "liquid_energy_out_j_m2": 0.0,
+            "material_product_enthalpy_out_j_m2": 0.6197958901234261,
+            "plant_export_energy_credit_j_m2": 3987.1218996244606,
+            "plant_export_energy_debit_j_m2": 3987.1218996244606,
+            "plant_export_mass_credit_kg_m2": 0.01075070361127441,
+            "plant_export_mass_debit_kg_m2": 0.01075070361127441,
+            "q_lw_j_m2": -2348810.1814202624,
+            "q_sw_j_m2": 12592166.400000315,
+            "rain_energy_in_j_m2": 0.0,
+            "rain_mass_in_kg_m2": 0.0,
+            "sensible_j_m2": 10222209.17389542,
+            "vapor_ice_mass_in_kg_m2": 0.0,
+            "vapor_ice_mass_out_kg_m2": 0.0,
+            "vapor_liquid_mass_in_kg_m2": 0.0,
+            "vapor_liquid_mass_out_kg_m2": 0.0
+          },
+          "checks": {
+            "closure_within_canonical_bounds": true,
+            "diagnostic_sums_bit_exact": true,
+            "exact_edge_debit_credit_and_lineage": true,
+            "exact_supplied_rain_custody": true,
+            "independent_residual_bit_exact": true,
+            "independent_scale_bit_exact": true,
+            "ordered_authoritative_totals_bit_exact": true,
+            "wb14_partition_closed": true
+          },
+          "day_ordinal": 1,
+          "output_sha256": "598c656b334f3226154b21ed5d03f102fc78abf7218230b482921f0f3acbe346",
+          "positive_supplied_rain_hours": [],
+          "reconstructed_residual_per_area": {
+            "energy": -2.6758563487216946e-07,
+            "ice": -2.220446049250313e-15,
+            "liquid": 2.6818824938601438e-15,
+            "mass": 4.614364446098307e-16
+          },
+          "reconstructed_scale_per_area": {
+            "energy": 38084433.91742466,
+            "ice": 2.220446049250313e-15,
+            "liquid": 23.983354164460252,
+            "mass": 23.98335416446025
+          },
+          "source_components": {
+            "bottompercolation": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "lateral": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "plant": {
+              "absolute_enthalpy_j": 996780.4749061152,
+              "absolute_mass_kg": 2.6876759028186026,
+              "enthalpy_j_m2": 3987.1218996244606,
+              "mass_kg_m2": 0.01075070361127441
+            },
+            "three_component_total": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "tiledrain": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "top_saturation": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            },
+            "wb14_runoff": {
+              "absolute_enthalpy_j": 0.0,
+              "absolute_mass_kg": 0.0,
+              "enthalpy_j_m2": 0.0,
+              "mass_kg_m2": 0.0
+            }
+          },
+          "storage": {
+            "final_absolute": {
+              "enthalpy_j": 1595642044.8770366,
+              "water_kg": 2995.2315946547124
+            },
+            "final_per_area": {
+              "enthalpy_j_m2": 6382568.179508146,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 11.98092637861885,
+              "water_kg_m2": 11.98092637861885
+            },
+            "initial_absolute": {
+              "enthalpy_j": 1591352219.129824,
+              "water_kg": 2997.919270557531
+            },
+            "initial_per_area": {
+              "enthalpy_j_m2": 6365408.876519295,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 11.991677082230124,
+              "water_kg_m2": 11.991677082230124
+            }
+          },
+          "terminal": {
+            "next_date": "1990-05-11",
+            "water_stress": 0.1778351422887976
+          },
+          "three_component_nonzero_hours": [],
+          "utc_date": "1990-05-10"
+        }
+      ],
+      "input_sha256": {
+        "case.run": "cd246d82ca5bcf29958a357d8ebe0688a74954ce287eeb6698ddc17b771d7374",
+        "input.json": "42739eeac67d1256d466e6f1efc2236d7ad1ed176395b34506c0fad537195ee7"
+      },
+      "manifest_hashes_verified": true,
+      "native_ground_source": "3b7b1ca36514508f72a2d3f0d705796f0bc65a08d009744fb2d564f07bdd20d6  crates/openwepp-hillslope-orchestrator/src/native_ground.rs",
+      "root": "/workdir/openWEPP-connected-20261220/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/isolated-lower-control-01",
+      "run_manifest_sha256": "d2d0ed5d6f44af2fd47c701438e071e36412971aa411d267e495be724a2f1c72",
+      "source_base": "bb88f816e0547616330b2ec268adba570b897d88",
+      "source_patch_sha256": "6f8e5f8c109c240aa9fac347e4816be6142cd28dd63dd3f833aead3b98aa1f13",
+      "wall_seconds": 0.5246700779534876,
+      "whole_run": {
+        "absolute_residual": {
+          "energy": -6.706130875611116e-05,
+          "ice": -1.1102230246251565e-12,
+          "liquid": 1.343543332144037e-12,
+          "mass": 2.3332030751888055e-13
+        },
+        "authoritative_operands_absolute": {
+          "external_egress_energy_j": 1768583.047062884,
+          "external_egress_mass_kg": 4.7684053452876745,
+          "external_ingress_energy_j": 0.0,
+          "external_ingress_mass_kg": 0.0,
+          "floor_drain_energy_out_j": 0.0,
+          "floor_drain_mass_out_kg": 0.0,
+          "ice_energy_in_j": 0.0,
+          "ice_energy_out_j": 0.0,
+          "internal_credit_energy_j": 0.0,
+          "internal_credit_mass_kg": 0.0,
+          "internal_debit_energy_j": 0.0,
+          "internal_debit_mass_kg": 0.0,
+          "liquid_energy_in_j": 0.0,
+          "liquid_energy_out_j": 0.0,
+          "material_product_enthalpy_out_j": 311.87748905682497,
+          "plant_export_energy_credit_j": 1768583.047062884,
+          "plant_export_energy_debit_j": 1768583.047062884,
+          "plant_export_mass_credit_kg": 4.7684053452876745,
+          "plant_export_mass_debit_kg": 4.7684053452876745,
+          "q_lw_j": -544292460.9823571,
+          "q_sw_j": 4322908800.000087,
+          "rain_energy_in_j": 0.0,
+          "rain_mass_in_kg": 0.0,
+          "sensible_j": 3726703257.507901,
+          "vapor_ice_mass_in_kg": 0.0,
+          "vapor_ice_mass_out_kg": 0.0,
+          "vapor_liquid_mass_in_kg": 0.0,
+          "vapor_liquid_mass_out_kg": 0.0
+        },
+        "authoritative_operands_per_area": {
+          "external_egress_energy_j_m2": 7074.3321882515365,
+          "external_egress_mass_kg_m2": 0.019073621381150697,
+          "external_ingress_energy_j_m2": 0.0,
+          "external_ingress_mass_kg_m2": 0.0,
+          "floor_drain_energy_out_j_m2": 0.0,
+          "floor_drain_mass_out_kg_m2": 0.0,
+          "ice_energy_in_j_m2": 0.0,
+          "ice_energy_out_j_m2": 0.0,
+          "internal_credit_energy_j_m2": 0.0,
+          "internal_credit_mass_kg_m2": 0.0,
+          "internal_debit_energy_j_m2": 0.0,
+          "internal_debit_mass_kg_m2": 0.0,
+          "liquid_energy_in_j_m2": 0.0,
+          "liquid_energy_out_j_m2": 0.0,
+          "material_product_enthalpy_out_j_m2": 1.2475099562273,
+          "plant_export_energy_credit_j_m2": 7074.3321882515365,
+          "plant_export_energy_debit_j_m2": 7074.3321882515365,
+          "plant_export_mass_credit_kg_m2": 0.019073621381150697,
+          "plant_export_mass_debit_kg_m2": 0.019073621381150697,
+          "q_lw_j_m2": -2177169.8439294286,
+          "q_sw_j_m2": 17291635.200000346,
+          "rain_energy_in_j_m2": 0.0,
+          "rain_mass_in_kg_m2": 0.0,
+          "sensible_j_m2": 14906813.030031605,
+          "vapor_ice_mass_in_kg_m2": 0.0,
+          "vapor_ice_mass_out_kg_m2": 0.0,
+          "vapor_liquid_mass_in_kg_m2": 0.0,
+          "vapor_liquid_mass_out_kg_m2": 0.0
+        },
+        "closure_within_conservative_bound": true,
+        "conservative_sum_of_daily_bounds": {
+          "energy": 152.61987082007224,
+          "ice": 5.000000000000111e-07,
+          "liquid": 0.00012045838541115066,
+          "mass": 0.00012045838541115063
+        },
+        "initial_absolute": {
+          "enthalpy_j": 1545497858.2918277,
+          "water_kg": 3000.0
+        },
+        "source_and_terminal_components": {
+          "bottompercolation": {
+            "absolute_enthalpy_j": 0.0,
+            "absolute_mass_kg": 0.0,
+            "enthalpy_j_m2": 0.0,
+            "mass_kg_m2": 0.0
+          },
+          "lateral": {
+            "absolute_enthalpy_j": 0.0,
+            "absolute_mass_kg": 0.0,
+            "enthalpy_j_m2": 0.0,
+            "mass_kg_m2": 0.0
+          },
+          "plant": {
+            "absolute_enthalpy_j": 1768583.047062884,
+            "absolute_mass_kg": 4.7684053452876745,
+            "enthalpy_j_m2": 7074.3321882515365,
+            "mass_kg_m2": 0.019073621381150697
+          },
+          "three_component_total": {
+            "absolute_enthalpy_j": 0.0,
+            "absolute_mass_kg": 0.0,
+            "enthalpy_j_m2": 0.0,
+            "mass_kg_m2": 0.0
+          },
+          "tiledrain": {
+            "absolute_enthalpy_j": 0.0,
+            "absolute_mass_kg": 0.0,
+            "enthalpy_j_m2": 0.0,
+            "mass_kg_m2": 0.0
+          },
+          "top_saturation": {
+            "absolute_enthalpy_j": 0.0,
+            "absolute_mass_kg": 0.0,
+            "enthalpy_j_m2": 0.0,
+            "mass_kg_m2": 0.0
+          },
+          "wb14_runoff": {
+            "absolute_enthalpy_j": 0.0,
+            "absolute_mass_kg": 0.0,
+            "enthalpy_j_m2": 0.0,
+            "mass_kg_m2": 0.0
+          }
+        },
+        "terminal_absolute": {
+          "enthalpy_j": 1595642044.8770366,
+          "water_kg": 2995.2315946547124
+        },
+        "terminal_seed": {
+          "next_date": "1990-05-11",
+          "water_stress": 0.1778351422887976
+        }
+      }
+    }
+  ],
+  "comparative_checks": {
+    "connected_receiver_match_evaluated": false,
+    "isolated_lower_has_zero_three_component_inflow_or_outflow": true,
+    "upper_has_all_three_positive_transfer_source_components": true
+  },
+  "evidence_class": "independent public-operand reconstruction; no simulator execution",
+  "schema": "openwepp.independent-native-output-reconstruction.v1",
+  "scientific_limitations": [
+    "These V6 controls establish upper donor and isolated-lower reference budgets only; no connected V4 receiver output is present.",
+    "Upper WB14 runoff, TopSaturation, and Lateral are retained separately; no aggregate component substitution or inferred heat is used.",
+    "Whole-run bounds are the conservative sum of existing area-scaled daily bounds; no new tolerance is introduced."
+  ]
+}

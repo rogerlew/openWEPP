@@ -1,0 +1,36 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+error: consider adding a `;` to the last statement for consistent formatting
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:579:13
+    |
+579 | /             weather[1][1]
+580 | |                 .pmet_source
+581 | |                 .as_mut()
+582 | |                 .expect("prepared PMET")
+583 | |                 .kcb = f64::NAN
+    | |_______________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+    = note: `-D clippy::semicolon-if-nothing-returned` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::semicolon_if_nothing_returned)]`
+help: add a `;` here
+    |
+579 |             weather[1][1]
+...
+582 |                 .expect("prepared PMET")
+583 ~                 .kcb = f64::NAN;
+    |
+
+error: this function has too many lines (149/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3686:5
+     |
+3686 |     fn v4_transfer_receipt_vectors_reject_before_lower_mutation() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+    Checking openwepp v0.1.0 (/workdir/openWEPP-connected-20261220)
+error: could not compile `openwepp-runner` (lib test) due to 2 previous errors

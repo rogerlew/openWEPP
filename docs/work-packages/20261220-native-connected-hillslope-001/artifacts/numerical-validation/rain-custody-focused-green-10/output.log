@@ -1,0 +1,45 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-meteorology)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-output)
+error[E0609]: no field `mass` on type `&SuppliedNativeEnvelopeRainReceipt`
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:714:38
+    |
+714 |         a.rain_mass_in_kg_m2 += rain.mass.as_kg_m2() - l.rain_mass_in;
+    |                                      ^^^^ unknown field
+    |
+    = note: available fields are: `receipt_id`, `run_id`, `source_id`, `provider_id`, `tile_id` ... and 15 others
+
+error[E0609]: no field `enthalpy` on type `&SuppliedNativeEnvelopeRainReceipt`
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:715:39
+    |
+715 |         a.rain_energy_in_j_m2 += rain.enthalpy.as_j_m2() - l.rain_energy_in;
+    |                                       ^^^^^^^^ unknown field
+    |
+    = note: available fields are: `receipt_id`, `run_id`, `source_id`, `provider_id`, `tile_id` ... and 15 others
+
+error[E0609]: no field `mass` on type `&SuppliedNativeEnvelopeRainReceipt`
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:781:42
+    |
+781 |                 rain_mass_in_kg_m2: rain.mass.as_kg_m2(),
+    |                                          ^^^^ unknown field
+    |
+    = note: available fields are: `receipt_id`, `run_id`, `source_id`, `provider_id`, `tile_id` ... and 15 others
+
+error[E0609]: no field `enthalpy` on type `&SuppliedNativeEnvelopeRainReceipt`
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:787:43
+    |
+787 |                 rain_energy_in_j_m2: rain.enthalpy.as_j_m2(),
+    |                                           ^^^^^^^^ unknown field
+    |
+    = note: available fields are: `receipt_id`, `run_id`, `source_id`, `provider_id`, `tile_id` ... and 15 others
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `openwepp-hillslope-output` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-output` exited with code 101

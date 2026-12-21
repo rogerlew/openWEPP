@@ -1,0 +1,110 @@
+{
+  "status": "Ran canonical external input preparation; no hillslope result",
+  "source_base": "bb88f816e0547616330b2ec268adba570b897d88",
+  "binary": "/workdir/.cache/openwepp/connected-20261220-input-preparation/rain-producer",
+  "binary_sha256": "67e2dbb90317a4d800424491a33ce4e3a3f2ae8a6763a287fdca7616807c029c",
+  "harness_sha256": "f0ab8f5425f3765ad29064e51abc98ae15af0f9fadd2b05e0ed8b78fb059527f",
+  "producer_source_sha256": "a04ad70ee7acf27d5824db087f4b7cdd4ea18793fae1cda62c416a0addc89216",
+  "receipts": [
+    {
+      "argv": [
+        "/workdir/.cache/openwepp/connected-20261220-input-preparation/rain-producer",
+        "281.2",
+        "854.2113659294422",
+        "22.444444444444443",
+        "1990-05-09/ofe-1/hour-0"
+      ],
+      "support": "1990-05-09/ofe-1/hour-0",
+      "exit": 0,
+      "stdout": "{\"mass_kg_m2\":22.444444444444443,\"temperature_k\":279.4130231146612,\"enthalpy_j_m2\":8080391.240280387,\"producer_profile\":\"ExternalHpCaloricV1\",\"caloric_model\":\"NativeGroundLiquidV1\"}\n",
+      "stderr": "",
+      "receipt": {
+        "mass_kg_m2": 22.444444444444443,
+        "temperature_k": 279.4130231146612,
+        "enthalpy_j_m2": 8080391.240280387,
+        "producer_profile": "ExternalHpCaloricV1",
+        "caloric_model": "NativeGroundLiquidV1"
+      }
+    },
+    {
+      "argv": [
+        "/workdir/.cache/openwepp/connected-20261220-input-preparation/rain-producer",
+        "281.2",
+        "854.2113659294422",
+        "17.955555555555556",
+        "1990-05-09/ofe-1/hour-1"
+      ],
+      "support": "1990-05-09/ofe-1/hour-1",
+      "exit": 0,
+      "stdout": "{\"mass_kg_m2\":17.955555555555556,\"temperature_k\":279.4130231146612,\"enthalpy_j_m2\":6464312.99222431,\"producer_profile\":\"ExternalHpCaloricV1\",\"caloric_model\":\"NativeGroundLiquidV1\"}\n",
+      "stderr": "",
+      "receipt": {
+        "mass_kg_m2": 17.955555555555556,
+        "temperature_k": 279.4130231146612,
+        "enthalpy_j_m2": 6464312.99222431,
+        "producer_profile": "ExternalHpCaloricV1",
+        "caloric_model": "NativeGroundLiquidV1"
+      }
+    },
+    {
+      "argv": [
+        "/workdir/.cache/openwepp/connected-20261220-input-preparation/rain-producer",
+        "279.54999999999995",
+        "731.2939102176308",
+        "0.7692307692307692",
+        "1990-05-10/ofe-1/hour-0"
+      ],
+      "support": "1990-05-10/ofe-1/hour-0",
+      "exit": 0,
+      "stdout": "{\"mass_kg_m2\":0.7692307692307692,\"temperature_k\":277.59910268233494,\"enthalpy_j_m2\":271051.01162622217,\"producer_profile\":\"ExternalHpCaloricV1\",\"caloric_model\":\"NativeGroundLiquidV1\"}\n",
+      "stderr": "",
+      "receipt": {
+        "mass_kg_m2": 0.7692307692307692,
+        "temperature_k": 277.59910268233494,
+        "enthalpy_j_m2": 271051.01162622217,
+        "producer_profile": "ExternalHpCaloricV1",
+        "caloric_model": "NativeGroundLiquidV1"
+      }
+    },
+    {
+      "argv": [
+        "/workdir/.cache/openwepp/connected-20261220-input-preparation/rain-producer",
+        "279.54999999999995",
+        "731.2939102176308",
+        "0.7692307692307692",
+        "1990-05-10/ofe-1/hour-1"
+      ],
+      "support": "1990-05-10/ofe-1/hour-1",
+      "exit": 0,
+      "stdout": "{\"mass_kg_m2\":0.7692307692307692,\"temperature_k\":277.59910268233494,\"enthalpy_j_m2\":271051.01162622217,\"producer_profile\":\"ExternalHpCaloricV1\",\"caloric_model\":\"NativeGroundLiquidV1\"}\n",
+      "stderr": "",
+      "receipt": {
+        "mass_kg_m2": 0.7692307692307692,
+        "temperature_k": 277.59910268233494,
+        "enthalpy_j_m2": 271051.01162622217,
+        "producer_profile": "ExternalHpCaloricV1",
+        "caloric_model": "NativeGroundLiquidV1"
+      }
+    },
+    {
+      "argv": [
+        "/workdir/.cache/openwepp/connected-20261220-input-preparation/rain-producer",
+        "279.54999999999995",
+        "731.2939102176308",
+        "0.46153846153846156",
+        "1990-05-10/ofe-1/hour-2"
+      ],
+      "support": "1990-05-10/ofe-1/hour-2",
+      "exit": 0,
+      "stdout": "{\"mass_kg_m2\":0.46153846153846156,\"temperature_k\":277.59910268233494,\"enthalpy_j_m2\":162630.60697573333,\"producer_profile\":\"ExternalHpCaloricV1\",\"caloric_model\":\"NativeGroundLiquidV1\"}\n",
+      "stderr": "",
+      "receipt": {
+        "mass_kg_m2": 0.46153846153846156,
+        "temperature_k": 277.59910268233494,
+        "enthalpy_j_m2": 162630.60697573333,
+        "producer_profile": "ExternalHpCaloricV1",
+        "caloric_model": "NativeGroundLiquidV1"
+      }
+    }
+  ]
+}

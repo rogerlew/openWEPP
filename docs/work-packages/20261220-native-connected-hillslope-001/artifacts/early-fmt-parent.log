@@ -1,0 +1,345 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3140:
+             .map_err(|_| admission("supplied_native_v4.upper_body"))?;
+         let lower_body_bytes = openwepp_hillslope_output::native_daily_sink::render_native_connected_vegetated_lane_body(&lower)
+             .map_err(|_| admission("supplied_native_v4.lower_body"))?;
+-        let upper_body: serde_json::Value = super::supplied_native_publication::duplicate_free_json(&upper_body_bytes)
+-            .map_err(|_| admission("supplied_native_v4.upper_body"))?;
+-        let lower_body: serde_json::Value = super::supplied_native_publication::duplicate_free_json(&lower_body_bytes)
+-            .map_err(|_| admission("supplied_native_v4.lower_body"))?;
++        let upper_body: serde_json::Value =
++            super::supplied_native_publication::duplicate_free_json(&upper_body_bytes)
++                .map_err(|_| admission("supplied_native_v4.upper_body"))?;
++        let lower_body: serde_json::Value =
++            super::supplied_native_publication::duplicate_free_json(&lower_body_bytes)
++                .map_err(|_| admission("supplied_native_v4.lower_body"))?;
+         let identity = &input.lanes[0].days[day_index].identity;
+         let wire = serde_json::json!({
+             "schema": "openwepp-native-connected-day-pair-v1",
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3300:
+             }
+         }
+         let result = (mass * area_m2, energy * area_m2);
+-        (result.0.is_finite() && result.1.is_finite()).then_some(result).ok_or_else(bad)
++        (result.0.is_finite() && result.1.is_finite())
++            .then_some(result)
++            .ok_or_else(bad)
+     };
+     let wb14 = component("wb14_runoff")?;
+     let top = component("top_saturation")?;
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3307:
+     let lateral = component("lateral")?;
+     let total = (wb14.0 + top.0 + lateral.0, wb14.1 + top.1 + lateral.1);
+-    if !(total.0.is_finite() && total.1.is_finite()) { return Err(bad()); }
+-    Ok(serde_json::json!({"wb14_runoff":{"mass_kg":wb14.0,"enthalpy_j":wb14.1},"top_saturation":{"mass_kg":top.0,"enthalpy_j":top.1},"lateral":{"mass_kg":lateral.0,"enthalpy_j":lateral.1},"total":{"mass_kg":total.0,"enthalpy_j":total.1}}))
++    if !(total.0.is_finite() && total.1.is_finite()) {
++        return Err(bad());
++    }
++    Ok(
++        serde_json::json!({"wb14_runoff":{"mass_kg":wb14.0,"enthalpy_j":wb14.1},"top_saturation":{"mass_kg":top.0,"enthalpy_j":top.1},"lateral":{"mass_kg":lateral.0,"enthalpy_j":lateral.1},"total":{"mass_kg":total.0,"enthalpy_j":total.1}}),
++    )
+ }
+ 
+ fn connected_whole_hillslope_budget(
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3329:
+         let value = lane(upper, upper_area_m2, key)? + lane(lower, lower_area_m2, key)?;
+         value.is_finite().then_some(value).ok_or_else(bad)
+     };
+-    let state = |body: &serde_json::Value, area: f64, endpoint: &str| -> Result<(f64, f64), HillslopeCliError> {
+-        let root = body.pointer(endpoint).and_then(serde_json::Value::as_object).ok_or_else(bad)?;
+-        let litter = root.get("litter").and_then(serde_json::Value::as_object).ok_or_else(bad)?;
+-        let mut mass = litter.get("total_water_kg_m2").and_then(serde_json::Value::as_f64).filter(|v| v.is_finite()).ok_or_else(bad)?;
+-        let mut energy = litter.get("enthalpy_j_m2").and_then(serde_json::Value::as_f64).filter(|v| v.is_finite()).ok_or_else(bad)?;
+-        for soil in root.get("soil").and_then(serde_json::Value::as_array).ok_or_else(bad)? {
+-            mass += soil.get("total_water_kg_m2").and_then(serde_json::Value::as_f64).filter(|v| v.is_finite()).ok_or_else(bad)?;
+-            energy += soil.get("enthalpy_j_m2").and_then(serde_json::Value::as_f64).filter(|v| v.is_finite()).ok_or_else(bad)?;
++    let state = |body: &serde_json::Value,
++                 area: f64,
++                 endpoint: &str|
++     -> Result<(f64, f64), HillslopeCliError> {
++        let root = body
++            .pointer(endpoint)
++            .and_then(serde_json::Value::as_object)
++            .ok_or_else(bad)?;
++        let litter = root
++            .get("litter")
++            .and_then(serde_json::Value::as_object)
++            .ok_or_else(bad)?;
++        let mut mass = litter
++            .get("total_water_kg_m2")
++            .and_then(serde_json::Value::as_f64)
++            .filter(|v| v.is_finite())
++            .ok_or_else(bad)?;
++        let mut energy = litter
++            .get("enthalpy_j_m2")
++            .and_then(serde_json::Value::as_f64)
++            .filter(|v| v.is_finite())
++            .ok_or_else(bad)?;
++        for soil in root
++            .get("soil")
++            .and_then(serde_json::Value::as_array)
++            .ok_or_else(bad)?
++        {
++            mass += soil
++                .get("total_water_kg_m2")
++                .and_then(serde_json::Value::as_f64)
++                .filter(|v| v.is_finite())
++                .ok_or_else(bad)?;
++            energy += soil
++                .get("enthalpy_j_m2")
++                .and_then(serde_json::Value::as_f64)
++                .filter(|v| v.is_finite())
++                .ok_or_else(bad)?;
+         }
+         let mass = mass * area;
+         let energy = energy * area;
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3343:
+-        (mass.is_finite() && energy.is_finite()).then_some((mass, energy)).ok_or_else(bad)
++        (mass.is_finite() && energy.is_finite())
++            .then_some((mass, energy))
++            .ok_or_else(bad)
+     };
+     let storage = |endpoint: &str| -> Result<(f64, f64), HillslopeCliError> {
+         let (um, ue) = state(upper, upper_area_m2, endpoint)?;
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3347:
+         let (lm, le) = state(lower, lower_area_m2, endpoint)?;
+         let result = (um + lm, ue + le);
+-        (result.0.is_finite() && result.1.is_finite()).then_some(result).ok_or_else(bad)
++        (result.0.is_finite() && result.1.is_finite())
++            .then_some(result)
++            .ok_or_else(bad)
+     };
+     let deep = |body: &serde_json::Value, area: f64| -> Result<(f64, f64), HillslopeCliError> {
+         let mut mass = 0.0;
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3353:
+         let mut energy = 0.0;
+-        for hour in body.pointer("/diagnostics/hourly").and_then(serde_json::Value::as_array).filter(|v| v.len() == 24).ok_or_else(bad)? {
+-            for edge in hour.get("edges").and_then(serde_json::Value::as_array).ok_or_else(bad)? {
++        for hour in body
++            .pointer("/diagnostics/hourly")
++            .and_then(serde_json::Value::as_array)
++            .filter(|v| v.len() == 24)
++            .ok_or_else(bad)?
++        {
++            for edge in hour
++                .get("edges")
++                .and_then(serde_json::Value::as_array)
++                .ok_or_else(bad)?
++            {
+                 if edge.get("kind").and_then(serde_json::Value::as_str) == Some("external_egress")
+-                    && matches!(edge.get("sink").and_then(serde_json::Value::as_str), Some("BottomPercolation" | "TileDrain")) {
+-                    mass += edge.get("mass_kg_m2").and_then(serde_json::Value::as_f64).filter(|v| v.is_finite()).ok_or_else(bad)?;
+-                    energy += edge.get("enthalpy_j_m2").and_then(serde_json::Value::as_f64).filter(|v| v.is_finite()).ok_or_else(bad)?;
++                    && matches!(
++                        edge.get("sink").and_then(serde_json::Value::as_str),
++                        Some("BottomPercolation" | "TileDrain")
++                    )
++                {
++                    mass += edge
++                        .get("mass_kg_m2")
++                        .and_then(serde_json::Value::as_f64)
++                        .filter(|v| v.is_finite())
++                        .ok_or_else(bad)?;
++                    energy += edge
++                        .get("enthalpy_j_m2")
++                        .and_then(serde_json::Value::as_f64)
++                        .filter(|v| v.is_finite())
++                        .ok_or_else(bad)?;
+                 }
+             }
+         }
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3363:
+         let result = (mass * area, energy * area);
+-        (result.0.is_finite() && result.1.is_finite()).then_some(result).ok_or_else(bad)
++        (result.0.is_finite() && result.1.is_finite())
++            .then_some(result)
++            .ok_or_else(bad)
+     };
+     let initial = storage("/initial_state")?;
+     let final_state = storage("/final_state")?;
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3368:
+     let upper_deep = deep(upper, upper_area_m2)?;
+     let lower_deep = deep(lower, lower_area_m2)?;
+     let deep_loss = (upper_deep.0 + lower_deep.0, upper_deep.1 + lower_deep.1);
+-    let mass_bound = sum("/residuals/mass_scale_kg_m2")? * 1e-8 + (upper_area_m2 + lower_area_m2) * 1e-9;
+-    let energy_bound = sum("/residuals/energy_scale_j_m2")? * 1e-8 + (upper_area_m2 + lower_area_m2) * 1e-6;
+-    if ![deep_loss.0, deep_loss.1, mass_bound, energy_bound].iter().all(|v| v.is_finite()) { return Err(bad()); }
+-    Ok(serde_json::json!({"initial_storage":{"mass_kg":initial.0,"enthalpy_j":initial.1},"final_storage":{"mass_kg":final_state.0,"enthalpy_j":final_state.1},"rain":{"mass_kg":sum("/authoritative/rain_mass_in_kg_m2")?,"enthalpy_j":sum("/authoritative/rain_energy_in_j_m2")?},"vapor":{"mass_in_kg":sum("/authoritative/vapor_liquid_mass_in_kg_m2")?+sum("/authoritative/vapor_ice_mass_in_kg_m2")?,"mass_out_kg":sum("/authoritative/vapor_liquid_mass_out_kg_m2")?+sum("/authoritative/vapor_ice_mass_out_kg_m2")?,"enthalpy_in_j":sum("/authoritative/liquid_energy_in_j_m2")?+sum("/authoritative/ice_energy_in_j_m2")?,"enthalpy_out_j":sum("/authoritative/liquid_energy_out_j_m2")?+sum("/authoritative/ice_energy_out_j_m2")?},"plant_export":{"mass_kg":sum("/authoritative/plant_export_mass_debit_kg_m2")?,"enthalpy_j":sum("/authoritative/plant_export_energy_debit_j_m2")?},"deep_loss":{"mass_kg":deep_loss.0,"enthalpy_j":deep_loss.1},"hydraulic_outlet":outlet,"closure":{"mass_residual_kg":sum("/residuals/mass_kg_m2")?,"enthalpy_residual_j":sum("/residuals/energy_j_m2")?,"mass_bound_kg":mass_bound,"enthalpy_bound_j":energy_bound}}))
++    let mass_bound =
++        sum("/residuals/mass_scale_kg_m2")? * 1e-8 + (upper_area_m2 + lower_area_m2) * 1e-9;
++    let energy_bound =
++        sum("/residuals/energy_scale_j_m2")? * 1e-8 + (upper_area_m2 + lower_area_m2) * 1e-6;
++    if ![deep_loss.0, deep_loss.1, mass_bound, energy_bound]
++        .iter()
++        .all(|v| v.is_finite())
++    {
++        return Err(bad());
++    }
++    Ok(
++        serde_json::json!({"initial_storage":{"mass_kg":initial.0,"enthalpy_j":initial.1},"final_storage":{"mass_kg":final_state.0,"enthalpy_j":final_state.1},"rain":{"mass_kg":sum("/authoritative/rain_mass_in_kg_m2")?,"enthalpy_j":sum("/authoritative/rain_energy_in_j_m2")?},"vapor":{"mass_in_kg":sum("/authoritative/vapor_liquid_mass_in_kg_m2")?+sum("/authoritative/vapor_ice_mass_in_kg_m2")?,"mass_out_kg":sum("/authoritative/vapor_liquid_mass_out_kg_m2")?+sum("/authoritative/vapor_ice_mass_out_kg_m2")?,"enthalpy_in_j":sum("/authoritative/liquid_energy_in_j_m2")?+sum("/authoritative/ice_energy_in_j_m2")?,"enthalpy_out_j":sum("/authoritative/liquid_energy_out_j_m2")?+sum("/authoritative/ice_energy_out_j_m2")?},"plant_export":{"mass_kg":sum("/authoritative/plant_export_mass_debit_kg_m2")?,"enthalpy_j":sum("/authoritative/plant_export_energy_debit_j_m2")?},"deep_loss":{"mass_kg":deep_loss.0,"enthalpy_j":deep_loss.1},"hydraulic_outlet":outlet,"closure":{"mass_residual_kg":sum("/residuals/mass_kg_m2")?,"enthalpy_residual_j":sum("/residuals/energy_j_m2")?,"mass_bound_kg":mass_bound,"enthalpy_bound_j":energy_bound}}),
++    )
+ }
+ 
+ fn validate_v4_pair_numeric_values(value: &serde_json::Value) -> Result<(), HillslopeCliError> {
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3378:
+     fn walk(value: &serde_json::Value) -> bool {
+-        match value { serde_json::Value::Number(number) => number.as_f64().is_some_and(f64::is_finite), serde_json::Value::Array(values) => values.iter().all(walk), serde_json::Value::Object(values) => values.values().all(walk), _ => true }
++        match value {
++            serde_json::Value::Number(number) => number.as_f64().is_some_and(f64::is_finite),
++            serde_json::Value::Array(values) => values.iter().all(walk),
++            serde_json::Value::Object(values) => values.values().all(walk),
++            _ => true,
++        }
+     }
+-    walk(value).then_some(()).ok_or_else(|| admission("supplied_native_v4.pair_nonfinite"))
++    walk(value)
++        .then_some(())
++        .ok_or_else(|| admission("supplied_native_v4.pair_nonfinite"))
+ }
+ 
+ fn validate_v4_connected_pair_wire(
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3388:
+     prior_pairs: &[Vec<u8>],
+ ) -> Result<(), HillslopeCliError> {
+     let bad = || admission("supplied_native_v4.pair_readback");
+-    let wire: serde_json::Value = super::supplied_native_publication::duplicate_free_json(bytes).map_err(|_| bad())?;
++    let wire: serde_json::Value =
++        super::supplied_native_publication::duplicate_free_json(bytes).map_err(|_| bad())?;
+     let object = wire.as_object().ok_or_else(bad)?;
+-    exact_json_keys(object, &["schema", "version", "run_id", "identity", "lanes", "lane_bodies", "receiver_area_ratio", "transfers", "hydraulic_outlet", "whole_hillslope_budget"], &bad).map_err(|_| admission("supplied_native_v4.pair_root_keys"))?;
++    exact_json_keys(
++        object,
++        &[
++            "schema",
++            "version",
++            "run_id",
++            "identity",
++            "lanes",
++            "lane_bodies",
++            "receiver_area_ratio",
++            "transfers",
++            "hydraulic_outlet",
++            "whole_hillslope_budget",
++        ],
++        &bad,
++    )
++    .map_err(|_| admission("supplied_native_v4.pair_root_keys"))?;
+     if object.get("schema").and_then(serde_json::Value::as_str)
+         != Some("openwepp-native-connected-day-pair-v1")
+         || object.get("version").and_then(serde_json::Value::as_u64) != Some(1)
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3403:
+         .get("identity")
+         .and_then(serde_json::Value::as_object)
+         .ok_or_else(bad)?;
+-    exact_json_keys(identity, &["day_ordinal", "day_interval_id", "utc_date"], &bad).map_err(|_| admission("supplied_native_v4.pair_identity_keys"))?;
++    exact_json_keys(
++        identity,
++        &["day_ordinal", "day_interval_id", "utc_date"],
++        &bad,
++    )
++    .map_err(|_| admission("supplied_native_v4.pair_identity_keys"))?;
+     let day = &input.lanes[0].days[day_index].identity;
+     if identity
+         .get("day_ordinal")
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3427:
+     }
+     for (index, lane) in lanes.iter().enumerate() {
+         let value = lane.as_object().ok_or_else(bad)?;
+-        exact_json_keys(value, &["lane_id", "area_m2", "source_id", "provider_id", "tile_id", "area_id"], &bad).map_err(|_| admission("supplied_native_v4.pair_lane_keys"))?;
++        exact_json_keys(
++            value,
++            &[
++                "lane_id",
++                "area_m2",
++                "source_id",
++                "provider_id",
++                "tile_id",
++                "area_id",
++            ],
++            &bad,
++        )
++        .map_err(|_| admission("supplied_native_v4.pair_lane_keys"))?;
+         let expected = &input.lanes[index].binding;
+         if value.get("lane_id").and_then(serde_json::Value::as_u64) != Some(index as u64)
+             || value
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3469:
+         let previous_lane_bodies = prior_pairs
+             .iter()
+             .map(|prior| -> Result<_, HillslopeCliError> {
+-                let prior: serde_json::Value = super::supplied_native_publication::duplicate_free_json(prior).map_err(|_| bad())?;
++                let prior: serde_json::Value =
++                    super::supplied_native_publication::duplicate_free_json(prior)
++                        .map_err(|_| bad())?;
+                 let lanes = prior
+                     .get("lane_bodies")
+                     .and_then(serde_json::Value::as_array)
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3539:
+     }
+     for (hour, wire_hour) in hours.iter().enumerate() {
+         let value = wire_hour.as_object().ok_or_else(bad)?;
+-        exact_json_keys(value, &["hour_ordinal", "interval_id", "wb14_runoff", "top_saturation", "lateral"], &bad).map_err(|_| admission("supplied_native_v4.pair_transfer_keys"))?;
++        exact_json_keys(
++            value,
++            &[
++                "hour_ordinal",
++                "interval_id",
++                "wb14_runoff",
++                "top_saturation",
++                "lateral",
++            ],
++            &bad,
++        )
++        .map_err(|_| admission("supplied_native_v4.pair_transfer_keys"))?;
+         if value
+             .get("hour_ordinal")
+             .and_then(serde_json::Value::as_u64)
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3548:
+             return Err(bad());
+         }
+         if value.get("interval_id").and_then(serde_json::Value::as_u64)
+-            != Some(input.lanes[0].days[day_index].requests[hour].interval_id) { return Err(bad()); }
++            != Some(input.lanes[0].days[day_index].requests[hour].interval_id)
++        {
++            return Err(bad());
++        }
+         let partition = upper_partitions[hour].as_object().ok_or_else(bad)?;
+         let number = |object: &serde_json::Map<String, serde_json::Value>, key| {
+             object
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3596:
+                 .get(name)
+                 .and_then(serde_json::Value::as_object)
+                 .ok_or_else(bad)?;
+-            exact_json_keys(component, &["depth_m_donor", "mass_kg_m2_donor", "enthalpy_j_m2_donor", "depth_m_receiver", "mass_kg_m2_receiver", "enthalpy_j_m2_receiver"], &bad).map_err(|_| admission("supplied_native_v4.pair_component_keys"))?;
++            exact_json_keys(
++                component,
++                &[
++                    "depth_m_donor",
++                    "mass_kg_m2_donor",
++                    "enthalpy_j_m2_donor",
++                    "depth_m_receiver",
++                    "mass_kg_m2_receiver",
++                    "enthalpy_j_m2_receiver",
++                ],
++                &bad,
++            )
++            .map_err(|_| admission("supplied_native_v4.pair_component_keys"))?;
+             let component_number = |name| {
+                 component
+                     .get(name)
+Diff in /workdir/openWEPP-connected-20261220/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4587:
+                         lateral_mass_kg_m2_receiver: number("lateral", "mass_kg_m2_receiver"),
+                         lateral_enthalpy_j_m2_receiver: number("lateral", "enthalpy_j_m2_receiver"),
+                         wb14_runoff_depth_m_receiver: number("wb14_runoff", "depth_m_receiver"),
+-                        top_saturation_depth_m_receiver: number("top_saturation", "depth_m_receiver"),
++                        top_saturation_depth_m_receiver: number(
++                            "top_saturation",
++                            "depth_m_receiver",
++                        ),
+                         lateral_depth_m_receiver: number("lateral", "depth_m_receiver"),
+                     }
+                 })

@@ -1,0 +1,17 @@
+{
+  "status": "exploratory numerical correction; not qualified",
+  "base": "bb88f816e0547616330b2ec268adba570b897d88",
+  "command": "env TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch tools/dev/develop env TMPDIR=/workdir/.cache/openwepp/connected-20261220-scratch CARGO_TARGET_DIR=/workdir/.cache/openwepp/connected-20261220-implementation tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill",
+  "start_utc": "2026-12-21T06:16:02Z",
+  "end_utc": "2026-12-21T06:17:52Z",
+  "source_patch_sha256": "ed6184ae6c3e723b3e22275d4127c10479b0f0e0d738df0e67c307e3c2a64302",
+  "native_ground_source": "84b6c195a98c9b2730aa5774e53c6a2997d20afc619552f229c237f4b7b4e7d7  crates/openwepp-hillslope-orchestrator/src/native_ground.rs",
+  "source_stable": true,
+  "binary": "/workdir/.cache/openwepp/connected-20261220-numerical-probe-01/openwepp-cli-hill",
+  "binary_sha256": "8942ad783391a90d14b4620ee17efb73d8f97dcecb5a577fa826396786ec87a5",
+  "known_limitations": [
+    "V4 runfile/publication not wired",
+    "remaining numerical vectors/red recovery/reviews/full validation pending",
+    "12 dead-code warnings from unfinished V4 route"
+  ]
+}

@@ -1,0 +1,25 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index 673b4cfc0..bb45d5bca 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -8034,6 +8034,20 @@ mod tests {
+         value
+     }
+ 
++    #[test]
++    fn rev54_expected_admission_active_warm_evaporation() {
++        let s = warm_wet_state();
++        assert!(elementary(
++            &s,
++            &parameters(),
++            &boundary(),
++            &forcing(280.0, 0.0),
++            None,
++            0.1,
++        )
++        .is_ok());
++    }
++
+     fn frozen_wet_state() -> NativeGroundState {
+         let p = parameters();
+         let m = 0.2;

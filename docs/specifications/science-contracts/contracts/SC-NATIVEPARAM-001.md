@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 26
+contract_version: 27
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -12,9 +12,9 @@ producer_scope:
   - authenticated June management and 2 m temperature extrema for the plant-free unit plot
 consumer_scope:
   - explicit native-ground configuration assembly and authenticated RME native daily results
-  - default-off ordinary single-lane supplied-native input admission; no legacy publication or activation
+  - default-off ordinary supplied-native admission, including the bounded two-OFE V4 liquid-transfer route; no legacy publication or activation
 evidence_level: static
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-21
 supersedes: []
 superseded_by: []
 ---
@@ -47,6 +47,12 @@ fix reviews, unchanged wheat cases/oracle, independent hydraulic calculation,
 protected dry/snow controls, frame bound and full regression pass. The maintained
 package records the later qualification verdict. No V2, RME, snow, multi-OFE,
 watershed, C3 or default scope is extended.
+
+Revision 27 is narrow static authority for the package-owned two-OFE,
+snow-free V4 supplied-native route. It does not widen V1--V3 or their
+checkpoints, activate surface routing, qualify a watershed, or select a
+default. Its sole connection is the predeclared directed liquid transfer from
+the first native OFE to the second through the existing WB14 hourly receiver.
 
 The sole source profile is the ten contiguous depth intervals `[0,1.42] m` in
 `inputs/data-review/rme-owner-20261211/douglas-fir-nrp1-selected-inputs.json`.
@@ -1607,6 +1613,120 @@ measured bit loss. V6 implementation acceptance additionally requires the
 existing material/source history checks, independent arithmetic, protected
 V1/V2/snow bytes, frame bound, and separate independent review.
 
+## Revision 27: two-OFE supplied-V4 connected-liquid authority
+
+`supplied_native_ground_v4` is a distinct recursively closed ordinary input
+alternative. V1--V3 and their output/checkpoint bytes stay exact. Its root is
+exactly `{schema,version,topology,lanes}`, where
+`schema="openwepp.supplied-native-ground"`, `version=4`, and `lanes` has exactly
+two entries in upstream-to-downstream order. Each `LaneV4` is the V3 payload
+with the V3 root wrapper `schema`/`version` omitted and `run_binding` renamed
+`binding`; its parsed management, initial
+column, hydraulics and complete day packets remain distinct. Both bindings have
+the same `run_id`, unique `area_id`, `tile_id`, and `provider_id`, and finite
+positive `area_m2`; all existing V3 native, hydraulic, biology, calendar,
+request and caloric-rain rules apply per lane. No state, management result,
+soil profile, rain receipt, or biology result is shared merely because OFEs
+are connected.
+
+`topology` is exactly `{edges:[{from_lane:0,to_lane:1}]}`. No other edge,
+self-edge, duplicate edge, reversal, cycle, disconnected lane, foreign lane
+ID, or caller-selected routing mode is admitted. Same-index lane days have
+bit-identical UTC support. Before any frame exists, their complete
+`growth_weather` and `pmet_atmosphere` objects must compare bit-identically on
+every day; unequal biological-weather/PMET inputs are unsupported and reject,
+never silently shared. Lane-specific caloric rain receipts remain distinct, so
+the declared lower rain exclusion is not silently replaced by shared
+precipitation. Every lane retains 24 contiguous ordered hourly requests. This
+is the ordinary hourly-carry/WB14 route with active surface
+routing off; a routed-surface source combined with daily-WB14 runon rejects
+before any candidate frame exists.
+
+For each accepted upstream day the engine creates exactly one private
+`NativeInterOfeLiquidTransferV1`:
+`{schema:"openwepp.native-inter-ofe-liquid-transfer",version:1,run_id,
+from_binding,to_binding,day_identity,hours:[TransferHour;24]}`. Each
+`TransferHour={hour_ordinal:u8,interval_id:u64,wb14_runoff_depth_m:nn,
+top_saturation_depth_m:nn,lateral_depth_m:nn,wb14_runoff_mass_kg_m2:nn,
+top_saturation_mass_kg_m2:nn,lateral_mass_kg_m2:nn,
+wb14_runoff_enthalpy_j_m2:number,top_saturation_enthalpy_j_m2:number,
+lateral_enthalpy_j_m2:number}` is on the donor horizontal-area basis. The
+surface components are separately the actual WB14 `Q_partition` runoff and
+the hourly top-saturation external-egress (`ui_SCrunf` lineage); lateral is
+the hourly Lateral external-egress (`ui_LfCrf` lineage). Each mass is its
+component depth times 1000 exactly once; the total transfer is their sum.
+Each component enthalpy is its matched actual donor liquid-receipt energy,
+never a temperature inferred from aggregate `Q`, precipitation, or a synthetic
+heat proxy. Component-specific mass and enthalpy remain public so swapping or
+compensating sources cannot pass a combined-total check. All components/sums
+are finite and nonnegative except signed enthalpies, which are retained. This
+transfer is not caller JSON and is not public rainfall.
+
+The receiver consumes the matching transfer once before same-index WB14
+partition. It converts every donor-area depth/mass/enthalpy to receiver-area
+basis once by `A_from/A_to`, preserving all three source components and 24-slot
+identity. A no-local-rain recipient with material transfer still obtains the
+canonical 24-hour WB14 time base. Transfer is neither local precipitation nor
+donor outlet flux. The V4 daily records publish donor/receiver-basis values,
+identities and a non-additive transfer receipt; hillslope balance cancels only
+matched donor debit and recipient credit in kg and J. Only outlet-lane export
+is an external outlet term.
+
+The public `openwepp-native-connected-day-pair-v1` record is closed as
+`{schema,version,run_id,identity,lanes,lane_bodies,receiver_area_ratio,transfers,
+hydraulic_outlet,whole_hillslope_budget}`.  `transfers` retains all 24 ordered
+hour/interval identities and, for each of the three named components, donor and
+receiver depth, mass and enthalpy values.  The pair reader admits bytes only:
+it validates both closed lane bodies against the qualified V4 source and public
+prefix, reconstructs donor WB14 runoff and TopSaturation/Lateral external
+egresses from the upper public operands, then joins their area-scaled values to
+the lower public component receipts.  It neither renders a result nor executes
+a day solver.  `hydraulic_outlet` is the outlet lane's WB14 runoff plus terminal
+TopSaturation and Lateral, reported separately and in kg/J totals.  The
+`whole_hillslope_budget` reports area-scaled initial/final storage, rain,
+vapor, plant export, deep loss, terminal hydraulic outlet and mass/energy
+closure residual. Plant, deep and vapor terms remain distinct from the terminal
+hydraulic outlet; matched inter-OFE transfer is internal and never appears as
+an outlet term.  Reader reconstruction bit-joins every reported operand and
+total and rejects missing, duplicate, nonfinite, swapped or compensated fields.
+
+`CheckpointV5={schema:"openwepp.supplied-native-ground.checkpoint",version:5,
+runfile_sha256:sha256,supplied_json_sha256:sha256,topology:TopologyV4,
+lanes:[{binding:Binding,hydraulics:Hydraulics,management_sha256:sha256,
+sidecar_sha256:sha256,native_midnight_bytes:bytes};2],committed_pair:bytes,
+committed_pair_sha256:sha256,committed_day:DayIdentity,pending_transfer:[],
+committed:true}` is distinct and closed. The empty `pending_transfer` array
+asserts that both lanes completed the committed midnight and all same-day
+transfers were consumed; no outstanding transfer is admitted at this checkpoint.
+A missing or nonempty array is a typed pre-mutation rejection.
+It binds the complete V4 source digest,
+both bindings/hydraulics, topology, both lane midnight owners/biology seeds,
+complete committed public pair, and pending transfer. Restore requalifies all
+of them before replacing any owner. Missing, stale, replayed, duplicate,
+nonfinite, wrong-day, wrong-hour, cross-bound, topology-altered, or foreign
+transfer is a typed pre-mutation failure. A downstream candidate or paired-day
+publication fault commits neither lane day nor transfer. A final run-manifest
+fault may retain only authenticated complete paired-day records (both lanes and
+transfer custody), never a partial pair or orphan; retry requalifies all
+retained complete pairs and
+installs the missing manifest without solver replay.
+
+`INV-NATIVEPARAM-025`: V4 tests prove ordered two-lane construction, all-day
+topology validation before mutation, separated 24-slot carry, one area
+conversion, actual liquid-enthalpy custody, zero-local-rain WB14 receipt,
+recipient response, per-OFE/hillslope kg/J reconstruction, and fresh-process
+restart. They reject each named topology/receipt-custody violation and unequal
+V4 biological-weather/PMET custody, while retaining V1--V3 bytes and dry/snow
+controls.
+They also prove fresh-process restart, atomic downstream and paired-day fault
+recovery (neither lane nor transfer commits), and final-manifest recovery from
+only complete authenticated paired-day records. A manifest retry requalifies
+all retained complete pairs and installs the manifest without solver replay; no
+partial pair or orphan is
+retained.  Every named topology/receipt-custody violation and unequal V4
+biological-weather/PMET input rejects, while V1--V3 bytes and dry/snow controls
+remain retained.
+
 ## Binding Exposure Index
 
 | Entry | Source | Status | Classification | Canonical IDs | Gate | Notes |
@@ -1635,6 +1755,7 @@ V1/V2/snow bytes, frame bound, and separate independent review.
 | `ordinary-supplied-v2-restart` | Revision 23 complete-document restart binding | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-022` | `prospective-review-required` | Whole supplied document and external expectations are requalified before restore; no climate/default claim. |
 | `ordinary-supplied-v3-vegetated` | Revision 24 parsed-management vegetated input | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-023` | `dual-independent-review-complete` | Bounded one-OFE annual modeled path; V1/V2 stay closed; static authority adopted, runtime qualification remains HOLD. |
 | `ordinary-supplied-v6-hydraulic-witness` | Revision 26 capture/readback schema | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-024` | `dual-independent-review-complete` | Bounded V6 capture/emission/readback, CheckpointV4 and ordinary final-only authority adopted for the existing vegetated V3 route only; implementation/runtime qualification HOLD pending the delivery gate. |
+| `ordinary-supplied-v4-connected-liquid` | Revision 27 two-OFE connected-liquid schema | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-025` | `dual-independent-review-required` | Default-off fixed two-OFE topology; separate component water/enthalpy custody, restart and public closure are required before implementation qualification. |
 
 ## Change log
 
@@ -1668,3 +1789,4 @@ V1/V2/snow bytes, frame bound, and separate independent review.
 | 2026-12-19 | 24 | Adopted static supplied-V3 vegetated annual authority after dual independent review: parsed management/OFE custody, actual shared biology to native PMET, stable gross-transfer diagnostics and versioned restart; no empirical/default promotion. |
 | 2026-12-19 | 25 | Clarified native phase-based four-cell WCF, separate immutable R0 and liquid-projection residual, exact replay without water normalization; runtime/source qualification remains HOLD. |
 | 2026-12-20 | 26 | Closed V6 thermal/hydraulic witness and V4-wrapper grammar, initially prospective and then adopted after complementary independent authority review for the existing bounded vegetated V3 route; predicates and V1–V5 unchanged, implementation/runtime qualification HOLD pending the delivery gate. |
+| 2026-12-21 | 27 | Added static, default-off two-OFE supplied-V4 authority: closed directed topology, separated 24-hour surface/lateral transfer with actual liquid enthalpy, exact single area conversion, per-OFE/hillslope closure, and atomic restart/publication custody. |

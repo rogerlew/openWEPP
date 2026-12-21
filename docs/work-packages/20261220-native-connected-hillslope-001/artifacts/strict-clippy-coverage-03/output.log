@@ -1,0 +1,284 @@
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+error: this function has too many lines (109/100)
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:455:1
+    |
+455 | / pub(crate) fn initial_frame_v4(
+456 | |     input: &SuppliedNativeGroundRunV4,
+457 | | ) -> Result<
+...   |
+462 | |     SuppliedNativeConversionError,
+463 | | > {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: casting `usize` to `u32` may truncate the value on targets with 64-bit wide pointers
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:475:70
+    |
+475 |         let receipt = initial_biology_receipt_v3_at_lane(lane_input, lane_index as u32)?;
+    |                                                                      ^^^^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+    = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+help: ... or use `try_from` and handle the error accordingly
+    |
+475 -         let receipt = initial_biology_receipt_v3_at_lane(lane_input, lane_index as u32)?;
+475 +         let receipt = initial_biology_receipt_v3_at_lane(lane_input, u32::try_from(lane_index))?;
+    |
+
+error: casting `usize` to `u32` may truncate the value on targets with 64-bit wide pointers
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:489:70
+    |
+489 |         let column = initial_column_v3_at_lane(lane_input, &residue, lane_index as u32)?;
+    |                                                                      ^^^^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+help: ... or use `try_from` and handle the error accordingly
+    |
+489 -         let column = initial_column_v3_at_lane(lane_input, &residue, lane_index as u32)?;
+489 +         let column = initial_column_v3_at_lane(lane_input, &residue, u32::try_from(lane_index))?;
+    |
+
+error: this function has too many lines (115/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1792:1
+     |
+1792 | / pub(crate) fn run_v4_connected_day(
+1793 | |     executor: &openwepp_hillslope_orchestrator::DirectFrameExecutor,
+1794 | |     frame: &mut DirectRunFrame,
+1795 | |     surfaces: &[openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces],
+...    |
+1804 | |     SuppliedNativeConversionError,
+1805 | | > {
+     | |_^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (231/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2515:1
+     |
+2515 | / fn validate_v3_header_at_lane(
+2516 | |     input: &SuppliedNativeGroundRunV3,
+2517 | |     expected_lane_id: u32,
+2518 | | ) -> Result<(), SuppliedNativeConversionError> {
+     | |______________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: all fields have the same postfix: `m`
+  --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:44:1
+   |
+44 | / pub(crate) struct ConnectedTransferDepths {
+45 | |     pub wb14_runoff_m: f64,
+46 | |     pub top_saturation_m: f64,
+47 | |     pub lateral_m: f64,
+48 | | }
+   | |_^
+   |
+   = help: remove the postfixes
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+   = note: `-D clippy::struct-field-names` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::struct_field_names)]`
+
+error: this function has too many lines (198/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1902:1
+     |
+1902 | / fn validate_v5_vegetated_sink_inner(
+1903 | |     value: &serde_json::Value,
+1904 | |     request: &NativeDayPublication<'_>,
+1905 | |     expected_lane: u64,
+1906 | |     imports: Option<&ConnectedImportContext>,
+1907 | | ) -> Result<(), NativeDayPublicationError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1933:5
+     |
+1933 | /     const FIELDS: &[&str] = &[
+1934 | |         "schema",
+1935 | |         "version",
+1936 | |         "sink_id",
+...    |
+1950 | |         "next_day_seed",
+1951 | |     ];
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+     = note: `-D clippy::items-after-statements` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:2028:5
+     |
+2028 | /     const VEGETATION: &[&str] = &[
+2029 | |         "initial_source",
+2030 | |         "prior",
+2031 | |         "post",
+...    |
+2042 | |         "final_water_stress",
+2043 | |     ];
+     | |______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:5494:25
+     |
+5494 |         v5_source: Some(&source),
+     |                         ^^^^^^^ help: change this to: `source`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_borrow
+     = note: `-D clippy::needless-borrow` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_borrow)]`
+
+error: this function has too many lines (735/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3153:1
+     |
+3153 | / fn execute_v4_connected(
+3154 | |     request: &HillslopeRunRequest,
+3155 | |     argv: &[String],
+3156 | |     runfile_path: &Path,
+...    |
+3159 | |     supplied_bytes: &[u8],
+3160 | | ) -> Result<Option<HillslopeRunReport>, HillslopeCliError> {
+     | |__________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: casting `usize` to `u32` may truncate the value on targets with 64-bit wide pointers
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3539:17
+     |
+3539 |                 lane as u32,
+     |                 ^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+help: ... or use `try_from` and handle the error accordingly
+     |
+3539 -                 lane as u32,
+3539 +                 u32::try_from(lane),
+     |
+
+error: this function has too many lines (141/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3983:1
+     |
+3983 | / fn connected_whole_hillslope_budget(
+3984 | |     upper: &serde_json::Value,
+3985 | |     upper_area_m2: f64,
+3986 | |     lower: &serde_json::Value,
+3987 | |     lower_area_m2: f64,
+3988 | | ) -> Result<serde_json::Value, HillslopeCliError> {
+     | |_________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (325/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4146:1
+     |
+4146 | / fn validate_v4_connected_pair_wire(
+4147 | |     bytes: &[u8],
+4148 | |     input: &supplied_native::SuppliedNativeGroundRunV4,
+4149 | |     day_index: usize,
+4150 | |     prior_pairs: &[Vec<u8>],
+4151 | | ) -> Result<(), HillslopeCliError> {
+     | |__________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: could not compile `openwepp-runner` (lib) due to 14 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: consider adding a `;` to the last statement for consistent formatting
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3694:21
+     |
+3694 |                     native.inter_ofe_liquid_receipts[0][0].receiver_lineage = "collision".into()
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: add a `;` here: `native.inter_ofe_liquid_receipts[0][0].receiver_lineage = "collision".into();`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+     = note: `-D clippy::semicolon-if-nothing-returned` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::semicolon_if_nothing_returned)]`
+
+error: consider adding a `;` to the last statement for consistent formatting
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3698:21
+     |
+3698 | /                     native.requests[0].interval.interval_id =
+3699 | |                         native.requests[0].interval.interval_id.saturating_add(1)
+     | |_________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+help: add a `;` here
+     |
+3698 |                     native.requests[0].interval.interval_id =
+3699 ~                         native.requests[0].interval.interval_id.saturating_add(1);
+     |
+
+error: consider adding a `;` to the last statement for consistent formatting
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:3702:21
+     |
+3702 | /                     native.inter_ofe_liquid_receipts[0][0].mass =
+3703 | |                         openwepp_unit_boundary::AreaMass::try_new(
+3704 | |                             native.inter_ofe_liquid_receipts[0][0].mass.as_kg_m2() + 1.0,
+3705 | |                         )
+3706 | |                         .expect("finite")
+     | |_________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+help: add a `;` here
+     |
+3702 |                     native.inter_ofe_liquid_receipts[0][0].mass =
+ ...
+3705 |                         )
+3706 ~                         .expect("finite");
+     |
+
+error: this function has too many lines (110/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5364:5
+     |
+5364 |     fn supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: casting `u64` to `u8` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5400:39
+     |
+5400 |                         hour_ordinal: hour["hour_ordinal"].as_u64().expect("hour") as u8,
+     |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+help: ... or use `try_from` and handle the error accordingly
+     |
+5400 -                         hour_ordinal: hour["hour_ordinal"].as_u64().expect("hour") as u8,
+5400 +                         hour_ordinal: u8::try_from(hour["hour_ordinal"].as_u64().expect("hour")),
+     |
+
+error: this function has too many lines (151/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5559:5
+     |
+5559 |     fn supplied_v4_markerless_and_poisoned_context_restore_are_fail_closed() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: casting `u64` to `u8` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5666:39
+     |
+5666 |                     serde_json::json!((byte ^ 1) as u8);
+     |                                       ^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+help: ... or use `try_from` and handle the error accordingly
+     |
+5666 -                     serde_json::json!((byte ^ 1) as u8);
+5666 +                     serde_json::json!(u8::try_from(byte ^ 1));
+     |
+
+error: could not compile `openwepp-runner` (lib test) due to 21 previous errors

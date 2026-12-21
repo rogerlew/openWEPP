@@ -1,0 +1,92 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (107/100)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:195:5
+    |
+195 | /     pub(crate) fn validate_for_binding(
+196 | |         &self,
+197 | |         binding: &DirectNativeGroundBinding,
+198 | |         day_index: usize,
+199 | |     ) -> Result<(), DirectRuntimeError> {
+    | |_______________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this argument is passed by value, but not consumed in the function body
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1113:12
+     |
+1113 |     local: crate::direct_runtime::runoff::native_wb14_receiver::NativeWb14HourlyReceipt,
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+     = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+     |
+1113 |     local: &crate::direct_runtime::runoff::native_wb14_receiver::NativeWb14HourlyReceipt,
+     |            +
+
+error: this function has too many lines (112/100)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2356:5
+     |
+2356 | /     pub fn mint_v4_transfer_capability(
+2357 | |         upper: &crate::direct_runtime::DirectVegetatedNativeDailyResult,
+2358 | |         lower: &crate::direct_runtime::DirectNativeGroundHourlyDayInput,
+2359 | |         receiver_area_m2: f64,
+2360 | |     ) -> Result<crate::direct_runtime::DirectNativeV4TransferCapability, DirectRuntimeError> {
+     | |____________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many arguments (8/7)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2529:5
+     |
+2529 | /     fn run_supplied_native_vegetated_daily_packet_at_lane(
+2530 | |         &self,
+2531 | |         frame: &mut DirectRunFrame,
+2532 | |         packet: &DirectPublicationDayInput,
+...    |
+2537 | |         topology_field: &'static str,
+2538 | |     ) -> Result<crate::direct_runtime::DirectVegetatedNativeDailyResult, DirectRuntimeError> {
+     | |____________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+     = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many arguments (10/7)
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:4930:1
+     |
+4930 | / fn warm_vapor_box_limit(
+4931 | |     s: &NativeGroundState,
+4932 | |     p: &NativeGroundParameters,
+4933 | |     b: &NativeGroundBoundary,
+...    |
+4940 | |     soil_hi: &[f64],
+4941 | | ) -> Result<f64, NativeGroundError> {
+     | |___________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:5240:20
+     |
+5240 |                 || after.total_water.as_kg_m2() != before.total_water.as_kg_m2()
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(after.total_water.as_kg_m2() - before.total_water.as_kg_m2()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:5280:16
+     |
+5280 |             || w != soil.total_water.as_kg_m2()
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(w - soil.total_water.as_kg_m2()).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 7 previous errors

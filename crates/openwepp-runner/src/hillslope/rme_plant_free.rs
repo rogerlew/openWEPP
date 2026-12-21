@@ -574,6 +574,8 @@ fn packet_from_sources(
         area_id: column.area_id.clone(),
         requests: requests.clone(),
         rain_receipts,
+        inter_ofe_liquid_receipts: std::array::from_fn(|_| Vec::new()),
+        v4_transfer_capability: None,
         wb14: DirectNativeGroundWb14Witness {
             identity: identity.clone(),
             tile_id: column.tile_id,

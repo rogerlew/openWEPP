@@ -1,0 +1,32 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0': No such file or directory
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-connected-20261220-3277c9f699a0
+  scratch: /tmp/openwepp-roger-openWEPP-connected-20261220-3277c9f699a0
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+error: expected one of `!`, `+`, `,`, `::`, or `>`, found `]`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:4015:59
+     |
+4015 |     columns: &[Option<Box<DirectNativeGroundInitialColumn>],
+     |                                                           ^ expected one of `!`, `+`, `,`, `::`, or `>`
+     |
+help: you might have meant to end the type parameters here
+     |
+4015 |     columns: &[Option<Box<DirectNativeGroundInitialColumn>>],
+     |                                                           +
+
+error[E0425]: cannot find value `columns` in this scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:4020:12
+     |
+4020 |         && columns.len() == 2
+     |            ^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `columns` in this scope
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:4026:12
+     |
+4026 |         && columns.iter().all(Option::is_some)
+     |            ^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 3 previous errors
