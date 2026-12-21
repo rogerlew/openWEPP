@@ -3,13 +3,13 @@
 Status authority for new or resumed work is the named package record. This
 reset-era locator overrides older queue text in the historical catalog; it does
 not rewrite historical outcomes. Start with the
-[vegetated implementation closure](20261218-native-vegetated-hillslope-001/package.md#principal-closure-decision-2026-12-20)
-and [roadmap](../ROADMAP.md#functional-model-recovery). The last recorded
-checkpoint is 66.3596 cumulative hours before publication. No rollover.
+[connected hillslope ExecPlan](20261220-native-connected-hillslope-001/package.md)
+and [roadmap](../ROADMAP.md#functional-model-recovery).
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Vegetated native hillslope | [current record](20261218-native-vegetated-hillslope-001/package.md) | HOLD. Both crop cases and trusted restarts work on the recovered candidate. Close the four findings and qualify the production source before multi-OFE work. |
+| Connected native hillslope | [next ExecPlan](20261220-native-connected-hillslope-001/package.md) | Planned. Two unequal-area OFEs, nonzero transfer, public balances and restart. |
+| Vegetated native hillslope | [qualified delivery](20261218-native-vegetated-hillslope-001/package.md) | COMPLETE. All four findings closed. Source f254e8134 merged and reproduced. Dependency and default adoption remain open. |
 | Cold snow depletion and continuation | [qualified delivery](20261218-native-snow-bare-return-001/package.md) | PASS for the modeled 96-clock job through bare return and V4 restart. Source and evidence published. |
 | Snowy midnight restart | [published restart](20261217-native-snow-restart-001/package.md) | Restart mechanics qualified. The subsequent cold snow package resolved the frozen clock-52 failure. |
 | Ordinary snow depletion | [qualified May delivery](20261217-native-snow-depletion-001/package.md) | PASS for unchanged May through V3 and public readback. Positive snow survives. Start from committed source. |

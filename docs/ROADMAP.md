@@ -47,18 +47,15 @@ bounded delivery are independently closed in the same package.
 Legacy defaults, wider-domain exclusions and all ten inherited dependency
 adoption/release holds remain unchanged.
 
-**Historical principal decision, 2026-12-20.** The last recorded checkpoint was
-66.3596 active hours before publication. The vegetation budget is closed.
-The next delivery is the qualified production source on main.
+**Principal direction, 2026-12-20 Pacific.** The next milestone is a
+connected hillslope. The last recorded effort was 73.8022 active hours
+plus unobserved publication time.
 
-1. Follow the [existing package closure decision](work-packages/20261218-native-vegetated-hillslope-001/package.md#principal-closure-decision-2026-12-20)
-   under the next authorized execution ceiling. Use one source-bound public
-   reader for material and uptake verification and one shared transaction
-   path for safe final retry. Require independent review and regression.
-2. Once qualified, connect multiple OFEs with verified water and heat
-   transfers, user outputs and restart through CLI and supervised worker.
-   Address additional management and residue cases when required by the
-   supported job. Reforecast from actual integrated results.
+1. Execute the [connected hillslope ExecPlan](work-packages/20261220-native-connected-hillslope-001/package.md)
+   when commissioned. Require two unequal-area OFEs, a measured downstream
+   response, water and heat closure, public outlet results and restart.
+2. Use the integrated result to scope remaining management, routing and
+   consumer gaps. Resolve the ten dependency findings before adoption.
 3. Retain refreeze, exact-boundary, wider forcing and cover qualification
    for affected domains. Reopen snow work on a demonstrated required gap.
    Resolve admission and the ten dependency findings before adoption.
