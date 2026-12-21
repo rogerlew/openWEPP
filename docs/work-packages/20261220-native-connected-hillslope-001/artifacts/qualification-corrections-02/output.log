@@ -1,0 +1,89 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.26s
+────────────
+ Nextest run ID 94399e45-bb3f-438f-91f2-e6a44df32b2f with nextest profile: default
+    Starting 5 tests across 7 binaries (996 tests skipped)
+        FAIL [   0.008s] (3/5) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 973 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time' (1237574) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11265:17:
+    assertion failed: matches!(owner.consume_snow_exhaustion(&mut cover, &mut original),
+        Err(NativeGroundError::Numerical("fine thermal support exhaustion")))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 2 tests still running
+        FAIL [   0.016s] (4/5) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 973 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt' (1237575) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11988:9:
+    assertion failed: matches!(owner.consume_snow_contact(&mut cover, &mut original),
+        Err(NativeGroundError::Unsupported("warm wet active vapor")))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.126s] 5 tests run: 3 passed, 2 failed, 996 skipped
+        FAIL [   0.008s] (3/5) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 973 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time' (1237574) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11265:17:
+    assertion failed: matches!(owner.consume_snow_exhaustion(&mut cover, &mut original),
+        Err(NativeGroundError::Numerical("fine thermal support exhaustion")))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.016s] (4/5) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 973 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt' (1237575) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11988:9:
+    assertion failed: matches!(owner.consume_snow_contact(&mut cover, &mut original),
+        Err(NativeGroundError::Unsupported("warm wet active vapor")))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

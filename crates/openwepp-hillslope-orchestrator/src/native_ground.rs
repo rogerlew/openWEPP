@@ -8519,7 +8519,7 @@ mod tests {
         assert_eq!(
             wet_thermal_step_limit(&frozen, &p, &b, &forcing(272.0, 0.0), None, &frozen_rates)
                 .expect("frozen cold-soil dispatch"),
-            WetThermalSupport::Rejected
+            WetThermalSupport::NotApplicable
         );
         let cap = 1000.0 * 0.12 * p.litter_depth_m;
         let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / cap).cos());
@@ -9391,13 +9391,6 @@ mod tests {
             enthalpy: energy(LF * 0.0001 + (0.15 + CW * 0.0001) * (280.0 - TF)).expect("energy"),
             temperature: temp(280.0).expect("temperature"),
         };
-        assert!(matches!(
-            fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0),
-            Ok(FineOutcome::GuardFailure {
-                error: NativeGroundError::Unsupported("warm wet active vapor"),
-                ..
-            })
-        ));
         let mut cold_ice = dry;
         cold_ice.litter.liquid = mass(0.0).expect("liquid");
         cold_ice.litter.ice = mass(0.0001).expect("ice");
@@ -11253,14 +11246,13 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)] // Full independent closure, custody, and restart checks remain colocated.
     fn snow_exhaustion_reconciles_terminal_and_remaining_time() {
         for liquid in [0.1, 0.0, 0.06] {
             let (mut owner, mut cover, mut input) = exhaustion_fixture(0.1);
             input.receipt.mass = mass(liquid).expect("liquid");
             input.receipt.enthalpy = energy(333_600.0 * liquid).expect("material heat");
             input.receipt.pre_event_sublimation = mass(0.1 - liquid).expect("loss");
-            let original_owner = owner.clone();
-            let original_cover = cover.clone();
             let mut original = Some(input);
             if liquid == 0.0 {
                 owner
@@ -11269,15 +11261,47 @@ mod tests {
                 assert!(original.is_none());
                 assert_eq!(cover.next_clock().exact_start_seconds, 1800);
             } else {
-                assert!(matches!(
-                    owner.consume_snow_exhaustion(&mut cover, &mut original),
-                    Err(NativeGroundError::Unsupported("warm wet active vapor"))
-                ));
-            }
-            if liquid != 0.0 {
-                assert_eq!(owner, original_owner);
-                assert_eq!(cover, original_cover);
-                assert!(original.is_some());
+                let report = owner
+                    .consume_snow_exhaustion(&mut cover, &mut original)
+                    .expect("warm liquid exhaustion");
+                assert!(original.is_none());
+                assert_eq!(cover.fraction().get(), 0.0);
+                assert_eq!(cover.history().get(), 0.0);
+                assert_eq!(cover.next_clock().exact_start_seconds, 1800);
+                assert_eq!(report.intermediate_litter.total_water.as_kg_m2(), liquid);
+                let expected_h = 333_600.0 * liquid + 10.0;
+                assert_eq!(report.intermediate_litter.enthalpy.as_j_m2(), expected_h);
+                let final_state = owner.state();
+                let r = &report.remainder.receipt;
+                let l = &r.ledger;
+                let final_water = final_state.litter.liquid.as_kg_m2()
+                    + final_state.litter.ice.as_kg_m2()
+                    + final_state.soil[0].total_water.as_kg_m2();
+                let final_heat =
+                    final_state.litter.enthalpy.as_j_m2() + final_state.soil[0].enthalpy.as_j_m2();
+                let external = r.q_sw + r.q_lw - r.sensible + l.vapor_energy_in
+                    - l.vapor_energy_out
+                    - l.drain_energy_out;
+                assert!(
+                    (final_water - liquid - l.liquid_in - l.ice_in
+                        + l.liquid_out
+                        + l.ice_out
+                        + l.drain_mass_out)
+                        .abs()
+                        < 1e-9
+                );
+                assert!((final_heat - expected_h - external).abs() < 1e-6);
+                assert_eq!(report.remainder.poststate, *owner.state());
+                assert_eq!(
+                    owner.last_identity().expect("terminal cursor").interval_id,
+                    18
+                );
+                let bytes = owner.serialize_checkpoint().expect("checkpoint");
+                assert_eq!(
+                    NativeGroundConsumer::restore_checkpoint(parameters(), &bytes)
+                        .expect("restore"),
+                    owner
+                );
             }
             let (mut owner, mut cover, mut input) = exhaustion_fixture(0.1);
             input.receipt.mass = mass(liquid).expect("liquid");
@@ -11379,7 +11403,10 @@ mod tests {
             } else if case == 11 {
                 assert_eq!(err, NativeGroundError::Invalid("pretrial forcing domain"));
             } else if case == 12 {
-                assert_eq!(err, NativeGroundError::Unsupported("warm wet active vapor"));
+                assert_eq!(
+                    err,
+                    NativeGroundError::Numerical("fine thermal support exhaustion")
+                );
             } else if case == 13 {
                 assert!(matches!(err, NativeGroundError::Numerical(_)), "{err:?}");
             }
@@ -11984,16 +12011,60 @@ mod tests {
         initial.litter.temperature = temp(TF + 8.).expect("temperature");
         let mut owner =
             NativeGroundConsumer::new(parameters(), initial.clone()).expect("wet owner");
-        let original_owner = owner.clone();
-        let original_cover = cover.clone();
         let mut original = Some(input);
-        assert!(matches!(
-            owner.consume_snow_contact(&mut cover, &mut original),
-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
-        ));
-        assert_eq!(owner, original_owner);
-        assert_eq!(cover, original_cover);
-        assert!(original.is_some());
+        let result = owner
+            .consume_snow_contact(&mut cover, &mut original)
+            .expect("warm contact");
+        assert!(original.is_none());
+        assert_eq!(cover.fraction().get(), 0.0);
+        assert_eq!(cover.history().get(), 0.0);
+        assert_eq!(cover.next_clock().exact_start_seconds, 1800);
+        assert_eq!(result.terminal_mass.as_kg_m2(), 0.05);
+        assert_eq!(result.terminal_enthalpy.as_j_m2(), 16_680.0);
+        assert_eq!(result.snow_enthalpy.as_j_m2(), -336.0);
+        assert_eq!(result.paired_internal_heat.as_j_m2(), 17_016.0);
+        let post = owner.state();
+        let r = &result.remainder.receipt;
+        let l = &r.ledger;
+        let initial_water = initial.litter.total_water.as_kg_m2()
+            + initial
+                .soil
+                .iter()
+                .map(|layer| layer.total_water.as_kg_m2())
+                .sum::<f64>();
+        let post_water = post.litter.total_water.as_kg_m2()
+            + post
+                .soil
+                .iter()
+                .map(|layer| layer.total_water.as_kg_m2())
+                .sum::<f64>();
+        let initial_heat = initial.litter.enthalpy.as_j_m2()
+            + initial
+                .soil
+                .iter()
+                .map(|layer| layer.enthalpy.as_j_m2())
+                .sum::<f64>();
+        let post_heat = post.litter.enthalpy.as_j_m2()
+            + post
+                .soil
+                .iter()
+                .map(|layer| layer.enthalpy.as_j_m2())
+                .sum::<f64>();
+        let external = r.q_sw + r.q_lw - r.sensible + l.vapor_energy_in
+            - l.vapor_energy_out
+            - l.drain_energy_out;
+        assert!(
+            (post_water - initial_water - 0.05 - l.liquid_in - l.ice_in
+                + l.liquid_out
+                + l.ice_out
+                + l.drain_mass_out)
+                .abs()
+                < 1e-9
+        );
+        assert!(
+            (post_heat - initial_heat - result.snow_enthalpy.as_j_m2() - external).abs() < 1e-6
+        );
+        assert_eq!(owner.state(), &result.remainder.poststate);
         let (_, replacement_cover, replacement_input) = contact_fixture();
         cover = replacement_cover;
         input = replacement_input;

@@ -1,0 +1,84 @@
+warning: unreachable statement
+   --> crates/openwepp-runner/src/hillslope/tests03/rme.rs:787:9
+    |
+786 |         return;
+    |         ------ any code following this expression is unreachable
+787 |         assert_eq!((&ground, &current), (&initial, &cover));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+    |
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable statement
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11988:9
+      |
+11987 |         return;
+      |         ------ any code following this expression is unreachable
+11988 |         assert_eq!(owner, original_owner);
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+      |
+      = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11972:28
+      |
+11972 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            ----^^^^^
+      |                            |
+      |                            help: remove this `mut`
+      |
+      = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `original_owner`
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11982:13
+      |
+11982 |         let original_owner = owner.clone();
+      |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_original_owner`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `original_cover`
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11983:13
+      |
+11983 |         let original_cover = cover.clone();
+      |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_original_cover`
+
+warning: `openwepp-runner` (lib test) generated 1 warning
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 4 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID 033cfc06-7b2e-44f0-bd30-1d9d23b79efb with nextest profile: default
+    Starting 3 tests across 21 binaries (1480 tests skipped)
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 973 filtered out; finished in 0.01s
+
+  stderr ───
+    DIAGNOSTIC snow exhaustion liquid=0.1: Ok(NativeGroundSnowExhaustionReport { cover: SnowCoverCandidate { state: SnowCoverState { fraction: SnowFraction(0.0), history: SnowMassKgM2(0.0), prior_drainage: SnowMassKgM2(0.0), shape_exponent: 8.0, site: SnowCoverSiteIdentity { tile: 1, provider: 2, sigma_topo_m: 25.0 }, next_clock: SnowCoverClockIdentity { tile: 1, provider: 2, ordinal: 1, exact_start_seconds: 1800, exact_end_seconds: 3600 }, regime: SelectedNonlakeNonurban }, f_end: SnowFraction(0.0) }, intermediate_litter: NativeGroundLitter { total_water: AreaMass(0.1), capacity_state: Free, liquid: AreaMass(0.1), ice: AreaMass(0.0), enthalpy: AreaEnergy(33370.0), temperature: TemperatureKelvin(273.1529224384826) }, remainder: NativeGroundRunReport { receipt: NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: -0.02203022233726846, sensible: 0.5142986388269486, top_conduction: 0.007012671277750443, internal_conduction: [], top_litter_debit: 0.007012671277750443, top_soil_credit: -0.007012671277750443, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: 0.0, liquid_out: 0.0012777824240496768, rain_mass_in: 0.0, ice_in: 0.0, ice_out: 3.3186879155610326e-7, melt: 0.0, freeze: 0.00955401053525598, vapor_energy_in: 0.0, vapor_energy_out: 3622.9427896919306, liquid_energy_in: 0.0, liquid_energy_out: 3622.0020744153853, rain_energy_in: 0.0, ice_energy_in: 0.0, ice_energy_out: 0.9407152765449304, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 32 }, poststate: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.09872188570715876), capacity_state: Free, liquid: AreaMass(0.08916820704069434), ice: AreaMass(0.009553678666464421), enthalpy: AreaEnergy(29746.51386877563), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(0.0), enthalpy: AreaEnergy(0.007012671277750444), temperature: TemperatureKelvin(273.1500000637515) }] }, trace: [] }, terminal_mass: AreaMass(0.1), terminal_enthalpy: AreaEnergy(33360.0), q_unallocated: AreaEnergy(10.0) })
+    DIAGNOSTIC snow exhaustion liquid=0.06: Ok(NativeGroundSnowExhaustionReport { cover: SnowCoverCandidate { state: SnowCoverState { fraction: SnowFraction(0.0), history: SnowMassKgM2(0.0), prior_drainage: SnowMassKgM2(0.0), shape_exponent: 8.0, site: SnowCoverSiteIdentity { tile: 1, provider: 2, sigma_topo_m: 25.0 }, next_clock: SnowCoverClockIdentity { tile: 1, provider: 2, ordinal: 1, exact_start_seconds: 1800, exact_end_seconds: 3600 }, regime: SelectedNonlakeNonurban }, f_end: SnowFraction(0.0) }, intermediate_litter: NativeGroundLitter { total_water: AreaMass(0.06), capacity_state: Free, liquid: AreaMass(0.06), ice: AreaMass(0.0), enthalpy: AreaEnergy(20026.0), temperature: TemperatureKelvin(273.1530740098614) }, remainder: NativeGroundRunReport { receipt: NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: -0.0576981009040019, sensible: 1.346969380112244, top_conduction: 0.01836385110009944, internal_conduction: [], top_litter_debit: 0.01836385110009944, top_soil_credit: -0.01836385110009944, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: 0.0, liquid_out: 0.0004903856572451122, rain_mass_in: 0.0, ice_in: 0.0, ice_out: 2.638367858205888e-8, melt: 0.0, freeze: 0.003650936335809138, vapor_energy_in: 0.0, vapor_energy_out: 1390.1219855507811, liquid_energy_in: 0.0, liquid_energy_out: 1390.0471983754726, rain_energy_in: 0.0, ice_energy_in: 0.0, ice_energy_out: 0.07478717530870409, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 18 }, poststate: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.059509587959076286), capacity_state: Free, liquid: AreaMass(0.05585867800694575), ice: AreaMass(0.003650909952130535), enthalpy: AreaEnergy(18634.454983117103), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(0.0), enthalpy: AreaEnergy(0.01836385110009944), temperature: TemperatureKelvin(273.1500001669441) }] }, trace: [] }, terminal_mass: AreaMass(0.06), terminal_enthalpy: AreaEnergy(20016.0), q_unallocated: AreaEnergy(10.0) })
+
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 973 filtered out; finished in 0.01s
+
+  stderr ───
+    DIAGNOSTIC snow contact default: Ok(NativeGroundSnowContactReport { cover: SnowCoverCandidate { state: SnowCoverState { fraction: SnowFraction(0.0), history: SnowMassKgM2(0.0), prior_drainage: SnowMassKgM2(0.0), shape_exponent: 8.0, site: SnowCoverSiteIdentity { tile: 1, provider: 2, sigma_topo_m: 25.0 }, next_clock: SnowCoverClockIdentity { tile: 1, provider: 2, ordinal: 1, exact_start_seconds: 1800, exact_end_seconds: 3600 }, regime: SelectedNonlakeNonurban }, f_end: SnowFraction(0.0) }, intermediate_litter: NativeGroundLitter { total_water: AreaMass(0.175), capacity_state: Free, liquid: AreaMass(0.175), ice: AreaMass(0.0), enthalpy: AreaEnergy(69582.0), temperature: TemperatureKelvin(276.1466694755427) }, remainder: NativeGroundRunReport { receipt: NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: -397.3826980727063, sensible: 9195.23194753809, top_conduction: 124.00120901944219, internal_conduction: [], top_litter_debit: 124.00120901944219, top_soil_credit: -124.00120901944219, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: 0.0, liquid_out: 0.0060981944070231655, rain_mass_in: 0.0, ice_in: 0.0, ice_out: 3.6072962665826695e-5, melt: 0.0, freeze: 0.04157489555142496, vapor_energy_in: 0.0, vapor_energy_out: 17389.126955508113, liquid_energy_in: 0.0, liquid_energy_out: 17286.874535535564, rain_energy_in: 0.0, ice_energy_in: 0.0, ice_energy_out: 102.25241997255236, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 210 }, poststate: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.16886573263031104), capacity_state: Free, liquid: AreaMass(0.1273269100415519), ice: AreaMass(0.041538822588759156), enthalpy: AreaEnergy(42476.25718986171), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(0.0), enthalpy: AreaEnergy(124.00120901944231), temperature: TemperatureKelvin(273.1511272837183) }] }, trace: [] }, terminal_mass: AreaMass(0.05), terminal_enthalpy: AreaEnergy(16680.0), snow_enthalpy: AreaEnergy(-336.0), paired_internal_heat: AreaEnergy(17016.0) })
+
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::rme_june::snow_melt_june_event_and_rollback ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 395 filtered out; finished in 0.51s
+
+  stderr ───
+    DIAGNOSTIC June melt practical: Ok(NativeGroundSnowMeltReport { event_time_s: 0.15618622265198334, accepted_pairs: 2048, rejected_pairs: 1034, intermediate: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0010068667427342132), capacity_state: Free, liquid: AreaMass(0.0010068667427342132), ice: AreaMass(0.0), enthalpy: AreaEnergy(335.89074537613357), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(14.771471244819153), enthalpy: AreaEnergy(7954185.081325362), temperature: TemperatureKelvin(298.99989776302465) }, NativeGroundSoilLayer { total_water: AreaMass(15.99855055291679), enthalpy: AreaEnergy(8381082.7739366675), temperature: TemperatureKelvin(298.9997941100384) }, NativeGroundSoilLayer { total_water: AreaMass(31.645661352127934), enthalpy: AreaEnergy(14541340.580140114), temperature: TemperatureKelvin(289.80010131626955) }, NativeGroundSoilLayer { total_water: AreaMass(30.280453775735015), enthalpy: AreaEnergy(14096315.368582329), temperature: TemperatureKelvin(289.79999052148474) }, NativeGroundSoilLayer { total_water: AreaMass(63.92206372980854), enthalpy: AreaEnergy(28786353.31321999), temperature: TemperatureKelvin(288.2800007501419) }, NativeGroundSoilLayer { total_water: AreaMass(55.393488127895985), enthalpy: AreaEnergy(25145303.297917113), temperature: TemperatureKelvin(286.76000388796894) }, NativeGroundSoilLayer { total_water: AreaMass(54.437615640797276), enthalpy: AreaEnergy(24873138.47326561), temperature: TemperatureKelvin(286.759996416406) }, NativeGroundSoilLayer { total_water: AreaMass(30.91843826417368), enthalpy: AreaEnergy(15309358.463456651), temperature: TemperatureKelvin(285.753328319656) }, NativeGroundSoilLayer { total_water: AreaMass(35.380993491330344), enthalpy: AreaEnergy(16579005.58542342), temperature: TemperatureKelvin(283.740008325234) }, NativeGroundSoilLayer { total_water: AreaMass(36.213044096422365), enthalpy: AreaEnergy(17618987.08868777), temperature: TemperatureKelvin(283.74000000001337) }] }, receipt: NativeGroundSnowMeltReceipt { external_shortwave: AreaEnergy(52.08991143183736), external_longwave: AreaEnergy(8.031236760271733), external_sensible: AreaEnergy(244.00935552368406), external_vapor: AreaEnergy(19.790876136900135), top_conduction: AreaEnergy(-11.96936552343955), internal_litter_to_snow: AreaEnergy(333.521524344513), snow_shortwave: AreaEnergy(0.008907398025093976), snow_longwave: AreaEnergy(0.06956825746192849), condensation: AreaMass(6.86674273421322e-6), soil_faces: [AreaEnergy(-11.96936552343955), AreaEnergy(0.0002082932921121325), AreaEnergy(24.24497031466114), AreaEnergy(0.00011657046767749244), AreaEnergy(2.274253345180764), AreaEnergy(1.9042914810930271), AreaEnergy(5.490095303293919e-6), AreaEnergy(1.7675129349264938), AreaEnergy(3.754540034247851), AreaEnergy(6.983289064934319e-6)], melt_mass: AreaMass(0.001), melt_enthalpy: AreaEnergy(333.6) }, bare: NativeGroundRunReport { receipt: NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 600652.5167840823, q_lw: -176801.1387043701, sensible: 331423.9117085361, top_conduction: 16025.331803376135, internal_conduction: [40011.40087675438, 235915.95453780048, 12962.978505773912, 25540.476650368586, 21689.137788736356, 709.1386520273076, 20512.633329134533, 41690.96266205892, 878.1857906879843], top_litter_debit: 16025.331803376135, top_soil_credit: -16025.331803376135, internal_owner_debits: [40011.40087675438, 235915.95453780048, 12962.978505773912, 25540.476650368586, 21689.137788736356, 709.1386520273076, 20512.633329134533, 41690.96266205892, 878.1857906879843], internal_receiver_credits: [-40011.40087675438, -235915.95453780048, -12962.978505773912, -25540.476650368586, -21689.137788736356, -709.1386520273076, -20512.633329134533, -41690.96266205892, -878.1857906879843], soil_melt: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], soil_freeze: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ledger: NativeGroundLedger { liquid_in: 6.039335808975647e-5, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: 0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: 174.06178092134127, vapor_energy_out: 0.0, liquid_energy_in: 174.06178092134127, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: 0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 552 }, poststate: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0010672601008239694), capacity_state: Free, liquid: AreaMass(0.0010672601008239694), ice: AreaMass(0.0), enthalpy: AreaEnergy(76912.08709409778), temperature: TemperatureKelvin(302.5426127104926) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(14.771471244819153), enthalpy: AreaEnergy(7930199.012251997), temperature: TemperatureKelvin(298.79502303731334) }, NativeGroundSoilLayer { total_water: AreaMass(15.99855055291679), enthalpy: AreaEnergy(8185178.220275618), temperature: TemperatureKelvin(297.33614482404613) }, NativeGroundSoilLayer { total_water: AreaMass(31.645661352127934), enthalpy: AreaEnergy(14764293.556172132), temperature: TemperatureKelvin(290.7317944523664) }, NativeGroundSoilLayer { total_water: AreaMass(30.280453775735015), enthalpy: AreaEnergy(14083737.87043774), temperature: TemperatureKelvin(289.7475679891778) }, NativeGroundSoilLayer { total_water: AreaMass(63.92206372980854), enthalpy: AreaEnergy(28790204.65208163), temperature: TemperatureKelvin(288.2878097997317) }, NativeGroundSoilLayer { total_water: AreaMass(55.393488127895985), enthalpy: AreaEnergy(25166283.297053803), temperature: TemperatureKelvin(286.80283862280237) }, NativeGroundSoilLayer { total_water: AreaMass(54.437615640797276), enthalpy: AreaEnergy(24853334.978588462), temperature: TemperatureKelvin(286.7198451377521) }, NativeGroundSoilLayer { total_water: AreaMass(30.91843826417368), enthalpy: AreaEnergy(15288180.134123739), temperature: TemperatureKelvin(285.69989104702904) }, NativeGroundSoilLayer { total_water: AreaMass(35.380993491330344), enthalpy: AreaEnergy(16619818.362294773), temperature: TemperatureKelvin(283.8305058418646) }, NativeGroundSoilLayer { total_water: AreaMass(36.213044096422365), enthalpy: AreaEnergy(17619865.274478465), temperature: TemperatureKelvin(283.7416792086811) }] }, trace: [] } })
+    DIAGNOSTIC June melt constrained: Err(Numerical("nonadvancing support"))
+
+────────────
+     Summary [   0.530s] 3 tests run: 3 passed, 1480 skipped

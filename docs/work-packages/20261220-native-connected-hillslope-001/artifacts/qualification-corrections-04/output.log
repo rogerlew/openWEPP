@@ -1,0 +1,55 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-output)
+warning: unreachable statement
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11988:9
+      |
+11987 |         return;
+      |         ------ any code following this expression is unreachable
+11988 |         assert_eq!(owner, original_owner);
+      |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+      |
+      = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11972:28
+      |
+11972 |         let (_, mut cover, mut input) = contact_fixture();
+      |                            ----^^^^^
+      |                            |
+      |                            help: remove this `mut`
+      |
+      = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `original_owner`
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11982:13
+      |
+11982 |         let original_owner = owner.clone();
+      |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_original_owner`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `original_cover`
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:11983:13
+      |
+11983 |         let original_cover = cover.clone();
+      |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_original_cover`
+
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-runner)
+warning: unreachable statement
+   --> crates/openwepp-runner/src/hillslope/tests03/rme.rs:787:9
+    |
+786 |         return;
+    |         ------ any code following this expression is unreachable
+787 |         assert_eq!((&ground, &current), (&initial, &cover));
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+    |
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 4 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator --tests` to apply 3 suggestions)
+warning: `openwepp-runner` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.57s
+────────────
+ Nextest run ID 4a77d279-d7e2-49df-a1ca-57ea163d06e9 with nextest profile: default
+    Starting 3 tests across 21 binaries (1480 tests skipped)
+────────────
+     Summary [   0.540s] 3 tests run: 3 passed, 1480 skipped

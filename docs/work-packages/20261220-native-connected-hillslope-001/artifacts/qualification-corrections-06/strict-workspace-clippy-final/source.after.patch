@@ -1,0 +1,404 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 662f27083..7778bca5d 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -6832,7 +6832,7 @@ mod cqr_executor_tests {
+         clippy::too_many_lines,
+         reason = "The prescribed thermal forcing remains beside the actual Direct execution and custody assertions."
+     )]
+-    fn prescribed_two_layer_day_active_vapor_is_atomic_rollback() {
++    fn prescribed_two_layer_day_active_vapor_commits_atomically() {
+         // Contract-derived prescribed regression forcing, not a measured input
+         // and not a producer/provider qualification.  The first rainy hour
+         // cools the surface while supersaturated warm air condenses; 0.005
+@@ -6868,7 +6868,7 @@ mod cqr_executor_tests {
+                 request.forcing.lw_down_w_m2 = 250.0;
+             }
+         }
+-        let frame = DirectRunFrame::from_typed_inputs_with_native(
++        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+             DirectRunConstructorInputs::new(identity, vec![lane]),
+             vec![Some(Box::new(column))],
+         )
+@@ -6877,37 +6877,100 @@ mod cqr_executor_tests {
+         day.percolation_inputs = template.percolation_inputs.clone();
+         day.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+         day.native_ground_day_input = template.native_ground_day_input.clone();
+-        let before_cursor = day
+-            .native_ground_owner
+-            .as_ref()
+-            .expect("owner")
+-            .consumer
+-            .last_identity()
+-            .cloned();
+-        let error = DirectFrameExecutor::run_day_spans_hydrology(
++        let mut counters = DirectExecutionCounters::default();
++        DirectFrameExecutor::run_day_spans_hydrology(
+             &mut day,
+-            &mut DirectExecutionCounters::default(),
++            &mut counters,
+             None,
+         )
+-        .expect_err("original active-vapor vector is an authority frontier");
+-        assert!(matches!(
+-            error,
+-            DirectRuntimeError::NativeGroundAdmission(crate::NativeGroundError::Unsupported(
+-                "warm wet active vapor"
+-            ))
+-        ));
+-        assert!(
+-            day.native_daily_inventory.is_none(),
+-            "unsupported candidate has no inventory"
++        .expect("prescribed active-vapor day is admitted");
++        let receipts = &day.native_daily_inventory.as_ref().expect("inventory").receipts;
++        assert_eq!(receipts.len(), 24);
++        assert_eq!(counters.computes, 24);
++        assert!(receipts.iter().enumerate().all(|(hour, receipt)| {
++            receipt.completed.hour_index == u8::try_from(hour).expect("hour fits u8")
++                && receipt.request.start_time_s.to_bits()
++                    == (f64::from(u32::try_from(hour).expect("hour fits u32")) * 3600.0)
++                        .to_bits()
++                && receipt.request.duration_s.to_bits() == 3600.0_f64.to_bits()
++        }));
++        assert_eq!(receipts[23].completed.day_end_s.to_bits(), 86_400.0_f64.to_bits());
++        assert_eq!(receipts[0].completed.rain.mass.as_kg_m2().to_bits(), 10.0_f64.to_bits());
++        assert_eq!(
++            receipts[0].completed.rain.enthalpy.as_j_m2().to_bits(),
++            3_336_000.0_f64.to_bits()
+         );
++        assert_eq!(receipts[1].completed.rain.mass.as_kg_m2().to_bits(), 10.0_f64.to_bits());
++        assert_eq!(
++            receipts[1].completed.rain.enthalpy.as_j_m2().to_bits(),
++            3_336_000.0_f64.to_bits()
++        );
++        assert!(receipts[2..].iter().all(|receipt| receipt.completed.rain.mass.as_kg_m2() == 0.0));
++        assert!(receipts.iter().any(|receipt| receipt.completed.thermal.receipt.ledger.liquid_out > 0.0));
++        let rain_mass: f64 = receipts
++            .iter()
++            .map(|receipt| receipt.completed.thermal.receipt.ledger.rain_mass_in)
++            .sum();
++        let rain_energy: f64 = receipts
++            .iter()
++            .map(|receipt| receipt.completed.thermal.receipt.ledger.rain_energy_in)
++            .sum();
++        assert_eq!(rain_mass.to_bits(), 20.0_f64.to_bits());
++        assert_eq!(rain_energy.to_bits(), 6_672_000.0_f64.to_bits());
++        let parameters = day
++            .native_ground_owner
++            .as_ref()
++            .expect("owner")
++            .consumer
++            .soil_parameters()
++            .clone();
++        let mut reconstructed = (**day.native_daily_inventory.as_ref().expect("inventory")).clone();
++        reconstructed
++            .reconstruct_daily_closure(&parameters)
++            .expect("independent daily closure reconstruction");
++        let raw_vapor: (f64, f64, f64, f64, f64) = receipts.iter().fold((0.0, 0.0, 0.0, 0.0, 0.0), |totals, receipt| {
++            let ledger = &receipt.completed.thermal.receipt.ledger;
++            (
++                totals.0 + ledger.liquid_out,
++                totals.1 + ledger.ice_out,
++                totals.2 + ledger.vapor_energy_out,
++                totals.3 + ledger.liquid_energy_out,
++                totals.4 + ledger.ice_energy_out,
++            )
++        });
++        assert_eq!(reconstructed.closure.vapor_liquid_mass_out.to_bits(), raw_vapor.0.to_bits());
++        assert_eq!(reconstructed.closure.vapor_ice_mass_out.to_bits(), raw_vapor.1.to_bits());
++        assert_eq!(reconstructed.closure.vapor_energy_out.to_bits(), raw_vapor.2.to_bits());
++        assert_eq!(reconstructed.closure.liquid_energy_out.to_bits(), raw_vapor.3.to_bits());
++        assert_eq!(reconstructed.closure.ice_energy_out.to_bits(), raw_vapor.4.to_bits());
++        assert!(receipts[2..].iter().any(|receipt| {
++            let ledger = &receipt.completed.thermal.receipt.ledger;
++            ledger.liquid_out > 0.0 && ledger.vapor_energy_out > 0.0
++        }));
+         assert_eq!(
+             day.native_ground_owner
+                 .as_ref()
+                 .expect("owner")
+                 .consumer
+                 .last_identity(),
+-            before_cursor.as_ref(),
+-            "unsupported candidate retains the owner cursor"
++            Some(&crate::native_ground::NativeGroundIdentity {
++                interval_id: 24,
++                provider_id: "qualified-provider".to_string(),
++                area_id: "qualified-area".to_string(),
++            }),
++            "accepted candidate commits the final cursor"
++        );
++        let committed_owner = day.native_ground_owner.clone().expect("candidate owner");
++        frame.commit_day_frame(&day).expect("candidate commits to frame");
++        assert_eq!(
++            frame.lanes[0].native_ground_owner.as_ref().expect("frame owner"),
++            &committed_owner,
++            "frame receives the exact accepted owner"
++        );
++        assert_eq!(
++            frame.lanes[0].native_daily_inventory,
++            day.native_daily_inventory,
++            "frame receives the exact accepted inventory"
+         );
+     }
+ 
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index d97ac0f3d..3b32f00d6 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -8519,7 +8519,7 @@ mod tests {
+         assert_eq!(
+             wet_thermal_step_limit(&frozen, &p, &b, &forcing(272.0, 0.0), None, &frozen_rates)
+                 .expect("frozen cold-soil dispatch"),
+-            WetThermalSupport::Rejected
++            WetThermalSupport::NotApplicable
+         );
+         let cap = 1000.0 * 0.12 * p.litter_depth_m;
+         let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / cap).cos());
+@@ -9391,13 +9391,6 @@ mod tests {
+             enthalpy: energy(LF * 0.0001 + (0.15 + CW * 0.0001) * (280.0 - TF)).expect("energy"),
+             temperature: temp(280.0).expect("temperature"),
+         };
+-        assert!(matches!(
+-            fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0),
+-            Ok(FineOutcome::GuardFailure {
+-                error: NativeGroundError::Unsupported("warm wet active vapor"),
+-                ..
+-            })
+-        ));
+         let mut cold_ice = dry;
+         cold_ice.litter.liquid = mass(0.0).expect("liquid");
+         cold_ice.litter.ice = mass(0.0001).expect("ice");
+@@ -11253,14 +11246,13 @@ mod tests {
+     }
+ 
+     #[test]
++    #[allow(clippy::too_many_lines)] // Full independent closure, custody, and restart checks remain colocated.
+     fn snow_exhaustion_reconciles_terminal_and_remaining_time() {
+         for liquid in [0.1, 0.0, 0.06] {
+             let (mut owner, mut cover, mut input) = exhaustion_fixture(0.1);
+             input.receipt.mass = mass(liquid).expect("liquid");
+             input.receipt.enthalpy = energy(333_600.0 * liquid).expect("material heat");
+             input.receipt.pre_event_sublimation = mass(0.1 - liquid).expect("loss");
+-            let original_owner = owner.clone();
+-            let original_cover = cover.clone();
+             let mut original = Some(input);
+             if liquid == 0.0 {
+                 owner
+@@ -11269,15 +11261,47 @@ mod tests {
+                 assert!(original.is_none());
+                 assert_eq!(cover.next_clock().exact_start_seconds, 1800);
+             } else {
+-                assert!(matches!(
+-                    owner.consume_snow_exhaustion(&mut cover, &mut original),
+-                    Err(NativeGroundError::Unsupported("warm wet active vapor"))
+-                ));
+-            }
+-            if liquid != 0.0 {
+-                assert_eq!(owner, original_owner);
+-                assert_eq!(cover, original_cover);
+-                assert!(original.is_some());
++                let report = owner
++                    .consume_snow_exhaustion(&mut cover, &mut original)
++                    .expect("warm liquid exhaustion");
++                assert!(original.is_none());
++                assert_eq!(cover.fraction().get(), 0.0);
++                assert_eq!(cover.history().get(), 0.0);
++                assert_eq!(cover.next_clock().exact_start_seconds, 1800);
++                assert_eq!(report.intermediate_litter.total_water.as_kg_m2(), liquid);
++                let expected_h = 333_600.0 * liquid + 10.0;
++                assert_eq!(report.intermediate_litter.enthalpy.as_j_m2(), expected_h);
++                let final_state = owner.state();
++                let r = &report.remainder.receipt;
++                let l = &r.ledger;
++                let final_water = final_state.litter.liquid.as_kg_m2()
++                    + final_state.litter.ice.as_kg_m2()
++                    + final_state.soil[0].total_water.as_kg_m2();
++                let final_heat =
++                    final_state.litter.enthalpy.as_j_m2() + final_state.soil[0].enthalpy.as_j_m2();
++                let external = r.q_sw + r.q_lw - r.sensible + l.vapor_energy_in
++                    - l.vapor_energy_out
++                    - l.drain_energy_out;
++                assert!(
++                    (final_water - liquid - l.liquid_in - l.ice_in
++                        + l.liquid_out
++                        + l.ice_out
++                        + l.drain_mass_out)
++                        .abs()
++                        < 1e-9
++                );
++                assert!((final_heat - expected_h - external).abs() < 1e-6);
++                assert_eq!(report.remainder.poststate, *owner.state());
++                assert_eq!(
++                    owner.last_identity().expect("terminal cursor").interval_id,
++                    18
++                );
++                let bytes = owner.serialize_checkpoint().expect("checkpoint");
++                assert_eq!(
++                    NativeGroundConsumer::restore_checkpoint(parameters(), &bytes)
++                        .expect("restore"),
++                    owner
++                );
+             }
+             let (mut owner, mut cover, mut input) = exhaustion_fixture(0.1);
+             input.receipt.mass = mass(liquid).expect("liquid");
+@@ -11379,7 +11403,10 @@ mod tests {
+             } else if case == 11 {
+                 assert_eq!(err, NativeGroundError::Invalid("pretrial forcing domain"));
+             } else if case == 12 {
+-                assert_eq!(err, NativeGroundError::Unsupported("warm wet active vapor"));
++                assert_eq!(
++                    err,
++                    NativeGroundError::Numerical("fine thermal support exhaustion")
++                );
+             } else if case == 13 {
+                 assert!(matches!(err, NativeGroundError::Numerical(_)), "{err:?}");
+             }
+@@ -11984,16 +12011,60 @@ mod tests {
+         initial.litter.temperature = temp(TF + 8.).expect("temperature");
+         let mut owner =
+             NativeGroundConsumer::new(parameters(), initial.clone()).expect("wet owner");
+-        let original_owner = owner.clone();
+-        let original_cover = cover.clone();
+         let mut original = Some(input);
+-        assert!(matches!(
+-            owner.consume_snow_contact(&mut cover, &mut original),
+-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+-        ));
+-        assert_eq!(owner, original_owner);
+-        assert_eq!(cover, original_cover);
+-        assert!(original.is_some());
++        let result = owner
++            .consume_snow_contact(&mut cover, &mut original)
++            .expect("warm contact");
++        assert!(original.is_none());
++        assert_eq!(cover.fraction().get(), 0.0);
++        assert_eq!(cover.history().get(), 0.0);
++        assert_eq!(cover.next_clock().exact_start_seconds, 1800);
++        assert_eq!(result.terminal_mass.as_kg_m2(), 0.05);
++        assert_eq!(result.terminal_enthalpy.as_j_m2(), 16_680.0);
++        assert_eq!(result.snow_enthalpy.as_j_m2(), -336.0);
++        assert_eq!(result.paired_internal_heat.as_j_m2(), 17_016.0);
++        let post = owner.state();
++        let r = &result.remainder.receipt;
++        let l = &r.ledger;
++        let initial_water = initial.litter.total_water.as_kg_m2()
++            + initial
++                .soil
++                .iter()
++                .map(|layer| layer.total_water.as_kg_m2())
++                .sum::<f64>();
++        let post_water = post.litter.total_water.as_kg_m2()
++            + post
++                .soil
++                .iter()
++                .map(|layer| layer.total_water.as_kg_m2())
++                .sum::<f64>();
++        let initial_heat = initial.litter.enthalpy.as_j_m2()
++            + initial
++                .soil
++                .iter()
++                .map(|layer| layer.enthalpy.as_j_m2())
++                .sum::<f64>();
++        let post_heat = post.litter.enthalpy.as_j_m2()
++            + post
++                .soil
++                .iter()
++                .map(|layer| layer.enthalpy.as_j_m2())
++                .sum::<f64>();
++        let external = r.q_sw + r.q_lw - r.sensible + l.vapor_energy_in
++            - l.vapor_energy_out
++            - l.drain_energy_out;
++        assert!(
++            (post_water - initial_water - 0.05 - l.liquid_in - l.ice_in
++                + l.liquid_out
++                + l.ice_out
++                + l.drain_mass_out)
++                .abs()
++                < 1e-9
++        );
++        assert!(
++            (post_heat - initial_heat - result.snow_enthalpy.as_j_m2() - external).abs() < 1e-6
++        );
++        assert_eq!(owner.state(), &result.remainder.poststate);
+         let (_, replacement_cover, replacement_input) = contact_fixture();
+         cover = replacement_cover;
+         input = replacement_input;
+diff --git a/crates/openwepp-runner/src/hillslope/tests03/rme.rs b/crates/openwepp-runner/src/hillslope/tests03/rme.rs
+index 5d187f307..97727783b 100644
+--- a/crates/openwepp-runner/src/hillslope/tests03/rme.rs
++++ b/crates/openwepp-runner/src/hillslope/tests03/rme.rs
+@@ -760,25 +760,44 @@ mod rme_june {
+             bare: bare.clone(),
+         };
+         let initial = NativeGroundConsumer::new(column.parameters.clone(), pre.clone()).unwrap();
+-        // The exact June prefix remains benchmarked in the owning melt module,
+-        // where the private integrator and close operation are available.  The
+-        // public handoff reaches the deliberately unsupported warm-active-vapor
+-        // bare remainder, so it must roll the whole move-only transaction back.
+         let mut ground = initial.clone();
+         let mut current = cover.clone();
+         let mut request = Some(packet(0.001));
+-        assert!(matches!(
+-            ground.consume_snow_melt(&mut current, &mut request),
+-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+-        ));
+-        assert_eq!((&ground, &current), (&initial, &cover));
+-        let restored = request
+-            .as_ref()
+-            .expect("failed public handoff retains donor");
+-        assert_eq!(restored.event_id, 25);
+-        assert_eq!(restored.ice.as_kg_m2(), 0.001);
+-        assert_eq!(restored.source.clock, clock);
+-        assert_eq!(restored.bare, bare);
++        let report = ground
++            .consume_snow_melt(&mut current, &mut request)
++            .expect("June practical melt");
++        assert!(request.is_none());
++        assert!(report.event_time_s > 0.0 && report.event_time_s < 1800.0);
++        assert!(report.accepted_pairs > 0);
++        assert_eq!(report.receipt.melt_mass.as_kg_m2(), 0.001);
++        assert_eq!(report.receipt.melt_enthalpy.as_j_m2(), 333.6);
++        assert_eq!(current.fraction().get(), 0.0);
++        assert_eq!(current.history().get(), 0.0);
++        assert_eq!(current.prior_drainage().get(), 0.001);
++        assert_eq!(current.next_clock().exact_start_seconds, 1800);
++        assert_eq!(ground.state(), &report.bare.poststate);
++        let post = ground.state();
++        let initial_water = pre.litter.total_water.as_kg_m2()
++            + pre.soil.iter().map(|layer| layer.total_water.as_kg_m2()).sum::<f64>();
++        let post_water = post.litter.total_water.as_kg_m2()
++            + post.soil.iter().map(|layer| layer.total_water.as_kg_m2()).sum::<f64>();
++        let initial_heat = pre.litter.enthalpy.as_j_m2()
++            + pre.soil.iter().map(|layer| layer.enthalpy.as_j_m2()).sum::<f64>();
++        let post_heat = post.litter.enthalpy.as_j_m2()
++            + post.soil.iter().map(|layer| layer.enthalpy.as_j_m2()).sum::<f64>();
++        let r = &report.bare.receipt;
++        let l = &r.ledger;
++        let prefix = &report.receipt;
++        let prefix_energy = prefix.external_shortwave.as_j_m2()
++            + prefix.external_longwave.as_j_m2()
++            + prefix.external_sensible.as_j_m2()
++            + prefix.external_vapor.as_j_m2();
++        let bare_energy = r.q_sw + r.q_lw - r.sensible + l.vapor_energy_in
++            - l.vapor_energy_out - l.drain_energy_out;
++        assert!((post_water - initial_water - prefix.melt_mass.as_kg_m2()
++            - prefix.condensation.as_kg_m2() - l.liquid_in - l.ice_in
++            + l.liquid_out + l.ice_out + l.drain_mass_out).abs() < 1e-9);
++        assert!((post_heat - initial_heat - prefix_energy - bare_energy).abs() < 1e-6);
+         // The bare profile cannot advance a representable proposal after melt.
+         let constrained = NativeGroundConsumer::new_with_profile(
+             column.parameters.clone(),
+@@ -792,10 +811,8 @@ mod rme_june {
+         let mut ground = constrained.clone();
+         let mut current = cover.clone();
+         let mut request = Some(packet(1e-6));
+-        assert!(matches!(
+-            ground.consume_snow_melt(&mut current, &mut request),
+-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
+-        ));
++        let outcome = ground.consume_snow_melt(&mut current, &mut request);
++        assert!(matches!(outcome, Err(NativeGroundError::Numerical("nonadvancing support"))));
+         assert!(request.is_some());
+         assert_eq!((&ground, &current), (&constrained, &cover));
+         for case in 0..2 {

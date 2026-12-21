@@ -1,0 +1,131 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-connected-20261220/crates/openwepp-hillslope-orchestrator)
+error[E0422]: cannot find struct, variant or union type `NativeGroundClockIdentity` in module `crate::native_ground`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6944:41
+     |
+6944 |             Some(&crate::native_ground::NativeGroundClockIdentity {
+     |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+    ::: crates/openwepp-hillslope-orchestrator/src/native_ground.rs:481:1
+     |
+ 481 | pub struct NativeGroundIdentity {
+     | ------------------------------- similarly named struct `NativeGroundIdentity` defined here
+     |
+help: a struct with a similar name exists
+     |
+6944 -             Some(&crate::native_ground::NativeGroundClockIdentity {
+6944 +             Some(&crate::native_ground::NativeGroundIdentity {
+     |
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6891:45
+     |
+6891 |             receipt.completed.hour_index == hour
+     |                                             ^^^^ expected `u8`, found `usize`
+
+error[E0277]: can't compare `u8` with `usize`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6891:42
+     |
+6891 |             receipt.completed.hour_index == hour
+     |                                          ^^ no implementation for `u8 == usize`
+     |
+     = help: the trait `PartialEq<usize>` is not implemented for `u8`
+help: the following other types implement trait `PartialEq<Rhs>`
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1876:12
+     |
+     = note: `u8` implements `PartialEq`
+    ::: /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/cmp.rs:1900:5
+     |
+     = note: in this macro invocation
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.157/src/value/partial_eq.rs:76:13
+     |
+  76 |               impl PartialEq<Value> for $ty {
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `u8` implements `PartialEq<serde_json::Value>`
+...
+  97 | / partialeq_numeric! {
+  98 | |     eq_i64[i8 i16 i32 i64 isize]
+  99 | |     eq_u64[u8 u16 u32 u64 usize]
+ 100 | |     eq_f32[f32]
+ 101 | |     eq_f64[f64]
+ 102 | |     eq_bool[bool]
+ 103 | | }
+     | |_- in this macro invocation
+     = note: this error originates in the macro `partial_eq_impl` which comes from the expansion of the macro `partialeq_numeric` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0609]: no field `receipt` on type `NativeGroundCompletedHourly`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6900:65
+     |
+6900 |         assert!(receipts.iter().any(|receipt| receipt.completed.receipt.ledger.liquid_out > 0.0));
+     |                                                                 ^^^^^^^ unknown field
+     |
+help: one of the expressions' fields has a field of the same name
+     |
+6900 |         assert!(receipts.iter().any(|receipt| receipt.completed.thermal.receipt.ledger.liquid_out > 0.0));
+     |                                                                 ++++++++
+
+error[E0609]: no field `receipt` on type `NativeGroundCompletedHourly`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6903:46
+     |
+6903 |             .map(|receipt| receipt.completed.receipt.ledger.rain_mass_in)
+     |                                              ^^^^^^^ unknown field
+     |
+help: one of the expressions' fields has a field of the same name
+     |
+6903 |             .map(|receipt| receipt.completed.thermal.receipt.ledger.rain_mass_in)
+     |                                              ++++++++
+
+error[E0609]: no field `receipt` on type `NativeGroundCompletedHourly`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6907:46
+     |
+6907 |             .map(|receipt| receipt.completed.receipt.ledger.rain_energy_in)
+     |                                              ^^^^^^^ unknown field
+     |
+help: one of the expressions' fields has a field of the same name
+     |
+6907 |             .map(|receipt| receipt.completed.thermal.receipt.ledger.rain_energy_in)
+     |                                              ++++++++
+
+error[E0609]: no field `receipt` on type `NativeGroundCompletedHourly`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6923:45
+     |
+6923 |             let ledger = &receipt.completed.receipt.ledger;
+     |                                             ^^^^^^^ unknown field
+     |
+help: one of the expressions' fields has a field of the same name
+     |
+6923 |             let ledger = &receipt.completed.thermal.receipt.ledger;
+     |                                             ++++++++
+
+error[E0689]: can't call method `to_bits` on ambiguous numeric type `{float}`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6931:87
+     |
+6931 |         assert_eq!(reconstructed.closure.vapor_liquid_mass_out.to_bits(), raw_vapor.0.to_bits());
+     |                                                                                       ^^^^^^^
+
+error[E0689]: can't call method `to_bits` on ambiguous numeric type `{float}`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6932:84
+     |
+6932 |         assert_eq!(reconstructed.closure.vapor_ice_mass_out.to_bits(), raw_vapor.1.to_bits());
+     |                                                                                    ^^^^^^^
+
+error[E0689]: can't call method `to_bits` on ambiguous numeric type `{float}`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6933:82
+     |
+6933 |         assert_eq!(reconstructed.closure.vapor_energy_out.to_bits(), raw_vapor.2.to_bits());
+     |                                                                                  ^^^^^^^
+
+error[E0609]: no field `receipt` on type `NativeGroundCompletedHourly`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:6935:45
+     |
+6935 |             let ledger = &receipt.completed.receipt.ledger;
+     |                                             ^^^^^^^ unknown field
+     |
+help: one of the expressions' fields has a field of the same name
+     |
+6935 |             let ledger = &receipt.completed.thermal.receipt.ledger;
+     |                                             ++++++++
+
+Some errors have detailed explanations: E0277, E0308, E0422, E0609, E0689.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 11 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

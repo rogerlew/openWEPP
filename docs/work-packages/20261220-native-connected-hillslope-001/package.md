@@ -1525,3 +1525,132 @@ checks all other source/docs/inputs plus every authored artifact Python/shell
 path explicitly, while workspace formatting and strict lint remain unchanged.
 This corrects the recording driver's scope without normalizing historical
 receipts or waiving a source-format failure. Full qualification has not yet run.
+
+
+## Full qualification correction, 2026-12-21 11:37 UTC
+
+Ran: `artifacts/qualification-01` at clean commit
+`71c059a984f170cec99017981ca4ddf4d62fc1a4` completed all freeze checks without
+source/index/HEAD/driver changes. Full workspace correctness ran 3,195 tests in
+1,414.609 s: 3,188 passed, seven failed, 42 existing skips. This cut is NOT
+qualified. Admission, binding/units, anti-evasion, formatting, strict Clippy,
+doctests, auth11, constitutive, CLI consumers, assurance, placeholders, release
+build and default-feature checks passed. Cargo deny failed with precisely the
+same ten inherited findings; QA independently compared IDs, versions and
+categories and confirmed Cargo.lock/Cargo.toml/deny.toml unchanged from base.
+This remains FAIL (inherited, unchanged), under the already recorded package
+exception; it does not close adoption/release holds.
+
+Static: the original primary reviewer adjudicated the seven failures against
+Rev54. The full-day mixed rain/dry active-vapor expectation is superseded and
+must become a positive closure/custody regression with unchanged forcing.
+Frozen litter/cold soil remains NotApplicable, warm litter/cold soil Rejected.
+An obsolete thin warm localizer rejection is superseded by dedicated positive
+active-vapor localizer coverage. Snow exhaustion/contact/June melt invoke the
+ordinary bare remainder only after snow is proven absent; their old warm-vapor
+Unsupported expectations are superseded at that ownership boundary. Case12
+exhaustion now reports exact Numerical("fine thermal support exhaustion") and
+must retain full rollback. Other snow outcomes must first be captured and then
+asserted exactly, with complete closure/custody on success or full rollback on
+typed failure. No permissive either/or assertion or forcing alteration is
+accepted. The same reviewers will verify these corrections.
+
+At 11:37 UTC, 6.75 of the eight hours are consumed (no excluded waits;
+cumulative 80.5522 h plus previously unobserved publication time), leaving
+1.25 h. The hard stop remains 12:52 UTC. The sole implementer is correcting
+three test files; production physics, inputs and tolerances remain frozen.
+A clean full regression rerun, actual final reproduction, production push and
+fresh-checkout reproduction remain required.
+
+Storage pressure came from 133 redundant test-executable copies in the
+qualification scratch, about 47.15 GB. The exact failed-run executable is
+retained outside scratch at
+`/workdir/.cache/openwepp/connected-20261220-qualification-01-retained/native-test-binary`,
+SHA256 `74e72205a5dafb721a06f1d9a1473b0e3774fdc5d3cd91b52858c0fae72faef4`.
+Package ownership and retention are recorded beside it. Only byte-verified
+single-link copies are proposed for independently reviewed manifest-bound
+release after all run processes exit; source, outputs, fixtures and logs remain
+protected. No removal has occurred at this record point.
+
+
+Ran: the reviewed scratch-copy release completed at 11:44 UTC. Manifest
+`artifacts/qualification-copy-release-01/manifest.json` SHA256
+`395a9e548e3fa17f56279da550f7afb2b0cd022fac671de57dded5f46c55f60c`
+binds all 133 exact paths/stat identities and 4,500 protected entries. QA
+independently cleared that manifest. Execution held both host-heavy locks and
+the implementation target Cargo lock, checked all process cwd/exe/fd inode
+users with read-only privileged inspection before each cohort (no hits/errors),
+re-statted and rehashed every copy before individual unlink, and fsynced the
+journal and affected directories. No recursive removal or deduplication ran.
+All 4,500 protected entries and the retained exact executable passed after
+verification. The deletion journal SHA256 is
+`7c8cf9c497fa21d54b3d39a033161cb4f8afffae95b6586e16d0b7f8d31a4c33`.
+Available bytes rose from 21,684,142,080 at inventory to 68,836,192,256 after
+release. All test outputs, source, fixtures, logs and retained binaries remain.
+The retained failed-run executable remains package-owned through final
+correction-evidence review/disposition; the recorded exact copy is its recovery
+route. Focused correction validation may now resume.
+
+
+### Seven-hour reassessment, 11:52:01 UTC
+
+Elapsed 7.0003 h, excluded waits 0, cumulative 80.8025 h plus unobserved older
+publication time; remaining 0.9997 h. Hard stop remains 12:52 UTC. Functional
+probe02 evidence is unchanged. Full qualification found seven stale expectation
+failures, so production delivery is still NOT QUALIFIED. Captured correction
+attempt01 failed test compilation; attempt02 compiled and passed the full-day,
+frozen-route and localizer tests but failed two hidden-outcome assertions.
+An intervening direct run was not captured and is diagnostic only, not acceptance.
+Attempt03 exposed original .1 exhaustion/contact success but stopped at obsolete
+rollback assertions. Attempt04's temporary control flow passed but hid success
+output; it is diagnostic only. Attempt05 captured all outcomes with success
+output and stable source: .1/.06 exhaustion, default contact and practical June
+melt succeed; constrained June returns Numerical("nonadvancing support").
+Temporary diagnostic control flow is not acceptance and must be removed.
+
+The original writer stopped before applying the final assertion patch. An
+existing implementer now has sole source ownership for these three test files;
+the original primary reviewer continues independent verification. No production
+physics, fixture forcing or tolerance change is authorized by these corrections.
+A reverted accidental continuous-rain helper edit did not survive into the
+captured accepted fixture; the final diff must verify that helper unchanged.
+The remaining hour prioritizes complete final assertions, focused validation,
+clean full regression, actual final execution, production merge and a fresh
+checkout. No gate is waived and no time allowance is renewed.
+
+
+### Corrected regression cut, 12:00 UTC
+
+Ran: `qualification-corrections-06` passes all seven corrected tests (six
+orchestrator and one June runner), exit0, source stable. The original primary
+reviewer cleared the final three-file correction. Original snow exhaustion .1
+and .06, default contact and practical June success now retain independent
+kg/J closure and custody, cover/cursor/request and committed-state assertions.
+Constrained June asserts exact Numerical("nonadvancing support") with rollback;
+snow-exhaustion case12 asserts exact Numerical("fine thermal support exhaustion")
+with rollback. Direct full-day execution verifies the unchanged two-hour rain
+pulse, dry-hour active vapor, reconstructed directional totals and exact frame
+commit. The obsolete negative name became a positive commit name. Frozen/cold
+support dispatch and the localizer correction preserve their remaining vectors.
+No production code, numerical tolerances, forcing fixtures or continuous-rain
+helper changed. All temporary diagnostic early exits/prints are removed.
+
+The inherited writer incorrectly stopped at an internal target; a fresh sole
+implementer completed the assertions, with the same independent primary reviewer.
+QA reconciliation, strict lint and retained focused rollback controls precede
+clean source freeze. Next full qualification uses the documented exclusive
+16-thread override on this 16-logical-CPU host; membership, inputs and tolerances
+are unchanged. This is scheduling, not reduced validation. Compare the full
+3,195-test/42-skip inventory. Hard stop remains 12:52 UTC.
+
+
+Final corrected-cut captures are nested under `qualification-corrections-06`:
+`focused7-final` passes7/7 and `strict-workspace-clippy-final` passes strict
+workspace/all-target lint, both source-stable. Initial strict lint failed on
+new test float/cast comparisons and test length; retained diagnostics show the
+correction to exact bit comparisons, checked integer conversion and a scoped
+existing-test length rationale. The terminal diff is three test-only Rust paths.
+Unchanged late-failure/localizer controls retain first full-run coverage and
+will run again in full qualification; no additional focused control run is
+claimed. Source writer is stopped. Original primary/QA reviewers reconcile the
+terminal lint-only changes while the parent freezes the local commit.

@@ -6832,7 +6832,7 @@ mod cqr_executor_tests {
         clippy::too_many_lines,
         reason = "The prescribed thermal forcing remains beside the actual Direct execution and custody assertions."
     )]
-    fn prescribed_two_layer_day_active_vapor_is_atomic_rollback() {
+    fn prescribed_two_layer_day_active_vapor_commits_atomically() {
         // Contract-derived prescribed regression forcing, not a measured input
         // and not a producer/provider qualification.  The first rainy hour
         // cools the surface while supersaturated warm air condenses; 0.005
@@ -6868,7 +6868,7 @@ mod cqr_executor_tests {
                 request.forcing.lw_down_w_m2 = 250.0;
             }
         }
-        let frame = DirectRunFrame::from_typed_inputs_with_native(
+        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
             DirectRunConstructorInputs::new(identity, vec![lane]),
             vec![Some(Box::new(column))],
         )
@@ -6877,37 +6877,100 @@ mod cqr_executor_tests {
         day.percolation_inputs = template.percolation_inputs.clone();
         day.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
         day.native_ground_day_input = template.native_ground_day_input.clone();
-        let before_cursor = day
+        let mut counters = DirectExecutionCounters::default();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day,
+            &mut counters,
+            None,
+        )
+        .expect("prescribed active-vapor day is admitted");
+        let receipts = &day.native_daily_inventory.as_ref().expect("inventory").receipts;
+        assert_eq!(receipts.len(), 24);
+        assert_eq!(counters.computes, 24);
+        assert!(receipts.iter().enumerate().all(|(hour, receipt)| {
+            receipt.completed.hour_index == u8::try_from(hour).expect("hour fits u8")
+                && receipt.request.start_time_s.to_bits()
+                    == (f64::from(u32::try_from(hour).expect("hour fits u32")) * 3600.0)
+                        .to_bits()
+                && receipt.request.duration_s.to_bits() == 3600.0_f64.to_bits()
+        }));
+        assert_eq!(receipts[23].completed.day_end_s.to_bits(), 86_400.0_f64.to_bits());
+        assert_eq!(receipts[0].completed.rain.mass.as_kg_m2().to_bits(), 10.0_f64.to_bits());
+        assert_eq!(
+            receipts[0].completed.rain.enthalpy.as_j_m2().to_bits(),
+            3_336_000.0_f64.to_bits()
+        );
+        assert_eq!(receipts[1].completed.rain.mass.as_kg_m2().to_bits(), 10.0_f64.to_bits());
+        assert_eq!(
+            receipts[1].completed.rain.enthalpy.as_j_m2().to_bits(),
+            3_336_000.0_f64.to_bits()
+        );
+        assert!(receipts[2..].iter().all(|receipt| receipt.completed.rain.mass.as_kg_m2() == 0.0));
+        assert!(receipts.iter().any(|receipt| receipt.completed.thermal.receipt.ledger.liquid_out > 0.0));
+        let rain_mass: f64 = receipts
+            .iter()
+            .map(|receipt| receipt.completed.thermal.receipt.ledger.rain_mass_in)
+            .sum();
+        let rain_energy: f64 = receipts
+            .iter()
+            .map(|receipt| receipt.completed.thermal.receipt.ledger.rain_energy_in)
+            .sum();
+        assert_eq!(rain_mass.to_bits(), 20.0_f64.to_bits());
+        assert_eq!(rain_energy.to_bits(), 6_672_000.0_f64.to_bits());
+        let parameters = day
             .native_ground_owner
             .as_ref()
             .expect("owner")
             .consumer
-            .last_identity()
-            .cloned();
-        let error = DirectFrameExecutor::run_day_spans_hydrology(
-            &mut day,
-            &mut DirectExecutionCounters::default(),
-            None,
-        )
-        .expect_err("original active-vapor vector is an authority frontier");
-        assert!(matches!(
-            error,
-            DirectRuntimeError::NativeGroundAdmission(crate::NativeGroundError::Unsupported(
-                "warm wet active vapor"
-            ))
-        ));
-        assert!(
-            day.native_daily_inventory.is_none(),
-            "unsupported candidate has no inventory"
-        );
+            .soil_parameters()
+            .clone();
+        let mut reconstructed = (**day.native_daily_inventory.as_ref().expect("inventory")).clone();
+        reconstructed
+            .reconstruct_daily_closure(&parameters)
+            .expect("independent daily closure reconstruction");
+        let raw_vapor: (f64, f64, f64, f64, f64) = receipts.iter().fold((0.0, 0.0, 0.0, 0.0, 0.0), |totals, receipt| {
+            let ledger = &receipt.completed.thermal.receipt.ledger;
+            (
+                totals.0 + ledger.liquid_out,
+                totals.1 + ledger.ice_out,
+                totals.2 + ledger.vapor_energy_out,
+                totals.3 + ledger.liquid_energy_out,
+                totals.4 + ledger.ice_energy_out,
+            )
+        });
+        assert_eq!(reconstructed.closure.vapor_liquid_mass_out.to_bits(), raw_vapor.0.to_bits());
+        assert_eq!(reconstructed.closure.vapor_ice_mass_out.to_bits(), raw_vapor.1.to_bits());
+        assert_eq!(reconstructed.closure.vapor_energy_out.to_bits(), raw_vapor.2.to_bits());
+        assert_eq!(reconstructed.closure.liquid_energy_out.to_bits(), raw_vapor.3.to_bits());
+        assert_eq!(reconstructed.closure.ice_energy_out.to_bits(), raw_vapor.4.to_bits());
+        assert!(receipts[2..].iter().any(|receipt| {
+            let ledger = &receipt.completed.thermal.receipt.ledger;
+            ledger.liquid_out > 0.0 && ledger.vapor_energy_out > 0.0
+        }));
         assert_eq!(
             day.native_ground_owner
                 .as_ref()
                 .expect("owner")
                 .consumer
                 .last_identity(),
-            before_cursor.as_ref(),
-            "unsupported candidate retains the owner cursor"
+            Some(&crate::native_ground::NativeGroundIdentity {
+                interval_id: 24,
+                provider_id: "qualified-provider".to_string(),
+                area_id: "qualified-area".to_string(),
+            }),
+            "accepted candidate commits the final cursor"
+        );
+        let committed_owner = day.native_ground_owner.clone().expect("candidate owner");
+        frame.commit_day_frame(&day).expect("candidate commits to frame");
+        assert_eq!(
+            frame.lanes[0].native_ground_owner.as_ref().expect("frame owner"),
+            &committed_owner,
+            "frame receives the exact accepted owner"
+        );
+        assert_eq!(
+            frame.lanes[0].native_daily_inventory,
+            day.native_daily_inventory,
+            "frame receives the exact accepted inventory"
         );
     }
 

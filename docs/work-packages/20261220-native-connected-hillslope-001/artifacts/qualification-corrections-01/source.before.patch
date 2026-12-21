@@ -1,0 +1,173 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 662f27083..a0599d75d 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -6868,7 +6868,7 @@ mod cqr_executor_tests {
+                 request.forcing.lw_down_w_m2 = 250.0;
+             }
+         }
+-        let frame = DirectRunFrame::from_typed_inputs_with_native(
++        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+             DirectRunConstructorInputs::new(identity, vec![lane]),
+             vec![Some(Box::new(column))],
+         )
+@@ -6877,37 +6877,88 @@ mod cqr_executor_tests {
+         day.percolation_inputs = template.percolation_inputs.clone();
+         day.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+         day.native_ground_day_input = template.native_ground_day_input.clone();
+-        let before_cursor = day
++        let mut counters = DirectExecutionCounters::default();
++        DirectFrameExecutor::run_day_spans_hydrology(
++            &mut day,
++            &mut counters,
++            None,
++        )
++        .expect("prescribed active-vapor day is admitted");
++        let receipts = &day.native_daily_inventory.as_ref().expect("inventory").receipts;
++        assert_eq!(receipts.len(), 24);
++        assert_eq!(counters.computes, 24);
++        assert!(receipts.iter().enumerate().all(|(hour, receipt)| {
++            receipt.completed.hour_index == hour
++                && receipt.completed.day_start_s.to_bits() == (hour as f64 * 3600.0).to_bits()
++                && receipt.completed.day_end_s.to_bits() == ((hour as f64 + 1.0) * 3600.0).to_bits()
++        }));
++        assert_eq!(receipts[23].completed.day_end_s.to_bits(), 86_400.0_f64.to_bits());
++        assert_eq!(receipts[0].completed.rain.mass.as_kg_m2(), 10.0);
++        assert_eq!(receipts[0].completed.rain.enthalpy.as_j_m2(), 3_336_000.0);
++        assert_eq!(receipts[1].completed.rain.mass.as_kg_m2(), 10.0);
++        assert!(receipts[2..].iter().all(|receipt| receipt.completed.rain.mass.as_kg_m2() == 0.0));
++        assert!(receipts.iter().any(|receipt| receipt.completed.receipt.ledger.liquid_out > 0.0));
++        let rain_mass: f64 = receipts
++            .iter()
++            .map(|receipt| receipt.completed.receipt.ledger.rain_mass_in)
++            .sum();
++        let rain_energy: f64 = receipts
++            .iter()
++            .map(|receipt| receipt.completed.receipt.ledger.rain_energy_in)
++            .sum();
++        assert_eq!(rain_mass, 20.0);
++        assert_eq!(rain_energy, 6_672_000.0);
++        let parameters = day
+             .native_ground_owner
+             .as_ref()
+             .expect("owner")
+             .consumer
+-            .last_identity()
+-            .cloned();
+-        let error = DirectFrameExecutor::run_day_spans_hydrology(
+-            &mut day,
+-            &mut DirectExecutionCounters::default(),
+-            None,
+-        )
+-        .expect_err("original active-vapor vector is an authority frontier");
+-        assert!(matches!(
+-            error,
+-            DirectRuntimeError::NativeGroundAdmission(crate::NativeGroundError::Unsupported(
+-                "warm wet active vapor"
+-            ))
+-        ));
+-        assert!(
+-            day.native_daily_inventory.is_none(),
+-            "unsupported candidate has no inventory"
+-        );
++            .soil_parameters()
++            .clone();
++        let mut reconstructed = (**day.native_daily_inventory.as_ref().expect("inventory")).clone();
++        reconstructed
++            .reconstruct_daily_closure(&parameters)
++            .expect("independent daily closure reconstruction");
++        let raw_vapor = receipts.iter().fold((0.0, 0.0, 0.0, 0.0), |totals, receipt| {
++            let ledger = &receipt.completed.receipt.ledger;
++            (
++                totals.0 + ledger.liquid_out,
++                totals.1 + ledger.ice_out,
++                totals.2 + ledger.vapor_energy_out,
++                totals.3 + ledger.liquid_energy_out + ledger.ice_energy_out,
++            )
++        });
++        assert_eq!(reconstructed.closure.vapor_liquid_mass_out.to_bits(), raw_vapor.0.to_bits());
++        assert_eq!(reconstructed.closure.vapor_ice_mass_out.to_bits(), raw_vapor.1.to_bits());
++        assert_eq!(reconstructed.closure.vapor_energy_out.to_bits(), raw_vapor.2.to_bits());
++        assert!(receipts[2..].iter().any(|receipt| {
++            let ledger = &receipt.completed.receipt.ledger;
++            ledger.liquid_out > 0.0 && ledger.vapor_energy_out > 0.0
++        }));
+         assert_eq!(
+             day.native_ground_owner
+                 .as_ref()
+                 .expect("owner")
+                 .consumer
+                 .last_identity(),
+-            before_cursor.as_ref(),
+-            "unsupported candidate retains the owner cursor"
++            Some(&crate::native_ground::NativeGroundClockIdentity {
++                interval_id: 24,
++                provider_id: "qualified-provider".to_string(),
++                area_id: "qualified-area".to_string(),
++            }),
++            "accepted candidate commits the final cursor"
++        );
++        let committed_owner = day.native_ground_owner.clone().expect("candidate owner");
++        frame.commit_day_frame(&day).expect("candidate commits to frame");
++        assert_eq!(
++            frame.lanes[0].native_ground_owner.as_ref().expect("frame owner"),
++            &committed_owner,
++            "frame receives the exact accepted owner"
++        );
++        assert_eq!(
++            frame.lanes[0].native_daily_inventory,
++            day.native_daily_inventory,
++            "frame receives the exact accepted inventory"
+         );
+     }
+ 
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index d97ac0f3d..d1ce4cd6c 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -8519,7 +8519,7 @@ mod tests {
+         assert_eq!(
+             wet_thermal_step_limit(&frozen, &p, &b, &forcing(272.0, 0.0), None, &frozen_rates)
+                 .expect("frozen cold-soil dispatch"),
+-            WetThermalSupport::Rejected
++            WetThermalSupport::NotApplicable
+         );
+         let cap = 1000.0 * 0.12 * p.litter_depth_m;
+         let a = 0.5 * (1.0 - (std::f64::consts::PI * 0.2 / cap).cos());
+@@ -9391,13 +9391,6 @@ mod tests {
+             enthalpy: energy(LF * 0.0001 + (0.15 + CW * 0.0001) * (280.0 - TF)).expect("energy"),
+             temperature: temp(280.0).expect("temperature"),
+         };
+-        assert!(matches!(
+-            fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0),
+-            Ok(FineOutcome::GuardFailure {
+-                error: NativeGroundError::Unsupported("warm wet active vapor"),
+-                ..
+-            })
+-        ));
+         let mut cold_ice = dry;
+         cold_ice.litter.liquid = mass(0.0).expect("liquid");
+         cold_ice.litter.ice = mass(0.0001).expect("ice");
+@@ -11271,7 +11264,9 @@ mod tests {
+             } else {
+                 assert!(matches!(
+                     owner.consume_snow_exhaustion(&mut cover, &mut original),
+-                    Err(NativeGroundError::Unsupported("warm wet active vapor"))
++                    Err(NativeGroundError::Numerical(
++                        "fine thermal support exhaustion"
++                    ))
+                 ));
+             }
+             if liquid != 0.0 {
+@@ -11379,7 +11374,10 @@ mod tests {
+             } else if case == 11 {
+                 assert_eq!(err, NativeGroundError::Invalid("pretrial forcing domain"));
+             } else if case == 12 {
+-                assert_eq!(err, NativeGroundError::Unsupported("warm wet active vapor"));
++                assert_eq!(
++                    err,
++                    NativeGroundError::Numerical("fine thermal support exhaustion")
++                );
+             } else if case == 13 {
+                 assert!(matches!(err, NativeGroundError::Numerical(_)), "{err:?}");
+             }

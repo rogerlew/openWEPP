@@ -760,25 +760,44 @@ mod rme_june {
             bare: bare.clone(),
         };
         let initial = NativeGroundConsumer::new(column.parameters.clone(), pre.clone()).unwrap();
-        // The exact June prefix remains benchmarked in the owning melt module,
-        // where the private integrator and close operation are available.  The
-        // public handoff reaches the deliberately unsupported warm-active-vapor
-        // bare remainder, so it must roll the whole move-only transaction back.
         let mut ground = initial.clone();
         let mut current = cover.clone();
         let mut request = Some(packet(0.001));
-        assert!(matches!(
-            ground.consume_snow_melt(&mut current, &mut request),
-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
-        ));
-        assert_eq!((&ground, &current), (&initial, &cover));
-        let restored = request
-            .as_ref()
-            .expect("failed public handoff retains donor");
-        assert_eq!(restored.event_id, 25);
-        assert_eq!(restored.ice.as_kg_m2(), 0.001);
-        assert_eq!(restored.source.clock, clock);
-        assert_eq!(restored.bare, bare);
+        let report = ground
+            .consume_snow_melt(&mut current, &mut request)
+            .expect("June practical melt");
+        assert!(request.is_none());
+        assert!(report.event_time_s > 0.0 && report.event_time_s < 1800.0);
+        assert!(report.accepted_pairs > 0);
+        assert_eq!(report.receipt.melt_mass.as_kg_m2(), 0.001);
+        assert_eq!(report.receipt.melt_enthalpy.as_j_m2(), 333.6);
+        assert_eq!(current.fraction().get(), 0.0);
+        assert_eq!(current.history().get(), 0.0);
+        assert_eq!(current.prior_drainage().get(), 0.001);
+        assert_eq!(current.next_clock().exact_start_seconds, 1800);
+        assert_eq!(ground.state(), &report.bare.poststate);
+        let post = ground.state();
+        let initial_water = pre.litter.total_water.as_kg_m2()
+            + pre.soil.iter().map(|layer| layer.total_water.as_kg_m2()).sum::<f64>();
+        let post_water = post.litter.total_water.as_kg_m2()
+            + post.soil.iter().map(|layer| layer.total_water.as_kg_m2()).sum::<f64>();
+        let initial_heat = pre.litter.enthalpy.as_j_m2()
+            + pre.soil.iter().map(|layer| layer.enthalpy.as_j_m2()).sum::<f64>();
+        let post_heat = post.litter.enthalpy.as_j_m2()
+            + post.soil.iter().map(|layer| layer.enthalpy.as_j_m2()).sum::<f64>();
+        let r = &report.bare.receipt;
+        let l = &r.ledger;
+        let prefix = &report.receipt;
+        let prefix_energy = prefix.external_shortwave.as_j_m2()
+            + prefix.external_longwave.as_j_m2()
+            + prefix.external_sensible.as_j_m2()
+            + prefix.external_vapor.as_j_m2();
+        let bare_energy = r.q_sw + r.q_lw - r.sensible + l.vapor_energy_in
+            - l.vapor_energy_out - l.drain_energy_out;
+        assert!((post_water - initial_water - prefix.melt_mass.as_kg_m2()
+            - prefix.condensation.as_kg_m2() - l.liquid_in - l.ice_in
+            + l.liquid_out + l.ice_out + l.drain_mass_out).abs() < 1e-9);
+        assert!((post_heat - initial_heat - prefix_energy - bare_energy).abs() < 1e-6);
         // The bare profile cannot advance a representable proposal after melt.
         let constrained = NativeGroundConsumer::new_with_profile(
             column.parameters.clone(),
@@ -792,10 +811,8 @@ mod rme_june {
         let mut ground = constrained.clone();
         let mut current = cover.clone();
         let mut request = Some(packet(1e-6));
-        assert!(matches!(
-            ground.consume_snow_melt(&mut current, &mut request),
-            Err(NativeGroundError::Unsupported("warm wet active vapor"))
-        ));
+        let outcome = ground.consume_snow_melt(&mut current, &mut request);
+        assert!(matches!(outcome, Err(NativeGroundError::Numerical("nonadvancing support"))));
         assert!(request.is_some());
         assert_eq!((&ground, &current), (&constrained, &cover));
         for case in 0..2 {
