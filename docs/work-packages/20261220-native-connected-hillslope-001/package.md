@@ -1515,3 +1515,13 @@ measurement is complete. No deletion or OS policy change is proposed. Retain
 all frozen executables/source/evidence and the package Nix pin through delivery.
 Use short /workdir scratch for qualification; monitor capacity after building.
 Dry-run push succeeded with main unchanged (`artifacts/push-access-dry-run.log`).
+
+The local candidate commit is `67cd905a5636622f40642004e9b1de2ae481614c`.
+Staged whitespace diagnostics flagged preserved raw compiler output and patch
+context, not authored source. The original raw bytes are retained; the complete
+diagnostic and path classification are in `raw-evidence-whitespace-diagnostic.*`.
+The authored-source check excluding raw artifacts passes. Qualification now
+checks all other source/docs/inputs plus every authored artifact Python/shell
+path explicitly, while workspace formatting and strict lint remain unchanged.
+This corrects the recording driver's scope without normalizing historical
+receipts or waiving a source-format failure. Full qualification has not yet run.

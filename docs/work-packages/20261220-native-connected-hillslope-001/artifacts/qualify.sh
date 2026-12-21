@@ -48,7 +48,9 @@ check() {
  tail -3 "$out/$label.log"
  if [ "$rc" -ne 0 ]; then failed=1; fi
 }
-check whitespace git diff --check "$base"
+# Preserve exact raw logs and patch context, including their original spaces.
+check whitespace git diff --check "$base" -- . ':(exclude)docs/work-packages/20261220-native-connected-hillslope-001/artifacts'
+check driver-whitespace git diff --check "$base" -- 'docs/work-packages/20261220-native-connected-hillslope-001/artifacts/*.py' 'docs/work-packages/20261220-native-connected-hillslope-001/artifacts/*.sh'
 check python-imports .venv/bin/python -c 'import numpy,pandas,pyarrow,dateutil,six; print(numpy.__version__,pandas.__version__,pyarrow.__version__)'
 check admission bash tools/release/check_science_contract_admission.sh --base-ref "$base" --worktree
 while IFS= read -r contract; do
