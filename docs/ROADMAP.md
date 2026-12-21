@@ -58,12 +58,13 @@ records81.5681 cumulative active hours plus unobserved older publication time.
    Public balances, connected restart, fault recovery and full regression pass.
    Source f52da890e was delivered via e3aad2baf and reproduced in a fresh checkout;
    all20 compared daily files match exactly. The bounded functional increment is complete.
-2. Use the integrated result to scope remaining management, routing and
-   consumer gaps. Resolve the ten dependency findings before adoption.
+2. Execute the [native watershed handoff ExecPlan](work-packages/20261221-native-watershed-handoff-001/package.md)
+   when commissioned. Preserve the connected control and require a separate
+   positive runoff event to prove PASS generation and channel outlet response.
 3. Retain refreeze, exact-boundary, wider forcing and cover qualification
    for affected domains. Reopen snow work on a demonstrated required gap.
    Resolve admission and the ten dependency findings before adoption.
-4. Produce and route watershed PASS. Require independent release validation
+4. Require independent release validation
    before switching the proven domain. Retain the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
 
 ### Original recovery decision

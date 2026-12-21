@@ -3,11 +3,12 @@
 Status authority for new or resumed work is the named package record. This
 reset-era locator overrides older queue text in the historical catalog; it does
 not rewrite historical outcomes. Start with the
-[connected hillslope ExecPlan](20261220-native-connected-hillslope-001/package.md)
+[native watershed handoff ExecPlan](20261221-native-watershed-handoff-001/package.md)
 and [roadmap](../ROADMAP.md#functional-model-recovery).
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
+| Native watershed handoff | [next ExecPlan](20261221-native-watershed-handoff-001/package.md) | Proposed. Route real native PASS output through a receiving channel and verify outlet response. |
 | Connected native hillslope | [qualified delivery](20261220-native-connected-hillslope-001/package.md) | COMPLETE within the commissioned eight-hour ceiling. Source f52da890e merged via e3aad2baf and reproduced from a fresh checkout. Dependency/default adoption holds remain open. |
 | Vegetated native hillslope | [qualified delivery](20261218-native-vegetated-hillslope-001/package.md) | COMPLETE. All four findings closed. Source f254e8134 merged and reproduced. Dependency and default adoption remain open. |
 | Cold snow depletion and continuation | [qualified delivery](20261218-native-snow-bare-return-001/package.md) | PASS for the modeled 96-clock job through bare return and V4 restart. Source and evidence published. |
