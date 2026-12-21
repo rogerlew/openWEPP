@@ -2712,3 +2712,213 @@ Bounded verdict: **ACCEPT STATICALLY** checkpoint 23 findings 1--4, 7 and 9 in
 this immutable transaction/source-lineage cut. Finding 8 and all named
 ordinary-counter/process-loss/replacement and terminal evidence remain HOLD.
 No prior accepted source-reader or transaction-order slice is reopened.
+
+------------------------------------------------------------------------
+Implementation checkpoint 29 — final radiation/counter controls
+UTC: 2026-12-21
+
+Reviewed identity and limits
+
+Static: inspected the retained `radiation-controls-r1` receipt, raw logs and
+source delta, then verified the frozen reset source identities directly:
+
+- `supplied_native_runfile.rs` SHA-256
+  `69e11c1664e42c01a473d6605cd0ae8900c85732e02dcb5b8050df504d39485f`;
+- `supplied_native_publication.rs` SHA-256
+  `d6861f4457320994f9de0c1e6e5f1157371685c0873af46551660e327dd6707c`.
+
+Scope is checkpoint 23 finding 8 plus the focused actual-entry,
+post-validation replacement, real-field mutation and ordinary process-loss
+controls. Checkpoints 26--28 and all earlier accepted reader/transaction slices
+are reused unchanged. This is not full regression, clean CLI, source-merge or
+terminal package qualification.
+
+Ran: no reviewer build or test. Retained evidence inspected independently:
+
+- focused V2 final-fault/source-mutation/replacement/retry test passed 1/1 in
+  65.11 s;
+- focused V3 downgrade/replacement/retry test passed 1/1 in 61.62 s;
+- `v5_json_bits_eq_distinguishes_positive_and_negative_zero` passed 1/1;
+- V3 fresh-process loss/retry test passed 1/1 in 17.49 s, with abort receipt
+  `native_ground=48`, `generic_cold_clock=0`,
+  `hourly_soil_transport=48` and plain retry receipt `0/0/0`;
+- an earlier V2 fresh-process loss/retry test passed 1/1 in 18.187 s
+  (nextest run `ea489dc9-6840-488d-9983-7381197b5cfb`), with abort receipt
+  `native_ground=95`, `generic_cold_clock=1`,
+  `hourly_soil_transport=48` and plain retry receipt `0/0/0`. This is valid
+  corroborating execution evidence, but its exact-source binding is limited as
+  described below;
+- the final formatting invocation and scoped strict runner/orchestrator/output
+  Clippy completed successfully. The preserved earlier formatting diff and
+  focused-test failures precede the final green invocations and document
+  test-construction correction, not a failure of the reviewed frozen source.
+
+Findings
+
+No new production-correctness blocker in this bounded cut.
+
+Accepted corrections and evidence
+
+- All three V2 result-shape renderers now map failures through
+  `sink_commit_wire(error, "supplied_native_v2")`
+  (`supplied_native_runfile.rs:2415-2424`). The focused negative assertions
+  destructure the typed `SuppliedNativeGroundAdmissionError::SinkCommit` and
+  require `field == "supplied_native_v2.sink_commit"` plus source-specific
+  semantic detail (`:5675-5697`). This closes checkpoint 23 finding 8 without
+  changing the inherited compatibility `Display` prefixes in `errors.rs`.
+- The V2 mutation controls operate on members that actually exist in the
+  frozen R3 outputs: flat day-1 forcing and `thermal_interval_id`, and tagged
+  day-2 clock 47 radiation. The radiation control proves the expected closed
+  shape and exact positive carried-fraction/effective-cosine bits, then tests an
+  adjacent-bit mutation for each and a real `clock_sw_w_m2` `+0.0 -> -0.0`
+  mutation (`:5544-5669`). Each sink is coherently rehashed into its proper
+  daily manifest, must reach the typed fresh-source error rather than grammar
+  rejection, records zero actual physical entries, leaves the final manifest
+  absent, and preserves the complete lane filename/byte map (`:5670-5717`).
+  The separate bit-predicate test in
+  `supplied_native_publication.rs:10804-10812` directly confirms signed-zero
+  inequality. No fictitious physical zero-cosine trace is claimed.
+- The post-validation replacement hook is entirely `#[cfg(test)]`, mutates the
+  first retained logical output immediately before the production retained-map
+  recheck, and the V2 and V3 controls require `completed_set` rejection, zero
+  actual entries, absent final manifest, and the exact expected changed daily
+  map before restoration (`supplied_native_runfile.rs:2902-2927`,
+  `:3372-3382`, `:5729-5764`, `:5847-5893`). This executes the byte-stability
+  guard accepted statically at checkpoint 28 rather than merely rechecking
+  after manifest assembly.
+- The counters are attached at the actual native-ground, generic-cold-clock and
+  hourly-transport entrypoints, not runner packet dispatch. Their module and
+  record calls are gated by the opt-in `test-instrumentation` feature; the
+  runner enables that feature only as a dev dependency. The process-abort hook
+  and all runner observations are additionally `#[cfg(test)]`, so ordinary and
+  release builds do not carry this observation behavior
+  (`openwepp-hillslope-orchestrator/src/lib.rs:15-58`,
+  `native_ground.rs:6887-6888`, `native_ground/hourly_transport.rs:218-219`,
+  `native_ground/resolved/solver.rs:2100-2101`,
+  `openwepp-runner/Cargo.toml:55-57`).
+- The V2 final-fault run reaches real cold/native entries (95/1/48) before the
+  injected final failure; every coherent source mutation, replacement,
+  ordinary final-only retry and exact repeat reports 0/0/0 in both stage- and
+  install-fault arms. The V3 run analogously reaches 48/0/48 before each final
+  failure and reports 0/0/0 for downgrade, replacement and both final-only
+  retries. Thus the evidence distinguishes zero physical replay from merely
+  skipped legacy runner instrumentation.
+- The V3 fresh child process aborts after all daily commits and the immutable
+  runfile/supplied snapshot recheck but before final-manifest creation
+  (`supplied_native_runfile.rs:1755-1774`, `:2928-2945`). A second plain child
+  process reconstructs the final manifest with 0/0/0 physical entries and
+  byte-identical committed day pairs (`:5915-5995`). This is genuine process
+  loss/re-entry evidence for the common ordinary V3 path, not an in-process
+  retry claim.
+
+Residual risk and missing evidence
+
+- The analogous V2 fresh-process test is present in frozen source and its
+  earlier retained log proves the expected fresh-process behavior (95/1/48
+  before loss, 0/0/0 on retry). It cannot, however, be promoted to exact-source
+  evidence for the current freeze: the nearest retained
+  `ordinary-final-complete-r1/initial-tested-envelope.patch` (SHA-256
+  `7611a7cf9fa981490f327b6c5e0b0bed52dc101826cfdce84070dddb86851e39`,
+  recorded immediately after that log) does not contain the V2 fresh-process
+  test, and the older `final-assigned-envelope.patch` does not contain it
+  either. The current test body is statically correct, but no retained artifact
+  independently proves byte identity with the body compiled for that earlier
+  run. The planned exact-source terminal full suite is sufficient to close
+  this custody gap; no duplicate focused rerun is required.
+- The retained fresh-process test invokes the actual ordinary execution path in
+  a fresh libtest process, not the packaged CLI binary. Independent clean CLI,
+  exact-source merge qualification, full matrix/regression, protected controls
+  and final source identity remain terminal obligations.
+- These counters prove entry-call absence, not arbitrary external historical
+  authenticity. That limit is consistent with the accepted semantic-custody
+  authority and must not be overstated in the package verdict.
+
+Bounded verdict: **ACCEPT** checkpoint 23 finding 8 and the focused V2/V3
+source-mutation, retained-byte replacement and zero-entry controls. Accept the
+V3 process-loss zero-replay evidence and retain the earlier V2 process-loss run
+as corroboration. Overall package closure remains HOLD for exact-current-source
+binding of V2 fresh-process recovery and terminal clean-source
+CLI/full-regression/source-merge evidence; the planned full suite can satisfy
+both without another focused run. No prior accepted slice is reopened.
+
+------------------------------------------------------------------------
+Implementation checkpoint 30 — r2 stale-test correction
+UTC: 2026-12-21
+
+Reviewed identity and limits
+
+Static: inspected only the frozen test correction relative to clean candidate
+`906fa0d2d30c00b97d7b6cefde7aee93c2438e2c` in
+`regression-fix-r1/final-source.patch`, SHA-256
+`c5df13e48abbd6e32ba3db8fe67040e095eaa88e785d13fabba6e3487832db3d`.
+The patch and current source identities match the verification receipt:
+
+- `native_ground.rs`:
+  `905a78a0c3b052717ed097e9d4740b2bf87030a6464e4a6d725aa9492deaae5a`;
+- `supplied_native.rs`:
+  `90ddf0476bd7ceea569d2fda816b6df07722009812b0acd0064898f7bf659668`;
+- `supplied_native_runfile.rs`:
+  `36ca2a3f37cbd249df6c6d3ad89fce5809b879539faaaef4405913fbe66fd18e`.
+
+Every hunk is inside a `#[cfg(test)]` module or test-only helper/call site; no
+production item, arithmetic, guard, serialization or error mapping changes.
+The r2 full run (3164 passed, 4 failed, 42 skipped) remains diagnostic evidence,
+not a passing terminal regression. Its JUnit confirms the failures were exactly
+the four tests corrected here.
+
+Ran: no reviewer command. Retained source-bound verification inspected after
+completion:
+
+- nextest run `5d6d9129-bca3-47a8-b161-e9433629ca22` passed all four focused
+  tests 4/4;
+- strict Clippy for `openwepp-runner` and
+  `openwepp-hillslope-orchestrator`, all targets, passed with `-D warnings`;
+- `cargo fmt --all -- --check` and `git diff --check` passed;
+- `verification.json` records `source_unchanged: true` after all commands.
+
+Findings
+
+No correctness blocker in the scoped test-only correction.
+
+Accepted corrections
+
+- `aggregate_face_and_soil_mass_poison_are_rejected` now reflects the accepted
+  physical-view precedence. A one-layer column carrying one internal face is
+  first required to return the exact operand-shape `Invalid` error. A separate
+  valid two-layer/one-face construction duplicates all seven layer-parameter
+  vectors, the soil state and per-layer melt/freeze operands, so the deliberately
+  unmatched directional postings reach the intended `Conservation` guard.
+  The original independent soil-mass poison is reconstructed from a fresh
+  one-layer state and remains asserted as `Conservation`
+  (`native_ground.rs:8756-8810`). This corrects the stale assertion without
+  weakening shape precedence or losing either conservation control.
+- The two NG40 renderer/publication regressions now supply a real
+  `NativeDayV2Source` assembled from the same decoded fresh V2 projection,
+  qualified day-1 cold source/day, and canonical initial column used by the
+  control. They still render the actual day-two result and retain their frozen
+  receipt/byte assertions. The shared publication helper additionally clones
+  the request with `v2_source: None` and requires the exact
+  `InvalidRequest("sink V2 fresh source")` guard before the positive publish
+  (`supplied_native.rs:4518-4556`, `:4599-4682`, `:4685-4785`). The fix therefore
+  exercises the newly mandatory source seam instead of bypassing or mocking it.
+- The snapshot-mutation matrix resets its test-only thread-local packet counter
+  at each independent scenario boundary while preserving the expected count of
+  two within each markerless recovery scenario
+  (`supplied_native_runfile.rs:5162-5238`). The r2 `left: 4, right: 2` failure
+  was cross-case test state leakage; resetting at loop entry restores scenario
+  independence and does not alter production routing or the expected value.
+- No numerical or source-validation logic is duplicated by this patch. The
+  tests use the existing canonical constructors/readers and exact typed errors.
+
+Residual risk and missing evidence
+
+- Focused success proves the four diagnosed stale setups only. It cannot turn
+  the failure-bearing r2 run into a passing full regression.
+- Exact-head terminal full r3 remains mandatory before merge and must pass with
+  these test-only corrections, including the ordinary V2/V3 fresh-process and
+  frame-bound controls already present in the suite.
+
+Bounded verdict: **ACCEPT** the test-only correction for all four r2 failures.
+No accepted production slice is reopened or changed. Overall package closure
+remains HOLD solely for the mandatory exact-head terminal r3 and the other
+terminal merge/CLI evidence owned by the root record.

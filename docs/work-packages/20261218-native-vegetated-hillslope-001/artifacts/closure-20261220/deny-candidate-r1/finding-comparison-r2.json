@@ -1,0 +1,9 @@
+{
+  "status": "FAIL (inherited, unchanged)",
+  "candidate_log": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/terminal-validation-r2/deny.log",
+  "candidate_log_sha256": "e4c9a92628c0ca3124d2d3d2819119bff6643d58ad7997cbb5b5934b958af6ed",
+  "baseline_findings": "../deny-baseline-r1/findings.json",
+  "identical_errors": 10,
+  "bans_licenses_sources": "PASS",
+  "adoption_release_holds": "OPEN"
+}

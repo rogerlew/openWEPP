@@ -5183,6 +5183,7 @@ mod tests {
                 false,
             ),
         ] {
+            reset_test_solver_invocations();
             let dir = test_dir(label);
             write_native_v3_runfile_bytes(&dir, v3_limited_fixture());
             let manifest = dir.join("output/final.json");

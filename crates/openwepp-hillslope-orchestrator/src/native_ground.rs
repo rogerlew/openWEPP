@@ -8755,9 +8755,11 @@ mod tests {
 
     #[test]
     fn aggregate_face_and_soil_mass_poison_are_rejected() {
+        // Receipt topology is qualified before closure arithmetic: a one-layer
+        // column has no internal face, so this is an invalid operand shape.
         let p = parameters();
         let pre = state(0.0, 0.0);
-        let mut post = pre.clone();
+        let post = pre.clone();
         let mut r = zero_receipt();
         r.top_litter_debit = 1.0;
         r.top_soil_credit = -1.0;
@@ -8765,8 +8767,41 @@ mod tests {
         r.internal_receiver_credits = vec![-0.5];
         assert!(matches!(
             closure(&pre, &post, &p, &r),
+            Err(NativeGroundError::Invalid(
+                "native ground physical operand shape"
+            ))
+        ));
+
+        // With a valid two-layer/one-face topology, an uncancelled internal
+        // posting must reach the conservation guard rather than shape entry.
+        let mut p = parameters();
+        for values in [
+            &mut p.soil_depth_m,
+            &mut p.soil_porosity,
+            &mut p.soil_solid_heat_capacity_j_m3_k,
+            &mut p.soil_suction_m,
+            &mut p.soil_b,
+            &mut p.soil_solid_k_w_m_k,
+            &mut p.soil_dry_k_w_m_k,
+        ] {
+            values.push(values[0]);
+        }
+        let mut pre = state(0.0, 0.0);
+        pre.soil.push(pre.soil[0].clone());
+        let post = pre.clone();
+        let mut r = zero_receipt();
+        r.soil_melt = vec![0.0; 2];
+        r.soil_freeze = vec![0.0; 2];
+        r.internal_owner_debits = vec![1.0];
+        r.internal_receiver_credits = vec![-0.5];
+        assert!(matches!(
+            closure(&pre, &post, &p, &r),
             Err(NativeGroundError::Conservation(_))
         ));
+
+        let p = parameters();
+        let pre = state(0.0, 0.0);
+        let mut post = pre.clone();
         post.soil[0].total_water = mass(1.0).expect("mass");
         let r = zero_receipt();
         assert!(matches!(

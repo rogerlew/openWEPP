@@ -1,0 +1,142 @@
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-sim-contract)
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-management-schema)
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-unit-boundary)
+   Compiling openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-comparator-metadata)
+   Compiling openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-legacy-bridge)
+   Compiling openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-plant-phenology)
+   Compiling openwepp-assurance v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-assurance)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-meteorology)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-topology)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-summary-accumulator)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-landuse-migrate)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.66s
+   Doc-tests openwepp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_assurance
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_climate_runtime_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_comparator_metadata
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_hillslope_orchestrator
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_hillslope_output
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_input_contract
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_kernel_contract
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_landuse_migrate
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_legacy_bridge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_management_schema
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_meteorology
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_plant_phenology
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_runner
+
+running 1 test
+test crates/openwepp-runner/src/hillslope/rme_plant_free.rs - hillslope::rme_plant_free::RmeNativeDailyResult (line 265) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests openwepp_sim_contract
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_summary_accumulator
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_topology
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_unit_boundary
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_watershed_orchestrator
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests openwepp_watershed_output
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

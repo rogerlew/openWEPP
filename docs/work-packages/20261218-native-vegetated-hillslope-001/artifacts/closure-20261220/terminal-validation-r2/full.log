@@ -1,0 +1,169 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+────────────
+ Nextest run ID ae67e551-40ce-4a79-81d2-c490d0b3f43f with nextest profile: full
+    Starting 3168 tests across 224 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.006s] (1793/3168) openwepp-hillslope-orchestrator native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected' (403292) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:8766:9:
+    assertion failed: matches!(closure(&pre, &post, &p, &r),
+        Err(NativeGroundError::Conservation(_)))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   9.197s] (2634/3168) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 9.19s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication' (405452) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4546:14:
+    reader/publication admission: InvalidRequest("sink V2 fresh source")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  14.649s] (2685/3168) openwepp-runner hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 14.64s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression' (405454) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4546:14:
+    reader/publication admission: InvalidRequest("sink V2 fresh source")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  40.893s] (2742/3168) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 40.89s
+
+  stderr ───
+    {"checkpoint_sha256":"66d1ab93e24691bf487ddea75e0231693eafd1f0430500b31ec26d18c84a456c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"66d1ab93e24691bf487ddea75e0231693eafd1f0430500b31ec26d18c84a456c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility' (407221) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5237:17:
+    assertion `left == right` failed: markerless-runfile
+      left: 4
+     right: 2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [1240.921s] 3168 tests run: 3164 passed (11 slow), 4 failed, 42 skipped
+        FAIL [   0.006s] (1793/3168) openwepp-hillslope-orchestrator native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected' (403292) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:8766:9:
+    assertion failed: matches!(closure(&pre, &post, &p, &r),
+        Err(NativeGroundError::Conservation(_)))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   9.197s] (2634/3168) openwepp-runner hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 9.19s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication' (405452) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4546:14:
+    reader/publication admission: InvalidRequest("sink V2 fresh source")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  14.649s] (2685/3168) openwepp-runner hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 14.64s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression' (405454) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:4546:14:
+    reader/publication admission: InvalidRequest("sink V2 fresh source")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  40.893s] (2742/3168) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 379 filtered out; finished in 40.89s
+
+  stderr ───
+    {"checkpoint_sha256":"66d1ab93e24691bf487ddea75e0231693eafd1f0430500b31ec26d18c84a456c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"66d1ab93e24691bf487ddea75e0231693eafd1f0430500b31ec26d18c84a456c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility' (407221) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5237:17:
+    assertion `left == right` failed: markerless-runfile
+      left: 4
+     right: 2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

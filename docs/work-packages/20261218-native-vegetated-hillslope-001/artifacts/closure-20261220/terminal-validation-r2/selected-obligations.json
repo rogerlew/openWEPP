@@ -1,0 +1,20 @@
+[
+  {
+    "name": "tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded",
+    "time": "0.006",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "hillslope::supplied_native_runfile::tests::supplied_v2_ordinary_final_process_loss_recovers_in_fresh_plain_process",
+    "time": "27.761",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_process_loss_recovers_in_fresh_plain_process",
+    "time": "26.821",
+    "failed": false,
+    "skipped": false
+  }
+]

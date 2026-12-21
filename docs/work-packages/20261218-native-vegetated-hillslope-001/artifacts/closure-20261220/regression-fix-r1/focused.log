@@ -1,0 +1,48 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.01s
+────────────
+ Nextest run ID 5d6d9129-bca3-47a8-b161-e9433629ca22 with nextest profile: default
+    Starting 4 tests across 21 binaries (1452 tests skipped)
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 962 filtered out; finished in 0.00s
+
+
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 7.12s
+
+
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 7.20s
+
+
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 46.40s
+
+  stderr ───
+    {"checkpoint_sha256":"66d1ab93e24691bf487ddea75e0231693eafd1f0430500b31ec26d18c84a456c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"66d1ab93e24691bf487ddea75e0231693eafd1f0430500b31ec26d18c84a456c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+────────────
+     Summary [  46.408s] 4 tests run: 4 passed, 1452 skipped

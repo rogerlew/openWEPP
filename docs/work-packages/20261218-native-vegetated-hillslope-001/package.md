@@ -12,15 +12,17 @@ actual zero-call recovery, CLI science and terminal regression remain pending.
 Runtime remains non-blocking; retained whole-run wall measurements0.41/0.66s
 are from the previous candidate, not the new reader. No new package was opened.
 
-Current source increment (2026-12-21 UTC): original primary checkpoints 26–28
-accept the corrected source-bound V2/V3/V4 readers, canonical snow projection
-and shared transaction implementation. QA accepts the shared transaction and
-actual-entry instrumentation at the initial tested cut. Ordinary V2/V3 fault,
-retry and fresh-process controls have focused passes. The sole source writer
-`radiation_controls` is finishing exact real-field mutation/no-write proof,
-final lint and retained V3 child receipts. Original reviewers will verify that
-frozen correction. Terminal full regression, release CLI science, qualified
-source merge and fresh-checkout reproduction remain unmet.
+Current source increment (2026-12-21 UTC): both original reviewers accept the
+corrected reader/transaction source and final mutation/no-write controls.
+Actual source is committed locally as 6651500e7; the first clean qualification
+candidate is 906fa0d2d. Missing LFS content was restored and all 111 OIDs verified.
+The hydrated full r2 run completed with 3,164 passes, four stale-test failures
+and 42 unchanged skips. All four test-only corrections now pass focused checks,
+strict lint and formatting; original primary checkpoint 30 and QA accept them. The
+corrected candidate will receive a complete new r3 batch and actual release CLI
+science. Bounded dependency comparison confirms ten inherited failures unchanged;
+adoption/release holds remain open. Qualified source merge and fresh-checkout
+reproduction remain unmet. No push has occurred. No source writer is active.
 
 ## Principal closure decision, 2026-12-20
 
@@ -4755,3 +4757,133 @@ full-map assertions. Continue with the final focused receipt, strict lint,
 original fix verification and the already-declared clean-candidate regression
 and CLI matrix. No acceptance predicate, scientific input or dependency hold
 has changed. No source commit or push has occurred.
+
+### Frozen source and terminal execution — 2026-12-21T02:58Z
+
+The final writer released its lease. Root verified the two final source hashes
+and retained the complete 33-path implementation against 823d7442c in
+[terminal-source-r1](artifacts/closure-20261220/terminal-source-r1/source.json),
+patch SHA256 `aee4b6f7bb3964d8788c4eccaee0e381d8bb706a44801ff61f6d65fb33a23d52`.
+The detached publication checkout received byte-identical source and 3,148
+selected evidence files. Actual production source is committed locally as
+`6651500e7`; `906fa0d2d30c00b97d7b6cefde7aee93c2438e2c` adds only a narrow
+whitespace attribute preserving the raw transition-map response. The initial
+staged whitespace check reported that response's trailing blank line; the
+corrected whole-diff check passes. Neither commit has been pushed.
+
+QA accepts the final real-field mutation, exact no-write maps and printed
+fresh-process receipts. Original primary final fix verification is running.
+All prior accepted science/reader slices remain retained. The clean candidate
+906fa0d2d is frozen during [terminal-validation-r1](artifacts/closure-20261220/terminal-validation-r1/):
+A0, affected contract exposure/units, anti-evasion, formatting, strict workspace
+all-target Clippy and doctests have passed; remaining commands are running.
+The declared CLI matrix follows its fresh default release build.
+
+Candidate metadata matches all 204 nonlocal locked packages and resolve nodes;
+Cargo.lock and deny.toml are byte-identical to the clean baseline. The first
+metadata invocation was rejected before Cargo by the concurrent target-ownership
+guard; a separate metadata-only task identity succeeds. Both receipts remain in
+[deny-candidate-r1](artifacts/closure-20261220/deny-candidate-r1/).
+The actual candidate cargo-deny finding comparison remains pending. Ten inherited
+adoption/release holds remain open regardless of bounded source-merge disposition.
+
+### Qualification checkout correction — 2026-12-21T03:02Z
+
+The first clean full run found assurance identity failures because the detached
+checkout contained LFS pointers, including `daily-climatology.csv`, instead of
+the pinned content. All 111 LFS objects (7.65 GB) are locally available. Root
+confirmed the first dataset's content matches the pointer OID exactly in the
+reset checkout. The scoped validation process group was terminated (exit 143)
+before hydration; the partial failing full log remains in terminal-validation-r1.
+Earlier passed checks remain historical evidence, not a complete qualification.
+
+This is a checkout-content failure. Restore all pinned LFS objects with
+`git lfs checkout`, verify every object's size and SHA-256 against its recorded
+OID, confirm a clean candidate and rerun the declared full batch once as r2.
+No source, authority, test predicate or acceptance threshold changes. Original
+QA is checking this bounded retry disposition. The terminal source remains
+906fa0d2d. The same hydration check is required before fresh-checkout reproduction.
+
+### Full-regression findings — 2026-12-21T03:17Z
+
+The hydrated r2 full run has reported three failures and remains running:
+`aggregate_face_and_soil_mass_poison_are_rejected`,
+`ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication`,
+and `ng40_recooling_direct_renderer_reader_publication_regression`.
+The first fixture puts an internal face in a one-layer column; the canonical
+shape-first guard correctly returns the specific Invalid operand-shape error.
+The original implementer is correcting only the test: retain explicit malformed
+shape rejection, add a topology-valid two-layer conservation poison, and preserve
+the independent soil-mass poison. No production guard or authority change.
+The original V2 reader implementer is diagnosing the two runner fresh-source
+validation failures read-only. Full r2 continues to collect remaining failures;
+no candidate edits or concurrent Cargo commands are permitted. Root will
+integrate verified corrections in the same package and run complete regression
+on the next clean source cut. These failures are not infrastructure retries and
+will remain visible as failed evidence.
+
+### Hourly reassessment — 2026-12-21T03:21:21.597941+00:00
+
+Charged closure effort is 6.6893 h; cumulative 73.0489 h plus
+the previously unobserved publication tail. Concurrent work and waits count once,
+without deductions. This does not renew either closed owner window or impose a
+new owner ceiling. Runtime remains non-blocking for this bounded package.
+
+Concrete progress: original reviewers accept the final reader/transaction and
+actual-entry recovery controls; actual source is locally committed. Clean
+qualification uncovered unhydrated LFS content (restored and all 111 OIDs
+verified), then three stale test setups in the hydrated full run. The topology
+negative must distinguish malformed shape from valid-shape conservation poison;
+two runner helpers must supply the real fresh-source context required by the
+accepted reader. Both are test-only corrections; production guards and scientific
+acceptance remain unchanged. Root's terminal diff also caught an accidental
+unrelated `mut` removal in the first test edit; the sole writer must restore it
+before any compilation or integration. No source push has occurred.
+
+Continue with the sole writer's final test-only freeze, combined focused tests
+and strict lint, original-reviewer verification, and a complete new clean-source
+regression. Preserve r2's actual failures and remaining results rather than
+relabeling them an infrastructure retry. Follow with fresh release CLI science,
+protected/restart controls, dependency comparison, qualified merge and fresh
+checkout reproduction. Estimated remaining work is 45–75 minutes, uncertain
+until the full failure inventory and focused corrections finish. No additional
+physics, witness, cohort, authority relaxation or package is needed.
+
+### Hydrated full-run disposition and test corrections — 2026-12-21T03:27Z
+
+Ran: terminal-validation-r2 full Nextest ae67e551-40ce-4a79-81d2-c490d0b3f43f
+completed in 1,240.921 seconds: 3,164 PASS, four FAIL, 42 unchanged skips.
+The fourth failure is `supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility`:
+its second independent scenario observed the prior scenario's TLS packet count
+(4 versus 2). The correction resets the test-local counter at each scenario
+entry and preserves the exact expected count and no-replay assertions.
+The two NG40 helper controls now pass actual fresh source/initial-state context
+and explicitly retain the exact missing-source rejection. The topology control
+now separately tests invalid shape and valid-shape conservation poison.
+
+The final [three-file correction](artifacts/closure-20261220/regression-fix-r1/final-source.patch)
+is confined to test modules; root verified the accidental production edit was
+restored and no other crate/test/tool paths differ from 906fa0d2d. Combined four
+focused cases, scoped strict lint and formatting are running, with both original
+reviewers checking the frozen correction. No production solver, guard, authority,
+scientific input or acceptance predicate changes in this increment.
+
+The r2 [JUnit obligation extraction](artifacts/closure-20261220/terminal-validation-r2/selected-obligations.json)
+shows both V2 and V3 ordinary fresh-process recovery and the 15,600-byte frame
+bound pass on the exact clean candidate. All r2 checks except full correctness
+and inherited cargo-deny pass, including source/index/HEAD/driver freezes,
+assurance, fresh release build and absent release instrumentation features.
+[Dependency comparison](artifacts/closure-20261220/deny-candidate-r1/finding-comparison-r2.json)
+confirms the exact ten baseline categories/messages/advisory IDs/package versions;
+bans, licenses and sources pass. Keep cargo-deny as FAIL (inherited, unchanged)
+and all ten adoption/release holds open. r2 overall remains FAIL; the complete
+corrected clean candidate must pass full regression and the CLI matrix before
+qualified source publication.
+
+The regression-fix-r1 focused batch is complete: Nextest
+5d6d9129-bca3-47a8-b161-e9433629ca22, four PASS in 46.408 seconds; scoped strict
+Clippy PASS in 12.47 seconds; fmt/diff PASS; all source hashes unchanged.
+Original primary checkpoint 30 independently accepts all four test-only fixes.
+Root copied the three frozen files byte-identically into the detached candidate;
+QA independently accepts the same frozen test-only correction and focused evidence.
+The complete new r3 qualification and CLI matrix remain required before merge.

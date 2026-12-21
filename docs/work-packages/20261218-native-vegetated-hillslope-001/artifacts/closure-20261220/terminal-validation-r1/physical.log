@@ -1,0 +1,7 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+────────────
+ Nextest run ID 0a234806-708d-4de4-95ea-c93aff234343 with nextest profile: default
+    Starting 17 tests across 3 binaries
+────────────
+     Summary [   0.498s] 17 tests run: 17 passed, 0 skipped

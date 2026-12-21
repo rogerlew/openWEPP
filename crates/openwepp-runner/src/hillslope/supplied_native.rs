@@ -4521,6 +4521,7 @@ pub(crate) mod tests {
         input_sha256: &str,
         label: &str,
         pointer: &str,
+        v2_source: crate::hillslope::supplied_native_publication::NativeDayV2Source<'_>,
     ) {
         let root = std::env::temp_dir().join(format!(
             "openwepp-ng40-{label}-publication-{}",
@@ -4539,9 +4540,17 @@ pub(crate) mod tests {
             supplied_pointer: pointer,
             sink_bytes: sink,
             v5_source: None,
-            v2_source: None,
+            v2_source: Some(v2_source),
             v4_parameters: None,
         };
+        let missing_source = crate::hillslope::supplied_native_publication::NativeDayPublication {
+            v2_source: None,
+            ..request.clone()
+        };
+        assert!(matches!(
+            crate::hillslope::supplied_native_publication::publish_native_day(&missing_source),
+            Err(crate::hillslope::supplied_native_publication::NativeDayPublicationError::InvalidRequest("sink V2 fresh source"))
+        ));
         crate::hillslope::supplied_native_publication::publish_native_day(&request)
             .expect("reader/publication admission");
         std::fs::remove_dir_all(root).expect("remove publication root");
@@ -4631,6 +4640,7 @@ pub(crate) mod tests {
         let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
             openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
         );
+        let fresh_column = initial_column(&projection.common).expect("r7 fresh initial column");
         let mut frame = initial_frame(&projection.common).expect("r7 frame");
         let first = executor
             .run_supplied_native_v2_daily_packet(
@@ -4662,6 +4672,13 @@ pub(crate) mod tests {
             CONTROL_SHA256,
             "r7",
             "late-optical.json",
+            crate::hillslope::supplied_native_publication::NativeDayV2Source {
+                common: &projection.common,
+                cold_source: &projection.cold_days[1],
+                cold_day: &cold.days()[1],
+                initial_state: &fresh_column.state,
+                parameters: &fresh_column.parameters,
+            },
         );
     }
 
@@ -4703,6 +4720,8 @@ pub(crate) mod tests {
         let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
             openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
         );
+        let fresh_column =
+            initial_column(&projection.common).expect("recooling fresh initial column");
         let mut frame = initial_frame(&projection.common).expect("recooling frame");
         executor
             .run_supplied_native_v2_daily_packet(
@@ -4756,6 +4775,13 @@ pub(crate) mod tests {
             SHA,
             "recooling",
             "recooling-timing.json",
+            crate::hillslope::supplied_native_publication::NativeDayV2Source {
+                common: &projection.common,
+                cold_source: &projection.cold_days[1],
+                cold_day: &cold.days()[1],
+                initial_state: &fresh_column.state,
+                parameters: &fresh_column.parameters,
+            },
         );
     }
 

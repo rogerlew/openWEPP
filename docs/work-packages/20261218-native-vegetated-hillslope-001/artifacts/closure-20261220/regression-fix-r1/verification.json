@@ -1,0 +1,100 @@
+{
+  "base": "906fa0d2d30c00b97d7b6cefde7aee93c2438e2c",
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "files": {
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "905a78a0c3b052717ed097e9d4740b2bf87030a6464e4a6d725aa9492deaae5a",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "90ddf0476bd7ceea569d2fda816b6df07722009812b0acd0064898f7bf659668",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "36ca2a3f37cbd249df6c6d3ad89fce5809b879539faaaef4405913fbe66fd18e"
+  },
+  "patch_sha256": "c5df13e48abbd6e32ba3db8fe67040e095eaa88e785d13fabba6e3487832db3d",
+  "commands": [
+    {
+      "name": "focused",
+      "argv": [
+        "env",
+        "TMPDIR=/workdir/tmp-c1",
+        "tools/dev/develop",
+        "env",
+        "TMPDIR=/workdir/tmp-c1",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+        "tools/dev/heavy",
+        "cargo",
+        "nextest",
+        "run",
+        "-p",
+        "openwepp-runner",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "-E",
+        "test(aggregate_face_and_soil_mass_poison_are_rejected) | test(ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication) | test(ng40_recooling_direct_renderer_reader_publication_regression) | test(supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility)",
+        "--success-output",
+        "immediate",
+        "--status-level",
+        "fail"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-21T03:27:01.726858+00:00",
+      "exit": 0,
+      "end_utc": "2026-12-21T03:28:31.890799+00:00"
+    },
+    {
+      "name": "clippy",
+      "argv": [
+        "env",
+        "TMPDIR=/workdir/tmp-c1",
+        "tools/dev/develop",
+        "env",
+        "TMPDIR=/workdir/tmp-c1",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+        "tools/dev/heavy",
+        "cargo",
+        "clippy",
+        "-p",
+        "openwepp-runner",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-21T03:28:31.891009+00:00",
+      "exit": 0,
+      "end_utc": "2026-12-21T03:28:45.581393+00:00"
+    },
+    {
+      "name": "fmt",
+      "argv": [
+        "env",
+        "TMPDIR=/workdir/tmp-c1",
+        "tools/dev/develop",
+        "env",
+        "TMPDIR=/workdir/tmp-c1",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-21T03:28:45.581586+00:00",
+      "exit": 0,
+      "end_utc": "2026-12-21T03:28:48.365006+00:00"
+    },
+    {
+      "name": "diff",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "start_utc": "2026-12-21T03:28:48.365247+00:00",
+      "exit": 0,
+      "end_utc": "2026-12-21T03:28:48.419463+00:00"
+    }
+  ],
+  "source_unchanged": true
+}

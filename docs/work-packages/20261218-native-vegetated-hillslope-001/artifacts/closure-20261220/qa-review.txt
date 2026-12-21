@@ -1162,3 +1162,115 @@ Required correction evidence
 QA status: complete negative no-write evidence is pending corrected frozen
 tests. Existing valid-retry exact-byte equality and zero actual-entry results
 remain accepted within their stated scope.
+
+------------------------------------------------------------------------
+
+QA same-review — final ordinary recovery/radiation controls
+
+Static: reviewed copied frozen source receipt
+`terminal-source-r1/source.json` (33 paths, implementation patch SHA-256
+`aee4b6f7bb3964d8788c4eccaee0e381d8bb706a44801ff61f6d65fb33a23d52`) and
+the retained `radiation-controls-r1` raw receipts/source diff. It binds
+`supplied_native_runfile.rs` SHA-256
+`69e11c1664e42c01a473d6605cd0ae8900c85732e02dcb5b8050df504d39485f` and
+`supplied_native_publication.rs` SHA-256
+`d6861f4457320994f9de0c1e6e5f1157371685c0873af46551660e327dd6707c`.
+Ran: no command by this reviewer.
+
+Findings
+
+None in the corrected bounded controls.
+
+Fix verification
+
+- PASS — V2 controls now mutate real typed fields: day-one direct thermal
+  interval and day-two radiation carried fraction/effective cosine/shortwave
+  signed zero. Tests assert the selected shape/path before mutation, rehash the
+  corresponding public pair, require the named fresh-source semantic error,
+  zero actual solver entries, absent final manifest and exact rejection-time
+  preservation of the full mutated pair map.
+- PASS — V2 and V3 post-scan replacement controls compare the complete pair map
+  immediately after rejection to an exact expected map that differs only by
+  the test hook's append on its nominated retained file. V3 downgrade likewise
+  compares the full rehashed pair before restoration. This closes the prior
+  restore-before-compare weakness.
+- PASS — the V3 fresh-process receipt is now durable in the raw parent log:
+  abort reports 48/0/48 actual physical entries and the ordinary fresh retry
+  reports 0/0/0. The final V2 focused control passes with all listed semantic,
+  replacement and retry zero-entry receipts; V3 no-write passes. Formatting
+  and strict all-target Clippy for runner/orchestrator/output pass.
+
+Non-blocking debt/follow-ups
+
+- The terminal clean candidate validation is in progress and is not claimed.
+  Full regression, actual CLI matrix, default-release feature proof and the
+  baseline/candidate inherited-deny comparison remain required; no push is
+  claimed.
+
+QA status: final ordinary recovery/radiation control corrections are ACCEPTED
+for the frozen 33-path source receipt. Package qualification remains pending
+terminal validation and the separately named release/dependency evidence.
+
+------------------------------------------------------------------------
+
+QA same-review — r2 stale-test correction and retained evidence
+
+Static: reviewed only `terminal-validation-r2` raw full log/JUnit selection,
+`selected-obligations.json`, `deny-candidate-r1/finding-comparison-r2.json`,
+the hydrated-checkout record, and the frozen three-file
+`regression-fix-r1/final-source.patch` against `906fa0d2d30c00b97d7b6cefde7aee93c2438e2c`.
+The patch SHA-256 is
+`c5df13e48abbd6e32ba3db8fe67040e095eaa88e785d13fabba6e3487832db3d`.
+Ran: no command by this reviewer.
+
+Findings
+
+- MEDIUM — `terminal-validation-r2` is a retained failed full run, not a
+  qualifying regression result: 3,164 passed, 4 failed and 42 skipped in
+  1,240.921 s. Its four failures are exactly the now-corrected stale test
+  setups. A new clean r3 full run at the final source identity, plus the actual
+  CLI matrix, remains mandatory before merge.
+
+Fix verification
+
+- PASS — the `native_ground` change is entirely within `mod tests`: it first
+  asserts the one-layer/no-face input is rejected as an invalid operand shape,
+  then constructs a real two-layer/one-face topology before asserting the
+  conservation guard. This makes the test's asserted guard reachable without
+  weakening the production closure.
+- PASS — the two renderer/publication regressions now provide a genuine fresh
+  V2 source (common, matching cold source/day, fresh initial state and
+  parameters), and independently retain the missing-source typed-error
+  assertion. This directly resolves the r2 `sink V2 fresh source` failures.
+- PASS — the V3 mutation loop resets the test-only thread-local invocation
+  counters per case, eliminating cross-case state leakage. The r2 failure
+  (`left: 4`, `right: 2`) and the correction are consistent; production code is
+  not touched.
+- PASS — `regression-fix-r1/verification.json` binds the three changed files,
+  records `source_unchanged: true`, and records exit 0 for the exact focused
+  four-test nextest run (46.408 s), scoped runner/orchestrator strict
+  all-target Clippy (12.47 s), `cargo fmt --check`, and `git diff --check`.
+  The focused log shows all four former r2 failures passing.
+- PASS, bounded — r2's selected obligations independently retain passing
+  exact-source V2 and V3 ordinary fresh-process recovery tests and the
+  frame-bound test. The hydrated retry is adequately separated from r1: its
+  record binds HEAD `906fa0d2d...`, clean index/status, and no remaining LFS
+  pointers before r2. This does not convert r2's overall failure into a pass.
+- PASS, disposition only — `cargo deny` remains `FAIL (inherited, unchanged)`:
+  all 10 baseline findings are identical and bans/licenses/sources pass, while
+  adoption/release holds remain open. This supports the recorded bounded-source
+  disposition only; it is neither a deny pass nor release qualification.
+
+Non-blocking debt/follow-ups
+
+- Required before any merge/package qualification: capture a fresh source
+  freeze, clean r3 full-workspace regression with no test failures, and the
+  actual CLI/scientific matrix at that same final identity. Preserve r2 and r1
+  as failed/aborted historical evidence rather than replacing them.
+- The unchanged ten dependency/advisory adoption and release holds remain
+  explicitly open; this correction adds no dependency, lockfile, or policy
+  evidence that could close them.
+
+QA status: the frozen three-file cfg(test)-only stale-test correction and its
+focused quality gates are ACCEPTED. It does not qualify the full regression,
+CLI workflow, release posture, source merge, or package closure.
