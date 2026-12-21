@@ -79,3 +79,6 @@ docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuatio
 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/continuation-1/cli-custody-r*/*-runfile-bytes/case.run -whitespace
 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r*/custody/*-input-bytes/input.json -whitespace
 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r*/custody/*-runfile-bytes/case.run -whitespace
+
+# Preserve the retained transition-map response verbatim.
+docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/transaction-transition-map.txt -whitespace
