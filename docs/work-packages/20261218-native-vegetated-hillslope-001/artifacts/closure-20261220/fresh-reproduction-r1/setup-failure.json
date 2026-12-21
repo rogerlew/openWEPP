@@ -1,0 +1,7 @@
+{
+  "observed_utc": "2026-12-21T04:02:03.227272+00:00",
+  "exit": 1,
+  "cause": "The fresh .venv symlink was untracked because the ignore rule matches a directory. Clean-status assertion stopped verification before build or execution.",
+  "correction": "Replace only the link with an ignored local directory of links to the existing environment. No tracked source or scientific input changed.",
+  "failed_status": "?? .venv"
+}

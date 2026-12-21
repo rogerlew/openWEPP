@@ -1,0 +1,15 @@
+[
+  "/usr/bin/time",
+  "-v",
+  "-o",
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/sufficient/time.txt",
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/openwepp-cli-hill",
+  "--run-dir",
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/sufficient",
+  "--run-file",
+  "case.run",
+  "--output-dir",
+  "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/sufficient/output",
+  "--policy",
+  "compat"
+]

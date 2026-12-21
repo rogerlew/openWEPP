@@ -1,0 +1,33 @@
+{
+  "base": "bfe21f86f2a8105a66286ffcb8be1c72ff31e61c",
+  "head": "bfe21f86f2a8105a66286ffcb8be1c72ff31e61c",
+  "driver_sha256": "4e2312461ee9eed8bc2a0b2a0d8ac3fb60d965594679fe689097cab146fe6574",
+  "binary_sha256": "36721b06b4bb02c90194ba43ca4559612d0b1763d75c2298902275d9e0def0e8",
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "binary_custody": "Local recovery copy; do not stage executable for Git",
+  "status": "Execution only; independent acceptance pending",
+  "arms": {
+    "limited": {
+      "inputs": {
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+      },
+      "exit": 0,
+      "start_utc": "2026-12-21T04:04:19.277975+00:00",
+      "end_utc": "2026-12-21T04:04:19.789717+00:00"
+    },
+    "sufficient": {
+      "inputs": {
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "input.json": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91"
+      },
+      "exit": 0,
+      "start_utc": "2026-12-21T04:04:19.791021+00:00",
+      "end_utc": "2026-12-21T04:04:20.525706+00:00"
+    }
+  },
+  "head_after": "bfe21f86f2a8105a66286ffcb8be1c72ff31e61c",
+  "source_unchanged": true,
+  "driver_unchanged": true,
+  "retained_binary_unchanged": true
+}

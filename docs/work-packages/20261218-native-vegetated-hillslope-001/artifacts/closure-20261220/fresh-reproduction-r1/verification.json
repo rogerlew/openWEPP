@@ -1,0 +1,671 @@
+{
+  "head": "bfe21f86f2a8105a66286ffcb8be1c72ff31e61c",
+  "qualified_source": "f254e813480036d1ac56f3212dbc776a54518ad8",
+  "cwd": "/workdir/openWEPP-vegetated-closure-reproduction",
+  "source_files": {
+    "crates/openwepp-hillslope-orchestrator/Cargo.toml": "e00f56caa35d212b27753784cac9aaae031876b1d6adbed694264083a5533241",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs": "b0b5fcb8bc5c6d4299e3066ed543d984e8b978202de0f81300b4eabeba9fa698",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "8a49fc20c10f2b518d5e2dbfbdc88c1b9372ed087ef12535863c46e5418c2b2e",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs": "36b586bca3e156b16f5cfa0eb91db100c270262d35c3c425d220aaa84ab3b9d1",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "3729d5b194ac08b2b478fb2e0748582e1a03c4cff390c1361506be2a8641e6be",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs": "6f3f000d31d96366eda15876f9bedf4b523571d197137dc8648cf7e93436a913",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs": "263d12d1ad6bbe3ae7b1184139e8179ef94e4661b929b0f11696c60af26a65de",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/growth.rs": "bee5bb5748182a0894e5337c8d4f46e8e3eb2106f20fb7e4785b9102c814db51",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/material_history_v5.rs": "ac888939bf2b372cf256ab3071c107c4f0eda41db4372d58f83f327bdd9bd9eb",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/native_pmet.rs": "2e38c4c6973b3928663ae6d50814ecbc3a9667dce00b34a9c64c8c136f0970b5",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs": "1a50e875d6c523bffe63c6602eeecc02503508d51d3301169aa830cd755e62ef",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "52583315e9b302d30e451254c7ed7d4775fa2d20d74bfe9a5e12089720dc35c2",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "905a78a0c3b052717ed097e9d4740b2bf87030a6464e4a6d725aa9492deaae5a",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs": "61feb38d9a81c38f223d356abebea6bb9b129e8c73f3f4975fd3c24605344ab9",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "78c9f384d797a07d9f4869201dda705b9cf157b3c114da48061f3efc958198c4",
+    "crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs": "f2765f92d0cbb6d252c9e6035b8d6c457230c32b339e625f472351df63285fae",
+    "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "15393380e2611dbeb7e1681e8ef97f51c7655e6d32fc53f887305597e38af331",
+    "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4pqz.rs": "5df4b9c245aa18dba9b91899215bd12cdaecc43f6ad0a69b68d7a0009e82356f",
+    "crates/openwepp-hillslope-orchestrator/tests/native_public_packet.rs": "8397be29f9a8f5e2c916ef279ca92c7bf54f32e614032cdc43fbba339eb89565",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "2dfc3d5d3542da89179e4953ac721f90b0c4e4fb36620ac15270b64d10a8b15f",
+    "crates/openwepp-runner/Cargo.toml": "943c7688a5e42f15d327fe33af61887067aa14924e39d87d08ee9d2edeb117db",
+    "crates/openwepp-runner/src/hillslope/03_tests.rs": "d8dcfcbb5c12d849a8ad634639aec6ff0d630a9d9f098279421ec9c7abe061aa",
+    "crates/openwepp-runner/src/hillslope/rme_plant_free.rs": "d80c45ac13ab8d6973551cc9e1838b9b4a1f265a517f01becddfa22b835c4e87",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "90ddf0476bd7ceea569d2fda816b6df07722009812b0acd0064898f7bf659668",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "d6861f4457320994f9de0c1e6e5f1157371685c0873af46551660e327dd6707c",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "36ca2a3f37cbd249df6c6d3ad89fce5809b879539faaaef4405913fbe66fd18e",
+    "crates/openwepp-runner/src/hillslope/tests03/rme.rs": "f9e57f8b788cd28565754730512bef65233e1099fa8f8c25d9099b57ff01c91b",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "b4e2bac530602d818ddc0fc34bd020ec702c031d5d875d47a78a462253293721",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md": "f08ce6755100dc2391ca2cce537570ff0005fac14f1ea55fcc3631ed5ea97e43",
+    "tests/fixtures/native_supplied/README.md": "d57ae2d57a6d73361963827103f9af96dd9f8a27c51577d3eaf9616b6a9bc28a",
+    "tests/fixtures/native_supplied/v3_engineering_forcing.json": "50654d26d2fc9dd5c4550e5e3566915a9ef35f80a1e270e8bb8c903a9143619d",
+    "tests/fixtures/native_supplied/v5_internal_transfer_hour.json": "c6027cee39812db01212b7b433d49c1a5d388970ee5338b2e5dccd85e9734191",
+    "tools/release/authority-policy/impact-map.json": "ec5eadf5d380b65a42f55268bc2d4982bc6d015b9791c74d1a6df58a5b8c1674"
+  },
+  "lfs_objects": [
+    {
+      "path": "docs/work-packages/20260727-canopy-cal-04b-calibration-readiness-and-ensemble-execution-001/artifacts/failure-ledger.csv",
+      "sha256": "d84b341d75bee75a5e5b20ba8e882c4667335c9fb10896cb55e8c71c0502e356",
+      "size": 264749925
+    },
+    {
+      "path": "docs/work-packages/20260728-canopy-cal-05-litter-source-decomposition-readiness-001/artifacts/producer-results.csv",
+      "sha256": "e0778f36e0286a30fe17523cd19e0f204928c8c17211409de17b7af4cb970e63",
+      "size": 61711995
+    },
+    {
+      "path": "docs/work-packages/20260728-canopy-cal-05-litter-source-decomposition-readiness-001/artifacts/ridge-producer-results.csv",
+      "sha256": "4ee2c2e0c757a7aa61c37ff3c9627f74a98f78e489d615e05a4acbe720421d1d",
+      "size": 19750700
+    },
+    {
+      "path": "docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv",
+      "sha256": "e3b973d51d93b0dc804dc06feb7021cf5e4f39c85fc034da3f615e63a81dc410",
+      "size": 22729675
+    },
+    {
+      "path": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/correctness-raw.jsonl.gz",
+      "sha256": "32b731bbfe9d032a156e803820c87bee711ace3bd6854739f7896086d3b90ff6",
+      "size": 274267258
+    },
+    {
+      "path": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/correctness-streaming.jsonl.gz",
+      "sha256": "d2e69b7824258f0b129f28a6937534c1a958a633eab2678b10e81fe280f7a833",
+      "size": 1119556470
+    },
+    {
+      "path": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-correctness.part00.jsonl.gz",
+      "sha256": "a8a271d94fd42b616affefdf1f4baaa60cb8392e0380d36f681e2ec5991c6be7",
+      "size": 1912444413
+    },
+    {
+      "path": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-correctness.part01.jsonl.gz",
+      "sha256": "d65a1ac1c82a094d9e085868769d89eb4548e0a113147acdaa022c0a5d19e074",
+      "size": 1912444413
+    },
+    {
+      "path": "docs/work-packages/20261209-native-ground-cost-recovery-001/artifacts/control.jsonl.gz",
+      "sha256": "c7e42a1d72f8307724f6114cb7713b27f4fc84cc603dbf7e56d2facdd96c8408",
+      "size": 6812618
+    },
+    {
+      "path": "docs/work-packages/20261209-native-ground-cost-recovery-001/artifacts/instrumented.jsonl.gz",
+      "sha256": "c7e42a1d72f8307724f6114cb7713b27f4fc84cc603dbf7e56d2facdd96c8408",
+      "size": 6812618
+    },
+    {
+      "path": "docs/work-packages/20261209-native-ground-cost-recovery-001/artifacts/native-ground-control/native-ground-joint-campaign",
+      "sha256": "754284ea9b0bb32b3ae5c619217ddfeb81b3f477838e2e03e1ca8289f8511107",
+      "size": 1000128
+    },
+    {
+      "path": "docs/work-packages/20261209-native-ground-cost-recovery-001/artifacts/native-ground-diagnostics/native-ground-joint-campaign",
+      "sha256": "9c267eb9b7cdff61b24e038eee1b41c5981241131c1a5fdab4818c7744ed61a0",
+      "size": 1065200
+    },
+    {
+      "path": "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/candidate-correctness.jsonl.gz",
+      "sha256": "9f8fa5a7417002999f96e96c5e53536c22597ef55f09bca11fb055a4efe59ae7",
+      "size": 6812646
+    },
+    {
+      "path": "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/native-ground-joint-campaign",
+      "sha256": "fc1b3de61932297b5216be629b55ca76b069249c992bb548604c9465b511d774",
+      "size": 1000344
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-thermal-order32-raw.npz",
+      "sha256": "bf52c89117821e97987098a2063131419fd57812738e48aa5dfcb87bf3009c0d",
+      "size": 46093211
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-dense-thermal-order32.npz",
+      "sha256": "0f3070da9fcb1f711eb7d4de3bf7661a4992cd7ce65438d4aeb3365ebb4b05e9",
+      "size": 60356719
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order16-raw.npz",
+      "sha256": "f7834c5cfbe2013fef9f079104f575d5621a53f078cb72ba7854ecf0bc254393",
+      "size": 20621820
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order16.npz",
+      "sha256": "22fd40ca6e51f39dac6423e1892726ec163d2e825108be1367cafd46664e9d7f",
+      "size": 25971460
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order32-raw.npz",
+      "sha256": "ea915bea3591b59abbc73379bd385efd32bd1f4c0bf89de3f63ed60425f1771b",
+      "size": 41061262
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order32.npz",
+      "sha256": "87b81559a076cc42f19fb5238f5965df144161c2a9b8820b5d6083f1116e3a90",
+      "size": 51663771
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order64-raw.npz",
+      "sha256": "e13171a0aca3034e624acd28f860cd41c92d015cc86e5e932ffe64e7c4021464",
+      "size": 81741103
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-sqrt65-thermal-order64.npz",
+      "sha256": "b7d2058a677ea46d7b83276ff590bc36db767ed9f0500c9c100ea1118e6571fb",
+      "size": 102700478
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order16-raw.npz",
+      "sha256": "6216b6610314ac106d4baea7c9ffbb0edc237a32951e12f889cf5066e3901fb8",
+      "size": 9752302
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order16.npz",
+      "sha256": "070e6f7b97009fecf9afd243a640d1de53fa6c791b7831e3d61195148c6ba6da",
+      "size": 12478757
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order32-raw.npz",
+      "sha256": "8568235a08101b83776841cda74e11afef2a7d5e77270bcfbdde01f882ff8aba",
+      "size": 19389661
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal-order32.npz",
+      "sha256": "b979b0caf2744c58ba74f8db2635e4f3f80c05e70bc2f7930a904e6cfa686808",
+      "size": 24820006
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-common-node-thermal.npz",
+      "sha256": "38d16e27488f184107bb2007b3ea166fbd23a8ce9362234f183c8150b742385f",
+      "size": 5705540
+    },
+    {
+      "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/unresolved-solar-raw.npz",
+      "sha256": "0554c91abe65acf1412589d88e9fcd8a7fde318870b80d4cac112b8857014b2f",
+      "size": 231794
+    },
+    {
+      "path": "references/50201000/chap1.pdf",
+      "sha256": "4669e7bb9de3cdc32a6ac745f9e96bac160558d1c531a5e2343fc92ef7460fd6",
+      "size": 162108
+    },
+    {
+      "path": "references/50201000/chap10.pdf",
+      "sha256": "6495a1433500c47090acf3c83caad773b79c442097fca62302ad9fbd50b22ecc",
+      "size": 26166
+    },
+    {
+      "path": "references/50201000/chap11.pdf",
+      "sha256": "61425c63dec71e119e25c93439a6e8bf0294b7efffe350f9a75e945fbcdf5e13",
+      "size": 54279
+    },
+    {
+      "path": "references/50201000/chap12.pdf",
+      "sha256": "e9c4a0777376ba82b639b80e519065c67c378d7c2b40655d1731cfb5e353dbbf",
+      "size": 54242
+    },
+    {
+      "path": "references/50201000/chap13.pdf",
+      "sha256": "4cbc5d3ab185455c07c34cdff2b3b795773bb363bffa74fb2ba70a725fb06868",
+      "size": 83618
+    },
+    {
+      "path": "references/50201000/chap14.pdf",
+      "sha256": "53a5ae6c2c6e3d209428bd22f0b9055ee915768e60ea8457f0226b6066b5bbfd",
+      "size": 144593
+    },
+    {
+      "path": "references/50201000/chap2.pdf",
+      "sha256": "39671477d089dbdc933e4b257fdd4cff9c6cced535a82fcd0036cdf4781cf544",
+      "size": 273990
+    },
+    {
+      "path": "references/50201000/chap3.pdf",
+      "sha256": "ffd628a5f759b8fdb476e35bb542742c67e705407f9f42a8c4d133e181c5db43",
+      "size": 75346
+    },
+    {
+      "path": "references/50201000/chap4.pdf",
+      "sha256": "33d6a8725d40f86e115ff81da8d3da250aa7dd0c216a4056d69a3d52b3d3cce5",
+      "size": 107210
+    },
+    {
+      "path": "references/50201000/chap5.pdf",
+      "sha256": "fa15c43f79b4d984a5c186c73a638ba63a45748f07e6c26260136c7b78bbfd2b",
+      "size": 102926
+    },
+    {
+      "path": "references/50201000/chap6.pdf",
+      "sha256": "0fa5dd028d906ee901ee092bceac54dbfc72517019483cab715617942389d885",
+      "size": 65886
+    },
+    {
+      "path": "references/50201000/chap7.pdf",
+      "sha256": "c3bbb6ca4a4ac9e0dd63b0adfafa66f089c2d4d3f4cbba9fb1a2e898f87e781f",
+      "size": 360514
+    },
+    {
+      "path": "references/50201000/chap8.pdf",
+      "sha256": "290705dd7539808e4f5622277ed7ef0e262c2d954a0f5ae2d6b425c8ec0a8521",
+      "size": 209102
+    },
+    {
+      "path": "references/50201000/chap9.pdf",
+      "sha256": "46a1c753731bbd1fe33c4c3a9ddea9109e50cd998a70b107195896c6abb8d8aa",
+      "size": 63035
+    },
+    {
+      "path": "references/canopy_phenology/elliot_2026/bill_elliot_2026_modeling_hardwood_and_mixed_forests_in_wepp.pdf",
+      "sha256": "26084a8b202bdccdee29c7be01288c6be1c74383e792ca5f52964624721c75ad",
+      "size": 7112603
+    },
+    {
+      "path": "references/canopy_phenology/literature/amatya_et_al_2022_santee_hydrometeorology_water_quality.pdf",
+      "sha256": "d57c33246ab2e31fa83c8d47f458d42187966f808a6f4268b2cf8777520b6a10",
+      "size": 1690634
+    },
+    {
+      "path": "references/canopy_phenology/literature/amatya_trettin_2019_long_term_ecohydrologic_monitoring.pdf",
+      "sha256": "f0d797210bfbab3674a5d7671190653344b6f7b1d89a3bf26e20e7c4b6dac3e9",
+      "size": 1757490
+    },
+    {
+      "path": "references/canopy_phenology/literature/coates_et_al_2020_forest_composition_fuel_loading_soil_chemistry.pdf",
+      "sha256": "a8daa5560ba3ca9dcef5801456419fc28c974379a1bff8102e712de97456add2",
+      "size": 3867541
+    },
+    {
+      "path": "references/canopy_phenology/literature/dun_et_al_2009_adapting_wepp_for_forest_applications.pdf",
+      "sha256": "c883e7852966a694b1e49c67e020bf9d9f221e42806ef52734f71466a1a42943",
+      "size": 689560
+    },
+    {
+      "path": "references/canopy_phenology/literature/foster_et_al_1987_wepp_user_requirements.pdf",
+      "sha256": "9e87f4e205c99686b67ffc65341e0cfa91d39e9f2ec48144e8246b8510eb507a",
+      "size": 5279531
+    },
+    {
+      "path": "references/canopy_phenology/literature/gosz_et_al_1976_organic_matter_nutrient_dynamics.pdf",
+      "sha256": "33e793922fbb56fee67aac130861a88282af637281304a9edbcac972b7c06879",
+      "size": 1131573
+    },
+    {
+      "path": "references/canopy_phenology/literature/gresham_1982_litterfall_patterns.pdf",
+      "sha256": "a9f1684c4b6833aefac67790a1d0a2f366b96dfd733923093fa78f856d3deb2c",
+      "size": 149435
+    },
+    {
+      "path": "references/canopy_phenology/literature/srivastava_et_al_2020_modeling_forest_management_effects_wepp.pdf",
+      "sha256": "14b5a93e34ccaaa29080ccaf5dd104b195fea86ae1cdcac176106f8f4d2b591f",
+      "size": 1612012
+    },
+    {
+      "path": "references/canopy_phenology/literature/yang_et_al_2018_mercury_in_tree_tissues.pdf",
+      "sha256": "182ab3b386bdf45c6aac98f6f29e0647487d11ab8f0e8d336587bfeed576d900",
+      "size": 2296530
+    },
+    {
+      "path": "references/vendorable/Amico2011.pdf",
+      "sha256": "cf752bec3ce4fd1efbe3de129c16d027564c70239a9ea9d9b2761a2ffe822540",
+      "size": 1862597
+    },
+    {
+      "path": "references/vendorable/Anderson2006_SNOW17.pdf",
+      "sha256": "7bcf40605fadec4c61e69d47d06ea3857792e0d4ca29f1fc31a82bd8e09686fa",
+      "size": 424298
+    },
+    {
+      "path": "references/vendorable/Best2011_JULES_Part1.pdf",
+      "sha256": "84a909165937108a48d566ecce6a46d4b4c1fa3a3640c7a4b3d65a41c67355a7",
+      "size": 596153
+    },
+    {
+      "path": "references/vendorable/Bonan2014_StomatalConductance.pdf",
+      "sha256": "f30cf69192383fd10e231f858c81e5ad9a5649e653bef419c638b428a4b32fe0",
+      "size": 6902241
+    },
+    {
+      "path": "references/vendorable/Devoie2022.pdf",
+      "sha256": "a1bf6c5aa4e170df004c4b3d6362ea6c6140e35c4b986ec87da72b1c5c685392",
+      "size": 933980
+    },
+    {
+      "path": "references/vendorable/Forrester2014_LightAbsorption.pdf",
+      "sha256": "e37b393b6f05f9b202c3c4ac2a8c19a60cb1f84945bc51118aa13098f2d9dbb0",
+      "size": 4955424
+    },
+    {
+      "path": "references/vendorable/Gupta2023_HESS.pdf",
+      "sha256": "385eeef78b731a6fda6634acb1442d81324cc93989355f4a1cf39dc9cc5e627c",
+      "size": 8444620
+    },
+    {
+      "path": "references/vendorable/HEC_RAS_1D_Sediment_Transport_UserManual_20260710.pdf",
+      "sha256": "30cbad44bd037a8c5eae7b30b755e80cce308f92357bdf689464b3e67fec9ed4",
+      "size": 37463088
+    },
+    {
+      "path": "references/vendorable/HEC_RAS_Hydraulic_Reference_Manual_v6_4_1.pdf",
+      "sha256": "3bcbef841102aa86b829a1a8ce923a0b38486022cc475c8a6cd0ad9ba5b270e1",
+      "size": 24351600
+    },
+    {
+      "path": "references/vendorable/Jennings2018_NatComm.pdf",
+      "sha256": "32f5341295f9674cce60a12a8dabb1666737af71299eec0ee240036e09ee4b0f",
+      "size": 5508407
+    },
+    {
+      "path": "references/vendorable/Krinner2018_ESM-SnowMIP.pdf",
+      "sha256": "ead4e0e451450f053d195eac5ac130807ceb570646a780aef4ba1a2f26b63627",
+      "size": 3591190
+    },
+    {
+      "path": "references/vendorable/LaschBorn2020_4C_v2_2.pdf",
+      "sha256": "2a82f7123cbf262c2845be2ac87c41b998a308f8f28f4b55cb376fe6c61d4e19",
+      "size": 3678239
+    },
+    {
+      "path": "references/vendorable/Lute2022_SnowClim.pdf",
+      "sha256": "ad886d4a3b4eac1f497f26948b78cbc99fa43b111c83edb01d35e801b4a9e34e",
+      "size": 14352983
+    },
+    {
+      "path": "references/vendorable/Martens2017_GLEAMv3.pdf",
+      "sha256": "51eb4aa1a69bfea44fe06d41d5891f18ec44d0635e6370a34fd4770119ff5eb2",
+      "size": 12629963
+    },
+    {
+      "path": "references/vendorable/NSIDC-0768_GlobalSeasonalSnowClassification_v1_UserGuide.pdf",
+      "sha256": "6bc4760987657fdb2c1df27703daaf440dd05e60656410b278a2104e2f0e7983",
+      "size": 246813
+    },
+    {
+      "path": "references/vendorable/R16_2024_HEC_RAS_Hydraulic_Reference_Manual_v6_6.pdf",
+      "sha256": "9360ef093696d1c05eccb05f5d68897a68433ca14fd7c296cbec3e95850de9df",
+      "size": 24462936
+    },
+    {
+      "path": "references/vendorable/USGS_PP1302_1986_Kinematic_Wave_Models.pdf",
+      "sha256": "03bc6cda22fa72b92a39d679d719b5eb83dcb3b802375e44bfa21115c6b10c64",
+      "size": 806006
+    },
+    {
+      "path": "references/vendorable/Vionnet2012_Crocus.pdf",
+      "sha256": "a4c028efd081b867955f9fc8063c94f8ceb4548e9e7ef87f01bf2122f6eb63b8",
+      "size": 1630682
+    },
+    {
+      "path": "references/vendorable/creams/312-ch3.pdf",
+      "sha256": "a40450c29b925e45acfb593abfd8676a9051121f566902d734138cdc8d5ddbcd",
+      "size": 3154061
+    },
+    {
+      "path": "references/vendorable/creams/312.pdf",
+      "sha256": "edad5a475a4fd3034e138fff568dde5e8e837837f2ee7b53633d6e566ae82c33",
+      "size": 46029334
+    },
+    {
+      "path": "references/vendorable/kineros/703.pdf",
+      "sha256": "6c56c39746d5dc95e9fe7c18a2edeb0fef279c2c7a625ac77da26c8498d89e59",
+      "size": 7095052
+    },
+    {
+      "path": "references/vendorable/usersum2024.pdf",
+      "sha256": "6d3bb9f5ae4925bb54389e9b30dc3b4d893c749aee62816d985b27e2bb14055d",
+      "size": 1497608
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/inputs/p1.cli",
+      "sha256": "3292c6fee1b171bcf1462b3fc24f968d5a7fbe7921489774630e37789410d132",
+      "size": 2594129
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/metadata/hillslopes.parquet",
+      "sha256": "5a0c7a511379e5fb93abb20424373bada4523db38ae1570a84a82bda88fc8b04",
+      "size": 10699
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.ebe.dat",
+      "sha256": "15050221e29b7b0189e36957056324b885c029427691d408e0a100777af445c4",
+      "size": 4856
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.element.dat",
+      "sha256": "43c64ec63cab4b82f9e538ddc764a44abc4fa40320f1a5d5990c6968ebfd9add",
+      "size": 425945
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.loss.dat",
+      "sha256": "3728b52e09d67f2a1f18a7a77f70fceb5e7fbce91329175b350964acdaa1a746",
+      "size": 7408
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.pass.dat",
+      "sha256": "33117cae6cf2450df07a08308e7e7b390f276298a500b45001f35beb923012a6",
+      "size": 3621458
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.plot.dat",
+      "sha256": "0a2fff3717278d6c64c2d5eb8d1ece20d69d247d59af1acb57a441eb49f92692",
+      "size": 3473
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.soil.dat",
+      "sha256": "cf12f1fc5d0515e97aa360c50eca832e01df77c148dcedd3376d6064117e6941",
+      "size": 3506821
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.wat.dat",
+      "sha256": "087ceb06b4f8f24f8cac79eed7e15ae88a3a3e91da30ea16ea110e43b8e9eddd",
+      "size": 6612380
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/inputs/p2.cli",
+      "sha256": "3e15924ddbe0b3c4e67e715c9fc6e9b7214fe1c0a1dc791ae4a2ed507aba5a17",
+      "size": 2594129
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/metadata/hillslopes.parquet",
+      "sha256": "7fe9de3083fbd4a20a67b797e8ab1ad99613c093b7554be380ed81037d3e5c5f",
+      "size": 9460
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.ebe.dat",
+      "sha256": "aa3905a654a5631b43214b8502fe85a3b75126635067793d2fba72a48fc1a9eb",
+      "size": 44432
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.element.dat",
+      "sha256": "b108bd690baceb3c738664201690b14e4882574603f8b6279e816d68e8bf309b",
+      "size": 491195
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.loss.dat",
+      "sha256": "e82e035be09511d282fd940903a116c62010bbb827b189ab689fee50a9caaf8d",
+      "size": 6880
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.pass.dat",
+      "sha256": "b711dc5235aae2c81f99cec308bd20bc9fcc69e8c262d8769dacba53dded5b30",
+      "size": 2885570
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.plot.dat",
+      "sha256": "bf7e8be352720d00e8500c948c7bda95d7f93f5890a6d2dac209eb183d16a709",
+      "size": 3473
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.soil.dat",
+      "sha256": "5e2d8fb78a9289480d13c8d795f5b99ba29dbe4e0b866f3d45a672852e2c8b63",
+      "size": 3506821
+    },
+    {
+      "path": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.wat.dat",
+      "sha256": "a5c42774ddf360ca0581d9eeff76baa6dec4ba47ce4d5f6cc76aae257e4c216f",
+      "size": 6612380
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/coweeta_streamflow/archives/RDS-2016-0025-2.zip",
+      "sha256": "f4391c60d352457f0318f9b4efcd53a9193d5c0a2f76395e36a1c8b15a387d49",
+      "size": 4571794
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/coweeta_streamflow/archives/RDS-2016-0025-2_Metadata_Fileindex.zip",
+      "sha256": "7f71b1fda37e61bac4c5d468da5af09844db5f4e170b9215ef6cc57f33d40b76",
+      "size": 19163
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/coweeta_streamflow/data/RDS-2016-0025-2/Supplements/CoweetaBasinMap.pdf",
+      "sha256": "857813b64119af96c6d77162b0a8f4934b42e9f466de4e9d977fe9967de235b4",
+      "size": 3162860
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_Hillslope_Bromide_Tracer_Experiment_Discharge_and_Bromide_Concentration_1995.xls",
+      "sha256": "4ed29bc68eec12b26ebc31910408bf2acaa04e682f4aa06628f58db5dd9b98cb",
+      "size": 300032
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_Rainfall_Runoff_1975_to_1988.xlsx",
+      "sha256": "49e90b60d23693e42a6c6da8c1538a1b1187fec7ce917bbf6c5a4b6aa7c67605",
+      "size": 2966540
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_Rainfall_Runoff_2015.xlsx",
+      "sha256": "6606dfd8332b47cfb73b7f6a8d0ab46c3620991f9918168c84f67694f80ed6d3",
+      "size": 1598448
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_hillslope_Trench_Discharge_Data_1993.xlsx",
+      "sha256": "e1a0441118e7e167853a6a0f45480d57b1ae05567655fc86c57adcc65c5995d8",
+      "size": 1909967
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_hillslope_Trench_Survey_Data_1993.xlsx",
+      "sha256": "2fbcffdbe791e0a8d0bed7f5d4ca551225582bcbed1a4bb31655c3618aa565de",
+      "size": 10766
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/metadata/Abstract_References.pdf",
+      "sha256": "53c57d98aa7e83dbb307ef0f5b0f99e10bc1480b6804e95ed8b52c3bd31a4fa2",
+      "size": 423526
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/metadata/Hillslope_flow_and_rain_metadata_Report.pdf",
+      "sha256": "e51a060892ad1cbcbd3da927be4ff9398a6895ff0ccadf8ba65b1fa58ad5cc30",
+      "size": 736802
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/metadata/Phase_1_Metadata_Report.pdf",
+      "sha256": "52673b690f2c6f1582317788961d6f1c01886d46bb9a0eea6f8ac9aac938b749",
+      "size": 1412241
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/metadata/Phase_3_Meta_Data_Report.pdf",
+      "sha256": "6209fd05725e10d7114977d9eff5990a795cfd9c1e296aa71e8e13826bb56e47",
+      "size": 357127
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Max_Water_Table_Maps.xls",
+      "sha256": "6f3c48a554d10d9228a01fc912a117c7252d25838ab1ea7af2bf76b33f389727",
+      "size": 35328
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Panola_Hillslope_DEM.XLS",
+      "sha256": "1960dbb0cc254cf154c9930b95e704bf8486cc422d442a8808bebe29a7a61095",
+      "size": 159744
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Soil_Moisture_Retention_Curves.XLS",
+      "sha256": "6a9e153feb7e17f5fad712701165ec975f7b03cff31b3991ef345bc674122855",
+      "size": 14848
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Soil_Moisture_Surveys.XLS",
+      "sha256": "e799c6273cb227ec5d8246d5111e8316d615305f93a2be394337cfd5f2b45798",
+      "size": 229376
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Trench_Flow.XLS",
+      "sha256": "7eee72cb5ca3c9e4c49ef9849026eeb7c8e8c1424642935ebee2c553493b35eb",
+      "size": 1998848
+    },
+    {
+      "path": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Water_Table_Recording_Wells.XLS",
+      "sha256": "2fc6f96bef85c9d72d660e970a57cb835b19640b4b7caf1237f1b4614ef53391",
+      "size": 37384192
+    },
+    {
+      "path": "tests/fixtures/precip_phase_observed/jennings2018/jennings_et_al_2018_file2_ppt_phase_met_observations.csv",
+      "sha256": "0cc82fbc5211c2c24b19653c4711d63a88fc4ed7bd90fc39cce84913d071f3a1",
+      "size": 1206721342
+    }
+  ],
+  "source_and_lfs_verification": "PASS",
+  "start_utc": "2026-12-21T04:02:47.580274+00:00",
+  "commands": [
+    {
+      "label": "build",
+      "argv": [
+        "env",
+        "TMPDIR=/workdir/tmp-c1",
+        "tools/dev/develop",
+        "env",
+        "TMPDIR=/workdir/tmp-c1",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+        "tools/dev/heavy",
+        "cargo",
+        "build",
+        "--locked",
+        "--release",
+        "-p",
+        "openwepp-runner",
+        "--bin",
+        "openwepp-cli-hill",
+        "--message-format=json-render-diagnostics"
+      ],
+      "cwd": "/workdir/openWEPP-vegetated-closure-reproduction",
+      "start_utc": "2026-12-21T04:02:47.580707+00:00",
+      "exit": 0,
+      "end_utc": "2026-12-21T04:04:19.100036+00:00"
+    },
+    {
+      "label": "scientific",
+      "argv": [
+        ".venv/bin/python",
+        "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run_scientific.py",
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/release/openwepp-cli-hill",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate"
+      ],
+      "cwd": "/workdir/openWEPP-vegetated-closure-reproduction",
+      "start_utc": "2026-12-21T04:04:19.101271+00:00",
+      "exit": 0,
+      "end_utc": "2026-12-21T04:04:20.653473+00:00"
+    }
+  ],
+  "release_orchestrator_features": [
+    []
+  ],
+  "status": "PASS_FRESH_REMOTE_CHECKOUT_REPRODUCTION",
+  "arms": [
+    {
+      "arm": "limited",
+      "daily_pairs_byte_identical": true,
+      "files": {
+        "2026121801/lane-000/day-2.manifest.json": "8b9a6bf44990a9878ed0bfbe1f42386ee136fcc1b4cf7798cd854a01c12022b4",
+        "2026121801/lane-000/day-1.manifest.json": "fb31280677e25ba0cb4829bf3b38a730a283be1e771ab49b085d7f2ed0f25014",
+        "2026121801/lane-000/day-1.json": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+        "2026121801/lane-000/day-2.json": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3"
+      },
+      "final_manifest_source_commit": "bfe21f86f2a8105a66286ffcb8be1c72ff31e61c",
+      "final_manifest_binary_sha256": "36721b06b4bb02c90194ba43ca4559612d0b1763d75c2298902275d9e0def0e8"
+    },
+    {
+      "arm": "sufficient",
+      "daily_pairs_byte_identical": true,
+      "files": {
+        "2026121801/lane-000/day-2.manifest.json": "b766f5d3dbdc7938dcca9bbd87651e90fdef8b2057f568f1a2a174e8862012c1",
+        "2026121801/lane-000/day-1.manifest.json": "282b35afc36d539538c0e4870de5be4bf22598f5fc1f626919be3d0f848b4bf1",
+        "2026121801/lane-000/day-1.json": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a",
+        "2026121801/lane-000/day-2.json": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7"
+      },
+      "final_manifest_source_commit": "bfe21f86f2a8105a66286ffcb8be1c72ff31e61c",
+      "final_manifest_binary_sha256": "36721b06b4bb02c90194ba43ca4559612d0b1763d75c2298902275d9e0def0e8"
+    }
+  ],
+  "source_unchanged": true,
+  "end_utc": "2026-12-21T04:04:20.821374+00:00"
+}

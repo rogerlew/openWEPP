@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "tools/dev/nix-lifecycle",
+    "release",
+    "native-vegetated-hillslope-20261218"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "start_utc": "2026-12-21T04:05:11.916072+00:00",
+  "reason": "Qualified source is remote and fresh-checkout reproduction passed; the old package-specific recovery pin is no longer required.",
+  "exit": 0,
+  "end_utc": "2026-12-21T04:05:11.948110+00:00"
+}

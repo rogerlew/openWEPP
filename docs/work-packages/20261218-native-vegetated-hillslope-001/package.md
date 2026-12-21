@@ -2,20 +2,22 @@
 
 ## Current closure disposition, 2026-12-21 UTC
 
-**All four original findings independently closed; source qualified for bounded
-merge. Publication and fresh-checkout reproduction are the remaining delivery
-steps.** Original primary checkpoint 31 and complementary QA accept exact source
-`f254e813480036d1ac56f3212dbc776a54518ad8` in
-[their retained reviews](artifacts/closure-20261220/correctness-review.txt) and
-[QA evidence review](artifacts/closure-20261220/qa-review.txt).
+**COMPLETE: all four findings independently closed; qualified production source
+merged on main and reproduced from a fresh remote checkout.** Qualified source
+is `f254e813480036d1ac56f3212dbc776a54518ad8`; source publication was verified at
+`bfe21f86f2a8105a66286ffcb8be1c72ff31e61c`. Original primary checkpoint 31 and
+[QA's terminal/publication verification](artifacts/closure-20261220/qa-review.txt)
+accept the bounded delivery. [Fresh-checkout evidence](artifacts/closure-20261220/fresh-reproduction-r1/verification.json)
+proves actual source presence, build, both real runs and identical daily pairs.
 
 The clean source passes 3,168 full-profile tests with 42 unchanged skips, strict
 workspace lint and the complete release CLI science/recovery/protected matrix.
 Whole two-day wall/user/system CPU costs are 0.49/0.40/0.07 seconds limited and
 0.77/0.71/0.04 seconds sufficient. Runtime remains non-blocking for this package;
 broader deployment qualification is open. Cargo-deny remains **FAIL (inherited,
-unchanged)** with ten adoption/release holds. No default promotion, wider domain
-or new package is authorized by this closure.
+unchanged)** with ten adoption/release holds. This completion does not promote
+legacy defaults or qualify C3, multi-OFE, snowy vegetation or wider domains.
+No new package was opened.
 
 ## Principal closure decision, 2026-12-20
 
@@ -4957,3 +4959,65 @@ source/fixture/authority drift from f254e8134, fast-forward main, verify remote
 availability, then use a fresh detached checkout to build and run both documented
 wheat cases. Source acceptance is not yet a claim that these publication steps
 have happened. Preserve the ten dependency holds and all failed attempts.
+
+### Verified source publication and completed delivery — 2026-12-21T04:06:33.400467+00:00
+
+Ran: [qualified-publication-r1](artifacts/closure-20261220/qualified-publication-r1/result.json)
+records the successful fast-forward push, fetch and remote-ref equality at
+bfe21f86f2a8105a66286ffcb8be1c72ff31e61c. This publishes actual production source,
+contracts, fixtures and tests; it is not a patch-only evidence delivery. The
+final collection changes only package/roadmap/evidence; executable inputs,
+scientific fixtures, canonical authority and frozen drivers remain identical
+to qualified source f254e8134 under testing-strategy section 10.
+
+Ran: a new detached checkout at
+`/workdir/openWEPP-vegetated-closure-reproduction` was created from that verified
+remote commit without applying a recovery patch. All 33 changed source/contract/
+fixture/policy paths match f254e8134; all 111 LFS objects match their recorded
+sizes and OIDs. A fresh locked release build succeeds without instrumentation.
+Both documented wheat cases run successfully; each arm's four daily output and
+manifest files are byte-identical to the qualified release matrix. Final run
+manifests identify the remote checkout and fresh binary correctly. HEAD, tracked
+source and checkout status remain clean. Original QA independently accepts this
+publication/reproduction proof with no delivery blocker.
+
+The first fresh-checkout setup stopped before compilation because `.venv` was
+an untracked symlink. Replacing only that link with the ignored local environment
+directory resolves it; [the failed setup receipt](artifacts/closure-20261220/fresh-reproduction-r1/setup-failure.json)
+is retained. No tracked source or scientific input changed. The failed LFS
+qualification attempt and four stale-test r2 failures also remain retained;
+only the corrected clean r3 and its bound CLI matrix establish qualification.
+
+Exact build and two-case execution argv/cwd are in
+[fresh-reproduction-r1/verification.json](artifacts/closure-20261220/fresh-reproduction-r1/verification.json).
+The real CLI commands are retained separately for
+[limited](artifacts/closure-20261220/fresh-reproduction-r1/candidate/limited/command.json)
+and [sufficient](artifacts/closure-20261220/fresh-reproduction-r1/candidate/sufficient/command.json).
+Full regression argv/cwd/source and all 24 outcomes are in
+[terminal-validation-r3/invocation.json](artifacts/closure-20261220/terminal-validation-r3/invocation.json);
+the [CLI matrix invocation](artifacts/closure-20261220/cli-matrix-r1.invocation.json)
+binds the scientific/restart/protected workflow. No validation command is
+substituted for these actual workflows.
+
+Retention: source, inputs and raw evidence are durable in this package and its
+published commits. Qualified and reproduced executables remain local, excluded
+from Git, under `artifacts/closure-20261220/cli-matrix-r1/candidate/openwepp-cli-hill`
+and `artifacts/closure-20261220/fresh-reproduction-r1/candidate/openwepp-cli-hill`.
+The principal owns their retention until replacement/recovery obligations are
+verified. The obsolete package Nix pin `native-vegetated-hillslope-20261218` was
+[released](artifacts/closure-20261220/environment-release-r1/result.json) only
+after verified source publication and fresh reproduction. No global GC, broad
+cache cleanup, branch switch or unrelated staged-work reset occurred.
+
+Last recorded charged closure effort is 7.4426 h through 2026-12-21T04:06:33.400467+00:00;
+cumulative 73.8022 h plus the previously unobserved publication tail.
+Concurrent work and waits count once without deductions. Both older windows
+remain closed; the current owner-directed completion authorization supplied no
+new numerical ceiling. Final documentary collection/push follows this charge.
+
+**Disposition: COMPLETE for the authorized bounded source delivery.** All four
+original findings are closed, independent reviews and corrections are complete,
+full regression and actual independent scientific/CLI evidence pass, and remote
+source publication/fresh-checkout reproduction are verified. The ten inherited
+dependency adoption/release holds remain OPEN; this is not broader release,
+default activation, deployment-budget or field-calibration qualification.

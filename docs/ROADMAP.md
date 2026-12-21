@@ -33,7 +33,7 @@ source commit `2814d1370`. Source publication and all 14 remote LFS objects are
 verified; the package records the final evidence-only follow-up.
 Legacy defaults and the ten inherited dependency adoption/release holds remain.
 
-**Vegetated source qualified, 2026-12-21 UTC; publication verification pending.**
+**Vegetated source delivered and verified, 2026-12-21 UTC.**
 The [existing vegetated hillslope package](work-packages/20261218-native-vegetated-hillslope-001/package.md)
 closes all four original findings with both original reviewers: source-bound
 public material reconstruction, original-stage V6 hydraulic custody, ordinary
@@ -41,12 +41,13 @@ final-only zero replay, and shared V2/V3 transactions. Exact source f254e8134
 passes 3,168 full-profile tests (42 unchanged skips), strict workspace lint and
 the complete actual CLI science, restart/custody and protected dry/snow matrix.
 Whole two-day wall times are 0.49 seconds limited and 0.77 seconds sufficient;
-runtime remains non-blocking for this bounded package. Qualified source merge
-and fresh remote-checkout reproduction are being completed in the same package.
+runtime remains non-blocking for this bounded package. Source was merged on main as bfe21f86f; a fresh remote checkout built and ran
+both wheat cases with byte-identical daily pairs. All four findings and the
+bounded delivery are independently closed in the same package.
 Legacy defaults, wider-domain exclusions and all ten inherited dependency
 adoption/release holds remain unchanged.
 
-**Principal decision, 2026-12-20.** The last recorded checkpoint was
+**Historical principal decision, 2026-12-20.** The last recorded checkpoint was
 66.3596 active hours before publication. The vegetation budget is closed.
 The next delivery is the qualified production source on main.
 

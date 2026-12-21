@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "git",
+    "worktree",
+    "add",
+    "--detach",
+    "/workdir/openWEPP-vegetated-closure-reproduction",
+    "bfe21f86f2a8105a66286ffcb8be1c72ff31e61c"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "remote_commit": "bfe21f86f2a8105a66286ffcb8be1c72ff31e61c",
+  "qualified_source": "f254e813480036d1ac56f3212dbc776a54518ad8",
+  "start_utc": "2026-12-21T04:00:02.238821+00:00",
+  "environment": {
+    "TMPDIR": "/workdir/tmp-c1",
+    "GIT_LFS_SKIP_SMUDGE": "1"
+  },
+  "exit": 0,
+  "end_utc": "2026-12-21T04:00:08.917492+00:00"
+}

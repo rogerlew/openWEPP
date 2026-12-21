@@ -1,0 +1,20 @@
+mkdir: cannot create directory ‘/tmp/openwepp-roger-openWEPP-vegetated-closure-reproduction-a157193cdc21’: No space left on device
+chmod: cannot access '/tmp/openwepp-roger-openWEPP-vegetated-closure-reproduction-a157193cdc21': No such file or directory
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-sim-contract)
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-management-schema)
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-unit-boundary)
+   Compiling openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-comparator-metadata)
+   Compiling openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-plant-phenology)
+   Compiling openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-legacy-bridge)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-meteorology)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-topology)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-summary-accumulator)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-vegetated-closure-reproduction/crates/openwepp-runner)
+    Finished `release` profile [optimized] target(s) in 1m 29s

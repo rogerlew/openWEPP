@@ -1330,3 +1330,61 @@ QA status: ACCEPTED for the authorized bounded source merge at
 have adequate source/test/evidence disposition for that merge. This is not an
 acceptance of broader dependency adoption, release, remote publication, or
 package closure.
+
+------------------------------------------------------------------------
+
+QA terminal review — remote publication and fresh reproduction
+
+Ran evidence reviewed: `qualified-publication-r1/result.json` and
+`fresh-reproduction-r1/verification.json`. No command was run by this reviewer.
+
+Findings
+
+None blocking bounded publication/delivery verification.
+
+Fix verification
+
+- PASS — publication receipt records a successful push, fetch and `ls-remote`:
+  remote `main` and fetched `origin/main` both resolve to
+  `bfe21f86f2a8105a66286ffcb8be1c72ff31e61c`; the retained qualified executable
+  source identity is `f254e813480036d1ac56f3212dbc776a54518ad8`.
+- PASS — fresh detached worktree reproduction at remote HEAD verifies all 33
+  qualified source paths against that source identity, all 111 LFS object OIDs,
+  and clean source/status. The earlier `.venv` untracked-link setup stop is
+  preserved in `setup-failure.json`; it occurred before build/execution and its
+  replacement altered only ignored local environment wiring.
+- PASS — an independent locked release build succeeds with instrumentation
+  absent (`release_orchestrator_features: [[]]`), followed by both real wheat
+  executions. Each limited/sufficient arm reproduces its four daily sink and
+  manifest files byte-for-byte against the qualified CLI record. Final manifests
+  bind the remote published commit and the fresh build's own binary SHA-256
+  `36721b06b4bb02c90194ba43ca4559612d0b1763d75c2298902275d9e0def0e8`.
+
+Non-blocking debt/follow-ups
+
+- The inherited ten dependency-adoption/release holds remain open and `cargo
+  deny` remains inherited FAIL; neither is changed by publication/reproduction.
+
+QA status: ACCEPTED — the qualified source has been published to remote main
+and independently reproduced from a fresh remote checkout. Bounded package
+delivery evidence is complete; broader dependency adoption/release disposition
+remains explicitly outside this acceptance.
+
+------------------------------------------------------------------------
+
+QA collection check — final disposition and retention
+
+Static: reviewed only the package's final disposition/publication/retention
+section, the ROADMAP delivery block and `environment-release-r1/result.json`.
+
+Findings
+
+None. `COMPLETE` is correctly limited to the authorized bounded source delivery;
+it retains the ten inherited dependency adoption/release holds and the stated
+broader exclusions. Links and identities match the accepted remote publication
+and fresh-checkout proof. The environment-pin release is an exit-zero,
+post-reproduction cleanup only.
+
+QA status: evidence reuse is appropriate under testing strategy §10: final
+collection changes are documentary/evidence-only and explicitly retain the
+qualified executable source, inputs, authority and drivers unchanged.
