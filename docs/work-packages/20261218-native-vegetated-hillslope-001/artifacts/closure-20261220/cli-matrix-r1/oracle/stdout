@@ -1,0 +1,6 @@
+{
+  "status": "EXECUTED: structural, growth, PMET, SWU, Plant caloric, material, daily and whole-run closure predicates passed. This result does not qualify restart/fault/retry, strict reader/parser behavior, or the entire package; diagnostic copies are never acceptance evidence.",
+  "day1_delta": 0.008272434616765592,
+  "limited_day2_delta": 0.0026603359005473795,
+  "sufficient_day2_delta": 0.014091434237926519
+}

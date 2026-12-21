@@ -1,0 +1,53 @@
+{
+  "argv": [
+    "env",
+    "TMPDIR=/workdir/tmp-c1",
+    "tools/dev/develop",
+    "env",
+    "TMPDIR=/workdir/tmp-c1",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery",
+    "bash",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run.sh",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/terminal-validation-r3"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "head": "f254e813480036d1ac56f3212dbc776a54518ad8",
+  "first_check_start_utc": "2026-12-21T03:30:45Z",
+  "status": "COMPLETE; cargo-deny FAIL (inherited, unchanged)",
+  "session_id": 16546,
+  "correction_basis": "../regression-fix-r1/verification.json",
+  "exit": 1,
+  "last_check_end_utc": "2026-12-21T03:54:24Z",
+  "full_tests": {
+    "passed": 3168,
+    "failed": 0,
+    "skipped": 42,
+    "seconds": 1240.628
+  },
+  "checks": {
+    "build": 0,
+    "full": 0,
+    "untracked-input-freeze": 0,
+    "fmt": 0,
+    "driver-freeze": 0,
+    "auth11": 0,
+    "assurance": 0,
+    "release-features": 0,
+    "units-SC-NATIVEPARAM-001": 0,
+    "v6-capture": 0,
+    "physical": 0,
+    "clippy": 0,
+    "units-SC-NATIVEGROUND-001": 0,
+    "exposure-SC-NATIVEPARAM-001": 0,
+    "admission": 0,
+    "deny": 1,
+    "source-freeze": 0,
+    "placeholders": 0,
+    "doctests": 0,
+    "exposure-SC-NATIVEGROUND-001": 0,
+    "whitespace": 0,
+    "head-freeze": 0,
+    "index-freeze": 0,
+    "anti": 0
+  }
+}

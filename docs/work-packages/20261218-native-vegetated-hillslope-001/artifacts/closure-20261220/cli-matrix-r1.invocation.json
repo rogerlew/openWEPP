@@ -1,0 +1,17 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-driver.py",
+    "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/release/openwepp-cli-hill",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "head": "f254e813480036d1ac56f3212dbc776a54518ad8",
+  "binary_sha256": "c2c699353014a1409dd3201aa789fc7655959510704f19bb53acaf1d9d352e34",
+  "start_utc": "2026-12-21T03:54:43.491655+00:00",
+  "environment": {
+    "TMPDIR": "/workdir/tmp-c1"
+  },
+  "exit": 0,
+  "end_utc": "2026-12-21T03:55:42.840891+00:00"
+}

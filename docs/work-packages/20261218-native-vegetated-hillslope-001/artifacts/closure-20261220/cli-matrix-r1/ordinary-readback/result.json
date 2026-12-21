@@ -1,0 +1,86 @@
+{
+  "status": "PASS_ORDINARY_RELEASE_READBACK",
+  "candidate_execution_sha256": "3e458dc55a68b3deafc319b09c0133577a89db2af67a9dee7f2f7eae31bdaffe",
+  "source_head": "f254e813480036d1ac56f3212dbc776a54518ad8",
+  "binary_sha256": "c2c699353014a1409dd3201aa789fc7655959510704f19bb53acaf1d9d352e34",
+  "driver_sha256": "f942a659ae1778626aa89b5324575d13fc97a04d4444719ee421c35928fce3b4",
+  "arms": [
+    {
+      "arm": "limited",
+      "argv": [
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/ordinary-readback/limited",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/ordinary-readback/limited/output",
+        "--policy",
+        "compat"
+      ],
+      "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+      "start_utc": "2026-12-21T03:54:45.642316+00:00",
+      "before": {
+        "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "native-days/2026121801/lane-000/day-1.json": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+        "native-days/2026121801/lane-000/day-1.manifest.json": "fb31280677e25ba0cb4829bf3b38a730a283be1e771ab49b085d7f2ed0f25014",
+        "native-days/2026121801/lane-000/day-2.json": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3",
+        "native-days/2026121801/lane-000/day-2.manifest.json": "8b9a6bf44990a9878ed0bfbe1f42386ee136fcc1b4cf7798cd854a01c12022b4"
+      },
+      "final_manifest_absent": true,
+      "invocation": "ordinary; no checkpoint or resume options",
+      "exit": 0,
+      "end_utc": "2026-12-21T03:54:45.810746+00:00",
+      "after": {
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+        "output/openwepp_hillslope_run_manifest.json": "f9c1b7c393d8c3d4bc325561645498117d6723f75f4d56e7210884a86ce6b9e2",
+        "native-days/2026121801/lane-000/day-2.manifest.json": "8b9a6bf44990a9878ed0bfbe1f42386ee136fcc1b4cf7798cd854a01c12022b4",
+        "native-days/2026121801/lane-000/day-1.manifest.json": "fb31280677e25ba0cb4829bf3b38a730a283be1e771ab49b085d7f2ed0f25014",
+        "native-days/2026121801/lane-000/day-1.json": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+        "native-days/2026121801/lane-000/day-2.json": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3"
+      },
+      "public_bytes_preserved": true
+    },
+    {
+      "arm": "sufficient",
+      "argv": [
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/ordinary-readback/sufficient",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/ordinary-readback/sufficient/output",
+        "--policy",
+        "compat"
+      ],
+      "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+      "start_utc": "2026-12-21T03:54:45.814078+00:00",
+      "before": {
+        "input.json": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "native-days/2026121801/lane-000/day-1.json": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a",
+        "native-days/2026121801/lane-000/day-1.manifest.json": "282b35afc36d539538c0e4870de5be4bf22598f5fc1f626919be3d0f848b4bf1",
+        "native-days/2026121801/lane-000/day-2.json": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7",
+        "native-days/2026121801/lane-000/day-2.manifest.json": "b766f5d3dbdc7938dcca9bbd87651e90fdef8b2057f568f1a2a174e8862012c1"
+      },
+      "final_manifest_absent": true,
+      "invocation": "ordinary; no checkpoint or resume options",
+      "exit": 0,
+      "end_utc": "2026-12-21T03:54:45.984681+00:00",
+      "after": {
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "input.json": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+        "output/openwepp_hillslope_run_manifest.json": "1a333e86d4ccade0b2177279e49c62c1dbcbaaf310576d291d5692a206449538",
+        "native-days/2026121801/lane-000/day-2.manifest.json": "b766f5d3dbdc7938dcca9bbd87651e90fdef8b2057f568f1a2a174e8862012c1",
+        "native-days/2026121801/lane-000/day-1.manifest.json": "282b35afc36d539538c0e4870de5be4bf22598f5fc1f626919be3d0f848b4bf1",
+        "native-days/2026121801/lane-000/day-1.json": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a",
+        "native-days/2026121801/lane-000/day-2.json": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7"
+      },
+      "public_bytes_preserved": true
+    }
+  ],
+  "limits": "Actual solver-entry zero calls require separate instrumented tests"
+}

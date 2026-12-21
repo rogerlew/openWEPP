@@ -1,28 +1,21 @@
 # Run a vegetated native hillslope through growth and soil water uptake
 
-## Current closure execution, 2026-12-20
+## Current closure disposition, 2026-12-21 UTC
 
-**1 of 4 findings independently closed; package remains HOLD.** Primary and QA
-accept standalone public material reconstruction at
-[material fix2](artifacts/closure-20261220/material-source-cut-fix2.json).
-Original Ar/pre-SWU custody, ordinary final-only zero-replay and shared V2/V3
-transactions remain open. Bounded V6 authority and the independent calculation
-method are accepted. V6 reader production and focused controls are implemented;
-actual zero-call recovery, CLI science and terminal regression remain pending.
-Runtime remains non-blocking; retained whole-run wall measurements0.41/0.66s
-are from the previous candidate, not the new reader. No new package was opened.
+**All four original findings independently closed; source qualified for bounded
+merge. Publication and fresh-checkout reproduction are the remaining delivery
+steps.** Original primary checkpoint 31 and complementary QA accept exact source
+`f254e813480036d1ac56f3212dbc776a54518ad8` in
+[their retained reviews](artifacts/closure-20261220/correctness-review.txt) and
+[QA evidence review](artifacts/closure-20261220/qa-review.txt).
 
-Current source increment (2026-12-21 UTC): both original reviewers accept the
-corrected reader/transaction source and final mutation/no-write controls.
-Actual source is committed locally as 6651500e7; the first clean qualification
-candidate is 906fa0d2d. Missing LFS content was restored and all 111 OIDs verified.
-The hydrated full r2 run completed with 3,164 passes, four stale-test failures
-and 42 unchanged skips. All four test-only corrections now pass focused checks,
-strict lint and formatting; original primary checkpoint 30 and QA accept them. The
-corrected candidate will receive a complete new r3 batch and actual release CLI
-science. Bounded dependency comparison confirms ten inherited failures unchanged;
-adoption/release holds remain open. Qualified source merge and fresh-checkout
-reproduction remain unmet. No push has occurred. No source writer is active.
+The clean source passes 3,168 full-profile tests with 42 unchanged skips, strict
+workspace lint and the complete release CLI science/recovery/protected matrix.
+Whole two-day wall/user/system CPU costs are 0.49/0.40/0.07 seconds limited and
+0.77/0.71/0.04 seconds sufficient. Runtime remains non-blocking for this package;
+broader deployment qualification is open. Cargo-deny remains **FAIL (inherited,
+unchanged)** with ten adoption/release holds. No default promotion, wider domain
+or new package is authorized by this closure.
 
 ## Principal closure decision, 2026-12-20
 
@@ -4887,3 +4880,80 @@ Original primary checkpoint 30 independently accepts all four test-only fixes.
 Root copied the three frozen files byte-identically into the detached candidate;
 QA independently accepts the same frozen test-only correction and focused evidence.
 The complete new r3 qualification and CLI matrix remain required before merge.
+
+### Corrected clean candidate — 2026-12-21T03:31Z
+
+Both original reviewers accept the frozen test-only correction and its focused
+checks. Root copied 3,388 selected evidence files and committed the corrected
+candidate as `f254e813480036d1ac56f3212dbc776a54518ad8`. The checkout is clean, all LFS objects remain
+hydrated, and no source writer is active. The complete declared batch is running
+again in [terminal-validation-r3](artifacts/closure-20261220/terminal-validation-r3/)
+with that exact HEAD. Prior production/scientific review portions are reused;
+all four r2 failures remain retained. No source push has occurred.
+
+### Terminal executed evidence — 2026-12-21T03:56Z
+
+Ran: clean source `f254e813480036d1ac56f3212dbc776a54518ad8` passes the complete
+r3 full regression: Nextest `db6dfa06-c1ff-4860-a94d-f4592950e2a5`, 3,168 PASS,
+zero failures, 42 unchanged skips, 1,240.628 seconds. Of 24 declared checks,
+23 pass; cargo-deny remains FAIL (inherited, unchanged), with the exact same ten
+categories/messages/advisory IDs/package versions and unchanged nonlocal
+resolution, lockfile and policy. All source/index/HEAD/driver freezes pass.
+The default release build has no orchestrator instrumentation feature enabled.
+
+The [release CLI matrix](artifacts/closure-20261220/cli-matrix-r1/result.json)
+passes on that source and binary SHA256
+`c2c699353014a1409dd3201aa789fc7655959510704f19bb53acaf1d9d352e34`:
+both frozen wheat arms; ordinary release readback using only inputs and committed
+public daily pairs; unchanged oracle on an explicitly derived V6-to-V5 projection;
+four independent original-operand hydraulic calculations with 13 rejected
+actual-candidate calculator mutations; 31 admission negatives; both first-midnight
+fresh-process restarts; 30 custody negatives; protected dry and 96-clock snow
+workflows with unchanged daily bytes. The native reader and exact-source actual
+entry tests independently supply the source/readback and zero-replay obligations
+that the calculator and uninstrumented release process do not claim.
+
+Day-two biomass increments remain 2.6603359005 and 14.0914342379 g/m²; the limited
+arm's day-one stress 0.1787718820 is carried into day-two growth. Both arms retain
+two-layer uptake, all nine independently checked day-three seed values and
+mass/energy closure. Whole two-day wall/user/system CPU costs are
+**0.49/0.40/0.07 seconds limited** and **0.77/0.71/0.04 seconds sufficient**.
+These are completed whole-run measurements, not per-day or deployment-budget
+qualification. Runtime is non-blocking in this package. Both wheat arms have
+zero WB14 flow; retained separate positive-flow controls remain the positive
+mechanistic evidence. All printed original-versus-V5/roundtrip comparisons remain
+0/4; no observed representation loss is claimed.
+
+Original QA and primary checkpoint 31 accept the qualified bounded source merge
+and independently close all four original findings. Publication and fresh remote-checkout reproduction remain
+unperformed. Ten inherited dependency adoption/release holds, legacy defaults,
+C3, multi-OFE and wider-domain exclusions remain unchanged. No new package.
+
+### Principal technical closure and publication authorization — 2026-12-21 UTC
+
+Adopt both original reviewers' terminal acceptance for exact source f254e8134.
+All four findings are closed within the frozen one-OFE, two-day, snow-free annual
+crop envelope. Retained initial evidence is identified as static where no
+pre-fix red execution was retained; no missing red result is invented.
+
+| Original finding | Exposing evidence/control | Verified correction and evidence | Independent verification |
+| --- | --- | --- | --- |
+| Standalone public material history | Original static finding; coherent rehashed material and mirrored predecessor mutations in `v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink` | Shared pure source genesis and canonical daily material reconstruction, exact initial/parameter/state joins; material fix2, current capture/full tests and ordinary release readback | Original primary material fix verification and checkpoint 31; original QA |
+| Original Ar and pre-SWU custody | Original V5 stage/representation insufficiency finding; compensated thermal/transport and original-operand/capacity mutations | Closed V6 captures original physical operands and stage depths; shared canonical physical closure and forward hydraulic reader; four actual independent hydraulic calculations, 13 calculator negatives and native semantic negatives | Original primary V6 fix reviews and checkpoint 31; original QA/calculation evidence |
+| Ordinary final-only zero replay | Retained red `r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry`: 4 calls versus 2 | Complete source-qualified public set; actual entry counters prove zero on V2/V3 faults/retries and separate fresh processes; exact daily bytes, one final manifest, replacement/rehash rejection; actual ordinary release readback | Original primary checkpoints 29–31; original QA |
+| Shared V2/V3 transaction path | Original static duplication finding and transaction-transition map; versioned stage/install/markerless/snapshot/process-loss controls | One common transition sequence, retained validated snapshot and immediate recheck, original V2 marker context, common final builder/install; full regression and CLI restart/custody controls | Original primary checkpoints 28–31; original QA |
+
+Final source reconciliation: 33 implementation/contract/fixture/policy paths
+from base 823d7442c, retained in terminal-source-r1 and the three-file test-only
+regression correction against 906fa0d2d. Current production source is unchanged
+through the final test-only correction. The canonical contracts, typed guards,
+15,600-byte frame bound, frozen inputs/oracle and C3/snow/multi-OFE exclusions
+remain binding. Reuse accepted unchanged review/evidence; do not rerun numerical
+work solely to collect documentary publication records.
+
+Proceed under the owner's existing authorization: copy the final evidence,
+commit only the bounded documentation/evidence collection, verify no executable
+source/fixture/authority drift from f254e8134, fast-forward main, verify remote
+availability, then use a fresh detached checkout to build and run both documented
+wheat cases. Source acceptance is not yet a claim that these publication steps
+have happened. Preserve the ten dependency holds and all failed attempts.

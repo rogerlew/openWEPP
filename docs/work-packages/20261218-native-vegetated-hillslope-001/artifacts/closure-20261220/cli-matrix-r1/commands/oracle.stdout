@@ -1,0 +1,76 @@
+{
+  "utc": "2026-12-21T03:54:46.406651+00:00",
+  "classification": "DERIVED V6 TO V5 SCIENTIFIC PROJECTION ONLY",
+  "projection": {
+    "version": "6 -> 5",
+    "removed": [
+      "hydraulic_witness"
+    ],
+    "other_fields": "Copied without changing scientific values"
+  },
+  "hydraulic_witness_validation": "NOT PERFORMED BY THIS COLLECTOR",
+  "binary_sha256": "c2c699353014a1409dd3201aa789fc7655959510704f19bb53acaf1d9d352e34",
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "candidate_custody": {
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/execution.json": "3e458dc55a68b3deafc319b09c0133577a89db2af67a9dee7f2f7eae31bdaffe",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/source.before.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/source.after.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run_scientific.py": "4e2312461ee9eed8bc2a0b2a0d8ac3fb60d965594679fe689097cab146fe6574"
+  },
+  "collector_sha256": "4d222b05252ec021973a1a367a0940a2aa6504e386667672655b05c97fd5dbed",
+  "inputs": {
+    "limited": [
+      {
+        "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/limited/native-days/2026121801/lane-000/day-1.json",
+        "sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f"
+      },
+      {
+        "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/limited/native-days/2026121801/lane-000/day-2.json",
+        "sha256": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3"
+      }
+    ],
+    "sufficient": [
+      {
+        "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/sufficient/native-days/2026121801/lane-000/day-1.json",
+        "sha256": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a"
+      },
+      {
+        "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/sufficient/native-days/2026121801/lane-000/day-2.json",
+        "sha256": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7"
+      }
+    ]
+  },
+  "projections": {
+    "limited": {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/oracle/limited.projected-v5.json",
+      "sha256": "518e87e48f281a314cebabd77cbb75a37a3d1cfcf287e2aab7d4ba0e2f36f86d"
+    },
+    "sufficient": {
+      "path": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/oracle/sufficient.projected-v5.json",
+      "sha256": "fa9d9fec231a76534a4e737a8d1d5650ec4e0cdb2ef38147a4efc08a243a0557"
+    }
+  },
+  "command": [
+    "/workdir/openWEPP-vegetated-evidence-publication/.venv/bin/python",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py",
+    "--limited",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/oracle/limited.projected-v5.json",
+    "--sufficient",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/oracle/sufficient.projected-v5.json"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "exit": 0,
+  "oracle_sha256": "377fc217ef337691aad533fb2ef924ba772845ecb6af1d34af7764961260cd5e",
+  "oracle_unchanged": true,
+  "original_v6_records_unchanged": true,
+  "candidate_custody_unchanged": true,
+  "projections_unchanged": true,
+  "binary_unchanged": true,
+  "collector_unchanged": true
+}
+{
+  "status": "EXECUTED: structural, growth, PMET, SWU, Plant caloric, material, daily and whole-run closure predicates passed. This result does not qualify restart/fault/retry, strict reader/parser behavior, or the entire package; diagnostic copies are never acceptance evidence.",
+  "day1_delta": 0.008272434616765592,
+  "limited_day2_delta": 0.0026603359005473795,
+  "sufficient_day2_delta": 0.014091434237926519
+}

@@ -1,0 +1,9 @@
+{
+  "status": "FAIL (inherited, unchanged)",
+  "head": "f254e813480036d1ac56f3212dbc776a54518ad8",
+  "candidate_log": "../terminal-validation-r3/deny.log",
+  "candidate_log_sha256": "e4c9a92628c0ca3124d2d3d2819119bff6643d58ad7997cbb5b5934b958af6ed",
+  "identical_errors": 10,
+  "bans_licenses_sources": "PASS",
+  "adoption_release_holds": "OPEN"
+}

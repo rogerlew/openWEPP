@@ -1,0 +1,123 @@
+{
+  "classification": "mutated actual candidate calculator controls; native reader tested separately",
+  "calculator_sha256": "0c3f5cef2495a42f9704d9f168885b7e15cf14cbffcf35d26d3db6683188027c",
+  "controls": [
+    {
+      "arm": "limited",
+      "day": 1,
+      "mutation": "pre-swu-stage",
+      "candidate_sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+      "source_sha256": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+      "rejected": true,
+      "reason": "SWU pre-liquid differs at layer 0"
+    },
+    {
+      "arm": "limited",
+      "day": 1,
+      "mutation": "layer-potential",
+      "candidate_sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+      "source_sha256": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+      "rejected": true,
+      "reason": "SWU potential uptake differs at layer 0"
+    },
+    {
+      "arm": "limited",
+      "day": 1,
+      "mutation": "negative-native-depth",
+      "candidate_sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+      "source_sha256": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+      "rejected": true,
+      "reason": "hydraulic_witness.uptake.demand_scratch_m[0]: non-negative value required"
+    },
+    {
+      "arm": "limited",
+      "day": 1,
+      "mutation": "limited-demand-stage",
+      "candidate_sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+      "source_sha256": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+      "rejected": true,
+      "reason": "PMET demand differs from independent demand-stage arithmetic"
+    },
+    {
+      "arm": "limited",
+      "day": 2,
+      "mutation": "pre-swu-stage",
+      "candidate_sha256": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3",
+      "source_sha256": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+      "rejected": true,
+      "reason": "SWU pre-liquid differs at layer 0"
+    },
+    {
+      "arm": "limited",
+      "day": 2,
+      "mutation": "layer-potential",
+      "candidate_sha256": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3",
+      "source_sha256": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+      "rejected": true,
+      "reason": "SWU potential uptake differs at layer 0"
+    },
+    {
+      "arm": "limited",
+      "day": 2,
+      "mutation": "negative-native-depth",
+      "candidate_sha256": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3",
+      "source_sha256": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+      "rejected": true,
+      "reason": "hydraulic_witness.uptake.demand_scratch_m[0]: non-negative value required"
+    },
+    {
+      "arm": "sufficient",
+      "day": 1,
+      "mutation": "pre-swu-stage",
+      "candidate_sha256": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a",
+      "source_sha256": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+      "rejected": true,
+      "reason": "SWU pre-liquid differs at layer 0"
+    },
+    {
+      "arm": "sufficient",
+      "day": 1,
+      "mutation": "layer-potential",
+      "candidate_sha256": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a",
+      "source_sha256": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+      "rejected": true,
+      "reason": "SWU potential uptake differs at layer 0"
+    },
+    {
+      "arm": "sufficient",
+      "day": 1,
+      "mutation": "negative-native-depth",
+      "candidate_sha256": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a",
+      "source_sha256": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+      "rejected": true,
+      "reason": "hydraulic_witness.uptake.demand_scratch_m[0]: non-negative value required"
+    },
+    {
+      "arm": "sufficient",
+      "day": 2,
+      "mutation": "pre-swu-stage",
+      "candidate_sha256": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7",
+      "source_sha256": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+      "rejected": true,
+      "reason": "SWU pre-liquid differs at layer 0"
+    },
+    {
+      "arm": "sufficient",
+      "day": 2,
+      "mutation": "layer-potential",
+      "candidate_sha256": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7",
+      "source_sha256": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+      "rejected": true,
+      "reason": "SWU potential uptake differs at layer 0"
+    },
+    {
+      "arm": "sufficient",
+      "day": 2,
+      "mutation": "negative-native-depth",
+      "candidate_sha256": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7",
+      "source_sha256": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91",
+      "rejected": true,
+      "reason": "hydraulic_witness.uptake.demand_scratch_m[0]: non-negative value required"
+    }
+  ]
+}

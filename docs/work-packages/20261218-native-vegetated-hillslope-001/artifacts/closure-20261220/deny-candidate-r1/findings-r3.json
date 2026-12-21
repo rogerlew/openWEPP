@@ -1,0 +1,103 @@
+{
+  "errors": [
+    {
+      "category": "unmaintained",
+      "message": "chrono is unmaintained",
+      "advisory_ids": [
+        "RUSTSEC-2026-0543"
+      ],
+      "packages": [
+        "chrono 0.4.44"
+      ]
+    },
+    {
+      "category": "vulnerability",
+      "message": "Exponential event growth with `ENABLE_WIKILINKS`",
+      "advisory_ids": [
+        "RUSTSEC-2026-0414"
+      ],
+      "packages": [
+        "pulldown-cmark 0.13.4"
+      ]
+    },
+    {
+      "category": "vulnerability",
+      "message": "Quadratic parsing of nested image wikilinks with `ENABLE_WIKILINKS`",
+      "advisory_ids": [
+        "RUSTSEC-2026-0433"
+      ],
+      "packages": [
+        "pulldown-cmark 0.13.4"
+      ]
+    },
+    {
+      "category": "vulnerability",
+      "message": "Unbounded memory allocation in `thrift` binary protocol `read_bytes`",
+      "advisory_ids": [
+        "RUSTSEC-2026-0435"
+      ],
+      "packages": [
+        "thrift 0.17.0"
+      ]
+    },
+    {
+      "category": "unmaintained",
+      "message": "unsafe-libyaml is unmaintained",
+      "advisory_ids": [
+        "RUSTSEC-2024-0449"
+      ],
+      "packages": [
+        "unsafe-libyaml 0.2.11"
+      ]
+    },
+    {
+      "category": "vulnerability",
+      "message": "Data from an abandoned stream leaks into the next stream on a reused context",
+      "advisory_ids": [
+        "RUSTSEC-2026-0391"
+      ],
+      "packages": [
+        "zstd 0.13.3"
+      ]
+    },
+    {
+      "category": "vulnerability",
+      "message": "`Seekable::decompress` sets a `Vec` length beyond its capacity for offsets past the end",
+      "advisory_ids": [
+        "RUSTSEC-2026-0398"
+      ],
+      "packages": [
+        "zstd-safe 7.2.4"
+      ]
+    },
+    {
+      "category": "vulnerability",
+      "message": "Uninitialized memory exposed when streaming decompression of a legacy frame fails",
+      "advisory_ids": [
+        "RUSTSEC-2026-0403"
+      ],
+      "packages": [
+        "zstd-safe 7.2.4"
+      ]
+    },
+    {
+      "category": "vulnerability",
+      "message": "WebAssembly allocator shim corrupts memory on allocation failure",
+      "advisory_ids": [
+        "RUSTSEC-2026-0410"
+      ],
+      "packages": [
+        "zstd-sys 2.0.16+zstd.1.5.7"
+      ]
+    },
+    {
+      "category": "yanked",
+      "message": "detected yanked crate (try `cargo update -p pin-project-lite`)",
+      "advisory_ids": [],
+      "packages": [
+        "pin-project-lite 0.2.17"
+      ]
+    }
+  ],
+  "summary": "advisories FAILED, bans ok, licenses ok, sources ok"
+}

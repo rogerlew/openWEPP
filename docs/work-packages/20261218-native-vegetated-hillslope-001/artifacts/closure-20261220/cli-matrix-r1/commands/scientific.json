@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "/workdir/openWEPP-vegetated-evidence-publication/.venv/bin/python",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run_scientific.py",
+    "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/release/openwepp-cli-hill",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "start_utc": "2026-12-21T03:54:43.736660+00:00",
+  "head": "f254e813480036d1ac56f3212dbc776a54518ad8",
+  "identities": {
+    "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/release/openwepp-cli-hill": "c2c699353014a1409dd3201aa789fc7655959510704f19bb53acaf1d9d352e34",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-driver.py": "d0443f0782bce8ce9771521bba3e556eacc5eac58c34f3d8fe836d570d5f3db9",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/hydraulic-reference.py": "0c3f5cef2495a42f9704d9f168885b7e15cf14cbffcf35d26d3db6683188027c",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/ordinary-release-readback.py": "f942a659ae1778626aa89b5324575d13fc97a04d4444719ee421c35928fce3b4",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/cli_compare.py": "c4198e56a923213327f67abe1877aea9e9d1725cd6d9b19881ba0fed654f36a1",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/run_scientific.py": "4e2312461ee9eed8bc2a0b2a0d8ac3fb60d965594679fe689097cab146fe6574",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/reconstruct_candidate_v6.py": "4d222b05252ec021973a1a367a0940a2aa6504e386667672655b05c97fd5dbed",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/qa-trajectory-reference.py": "377fc217ef337691aad533fb2ef924ba772845ecb6af1d34af7764961260cd5e",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/check_v3_admission.py": "5b2f1deb4dd2d98ec7cf70089cf60f38920dc846a3173cc0c04a1a1af962a145",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/compare_vegetated_restart.py": "74bb2ca3c675bdcfdf0955084c943bb2a4a382f61e90fd22566ef42a3cf65ab6",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/check_vegetated_restart_custody.py": "1663a3beb702c3a3ab93ff01602fe9cf795f38bf4baedd361887fbfb5c876cd7",
+    "/workdir/openWEPP-vegetated-evidence-publication/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/compare_protected_bytes.py": "8fb84e950a329617b637ec9da6fbb763cb3ac504a6be15259ce81377328b4a12"
+  },
+  "exit": 0,
+  "end_utc": "2026-12-21T03:54:45.310265+00:00"
+}

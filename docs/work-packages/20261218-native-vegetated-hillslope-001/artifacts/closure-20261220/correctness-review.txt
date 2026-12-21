@@ -2922,3 +2922,153 @@ Bounded verdict: **ACCEPT** the test-only correction for all four r2 failures.
 No accepted production slice is reopened or changed. Overall package closure
 remains HOLD solely for the mandatory exact-head terminal r3 and the other
 terminal merge/CLI evidence owned by the root record.
+
+------------------------------------------------------------------------
+Terminal checkpoint 31 — exact candidate r3 and release CLI matrix
+UTC: 2026-12-21
+
+Reviewed identity and evidence class
+
+Static: inspected the raw terminal-validation-r3 commands, exits, logs, JUnit,
+selected-obligation extraction, source/index/HEAD/driver/untracked-input freezes,
+release build and feature receipt; the independently extracted cargo-deny
+comparison; and the complete cli-matrix-r1 command receipts/results for release
+scientific execution, ordinary readback, unchanged oracle, hydraulic reference,
+admission, restart, custody and protected dry/snow controls. Reused all prior
+same-review accepted source slices and checkpoint 30's independently accepted
+test-only correction; no unchanged accepted slice was reopened.
+
+The exact clean candidate is
+`f254e813480036d1ac56f3212dbc776a54518ad8`, tree
+`6809f75a1095d05e9c6554f3eb6ace8affb924c4`, parent
+`906fa0d2d30c00b97d7b6cefde7aee93c2438e2c`. HEAD before/after, source and index
+diffs, driver hashes and untracked build-input sets are unchanged/empty. The
+release binary SHA-256 is
+`c2c699353014a1409dd3201aa789fc7655959510704f19bb53acaf1d9d352e34`;
+release orchestrator features are the empty default set, so test instrumentation
+is absent.
+
+Ran: no reviewer Cargo, CLI or mutation command. Independently inspected the
+retained executions:
+
+- full nextest run `db6dfa06-c1ff-4860-a94d-f4592950e2a5` executed 3,168 tests
+  in 1,240.628 s: 3,168 passed, zero failed/errors and 42 unchanged profile
+  skips. JUnit SHA-256 is
+  `8195c570b6ddac387fbd0c6f1453a806a24a0f20251ef7c718db3cc63d16df14`;
+  the skips are not represented as passes;
+- the remaining 22 non-deny terminal checks exited zero: authority admission,
+  both affected contract unit/exposure checks, anti-evasion, auth11, physical
+  authority, strict workspace Clippy, formatting, whitespace, doctests,
+  assurance, placeholders, release build/features and every freeze check;
+- cargo-deny exited one on exactly ten inherited findings. The independent r3
+  comparison reports identical categories/messages/advisory IDs/package
+  versions, while bans, licenses and sources pass. Those ten dependency
+  adoption/release holds remain open;
+- cli-matrix-r1 records `PASS_EXECUTED_MATRIX` at the same HEAD and binary.
+  Candidate, oracle, readback, four hydraulic reference calculations, 31-case
+  admission, restart, 30-case custody and protected dry/snow workflows all exit
+  zero with empty source diffs.
+
+Findings
+
+No new correctness blocker. The four original package findings are closed for
+the adopted one-OFE, two-day, snow-free annual-crop scope as follows.
+
+Finding-by-finding disposition
+
+1. **CLOSED — standalone public material-history reconstruction.** Checkpoint 6
+   already accepted and closed the source implementation after the reader
+   reconstructed D0 from fresh genesis/initial column and D1 from the validated
+   predecessor daily final state, joined fresh weather/rain/native WCF and
+   canonical transition/dry-event arithmetic, compared all typed bits and
+   parameters, and rejected coherent history, conductivity, initial-state,
+   seed/digest and signed-zero mutations. The exact release CLI now emits four
+   genuine V6 daily records and ordinary, no-checkpoint readback validates both
+   arms from the frozen fresh inputs while preserving every public daily and
+   manifest byte. Full r3 reruns the accepted positive/negative reader controls;
+   scientific execution and the unchanged V5 oracle projection both pass.
+   This is source-bound semantic custody, not a claim that a self-digest proves
+   arbitrary historical authenticity.
+
+2. **CLOSED — original demand-stage Ar/pre-SWU and hydraulic witness custody.**
+   Checkpoints 13--22 accepted the disjoint closed V6 capture/readback, shared
+   physical and transport closures, exact source/receipt/phase/chronology joins,
+   one carried 24-hour hydraulic session, original native-depth scratch and
+   ordered gross-edge predicates, typed errors and adversarial controls. The
+   r3 capture test passes on the exact source and reports zero mismatches for
+   all four demand/pre-SWU stage values and their representation roundtrips in
+   both executions. The release matrix supplies genuine D0/D1 V6 records for
+   both arms; the successful native reader is conjunctive with four independently
+   reviewed hydraulic-reference calculations over those same record/source
+   bytes. Thirteen real-candidate calculator mutations reject, including
+   pre-SWU, layer-potential, negative native-depth and discriminating limited
+   demand-stage changes. Full r3 also passes the nonzero/carry, opposing gross
+   edge, shared-view parity, opposite-stage, positive-zero and precedence
+   controls. The derived calculator's fixed tolerances are not substituted for
+   exact raw-bit/native-reader guards, and no cryptographic history claim is
+   inferred.
+
+3. **CLOSED — ordinary no-resume final retry without solver replay.** The exact
+   r3 JUnit passes both fresh-process controls: V2 and V3 lose the first process
+   after all daily commits, then reconstruct final publication in a plain fresh
+   process with zero native-ground, generic-cold and hourly-transport entries.
+   It also passes both stage/install arms, repeated final-only retries, V6
+   downgrade rejection, post-validation retained-byte replacement, complete-set
+   scanner guards and exact daily-map preservation. The release ordinary-readback
+   workflow independently starts with genuine complete public sets and absent
+   final manifests, uses no checkpoint/resume options, installs one final
+   manifest per arm and preserves all public bytes. Thus the instrumented exact-
+   source evidence proves zero physical replay and the uninstrumented release
+   workflow proves the actual ordinary CLI path.
+
+4. **CLOSED — duplicated V2/V3 transaction/final-manifest state machines.**
+   Checkpoints 23--29 verified the common scanner/routing, retained-output map,
+   preinstall stability recheck and one common final-manifest builder/installer;
+   version-specific adapters retain their typed V2/V3 fields while shared
+   transition ordering owns publication and rollback. No substantial mirrored
+   transaction algorithm remains. Full r3 passes common empty/prefix/complete,
+   malformed/gap/foreign/symlink, markerless, snapshot, replacement, fault and
+   fresh-process matrices. The release restart/custody workflows preserve
+   successor/prefix bytes, reject completed replay, and the protected dry and
+   96-clock snow controls retain exact daily bytes and completion.
+
+Terminal regression and preservation
+
+- The selected-obligations receipt binds both fresh-process tests, both ordinary
+  final matrices, the 15,600-byte frame-bound control and all four checkpoint-30
+  corrections to passing JUnit nodes. This closes checkpoint 29's prior V2
+  exact-source evidence gap.
+- The unchanged scientific oracle is SHA-256
+  `377fc217ef337691aad533fb2ef924ba772845ecb6af1d34af7764961260cd5e`.
+  The V6-to-V5 collector removes only the reviewed witness extension and labels
+  itself non-validating; original V6 records, projection, candidate custody,
+  binary, collector and oracle remain unchanged through the run.
+- Admission reports 31/31; custody reports 30 negative cases plus positives;
+  both vegetated restart arms preserve exact daily/prefix bytes and reject
+  completed replay. Protected dry/snow comparisons both report exact daily-byte
+  identity, untouched day one and successful completion.
+- Whole two-day measurements are 0.49/0.40/0.07 s wall/user/system for limited
+  and 0.77/0.71/0.04 s for sufficient. These are bounded whole-run observations,
+  not a broader deployment budget or feasibility campaign.
+
+Residual risk and retained holds
+
+- The ten unchanged cargo-deny findings remain explicit dependency adoption and
+  release holds. The principal decision permits this bounded source merge with
+  those inherited findings unchanged; this review does not authorize dependency
+  adoption, erase the red deny exit, or qualify a general release/default
+  promotion/deployment.
+- Qualification is limited to the adopted one-OFE, two-day, snow-free annual-
+  crop envelope. It does not extend V6, material or transaction authority to
+  other crops, topologies, durations or snow regimes.
+- Remote publication and a fresh remote-checkout reproduction have not yet
+  occurred. They are post-merge custody confirmation and must be recorded
+  truthfully; this review does not claim them in advance.
+
+Bounded verdict: **ACCEPT AND CLOSE ALL FOUR ORIGINAL FINDINGS** for candidate
+`f254e813480036d1ac56f3212dbc776a54518ad8`. **QUALIFY THE REVIEWED SOURCE FOR
+BOUNDED MERGE/PUBLICATION** under the principal decision, preserving all ten
+inherited dependency adoption/release holds and without runtime default
+promotion or broader deployment qualification. Fresh remote-checkout
+reproduction remains pending evidence after authorized publication, not a
+completed claim.

@@ -1274,3 +1274,59 @@ Non-blocking debt/follow-ups
 QA status: the frozen three-file cfg(test)-only stale-test correction and its
 focused quality gates are ACCEPTED. It does not qualify the full regression,
 CLI workflow, release posture, source merge, or package closure.
+
+------------------------------------------------------------------------
+
+QA terminal review — bounded four-finding source-merge disposition
+
+Ran evidence reviewed: detached candidate
+`f254e813480036d1ac56f3212dbc776a54518ad8`,
+`terminal-validation-r3`, `deny-candidate-r1/finding-comparison-r3.json`, and
+the completed `cli-matrix-r1`. No command was run by this reviewer.
+
+Findings
+
+None blocking the qualified source merge. The only terminal nonzero gate is
+`cargo deny`, correctly retained as an inherited unchanged failure rather than
+misreported as a pass.
+
+Fix verification
+
+- PASS — r3 binds the same candidate HEAD before and after every terminal gate,
+  with empty source and index freeze diffs and unchanged validation-driver
+  hashes. Full Nextest `db6dfa06-c1ff-4860-a94d-f4592950e2a5` passed all
+  3,168 selected tests in 1,240.628 s; the 42 skips are the unchanged full
+  profile skips. Selected obligations include the repaired fixtures plus V2/V3
+  ordinary fresh-process recovery, final-fault, mutation and no-entry tests.
+- PASS — formatting, strict Clippy, doctests, authority exposure/units,
+  physical/assurance/admission/auth11, source/input/driver/index freezes,
+  release build and default-feature receipt all exit zero. The release receipt
+  records `openwepp-hillslope-orchestrator` default features as `[]`, preserving
+  test instrumentation isolation.
+- PASS — the executed CLI matrix is explicitly bound to that HEAD and release
+  binary SHA-256 `c2c699353014a1409dd3201aa789fc7655959510704f19bb53acaf1d9d352e34`.
+  Its result is `PASS_EXECUTED_MATRIX`: two real V6 arms across two days pass
+  all four independent hydraulic calculations; all 13 mutated actual-candidate
+  hydraulic controls reject at their intended independent checks; the frozen
+  V5 oracle projection, ordinary fresh release readback, admission suite,
+  restart/custody and protected dry/snow byte checks pass. The matrix's stated
+  limitation is preserved: it is not a substitute for the independent review
+  or the same-source full regression, both of which are present separately.
+- PASS — `cargo deny` exits one but r3 compares the exact same 10 baseline
+  findings (IDs/categories/messages/versions); bans, licenses and sources pass,
+  and resolution 204/nonlocal, lockfile and policy are unchanged. This is valid
+  evidence for the package's explicit inherited-hold disposition only.
+
+Non-blocking debt/follow-ups
+
+- The ten dependency-adoption/release findings remain OPEN. This review neither
+  waives them nor grants release qualification; deny remains an inherited FAIL.
+- Fresh remote-checkout reproduction after the authorized source publication is
+  still required before claiming publication verification. It is not evidenced
+  here.
+
+QA status: ACCEPTED for the authorized bounded source merge at
+`f254e813480036d1ac56f3212dbc776a54518ad8`. The four package closure findings
+have adequate source/test/evidence disposition for that merge. This is not an
+acceptance of broader dependency adoption, release, remote publication, or
+package closure.

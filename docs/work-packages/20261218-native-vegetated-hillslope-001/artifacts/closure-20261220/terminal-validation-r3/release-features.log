@@ -1,0 +1,11 @@
+{
+  "default_release_orchestrator_features": [
+    []
+  ],
+  "artifact_paths": [
+    [
+      "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/release/deps/libopenwepp_hillslope_orchestrator-ec1963487c5532d0.rlib",
+      "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery/release/deps/libopenwepp_hillslope_orchestrator-ec1963487c5532d0.rmeta"
+    ]
+  ]
+}

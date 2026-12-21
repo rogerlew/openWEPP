@@ -1,0 +1,35 @@
+{
+  "binary_sha256": "c2c699353014a1409dd3201aa789fc7655959510704f19bb53acaf1d9d352e34",
+  "candidate_identity": {
+    "execution_sha256": "3e458dc55a68b3deafc319b09c0133577a89db2af67a9dee7f2f7eae31bdaffe",
+    "base": "f254e813480036d1ac56f3212dbc776a54518ad8",
+    "head": "f254e813480036d1ac56f3212dbc776a54518ad8",
+    "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "inputs": {
+      "limited": {
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+      },
+      "sufficient": {
+        "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+        "input.json": "d74409a8622b451dea36df73cb79b872787eb7299bde706db47d5a22f0a7ec91"
+      }
+    }
+  },
+  "driver_sha256": "74bb2ca3c675bdcfdf0955084c943bb2a4a382f61e90fd22566ef42a3cf65ab6",
+  "results": [
+    {
+      "arm": "limited",
+      "daily_bytes_equal": true,
+      "prefix_unchanged": true,
+      "completed_replay_rejected": true
+    },
+    {
+      "arm": "sufficient",
+      "daily_bytes_equal": true,
+      "prefix_unchanged": true,
+      "completed_replay_rejected": true
+    }
+  ],
+  "limits": "Exact bytes establish successor state identity; scientific reconstruction and fault injection are separate checks"
+}

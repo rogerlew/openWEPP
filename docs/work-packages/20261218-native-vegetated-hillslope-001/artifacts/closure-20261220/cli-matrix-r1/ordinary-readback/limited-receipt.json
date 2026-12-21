@@ -1,0 +1,38 @@
+{
+  "arm": "limited",
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/candidate/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/ordinary-readback/limited",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/cli-matrix-r1/ordinary-readback/limited/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-vegetated-evidence-publication",
+  "start_utc": "2026-12-21T03:54:45.642316+00:00",
+  "before": {
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "native-days/2026121801/lane-000/day-1.json": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+    "native-days/2026121801/lane-000/day-1.manifest.json": "fb31280677e25ba0cb4829bf3b38a730a283be1e771ab49b085d7f2ed0f25014",
+    "native-days/2026121801/lane-000/day-2.json": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3",
+    "native-days/2026121801/lane-000/day-2.manifest.json": "8b9a6bf44990a9878ed0bfbe1f42386ee136fcc1b4cf7798cd854a01c12022b4"
+  },
+  "final_manifest_absent": true,
+  "invocation": "ordinary; no checkpoint or resume options",
+  "exit": 0,
+  "end_utc": "2026-12-21T03:54:45.810746+00:00",
+  "after": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+    "output/openwepp_hillslope_run_manifest.json": "f9c1b7c393d8c3d4bc325561645498117d6723f75f4d56e7210884a86ce6b9e2",
+    "native-days/2026121801/lane-000/day-2.manifest.json": "8b9a6bf44990a9878ed0bfbe1f42386ee136fcc1b4cf7798cd854a01c12022b4",
+    "native-days/2026121801/lane-000/day-1.manifest.json": "fb31280677e25ba0cb4829bf3b38a730a283be1e771ab49b085d7f2ed0f25014",
+    "native-days/2026121801/lane-000/day-1.json": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+    "native-days/2026121801/lane-000/day-2.json": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3"
+  },
+  "public_bytes_preserved": true
+}

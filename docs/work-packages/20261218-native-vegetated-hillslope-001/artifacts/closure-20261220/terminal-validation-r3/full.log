@@ -1,0 +1,10 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-hillslope-output)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 48.83s
+────────────
+ Nextest run ID db6dfa06-c1ff-4860-a94d-f4592950e2a5 with nextest profile: full
+    Starting 3168 tests across 224 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [1240.628s] 3168 tests run: 3168 passed (11 slow), 42 skipped

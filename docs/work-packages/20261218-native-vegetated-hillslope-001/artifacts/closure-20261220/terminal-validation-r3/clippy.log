@@ -1,0 +1,5 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-vegetated-evidence-publication)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.14s

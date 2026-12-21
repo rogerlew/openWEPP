@@ -1,0 +1,85 @@
+{
+  "ar_mm": 17.72191159153555,
+  "classification": "review calculation; real candidate",
+  "comparison": {
+    "absolute": {
+      "dimensionless": 2e-13,
+      "metres_or_millimetres": 2e-13
+    },
+    "derived_comparison": "fixed predeclared numeric envelope for derived metre, millimetre, and dimensionless values",
+    "exact_checks": "source geometry/audit immutable operands and typed inherited interval joins",
+    "relative": 2e-12
+  },
+  "demand_m": 0.0014609758449591929,
+  "ep_m": 0.0014609758449591929,
+  "kcbcon": 0.31799683535590323,
+  "ks": 1.0,
+  "layers": [
+    {
+      "actual_uptake_m": 0.0012389923994885663,
+      "demand_liquid_m": 0.011767202232988204,
+      "layer": 0,
+      "potential_uptake_m": 0.0012389923994885663,
+      "pre_swu_liquid_m": 0.011767202232988204,
+      "root_overlap_m": 0.05
+    },
+    {
+      "actual_uptake_m": 0.00022198344547062657,
+      "demand_liquid_m": 0.012395547072428252,
+      "layer": 1,
+      "potential_uptake_m": 0.00022198368780886176,
+      "pre_swu_liquid_m": 0.012395547072428252,
+      "root_overlap_m": 0.042719767268373274
+    },
+    {
+      "actual_uptake_m": 0.0,
+      "demand_liquid_m": 0.0125,
+      "layer": 2,
+      "potential_uptake_m": 0.0,
+      "pre_swu_liquid_m": 0.0125,
+      "root_overlap_m": 0.0
+    },
+    {
+      "actual_uptake_m": 0.0,
+      "demand_liquid_m": 0.0125,
+      "layer": 3,
+      "potential_uptake_m": 0.0,
+      "pre_swu_liquid_m": 0.0125,
+      "root_overlap_m": 0.0
+    }
+  ],
+  "raw_mm": 8.388616484005329,
+  "required_external_evidence": "Successful native V6 reader and unchanged V5 biology/source readback on the same candidate and fresh-source bytes are mandatory; this calculator does not attest either.",
+  "taw_mm": 18.543953453674657,
+  "tile_capacity_review": {
+    "hourly_after_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scope": "monotone/bounded chronology only; not a full carried-tail replay or original-depth-bit proof",
+    "source_capacity_m": 0.0
+  },
+  "ws": 1.0
+}

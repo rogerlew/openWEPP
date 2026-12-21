@@ -33,26 +33,18 @@ source commit `2814d1370`. Source publication and all 14 remote LFS objects are
 verified; the package records the final evidence-only follow-up.
 Legacy defaults and the ten inherited dependency adoption/release holds remain.
 
-**Vegetated functional checkpoint, 2026-12-19 UTC; implementation HOLD.** The
-[vegetated hillslope package](work-packages/20261218-native-vegetated-hillslope-001/package.md)
-completes both frozen two-day annual-wheat cases and trusted first-midnight
-fresh-process restarts with identical daily outputs. Independent reconstruction
-passes growth, two-layer uptake, prior-day stress feedback, Plant heat, all nine
-day-three seed values and mass/energy closure. Private material replay and typed
-history comparison are accepted; standalone public reconstruction remains open.
-Whole two-day
-wall/user/system CPU is 0.41/0.33/0.07 seconds limited and 0.66/0.61/0.04 seconds
-sufficient; broader deployment qualification remains open. The fresh release CLI
-passes 31 admission and 20 restart-custody negatives, and preserves protected dry
-and 96-clock snow daily bytes. Terminal full regression passes 3,152 tests with
-42 unchanged skips; all 21 selected checks, including A0 and strict lint, pass.
-
-Standalone public material-history reconstruction, exact original demand-stage
-and pre-uptake operand custody, ordinary final-publication retry without replay,
-and duplicated V2/V3 transaction state machines still block qualification.
-The authorized continuation preserves reviewed evidence and exact recoverable
-unqualified source; no vegetated runtime implementation is activated. Publication
-and source-recovery receipts are maintained in the package.
+**Vegetated source qualified, 2026-12-21 UTC; publication verification pending.**
+The [existing vegetated hillslope package](work-packages/20261218-native-vegetated-hillslope-001/package.md)
+closes all four original findings with both original reviewers: source-bound
+public material reconstruction, original-stage V6 hydraulic custody, ordinary
+final-only zero replay, and shared V2/V3 transactions. Exact source f254e8134
+passes 3,168 full-profile tests (42 unchanged skips), strict workspace lint and
+the complete actual CLI science, restart/custody and protected dry/snow matrix.
+Whole two-day wall times are 0.49 seconds limited and 0.77 seconds sufficient;
+runtime remains non-blocking for this bounded package. Qualified source merge
+and fresh remote-checkout reproduction are being completed in the same package.
+Legacy defaults, wider-domain exclusions and all ten inherited dependency
+adoption/release holds remain unchanged.
 
 **Principal decision, 2026-12-20.** The last recorded checkpoint was
 66.3596 active hours before publication. The vegetation budget is closed.

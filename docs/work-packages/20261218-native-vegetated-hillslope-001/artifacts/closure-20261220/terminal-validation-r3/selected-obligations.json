@@ -1,0 +1,56 @@
+[
+  {
+    "name": "native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected",
+    "time": "0.006",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded",
+    "time": "0.005",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication",
+    "time": "9.115",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression",
+    "time": "8.962",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "hillslope::supplied_native_runfile::tests::supplied_v2_ordinary_final_process_loss_recovers_in_fresh_plain_process",
+    "time": "28.746",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "hillslope::supplied_native_runfile::tests::r3_v3_final_manifest_faults_preserve_days_and_install_once_on_retry",
+    "time": "107.027",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_process_loss_recovers_in_fresh_plain_process",
+    "time": "27.395",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility",
+    "time": "70.282",
+    "failed": false,
+    "skipped": false
+  },
+  {
+    "name": "hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries",
+    "time": "99.830",
+    "failed": false,
+    "skipped": false
+  }
+]
