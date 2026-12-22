@@ -1920,3 +1920,27 @@ PASS precedes the final branch-preserving legacy optional-custody edit; no broad
 source qualification is inferred. Four review05 corrections are implemented per
 author; same-reviewer static verification is still pending. Source/HEAD/index are
 frozen for the selected validation sequence, and all production HOLDs remain.
+
+
+### 00:14 UTC — workspace compilation blockers corrected before rerun
+
+Local WIP source checkpoint is d0d65580c2468d1c696ba73e3d436931d0aae298.
+`qualification-hold-01` failed full-workspace compilation before any full test ran:
+two hillslope-output test receipts lacked the new warm_zero_ice_witness field.
+The consumer test compilation also exposed two old W5 contribution fixtures lacking
+hourly_lateral_volume_m3. Root stopped the owned validation process tree, retained
+its interruption receipt/logs, and explicitly reopened only these small test-fixture
+initializers: synthetic receipts use false (no thermodynamic witness), and legacy
+surface-only contributions use the existing empty optional lateral representation.
+No production math, guard, assertion or test selection changed. Source is recommitted
+locally and the same full workspace regression is rerun from the new clean checkpoint.
+
+First attempt also records: whitespace/driver whitespace, Python imports, all four
+contract binding/unit checks, anti-evasion, doctests, auth11(3), and A3(17) PASS;
+A0 FAIL(draft authority), format FAIL, strict Clippy FAIL, dependency advisories FAIL.
+Generation verification was invoked with the package base rather than its required
+retained genesis, so its exit4 is an invocation error, not a demonstrated generation
+drift. The rerun uses the exact genesis15763d7f6d5d4125333d9b7583424c714f5f5ea4
+from assurance/v2/identity.lock.json. No validator or locked authority was changed.
+The initial attempted durable bundle used a raw commit endpoint and was refused
+as empty; that failure is retained and recovery will use the named HEAD endpoint.

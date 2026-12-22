@@ -1,0 +1,17 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+error[E0063]: missing field `hourly_lateral_volume_m3` in initializer of `HillslopeContribution`
+  --> tests/integration/wshedw5_typed_watershed_runtime_contract.rs:94:5
+   |
+94 |     HillslopeContribution {
+   |     ^^^^^^^^^^^^^^^^^^^^^ missing `hourly_lateral_volume_m3`
+
+error[E0063]: missing field `hourly_lateral_volume_m3` in initializer of `HillslopeContribution`
+   --> tests/integration/wshedw5_typed_watershed_runtime_contract.rs:123:5
+    |
+123 |     HillslopeContribution {
+    |     ^^^^^^^^^^^^^^^^^^^^^ missing `hourly_lateral_volume_m3`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `openwepp` (test "wshedw5_typed_watershed_runtime_contract") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --test cli01_runner_hillslope_integration --test cli03_runner_contract_derived_tests --test infile_hbp_parser_contract --test wshedw5_typed_watershed_runtime_contract --test mofe01_inter_ofe_route_contract` exited with code 101

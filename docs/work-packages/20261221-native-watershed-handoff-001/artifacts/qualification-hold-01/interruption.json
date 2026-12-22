@@ -1,0 +1,31 @@
+{
+  "utc": "2026-12-22T00:11:55.300819+00:00",
+  "reason": "Full workspace could not compile two NativeGroundReceipt test initializers; stop remaining dispatch, repair, then rerun exact-head full regression",
+  "processes": [
+    {
+      "pid": 1775467,
+      "ppid": 1775357,
+      "argv": "bash docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualify.sh docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualification-hold-01"
+    },
+    {
+      "pid": 1789906,
+      "ppid": 1775467,
+      "argv": "bash tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill --bin open_wepp_runner --bin openwepp-cli-watershed --message-format=json-render-diagnostics"
+    },
+    {
+      "pid": 1789909,
+      "ppid": 1789906,
+      "argv": "flock --exclusive --nonblock --close --conflict-exit-code 75 /workdir/.cache/openwepp/locks/host-heavy.lock env CARGO_BUILD_JOBS=8 NEXTEST_TEST_THREADS=16 cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill --bin open_wepp_runner --bin openwepp-cli-watershed --message-format=json-render-diagnostics"
+    },
+    {
+      "pid": 1789910,
+      "ppid": 1789909,
+      "argv": "/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill --bin open_wepp_runner --bin openwepp-cli-watershed --message-format=json-render-diagnostics"
+    },
+    {
+      "pid": 1789920,
+      "ppid": 1789910,
+      "argv": "/nix/store/s4h474sfhk467djl5a059scwldhhrgxa-rustc-1.95.0/bin/rustc --crate-name openwepp_runner --edition=2024 crates/openwepp-runner/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat --crate-type lib --emit=dep-info,metadata,link -C opt-level=3 -C linker-plugin-lto -C codegen-units=1 --warn=clippy::pedantic --warn=clippy::all --warn=unsafe_op_in_unsafe_fn --warn=unreachable_pub --warn=unexpected_cfgs --allow=clippy::cognitive_complexity --check-cfg cfg(coverage) --check-cfg cfg(docsrs,test) --check-cfg cfg(feature, values()) -C metadata=67a6acdbe3060782 -C extra-filename=-e2b931dfdbfc6c1f --out-dir /tmp/nwh-target-20261221/release/deps -C strip=debuginfo -L dependency=/tmp/nwh-target-20261221/release/deps --extern arrow_array=/tmp/nwh-target-20261221/release/deps/libarrow_array-fe3b3546afef3b07.rmeta --extern openwepp_hillslope_orchestrator=/tmp/nwh-target-20261221/release/deps/libopenwepp_hillslope_orchestrator-d13e5a9fd7cc6733.rmeta --extern openwepp_hillslope_output=/tmp/nwh-target-20261221/release/deps/libopenwepp_hillslope_output-05ffc7cf6911843d.rmeta --extern openwepp_input_contract=/tmp/nwh-target-20261221/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rmeta --extern openwepp_kernel_contract=/tmp/nwh-target-20261221/release/deps/libopenwepp_kernel_contract-cd91efd0d4c8834c.rmeta --extern openwepp_legacy_bridge=/tmp/nwh-target-20261221/release/deps/libopenwepp_legacy_bridge-9c2bc06a554514f9.rmeta --extern openwepp_meteorology=/tmp/nwh-target-20261221/release/deps/libopenwepp_meteorology-4e30f272d823c540.rmeta --extern openwepp_plant_phenology=/tmp/nwh-target-20261221/release/deps/libopenwepp_plant_phenology-694d1c93afe2fece.rmeta --extern openwepp_summary_accumulator=/tmp/nwh-target-20261221/release/deps/libopenwepp_summary_accumulator-b99563010954e265.rmeta --extern openwepp_topology=/tmp/nwh-target-20261221/release/deps/libopenwepp_topology-4d059e8955f35a49.rmeta --extern openwepp_unit_boundary=/tmp/nwh-target-20261221/release/deps/libopenwepp_unit_boundary-66b2ef1a6b4cc724.rmeta --extern openwepp_watershed_orchestrator=/tmp/nwh-target-20261221/release/deps/libopenwepp_watershed_orchestrator-89b2efca07772c45.rmeta --extern openwepp_watershed_output=/tmp/nwh-target-20261221/release/deps/libopenwepp_watershed_output-e9a696ac23422b96.rmeta --extern parquet=/tmp/nwh-target-20261221/release/deps/libparquet-ce025bfb24eff473.rmeta --extern serde=/tmp/nwh-target-20261221/release/deps/libserde-700eab5ecba425d0.rmeta --extern serde_json=/tmp/nwh-target-20261221/release/deps/libserde_json-ddd14adbf4a637df.rmeta --extern sha2=/tmp/nwh-target-20261221/release/deps/libsha2-cde7af6762867586.rmeta --extern time=/tmp/nwh-target-20261221/release/deps/libtime-d5423cad1dfce7a8.rmeta --extern toml=/tmp/nwh-target-20261221/release/deps/libtoml-9208b9d983c346cb.rmeta --extern unicode_normalization=/tmp/nwh-target-20261221/release/deps/libunicode_normalization-57895e3bd8c2781e.rmeta"
+    }
+  ]
+}

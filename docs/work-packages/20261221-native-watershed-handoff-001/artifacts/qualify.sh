@@ -106,7 +106,8 @@ check auth11 tools/dev/heavy cargo nextest run --test auth11_required_suite_obli
 check constitutive tools/dev/heavy cargo nextest run --test land_surface_energy_balance_authority_contract --test joint_native_enthalpy_authority_contract --test snow_terminal_enthalpy_event_numerics_contract --status-level fail
 check consumers tools/dev/heavy cargo nextest run --test cli01_runner_hillslope_integration --test cli03_runner_contract_derived_tests --test infile_hbp_parser_contract --test wshedw5_typed_watershed_runtime_contract --test mofe01_inter_ofe_route_contract --status-level fail
 check dependencies tools/dev/heavy cargo deny check
-check assurance tools/dev/heavy cargo run --quiet -p openwepp-assurance -- verify-generation --base-ref "$base"
+# Generation custody is anchored to its retained migration genesis, not the package base.
+check assurance tools/dev/heavy cargo run --quiet -p openwepp-assurance -- verify-generation --base-ref 15763d7f6d5d4125333d9b7583424c714f5f5ea4
 # Expansion belongs to the child shell, with the base supplied as its argument.
 # shellcheck disable=SC2016
 check placeholders bash -c 'git diff --unified=0 "$1" -- crates tests | rg "^\+[^+].*(todo!|unimplemented!)"; test "$?" -eq 1' bash "$base"

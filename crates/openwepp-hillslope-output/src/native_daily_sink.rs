@@ -3221,6 +3221,7 @@ mod tests {
     )]
     fn v2_ground_scale_retains_opposite_clock_contacts_without_a_third_term() {
         let receipt = openwepp_hillslope_orchestrator::NativeGroundReceipt {
+            warm_zero_ice_witness: false,
             energy_ownership:
                 openwepp_hillslope_orchestrator::NativeGroundEnergyOwnership::SeparateLitter,
             snow_contact_out: 0.0,
@@ -3305,6 +3306,7 @@ mod tests {
     #[test]
     fn v1_signed_zero_contact_is_not_accumulated_and_nonzero_rejects() {
         let mut receipt = openwepp_hillslope_orchestrator::NativeGroundReceipt {
+            warm_zero_ice_witness: false,
             energy_ownership:
                 openwepp_hillslope_orchestrator::NativeGroundEnergyOwnership::SeparateLitter,
             snow_contact_out: -0.0,

@@ -104,6 +104,7 @@ fn contribution_with_diameters(
         particle_diameter_m,
         particle_flow_fraction: vec![0.2, 0.3, 0.5],
         hourly_runoff_volume_m3: Vec::new(),
+        hourly_lateral_volume_m3: Vec::new(),
         hourly_sediment_mass_kg: Vec::new(),
     }
 }
@@ -133,6 +134,7 @@ fn contribution_with_hourly_pair(
         particle_diameter_m: vec![0.000_01, 0.000_02, 0.000_03],
         particle_flow_fraction: vec![0.2, 0.3, 0.5],
         hourly_runoff_volume_m3: hourly_runoff_volume_m3.to_vec(),
+        hourly_lateral_volume_m3: Vec::new(),
         hourly_sediment_mass_kg: hourly_sediment_mass_kg.to_vec(),
     }
 }
