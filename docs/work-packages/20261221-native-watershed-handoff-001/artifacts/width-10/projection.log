@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-width10
+  scratch: /tmp/openwepp-roger-nwh-width10
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+error: couldn't read `crates/openwepp-hillslope-orchestrator/src/runtime_inputs/../../../docs/work-packages/20261221-native-watershed-handoff-001/inputs/handoff-comparison/input.json`: No such file or directory (os error 2)
+    --> crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs:2753:64
+     |
+2753 |           let source: serde_json::Value = serde_json::from_slice(include_bytes!(
+     |  ________________________________________________________________^
+2754 | |             "../../../docs/work-packages/20261221-native-watershed-handoff-001/inputs/handoff-comparison/input.json"
+2755 | |         ))
+     | |_________^
+     |
+help: there is a file with the same name in a different directory
+     |
+2754 |             "../../../../docs/work-packages/20261221-native-watershed-handoff-001/inputs/handoff-comparison/input.json"
+     |                       +++
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

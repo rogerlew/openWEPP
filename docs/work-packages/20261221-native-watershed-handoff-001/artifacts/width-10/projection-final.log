@@ -1,0 +1,12 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-width10
+  scratch: /tmp/openwepp-roger-nwh-width10
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.14s
+────────────
+ Nextest run ID 139f6bb1-d1c4-4418-9fc0-3e6c91a03354 with nextest profile: default
+    Starting 1 test across 7 binaries (1007 tests skipped)
+        PASS [   0.022s] (1/1) openwepp-hillslope-orchestrator runtime_inputs::cqr_row3_management_tests::native_projection_retains_signed_geometry_and_exports_normalized_aliases
+────────────
+     Summary [   0.024s] 1 test run: 1 passed, 1007 skipped

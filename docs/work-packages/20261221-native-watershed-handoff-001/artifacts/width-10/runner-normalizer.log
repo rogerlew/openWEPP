@@ -1,0 +1,14 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-width10
+  scratch: /tmp/openwepp-roger-nwh-width10
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.11s
+────────────
+ Nextest run ID 4a94c6ec-7ba9-4dfc-ac7f-b4600d550be5 with nextest profile: default
+    Starting 1 test across 14 binaries (490 tests skipped)
+        PASS [   0.005s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::native_wave1_initial_rill_width_uses_selected_ic_normalization
+────────────
+     Summary [   0.007s] 1 test run: 1 passed, 490 skipped

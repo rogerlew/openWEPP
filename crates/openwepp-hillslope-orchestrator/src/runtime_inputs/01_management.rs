@@ -534,9 +534,11 @@ struct InitialSeedProjection {
     inrcov: f64,
     rilcov: f64,
     rrinit: f64,
+    raw_rspace: f64,
     rspace: f64,
     tillay1: f64,
     tillay2: f64,
+    raw_width: f64,
     width: f64,
     residue_depth_m: f64,
     canopy_cover_coeff: f64,
@@ -742,8 +744,11 @@ fn project_initial_seed_surfaces(
         if ofe_index == 1 {
             insert_primary_initial_seed_aliases(surfaces, landuse, &seed)?;
             if landuse == 1 {
-                let (rspace, width) =
-                    normalize_selected_cropland_initial_rill_width(seed.width, seed.rtyp, seed.rspace)?;
+                let (rspace, width) = normalize_selected_cropland_initial_rill_width(
+                    seed.raw_width,
+                    seed.rtyp,
+                    seed.raw_rspace,
+                )?;
                 let interrill_weight = (rspace - width) / rspace;
                 let inverse_cover = |cover: f64| {
                     if cover <= 0.0 {
@@ -770,8 +775,8 @@ fn project_initial_seed_surfaces(
                     root_mass_kg_m2: seed.sumrtm,
                     buried_mass_kg_m2: seed.sumsrm,
                     rtyp: seed.rtyp,
-                    raw_rspace_m: seed.rspace,
-                    raw_width_m: seed.width,
+                    raw_rspace_m: seed.raw_rspace,
+                    raw_width_m: seed.raw_width,
                     raw_ridge_cover: seed.inrcov,
                     raw_rill_cover: seed.rilcov,
                     rspace_m: rspace,
@@ -791,14 +796,13 @@ fn project_initial_seed_surfaces(
 /// This is the sole normalization used by management projection and the
 /// native-Wave-1 adapter.  Callers retain their own source-selection and
 /// provenance checks; this function owns only the selected IC geometry rule.
-pub fn normalize_selected_cropland_initial_rill_width(
+fn normalize_selected_cropland_initial_rill_width_base(
     raw_width_m: f64,
     rtyp: usize,
     raw_rspace_m: f64,
 ) -> Result<(f64, f64), HillslopeRuntimeInputError> {
-    let raw_width_m = validate_projection_non_negative("width_seed", 0, 0, raw_width_m)?;
-    let raw_rspace_m =
-        validate_projection_non_negative("rspace_seed", 0, 0, raw_rspace_m)?;
+    let raw_width_m = validate_projection_finite("width_seed", 0, 0, raw_width_m)?;
+    let raw_rspace_m = validate_projection_finite("rspace_seed", 0, 0, raw_rspace_m)?;
     if rtyp != 1 && rtyp != 2 {
         return Err(HillslopeRuntimeInputError::PlProjectionFieldOutOfDomain {
             field: "rtyp_seed",
@@ -809,14 +813,30 @@ pub fn normalize_selected_cropland_initial_rill_width(
         });
     }
     let rspace_m = if raw_rspace_m > 0.0 { raw_rspace_m } else { 1.0 };
-    let width_unbounded = if raw_width_m > 0.0 {
-        raw_width_m
+    let normalized_width_m = raw_width_m.max(0.0);
+    let width_unbounded = if normalized_width_m > 0.0 {
+        normalized_width_m
     } else if rtyp == 1 {
-        0.15
+        0.0
     } else {
         rspace_m
     };
     Ok((rspace_m, width_unbounded.min(rspace_m)))
+}
+
+/// Continuous native `infile.for` selected-IC rill normalization.
+pub fn normalize_selected_cropland_initial_rill_width(
+    raw_width_m: f64,
+    rtyp: usize,
+    raw_rspace_m: f64,
+) -> Result<(f64, f64), HillslopeRuntimeInputError> {
+    let (rspace_m, width_m) =
+        normalize_selected_cropland_initial_rill_width_base(raw_width_m, rtyp, raw_rspace_m)?;
+    if width_m == 0.0 && rtyp == 1 {
+        Ok((rspace_m, 0.15_f64.min(rspace_m)))
+    } else {
+        Ok((rspace_m, width_m))
+    }
 }
 
 fn initial_scenario_for_ofe(
@@ -851,13 +871,18 @@ fn build_initial_seed_projection(
     let rilcov = validate_projection_fraction("rilcov_seed", 0, 0, initial_data.residue_line[2])?;
     let rrinit =
         validate_projection_non_negative("rrinit_seed", 0, 0, initial_data.residue_line[3])?;
-    let rspace =
-        validate_projection_non_negative("rspace_seed", 0, 0, initial_data.residue_line[4])?;
+    let raw_rspace =
+        validate_projection_finite("rspace_seed", 0, 0, initial_data.residue_line[4])?;
     let tillay1 =
         validate_projection_non_negative("tillay1_seed", 0, 0, initial_data.thaw_line[2])?;
     let tillay2 =
         validate_projection_non_negative("tillay2_seed", 0, 0, initial_data.thaw_line[3])?;
-    let width = validate_projection_non_negative("width_seed", 0, 0, initial_data.thaw_line[4])?;
+    let raw_width = validate_projection_finite("width_seed", 0, 0, initial_data.thaw_line[4])?;
+    let (rspace, width) = normalize_selected_cropland_initial_rill_width_base(
+        raw_width,
+        initial_data.rtyp,
+        raw_rspace,
+    )?;
 
     let residue_plant = residue_plant_for_iresd(management, initial_data.iresd)?;
     let PlantScenarioData::Cropland(residue_plant_cropland) = &residue_plant.data else {
@@ -925,9 +950,11 @@ fn build_initial_seed_projection(
         inrcov,
         rilcov,
         rrinit,
+        raw_rspace,
         rspace,
         tillay1,
         tillay2,
+        raw_width,
         width,
         residue_depth_m,
         canopy_cover_coeff,
@@ -1001,9 +1028,11 @@ fn build_initial_seed_projection_forest(
         inrcov,
         rilcov,
         rrinit,
+        raw_rspace: 0.0,
         rspace: 0.0,
         tillay1,
         tillay2,
+        raw_width: 0.0,
         width: 0.0,
         residue_depth_m,
         canopy_cover_coeff,
@@ -2719,6 +2748,39 @@ mod cqr_row3_management_tests {
                 allowed: "1..=drain_scenario_count"
             }
         ));
+    }
+
+    #[test]
+    fn native_projection_retains_signed_geometry_and_exports_normalized_aliases() {
+        let source: serde_json::Value = serde_json::from_slice(include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261221-native-watershed-handoff-001/inputs/handoff-comparison/input.json"
+        )))
+        .expect("actual native fixture JSON");
+        let text = source["lanes"][0]["vegetated"]["management_utf8"]
+            .as_str()
+            .expect("actual management text");
+        let mut management = openwepp_input_contract::parsers::management::parse_management_from_str(
+            text,
+            openwepp_input_contract::parsers::management::ParseMode::Strict,
+        )
+        .expect("actual management parses");
+        let initial = &mut management.registries.initials[management.schedule.ofe_initial_refs[0] - 1];
+        let InitialScenarioData::Cropland(initial) = &mut initial.data else {
+            panic!("fixture initial is cropland");
+        };
+        initial.residue_line[4] = -0.8;
+        initial.thaw_line[4] = -0.1;
+        initial.rtyp = 1;
+        let surfaces = build_hillslope_pl_runtime_surfaces_from_management(&management)
+            .expect("signed finite geometry normalizes");
+        let seed = surfaces.native_cropland_residue_seed.expect("native seed");
+        assert_eq!(seed.raw_rspace_m.to_bits(), (-0.8_f64).to_bits());
+        assert_eq!(seed.raw_width_m.to_bits(), (-0.1_f64).to_bits());
+        assert_eq!(seed.rspace_m.to_bits(), 1.0_f64.to_bits());
+        assert_eq!(seed.width_m.to_bits(), 0.15_f64.to_bits());
+        assert_eq!(scalar(&surfaces.pl_growth_surface, "rspace").to_bits(), 1.0_f64.to_bits());
+        assert_eq!(scalar(&surfaces.pl_growth_surface, "width").to_bits(), 0.0_f64.to_bits());
     }
 
     #[test]

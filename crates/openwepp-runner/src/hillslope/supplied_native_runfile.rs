@@ -8158,7 +8158,16 @@ mod tests {
         );
         assert!(openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(f64::NAN, 1, 0.8).is_err());
         assert!(openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.1, 1, f64::NAN).is_err());
-        assert!(openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(-0.1, 1, 0.8).is_err());
+        assert_eq!(
+            openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(-0.1, 1, -0.8)
+                .expect("negative raw geometry normalizes"),
+            (1.0, 0.15)
+        );
+        assert_eq!(
+            openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(-0.1, 2, -0.8)
+                .expect("negative permanent geometry normalizes"),
+            (1.0, 1.0)
+        );
         assert!(openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.1, 3, 0.8).is_err());
     }
 
@@ -9264,12 +9273,28 @@ mod tests {
             else {
                 panic!("actual selected IC must be cropland");
             };
+            assert_eq!(
+                ic.thaw_line[4].to_bits(),
+                0.0_f64.to_bits(),
+                "lane {lane} pinned raw width"
+            );
+            assert_eq!(
+                ic.residue_line[4].to_bits(),
+                0.0_f64.to_bits(),
+                "lane {lane} pinned raw spacing"
+            );
+            assert_eq!(ic.rtyp, 1, "lane {lane} pinned temporary rill type");
             let (_, expected_width) = openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(
                 ic.thaw_line[4],
                 ic.rtyp,
                 ic.residue_line[4],
             )
             .expect("actual selected cropland IC width");
+            assert_eq!(
+                expected_width.to_bits(),
+                0.15_f64.to_bits(),
+                "lane {lane} pinned continuous width"
+            );
             let before = day_one["carries_before_day"][lane]["rill_width_m"]
                 .as_f64()
                 .expect("day-one initial rill width");

@@ -21,3 +21,12 @@ Pinned prefix: OPENWEPP_TASK_ID=nwh-parser09 tools/dev/develop env TMPDIR=/home/
 
 7. cargo fmt --all; git diff --check
    Result: exit 0.
+
+Principal clarification, 2026-12-22 03:27 UTC
+The item 7 working diff was the tracked source at implementation time.
+The committed raw nextest failure logs runner-focused-rerun.log and
+runner-focused-rerun2.log retain nextest's trailing space on line 31.
+An unrestricted git diff --check ee6ef3045..64af28cd1 reports those lines.
+The source and script checks below passed. Preserve original log bytes.
+git diff --check ee6ef3045..64af28cd1 -- . ':(exclude)docs/work-packages/20261221-native-watershed-handoff-001/artifacts'
+git diff --check ee6ef3045..64af28cd1 -- 'docs/work-packages/20261221-native-watershed-handoff-001/artifacts/*.py' 'docs/work-packages/20261221-native-watershed-handoff-001/artifacts/*.sh'

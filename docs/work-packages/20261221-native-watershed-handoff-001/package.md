@@ -2469,3 +2469,25 @@ no drift. Require match of the actual protected run's helper and fixture
 inventories against the compiler-bound files. /root/qa_refusal verified all
 three corrections statically. Pinned ShellCheck passed the three shell
 drivers. Actual execution remains required.
+
+### 03:35 UTC — signed geometry and strict validation
+
+/root/correctness cleared the parser matrix at 64af28cd1. Corrected the
+[whitespace claim](artifacts/parser-boundaries-09/commands.txt) to distinguish
+raw failed logs from the checked source diff. Preserve the log bytes.
+
+The [negative case](artifacts/width-10/red-before.log) reproduced rejection
+of signed inputs. Cropland now keeps raw values, normalizes finite signed
+geometry once for mode-independent aliases and adds the temporary 0.15 m
+default only on the continuous native path. The selected parsed management
+test and [actual two-day terminal recovery](artifacts/width-10/runner-pinned-final.log)
+passed, the latter in 153.931 s with both lanes checked against literal raw
+geometry, temporary type and continuous width. Require the original reviewer's
+recheck of the HIGH and MEDIUM findings.
+
+Release /root/strict_lint as sole Rust writer after this checkpoint.
+Close strict workspace failures in changed Rust, including diagnostics
+previously hidden by dependency compilation. Keep source identities, exact
+guard comparisons, conversions, ledger terms, test coverage and every
+tolerance. Retain commands, exit codes and raw diagnostics under
+artifacts/strict-lint-11. Rerun admission and entire qualification at freeze.
