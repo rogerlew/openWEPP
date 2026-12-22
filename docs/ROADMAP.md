@@ -67,11 +67,15 @@ adoption and release.
    added 0.235685981 m³ at the outlet. Restart, failure recovery and all
    20 protected daily files passed. Scope is two crop elements, liquid
    forcing, no groundwater and one impermeable channel.
-3. Retain refreeze, exact-boundary, wider forcing and cover qualification
-   for affected domains. Reopen snow work on a demonstrated required gap.
-   Resolve admission and the ten dependency findings before adoption.
-4. Require independent release validation
-   before switching the proven domain. Retain the [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
+3. Execute the [dependency clearance ExecPlan](work-packages/20261221-dependency-release-001/package.md)
+   when commissioned. The last acceptance checkpoint recorded 94.2341
+   cumulative hours plus unobserved publication time. Require a clean
+   dependency check and real consumer compatibility before adoption.
+4. Qualify the supported release domain across both runners. Retain
+   refreeze, exact-boundary, wider forcing and cover obligations where
+   applicable. Reopen physics only for a demonstrated gap. Require independent
+   release validation before switching the proven domain. Retain the
+   [original acceptance criteria](work-packages/20261210-native-ground-default-adoption-001/package.md#implementation-and-exit-tests).
 
 ### Original recovery decision
 

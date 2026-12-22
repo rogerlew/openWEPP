@@ -3,11 +3,12 @@
 Status authority for new or resumed work is the named package record. This
 reset-era locator overrides older queue text in the historical catalog; it does
 not rewrite historical outcomes. Start with the
-[native watershed handoff ExecPlan](20261221-native-watershed-handoff-001/package.md)
+[dependency clearance ExecPlan](20261221-dependency-release-001/package.md)
 and [roadmap](../ROADMAP.md#functional-model-recovery).
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
+| Dependency clearance | [next ExecPlan](20261221-dependency-release-001/package.md) | Proposed. Resolve ten recorded findings, refresh the audit and preserve qualified consumers. No default switch. |
 | Native watershed handoff | [qualified delivery](20261221-native-watershed-handoff-001/package.md#production-merge-and-fresh-checkout) | COMPLETE under the renewed owner budget. Source 8984c3567 merged via 9c6351d9c and reproduced from a fresh checkout. The two-day liquid event reached the public outlet. Legacy defaults and ten dependency holds remain. |
 | Connected native hillslope | [qualified delivery](20261220-native-connected-hillslope-001/package.md) | COMPLETE within the commissioned eight-hour ceiling. Source f52da890e merged via e3aad2baf and reproduced from a fresh checkout. Dependency/default adoption holds remain open. |
 | Vegetated native hillslope | [qualified delivery](20261218-native-vegetated-hillslope-001/package.md) | COMPLETE. All four findings closed. Source f254e8134 merged and reproduced. Dependency and default adoption remain open. |
