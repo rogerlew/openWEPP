@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-edge08
+  scratch: /tmp/openwepp-roger-nwh-edge08
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.69s
+────────────
+ Nextest run ID 7e17fd9f-f0fe-48e7-94cc-b2696563e6e5 with nextest profile: default
+    Starting 2 tests across 1 binary (9 tests skipped)
+        PASS [   0.005s] (1/2) openwepp-watershed-output writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates
+        PASS [   0.207s] (2/2) openwepp-watershed-output writers::tests::native_loss_writer_reduces_same_calendar_two_days_to_public_annual_and_average_rows
+────────────
+     Summary [   0.207s] 2 tests run: 2 passed, 9 skipped

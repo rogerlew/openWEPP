@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-edge08
+  scratch: /tmp/openwepp-roger-nwh-edge08
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.98s
+────────────
+ Nextest run ID 516cee68-5f80-473e-8633-a39def1e7df4 with nextest profile: default
+    Starting 1 test across 14 binaries (490 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+        SLOW [>120.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+        PASS [ 158.248s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+────────────
+     Summary [ 158.250s] 1 test run: 1 passed (1 slow), 490 skipped

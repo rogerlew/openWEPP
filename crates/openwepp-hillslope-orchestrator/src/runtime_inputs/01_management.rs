@@ -742,23 +742,8 @@ fn project_initial_seed_surfaces(
         if ofe_index == 1 {
             insert_primary_initial_seed_aliases(surfaces, landuse, &seed)?;
             if landuse == 1 {
-                let rspace = if seed.rspace > 0.0 { seed.rspace } else { 1.0 };
-                let width_unbounded = if seed.width > 0.0 {
-                    seed.width
-                } else if seed.rtyp == 1 {
-                    0.15
-                } else if seed.rtyp == 2 {
-                    rspace
-                } else {
-                    return Err(HillslopeRuntimeInputError::PlProjectionFieldOutOfDomain {
-                        field: "rtyp_seed",
-                        slot_index: 0,
-                        crop_slot_index: 0,
-                        value: usize_to_f64("rtyp_seed", seed.rtyp)?,
-                        allowed: "1|2",
-                    });
-                };
-                let width = width_unbounded.min(rspace);
+                let (rspace, width) =
+                    normalize_selected_cropland_initial_rill_width(seed.width, seed.rtyp, seed.rspace)?;
                 let interrill_weight = (rspace - width) / rspace;
                 let inverse_cover = |cover: f64| {
                     if cover <= 0.0 {
@@ -799,6 +784,39 @@ fn project_initial_seed_surfaces(
     }
 
     Ok(())
+}
+
+/// Pinned `infile.for` run-start normalization for a selected cropland IC.
+///
+/// This is the sole normalization used by management projection and the
+/// native-Wave-1 adapter.  Callers retain their own source-selection and
+/// provenance checks; this function owns only the selected IC geometry rule.
+pub fn normalize_selected_cropland_initial_rill_width(
+    raw_width_m: f64,
+    rtyp: usize,
+    raw_rspace_m: f64,
+) -> Result<(f64, f64), HillslopeRuntimeInputError> {
+    let raw_width_m = validate_projection_non_negative("width_seed", 0, 0, raw_width_m)?;
+    let raw_rspace_m =
+        validate_projection_non_negative("rspace_seed", 0, 0, raw_rspace_m)?;
+    if rtyp != 1 && rtyp != 2 {
+        return Err(HillslopeRuntimeInputError::PlProjectionFieldOutOfDomain {
+            field: "rtyp_seed",
+            slot_index: 0,
+            crop_slot_index: 0,
+            value: usize_to_f64("rtyp_seed", rtyp)?,
+            allowed: "1|2",
+        });
+    }
+    let rspace_m = if raw_rspace_m > 0.0 { raw_rspace_m } else { 1.0 };
+    let width_unbounded = if raw_width_m > 0.0 {
+        raw_width_m
+    } else if rtyp == 1 {
+        0.15
+    } else {
+        rspace_m
+    };
+    Ok((rspace_m, width_unbounded.min(rspace_m)))
 }
 
 fn initial_scenario_for_ofe(

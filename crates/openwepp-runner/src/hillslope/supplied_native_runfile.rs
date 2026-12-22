@@ -6729,38 +6729,13 @@ fn native_watershed_initial_erosion_carry(
             "supplied_native_v4.watershed_erosion_handoff.initial",
         ));
     }
-    let width =
-        native_watershed_initial_rill_width(data.thaw_line[4], data.rtyp, data.residue_line[4])?;
+    let (_, width) = openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(
+        data.thaw_line[4],
+        data.rtyp,
+        data.residue_line[4],
+    )
+    .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.initial"))?;
     Ok((rfcum_m, daydis, width))
-}
-
-/// Pinned `infile.for` run-start normalization for a selected cropland IC.
-/// A later tillage event has separate authority to reset a temporary rill.
-fn native_watershed_initial_rill_width(
-    raw_width: f64,
-    rtyp: usize,
-    rspace: f64,
-) -> Result<f64, HillslopeCliError> {
-    if !raw_width.is_finite() || !rspace.is_finite() {
-        return Err(admission(
-            "supplied_native_v4.watershed_erosion_handoff.initial",
-        ));
-    }
-    let normalized_rspace = if rspace > 0.0 { rspace } else { 1.0 };
-    let width = if raw_width > 0.0 {
-        raw_width
-    } else if rtyp == 1 {
-        0.15
-    } else {
-        normalized_rspace
-    };
-    let width = width.min(normalized_rspace);
-    if !width.is_finite() || width <= 0.0 {
-        return Err(admission(
-            "supplied_native_v4.watershed_erosion_handoff.initial",
-        ));
-    }
-    Ok(width)
 }
 
 /// Resolve the actual selected schedule's positive-depth operation dates.
@@ -6886,6 +6861,39 @@ struct NativeWave1RefusalReceipt {
     widths_m: [f64; 4],
     inflow: openwepp_hillslope_orchestrator::Wave1InflowOperands,
     upper_totals: [f64; 5],
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum NativeWave1ProducerRole {
+    Upper,
+    Lower,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum NativeWave1ProducerDisposition {
+    Fatal,
+    RefuseFluxClosure,
+}
+
+/// The flux-consistency diagnostic is a lower-receiver-only refusal.  An
+/// upper failure has no committed source for the lower lane, and every other
+/// typed error remains fatal regardless of producer role.
+fn classify_native_wave1_producer_error(
+    role: NativeWave1ProducerRole,
+    source: &openwepp_hillslope_orchestrator::DirectRuntimeError,
+) -> NativeWave1ProducerDisposition {
+    if role == NativeWave1ProducerRole::Lower
+        && matches!(
+            source,
+            openwepp_hillslope_orchestrator::DirectRuntimeError::DirectClosureToleranceExceeded {
+                field: "erosion.wave1.flux_closure"
+            }
+        )
+    {
+        NativeWave1ProducerDisposition::RefuseFluxClosure
+    } else {
+        NativeWave1ProducerDisposition::Fatal
+    }
 }
 
 /// Render a closed, receipt-lineaged diagnostic artifact for the actual
@@ -7189,17 +7197,30 @@ fn execute_native_watershed_wave1_day(
         let upper_state = openwepp_hillslope_orchestrator::compute_direct_wave1_continuity_quantum(
             &upper_inputs,
             chain_day_routes,
-        )
-        .map_err(
-            |source| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
-                source:
-                    openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure {
-                        lane_index: 0,
-                        day_index,
-                        detail: format!("hour={hour}; original={source}"),
-                    },
-            },
-        )?;
+        );
+        let upper_state = match upper_state {
+            Ok(state) => state,
+            Err(source) => {
+                match classify_native_wave1_producer_error(NativeWave1ProducerRole::Upper, &source)
+                {
+                    NativeWave1ProducerDisposition::Fatal => {
+                        return Err(HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                            source:
+                                openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure {
+                                    lane_index: 0,
+                                    day_index,
+                                    detail: format!("hour={hour}; original={source}"),
+                                },
+                        });
+                    }
+                    NativeWave1ProducerDisposition::RefuseFluxClosure => {
+                        return Err(admission(
+                            "supplied_native_v4.watershed_erosion_handoff.upper_error_classification",
+                        ));
+                    }
+                }
+            }
+        };
         carries[0].rill_width_m = upper_inputs.width_m;
         rill_width_prior_m[0] = upper_inputs.width_m;
         // INV-SED-016(b): lower intake is the committed upstream Wave-1
@@ -7237,15 +7258,46 @@ fn execute_native_watershed_wave1_day(
         );
         let lower_state = match lower_state {
             Ok(state) => state,
-            Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectClosureToleranceExceeded { field: "erosion.wave1.flux_closure" }) => {
+            Err(source)
+                if classify_native_wave1_producer_error(
+                    NativeWave1ProducerRole::Lower,
+                    &source,
+                ) == NativeWave1ProducerDisposition::RefuseFluxClosure =>
+            {
                 carries[1].rill_width_m = lower_inputs.width_m;
                 rill_width_prior_m[1] = lower_inputs.width_m;
-                refusal_receipts.push(NativeWave1RefusalReceipt { hour: u8::try_from(hour).map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.hour"))?, upper_active: upper_state.active,
-                    widths_m: [upper_prior_width_m, lower_prior_width_m, upper_inputs.width_m, lower_inputs.width_m], inflow,
-                    upper_totals: [upper_state.qout_m2_s, upper_state.exported_sediment_kg_m, upper_state.inflow_sediment_kg_m, upper_state.total_detachment_kg, upper_state.total_deposition_kg] });
-                upper_hours.push(Some(upper_state)); lower_hours.push(None); continue;
+                refusal_receipts.push(NativeWave1RefusalReceipt {
+                    hour: u8::try_from(hour).map_err(|_| {
+                        admission("supplied_native_v4.watershed_erosion_handoff.hour")
+                    })?,
+                    upper_active: upper_state.active,
+                    widths_m: [
+                        upper_prior_width_m,
+                        lower_prior_width_m,
+                        upper_inputs.width_m,
+                        lower_inputs.width_m,
+                    ],
+                    inflow,
+                    upper_totals: [
+                        upper_state.qout_m2_s,
+                        upper_state.exported_sediment_kg_m,
+                        upper_state.inflow_sediment_kg_m,
+                        upper_state.total_detachment_kg,
+                        upper_state.total_deposition_kg,
+                    ],
+                });
+                upper_hours.push(Some(upper_state));
+                lower_hours.push(None);
+                continue;
             }
-            Err(source) => return Err(HillslopeCliError::SuppliedNativeGroundDirectRuntime { source: openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure { lane_index: 1, day_index, detail: format!("hour={hour}; original={source}") } }),
+            Err(source) => return Err(HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                source:
+                    openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure {
+                        lane_index: 1,
+                        day_index,
+                        detail: format!("hour={hour}; original={source}"),
+                    },
+            }),
         };
         carries[1].rill_width_m = lower_inputs.width_m;
         rill_width_prior_m[1] = lower_inputs.width_m;
@@ -8013,35 +8065,71 @@ mod tests {
         // `infile.for`: temporary raw-zero rills start at 0.15 m, whereas
         // permanent raw-zero rills start at their normalized spacing.
         assert_eq!(
-            super::native_watershed_initial_rill_width(0.0, 1, 0.8).expect("temporary IC width"),
-            0.15
+            openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.0, 1, 0.8)
+                .expect("temporary IC width"),
+            (0.8, 0.15)
         );
         assert_eq!(
-            super::native_watershed_initial_rill_width(0.0, 2, 0.8).expect("permanent IC width"),
-            0.8
+            openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.0, 2, 0.8)
+                .expect("permanent IC width"),
+            (0.8, 0.8)
         );
         assert_eq!(
-            super::native_watershed_initial_rill_width(0.0, 2, 0.0)
+            openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.0, 2, 0.0)
                 .expect("nonpositive spacing normalizes"),
-            1.0
+            (1.0, 1.0)
         );
         assert_eq!(
-            super::native_watershed_initial_rill_width(0.35, 1, 0.8)
+            openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.35, 1, 0.8)
                 .expect("positive raw width retained"),
-            0.35
+            (0.8, 0.35)
         );
         assert_eq!(
-            super::native_watershed_initial_rill_width(0.9, 1, 0.8)
+            openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.9, 1, 0.8)
                 .expect("positive width is capped at spacing"),
-            0.8
+            (0.8, 0.8)
         );
         assert_eq!(
-            super::native_watershed_initial_rill_width(0.0, 1, 0.1)
+            openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.0, 1, 0.1)
                 .expect("temporary default is capped at spacing"),
-            0.1
+            (0.1, 0.1)
         );
-        assert!(super::native_watershed_initial_rill_width(f64::NAN, 1, 0.8).is_err());
-        assert!(super::native_watershed_initial_rill_width(0.1, 1, f64::NAN).is_err());
+        assert!(openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(f64::NAN, 1, 0.8).is_err());
+        assert!(openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.1, 1, f64::NAN).is_err());
+        assert!(openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(-0.1, 1, 0.8).is_err());
+        assert!(openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(0.1, 3, 0.8).is_err());
+    }
+
+    #[test]
+    fn native_wave1_only_lower_flux_closure_is_refusable() {
+        use openwepp_hillslope_orchestrator::DirectRuntimeError;
+
+        let flux = DirectRuntimeError::DirectClosureToleranceExceeded {
+            field: "erosion.wave1.flux_closure",
+        };
+        let unrelated_closure = DirectRuntimeError::DirectClosureToleranceExceeded {
+            field: "erosion.wave1.publication_closure",
+        };
+        let unrelated_error = DirectRuntimeError::DirectDomainViolation { field: "TOL007" };
+        assert_eq!(
+            super::classify_native_wave1_producer_error(
+                super::NativeWave1ProducerRole::Lower,
+                &flux
+            ),
+            super::NativeWave1ProducerDisposition::RefuseFluxClosure,
+        );
+        for (role, error) in [
+            (super::NativeWave1ProducerRole::Upper, &flux),
+            (super::NativeWave1ProducerRole::Lower, &unrelated_closure),
+            (super::NativeWave1ProducerRole::Upper, &unrelated_closure),
+            (super::NativeWave1ProducerRole::Lower, &unrelated_error),
+            (super::NativeWave1ProducerRole::Upper, &unrelated_error),
+        ] {
+            assert_eq!(
+                super::classify_native_wave1_producer_error(role, error),
+                super::NativeWave1ProducerDisposition::Fatal,
+            );
+        }
     }
 
     #[test]
@@ -9083,6 +9171,63 @@ mod tests {
         let manifest = root.join("output/final.json");
         reset_actual_solver_entry_counts();
         execute_native(&run, manifest.clone()).expect("frozen native HBP first run");
+        let supplied: super::supplied_native::SuppliedNativeGroundRunV4 = serde_json::from_slice(
+            &fs::read(root.join("handoff-comparison/input.json")).expect("supplied V4 source"),
+        )
+        .expect("supplied V4 source parses");
+        let day_one: serde_json::Value = serde_json::from_slice(
+            &fs::read(run.join("native-days/2026122101/native-wave1-erosion/day-1.json"))
+                .expect("day one erosion"),
+        )
+        .expect("day one erosion JSON");
+        let day_two: serde_json::Value = serde_json::from_slice(
+            &fs::read(run.join("native-days/2026122101/native-wave1-erosion/day-2.json"))
+                .expect("day two erosion"),
+        )
+        .expect("day two erosion JSON");
+        for lane in 0..2 {
+            let management =
+                openwepp_input_contract::parsers::management::parse_management_from_str(
+                    &supplied.lanes[lane].vegetated.management_utf8,
+                    openwepp_input_contract::parsers::management::ParseMode::Strict,
+                )
+                .expect("actual selected management parses");
+            let selected = openwepp_hillslope_orchestrator::runtime_inputs::select_management_ofe(
+                &management,
+                supplied.lanes[lane].vegetated.management_ofe_index,
+            )
+            .expect("actual selected management OFE");
+            let openwepp_input_contract::parsers::management::InitialScenarioData::Cropland(ic) =
+                &selected.registries.initials[selected.schedule.ofe_initial_refs[0] - 1].data
+            else {
+                panic!("actual selected IC must be cropland");
+            };
+            let (_, expected_width) = openwepp_hillslope_orchestrator::runtime_inputs::normalize_selected_cropland_initial_rill_width(
+                ic.thaw_line[4],
+                ic.rtyp,
+                ic.residue_line[4],
+            )
+            .expect("actual selected cropland IC width");
+            let before = day_one["carries_before_day"][lane]["rill_width_m"]
+                .as_f64()
+                .expect("day-one initial rill width");
+            let after = day_one["carries_after_day"][lane]["rill_width_m"]
+                .as_f64()
+                .expect("day-one final rill width");
+            let next_before = day_two["carries_before_day"][lane]["rill_width_m"]
+                .as_f64()
+                .expect("day-two prior rill width");
+            assert_eq!(
+                before.to_bits(),
+                expected_width.to_bits(),
+                "lane {lane} selected IC width"
+            );
+            assert_eq!(
+                after.to_bits(),
+                next_before.to_bits(),
+                "lane {lane} width carry"
+            );
+        }
         let pair = daily.join("connected-pair/day-2.json");
         let erosion = daily.join("native-wave1-erosion/day-2.json");
         let hbp = run.join("H1.hbp");

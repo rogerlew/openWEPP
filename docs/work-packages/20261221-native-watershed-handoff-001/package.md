@@ -2377,3 +2377,39 @@ bindings to management alongside the existing PLANT coverage. 178 entries
 and ten gate definitions validate. Keep the original 37-file fixture and
 actual release receiver mutation in verification. Capture source identities
 and typed focused results in artifacts/wave1-edges-08. No default changes.
+
+### 03:06 UTC — prefix taxonomy and width controls
+
+Original correctness reviewer verified e0a32fb5d source hashes, 26 integration
+and one real conversion PASS, exact geometry and arithmetic lint retention.
+Accept the boxed new HbpDayRecord native variant. It did not exist in base
+a2a4bea2 and does not alter wire bytes. Accept both medium test findings.
+An empty directory and non-increasing entries are structural violations at
+layout_parser.rs before native history admission. Require exact E010 for
+that stage, E022 for valid framing with semantic chronology/cardinality
+violations, E021 on the actual latest-only entry. Preserve writer refusal.
+Add a structurally valid ordered third day against two declared identities
+as a separate semantic case. No parser relaxation.
+
+Initial focused width and classifier tests and the same-year loss readback
+passed. Require independently accessed selected raw IC fields in the actual
+two-day test, preserve cross-year coverage and run the release chnk mutation.
+Remote main still a2a4bea2. Admission dry run passes 48 contracts and
+38 science surfaces with management included.
+
+### 03:14 UTC — producer, management and loss integration
+
+All five [source digests](artifacts/wave1-edges-08/source-after-current-source.sha256)
+match the final working copy. [Focused final runner](artifacts/wave1-edges-08/runner-final-current-source.log)
+2/2 passed. The 155.221 s two-day terminal recovery workflow compares
+both lanes' selected thaw, spacing and rill type inputs through the shared
+normalizer to actual day-one initial and adjacent-day carry bits.
+[Other runner cases](artifacts/wave1-edges-08/runner-final-after-classifier.log)
+and [public writer](artifacts/wave1-edges-08/loss-final-after-classifier.log)
+passed, including one-year and cross-year reads. Preserve intermediate
+hashes as superseded where affected by later fixture/classifier edits.
+Require independent review and exact release receiver refusal checks.
+Next /root/parser_matrix owns only additional rejection tests under
+artifacts/parser-boundaries-09, then /root/strict_lint owns scoped
+corrections in affected package Rust paths, with a clean-source replay of
+the selected guards after final lint edits.

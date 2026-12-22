@@ -3141,87 +3141,113 @@ mod tests {
     }
 
     #[test]
-    fn native_loss_writer_reduces_two_days_to_one_annual_and_average_row() {
+    fn native_loss_writer_reduces_same_calendar_two_days_to_public_annual_and_average_rows() {
         let (base, config) = temp_config("openwepp_native_loss_reduction");
         let mut first = sample_typed_publication_frame();
         first.year = 2026;
         first.simulation_year = 1;
         first.sim_day_index = 1;
         first.month = 12;
-        first.day_of_month = 31;
+        first.day_of_month = 30;
         first.runoff_volume_m3 = 20.0;
         first.total_detachment_kg = 2.0;
         let mut second = first.clone();
-        second.year = 2027;
+        second.year = 2026;
         second.sim_day_index = 2;
-        second.month = 1;
-        second.day_of_month = 1;
+        second.month = 12;
+        second.day_of_month = 31;
         second.runoff_volume_m3 = 20.0;
         second.total_detachment_kg = 5.0;
+        let frames = vec![
+            NativeLossPublicationFrame {
+                daily: first,
+                hill: NativeHillLossOperands {
+                    hillslope_id: 1,
+                    area_m2: 5_000.0,
+                    runoff_m3: 20.0,
+                    subrunoff_m3: 1.0,
+                    baseflow_m3: 0.0,
+                    detachment_kg: 2.0,
+                    deposition_kg: 0.0,
+                    yield_kg: 2.0,
+                },
+                channel: NativeChannelLossOperands {
+                    element_id: 44,
+                    channel_id: 12,
+                    discharge_m3: 8.0,
+                    subrunoff_m3: 1.0,
+                    yield_kg: 3.0,
+                    soil_loss_kg: 3.0,
+                    external_runon_m3: 20.0,
+                },
+                class_egress_kg: [1.0, 2.0, 0.0, 0.0, 0.0],
+                particle_diameter_m: [0.0001, 0.0002, 0.0003, 0.0004, 0.0005],
+            },
+            NativeLossPublicationFrame {
+                daily: second,
+                hill: NativeHillLossOperands {
+                    hillslope_id: 1,
+                    area_m2: 5_000.0,
+                    runoff_m3: 20.0,
+                    subrunoff_m3: 2.0,
+                    baseflow_m3: 0.0,
+                    detachment_kg: 5.0,
+                    deposition_kg: 0.0,
+                    yield_kg: 5.0,
+                },
+                channel: NativeChannelLossOperands {
+                    element_id: 44,
+                    channel_id: 12,
+                    discharge_m3: 25.0,
+                    subrunoff_m3: 2.0,
+                    yield_kg: 7.0,
+                    soil_loss_kg: 7.0,
+                    external_runon_m3: 20.0,
+                },
+                class_egress_kg: [3.0, 4.0, 0.0, 0.0, 0.0],
+                particle_diameter_m: [0.0001, 0.0002, 0.0003, 0.0004, 0.0005],
+            },
+        ];
         write_native_typed_publication_parquet_outputs(
             &config,
-            &[
-                NativeLossPublicationFrame {
-                    daily: first,
-                    hill: NativeHillLossOperands {
-                        hillslope_id: 1,
-                        area_m2: 5_000.0,
-                        runoff_m3: 20.0,
-                        subrunoff_m3: 1.0,
-                        baseflow_m3: 0.0,
-                        detachment_kg: 2.0,
-                        deposition_kg: 0.0,
-                        yield_kg: 2.0,
-                    },
-                    channel: NativeChannelLossOperands {
-                        element_id: 44,
-                        channel_id: 12,
-                        discharge_m3: 8.0,
-                        subrunoff_m3: 1.0,
-                        yield_kg: 3.0,
-                        soil_loss_kg: 3.0,
-                        external_runon_m3: 20.0,
-                    },
-                    class_egress_kg: [1.0, 2.0, 0.0, 0.0, 0.0],
-                    particle_diameter_m: [0.0001, 0.0002, 0.0003, 0.0004, 0.0005],
-                },
-                NativeLossPublicationFrame {
-                    daily: second,
-                    hill: NativeHillLossOperands {
-                        hillslope_id: 1,
-                        area_m2: 5_000.0,
-                        runoff_m3: 20.0,
-                        subrunoff_m3: 2.0,
-                        baseflow_m3: 0.0,
-                        detachment_kg: 5.0,
-                        deposition_kg: 0.0,
-                        yield_kg: 5.0,
-                    },
-                    channel: NativeChannelLossOperands {
-                        element_id: 44,
-                        channel_id: 12,
-                        discharge_m3: 25.0,
-                        subrunoff_m3: 2.0,
-                        yield_kg: 7.0,
-                        soil_loss_kg: 7.0,
-                        external_runon_m3: 20.0,
-                    },
-                    class_egress_kg: [3.0, 4.0, 0.0, 0.0, 0.0],
-                    particle_diameter_m: [0.0001, 0.0002, 0.0003, 0.0004, 0.0005],
-                },
-            ],
+            &frames,
             1,
-            &[(2026, 12, 31), (2027, 1, 1)],
+            &[(2026, 12, 30), (2026, 12, 31)],
             &[1, 1],
         )
         .expect("native loss aggregation should succeed");
         let annual = first_batch(&config.loss_all_years_hill, "annual native loss");
-        assert_eq!(annual.num_rows(), 2);
-        assert_float64_values(&annual, "Runoff Volume", &[20.0, 20.0]);
-        assert_float64_values(&annual, "Soil Loss", &[2.0, 5.0]);
+        assert_eq!(annual.num_rows(), 1);
+        assert_float64_values(&annual, "Runoff Volume", &[40.0]);
+        assert_float64_values(&annual, "Soil Loss", &[7.0]);
+        let annual_channel = first_batch(&config.loss_all_years_chn, "annual native channel loss");
+        assert_eq!(annual_channel.num_rows(), 1);
+        assert_float64_values(&annual_channel, "Discharge Volume", &[33.0]);
+        assert_float64_values(&annual_channel, "Soil Loss", &[10.0]);
+        let annual_outlet = first_batch(&config.loss_all_years_out, "annual native outlet loss");
+        assert_eq!(annual_outlet.num_rows(), 1);
+        assert_float64_values(&annual_outlet, "value", &[33.0]);
+        let annual_classes = first_batch(
+            &config.loss_all_years_class_data,
+            "annual native class loss",
+        );
+        assert_eq!(annual_classes.num_rows(), 5);
+        assert_float64_values(&annual_classes, "Diameter", &[0.1, 0.2, 0.3, 0.4, 0.5]);
+        assert_float64_values(
+            &annual_classes,
+            "Fraction In Flow Exiting",
+            &[0.4, 0.6, 0.0, 0.0, 0.0],
+        );
         let average = first_batch(&config.loss_hill, "average native loss");
         assert_eq!(average.num_rows(), 1);
         assert_float64_values(&average, "Runoff Volume", &[40.0]);
+        assert_float64_values(&average, "Soil Loss", &[7.0]);
+        let average_channel = first_batch(&config.loss_chn, "average native channel loss");
+        assert_eq!(average_channel.num_rows(), 1);
+        assert_float64_values(&average_channel, "Discharge Volume", &[33.0]);
+        let average_outlet = first_batch(&config.loss_out, "average native outlet loss");
+        assert_eq!(average_outlet.num_rows(), 1);
+        assert_float64_values(&average_outlet, "value", &[33.0]);
         let classes = first_batch(&config.loss_class_data, "native class loss");
         assert_eq!(classes.num_rows(), 5);
         assert_float64_values(
@@ -3229,6 +3255,24 @@ mod tests {
             "Fraction In Flow Exiting",
             &[0.4, 0.6, 0.0, 0.0, 0.0],
         );
+        let mut cross_calendar = frames.clone();
+        cross_calendar[1].daily.year = 2027;
+        cross_calendar[1].daily.month = 1;
+        cross_calendar[1].daily.day_of_month = 1;
+        write_native_typed_publication_parquet_outputs(
+            &config,
+            &cross_calendar,
+            1,
+            &[(2026, 12, 30), (2027, 1, 1)],
+            &[1, 1],
+        )
+        .expect("calendar years may split a declared simulation year");
+        let cross_annual = first_batch(&config.loss_all_years_hill, "cross-calendar annual loss");
+        assert_eq!(cross_annual.num_rows(), 2);
+        assert_float64_values(&cross_annual, "Runoff Volume", &[20.0, 20.0]);
+        let cross_average = first_batch(&config.loss_hill, "cross-calendar average loss");
+        assert_eq!(cross_average.num_rows(), 1);
+        assert_float64_values(&cross_average, "Runoff Volume", &[40.0]);
         if base.exists() {
             fs::remove_dir_all(base).expect("temp directory cleanup should succeed");
         }

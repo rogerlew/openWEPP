@@ -764,7 +764,7 @@ fn finish_native_watershed_history(
         || channel.ienslp != 1
         || channel.flgout != 0
         || channel.chnz != 1.0
-        || channel.chnk != 0.0
+        || !exact_positive_zero(channel.chnk)
         || channel.chnedm != 0.0
         || channel.chneds != 0.0
         || (channel.chnn - 0.04).abs() > 1.0e-12

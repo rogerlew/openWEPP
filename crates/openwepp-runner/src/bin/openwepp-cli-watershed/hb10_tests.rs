@@ -91,6 +91,9 @@ fn validator_families_are_characterized() {
 
 #[test]
 fn simple_boundaries_are_characterized() {
+    assert!(exact_positive_zero(0.0));
+    assert!(!exact_positive_zero(-0.0));
+    assert!(!exact_positive_zero(f64::NAN));
     let path = Path::new("run.toml");
     assert_eq!(
         hillslope_area_m2_from_native(path, "metric", 2.0)

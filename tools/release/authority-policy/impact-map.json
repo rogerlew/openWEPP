@@ -3054,6 +3054,26 @@
       "contracts": ["SC-NATIVEPARAM-001"], "authority_suites": [], "assurance_watches": [],
       "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
       "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-erosion-initial-rill-width",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs" },
+      "owner": "openwepp-erosion-owner", "semantic_surface": "native-watershed-erosion", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-native-parameter-initial-rill-width",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs" },
+      "owner": "openwepp-native-parameter-owner", "semantic_surface": "native-watershed-native-parameter", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-NATIVEPARAM-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"]
     }
   ]
 }
