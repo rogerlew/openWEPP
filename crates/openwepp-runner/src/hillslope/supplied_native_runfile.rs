@@ -8164,6 +8164,63 @@ mod tests {
         checkpoint
     }
 
+    /// Re-sign the private restart wrapper after changing a typed composite
+    /// payload.  This deliberately leaves its semantic cross-joins for the
+    /// resume path to reject; it only prevents an outer transport digest from
+    /// masking the guard under test.
+    fn rebind_wave1_composite_checkpoint(
+        checkpoint: &Path,
+        mutate: impl FnOnce(
+            &mut super::SuppliedNativeWave1CompositeCheckpoint,
+            &mut super::SuppliedNativeV5Checkpoint,
+        ),
+    ) {
+        let raw = fs::read(checkpoint).expect("composite checkpoint");
+        let mut composite: super::SuppliedNativeWave1CompositeCheckpoint =
+            serde_json::from_slice(&raw).expect("composite checkpoint JSON");
+        let mut hydraulic: super::SuppliedNativeV5Checkpoint =
+            serde_json::from_slice(&composite.hydraulic_v5).expect("nested V5 checkpoint JSON");
+        mutate(&mut composite, &mut hydraulic);
+        composite.hydraulic_v5 =
+            serde_json::to_vec(&hydraulic).expect("typed nested V5 reserialize");
+        composite.hydraulic_v5_sha256 = super::sha256_bytes_hex(&composite.hydraulic_v5);
+        composite.erosion_day_sha256 = super::sha256_bytes_hex(&composite.erosion_day);
+        composite.hbp_prefix_sha256 = super::sha256_bytes_hex(&composite.hbp_prefix);
+        let rebound = serde_json::to_vec(&composite).expect("typed composite reserialize");
+        let rebound_sha256 = super::sha256_bytes_hex(&rebound);
+        fs::write(checkpoint, &rebound).expect("write rebound composite checkpoint");
+
+        let transaction_path = checkpoint.with_extension("transaction.json");
+        let mut transaction: super::SuppliedNativeRestartTransaction =
+            serde_json::from_slice(&fs::read(&transaction_path).expect("transaction"))
+                .expect("transaction JSON");
+        transaction.checkpoint_sha256 = rebound_sha256.clone();
+        let transaction_bytes = serde_json::to_vec(&transaction).expect("rebound transaction");
+        fs::write(&transaction_path, &transaction_bytes).expect("write transaction");
+
+        let envelope_path = checkpoint.with_extension("envelope.json");
+        let mut envelope: super::SuppliedNativeRestartEnvelope =
+            serde_json::from_slice(&fs::read(&envelope_path).expect("envelope"))
+                .expect("envelope JSON");
+        envelope.checkpoint = rebound;
+        envelope.transaction = transaction;
+        fs::write(
+            &envelope_path,
+            serde_json::to_vec(&envelope).expect("rebound envelope"),
+        )
+        .expect("write envelope");
+
+        let marker_path = checkpoint.with_extension("marker.json");
+        let mut marker: serde_json::Value =
+            serde_json::from_slice(&fs::read(&marker_path).expect("marker")).expect("marker JSON");
+        marker["checkpoint_sha256"] = serde_json::json!(rebound_sha256);
+        fs::write(
+            &marker_path,
+            serde_json::to_vec(&marker).expect("rebound marker"),
+        )
+        .expect("write marker");
+    }
+
     fn assert_r8_atomic_direct_rejection(
         dir: &Path,
         checkpoint: &Path,
@@ -8385,6 +8442,7 @@ mod tests {
                     .optional_outputs
                     .remove(0);
                 assert_eq!(test_solver_invocations(), 1, "day one is committed once");
+                let mut authenticated_k2_composite = None;
                 for committed_days in 1..=2 {
                     let mut resume = native_argv(&stopped_run);
                     resume.extend([
@@ -8423,6 +8481,13 @@ mod tests {
                         )
                         .expect("authenticated HBP prefix");
                     assert_eq!(prefix.days().len(), committed_days + 1);
+                    if committed_days == 1 {
+                        authenticated_k2_composite = Some((
+                            composite.hbp_prefix.clone(),
+                            composite.erosion_day.clone(),
+                            composite.carries.clone(),
+                        ));
+                    }
                     let terminal = prefix.days().last().expect("prefix terminal");
                     for (lane, carry) in composite.carries.iter().enumerate() {
                         assert_eq!(carry.rfcum_bits, terminal.state.rfcum_m[lane].to_bits());
@@ -8443,40 +8508,130 @@ mod tests {
                     );
                 }
                 let authentic_checkpoint = fs::read(&checkpoint).expect("K=3 checkpoint bytes");
-                for field in ["hbp_prefix", "erosion_day", "carries"] {
-                    let mut poisoned: serde_json::Value =
-                        serde_json::from_slice(&authentic_checkpoint).expect("checkpoint JSON");
-                    match field {
-                        "hbp_prefix" | "erosion_day" => {
-                            let byte = poisoned[field][0].as_u64().expect("payload byte");
-                            poisoned[field][0] = serde_json::json!(byte ^ 1);
-                        }
-                        "carries" => {
-                            let bits = poisoned[field][0]["rfcum_bits"]
-                                .as_u64()
-                                .expect("carry bits");
-                            poisoned[field][0]["rfcum_bits"] = serde_json::json!(bits ^ 1);
-                        }
-                        _ => unreachable!(),
-                    }
-                    let poisoned_bytes = serde_json::to_vec(&poisoned).expect("poison bytes");
-                    fs::write(&checkpoint, &poisoned_bytes).expect("write poison");
+                let day_one_pair = stopped_run
+                    .join("native-days/2026122101/connected-pair/day-1.json");
+                let day_one_erosion = stopped_run
+                    .join("native-days/2026122101/native-wave1-erosion/day-1.json");
+                let authentic_day_one_pair = fs::read(&day_one_pair).expect("day one pair");
+                let authentic_day_one_erosion = fs::read(&day_one_erosion).expect("day one erosion");
+                let assert_refusal = |label: &str, expected_guard: &str| {
                     let mut resume = native_argv(&stopped_run);
                     resume.extend([
                         "--supplied-native-resume".into(),
                         checkpoint.display().to_string(),
                         "--supplied-native-checkpoint-sha256".into(),
-                        super::sha256_bytes_hex(&poisoned_bytes),
+                        super::sha256_file_hex(&checkpoint).expect("rebound checkpoint digest"),
                     ]);
                     reset_test_solver_invocations();
                     reset_actual_solver_entry_counts();
+                    let error = execute_native_with_argv(&stopped_run, manifest.clone(), resume)
+                        .expect_err("authenticated composite poison must reject");
                     assert!(
-                        execute_native_with_argv(&stopped_run, manifest.clone(), resume).is_err()
+                        error.to_string().contains(expected_guard),
+                        "{label} must reach {expected_guard}, got {error:?}"
                     );
-                    assert_eq!(test_solver_invocations(), 0, "{field} poison has no replay");
-                    assert_no_actual_entries("composite checkpoint mutation refusal");
+                    assert_eq!(test_solver_invocations(), 0, "{label} has no replay");
+                    assert_no_actual_entries(label);
+                };
+
+                // Rebind both wrapper levels so each semantic poison reaches
+                // its own guard rather than an unrelated outer SHA check.
+                for (label, expected_guard, mutate) in [
+                    (
+                        "K=3 corrupted HBP prefix",
+                        "supplied_native_v4.composite.custody",
+                        Box::new(|composite: &mut super::SuppliedNativeWave1CompositeCheckpoint,
+                                  _: &mut super::SuppliedNativeV5Checkpoint| {
+                            composite.hbp_prefix[0] ^= 1;
+                        }) as Box<dyn FnOnce(&mut super::SuppliedNativeWave1CompositeCheckpoint, &mut super::SuppliedNativeV5Checkpoint)>,
+                    ),
+                    (
+                        "K=3 stale terminal erosion payload",
+                        "supplied_native_v4.composite.erosion",
+                        Box::new(|composite: &mut super::SuppliedNativeWave1CompositeCheckpoint,
+                                  _: &mut super::SuppliedNativeV5Checkpoint| {
+                            composite.erosion_day[0] ^= 1;
+                        }),
+                    ),
+                    (
+                        "K=3 carry disagrees with HBP terminal state",
+                        "supplied_native_v4.composite.carry",
+                        Box::new(|composite: &mut super::SuppliedNativeWave1CompositeCheckpoint,
+                                  _: &mut super::SuppliedNativeV5Checkpoint| {
+                            composite.carries[0].rfcum_bits ^= 1;
+                        }),
+                    ),
+                    (
+                        "K=3 V5 committed digest disagrees with HBP terminal",
+                        "supplied_native_v4.composite.custody",
+                        Box::new(|_: &mut super::SuppliedNativeWave1CompositeCheckpoint,
+                                  hydraulic: &mut super::SuppliedNativeV5Checkpoint| {
+                            hydraulic.committed_pair_sha256 = "00".repeat(32);
+                        }),
+                    ),
+                    (
+                        "K=3 stale V5 committed identity",
+                        "supplied_native_v4.composite.custody",
+                        Box::new(|_: &mut super::SuppliedNativeWave1CompositeCheckpoint,
+                                  hydraulic: &mut super::SuppliedNativeV5Checkpoint| {
+                            hydraulic.committed_day.day_interval_id = 2;
+                            hydraulic.committed_day.day_ordinal = 1;
+                            hydraulic.committed_day.utc_date = "1990-05-10".into();
+                            hydraulic.committed_day.start_epoch_s = 86_400;
+                            hydraulic.committed_day.end_epoch_s = 172_800;
+                        }),
+                    ),
+                ] {
+                    rebind_wave1_composite_checkpoint(&checkpoint, mutate);
+                    assert_refusal(label, expected_guard);
                     fs::write(&checkpoint, &authentic_checkpoint).expect("restore checkpoint");
+                    rebind_wave1_composite_checkpoint(&checkpoint, |_, _| {});
                 }
+                let (shorter_hbp_prefix, shorter_erosion_day, shorter_carries) =
+                    authenticated_k2_composite.expect("authenticated K=2 composite");
+                rebind_wave1_composite_checkpoint(&checkpoint, |composite, _| {
+                    composite.hbp_prefix = shorter_hbp_prefix;
+                    composite.erosion_day = shorter_erosion_day;
+                    composite.carries = shorter_carries;
+                });
+                assert_refusal(
+                    "K=3 valid shorter HBP prefix against K=3 V5",
+                    "supplied_native_v4.composite.custody",
+                );
+                fs::write(&checkpoint, &authentic_checkpoint).expect("restore K=3 checkpoint");
+                rebind_wave1_composite_checkpoint(&checkpoint, |_, _| {});
+                // Earlier committed files are live custody, not merely a
+                // terminal payload.  Change actual day-one precipitation,
+                // then the actual day-one erosion artifact; the retained
+                // prefix must refuse each before any solver/replay entry.
+                let mut poisoned_pair: serde_json::Value =
+                    serde_json::from_slice(&authentic_day_one_pair).expect("day one pair JSON");
+                let precipitation = poisoned_pair["lane_bodies"][0]["rain_receipts"][0]
+                    ["mass_kg_m2"]
+                    .as_f64()
+                    .expect("day one precipitation");
+                poisoned_pair["lane_bodies"][0]["rain_receipts"][0]["mass_kg_m2"] =
+                    serde_json::json!(precipitation + 1.0);
+                fs::write(
+                    &day_one_pair,
+                    serde_json::to_vec(&poisoned_pair).expect("poison day one pair"),
+                )
+                .expect("write day one precipitation poison");
+                assert_refusal(
+                    "K=3 earlier committed precipitation mutation",
+                    "supplied_native_v4.pair_lane_body",
+                );
+                fs::write(&day_one_pair, &authentic_day_one_pair).expect("restore day one pair");
+
+                let mut poisoned_erosion = authentic_day_one_erosion.clone();
+                poisoned_erosion[0] ^= 1;
+                fs::write(&day_one_erosion, poisoned_erosion).expect("write day one erosion poison");
+                assert_refusal(
+                    "K=3 earlier committed erosion mutation",
+                    "supplied_native_v4.composite.custody",
+                );
+                fs::write(&day_one_erosion, &authentic_day_one_erosion)
+                    .expect("restore day one erosion");
                 let mut final_stop = native_argv(&stopped_run);
                 final_stop.extend([
                     "--supplied-native-resume".into(),

@@ -2256,3 +2256,66 @@ New sole writer /root/k_faults owns additional integrated K mutations and
 specific guard evidence after test binaries have launched. One heavy build
 at a time. Separate parser roundtrip tests remain with the future HBP writer.
 Additional elapsed 1.28 h. Remaining planning allowance 6.72 h.
+
+### 02:14 UTC — four-day retry verified
+
+[Focused 08](artifacts/composite-days-04/focused-08.log) completed both
+tests, exit 0. The extended chain took 337.082 s, orphan refusal 28.297 s.
+The test binary used the three [source files](artifacts/composite-days-04/focused-08-source.sha256)
+now in local f83e0a53a, rehashed unchanged on preservation. The executable
+had already started before that local commit and subsequent test-only edits.
+This is focused evidence, not the source freeze for qualification.
+The chain verified three successive midnights, carry joins, zero actual
+entries on mutated wrappers, terminal stop and manifest retry, and eight
+daily files plus HBP equality with a shared creation-time receipt. Added
+fixture mutations in progress will distinguish a stale outer digest from
+a semantic failure inside authenticated data.
+
+### 02:27 UTC — scoped review and mutation isolation
+
+Static plus retained execution review by /root/correctness at f83e0a53a
+clears review06 and the general midnight implementation for this scope.
+Reviewer verified the three committed hashes against focused 08 and the
+zero-entry orphan and retry evidence. Older, non-operative auxiliary files
+are captured and rechecked for replacement during final retry. Their full
+semantics are checked on actual resume. The final retry itself authenticates
+the operative capsule and public scientific history independently.
+
+[Focused 09](artifacts/composite-days-05/focused-09.log) exposed an invalid
+test envelope after generic JSON serialization. Use typed rebinding instead.
+[Focused 10](artifacts/composite-days-05/focused-10.log) failed to compile
+after moving rebound bytes. Compute the digest before transfer. Continue
+under the same fault criteria. [Focused 11](artifacts/composite-days-05/focused-11.log)
+reached the inner checks but a preceding test mutation left sibling digests
+stale for the precipitation case. Restore the full transaction between
+mutations. Require the exact failing phase and actual zero-entry checks.
+
+### 02:38 UTC — phase witness assignment
+
+[Focused 12](artifacts/composite-days-05/focused-12.log) observed the
+source-backed precipitation rejection at pair_lane_body before the HBP
+digest join. [Focused 13](artifacts/composite-days-05/focused-13.log)
+rejected a shortened HBP at the terminal erosion digest. To isolate the
+length mismatch, keep the HBP, erosion and carries together from the actual
+second checkpoint against third-midnight V5. Continue with this corrected
+fixture, same exact guards. The captured focused-14 source has launched.
+
+Transfer sole source ownership to /root/phase_witness for native_ground.rs
+and hourly_transport.rs. Test-only tracing and receipt equality corrections
+under the [frozen protocol](artifacts/witness-test-protocol-02.txt).
+Recover the first false accepted endpoint, inspect exact phase and ice,
+exercise both accepted halves, coarse rejection and localization/rollback.
+No numerical or guard changes. Run ten failures, focused witness tests,
+rollback and event vectors, then independent fix verification. Keep new
+logs in artifacts/phase-witness-06. Time 1.77 h additional, 6.23 h planned.
+
+### 02:44 UTC — authentic history mutations passed
+
+[Focused 14](artifacts/composite-days-05/focused-14.log) ran the two
+[specified tests](artifacts/composite-days-05/focused-09.command) in
+404.530 s, both passed. [Runner hash](artifacts/composite-days-05/source-before-focused-14.sha256)
+b9968ce9. The third checkpoint refused the coherent shorter second-day
+prefix, corrupt prefix, changed terminal erosion, carry, V5 committed
+identity and digest, real day-one precipitation and earlier erosion.
+Exact typed guards and no-replay counters precede positive continuation,
+ordinary manifest retry and daily file and HBP equivalence.

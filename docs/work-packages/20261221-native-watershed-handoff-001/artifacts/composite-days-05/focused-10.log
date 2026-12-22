@@ -1,0 +1,27 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-k08
+  scratch: /tmp/openwepp-roger-nwh-k08
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error[E0382]: borrow of moved value: `rebound`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8215:81
+     |
+8189 |         let rebound = serde_json::to_vec(&composite).expect("typed composite reserialize");
+     |             ------- move occurs because `rebound` has type `Vec<u8>`, which does not implement the `Copy` trait
+...
+8204 |         envelope.checkpoint = rebound;
+     |                               ------- value moved here
+...
+8215 |         marker["checkpoint_sha256"] = serde_json::json!(super::sha256_bytes_hex(&rebound));
+     |                                                                                 ^^^^^^^^ value borrowed here after move
+     |
+     = note: borrow occurs due to deref coercion to `[u8]`
+help: consider cloning the value if the performance cost is acceptable
+     |
+8204 |         envelope.checkpoint = rebound.clone();
+     |                                      ++++++++
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101
