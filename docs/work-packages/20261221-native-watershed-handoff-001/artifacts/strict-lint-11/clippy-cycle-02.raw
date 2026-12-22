@@ -1,0 +1,62 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-lint11
+  scratch: /tmp/openwepp-roger-nwh-lint11
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+error[E0425]: cannot find value `peak_discharge_m3_s` in this scope
+   --> crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs:162:35
+    |
+162 |         let duration_seconds = if peak_discharge_m3_s <= WS10_ZERO_THRESHOLD {
+    |                                   ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `peak_discharge_m3_s` in this scope
+   --> crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs:165:34
+    |
+165 |             channel_outflow_m3 / peak_discharge_m3_s
+    |                                  ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `peak_discharge_m3_s` in this scope
+   --> crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs:193:13
+    |
+193 |             peak_discharge_m3_s,
+    |             ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-watershed-orchestrator` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-watershed-orchestrator` (lib test) due to 3 previous errors
+error: this function's return value is unnecessarily wrapped by `Result`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:5094:5
+     |
+5094 | /     fn supplied_native_v3_checkpoint_end_time_s(
+5095 | |         committed_count: u64,
+5096 | |     ) -> Result<f64, DirectRuntimeError> {
+     | |________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_wraps
+     = note: `-D clippy::unnecessary-wraps` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unnecessary_wraps)]`
+help: remove `Result` from the return type...
+     |
+5096 -     ) -> Result<f64, DirectRuntimeError> {
+5096 +     ) -> f64 {
+     |
+help: ...and then remove the surrounding `Ok()` from returning expressions
+     |
+5100 -         Ok((high * 4_294_967_296.0 + low) * 86_400.0)
+5100 +         (high * 4_294_967_296.0 + low) * 86_400.0
+     |
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 1 previous error
+error: this function has too many lines (139/100)
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10913:5
+      |
+10913 |     fn capacity_event_enters_active_state_and_drains_remaining_hour() {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |
+      = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+      = note: `-D clippy::too-many-lines` implied by `-D warnings`
+      = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 2 previous errors

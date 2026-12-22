@@ -857,6 +857,17 @@ fn initial_scenario_for_ofe(
     Ok(&management.registries.initials[initial_ref - 1])
 }
 
+fn initial_seed_surface_values(
+    initial_data: &ManagementInitialCroplandData,
+) -> Result<(f64, f64, f64, f64), HillslopeRuntimeInputError> {
+    Ok((
+        validate_projection_fraction("cancov_seed", 0, 0, initial_data.base_line[1])?,
+        validate_projection_fraction("inrcov_seed", 0, 0, initial_data.base_line[5])?,
+        validate_projection_fraction("rilcov_seed", 0, 0, initial_data.residue_line[2])?,
+        validate_projection_non_negative("rrinit_seed", 0, 0, initial_data.residue_line[3])?,
+    ))
+}
+
 #[allow(
     clippy::similar_names,
     reason = "Preserve the distinct canonical residue rate names oratea and orater."
@@ -866,11 +877,7 @@ fn build_initial_seed_projection(
     landuse: usize,
     initial_data: &ManagementInitialCroplandData,
 ) -> Result<InitialSeedProjection, HillslopeRuntimeInputError> {
-    let cancov = validate_projection_fraction("cancov_seed", 0, 0, initial_data.base_line[1])?;
-    let inrcov = validate_projection_fraction("inrcov_seed", 0, 0, initial_data.base_line[5])?;
-    let rilcov = validate_projection_fraction("rilcov_seed", 0, 0, initial_data.residue_line[2])?;
-    let rrinit =
-        validate_projection_non_negative("rrinit_seed", 0, 0, initial_data.residue_line[3])?;
+    let (cancov, inrcov, rilcov, rrinit) = initial_seed_surface_values(initial_data)?;
     let raw_rspace =
         validate_projection_finite("rspace_seed", 0, 0, initial_data.residue_line[4])?;
     let tillay1 =
@@ -2760,18 +2767,23 @@ mod cqr_row3_management_tests {
         let text = source["lanes"][0]["vegetated"]["management_utf8"]
             .as_str()
             .expect("actual management text");
-        let mut management = openwepp_input_contract::parsers::management::parse_management_from_str(
-            text,
+        let rspace = "175.00000 0.02000 0.20000 0.01000 0.00000";
+        let width = "0.00000 0.00000 0.10000 0.20000 0.00000";
+        assert_eq!(text.matches(rspace).count(), 1, "one rspace source row");
+        assert_eq!(text.matches(width).count(), 1, "one width source row");
+        let signed_text = text
+            .replacen(rspace, "175.00000 0.02000 0.20000 0.01000 -0.80000", 1)
+            .replacen(width, "0.00000 0.00000 0.10000 0.20000 -0.10000", 1);
+        let management = openwepp_input_contract::parsers::management::parse_management_from_str(
+            &signed_text,
             openwepp_input_contract::parsers::management::ParseMode::Strict,
         )
         .expect("actual management parses");
-        let initial = &mut management.registries.initials[management.schedule.ofe_initial_refs[0] - 1];
-        let InitialScenarioData::Cropland(initial) = &mut initial.data else {
+        let initial = &management.registries.initials[management.schedule.ofe_initial_refs[0] - 1];
+        let InitialScenarioData::Cropland(initial) = &initial.data else {
             panic!("fixture initial is cropland");
         };
-        initial.residue_line[4] = -0.8;
-        initial.thaw_line[4] = -0.1;
-        initial.rtyp = 1;
+        assert_eq!(initial.rtyp, 1);
         let surfaces = build_hillslope_pl_runtime_surfaces_from_management(&management)
             .expect("signed finite geometry normalizes");
         let seed = surfaces.native_cropland_residue_seed.expect("native seed");

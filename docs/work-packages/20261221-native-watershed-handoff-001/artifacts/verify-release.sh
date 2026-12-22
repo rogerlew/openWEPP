@@ -86,6 +86,7 @@ run() {
     return "$rc"
 }
 run supervisor "$py" "$a/reproduce-watershed.py" "$water" "$hill" "$build" "$out/supervisor" --bundle "$out/inputs"
+run scientific-mutations "$py" "$a/qa/independent-scientific-mutations.py" "$out/supervisor/event" "$out/scientific-mutations"
 run restart "$py" "$a/compare-native-restart.py" "$hill" "$build" "$out/inputs" "$out/restart" --exercise-final-retry --exercise-terminal-partial
 run late "$py" "$a/native-late-worker-failure.py" "$water" "$hill" "$build" "$out/inputs" "$out/late"
 run receiver "$py" "$a/receiver-negative.py" "$water" "$hill" "$build" "$out/receiver" --bundle "$out/inputs"

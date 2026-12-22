@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-qualification-03
+  scratch: /tmp/openwepp-roger-nwh-qualification-03
+  cache:   /workdir/.cache/openwepp
+A0_ADMITTED contracts=48 science_surfaces=38 base=a2a4bea2b7953099ca5ee251a5d5237d70862a4e head=WORKTREE authority_sha256=b78c8d9829b9ee0cad24aca67a1346d3217b22114086753e53c06fe2054feb59

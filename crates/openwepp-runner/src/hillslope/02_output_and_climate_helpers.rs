@@ -247,8 +247,8 @@ fn build_native_hbp_payload(day: &NativeHbpDayInput, max_layers: u16) -> Result<
     let scalar = |index: usize| -> [f64; 2] { day.state_values[index] };
     append_native_state(&mut payload, 1000, 1000, &[scalar(0)])?;
     append_native_state(&mut payload, 1001, 1001, &[scalar(1)])?;
-    append_native_state(&mut payload, 1002, 1000, &[day.soil_water_kg_m2.clone()])?;
-    append_native_state(&mut payload, 1003, 1001, &[day.soil_enthalpy_j_m2.clone()])?;
+    append_native_state(&mut payload, 1002, 1000, std::slice::from_ref(&day.soil_water_kg_m2))?;
+    append_native_state(&mut payload, 1003, 1001, std::slice::from_ref(&day.soil_enthalpy_j_m2))?;
     append_native_state(&mut payload, 1004, 1002, &[scalar(2)])?;
     append_native_state(&mut payload, 1005, 1003, &[scalar(3)])?;
     append_native_state(&mut payload, 1006, 1002, &[scalar(4)])?;
@@ -268,9 +268,10 @@ fn append_native_state(payload: &mut Vec<u8>, id: u16, unit: u16, rows: &[impl A
 
 fn native_event_kind(day: &NativeHbpDayInput) -> Result<u8, HillslopeCliError> {
     if !day.surface_volume_m3.is_finite() || !day.lateral_volume_m3.is_finite() || day.surface_volume_m3 < 0.0 || day.lateral_volume_m3 < 0.0 { return Err(native_hbp_failure("native terminal water")); }
-    Ok(if day.surface_volume_m3 > 0.0 { 2 } else if day.lateral_volume_m3 > 0.0 { 1 } else { 0 })
+    Ok(if day.surface_volume_m3 > 0.0 { 2 } else { u8::from(day.lateral_volume_m3 > 0.0) })
 }
 
+#[expect(clippy::float_cmp, reason = "Serialized HBP hourly and peak fields are exact custody closures, not numerical tolerance checks.")]
 fn validate_native_hbp_day(day: &NativeHbpDayInput) -> Result<(), HillslopeCliError> {
     native_event_kind(day)?;
     let sum_surface: f64 = day.hourly_surface_m3.iter().sum(); let sum_lateral: f64 = day.hourly_lateral_m3.iter().sum();

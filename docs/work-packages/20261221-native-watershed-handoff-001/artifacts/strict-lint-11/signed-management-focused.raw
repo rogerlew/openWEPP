@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-lint11
+  scratch: /tmp/openwepp-roger-nwh-lint11
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.29s
+────────────
+ Nextest run ID cd3dd537-612e-4461-8b05-bf49fd09f412 with nextest profile: default
+    Starting 1 test across 7 binaries (1007 tests skipped)
+────────────
+     Summary [   0.023s] 1 test run: 1 passed, 1007 skipped

@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-lint11
+  scratch: /tmp/openwepp-roger-nwh-lint11
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error[E0061]: this function takes 2 arguments but 1 argument was supplied
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7089:34
+     |
+7089 |           let mean_temperature_c = f64::midpoint(
+     |  __________________________________^^^^^^^^^^^^^-
+7090 | |             input.lanes[lane].days[day_index]
+7091 | |                 .growth_weather
+7092 | |                 .temperature_max_c
+...    |
+7095 | |                     .temperature_min_c,
+7096 | |         );
+     | |_________- argument #2 of type `f64` is missing
+     |
+note: method defined here
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/num/f64.rs:1109:17
+help: provide the argument
+     |
+7089 ~         let mean_temperature_c = f64::midpoint(input.lanes[lane].days[day_index]
+7090 +                 .growth_weather
+7091 +                 .temperature_max_c
+7092 +                 + input.lanes[lane].days[day_index]
+7093 +                     .growth_weather
+7094 ~                     .temperature_min_c, /* f64 */);
+     |
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error

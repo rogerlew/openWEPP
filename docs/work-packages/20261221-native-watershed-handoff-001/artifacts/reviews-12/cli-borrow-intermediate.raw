@@ -1,0 +1,27 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-lint11
+  scratch: /tmp/openwepp-roger-nwh-lint11
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+error: this expression creates a reference which is immediately dereferenced by the compiler
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:877:71
+    |
+877 |             execute_watershed_dispatch_with_frame(&mut network_frame, &topology_validation)
+    |                                                                       ^^^^^^^^^^^^^^^^^^^^ help: change this to: `topology_validation`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_borrow
+    = note: `-D clippy::needless-borrow` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_borrow)]`
+
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:1142:9
+     |
+1142 |         &worker_report,
+     |         ^^^^^^^^^^^^^^ help: change this to: `worker_report`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_borrow
+
+error: could not compile `openwepp-runner` (bin "openwepp-cli-watershed") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (bin "openwepp-cli-watershed" test) due to 2 previous errors

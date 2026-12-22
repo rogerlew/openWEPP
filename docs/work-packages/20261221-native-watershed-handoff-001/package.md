@@ -2491,3 +2491,122 @@ previously hidden by dependency compilation. Keep source identities, exact
 guard comparisons, conversions, ledger terms, test coverage and every
 tolerance. Retain commands, exit codes and raw diagnostics under
 artifacts/strict-lint-11. Rerun admission and entire qualification at freeze.
+
+### 03:39 UTC — geometry review and handoff
+
+Static review by /root/correctness cleared HIGH and MEDIUM at cf8064471
+with both final source hashes verified. Generic temporary width remains
+zero, permanent defaults to spacing and continuous native temporary width
+defaults to the lesser of 0.15 m and spacing. The signed projection case
+mutates the selected data after parsing. Extend it through strict parsing
+using the same signed numbers in the two source records before parsing.
+Keep all geometry assertions. /root/strict_lint owns this test extension
+alongside strict lint in the same module. No new count bound in V3.
+
+Capture on clean cf8064471 succeeded with 9,841 primary source records,
+123 additional records and 62 helpers. All local file links in the nine
+changed documents resolved. /root/qa_refusal reviews outstanding test
+coverage at that commit while lint corrections proceed.
+
+### 03:42 UTC — negative coverage and lint reassessment
+
+The first workspace lint diagnostic at cf8064471 reported 12 issues
+excluding Cargo summaries. Cycle two identifies an omitted peak parameter
+in extracted code, an unnecessary Result and the still-long capacity test.
+Continue with the same writer. Preserve the original routed peak, avoid new
+error branches in the count conversion and extract test diagnostics without
+losing phase evidence. /root/qa_refusal keeps lint and strict signed text
+coverage open and corrected the initial provenance objection after comparing
+SHA-256 of file contents instead of Git object names.
+
+Principal found a gap in item 4. Prior corruption, inventory and refusal
+checks do not establish the sensitivity of independent scientific checks
+to each named mutation. Before any new measurement assign /root/qa_refusal
+the separate verification artifact for an original event positive, wrong
+area, repeated internal contribution, exchanged surface and lateral with
+sum preserved, incorrect peak, incorrect time and cancelling perturbations.
+Require operand-specific failures under unchanged independent checks.
+A checksum-only failure cannot establish any of these. Confirm untouched
+originals after execution. Run first on retained cut08 then on qualified
+and freshly built supervisor products. Add the QA command to the release
+driver, bind it by source digest and assign /root/correctness independent
+review of the added QA artifact. No production paths or thresholds change.
+
+### 03:47 UTC — third hourly review and downstream diagnostics
+
+Conservative resumed time 2.9167 h, 5.0833 h remain in this allocation.
+No exclusions. At cf8064471 the [signed width review](artifacts/reviews-12/signed-width-correctness.txt)
+cleared both geometry findings. [Interim QA](artifacts/reviews-12/interim-qa.txt)
+keeps lint and textual parsing open. Strict cycles three to five reached
+the watershed writer, corrected its final needless borrow then exposed
+33 distinct runner diagnostics (the 26 library findings recur in the test
+count). Keep the same writer for 50 minutes to address these and remaining
+downstream findings, protect exact comparisons with narrow reasons, retain
+the existing i16 simulation-year check and compute peak discharge once.
+Rerun exact strict lint, formatting and the signed text test before freeze.
+
+QA's first supplemental attempt failed its own authentic-event baseline.
+No case ran. Discard the proposed self-derived guard approach. Use the
+existing independent reconstruction immediately on the actual original
+and on isolated mutations, with sound framing and no altered tolerance.
+Protect all original bytes. Keep the unsuccessful attempt as historical
+evidence. The extra release-driver command passes pinned ShellCheck with
+the two other drivers. Reassess before the next hour or two failed cycles.
+Production remains on hold pending qualification and both reviews.
+
+The QA verifier preserved the failed attempt but returned without an
+executed replacement. Reassigned the supplemental evidence script to
+/root/science_mutations as a bounded implementer task without any Rust
+write access. Use unmodified raw reconstruction on wrong area, duplicated
+internal volume, exchanged terminal components and cancelling hourly
+changes, and the independent HBP decoder on checksum-repaired wrong peak
+and duration. Keep the positive, mutated field identities and originals
+separate. No change to scientific acceptance or reviewer assignments.
+
+### 03:56 UTC — science mutations and strict corrections
+
+The first [raw reconstruction replay](artifacts/qa/science-mutations-12/replay-01/report.json)
+hit the hourly sum before the peak/duration check. The two offsets pointed
+to surface and lateral. Decode the preceding identity and two digests and
+skip the first two scalars. Cycle two passed with those offsets fixed.
+Cycle three strengthens the swap to exchange the whole WB14 plus saturation
+surface and lateral values. The unchanged raw reconstruction detects a
+250 to 500 m² area error, an extra 1.132718089752 m³ of real upstream
+transfer, the swapped hour and a lateral hours 10/11 exchange that preserves
+their sum. Repaired checksums let the independent decoder reject the changed
+peak and duration at the intended semantic check.
+
+Retained the [cycle three script](artifacts/qa/science-mutations-12/replay-01/cycle-03/driver.executed.py).
+Principal bound the command to supervisor/event, checked the last exception
+line for the specific decoder error and formatted the new evidence script
+with isolated Ruff 0.13.2. No runtime dependency added. Pinned ShellCheck
+passed all three drivers. Ran in tools/dev/develop with the existing .venv
+and PYTHONDONTWRITEBYTECODE=1 against receiver-stable-08/reproduction-01/event.
+[Final preliminary replay](artifacts/qa/science-mutations-12/replay-02/report.json)
+passed all six challenges and the unchanged original. Require replay on both
+release builds. The superseded QA baseline's 11 duplicate files were moved
+to durable scratch and all bytes rechecked against the retained event.
+
+### 03:57 UTC — candidate freeze
+
+The final runner round exposed CLI ownership and lexical import issues.
+Corrected the five borrows and import placement. An intermediate double
+reference failed compilation and two later redundant borrows failed lint.
+The author's last raw name was reused across corrections. The [intermediate
+borrow diagnostic](artifacts/reviews-12/cli-borrow-intermediate.raw) survives.
+No complete separate log for the double reference. Verified the 13 final
+[source hashes](artifacts/strict-lint-11/source-sha256.txt) and reran
+[format, strict workspace lint and strict signed parser](artifacts/reviews-12/lint-signed-final.log)
+with exit 0. The actual negative values now enter in management text.
+Preserve ordered transaction and fixture tests with function-specific lint
+reasons. The ifrost join compares exact floating bits after widening the
+byte. Transmission remains zero under the explicit impermeable authority.
+Peak uses the original single reduction. A0 admits 48 contracts and 38
+surfaces. Schema validation passes 178 impact entries and 10 definitions.
+
+Freeze source, index, HEAD, workflows and fixtures for [qualification and
+release commands](artifacts/reviews-12/principal-checks.txt). /root/correctness
+and /root/qa_refusal own complementary final review and rechecks. Review
+read-only during execution. Keep the 42 historical profile exclusions
+under their original snow/population scope and compare the actual count.
+No new exclusion, tolerance, retry or budget exception is selected.

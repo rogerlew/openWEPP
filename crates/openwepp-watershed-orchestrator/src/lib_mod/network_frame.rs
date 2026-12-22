@@ -162,6 +162,11 @@ pub struct NativeImpermeableReceiverDay {
 
 impl NativeImpermeableReceiverDay {
     #[allow(clippy::too_many_arguments)]
+    /// # Errors
+    ///
+    /// Returns [`WatershedNetworkFrameError::InvalidTerminalPublication`] when
+    /// a supplied value cannot establish the sealed impermeable receiver
+    /// authority required before routing.
     pub fn admitted(
         profile_digest: String,
         channel_id: u32,
@@ -660,6 +665,11 @@ impl WatershedNetworkFrame {
     pub(crate) fn native_impermeable_receiver_required(&self) -> bool {
         self.native_impermeable_receiver_required
     }
+    /// # Errors
+    ///
+    /// Returns [`WatershedNetworkFrameError::InvalidTerminalPublication`] when
+    /// the supplied daily authority violates the sealed impermeable receiver
+    /// primitive, geometry, or custody requirements.
     pub fn bind_native_impermeable_receiver_day(
         &mut self,
         authority: NativeImpermeableReceiverDay,

@@ -1,0 +1,48 @@
+set -eu
+a=docs/work-packages/20261221-native-watershed-handoff-001/artifacts
+out="$a/reviews-12"
+OPENWEPP_TASK_ID=nwh-qualification-03 tools/dev/develop env CARGO_TARGET_DIR=/tmp/nwh-target-20261221 bash tools/release/check_science_contract_admission.sh --base-ref a2a4bea2b7953099ca5ee251a5d5237d70862a4e --worktree > "$out/admission-preflight.log" 2>&1
+tail -5 "$out/admission-preflight.log"
+.venv/bin/python - > "$out/schemas-preflight.log" <<'PY'
+from pathlib import Path
+import json,jsonschema,subprocess
+for name,key,ident in [('impact-map','entries','entry_id'),('gate-definitions','definitions','gate_definition_id')]:
+ p=Path('tools/release/authority-policy')/(name+'.json')
+ data=json.loads(p.read_text()); schema=json.loads(p.with_suffix('.schema.json').read_text()); jsonschema.validate(data,schema)
+ prev=json.loads(subprocess.check_output(['git','show','a2a4bea2:'+str(p)]))
+ for old,new in zip(prev[key],data[key]):
+  if old!=new: assert dict(old,gate_definition_ids=old['gate_definition_ids']+['hard-invariant-native-watershed-handoff-v1'])==new
+ assert len(set(i[ident] for i in data[key]))==len(data[key])
+ print(name,'schema, uniqueness, existing coverage retained PASS',len(data[key]))
+PY
+cat "$out/schemas-preflight.log"
+.venv/bin/python - <<'PY'
+from pathlib import Path
+import subprocess,re
+files=[Path('docs/ROADMAP.md'),Path('docs/work-packages/active.md'),Path('docs/work-packages/20261221-native-watershed-handoff-001/package.md')]
+files.extend(Path(p) for p in subprocess.check_output(['git','diff','--name-only','a2a4bea2','--','docs/specifications'],text=True).splitlines() if p.endswith('.md'))
+for f in files:
+ n=0
+ for m in re.finditer(r'\]\(([^)\s]*)\)',f.read_text()):
+  ref=m[1].split('#')[0]
+  if not ref or ':' in ref: continue
+  n+=1
+  if not (f.parent /ref).exists(): print('missing',f.name,ref)
+ print(f,n)
+PY
+git diff --check -- crates
+date -u
+
+set -eu
+a=docs/work-packages/20261221-native-watershed-handoff-001/artifacts; d="$a/reviews-12"
+OPENWEPP_TASK_ID=nwh-qualification-03 tools/dev/develop env CARGO_TARGET_DIR=/tmp/nwh-target-20261221 bash -eu -c '
+cargo fmt --all -- --check
+tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings
+tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator native_projection_retains_signed_geometry_and_exports_normalized_aliases --status-level pass
+' > "$d/lint-signed-final.log" 2>&1
+sha256sum -c --strict "$a/strict-lint-11/source-sha256.txt" > "$d/source-check.log"
+tail -5 "$d/lint-signed-final.log"
+date -u
+
+OPENWEPP_TASK_ID=nwh-qualification-03 tools/dev/develop env CARGO_TARGET_DIR=/tmp/nwh-target-20261221 bash docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualify.sh docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualification-03
+OPENWEPP_TASK_ID=nwh-release03 tools/dev/develop env CARGO_TARGET_DIR=/tmp/nwh-target-20261221 bash docs/work-packages/20261221-native-watershed-handoff-001/artifacts/verify-release.sh docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualification-03/final-build-record.json /home/roger/.cache/openwepp/nwh-20261221-execution/qualified-03

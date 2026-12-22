@@ -1,0 +1,301 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-lint11
+  scratch: /tmp/openwepp-roger-nwh-lint11
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error: these match arms have identical bodies
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:606:9
+    |
+606 |         Ok(_) => Err(admission(field)),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+607 |         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+608 |         Err(_) => Err(admission(field)),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: if this is unintentional make the arms return different values
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#match_same_arms
+    = note: `-D clippy::match-same-arms` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::match_same_arms)]`
+help: otherwise merge the patterns into a single arm
+    |
+606 ~         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+607 ~         Ok(_) | Err(_) => Err(admission(field)),
+    |
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3428:12
+     |
+3428 |         if lanes[0].seed.field_width_m != lanes[1].seed.field_width_m {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(lanes[0].seed.field_width_m - lanes[1].seed.field_width_m).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: these match arms have identical bodies
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3480:9
+     |
+3480 |         Ok(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3481 |         Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+3482 |         Err(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is unintentional make the arms return different values
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#match_same_arms
+help: otherwise merge the patterns into a single arm
+     |
+3480 ~         Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+3481 ~         Ok(_) | Err(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
+     |
+
+error: this `if` statement can be collapsed
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3557:5
+     |
+3557 | /     if resume.is_none() && watershed_wave1_lanes.is_some() {
+3558 | |         if capsule_present {
+3559 | |             let capsule_bytes = read_regular(&capsule_path)
+3560 | |                 .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+...    |
+3754 | |     }
+     | |_____^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#collapsible_if
+     = note: `-D clippy::collapsible-if` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+     |
+3557 ~     if resume.is_none() && watershed_wave1_lanes.is_some()
+3558 ~         && capsule_present {
+3559 |             let capsule_bytes = read_regular(&capsule_path)
+ ...
+3752 |             }
+3753 ~         }
+     |
+
+error: casting `f64` to `u8` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4300:40
+     |
+4300 |                     || carry.ifrost != last.state.ifrost[index] as u8
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+     = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+
+error: casting `f64` to `u8` may lose the sign of the value
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4300:40
+     |
+4300 |                     || carry.ifrost != last.state.ifrost[index] as u8
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+     = note: `-D clippy::cast-sign-loss` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::cast_sign_loss)]`
+
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5193:53
+     |
+5193 |             match atomic_create_only(&erosion_path, &erosion_bytes)
+     |                                                     ^^^^^^^^^^^^^^ help: change this to: `erosion_bytes`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_borrow
+     = note: `-D clippy::needless-borrow` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_borrow)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:6693:16
+     |
+6693 |             || seed.slplen_m != native_length_m
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(seed.slplen_m - native_length_m).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:6694:16
+     |
+6694 |             || seed.slplen_m * seed.field_width_m != lane.binding.area_m2
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(seed.slplen_m * seed.field_width_m - lane.binding.area_m2).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:6695:16
+     |
+6695 |             || seed.field_width_m != expected_width_m
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(seed.field_width_m - expected_width_m).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: manual implementation of `midpoint` which can overflow
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7078:34
+     |
+7078 |           let mean_temperature_c = (input.lanes[lane].days[day_index]
+     |  __________________________________^
+7079 | |             .growth_weather
+7080 | |             .temperature_max_c
+7081 | |             + input.lanes[lane].days[day_index]
+7082 | |                 .growth_weather
+7083 | |                 .temperature_min_c)
+7084 | |             / 2.0;
+     | |_________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_midpoint
+     = note: `-D clippy::manual-midpoint` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_midpoint)]`
+help: use `f64::midpoint` instead
+     |
+7078 ~         let mean_temperature_c = f64::midpoint(input.lanes[lane].days[day_index]
+7079 +             .growth_weather
+7080 +             .temperature_max_c, input.lanes[lane].days[day_index]
+7081 +                 .growth_weather
+7082 ~                 .temperature_min_c);
+     |
+
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7209:17
+     |
+7209 |                 &seeds[0],
+     |                 ^^^^^^^^^ help: change this to: `seeds[0]`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_borrow
+
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7267:17
+     |
+7267 |                 &seeds[1],
+     |                 ^^^^^^^^^ help: change this to: `seeds[1]`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_borrow
+
+error: this call to `clone` can be replaced with `std::slice::from_ref`
+   --> crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs:250:51
+    |
+250 |     append_native_state(&mut payload, 1002, 1000, &[day.soil_water_kg_m2.clone()])?;
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `std::slice::from_ref(&day.soil_water_kg_m2)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cloned_ref_to_slice_refs
+    = note: `-D clippy::cloned-ref-to-slice-refs` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cloned_ref_to_slice_refs)]`
+
+error: this call to `clone` can be replaced with `std::slice::from_ref`
+   --> crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs:251:51
+    |
+251 |     append_native_state(&mut payload, 1003, 1001, &[day.soil_enthalpy_j_m2.clone()])?;
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `std::slice::from_ref(&day.soil_enthalpy_j_m2)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cloned_ref_to_slice_refs
+
+error: boolean to int conversion using if
+   --> crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs:271:50
+    |
+271 |     Ok(if day.surface_volume_m3 > 0.0 { 2 } else if day.lateral_volume_m3 > 0.0 { 1 } else { 0 })
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with from: `{ u8::from(day.lateral_volume_m3 > 0.0) }`
+    |
+    = note: `(day.lateral_volume_m3 > 0.0) as u8` or `(day.lateral_volume_m3 > 0.0).into()` can also be valid options
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#bool_to_int_with_if
+    = note: `-D clippy::bool-to-int-with-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::bool_to_int_with_if)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs:279:8
+    |
+279 |     if sum_surface != day.surface_volume_m3 || sum_lateral != day.lateral_volume_m3 { return Err(native_hbp_failure("native hourly ...
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(sum_surface - day.surface_volume_m3).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs:279:48
+    |
+279 | ..._surface != day.surface_volume_m3 || sum_lateral != day.lateral_volume_m3 { return Err(native_hbp_failure("native hourly volume ...
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(sum_lateral - day.lateral_volume_m3).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs:281:8
+    |
+281 |     if peak != day.peak_surface_runoff_m3_s || (peak > 0.0 && day.duration_seconds != day.surface_volume_m3 / peak) || (peak == 0.0...
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(peak - day.peak_surface_runoff_m3_s).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs:281:63
+    |
+281 | ..._runoff_m3_s || (peak > 0.0 && day.duration_seconds != day.surface_volume_m3 / peak) || (peak == 0.0 && (day.duration_seconds !=...
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(day.duration_seconds - day.surface_volume_m3 / peak).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this function has too many lines (145/100)
+   --> crates/openwepp-runner/src/watershed_supervisor.rs:542:5
+    |
+542 |     fn validate(expectation: &PassInventoryExpectation) -> Result<Self, String> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-runner` (lib) due to 21 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: for loop over a single element
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8775:17
+     |
+8775 | /                 for identity in [&mut day["identity"]] {
+8776 | |                     identity["day_ordinal"] = serde_json::json!(day_index);
+8777 | |                     identity["utc_date"] = serde_json::json!(&date);
+8778 | |                     identity["start_epoch_s"] = serde_json::json!(start);
+8779 | |                     identity["end_epoch_s"] = serde_json::json!(start + 86_400);
+8780 | |                     identity["day_interval_id"] = serde_json::json!(day_index + 1);
+8781 | |                 }
+     | |_________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#single_element_loop
+     = note: `-D clippy::single-element-loop` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::single_element_loop)]`
+help: try
+     |
+8775 ~                 {
+8776 +                     let identity = &mut day["identity"];
+8777 +                     identity["day_ordinal"] = serde_json::json!(day_index);
+8778 +                     identity["utc_date"] = serde_json::json!(&date);
+8779 +                     identity["start_epoch_s"] = serde_json::json!(start);
+8780 +                     identity["end_epoch_s"] = serde_json::json!(start + 86_400);
+8781 +                     identity["day_interval_id"] = serde_json::json!(day_index + 1);
+8782 +                 }
+     |
+
+error: casting `f64` to `u8` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8931:50
+     |
+8931 |                         assert_eq!(carry.ifrost, terminal.state.ifrost[lane] as u8);
+     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `u8` may lose the sign of the value
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8931:50
+     |
+8931 |                         assert_eq!(carry.ifrost, terminal.state.ifrost[lane] as u8);
+     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+
+error: redundant closure
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:9245:20
+     |
+9245 |             .spawn(|| frozen_native_hbp_terminal_capsule_recovery_body())
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace the closure with the function itself: `frozen_native_hbp_terminal_capsule_recovery_body`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure
+     = note: `-D clippy::redundant-closure` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::redundant_closure)]`
+
+error: could not compile `openwepp-runner` (lib test) due to 25 previous errors

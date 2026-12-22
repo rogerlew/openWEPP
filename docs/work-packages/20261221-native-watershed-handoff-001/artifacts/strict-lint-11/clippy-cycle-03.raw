@@ -1,0 +1,155 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-lint11
+  scratch: /tmp/openwepp-roger-nwh-lint11
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+error: this function has too many lines (145/100)
+    --> crates/openwepp-watershed-output/src/writers.rs:2194:1
+     |
+2194 | / fn reduce_native_loss_frames(
+2195 | |     frames: &[NativeLossPublicationFrame],
+2196 | |     expected_dates: &[(i16, i8, i8)],
+2197 | |     expected_simulation_years: &[i16],
+2198 | | ) -> Result<Vec<NativeLossTotals>, WatershedWriterError> {
+     | |________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-watershed-output/src/writers.rs:2264:16
+     |
+2264 |             || frame.hill.area_m2 != first.hill.area_m2
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(frame.hill.area_m2 - first.hill.area_m2).abs() > error_margin`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-watershed-output/src/writers.rs:2267:16
+     |
+2267 |             || frame.particle_diameter_m != first.particle_diameter_m
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+    --> crates/openwepp-watershed-output/src/writers.rs:2408:17
+     |
+2408 |     let years = declared_years as f64;
+     |                 ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+     = note: `-D clippy::cast-precision-loss` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::cast_precision_loss)]`
+
+error: this call to `clone` can be replaced with `std::slice::from_ref`
+    --> crates/openwepp-watershed-output/src/writers.rs:2440:9
+     |
+2440 |         &[validated_total.clone()],
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `std::slice::from_ref(&validated_total)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cloned_ref_to_slice_refs
+     = note: `-D clippy::cloned-ref-to-slice-refs` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::cloned_ref_to_slice_refs)]`
+
+error: this call to `clone` can be replaced with `std::slice::from_ref`
+    --> crates/openwepp-watershed-output/src/writers.rs:2447:9
+     |
+2447 |         &[validated_total.clone()],
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `std::slice::from_ref(&validated_total)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cloned_ref_to_slice_refs
+
+error: this call to `clone` can be replaced with `std::slice::from_ref`
+    --> crates/openwepp-watershed-output/src/writers.rs:2454:9
+     |
+2454 |         &[validated_total.clone()],
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `std::slice::from_ref(&validated_total)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cloned_ref_to_slice_refs
+
+error: this function has too many lines (106/100)
+    --> crates/openwepp-watershed-output/src/writers.rs:2467:1
+     |
+2467 | / fn write_native_loss_table(
+2468 | |     path: &Path,
+2469 | |     schema: Schema,
+2470 | |     totals: &[NativeLossTotals],
+2471 | |     average: bool,
+2472 | |     years: f64,
+2473 | | ) -> Result<(), WatershedWriterError> {
+     | |_____________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this argument is passed by value, but not consumed in the function body
+    --> crates/openwepp-watershed-output/src/writers.rs:2610:12
+     |
+2610 |     batch: RecordBatch,
+     |            ^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+     = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+     |
+2610 |     batch: &RecordBatch,
+     |            +
+
+error: could not compile `openwepp-watershed-output` (lib) due to 9 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: this function has too many lines (134/100)
+    --> crates/openwepp-watershed-output/src/writers.rs:3144:5
+     |
+3144 |     fn native_loss_writer_reduces_same_calendar_two_days_to_public_annual_and_average_rows() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this function has too many lines (105/100)
+    --> crates/openwepp-watershed-output/src/writers.rs:3282:5
+     |
+3282 |     fn native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-watershed-output/src/writers.rs:3329:9
+     |
+3329 |         assert_eq!(annual[0].runoff_m3, 10.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-watershed-output/src/writers.rs:3330:9
+     |
+3330 |         assert_eq!(annual[1].runoff_m3, 50.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-watershed-output/src/writers.rs:3369:9
+     |
+3369 |         assert_eq!(cross_total.runoff_m3, 40.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this call to `clone` can be replaced with `std::slice::from_ref`
+    --> crates/openwepp-watershed-output/src/writers.rs:3433:21
+     |
+3433 |                     &[frame.clone()],
+     |                     ^^^^^^^^^^^^^^^^ help: try: `std::slice::from_ref(&frame)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cloned_ref_to_slice_refs
+
+error: could not compile `openwepp-watershed-output` (lib test) due to 15 previous errors
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)

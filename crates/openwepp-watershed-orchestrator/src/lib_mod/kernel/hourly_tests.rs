@@ -80,6 +80,10 @@ mod hourly_tests {
     }
 
     #[test]
+    #[allow(
+        clippy::float_cmp,
+        reason = "The sealed receipt retains the exact symbolic V identity required by INV-ROUTE-023."
+    )]
     fn native_impermeable_receipt_rejects_mutated_authority() {
         let authority = NativeImpermeableReceiverDay::admitted(
             "a".repeat(64), 7, "1990-05-09".to_string(), 0.0, 0.1, 0.0,

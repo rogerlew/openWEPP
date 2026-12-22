@@ -1,0 +1,24 @@
+/root/correctness
+
+Static review of frozen `cf8064471`; no builds run.
+
+Findings: none. The previous HIGH and MEDIUM findings are cleared.
+
+- Signed raw spacing/width are preserved bitwise, while operational aliases are normalized and never negative.
+- Generic temporary-rill width remains zero; permanent zero width becomes spacing.
+- The continuous-native path alone applies the 0.15 m temporary-rill default, capped by spacing.
+- The runner reuses the shared normalizer; no duplicated geometry algorithm was introduced.
+- Behavior matches pinned `infile.for:1381-1424` and SC-NATIVEPARAM-001.
+
+Evidence hashes match `source-after-pinned-final.sha256`:
+
+- Orchestrator: `6e78fd2c…9199`
+- Runner: `2e70484f…f0d8`
+
+Retained evidence:
+
+- `projection-final.log`: 1/1 passed.
+- `runner-pinned-final.log`: 1/1 passed in 153.931 s, including literal source operands, expected 0.15 m initialization, and adjacent-day carry.
+- `runner-final.log` predates the final runner hash and should not replace `runner-pinned-final.log` as final evidence.
+
+Residual risk: no fresh reviewer execution or full qualification was performed. There is no dedicated signed textual-input parser test, although the parser’s finite-f64 arrays admit signed values and the projection test covers signed parsed structures. No scoped regression found.

@@ -1,0 +1,13 @@
+/root/qa_refusal
+Static, cf8064471 and working lint log
+
+Findings delivered to parent.
+
+- HIGH: strict lint currently fails (exit 101; 13 `-D warnings` diagnostics), so qualification remains HOLD.
+- MEDIUM: signed-width coverage still mutates data after parsing; required strict-parser signed-record test remains missing.
+- Existing composite/retry, classifier, terminal-repair, and width evidence is reusable for scope only, but its source hashes do not bind to `cf8064471`; final-head reruns are required.
+- No additional release-workflow category gap found.
+
+Subsequent correction by /root/qa_refusal
+
+Correction: my cf provenance statement was wrong because I compared Git blob IDs, not file-content SHA-256. `git show cf8064471:<path> | sha256sum` exactly matches `width-10/source-after-pinned-final.sha256`: management `6e78fd2c…`, runfile `2e70484f…`. Thus that focused width/terminal log is bound to cf8064471 for precisely those two files (and remains focused-only evidence as recorded). Also corrected scope: at cf, `01_management.rs::native_projection_retains_signed_geometry_and_exports_normalized_aliases` parsed the ordinary text then mutated `residue_line/thaw_line`; it is separate from runfile pinned-width assertions. Current uncommitted `01_management.rs` now changes this test to replace both raw management source rows before `ParseMode::Strict`, so it addresses the identified parser-path gap; still needs its assigned final execution/lint evidence. I retract the claim that width evidence failed cf provenance.

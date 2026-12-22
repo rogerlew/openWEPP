@@ -603,9 +603,8 @@ fn preflight_exact_terminal_target(
             }
             Ok(true)
         }
-        Ok(_) => Err(admission(field)),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
-        Err(_) => Err(admission(field)),
+        Ok(_) | Err(_) => Err(admission(field)),
     }
 }
 
@@ -3376,6 +3375,10 @@ fn test_mutate_before_markerless_recovery(runfile: &Path, supplied: &Path) {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::collapsible_if,
+    reason = "The outer composite admission and inner capsule-recovery branch are deliberately separated custody stages."
+)]
 #[allow(
     clippy::too_many_lines,
     reason = "The connected execution transaction deliberately retains its atomic stages together."
@@ -3424,6 +3427,10 @@ fn execute_v4_connected(
         .as_ref()
         .map(|handoff| native_watershed_wave1_seeds(request, handoff, &input))
         .transpose()?;
+    #[expect(
+        clippy::float_cmp,
+        reason = "Equal-width admission is an authenticated receiver-profile identity."
+    )]
     if let Some(lanes) = &watershed_wave1_lanes {
         if lanes[0].seed.field_width_m != lanes[1].seed.field_width_m {
             return Err(admission(
@@ -3477,9 +3484,8 @@ fn execute_v4_connected(
     let capsule_path = composite_dir.join("final-native-capsule.json");
     let capsule_present = match fs::symlink_metadata(&capsule_path) {
         Ok(metadata) if metadata.file_type().is_file() => true,
-        Ok(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
-        Err(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
+        Ok(_) | Err(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
     };
     // A terminal capsule is owned exclusively by ordinary completed-set retry.
     // An explicit prefix resume must never reinterpret terminal custody as a
@@ -4297,7 +4303,7 @@ fn execute_v4_connected(
                 if carry.rfcum_bits != last.state.rfcum_m[index].to_bits()
                     || carry.daydis_bits != last.state.daydis_day[index].to_bits()
                     || carry.rill_width_bits != last.state.rill_width_m[index].to_bits()
-                    || carry.ifrost != last.state.ifrost[index] as u8
+                    || f64::from(carry.ifrost).to_bits() != last.state.ifrost[index].to_bits()
                 {
                     return Err(admission("supplied_native_v4.composite.carry"));
                 }
@@ -5190,7 +5196,7 @@ fn execute_v4_connected(
         retain_validated_public_output(&mut outputs, path, sha256_bytes_hex(&bytes));
         if let Some(erosion_bytes) = erosion_bytes.as_ref() {
             let erosion_path = erosion_dir.join(format!("day-{}.json", identity.day_interval_id));
-            match atomic_create_only(&erosion_path, &erosion_bytes)
+            match atomic_create_only(&erosion_path, erosion_bytes)
                 .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
             {
                 AtomicCreateOnly::Created => {}
@@ -5455,6 +5461,11 @@ fn sha256_bytes_from_hex(value: &str) -> Result<[u8; 32], HillslopeCliError> {
     Ok(out)
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    clippy::too_many_lines,
+    reason = "Authenticated native HBP day assembly keeps coupled receipt operands in chronology."
+)]
 fn native_hbp_day_from_actual(
     upper: &serde_json::Value,
     lower: &serde_json::Value,
@@ -5757,6 +5768,10 @@ fn native_wave1_accounted_totals(
         })
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "The sealed HBP context has distinct authenticated provenance inputs."
+)]
 fn native_hbp_context(
     input: &supplied_native::SuppliedNativeGroundRunV4,
     handoff: &NativeWatershedErosionHandoffV1,
@@ -5863,6 +5878,10 @@ fn native_hbp_context(
     serde_json::to_string(&context).map_err(|_| bad())
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "HBP assembly accepts distinct authenticated source surfaces."
+)]
 fn build_validated_native_hbp(
     input: &supplied_native::SuppliedNativeGroundRunV4,
     config: &NativeRunfile,
@@ -6634,6 +6653,10 @@ struct NativeWatershedWave1Lane {
     disturbance_days: BTreeSet<usize>,
 }
 
+#[expect(
+    clippy::float_cmp,
+    reason = "Wave1 seed joins retain exact authenticated source aliases and area identity."
+)]
 fn native_watershed_wave1_seeds(
     request: &HillslopeRunRequest,
     handoff: &NativeWatershedErosionHandoffV1,
@@ -6988,6 +7011,10 @@ fn render_native_watershed_wave1_day(
         .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.result"))
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "The ordered two-lane erosion transaction retains custody and rollback sequence."
+)]
 fn execute_native_watershed_wave1_day(
     lanes: &[NativeWatershedWave1Lane; 2],
     carries: &mut [openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry; 2],
@@ -7058,13 +7085,14 @@ fn execute_native_watershed_wave1_day(
     }
 
     for lane in 0..2 {
-        let mean_temperature_c = (input.lanes[lane].days[day_index]
-            .growth_weather
-            .temperature_max_c
-            + input.lanes[lane].days[day_index]
+        let mean_temperature_c = f64::midpoint(
+            input.lanes[lane].days[day_index]
                 .growth_weather
-                .temperature_min_c)
-            / 2.0;
+                .temperature_max_c,
+            input.lanes[lane].days[day_index]
+                .growth_weather
+                .temperature_min_c,
+        );
         carries[lane].consolidation =
             openwepp_hillslope_orchestrator::advance_erosion_consolidation(
                 carries[lane].consolidation,
@@ -7189,7 +7217,7 @@ fn execute_native_watershed_wave1_day(
         let upper_daily = build_daily(0, None, 0.0, rill_width_prior_m[0])?;
         let upper_inputs =
             openwepp_hillslope_orchestrator::assemble_wave1_continuity_inputs_quantum(
-                &seeds[0],
+                seeds[0],
                 &upper_daily,
                 chain_day_routes,
             )
@@ -7247,7 +7275,7 @@ fn execute_native_watershed_wave1_day(
         let lower_daily = build_daily(1, Some(inflow), 0.0, rill_width_prior_m[1])?;
         let lower_inputs =
             openwepp_hillslope_orchestrator::assemble_wave1_continuity_inputs_quantum(
-                &seeds[1],
+                seeds[1],
                 &lower_daily,
                 true,
             )
@@ -7831,6 +7859,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "The retained control roundtrip is an ordered production-custody fixture."
+    )]
     fn retained_cut08_control_native_hbp_roundtrips_through_production_conversion() {
         const CONTROL: &[u8] = include_bytes!(
             "../../../../docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/H1.hbp"
@@ -8751,7 +8783,8 @@ mod tests {
                 let date = format!("1990-05-{}", 9 + day_index);
                 let start = day_index * 86_400;
                 let interval_base = day_index * 24 + 1;
-                for identity in [&mut day["identity"]] {
+                {
+                    let identity = &mut day["identity"];
                     identity["day_ordinal"] = serde_json::json!(day_index);
                     identity["utc_date"] = serde_json::json!(&date);
                     identity["start_epoch_s"] = serde_json::json!(start);
@@ -8829,6 +8862,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "The chained restart test retains ordered multi-day custody transitions."
+    )]
     fn supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay() {
         std::thread::Builder::new()
             .stack_size(32 * 1024 * 1024)
@@ -8903,7 +8940,10 @@ mod tests {
                     for (lane, carry) in composite.carries.iter().enumerate() {
                         assert_eq!(carry.rfcum_bits, terminal.state.rfcum_m[lane].to_bits());
                         assert_eq!(carry.daydis_bits, terminal.state.daydis_day[lane].to_bits());
-                        assert_eq!(carry.ifrost, terminal.state.ifrost[lane] as u8);
+                        assert_eq!(
+                            f64::from(carry.ifrost).to_bits(),
+                            terminal.state.ifrost[lane].to_bits()
+                        );
                         assert_eq!(
                             carry.rill_width_bits,
                             terminal.state.rill_width_m[lane].to_bits()
@@ -9217,12 +9257,16 @@ mod tests {
         std::thread::Builder::new()
             .name("frozen-native-hbp-terminal".into())
             .stack_size(32 * 1024 * 1024)
-            .spawn(|| frozen_native_hbp_terminal_capsule_recovery_body())
+            .spawn(frozen_native_hbp_terminal_capsule_recovery_body)
             .expect("fixture worker starts")
             .join()
             .expect("fixture worker does not panic");
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "The terminal recovery test retains ordered final-capsule custody transitions."
+    )]
     fn frozen_native_hbp_terminal_capsule_recovery_body() {
         const INPUTS: &str = concat!(
             env!("CARGO_MANIFEST_DIR"),

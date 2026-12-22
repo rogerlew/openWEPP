@@ -10866,6 +10866,106 @@ mod tests {
         assert!(control_r.accepted_steps > 0 && injected_r.accepted_steps > 0);
     }
 
+    fn log_capacity_phase_witness(
+        first_false: usize,
+        piece: &NativeGroundStepTrace,
+        parameters: &NativeGroundParameters,
+    ) {
+        let phase = |state: &NativeGroundState| {
+            state
+                .soil
+                .iter()
+                .enumerate()
+                .map(|(index, layer)| {
+                    (
+                        layer.temperature.as_kelvin(),
+                        layer.temperature.as_kelvin().to_bits(),
+                        soil_phase(
+                            layer.temperature.as_kelvin(),
+                            layer.total_water.as_kg_m2(),
+                            parameters,
+                            index,
+                        )
+                        .expect("accepted soil phase")
+                        .1,
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        eprintln!(
+            "phase-witness capacity first_false index={first_false} start_s={:.17e} dt_s={:.17e} litter_pre=(T={:.17e},Tbits={:016x},ice={:.17e},icebits={:016x}) litter_post=(T={:.17e},Tbits={:016x},ice={:.17e},icebits={:016x}) soil_pre={:?} soil_post={:?}",
+            piece.start_time_s,
+            piece.dt_s,
+            piece.pre.litter.temperature.as_kelvin(),
+            piece.pre.litter.temperature.as_kelvin().to_bits(),
+            piece.pre.litter.ice.as_kg_m2(),
+            piece.pre.litter.ice.as_kg_m2().to_bits(),
+            piece.post.litter.temperature.as_kelvin(),
+            piece.post.litter.temperature.as_kelvin().to_bits(),
+            piece.post.litter.ice.as_kg_m2(),
+            piece.post.litter.ice.as_kg_m2().to_bits(),
+            phase(&piece.pre),
+            phase(&piece.post),
+        );
+    }
+
+    fn assert_capacity_phase_witness(
+        piece: &NativeGroundStepTrace,
+        parameters: &NativeGroundParameters,
+    ) {
+        let independently_warm = |state: &NativeGroundState| {
+            state.litter.ice.as_kg_m2() == 0.0
+                && state.litter.temperature.as_kelvin() >= TF
+                && state.soil.iter().enumerate().all(|(index, layer)| {
+                    let (_, ice, _) = soil_phase(
+                        layer.temperature.as_kelvin(),
+                        layer.total_water.as_kg_m2(),
+                        parameters,
+                        index,
+                    )
+                    .expect("accepted soil phase");
+                    ice == 0.0 && layer.temperature.as_kelvin() >= TF
+                })
+        };
+        let independently_warm_piece =
+            independently_warm(&piece.pre) && independently_warm(&piece.post);
+        assert_eq!(
+            piece.receipt.warm_zero_ice_witness,
+            independently_warm_piece
+        );
+        assert!(
+            !independently_warm_piece,
+            "first false accepted piece must have exact start/end phase evidence"
+        );
+        assert!(
+            piece.pre.litter.ice.as_kg_m2() > 0.0
+                || piece.post.litter.ice.as_kg_m2() > 0.0
+                || piece.pre.litter.temperature.as_kelvin() < TF
+                || piece.post.litter.temperature.as_kelvin() < TF
+                || piece.pre.soil.iter().enumerate().any(|(index, layer)| {
+                    let (_, ice, _) = soil_phase(
+                        layer.temperature.as_kelvin(),
+                        layer.total_water.as_kg_m2(),
+                        parameters,
+                        index,
+                    )
+                    .expect("accepted soil phase");
+                    ice > 0.0 || layer.temperature.as_kelvin() < TF
+                })
+                || piece.post.soil.iter().enumerate().any(|(index, layer)| {
+                    let (_, ice, _) = soil_phase(
+                        layer.temperature.as_kelvin(),
+                        layer.total_water.as_kg_m2(),
+                        parameters,
+                        index,
+                    )
+                    .expect("accepted soil phase");
+                    ice > 0.0 || layer.temperature.as_kelvin() < TF
+                }),
+            "false witness must not arise from aggregation without phase evidence"
+        );
+    }
+
     #[test]
     fn capacity_event_enters_active_state_and_drains_remaining_hour() {
         // SC-NATIVEGROUND-001 v10 required an accepted-fine-path witness. The
@@ -10918,106 +11018,8 @@ mod tests {
             "this is the first accepted false witness"
         );
         let piece = &trace[first_false];
-        eprintln!(
-            "phase-witness capacity first_false index={first_false} start_s={:.17e} dt_s={:.17e} litter_pre=(T={:.17e},Tbits={:016x},ice={:.17e},icebits={:016x}) litter_post=(T={:.17e},Tbits={:016x},ice={:.17e},icebits={:016x}) soil_pre={:?} soil_post={:?}",
-            piece.start_time_s,
-            piece.dt_s,
-            piece.pre.litter.temperature.as_kelvin(),
-            piece.pre.litter.temperature.as_kelvin().to_bits(),
-            piece.pre.litter.ice.as_kg_m2(),
-            piece.pre.litter.ice.as_kg_m2().to_bits(),
-            piece.post.litter.temperature.as_kelvin(),
-            piece.post.litter.temperature.as_kelvin().to_bits(),
-            piece.post.litter.ice.as_kg_m2(),
-            piece.post.litter.ice.as_kg_m2().to_bits(),
-            piece
-                .pre
-                .soil
-                .iter()
-                .enumerate()
-                .map(|(index, layer)| (
-                    layer.temperature.as_kelvin(),
-                    layer.temperature.as_kelvin().to_bits(),
-                    soil_phase(
-                        layer.temperature.as_kelvin(),
-                        layer.total_water.as_kg_m2(),
-                        &p,
-                        index
-                    )
-                    .expect("accepted soil phase")
-                    .1
-                ))
-                .collect::<Vec<_>>(),
-            piece
-                .post
-                .soil
-                .iter()
-                .enumerate()
-                .map(|(index, layer)| (
-                    layer.temperature.as_kelvin(),
-                    layer.temperature.as_kelvin().to_bits(),
-                    soil_phase(
-                        layer.temperature.as_kelvin(),
-                        layer.total_water.as_kg_m2(),
-                        &p,
-                        index
-                    )
-                    .expect("accepted soil phase")
-                    .1
-                ))
-                .collect::<Vec<_>>(),
-        );
-        let independently_warm = |state: &NativeGroundState| {
-            state.litter.ice.as_kg_m2() == 0.0
-                && state.litter.temperature.as_kelvin() >= TF
-                && state.soil.iter().enumerate().all(|(index, layer)| {
-                    let (_, ice, _) = soil_phase(
-                        layer.temperature.as_kelvin(),
-                        layer.total_water.as_kg_m2(),
-                        &p,
-                        index,
-                    )
-                    .expect("accepted soil phase");
-                    ice == 0.0 && layer.temperature.as_kelvin() >= TF
-                })
-        };
-        let independently_warm_piece =
-            independently_warm(&piece.pre) && independently_warm(&piece.post);
-        assert_eq!(
-            piece.receipt.warm_zero_ice_witness,
-            independently_warm_piece
-        );
-        assert!(
-            !independently_warm_piece,
-            "first false accepted piece must have exact start/end phase evidence"
-        );
-        assert!(
-            piece.pre.litter.ice.as_kg_m2() > 0.0
-                || piece.post.litter.ice.as_kg_m2() > 0.0
-                || piece.pre.litter.temperature.as_kelvin() < TF
-                || piece.post.litter.temperature.as_kelvin() < TF
-                || piece.pre.soil.iter().enumerate().any(|(index, layer)| {
-                    let (_, ice, _) = soil_phase(
-                        layer.temperature.as_kelvin(),
-                        layer.total_water.as_kg_m2(),
-                        &p,
-                        index,
-                    )
-                    .expect("accepted soil phase");
-                    ice > 0.0 || layer.temperature.as_kelvin() < TF
-                })
-                || piece.post.soil.iter().enumerate().any(|(index, layer)| {
-                    let (_, ice, _) = soil_phase(
-                        layer.temperature.as_kelvin(),
-                        layer.total_water.as_kg_m2(),
-                        &p,
-                        index,
-                    )
-                    .expect("accepted soil phase");
-                    ice > 0.0 || layer.temperature.as_kelvin() < TF
-                }),
-            "false witness must not arise from aggregation without phase evidence"
-        );
+        log_capacity_phase_witness(first_false, piece, &p);
+        assert_capacity_phase_witness(piece, &p);
         assert!(!receipt.warm_zero_ice_witness);
         assert_eq!(
             receipt.warm_zero_ice_witness,

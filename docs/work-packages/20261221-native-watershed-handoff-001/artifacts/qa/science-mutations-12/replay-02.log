@@ -1,0 +1,8 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-qualification-03
+  scratch: /tmp/openwepp-roger-nwh-qualification-03
+  cache:   /workdir/.cache/openwepp
+{
+  "status": "PASS",
+  "report": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/science-mutations-12/replay-02/report.json"
+}

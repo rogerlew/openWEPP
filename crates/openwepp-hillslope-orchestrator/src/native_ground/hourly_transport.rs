@@ -2072,7 +2072,7 @@ mod tests {
             Self { previous }
         }
 
-        fn take(&self) -> Vec<[bool; 2]> {
+        fn take() -> Vec<[bool; 2]> {
             ACCEPTED_FINE_PAIRS.with(|pairs| std::mem::take(&mut *pairs.borrow_mut()))
         }
     }
@@ -2494,7 +2494,7 @@ mod tests {
                 },
             ],
         };
-        let scope = AcceptedFinePairScope::new();
+        let _scope = AcceptedFinePairScope::new();
         assert!(matches!(
             advance_hourly_soil_transport(
                 &pre,
@@ -2505,7 +2505,7 @@ mod tests {
             Err(NativeGroundError::Unsupported("hourly transport boundary"))
         ));
         assert!(
-            scope.take().is_empty(),
+            AcceptedFinePairScope::take().is_empty(),
             "localized/rejected work cannot publish pairs"
         );
         let edges = checked_edges(&plan, pre.soil.len()).expect("edges");
@@ -3854,7 +3854,7 @@ mod tests {
                 },
             ],
         };
-        let scope = AcceptedFinePairScope::new();
+        let _scope = AcceptedFinePairScope::new();
         let report = advance_hourly_soil_transport(
             &pre,
             &p,
@@ -3862,7 +3862,7 @@ mod tests {
             &plan,
         )
         .expect("accepted public transport");
-        let pairs = scope.take();
+        let pairs = AcceptedFinePairScope::take();
         assert_eq!(pairs.len(), report.accepted_lambda_steps);
         assert!(pairs.iter().any(|pair| !pair[0]));
         assert!(!report.warm_zero_ice_witness);
@@ -3876,7 +3876,10 @@ mod tests {
         )
         .expect("unobserved public transport");
         assert_eq!(unobserved, report);
-        assert_eq!(scope.take().len(), unobserved.accepted_lambda_steps);
+        assert_eq!(
+            AcceptedFinePairScope::take().len(),
+            unobserved.accepted_lambda_steps
+        );
     }
 
     #[test]
@@ -3896,14 +3899,14 @@ mod tests {
                     },
                 ],
             };
-            let scope = AcceptedFinePairScope::new();
+            let _scope = AcceptedFinePairScope::new();
             let result = advance_hourly_soil_transport(
                 &pre,
                 &p,
                 NativeGroundNumericalProfile::practical(),
                 &plan,
             );
-            let pairs = scope.take();
+            let pairs = AcceptedFinePairScope::take();
             if let Ok(report) = result {
                 if pairs.contains(&[true, false]) {
                     selected = Some((k, report, pairs));

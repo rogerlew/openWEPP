@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/independent-scientific-mutations.py", line 95, in <module>
+    if __name__=="__main__": main()
+                             ^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/independent-scientific-mutations.py", line 80, in main
+    if guards(base_pair,base_erosion): fail("authentic event fails independent guards: "+repr(guards(base_pair,base_erosion)))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/independent-scientific-mutations.py", line 23, in fail
+    def fail(msg): raise RuntimeError(msg)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: authentic event fails independent guards: ['area_binding', 'egress_sink_partition', 'peakro']

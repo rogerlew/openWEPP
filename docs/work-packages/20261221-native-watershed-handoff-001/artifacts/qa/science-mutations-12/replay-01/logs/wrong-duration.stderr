@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py", line 93, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py", line 82, in main
+    m=oracle(a.oracle); days,context=decode(m,a.hbp); report={'audit':'hbp-raw-field-reconstruction-v2','status':'PASS','hbp_sha256':hashlib.sha256(a.hbp.read_bytes()).hexdigest(),'days':[],'failures':[]}
+                                     ^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py", line 23, in decode
+    return [(entry,m.parse_payload(data[entry[4]:entry[4]+entry[5]],entry,layers,context['lanes'][1]['width_m'])) for entry in entries],context
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 174, in parse_payload
+    if ltr_sum(hourly_surface) != surface or ltr_sum(hourly_lateral) != lateral: raise OracleError("hourly water sum")
+                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+independent_oracle.OracleError: hourly water sum

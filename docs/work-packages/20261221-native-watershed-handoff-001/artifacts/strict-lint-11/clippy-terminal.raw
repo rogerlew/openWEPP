@@ -1,0 +1,128 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-lint11
+  scratch: /tmp/openwepp-roger-nwh-lint11
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:647:14
+    |
+647 |     runfile: WatershedRunfileResolved,
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+647 |     runfile: &WatershedRunfileResolved,
+    |              +
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:650:26
+    |
+650 |     topology_validation: TopologyValidationReport,
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+help: consider taking a reference instead
+    |
+650 |     topology_validation: &TopologyValidationReport,
+    |                          +
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:652:23
+    |
+652 |     sidecar_warnings: Vec<String>,
+    |                       ^^^^^^^^^^^ help: consider changing the type to: `&[String]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:653:20
+    |
+653 |     worker_report: HillslopeWorkerPoolReport,
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+help: consider taking a reference instead
+    |
+653 |     worker_report: &HillslopeWorkerPoolReport,
+    |                    +
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:654:21
+    |
+654 |     pass_inventory: openwepp_runner::PassInventory,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+help: consider taking a reference instead
+    |
+654 |     pass_inventory: &openwepp_runner::PassInventory,
+    |                     +
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:1095:5
+     |
+1095 |     use std::io::Write;
+     |     ^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+     = note: `-D clippy::items-after-statements` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:728:12
+    |
+728 |         || network_frame.routing_globals.dtchr_seconds != 600.0
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(network_frame.routing_globals.dtchr_seconds - 600.0).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+    = note: `-D clippy::float-cmp` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:729:12
+    |
+729 |         || network_frame.routing_globals.ntchr != 144.0
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(network_frame.routing_globals.ntchr - 144.0).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:766:12
+    |
+766 |         || channel.chnz != 1.0
+    |            ^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(channel.chnz - 1.0).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: useless use of `format!`
+   --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:919:26
+    |
+919 |             .map_err(|_| format!("CLIWAT-E-051 native day index overflow"))?;
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `.to_string()`: `"CLIWAT-E-051 native day index overflow".to_string()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#useless_format
+    = note: `-D clippy::useless-format` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::useless_format)]`
+
+error: this function has too many lines (188/100)
+    --> crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:1838:1
+     |
+1838 | / fn parse_native_receiver_runfile(
+1839 | |     run_file_path: &Path,
+1840 | |     sidecar_policy: SidecarPolicy,
+1841 | |     legacy_sidecar_discovery: bool,
+...    |
+1845 | |     profile_reference: &str,
+1846 | | ) -> Result<WatershedRunfileResolved, String> {
+     | |_____________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-runner` (bin "openwepp-cli-watershed" test) due to 11 previous errors
+warning: build failed, waiting for other jobs to finish...

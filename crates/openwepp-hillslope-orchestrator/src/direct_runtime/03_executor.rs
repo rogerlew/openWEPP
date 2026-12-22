@@ -2862,7 +2862,7 @@ impl DirectFrameExecutor {
                 initial_biology: biology_seal.receipt.clone(),
                 pmet_source: biology_seal.pmet_source.clone(),
                 pmet_atmospheric: biology_seal.pmet_atmospheric,
-                residue_partition: day_frame.residue_partition.clone(),
+                residue_partition: day_frame.residue_partition,
                 inventory,
             })
         })();

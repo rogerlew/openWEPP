@@ -812,7 +812,7 @@ pub fn write_native_typed_publication_parquet_outputs(
     )?;
     let total = validated_native_loss_total(&reduced)?;
     write_non_loss_outputs(outputs, &daily)?;
-    write_native_loss_outputs(outputs, &reduced, total, declared_simulation_years)
+    write_native_loss_outputs(outputs, &reduced, total, declared_last)
 }
 
 fn write_output_record_parquet_outputs<T>(
@@ -2191,6 +2191,11 @@ struct NativeLossTotals {
     particle_diameter_m: [f64; 5],
 }
 
+#[allow(
+    clippy::too_many_lines,
+    clippy::float_cmp,
+    reason = "The authenticated chronology, static area, and particle metadata checks are kept adjacent to their annual accumulation; exact equality is a custody identity, not a numerical closure tolerance."
+)]
 fn reduce_native_loss_frames(
     frames: &[NativeLossPublicationFrame],
     expected_dates: &[(i16, i8, i8)],
@@ -2403,9 +2408,9 @@ fn write_native_loss_outputs(
     outputs: &WatershedOutputConfig,
     annual: &[NativeLossTotals],
     validated_total: NativeLossTotals,
-    declared_years: usize,
+    declared_years: i16,
 ) -> Result<(), WatershedWriterError> {
-    let years = declared_years as f64;
+    let years = f64::from(declared_years);
     write_native_loss_table(
         &outputs.loss_all_years_hill,
         watershed_loss_all_years_hill_schema()?,
@@ -2437,21 +2442,21 @@ fn write_native_loss_outputs(
     write_native_loss_table(
         &outputs.loss_hill,
         watershed_loss_average_hill_schema()?,
-        &[validated_total.clone()],
+        std::slice::from_ref(&validated_total),
         true,
         years,
     )?;
     write_native_loss_table(
         &outputs.loss_chn,
         watershed_loss_average_chn_schema()?,
-        &[validated_total.clone()],
+        std::slice::from_ref(&validated_total),
         true,
         years,
     )?;
     write_native_loss_table(
         &outputs.loss_out,
         watershed_loss_average_out_schema()?,
-        &[validated_total.clone()],
+        std::slice::from_ref(&validated_total),
         true,
         years,
     )?;
@@ -2464,6 +2469,10 @@ fn write_native_loss_outputs(
     )
 }
 
+#[allow(
+    clippy::too_many_lines,
+    reason = "Schema-directed native loss row projection keeps every public field mapping adjacent to its typed Arrow builder."
+)]
 fn write_native_loss_table(
     path: &Path,
     schema: Schema,
@@ -2576,7 +2585,7 @@ fn write_native_loss_table(
             detail: e.to_string(),
         }
     })?;
-    write_batch(path, schema, batch)
+    write_batch(path, schema, &batch)
 }
 
 fn write_single_output(
@@ -2601,13 +2610,13 @@ fn write_single_output(
     }
 
     let batch = build_row_batch(&schema, records)?;
-    write_batch(path, schema, batch)
+    write_batch(path, schema, &batch)
 }
 
 fn write_batch(
     path: &Path,
     schema: Schema,
-    batch: RecordBatch,
+    batch: &RecordBatch,
 ) -> Result<(), WatershedWriterError> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|source| WatershedWriterError::Io {
@@ -2633,7 +2642,7 @@ fn write_batch(
             detail: format!("failed initializing parquet writer: {error}"),
         })?;
     writer
-        .write(&batch)
+        .write(batch)
         .map_err(|error| WatershedWriterError::Parquet {
             code: "OWSOUT-E-005",
             path: path.to_path_buf(),
@@ -3141,6 +3150,10 @@ mod tests {
     }
 
     #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The end-to-end native writer assertion sequence retains one chronological publication fixture."
+    )]
     fn native_loss_writer_reduces_same_calendar_two_days_to_public_annual_and_average_rows() {
         let (base, config) = temp_config("openwepp_native_loss_reduction");
         let mut first = sample_typed_publication_frame();
@@ -3279,6 +3292,11 @@ mod tests {
     }
 
     #[test]
+    #[allow(
+        clippy::too_many_lines,
+        clippy::float_cmp,
+        reason = "These exact aggregates are deliberately constructed binary64 public-row identities, not tolerance assertions."
+    )]
     fn native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates() {
         let frame = |year, day_index, day, runoff| NativeLossPublicationFrame {
             daily: WatershedPublicationFrame {
@@ -3430,7 +3448,7 @@ mod tests {
             assert!(
                 write_native_typed_publication_parquet_outputs(
                     &config,
-                    &[frame.clone()],
+                    std::slice::from_ref(&frame),
                     declared,
                     &[(2026, 1, 1)],
                     &years

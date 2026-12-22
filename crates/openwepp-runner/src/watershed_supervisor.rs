@@ -539,6 +539,10 @@ pub struct PassInventoryEntry {
 }
 
 impl PassInventoryEntry {
+    #[expect(
+        clippy::too_many_lines,
+        reason = "PASS inventory validation retains its ordered fail-closed custody checks in one transaction."
+    )]
     fn validate(expectation: &PassInventoryExpectation) -> Result<Self, String> {
         let metadata = fs::metadata(&expectation.pass_file_path).map_err(|error| {
             format!(

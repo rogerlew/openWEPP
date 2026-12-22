@@ -1,0 +1,17 @@
+{
+  "copied_from": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101",
+  "scratch_retained_at": "/home/roger/.cache/openwepp/nwh-20261221-execution/science-mutations-12-failed-base",
+  "identical_files": {
+    "connected-pair/day-1.json": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+    "connected-pair/day-2.json": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+    "native-wave1-composite/day-1.restart.envelope.json": "2928326375abc6559b20a1b76845491c3faab5e9d457d70390ce6505ce9e8e0c",
+    "native-wave1-composite/day-1.restart.json": "ef00779e4dfe20959790fc3b7340455d816977468908ef422a67a78912594948",
+    "native-wave1-composite/day-1.restart.manifest.stage": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+    "native-wave1-composite/day-1.restart.marker.json": "9a01f139387d9514a57e23abba3498d55c2333bc86cefa70057f97af78dfae4a",
+    "native-wave1-composite/day-1.restart.sink.stage": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+    "native-wave1-composite/day-1.restart.transaction.json": "2de9c74c5e6fe8615a35d0299525393653bed4a70b6a7434a9f05475f55c2440",
+    "native-wave1-composite/final-native-hbp.stage": "6d4c20bc9da0722e669684c34a143838d31e82c0fe7bd4d72653a92f9960c595",
+    "native-wave1-erosion/day-1.json": "468d5bb01aa4c9148e1d965bf2c16267ecf9177576c3a4d198f689683a28038e",
+    "native-wave1-erosion/day-2.json": "5ae160e37c69ee7043cc048f72a89e401d77f5456b77e1460f1a2402c3724027"
+  }
+}

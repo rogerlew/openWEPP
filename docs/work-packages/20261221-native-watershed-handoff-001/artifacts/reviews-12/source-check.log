@@ -1,0 +1,13 @@
+crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs: OK
+crates/openwepp-watershed-orchestrator/src/lib_mod/network_frame.rs: OK
+crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly_tests.rs: OK
+crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs: OK
+crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs: OK
+crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs: OK
+crates/openwepp-hillslope-orchestrator/src/native_ground.rs: OK
+crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs: OK
+crates/openwepp-watershed-output/src/writers.rs: OK
+crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs: OK
+crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs: OK
+crates/openwepp-runner/src/watershed_supervisor.rs: OK
+crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs: OK

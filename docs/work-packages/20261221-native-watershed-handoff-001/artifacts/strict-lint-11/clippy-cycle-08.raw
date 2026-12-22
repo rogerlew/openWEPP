@@ -1,0 +1,32 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-lint11
+  scratch: /tmp/openwepp-roger-nwh-lint11
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error: this `if` statement can be collapsed
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3564:5
+     |
+3564 | /     if resume.is_none() && watershed_wave1_lanes.is_some() {
+3565 | |         if capsule_present {
+3566 | |             let capsule_bytes = read_regular(&capsule_path)
+3567 | |                 .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+...    |
+3761 | |     }
+     | |_____^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#collapsible_if
+     = note: `-D clippy::collapsible-if` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+     |
+3564 ~     if resume.is_none() && watershed_wave1_lanes.is_some()
+3565 ~         && capsule_present {
+3566 |             let capsule_bytes = read_regular(&capsule_path)
+ ...
+3759 |             }
+3760 ~         }
+     |
+
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error

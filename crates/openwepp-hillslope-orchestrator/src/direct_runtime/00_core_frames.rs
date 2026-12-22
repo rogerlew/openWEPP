@@ -5091,6 +5091,15 @@ impl DirectRunFrame {
         Ok(())
     }
 
+    fn supplied_native_v3_checkpoint_end_time_s(
+        committed_count: u64,
+    ) -> f64 {
+        let [hi_3, hi_2, hi_1, hi_0, lo_3, lo_2, lo_1, lo_0] = committed_count.to_be_bytes();
+        let high = f64::from(u32::from_be_bytes([hi_3, hi_2, hi_1, hi_0]));
+        let low = f64::from(u32::from_be_bytes([lo_3, lo_2, lo_1, lo_0]));
+        (high * 4_294_967_296.0 + low) * 86_400.0
+    }
+
     /// Opaque first-midnight V3 custody for the vegetated supplied-native route.
     pub fn serialize_supplied_native_v3_checkpoint(&self, lane_index: usize, context: &DirectSuppliedNativeV3RestartContext) -> Result<DirectNativeMidnightCheckpoint, DirectRuntimeError> {
         self.serialize_supplied_native_v3_checkpoint_inner(lane_index, context, false)
@@ -5113,7 +5122,7 @@ impl DirectRunFrame {
         let inventory = lane.native_daily_inventory.as_ref().ok_or(DirectRuntimeError::MissingDirectUpstream { upstream: "committed vegetated native inventory" })?;
         let audit = &inventory.receipts.first().ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.receipts" })?.hydraulic_audit;
         let committed_count = context.committed_day_ordinal.checked_add(1).ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v3.checkpoint.custody" })?;
-        let expected_end_s = (committed_count as f64) * 86_400.0;
+        let expected_end_s = Self::supplied_native_v3_checkpoint_end_time_s(committed_count);
         if (!composite_k && (context.committed_day_ordinal != 0 || context.committed_day_interval_id != 1))
             || self.identity.day_count < 2
             || committed_count >= self.identity.day_count as u64
@@ -5190,7 +5199,8 @@ impl DirectRunFrame {
         let expected_material_ids = material.history.iter().flat_map(|day| [day.receivers.flat.receiver_id.clone(), day.receivers.root.receiver_id.clone(), day.receivers.buried.receiver_id.clone()]).collect::<std::collections::BTreeSet<_>>();
         let expected_flat_material_ids = material.history.iter().map(|day| day.receivers.flat.receiver_id.clone()).collect::<std::collections::BTreeSet<_>>();
         let supplied_receipt_ids = dto.supplied_receipt_ids.iter().cloned().collect::<std::collections::BTreeSet<_>>();
-        if !ws.is_finite() || !(0.0..=1.0).contains(&ws) || supplied_receipt_ids.len() != dto.supplied_receipt_ids.len() || supplied_receipt_ids != *inputs.expected_supplied_receipt_ids || inputs.expected_v5.next_date != inputs.next_day_date || restored.serialize_checkpoint().map_err(DirectRuntimeError::NativeGroundAdmission)? != dto.consumer_checkpoint || restored.last_identity().map(|id| id.interval_id) != committed_count.checked_mul(24) || restored.last_end_time_s() != Some((committed_count as f64) * 86_400.0) || restored.consumed_interval_ids() != &expected_intervals || restored.dry_residue_custody_ids() != &expected_material_ids || restored.flat_dry_residue_custody_ids() != &expected_flat_material_ids || material.history.len() != usize::try_from(committed_count).map_err(|_| DirectRuntimeError::DirectDomainViolation { field:"supplied_native_v3.checkpoint.cursor" })? || !v3_terminal_witness_matches(inputs.expected_v5, &management_sha256, &material, &restored, growth, ws) { return Err(DirectRuntimeError::DirectDomainViolation { field:"supplied_native_v3.checkpoint.terminal_witness" }); }
+        let expected_end_s = Self::supplied_native_v3_checkpoint_end_time_s(committed_count);
+        if !ws.is_finite() || !(0.0..=1.0).contains(&ws) || supplied_receipt_ids.len() != dto.supplied_receipt_ids.len() || supplied_receipt_ids != *inputs.expected_supplied_receipt_ids || inputs.expected_v5.next_date != inputs.next_day_date || restored.serialize_checkpoint().map_err(DirectRuntimeError::NativeGroundAdmission)? != dto.consumer_checkpoint || restored.last_identity().map(|id| id.interval_id) != committed_count.checked_mul(24) || restored.last_end_time_s() != Some(expected_end_s) || restored.consumed_interval_ids() != &expected_intervals || restored.dry_residue_custody_ids() != &expected_material_ids || restored.flat_dry_residue_custody_ids() != &expected_flat_material_ids || material.history.len() != usize::try_from(committed_count).map_err(|_| DirectRuntimeError::DirectDomainViolation { field:"supplied_native_v3.checkpoint.cursor" })? || !v3_terminal_witness_matches(inputs.expected_v5, &management_sha256, &material, &restored, growth, ws) { return Err(DirectRuntimeError::DirectDomainViolation { field:"supplied_native_v3.checkpoint.terminal_witness" }); }
         let lane=self.lanes.get_mut(lane_index).ok_or(DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count:self.identity.lane_count })?;
         lane.native_ground_owner=Some(Box::new(DirectNativeGroundOwner { consumer:Box::new(restored), binding:dto.binding, restart:Some(Box::new(DirectNativeRestartInputs { percolation:inputs.percolation.clone(), subsurface:inputs.subsurface.clone() })), supplied_binding:None, generic_cold_run_seal:None, supplied_litter_sources:None, supplied_receipt_ids:dto.supplied_receipt_ids.into_iter().collect(), native_cropland_residue_custody:Some(material), native_material_event:None })); *lane.plant_growth_state=growth; lane.plant_water_stress=ws; self.native_biology_custody[lane_index]=Some((growth,ws)); Ok(())
     }

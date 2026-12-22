@@ -1,0 +1,7 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-lint11
+  scratch: /tmp/openwepp-roger-nwh-lint11
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.79s

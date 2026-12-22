@@ -95,17 +95,11 @@ impl Ws10ChannelImpoundmentKernel {
         let peak_discharge_m3_s = water_state.q1_m3_s.iter().copied().fold(0.0_f64, f64::max);
         let physical_inflow_m3 =
             Self::ws11_daily_physical_inflow_m3(input, &water_state, context.dtchr)?;
-        let transmission_receipt = match (input.frame.native_impermeable_receiver_required(), input.frame.native_impermeable_receiver_day()) {
-            (true, None) => return Err(Self::missing_required(Ws10NodeClass::Channel, "native_impermeable_receiver_authority")),
-            (_, Some(authority)) => Self::ws11_native_impermeable_transmission_receipt(
-                authority, context.node_id, physical_inflow_m3,
-            ).and_then(|receipt| {
-                if receipt.closure_residual_m3.abs() > 1.0e-9 {
-                    Err(Self::domain_violation(Ws10NodeClass::Channel, BoundarySymbol::from("native_impermeable_transmission_closure"), receipt.closure_residual_m3))
-                } else { Ok(receipt) }
-            }).map(Some)?,
-            (false, None) => None,
-        };
+        let transmission_receipt = Self::ws11_attached_native_transmission_receipt(
+            input,
+            context.node_id,
+            physical_inflow_m3,
+        )?;
         let transmission_loss_m3 = transmission_receipt
             .as_ref()
             .map_or(0.0, |receipt| receipt.transmission_loss_m3);
@@ -130,6 +124,27 @@ impl Ws10ChannelImpoundmentKernel {
             &water_state,
             ntchr,
         )?;
+        Self::ws11_direct_interval_channel_output(
+            input,
+            context,
+            water_state,
+            sediment_state,
+            representative_wave,
+            peak_discharge_m3_s,
+            (routed_physical_inflow_m3, transmission_loss_m3),
+        )
+    }
+
+    fn ws11_direct_interval_channel_output(
+        input: &DirectWatershedKernelInput<'_>,
+        context: &Ws11DirectChannelContext<'_>,
+        water_state: RoutedChannelIntervalWaterState,
+        sediment_state: RoutedChannelIntervalSedimentState,
+        representative_wave: Option<Ws11WaveRoutingState>,
+        peak_discharge_m3_s: f64,
+        flow: (f64, f64),
+    ) -> Result<DirectWatershedKernelOutput, Ws10GuardError> {
+        let (routed_physical_inflow_m3, transmission_loss_m3) = flow;
         let channel_outflow_m3 = Self::ws11_close_daily_outlet_volume(
             routed_physical_inflow_m3,
             water_state.initial_storage_m3,
@@ -203,6 +218,40 @@ impl Ws10ChannelImpoundmentKernel {
         })))
     }
 
+    fn ws11_attached_native_transmission_receipt(
+        input: &DirectWatershedKernelInput<'_>,
+        node_id: u32,
+        physical_inflow_m3: f64,
+    ) -> Result<Option<NativeImpermeableTransmissionReceipt>, Ws10GuardError> {
+        match (
+            input.frame.native_impermeable_receiver_required(),
+            input.frame.native_impermeable_receiver_day(),
+        ) {
+            (true, None) => Err(Self::missing_required(
+                Ws10NodeClass::Channel,
+                "native_impermeable_receiver_authority",
+            )),
+            (_, Some(authority)) => Self::ws11_native_impermeable_transmission_receipt(
+                authority,
+                node_id,
+                physical_inflow_m3,
+            )
+            .and_then(|receipt| {
+                if receipt.closure_residual_m3.abs() > 1.0e-9 {
+                    Err(Self::domain_violation(
+                        Ws10NodeClass::Channel,
+                        BoundarySymbol::from("native_impermeable_transmission_closure"),
+                        receipt.closure_residual_m3,
+                    ))
+                } else {
+                    Ok(receipt)
+                }
+            })
+            .map(Some),
+            (false, None) => Ok(None),
+        }
+    }
+
     fn ws11_native_impermeable_transmission_receipt(
         authority: &NativeImpermeableReceiverDay,
         node_id: u32,
@@ -219,7 +268,22 @@ impl Ws10ChannelImpoundmentKernel {
             || authority.atmospheric_primitives_m.iter().any(|value| value.to_bits() != 0)
             || !external_volume_m3.is_finite() || external_volume_m3 < 0.0
         { return Err(Self::domain_violation(Ws10NodeClass::Channel, BoundarySymbol::from("native_impermeable_transmission"), external_volume_m3)); }
-        let receipt = NativeImpermeableTransmissionReceipt { profile_digest: authority.profile_digest.clone(), channel_id: authority.channel_id, date: authority.date.clone(), external_volume_m3, tstar: 0.0, potinf_m3: 0.0, avwat_m: 0.0, pre_routing_runoff_volume_m3: external_volume_m3, transmission_loss_m3: 0.0, closure_residual_m3: external_volume_m3 - external_volume_m3 };
+        let pre_routing_runoff_volume_m3 = external_volume_m3;
+        let transmission_loss_m3 = external_volume_m3 - pre_routing_runoff_volume_m3;
+        let closure_residual_m3 =
+            external_volume_m3 - pre_routing_runoff_volume_m3 - transmission_loss_m3;
+        let receipt = NativeImpermeableTransmissionReceipt {
+            profile_digest: authority.profile_digest.clone(),
+            channel_id: authority.channel_id,
+            date: authority.date.clone(),
+            external_volume_m3,
+            tstar: 0.0,
+            potinf_m3: 0.0,
+            avwat_m: 0.0,
+            pre_routing_runoff_volume_m3,
+            transmission_loss_m3,
+            closure_residual_m3,
+        };
         Ok(receipt)
     }
 
@@ -426,7 +490,7 @@ impl Ws10ChannelImpoundmentKernel {
             return Err(Self::domain_violation(
                 Ws10NodeClass::Channel,
                 BoundarySymbol::from(symbol),
-                values.len() as f64,
+                Self::ws11_small_count_as_f64(values.len(), symbol)?,
             ));
         }
         Ok(())

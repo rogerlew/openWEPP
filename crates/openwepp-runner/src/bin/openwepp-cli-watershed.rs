@@ -449,14 +449,14 @@ fn finish_watershed_plan(
             output_dir,
             sidecar_policy,
             legacy_sidecar_discovery,
-            runfile,
+            &runfile,
             run_plan,
             supervisor_started,
-            topology_validation,
+            &topology_validation,
             network_frame,
-            sidecar_warnings,
-            worker_report,
-            pass_inventory,
+            &sidecar_warnings,
+            &worker_report,
+            &pass_inventory,
             pass_inventory_elapsed_ms,
         );
     }
@@ -610,7 +610,7 @@ fn finish_watershed_plan(
         ));
     }
 
-    for warning in &sidecar_warnings {
+    for warning in sidecar_warnings {
         eprintln!("sidecar-warning: {warning}");
     }
 
@@ -640,20 +640,25 @@ fn finish_watershed_plan(
 }
 
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+#[expect(
+    clippy::float_cmp,
+    reason = "Frozen native receiver routing globals are exact authenticated profile primitives."
+)]
 fn finish_native_watershed_history(
     output_dir: &Path,
     sidecar_policy: SidecarPolicy,
     legacy_sidecar_discovery: bool,
-    runfile: WatershedRunfileResolved,
+    runfile: &WatershedRunfileResolved,
     _run_plan: &WatershedRunPlan,
     supervisor_started: Instant,
-    topology_validation: TopologyValidationReport,
+    topology_validation: &TopologyValidationReport,
     mut network_frame: WatershedNetworkFrame,
-    sidecar_warnings: Vec<String>,
-    worker_report: HillslopeWorkerPoolReport,
-    pass_inventory: openwepp_runner::PassInventory,
+    sidecar_warnings: &[String],
+    worker_report: &HillslopeWorkerPoolReport,
+    pass_inventory: &openwepp_runner::PassInventory,
     pass_inventory_elapsed_ms: u128,
 ) -> Result<(), String> {
+    use std::io::Write;
     if pass_inventory.entries().len() != 1 {
         return Err(
             "CLIWAT-E-051 native receiver requires exactly one complete native HBP inventory entry"
@@ -868,13 +873,10 @@ fn finish_native_watershed_history(
             hourly_lateral_volume_m3: day.hourly_lateral_volume_m3.clone(),
             hourly_sediment_mass_kg: day.hourly_sediment_mass_kg.clone(),
         });
-        let report =
-            execute_watershed_dispatch_with_frame(&mut network_frame, &topology_validation)
-                .map_err(|error| {
-                    format!(
-                        "CLIWAT-E-019 native day {day_index} watershed execution failed: {error}"
-                    )
-                })?;
+        let report = execute_watershed_dispatch_with_frame(&mut network_frame, topology_validation)
+            .map_err(|error| {
+                format!("CLIWAT-E-019 native day {day_index} watershed execution failed: {error}")
+            })?;
         if !report.dispatch_report.is_success() {
             return Err(format!(
                 "CLIWAT-E-020 native day {day_index} watershed dispatch failure"
@@ -916,7 +918,7 @@ fn finish_native_watershed_history(
         publication.simulation_year = i16::try_from(day.sim_year_index)
             .map_err(|_| format!("CLIWAT-E-051 native day {day_index} simulation year overflow"))?;
         publication.sim_day_index = i32::try_from(day_index + 1)
-            .map_err(|_| format!("CLIWAT-E-051 native day index overflow"))?;
+            .map_err(|_| "CLIWAT-E-051 native day index overflow".to_string())?;
         publication.julian = i16::try_from(day.julian_day)
             .map_err(|_| format!("CLIWAT-E-051 native day {day_index} Julian overflow"))?;
         publication.month = month;
@@ -1037,7 +1039,7 @@ fn finish_native_watershed_history(
     }
     let watershed_dispatch_elapsed_ms = watershed_dispatch_started.elapsed().as_millis();
     let routing_input_elapsed_ms = routing_input_started.elapsed().as_millis();
-    for warning in &sidecar_warnings {
+    for warning in sidecar_warnings {
         eprintln!("sidecar-warning: {warning}");
     }
     let output_publication_started = Instant::now();
@@ -1092,7 +1094,6 @@ fn finish_native_watershed_history(
         "structure_element_id":receiver.structure_element_id,"days":receipt_days});
     let receipt_bytes = serde_json::to_vec_pretty(&receipt)
         .map_err(|error| format!("CLIWAT-E-034 native receipt serialization: {error}"))?;
-    use std::io::Write;
     let receipt_stage = receipt_path.with_extension("json.stage");
     let mut receipt_file = fs::OpenOptions::new()
         .write(true)
@@ -1135,7 +1136,7 @@ fn finish_native_watershed_history(
         runfile.run_name.as_str(),
         sidecar_policy,
         legacy_sidecar_discovery,
-        &worker_report,
+        worker_report,
         WatershedSupervisorTiming {
             pass_inventory: pass_inventory_elapsed_ms,
             routing_input: routing_input_elapsed_ms,
@@ -1835,6 +1836,10 @@ struct NativeReceiverDay {
 }
 
 #[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_lines,
+    reason = "Native receiver admission retains ordered profile, chronology, and custody refusal checks."
+)]
 fn parse_native_receiver_runfile(
     run_file_path: &Path,
     sidecar_policy: SidecarPolicy,

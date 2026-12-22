@@ -1,0 +1,16 @@
+Environment prefix:
+OPENWEPP_TASK_ID=nwh-lint11 tools/dev/develop env TMPDIR=/home/roger/owl11 CARGO_TARGET_DIR=/tmp/nwh-target-20261221
+
+Cycle command (iterative):
+tools/dev/heavy cargo clippy --workspace --all-targets --keep-going -- -D warnings
+
+Final strict command:
+tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings
+
+Final formatting command:
+cargo fmt --all -- --check
+
+Focused signed parser command:
+tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator native_projection_retains_signed_geometry_and_exports_normalized_aliases
+
+Terminal source: cf8064471a23f0edaf24f4aa90b9be6f7f732c76 plus working-tree diff; individual source digests are in source-sha256.txt.

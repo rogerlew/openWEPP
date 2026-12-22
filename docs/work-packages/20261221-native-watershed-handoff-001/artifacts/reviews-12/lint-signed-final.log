@@ -1,0 +1,14 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-qualification-03
+  scratch: /tmp/openwepp-roger-nwh-qualification-03
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.78s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 6ba6cb36-5cc9-449b-846d-302d6c1be44f with nextest profile: default
+    Starting 1 test across 7 binaries (1007 tests skipped)
+        PASS [   0.021s] (1/1) openwepp-hillslope-orchestrator runtime_inputs::cqr_row3_management_tests::native_projection_retains_signed_geometry_and_exports_normalized_aliases
+────────────
+     Summary [   0.024s] 1 test run: 1 passed, 1007 skipped
