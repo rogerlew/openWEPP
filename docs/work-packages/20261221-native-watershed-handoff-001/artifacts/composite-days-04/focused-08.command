@@ -1,0 +1,1 @@
+OPENWEPP_TASK_ID=nwh-k08 tools/dev/develop env TMPDIR=/home/roger/owk8 CARGO_TARGET_DIR=/tmp/nwh-target-20261221 tools/dev/heavy cargo nextest run -p openwepp-runner --status-level pass --no-fail-fast -E 'test(supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay) | test(supplied_v4_explicit_resume_rejects_capsule_absent_terminal_orphans_before_solver)'

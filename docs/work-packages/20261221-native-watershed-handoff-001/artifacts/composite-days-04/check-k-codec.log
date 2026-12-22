@@ -1,0 +1,36 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error: expected identifier, found `&`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4487:21
+     |
+4485 |             let restore_inputs = DirectSuppliedNativeV3RestoreInputs {
+     |                                  ----------------------------------- while parsing this struct
+4486 |                     lane,
+4487 |                     &checkpoint.lanes[lane].native_midnight_bytes,
+     |                     ^ expected identifier
+
+error: expected identifier, found `&`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4488:21
+     |
+4485 |             let restore_inputs = DirectSuppliedNativeV3RestoreInputs {
+     |                                  ----------------------------------- while parsing this struct
+...
+4488 |                     &context,
+     |                     ^ expected identifier
+
+error[E0560]: struct `DirectSuppliedNativeV3RestoreInputs<'_>` has no field named `lane`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4486:21
+     |
+4486 |                     lane,
+     |                     ^^^^ `DirectSuppliedNativeV3RestoreInputs<'_>` does not have this field
+     |
+     = note: all struct fields are already assigned
+
+For more information about this error, try `rustc --explain E0560`.
+error: could not compile `openwepp-runner` (lib) due to 3 previous errors

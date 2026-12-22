@@ -1,0 +1,59 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-composite04
+  scratch: /tmp/openwepp-roger-nwh-composite04
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.01s
+────────────
+ Nextest run ID 6f991049-a75e-4f24-bee7-0580c3b3aeb8 with nextest profile: default
+    Starting 1 test across 14 binaries (488 tests skipped)
+        FAIL [  50.552s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 402 filtered out; finished in 50.54s
+
+  stderr ───
+    {"checkpoint_sha256":"98d556cbb88e3774388ff33f8e45ffda697986f8eb5e3f1b1a459ccd13afc7f5","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (2000889) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8352:58:
+    uninterrupted four-day run: SuppliedNativeGroundAdmission { source: LaneTopology { field: "supplied_native_v4.pair_lane_body" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay' (2000888) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8485:14:
+    four-day worker join: Any { .. }
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  50.554s] 1 test run: 0 passed, 1 failed, 488 skipped
+        FAIL [  50.552s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 402 filtered out; finished in 50.54s
+
+  stderr ───
+    {"checkpoint_sha256":"98d556cbb88e3774388ff33f8e45ffda697986f8eb5e3f1b1a459ccd13afc7f5","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (2000889) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8352:58:
+    uninterrupted four-day run: SuppliedNativeGroundAdmission { source: LaneTopology { field: "supplied_native_v4.pair_lane_body" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay' (2000888) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8485:14:
+    four-day worker join: Any { .. }
+
+error: test run failed

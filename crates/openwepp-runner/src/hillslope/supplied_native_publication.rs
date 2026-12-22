@@ -5669,10 +5669,47 @@ fn v5_terminal_witness_from_value(
         root_depth_m: bio("root_depth_m")?,
         harvest_index: bio("harvest_index")?,
     };
-    let day = value
-        .pointer("/material/days/0")
+    let material_days = value
+        .pointer("/material/days")
+        .and_then(serde_json::Value::as_array)
+        .filter(|days| days.len() == material_history.days.len())
+        .ok_or_else(bad)?;
+    let day = material_days
+        .last()
         .and_then(serde_json::Value::as_object)
         .ok_or_else(bad)?;
+    let terminal_identity = day
+        .get("identity")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    let sink_identity = value
+        .get("identity")
+        .and_then(serde_json::Value::as_object)
+        .ok_or_else(bad)?;
+    for key in ["source_id", "provider_id", "tile_id", "area_id", "utc_date"] {
+        if terminal_identity.get(key) != sink_identity.get(key) {
+            return Err(bad());
+        }
+    }
+    for key in ["day_ordinal", "day_interval_id"] {
+        if terminal_identity
+            .get(key)
+            .and_then(serde_json::Value::as_u64)
+            != sink_identity.get(key).and_then(serde_json::Value::as_u64)
+        {
+            return Err(bad());
+        }
+    }
+    for key in ["start_epoch_s", "end_epoch_s"] {
+        if terminal_identity
+            .get(key)
+            .and_then(serde_json::Value::as_f64)
+            .zip(sink_identity.get(key).and_then(serde_json::Value::as_f64))
+            .is_none_or(|(left, right)| left.to_bits() != right.to_bits())
+        {
+            return Err(bad());
+        }
+    }
     let id = |receiver: &str| {
         day.get(receiver)
             .and_then(serde_json::Value::as_object)

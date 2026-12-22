@@ -2163,3 +2163,96 @@ now dispatches the declared release checks, authenticates all 37 input files,
 retains a durable executable copy and runs the former protected campaign
 using its required original binary paths. Its shell and embedded Python
 parse. Verify execution after source review. No old release metadata reused.
+
+### 01:33 UTC — K-day restore reassessment
+
+e5e4bfce3 preserves approved authority and review tooling. First four-day
+[rerun](artifacts/composite-days-04/four-day-k-rerun1.log) reached the
+second checkpoint then searched inside an encoded payload as plain text.
+The revised typed V5 decode passed that point. [Rerun 2](artifacts/composite-days-04/four-day-k-rerun2.log)
+rejected further restore at supplied_native_v3.checkpoint.terminal_witness.
+Retain the precise checkpoint, trace committed count and individual receipt,
+state and clock predicates. In particular the runner assembled rain IDs
+from one day while the owner accumulates consumed IDs. Continue the same
+writer for two further evidence-driven cycles under unchanged acceptance.
+Count 0.69 additional active hours, including waits and concurrent QA.
+QA comparator v1 rejected a changed erosion day and omitted public loss
+table on retained cut08. Principal review found it would reject differing
+build paths and sidecars across valid builds. Require v2 to verify each
+build, manifest and digest separately with normalized path sets and actual
+scientific byte equality. Preserve v1 as a self-check only.
+
+### 01:43 UTC — custody reconciliation
+
+After [rerun 3](artifacts/composite-days-04/four-day-k-rerun3.log) still failed
+the terminal witness, independent review identified day-one receiver IDs
+inside a later material history. Use the final record and validate history
+length. [Rerun 4](artifacts/composite-days-04/four-day-k-rerun4.log) rejected
+the first pair because public sink epoch integers and material floating
+seconds are distinct JSON number representations. Public day two confirms
+matching keys, times 86400 and 172800 seconds. Keep exact day integers,
+match epoch values bitwise in the authorized time domain. Reviewer withdrew
+the initial concern about field names after checking that actual pair.
+[Ordinary restore](artifacts/composite-days-04/ordinary-bad-precipitation.log)
+passes in 18.045 s with the temporarily lost precipitation guard restored.
+Continue through the new four-day run and fault matrix.
+
+Static /root/correctness on runner 33051b93, publication 2ba58e75, core
+c3caa967 confirms both explicit-resume fixes, every prior pair and erosion
+join, terminal V5 digest and envelope, cumulative receipts, authenticated
+weather/material history and ordinary precipitation. Tests remain open.
+The public Direct methods are trusted internal lane operations across crates.
+Only the opt-in runner can publish the composite after joining authenticated
+source, pairs, erosion and HBP. A standalone Rust caller can construct
+lane arguments without those joins and cannot thereby publish a watershed
+product. Document that boundary. Duplicating the same proof inside Direct
+would not independently authenticate raw source. Extend the existing
+NATIVEPARAM publication policy binding to the handoff A1 gate. Both
+policy schemas pass. QA [v2 comparator](artifacts/qa/independent-reproduction-comparator-v2.py)
+passed self and relocated fixtures, rejected both mutations. Also require
+the two real source inventories and all additional inputs to match separately.
+
+### 01:47 UTC — first hourly review under rebudget
+
+Additional 0.93 h charged, 7.07 h of the principal's revised planning
+allocation remains, no wait exclusions. Reconfirmed remote a2a4bea2.
+Corrected the ordinary V4 gating and admitted the reviewed contracts.
+[Rerun 5](artifacts/composite-days-04/four-day-k-rerun5.log) reached the
+third midnight and exposed one day of execution before the forbidden
+terminal stop failed. Require zero solver entries. Test guard placement
+before the loop, then finish explicit orphan and private prefix evidence.
+Prioritize these remaining runner edits within the first two hours.
+Retain the next three for the ten witness failures, role-specific error
+classification, selected-width normalization, positive-zero receiver,
+parser and publication fixtures and strict lint. Reserve the final three
+for independent review, frozen correctness, both release runs and production.
+No change to scientific acceptance, exclusions or time accounting.
+
+### 01:54 UTC — completed-set recheck
+
+[Rerun 6](artifacts/composite-days-04/four-day-k-rerun6.log) passed the
+zero-entry terminal stop assertion, then normal resume computed day four.
+The writer found the terminal products and no final manifest. Failure at
+supplied_native_v4.completed_set is post-solver. Recheck covers a full
+namespace, but restore retains auxiliary paths for a single midnight.
+Reconcile all earlier validated six-file checkpoint groups, preserve exact
+replacement and foreign-file refusal, and exercise a normal completed-set
+retry after removing just the four-day manifest. Continue same writer for
+two corrections and evaluate retained evidence.
+
+### 02:08 UTC — four days and further fault coverage
+
+[Rerun 7](artifacts/composite-days-04/four-day-k-rerun7.log) passed in
+298.771 seconds. Resume now retains all earlier checkpoint groups through
+K. The ordinary composite retry branch already enumerates each nonfinal
+day. [Extended test](artifacts/composite-days-04/four-day-retry-and-orphan.log)
+passed the orphan case, then failed to locate the terminal manifest from a
+reconstructed path. Use the actual report path. Principal dispatched
+[focused 08](artifacts/composite-days-04/focused-08.command) including
+the initial nested payload/carry mutations, exact three-file hashes captured
+before compilation. /root/composite_days delivered this correction and
+compiled tests but returned before the remaining faults and execution.
+New sole writer /root/k_faults owns additional integrated K mutations and
+specific guard evidence after test binaries have launched. One heavy build
+at a time. Separate parser roundtrip tests remain with the future HBP writer.
+Additional elapsed 1.28 h. Remaining planning allowance 6.72 h.

@@ -1,0 +1,79 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-composite04
+  scratch: /tmp/openwepp-roger-nwh-composite04
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.64s
+────────────
+ Nextest run ID 9a7d344f-96c9-4274-9560-40ca2b66ec7b with nextest profile: default
+    Starting 1 test across 14 binaries (488 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+        SLOW [>120.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+        SLOW [>180.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+        SLOW [>240.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+        FAIL [ 279.447s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 402 filtered out; finished in 279.44s
+
+  stderr ───
+    {"checkpoint_sha256":"3c81c3c38409a0e0e8ae5e411fc1a8c3a50fe01687899c856172f6e51e7eb33c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"f2e1171d0b83f23ca11d2ac9f712424c09fb7d392156d6572e4aeebb7b4ffa06","committed_day_interval_id":2,"committed_day_ordinal":1,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"21b6ef22016f4ba7f44ee3326e7b510497af869a7eb812eba87bd661c09d654e","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"3c81c3c38409a0e0e8ae5e411fc1a8c3a50fe01687899c856172f6e51e7eb33c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"f2e1171d0b83f23ca11d2ac9f712424c09fb7d392156d6572e4aeebb7b4ffa06","committed_day_interval_id":2,"committed_day_ordinal":1,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"21b6ef22016f4ba7f44ee3326e7b510497af869a7eb812eba87bd661c09d654e","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (2010371) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8439:17:
+    assertion `left == right` failed: terminal stop rejects before replay
+      left: 1
+     right: 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay' (2010370) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8485:14:
+    four-day worker join: Any { .. }
+
+  Cancelling due to test failure: 
+────────────
+     Summary [ 279.450s] 1 test run: 0 passed, 1 failed, 488 skipped
+        FAIL [ 279.447s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 402 filtered out; finished in 279.44s
+
+  stderr ───
+    {"checkpoint_sha256":"3c81c3c38409a0e0e8ae5e411fc1a8c3a50fe01687899c856172f6e51e7eb33c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"f2e1171d0b83f23ca11d2ac9f712424c09fb7d392156d6572e4aeebb7b4ffa06","committed_day_interval_id":2,"committed_day_ordinal":1,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"21b6ef22016f4ba7f44ee3326e7b510497af869a7eb812eba87bd661c09d654e","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"3c81c3c38409a0e0e8ae5e411fc1a8c3a50fe01687899c856172f6e51e7eb33c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"f2e1171d0b83f23ca11d2ac9f712424c09fb7d392156d6572e4aeebb7b4ffa06","committed_day_interval_id":2,"committed_day_ordinal":1,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    {"checkpoint_sha256":"21b6ef22016f4ba7f44ee3326e7b510497af869a7eb812eba87bd661c09d654e","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (2010371) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8439:17:
+    assertion `left == right` failed: terminal stop rejects before replay
+      left: 1
+     right: 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay' (2010370) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8485:14:
+    four-day worker join: Any { .. }
+
+error: test run failed

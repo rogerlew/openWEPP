@@ -1,0 +1,11 @@
+{
+  "audit": "independent-reproduction-comparator-v1",
+  "errors": [
+    "event: invalid output checksum native_erosion_day_1",
+    "event: native-wave1-erosion/day-1.json bytes differ"
+  ],
+  "fresh": "/tmp/repro-compare.fE1YcI/day-corrupt",
+  "protocol": "both arms; nonempty daily bytes; HBP UTC-only normalization; public parquet schema/rows/nulls; manifest/build/input/output joins; signed delta",
+  "qualified": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01",
+  "status": "FAIL"
+}

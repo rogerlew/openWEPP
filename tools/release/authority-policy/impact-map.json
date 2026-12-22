@@ -361,7 +361,8 @@
       "authority_suites": [],
       "assurance_watches": [],
       "gate_definition_ids": [
-        "hard-invariant-native-ground-runtime-v1"
+        "hard-invariant-native-ground-runtime-v1",
+        "hard-invariant-native-watershed-handoff-v1"
       ],
       "documentation_paths": [
         "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"

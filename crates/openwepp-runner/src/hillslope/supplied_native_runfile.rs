@@ -3481,6 +3481,12 @@ fn execute_v4_connected(
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
         Err(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
     };
+    // A terminal capsule is owned exclusively by ordinary completed-set retry.
+    // An explicit prefix resume must never reinterpret terminal custody as a
+    // valid nonfinal checkpoint, including when the capsule is malformed.
+    if resume.is_some() && watershed_wave1_lanes.is_some() && capsule_present {
+        return Err(admission("supplied_native_v4.composite.final_retry"));
+    }
     // An authenticated explicit restart only proves the committed prefix.  It
     // cannot authenticate a terminal candidate, marker, erosion object, or
     // HBP without the terminal capsule, so orphan-terminal triage must happen
@@ -3493,6 +3499,7 @@ fn execute_v4_connected(
         let mut terminal_artifacts = vec![
             composite_dir.join("final-native-hbp.stage"),
             composite_dir.join("final-native-capsule.marker.json"),
+            pair_dir.join(format!("day-{}.json", final_day.identity.day_interval_id)),
             erosion_dir.join(format!("day-{}.json", final_day.identity.day_interval_id)),
         ];
         if let Some(hbp) = config.native_hbp.as_ref() {
@@ -4467,9 +4474,9 @@ fn execute_v4_connected(
                 &sha256_bytes_hex(&body),
             )
             .map_err(|_| admission("supplied_native_v4.restart_custody"))?;
-            let expected_supplied_receipt_ids = input.lanes[lane].days[committed_index]
-                .rain_receipts
+            let expected_supplied_receipt_ids = input.lanes[lane].days[..=committed_index]
                 .iter()
+                .flat_map(|day| day.rain_receipts.iter())
                 .map(|receipt| receipt.receipt_id.clone())
                 .collect::<BTreeSet<_>>();
             let expected_precipitation_m = input.lanes[lane].days[committed_index]
@@ -4482,29 +4489,38 @@ fn execute_v4_connected(
                 .native_cropland_residue_seed
                 .as_ref()
                 .ok_or_else(|| admission("supplied_native_v4.restart_custody"))?;
-            candidate
-                .restore_supplied_native_v3_checkpoint_bytes(
+            let restore_inputs = DirectSuppliedNativeV3RestoreInputs {
+                percolation: &percolation,
+                subsurface: &subsurface,
+                expected_v5: &expected_v5,
+                expected_supplied_receipt_ids: &expected_supplied_receipt_ids,
+                expected_precipitation_m,
+                next_day_date: &input.lanes[lane]
+                    .days
+                    .get(committed_index + 1)
+                    .ok_or_else(|| admission("supplied_native_v4.restart_custody"))?
+                    .identity
+                    .utc_date,
+                residue_seed,
+            };
+            let restored = if watershed_wave1_lanes.is_some() {
+                candidate.restore_supplied_native_v3_composite_checkpoint_bytes(
                     lane,
                     &checkpoint.lanes[lane].native_midnight_bytes,
                     &context,
-                    &DirectSuppliedNativeV3RestoreInputs {
-                        percolation: &percolation,
-                        subsurface: &subsurface,
-                        expected_v5: &expected_v5,
-                        expected_supplied_receipt_ids: &expected_supplied_receipt_ids,
-                        expected_precipitation_m,
-                        next_day_date: &input.lanes[lane]
-                            .days
-                            .get(committed_index + 1)
-                            .ok_or_else(|| admission("supplied_native_v4.restart_custody"))?
-                            .identity
-                            .utc_date,
-                        residue_seed,
-                    },
+                    &restore_inputs,
                 )
-                .map_err(
-                    |source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source },
-                )?;
+            } else {
+                candidate.restore_supplied_native_v3_checkpoint_bytes(
+                    lane,
+                    &checkpoint.lanes[lane].native_midnight_bytes,
+                    &context,
+                    &restore_inputs,
+                )
+            };
+            restored.map_err(
+                |source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source },
+            )?;
         }
         recheck_snapshot(
             runfile_path,
@@ -4548,31 +4564,49 @@ fn execute_v4_connected(
             prefix_path,
             checkpoint.committed_pair_sha256.clone(),
         );
-        for path in [
-            paths.checkpoint,
-            paths.envelope,
-            paths.sink_stage,
-            paths.manifest_stage,
-            paths.transaction,
-            paths.marker,
-        ] {
-            if watershed_wave1_lanes.is_some() {
-                retain_validated_auxiliary_output(
-                    &mut outputs,
-                    path,
-                    "supplied_native_v4.restart_auxiliary",
-                )?;
+        let retained_checkpoint_days = if watershed_wave1_lanes.is_some() {
+            &input.lanes[0].days[..=committed_index]
+        } else {
+            &input.lanes[0].days[committed_index..=committed_index]
+        };
+        for day in retained_checkpoint_days {
+            let checkpoint = if watershed_wave1_lanes.is_some() {
+                composite_dir.join(format!("day-{}.restart.json", day.identity.day_interval_id))
             } else {
-                retain_existing_auxiliary_path(
-                    &mut outputs,
-                    path,
-                    "supplied_native_v4.restart_auxiliary",
-                )?;
+                pair_dir.join(format!("day-{}.restart.json", day.identity.day_interval_id))
+            };
+            for path in [
+                checkpoint.clone(),
+                checkpoint.with_extension("envelope.json"),
+                checkpoint.with_extension("sink.stage"),
+                checkpoint.with_extension("manifest.stage"),
+                checkpoint.with_extension("transaction.json"),
+                checkpoint.with_extension("marker.json"),
+            ] {
+                if watershed_wave1_lanes.is_some() {
+                    retain_validated_auxiliary_output(
+                        &mut outputs,
+                        path,
+                        "supplied_native_v4.restart_auxiliary",
+                    )?;
+                } else {
+                    retain_existing_auxiliary_path(
+                        &mut outputs,
+                        path,
+                        "supplied_native_v4.restart_auxiliary",
+                    )?;
+                }
             }
         }
         start_index = committed_index
             .checked_add(1)
             .ok_or_else(|| admission("supplied_native_v4.restart_custody"))?;
+        if watershed_wave1_lanes.is_some()
+            && stop_after_commit
+            && start_index.checked_add(1) == Some(input.lanes[0].days.len())
+        {
+            return Err(admission("supplied_native_v4.restart_final_stop"));
+        }
     }
     if watershed_wave1_lanes.is_some() {
         fs::create_dir_all(&erosion_dir).map_err(|source| HillslopeCliError::Io {
@@ -4847,14 +4881,16 @@ fn execute_v4_connected(
                         committed_sink_sha256: sha256_bytes_hex(&lane_body),
                         committed_day_manifest_sha256: pair_sha256.clone(),
                     };
-                    let native_midnight_bytes =
-                        frame
-                            .serialize_supplied_native_v3_checkpoint(lane, &context)
-                            .map_err(|source| {
-                                HillslopeCliError::SuppliedNativeGroundDirectRuntime { source }
-                            })?
-                            .as_bytes()
-                            .to_vec();
+                    let native_midnight_bytes = (if watershed_wave1_lanes.is_some() {
+                        frame.serialize_supplied_native_v3_composite_checkpoint(lane, &context)
+                    } else {
+                        frame.serialize_supplied_native_v3_checkpoint(lane, &context)
+                    })
+                    .map_err(
+                        |source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source },
+                    )?
+                    .as_bytes()
+                    .to_vec();
                     Ok(SuppliedNativeV5CheckpointLane {
                         binding: input.lanes[lane].binding.clone(),
                         hydraulics: input.lanes[lane].hydraulics.clone(),
@@ -8223,6 +8259,299 @@ mod tests {
         (run, manifest, checkpoint)
     }
 
+    fn four_day_native_wave1_fixture(label: &str) -> (PathBuf, PathBuf) {
+        const INPUTS: &str = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261221-native-watershed-handoff-001/inputs"
+        );
+        let root = test_dir(label);
+        copy_fixture_tree(Path::new(INPUTS), &root);
+        let run = root.join("hbp-comparison");
+        fs::copy(run.join("case.run"), run.join("native.run.toml")).expect("runfile alias");
+        for name in ["H1.hbp", "H1.hbp.creation-utc"] {
+            let _ = fs::remove_file(run.join(name));
+        }
+        let _ = fs::remove_dir_all(run.join("native-days/2026122101"));
+
+        let input_path = root.join("handoff-comparison/input.json");
+        let mut input: serde_json::Value =
+            serde_json::from_slice(&fs::read(&input_path).expect("fixture input")).expect("JSON");
+        for lane in input["lanes"].as_array_mut().expect("two lanes") {
+            let day_two = lane["days"][1].clone();
+            for day_index in 2_u64..4 {
+                let mut day = day_two.clone();
+                let date = format!("1990-05-{}", 9 + day_index);
+                let start = day_index * 86_400;
+                let interval_base = day_index * 24 + 1;
+                for identity in [&mut day["identity"]] {
+                    identity["day_ordinal"] = serde_json::json!(day_index);
+                    identity["utc_date"] = serde_json::json!(&date);
+                    identity["start_epoch_s"] = serde_json::json!(start);
+                    identity["end_epoch_s"] = serde_json::json!(start + 86_400);
+                    identity["day_interval_id"] = serde_json::json!(day_index + 1);
+                }
+                let identity = &mut day["wb14"]["identity"];
+                identity["day_ordinal"] = serde_json::json!(day_index);
+                identity["utc_date"] = serde_json::json!(&date);
+                identity["start_epoch_s"] = serde_json::json!(start);
+                identity["end_epoch_s"] = serde_json::json!(start + 86_400);
+                identity["day_interval_id"] = serde_json::json!(day_index + 1);
+                for (hour, request) in day["requests"]
+                    .as_array_mut()
+                    .expect("hourly requests")
+                    .iter_mut()
+                    .enumerate()
+                {
+                    request["interval_id"] = serde_json::json!(interval_base + hour as u64);
+                    request["start_epoch_s"] = serde_json::json!(start + hour as u64 * 3600);
+                }
+                for (hour, receipt) in day["rain_receipts"]
+                    .as_array_mut()
+                    .expect("hourly rain")
+                    .iter_mut()
+                    .enumerate()
+                {
+                    let interval = interval_base + hour as u64;
+                    receipt["receipt_id"] =
+                        serde_json::json!(format!("engineering-day-{day_index}-hour-{hour}"));
+                    receipt["utc_date"] = serde_json::json!(&date);
+                    receipt["day_ordinal"] = serde_json::json!(day_index);
+                    receipt["interval_id"] = serde_json::json!(interval);
+                    receipt["start_epoch_s"] = serde_json::json!(start + hour as u64 * 3600);
+                    receipt["end_epoch_s"] = serde_json::json!(start + (hour as u64 + 1) * 3600);
+                    receipt["receiver_lineage"] =
+                        serde_json::json!(format!("engineering-lineage-{interval}"));
+                }
+                lane["days"].as_array_mut().expect("lane days").push(day);
+            }
+        }
+        let input_bytes = serde_json::to_vec(&input).expect("four-day input JSON");
+        fs::write(&input_path, &input_bytes).expect("four-day fixture input");
+        let handoff_path = root.join("handoff-comparison/handoff.json");
+        let mut handoff: serde_json::Value =
+            serde_json::from_slice(&fs::read(&handoff_path).expect("fixture handoff"))
+                .expect("handoff JSON");
+        handoff["supplied_v4_sha256"] = serde_json::json!(super::sha256_bytes_hex(&input_bytes));
+        fs::write(
+            handoff_path,
+            serde_json::to_vec(&handoff).expect("four-day handoff JSON"),
+        )
+        .expect("four-day fixture handoff");
+        let receiver_path = root.join("receiver/receiver.json");
+        let mut receiver: serde_json::Value =
+            serde_json::from_slice(&fs::read(&receiver_path).expect("fixture receiver"))
+                .expect("receiver JSON");
+        receiver["native_handoff_descriptor_sha256"] = serde_json::json!(
+            super::sha256_file_hex(&root.join("handoff-comparison/handoff.json"))
+                .expect("four-day handoff digest")
+        );
+        receiver["end_utc_exclusive"] = serde_json::json!("1990-05-13T00:00:00Z");
+        let days = receiver["days"].as_array_mut().expect("receiver days");
+        for date in ["1990-05-11", "1990-05-12"] {
+            let mut day = days[1].clone();
+            day["date"] = serde_json::json!(date);
+            days.push(day);
+        }
+        fs::write(
+            receiver_path,
+            serde_json::to_vec(&receiver).expect("four-day receiver JSON"),
+        )
+        .expect("four-day fixture receiver");
+        (run, root.join("output/final.json"))
+    }
+
+    #[test]
+    fn supplied_v4_wave1_four_day_chained_restarts_match_full_history_without_replay() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let (full_run, full_manifest) =
+                    four_day_native_wave1_fixture("native-wave1-four-full");
+                execute_native(&full_run, full_manifest).expect("uninterrupted four-day run");
+                let full_daily = full_run.join("native-days/2026122101");
+
+                let (stopped_run, manifest) =
+                    four_day_native_wave1_fixture("native-wave1-four-stopped");
+                fs::copy(
+                    full_run.join("H1.hbp.creation-utc"),
+                    stopped_run.join("H1.hbp.creation-utc"),
+                )
+                .expect("share only creation-time receipt for HBP scientific parity");
+                let mut stop = native_argv(&stopped_run);
+                stop.push("--supplied-native-stop-after-commit".into());
+                reset_test_solver_invocations();
+                let mut checkpoint = execute_native_with_argv(&stopped_run, manifest.clone(), stop)
+                    .expect("stop after day one")
+                    .optional_outputs
+                    .remove(0);
+                assert_eq!(test_solver_invocations(), 1, "day one is committed once");
+                for committed_days in 1..=2 {
+                    let mut resume = native_argv(&stopped_run);
+                    resume.extend([
+                        "--supplied-native-resume".into(),
+                        checkpoint.display().to_string(),
+                        "--supplied-native-checkpoint-sha256".into(),
+                        super::sha256_file_hex(&checkpoint).expect("checkpoint digest"),
+                        "--supplied-native-stop-after-commit".into(),
+                    ]);
+                    reset_test_solver_invocations();
+                    checkpoint = execute_native_with_argv(&stopped_run, manifest.clone(), resume)
+                        .expect("advance one nonfinal day")
+                        .optional_outputs
+                        .into_iter()
+                        .find(|path| path.extension().is_some_and(|ext| ext == "json"))
+                        .expect("next checkpoint");
+                    assert_eq!(
+                        test_solver_invocations(),
+                        1,
+                        "resume does not replay committed days"
+                    );
+                    let composite: super::SuppliedNativeWave1CompositeCheckpoint =
+                        serde_json::from_slice(
+                            &fs::read(&checkpoint).expect("composite checkpoint"),
+                        )
+                        .expect("composite checkpoint JSON");
+                    let hydraulic: super::SuppliedNativeV5Checkpoint =
+                        serde_json::from_slice(&composite.hydraulic_v5)
+                            .expect("nested hydraulic V5 checkpoint");
+                    assert_eq!(hydraulic.version, 5);
+                    let prefix =
+                        openwepp_input_contract::parsers::hbp::parse_native_hbp_prefix_from_bytes(
+                            &composite.hbp_prefix,
+                            &stopped_run.join("H1.hbp"),
+                            openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+                        )
+                        .expect("authenticated HBP prefix");
+                    assert_eq!(prefix.days().len(), committed_days + 1);
+                    let terminal = prefix.days().last().expect("prefix terminal");
+                    for (lane, carry) in composite.carries.iter().enumerate() {
+                        assert_eq!(carry.rfcum_bits, terminal.state.rfcum_m[lane].to_bits());
+                        assert_eq!(carry.daydis_bits, terminal.state.daydis_day[lane].to_bits());
+                        assert_eq!(carry.ifrost, terminal.state.ifrost[lane] as u8);
+                        assert_eq!(
+                            carry.rill_width_bits,
+                            terminal.state.rill_width_m[lane].to_bits()
+                        );
+                    }
+                    assert!(
+                        stopped_run
+                            .join(format!(
+                                "native-days/2026122101/connected-pair/day-{}.json",
+                                committed_days + 1
+                            ))
+                            .is_file()
+                    );
+                }
+                let authentic_checkpoint = fs::read(&checkpoint).expect("K=3 checkpoint bytes");
+                for field in ["hbp_prefix", "erosion_day", "carries"] {
+                    let mut poisoned: serde_json::Value =
+                        serde_json::from_slice(&authentic_checkpoint).expect("checkpoint JSON");
+                    match field {
+                        "hbp_prefix" | "erosion_day" => {
+                            let byte = poisoned[field][0].as_u64().expect("payload byte");
+                            poisoned[field][0] = serde_json::json!(byte ^ 1);
+                        }
+                        "carries" => {
+                            let bits = poisoned[field][0]["rfcum_bits"]
+                                .as_u64()
+                                .expect("carry bits");
+                            poisoned[field][0]["rfcum_bits"] = serde_json::json!(bits ^ 1);
+                        }
+                        _ => unreachable!(),
+                    }
+                    let poisoned_bytes = serde_json::to_vec(&poisoned).expect("poison bytes");
+                    fs::write(&checkpoint, &poisoned_bytes).expect("write poison");
+                    let mut resume = native_argv(&stopped_run);
+                    resume.extend([
+                        "--supplied-native-resume".into(),
+                        checkpoint.display().to_string(),
+                        "--supplied-native-checkpoint-sha256".into(),
+                        super::sha256_bytes_hex(&poisoned_bytes),
+                    ]);
+                    reset_test_solver_invocations();
+                    reset_actual_solver_entry_counts();
+                    assert!(
+                        execute_native_with_argv(&stopped_run, manifest.clone(), resume).is_err()
+                    );
+                    assert_eq!(test_solver_invocations(), 0, "{field} poison has no replay");
+                    assert_no_actual_entries("composite checkpoint mutation refusal");
+                    fs::write(&checkpoint, &authentic_checkpoint).expect("restore checkpoint");
+                }
+                let mut final_stop = native_argv(&stopped_run);
+                final_stop.extend([
+                    "--supplied-native-resume".into(),
+                    checkpoint.display().to_string(),
+                    "--supplied-native-checkpoint-sha256".into(),
+                    super::sha256_file_hex(&checkpoint).expect("checkpoint digest"),
+                    "--supplied-native-stop-after-commit".into(),
+                ]);
+                reset_test_solver_invocations();
+                reset_actual_solver_entry_counts();
+                assert!(
+                    execute_native_with_argv(&stopped_run, manifest.clone(), final_stop).is_err()
+                );
+                assert_eq!(
+                    test_solver_invocations(),
+                    0,
+                    "terminal stop rejects before replay"
+                );
+                assert_no_actual_entries("terminal stop refusal");
+
+                let mut final_resume = native_argv(&stopped_run);
+                final_resume.extend([
+                    "--supplied-native-resume".into(),
+                    checkpoint.display().to_string(),
+                    "--supplied-native-checkpoint-sha256".into(),
+                    super::sha256_file_hex(&checkpoint).expect("checkpoint digest"),
+                ]);
+                reset_test_solver_invocations();
+                let terminal_report =
+                    execute_native_with_argv(&stopped_run, manifest, final_resume)
+                        .expect("resume terminal day");
+                assert_eq!(
+                    test_solver_invocations(),
+                    1,
+                    "terminal resume executes only terminal day"
+                );
+                let manifest = terminal_report.manifest_path;
+                fs::remove_file(&manifest).expect("remove only final manifest");
+                reset_test_solver_invocations();
+                reset_actual_solver_entry_counts();
+                execute_native(&stopped_run, manifest).expect("ordinary four-day manifest retry");
+                assert_eq!(
+                    test_solver_invocations(),
+                    0,
+                    "ordinary retry reuses every authenticated day"
+                );
+                assert_no_actual_entries("ordinary four-day manifest retry");
+                let stopped_daily = stopped_run.join("native-days/2026122101");
+                assert_eq!(
+                    fs::read(full_run.join("H1.hbp")).expect("full HBP"),
+                    fs::read(stopped_run.join("H1.hbp")).expect("resumed HBP"),
+                    "HBP scientific bytes match when only the creation receipt is normalized"
+                );
+                for relative in [
+                    "connected-pair/day-1.json",
+                    "connected-pair/day-2.json",
+                    "connected-pair/day-3.json",
+                    "connected-pair/day-4.json",
+                    "native-wave1-erosion/day-1.json",
+                    "native-wave1-erosion/day-2.json",
+                    "native-wave1-erosion/day-3.json",
+                    "native-wave1-erosion/day-4.json",
+                ] {
+                    assert_eq!(
+                        fs::read(full_daily.join(relative)).expect("full bytes"),
+                        fs::read(stopped_daily.join(relative)).expect("resumed bytes"),
+                        "exact continuation for {relative}"
+                    );
+                }
+            })
+            .expect("four-day worker")
+            .join()
+            .expect("four-day worker join");
+    }
+
     #[test]
     fn supplied_v4_explicit_resume_rejects_capsule_absent_terminal_orphans_before_solver() {
         std::thread::Builder::new()
@@ -8234,6 +8563,7 @@ mod tests {
                 let orphans = [
                     daily.join("native-wave1-composite/final-native-hbp.stage"),
                     daily.join("native-wave1-composite/final-native-capsule.marker.json"),
+                    daily.join("connected-pair/day-2.json"),
                     daily.join("native-wave1-erosion/day-2.json"),
                     run.join("H1.hbp"),
                 ];
@@ -8257,6 +8587,17 @@ mod tests {
                     assert_no_actual_entries("explicit-resume orphan refusal");
                     fs::remove_file(orphan).expect("remove orphan");
                 }
+                let capsule = daily.join("native-wave1-composite/final-native-capsule.json");
+                fs::write(&capsule, b"corrupt terminal capsule").expect("corrupt capsule");
+                reset_actual_solver_entry_counts();
+                let error = execute_native_with_argv(&run, manifest, resume)
+                    .expect_err("explicit resume rejects regular corrupt terminal capsule");
+                assert!(
+                    error
+                        .to_string()
+                        .contains("supplied_native_v4.composite.final_retry")
+                );
+                assert_no_actual_entries("explicit-resume corrupt capsule refusal");
             })
             .expect("worker")
             .join()

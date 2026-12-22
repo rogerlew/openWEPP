@@ -1,0 +1,42 @@
+{
+  "audit": "independent-reproduction-comparator-v2",
+  "errors": [
+    "event: local output checksum invalid: /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101/connected-pair/day-1.json",
+    "event: local output checksum invalid: /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101/connected-pair/day-2.json",
+    "control: local output checksum invalid: /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days/2026122001/connected-pair/day-1.json",
+    "control: local output checksum invalid: /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days/2026122001/connected-pair/day-2.json",
+    "control: missing public loss_pw0.out.parquet"
+  ],
+  "note": "build records are locally validated then recorded, not byte-compared; cross-run equality is limited to inputs, daily science, normalized HBP and public outputs",
+  "provenance_records": {
+    "control": [
+      {
+        "additional_source_files": "<absent>",
+        "patch_sha256": "3433694987fff1cf0e896ef0645712e1ce61fbb0ffd25bb8cba35d0bec692f4a",
+        "source_files": "<absent>",
+        "source_record_sha256": "7703ed052ebf278c90dfd27b60df64f6968d069ea6210a6542fed01532e8ca48"
+      },
+      {
+        "additional_source_files": "<absent>",
+        "patch_sha256": "3433694987fff1cf0e896ef0645712e1ce61fbb0ffd25bb8cba35d0bec692f4a",
+        "source_files": "<absent>",
+        "source_record_sha256": "7703ed052ebf278c90dfd27b60df64f6968d069ea6210a6542fed01532e8ca48"
+      }
+    ],
+    "event": [
+      {
+        "additional_source_files": "<absent>",
+        "patch_sha256": "3433694987fff1cf0e896ef0645712e1ce61fbb0ffd25bb8cba35d0bec692f4a",
+        "source_files": "<absent>",
+        "source_record_sha256": "7703ed052ebf278c90dfd27b60df64f6968d069ea6210a6542fed01532e8ca48"
+      },
+      {
+        "additional_source_files": "<absent>",
+        "patch_sha256": "3433694987fff1cf0e896ef0645712e1ce61fbb0ffd25bb8cba35d0bec692f4a",
+        "source_files": "<absent>",
+        "source_record_sha256": "7703ed052ebf278c90dfd27b60df64f6968d069ea6210a6542fed01532e8ca48"
+      }
+    ]
+  },
+  "status": "FAIL"
+}

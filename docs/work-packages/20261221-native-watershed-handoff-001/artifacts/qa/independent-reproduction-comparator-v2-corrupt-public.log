@@ -1,0 +1,10 @@
+{
+  "status": "FAIL",
+  "errors": [
+    "event: local output checksum invalid: /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101/connected-pair/day-1.json",
+    "event: local output checksum invalid: /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101/connected-pair/day-2.json",
+    "control: local output checksum invalid: /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days/2026122001/connected-pair/day-1.json",
+    "control: local output checksum invalid: /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days/2026122001/connected-pair/day-2.json",
+    "control: missing public loss_pw0.out.parquet"
+  ]
+}

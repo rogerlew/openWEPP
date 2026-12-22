@@ -1,0 +1,7 @@
+{
+  "status": "FAIL",
+  "errors": [
+    "event: invalid output checksum native_erosion_day_1",
+    "event: native-wave1-erosion/day-1.json bytes differ"
+  ]
+}

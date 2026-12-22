@@ -1,0 +1,44 @@
+{
+  "audit": "independent-reproduction-comparator-v2",
+  "errors": [],
+  "note": "build records are locally validated then recorded, not byte-compared; cross-run equality is limited to inputs, daily science, normalized HBP and public outputs",
+  "provenance_records": {
+    "control": [
+      {
+        "additional_source_files": "<absent>",
+        "patch_sha256": "3433694987fff1cf0e896ef0645712e1ce61fbb0ffd25bb8cba35d0bec692f4a",
+        "source_files": "<absent>",
+        "source_record_sha256": "7703ed052ebf278c90dfd27b60df64f6968d069ea6210a6542fed01532e8ca48"
+      },
+      {
+        "additional_source_files": [
+          "docs/work-packages/evidence-only.json"
+        ],
+        "patch_sha256": "3433694987fff1cf0e896ef0645712e1ce61fbb0ffd25bb8cba35d0bec692f4a",
+        "source_files": [
+          "crates/openwepp-runner/src/example.rs"
+        ],
+        "source_record_sha256": "7703ed052ebf278c90dfd27b60df64f6968d069ea6210a6542fed01532e8ca48"
+      }
+    ],
+    "event": [
+      {
+        "additional_source_files": "<absent>",
+        "patch_sha256": "3433694987fff1cf0e896ef0645712e1ce61fbb0ffd25bb8cba35d0bec692f4a",
+        "source_files": "<absent>",
+        "source_record_sha256": "7703ed052ebf278c90dfd27b60df64f6968d069ea6210a6542fed01532e8ca48"
+      },
+      {
+        "additional_source_files": [
+          "docs/work-packages/evidence-only.json"
+        ],
+        "patch_sha256": "3433694987fff1cf0e896ef0645712e1ce61fbb0ffd25bb8cba35d0bec692f4a",
+        "source_files": [
+          "crates/openwepp-runner/src/example.rs"
+        ],
+        "source_record_sha256": "7703ed052ebf278c90dfd27b60df64f6968d069ea6210a6542fed01532e8ca48"
+      }
+    ]
+  },
+  "status": "PASS"
+}

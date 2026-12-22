@@ -1,0 +1,30 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-composite04
+  scratch: /tmp/openwepp-roger-nwh-composite04
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error[E0499]: cannot borrow `day` as mutable more than once at a time
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8250:61
+     |
+8250 |                 for identity in [&mut day["identity"], &mut day["wb14"]["identity"]] {
+     |                                 ----------------------------^^^---------------------
+     |                                 |     |                     |
+     |                                 |     |                     second mutable borrow occurs here
+     |                                 |     first mutable borrow occurs here
+     |                                 first borrow later used here
+     |
+help: try adding a local storing this...
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8250:64
+     |
+8250 |                 for identity in [&mut day["identity"], &mut day["wb14"]["identity"]] {
+     |                                                                ^^^^^^^^
+help: ...and then using that local here
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8250:33
+     |
+8250 |                 for identity in [&mut day["identity"], &mut day["wb14"]["identity"]] {
+     |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0499`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

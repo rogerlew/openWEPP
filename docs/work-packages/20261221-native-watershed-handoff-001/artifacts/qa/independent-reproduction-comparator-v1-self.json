@@ -1,0 +1,8 @@
+{
+  "audit": "independent-reproduction-comparator-v1",
+  "errors": [],
+  "fresh": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01",
+  "protocol": "both arms; nonempty daily bytes; HBP UTC-only normalization; public parquet schema/rows/nulls; manifest/build/input/output joins; signed delta",
+  "qualified": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01",
+  "status": "PASS"
+}

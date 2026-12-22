@@ -1,0 +1,6 @@
+{
+  "status": "FAIL",
+  "errors": [
+    "control: missing required public loss_pw0.out.parquet"
+  ]
+}
