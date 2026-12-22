@@ -757,17 +757,15 @@ fn payload_validator_header_guards_are_typed() {
         "payload and directory key mismatch",
     );
 
-    // SC-INFILE-HBP-001 v0.2.0: payload minor 1 is now SUPPORTED (the
-    // ADR-0036 hourly extension), so the unsupported-minor guard probes
-    // the new boundary (minor 2) — a newer payload is still rejected
-    // loudly, never silently mis-parsed.
+    // Minor 2 is the closed native profile.  A legacy minor-0 file claiming
+    // it is a newer per-payload minor and must reject at the schema guard.
     let mut bytes = build_schema1_fixture(1);
     mutate_schema1_payload(&mut bytes, |payload| {
         put_u16_at(payload, 11, 2);
     });
     assert_layout_format_error(
         &bytes,
-        HbpFormatErrorCode::HbpE013,
+        HbpFormatErrorCode::HbpE004,
         "unsupported payload minor",
     );
 
@@ -901,11 +899,10 @@ fn layout_header_control_fields_fail_closed_with_specific_codes() {
         "unsupported schema major",
     );
 
-    // SC-INFILE-HBP-001 v0.2.0: header minor 1 is now supported (the
-    // ADR-0036 hourly extension); the unsupported-minor guards probe the
-    // new boundary (minor 2).
+    // Minor 2 is the closed native profile.  Probe the first unsupported
+    // schema-1 minor; version validation precedes CRC validation.
     let mut bytes = build_schema1_fixture(1);
-    put_u16_at(&mut bytes, 10, 2);
+    put_u16_at(&mut bytes, 10, 3);
     assert_layout_format_error(
         &bytes,
         HbpFormatErrorCode::HbpE004,

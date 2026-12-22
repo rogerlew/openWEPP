@@ -354,7 +354,7 @@ fn parse_state_registry(cursor: &mut Cursor<'_>, native: bool) -> Result<(), Hbp
     }
 
     if native {
-        validate_native_required_state_ids(registry_state_ids)
+        validate_native_required_state_ids(&registry_state_ids)
     } else {
         validate_required_state_ids(registry_state_ids)
     }
@@ -393,7 +393,7 @@ fn validate_native_registry_entry(entry: &RegistryEntry) -> Result<(), HbpParseE
     Ok(())
 }
 
-fn validate_native_required_state_ids(ids: Vec<u16>) -> Result<(), HbpParseError> {
+fn validate_native_required_state_ids(ids: &[u16]) -> Result<(), HbpParseError> {
     const REQUIRED: [u16; 8] = [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007];
     if ids.len() != REQUIRED.len() || ids != REQUIRED {
         return Err(format_violation(

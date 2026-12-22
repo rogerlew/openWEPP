@@ -1,0 +1,1 @@
+tools/dev/heavy cargo clippy -p openwepp-input-contract --all-targets -- -D warnings 

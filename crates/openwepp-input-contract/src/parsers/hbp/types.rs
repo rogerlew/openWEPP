@@ -366,7 +366,7 @@ pub struct NativeHeaderProvenance {
 #[derive(Debug, Clone, PartialEq)]
 pub enum HbpDayRecord {
     Legacy(HbpLatestEventState),
-    Native(HbpNativeDay),
+    Native(Box<HbpNativeDay>),
 }
 
 #[derive(Debug, Clone, PartialEq)]

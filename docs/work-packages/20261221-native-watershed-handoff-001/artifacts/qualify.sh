@@ -76,8 +76,7 @@ check() {
 }
 custody_driver=docs/work-packages/20261221-native-watershed-handoff-001/artifacts/build-record.py
 check source-identity-before .venv/bin/python "$custody_driver" capture "$out/source-identity.before.json"
-# At the fixed-budget HOLD boundary, prioritize broad critical correctness.
-# Every other selected check remains below and retains its dispatch guard.
+# Keep the critical workspace regression on the same frozen source as the focused checks.
 check full tools/dev/heavy cargo nextest run --workspace --profile full --no-fail-fast --status-level fail
 # Preserve exact raw logs and patch context, including their original spaces.
 check whitespace git diff --check "$base" -- . ':(exclude)docs/work-packages/20261221-native-watershed-handoff-001/artifacts'
@@ -94,6 +93,7 @@ check format cargo fmt --all -- --check
 check lint tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings
 check docs tools/dev/heavy cargo test --workspace --doc --locked
 check auth11 tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract --status-level fail
+check phase-witness tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -E 'test(capacity_event_enters_active_state_and_drains_remaining_hour) | test(sc46_physical) | test(accepted_fine_pairs) | test(v12_warm_second_half_crossing_retains_the_first_fine_prefix) | test(cold_capacity_root_then_real_solid_overflow_keeps_prefix_chronology_and_public_rollback) | test(coarse_only_solid_overflow_retries_without_committing_scratch)' --status-level pass --no-capture
 check constitutive tools/dev/heavy cargo nextest run --test land_surface_energy_balance_authority_contract --test joint_native_enthalpy_authority_contract --test snow_terminal_enthalpy_event_numerics_contract --status-level fail
 check consumers tools/dev/heavy cargo nextest run --test cli01_runner_hillslope_integration --test cli03_runner_contract_derived_tests --test infile_hbp_parser_contract --test wshedw5_typed_watershed_runtime_contract --test mofe01_inter_ofe_route_contract --status-level fail
 check dependencies tools/dev/heavy cargo deny check

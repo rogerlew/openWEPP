@@ -1,0 +1,129 @@
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-landuse-migrate)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+error: this function has too many lines (105/100)
+  --> crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs:86:5
+   |
+86 | /     fn run_direct_interval_channel_node(
+87 | |         input: &DirectWatershedKernelInput<'_>,
+88 | |         context: &Ws11DirectChannelContext<'_>,
+89 | |     ) -> Result<DirectWatershedKernelOutput, Ws10GuardError> {
+   | |____________________________________________________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+   = note: `-D clippy::too-many-lines` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: equal expressions as operands to `-`
+   --> crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs:222:336
+    |
+222 | ...smission_loss_m3: 0.0, closure_residual_m3: external_volume_m3 - external_volume_m3 };
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#eq_op
+    = note: `-D clippy::eq-op` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::eq_op)]`
+
+error: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs:429:17
+    |
+429 |                 values.len() as f64,
+    |                 ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+    = note: `-D clippy::cast-precision-loss` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_precision_loss)]`
+
+error: docs for function returning `Result` missing `# Errors` section
+   --> crates/openwepp-watershed-orchestrator/src/lib_mod/network_frame.rs:165:5
+    |
+165 | /     pub fn admitted(
+166 | |         profile_digest: String,
+167 | |         channel_id: u32,
+168 | |         date: String,
+...   |
+177 | |         channel_bed_area_m2: f64,
+178 | |     ) -> Result<Self, WatershedNetworkFrameError> {
+    | |_________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#missing_errors_doc
+    = note: `-D clippy::missing-errors-doc` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::missing_errors_doc)]`
+
+error: docs for function returning `Result` missing `# Errors` section
+   --> crates/openwepp-watershed-orchestrator/src/lib_mod/network_frame.rs:663:5
+    |
+663 | /     pub fn bind_native_impermeable_receiver_day(
+664 | |         &mut self,
+665 | |         authority: NativeImpermeableReceiverDay,
+666 | |     ) -> Result<(), WatershedNetworkFrameError> {
+    | |_______________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#missing_errors_doc
+
+error: could not compile `openwepp-watershed-orchestrator` (lib) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly_tests.rs:91:9
+   |
+91 |         assert_eq!(receipt.pre_routing_runoff_volume_m3, 3.5);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+   = note: `-D clippy::float-cmp` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: could not compile `openwepp-watershed-orchestrator` (lib test) due to 6 previous errors
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:5116:30
+     |
+5116 |         let expected_end_s = (committed_count as f64) * 86_400.0;
+     |                              ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+     = note: `-D clippy::cast-precision-loss` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::cast_precision_loss)]`
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:5193:483
+     |
+5193 | ...cked_mul(24) || restored.last_end_time_s() != Some((committed_count as f64) * 86_400.0) || restored.consumed_interval_ids() != ...
+     |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: using `clone` on type `DirectResiduePartitionState` which implements the `Copy` trait
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2865:36
+     |
+2865 |                 residue_partition: day_frame.residue_partition.clone(),
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try removing the `clone` call: `day_frame.residue_partition`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#clone_on_copy
+     = note: `-D clippy::clone-on-copy` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::clone_on_copy)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 3 previous errors
+error: unused `self` argument
+    --> crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs:2075:17
+     |
+2075 |         fn take(&self) -> Vec<[bool; 2]> {
+     |                 ^^^^^
+     |
+     = help: consider refactoring to an associated function
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unused_self
+     = note: `-D clippy::unused-self` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unused_self)]`
+
+error: this function has too many lines (187/100)
+     --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10870:5
+      |
+10870 |     fn capacity_event_enters_active_state_and_drains_remaining_hour() {
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |
+      = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+      = note: `-D clippy::too-many-lines` implied by `-D warnings`
+      = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 5 previous errors

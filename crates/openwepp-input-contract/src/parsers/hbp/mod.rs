@@ -45,6 +45,7 @@ pub use types::{
     NativeSource, NativeStateSnapshot, ValidatedNativeHbpPrefix,
 };
 
+#[allow(clippy::float_cmp)] // Native context geometry and common width are exact custody values.
 pub(super) fn parse_native_context(value: &str) -> Result<NativeContext, HbpParseError> {
     let mut context: NativeContext = serde_json::from_str(value)
         .map_err(|_| format_violation(HbpFormatErrorCode::HbpE017, "native context"))?;
@@ -181,8 +182,12 @@ pub(super) fn parse_native_context(value: &str) -> Result<NativeContext, HbpPars
                 || lane.width_m <= 0.0
                 || !lane.binding.area_m2.is_finite()
                 || lane.binding.area_m2 <= 0.0
+                // Exact geometry equality is part of the canonical native
+                // context representation; tolerance would accept altered
+                // custody bytes.
                 || lane.length_m * lane.width_m != lane.binding.area_m2
         })
+        // The paired lanes carry one authenticated common width exactly.
         || context.lanes[0].width_m != context.lanes[1].width_m
         || context.lanes[0].layer_count != context.lanes[1].layer_count
     {
@@ -737,7 +742,7 @@ mod native_context_tests {
             epoch_utc: "1990-05-09T00:00:00Z".into(),
         };
         let source = |uri: String| NativeSource {
-            source_uri: uri.into(),
+            source_uri: uri,
             sha256: digest.clone(),
         };
         let lane = |id, area| NativeLaneContext {
@@ -790,7 +795,7 @@ mod native_context_tests {
 
     #[test]
     fn native_context_local_f64_decode_preserves_shortest_roundtrip() {
-        let value = 51.248178375505404_f64;
+        let value = 51.248_178_375_505_404_f64;
         let bytes = serde_json::to_string(&context(value)).expect("context JSON");
         let parsed = parse_native_context(&bytes).expect("local context parse");
         assert_eq!(parsed.lanes[0].length_m.to_bits(), value.to_bits());
@@ -802,7 +807,7 @@ mod native_context_tests {
 
     #[test]
     fn native_context_raw_number_decode_is_structural_not_string_scanning() {
-        let value = 51.248178375505404_f64;
+        let value = 51.248_178_375_505_404_f64;
         let mut context = context(value);
         context.lanes[0].binding.source_id = r#"literal \"length_m\":1e999"#.into();
         context.expected_days[0].upper.source_id = context.lanes[0].binding.source_id.clone();

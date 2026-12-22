@@ -2341,3 +2341,39 @@ Use artifacts/parser-matrix-07. At 1.92 h added elapsed, stay with the
 adopted corrections and the remaining 6.08 h planning allowance. The two
 parser tests are the last known failures from the prior broad run. Other
 coverage, lint, qualification and publication obligations remain open.
+
+### 02:50 UTC — second hourly review
+
+Independent /root/correctness verified 247d06850 against the captured
+focused-14 hash and 4516c1211 against the recorded 18 passing focused tests
+and actual cold endpoint. Both accepted transport halves, excluded rejected
+and localized paths, trace-off parity and rollback are covered. The phase
+run did not capture prebuild per-file digests, so use it as focused evidence
+only. Retain the same filters with source hashes during frozen qualification.
+No unobserved wait exclusions. Added elapsed 1.98 h, planning remainder
+6.02 h. Keep planned scope and three-hour qualification reserve. HBP writer
+is active. Follow with classification and shared selected-IC normalization,
+parsed negative zero, public same-year loss, strict lint and exact review.
+
+### 02:56 UTC — parser focused results and remaining edges
+
+Use principal [raw verification](artifacts/parser-matrix-07/raw-run.sh)
+under the [recorded environment](artifacts/parser-matrix-07/commands.txt).
+The initial wrong integration target and intermediate signature mismatch are
+worker-reported only. [HBP integration](artifacts/parser-matrix-07/hbp-integration.raw)
+passed 26/26 including both former failures, [conversion](artifacts/parser-matrix-07/conversion.raw)
+passed the real cut08 refusal file roundtrip, strict input Clippy passed.
+The new native day variant is boxed. Intentional exact comparisons remain.
+[Workspace lint](artifacts/parser-matrix-07/clippy-workspace.raw) remains
+blocked at hillside and watershed orchestrator diagnostics. Fix casts with
+checked bounds, preserve physical closure and run strict lint to completion.
+
+Next sole writer /root/wave1_edges owns the shared checked selected-IC
+width routine in runtime_inputs/01_management.rs and actual runner use
+with day-one and day-two evidence, upper/lower error classification and
+tests, chnk positive-zero enforcement and public two-day same-calendar
+loss readback in the watershed writer. Add the SED and NATIVEPARAM
+bindings to management alongside the existing PLANT coverage. 178 entries
+and ten gate definitions validate. Keep the original 37-file fixture and
+actual release receiver mutation in verification. Capture source identities
+and typed focused results in artifacts/wave1-edges-08. No default changes.

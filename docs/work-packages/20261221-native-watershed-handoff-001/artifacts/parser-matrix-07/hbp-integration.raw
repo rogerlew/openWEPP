@@ -1,0 +1,32 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+────────────
+ Nextest run ID b96b86d6-4566-4564-b5a3-6846340c16fa with nextest profile: default
+    Starting 26 tests across 1 binary
+        PASS [   0.004s] ( 1/26) openwepp::infile_hbp_parser_contract bad_magic_maps_to_hbp_e_002
+        PASS [   0.004s] ( 2/26) openwepp::infile_hbp_parser_contract expected_hillslope_id_mismatch_maps_to_hbp_e_014
+        PASS [   0.004s] ( 3/26) openwepp::infile_hbp_parser_contract latest_event_state_represents_non_runoff_subevent_payload
+        PASS [   0.004s] ( 4/26) openwepp::infile_hbp_parser_contract header_truncation_maps_to_hbp_e_013
+        PASS [   0.005s] ( 5/26) openwepp::infile_hbp_parser_contract footer_corruption_maps_to_hbp_e_012
+        PASS [   0.006s] ( 6/26) openwepp::infile_hbp_parser_contract forbidden_pass_suffix_is_rejected
+        PASS [   0.007s] ( 7/26) openwepp::infile_hbp_parser_contract latest_event_state_represents_no_event_without_synthesizing_event_payload
+        PASS [   0.003s] ( 8/26) openwepp::infile_hbp_parser_contract parser_and_bridge_share_hbp_w_001_warning_id
+        PASS [   0.004s] ( 9/26) openwepp::infile_hbp_parser_contract non_enoent_open_error_is_typed_hbp_e_000
+        PASS [   0.005s] (10/26) openwepp::infile_hbp_parser_contract legacy_pass_dat_input_is_rejected
+        PASS [   0.006s] (11/26) openwepp::infile_hbp_parser_contract layout_registry_guards_reject_duplicate_mismatch_and_missing_required_ids
+        PASS [   0.004s] (12/26) openwepp::infile_hbp_parser_contract parser_rejects_legacy_path_while_bridge_compatibility_warning_remains
+        PASS [   0.003s] (13/26) openwepp::infile_hbp_parser_contract required_state_registry_ids_are_covered_by_fixture_schema
+        PASS [   0.005s] (14/26) openwepp::infile_hbp_parser_contract payload_validator_header_guards_are_typed
+        PASS [   0.006s] (15/26) openwepp::infile_hbp_parser_contract payload_validator_state_snapshot_guards_are_typed
+        PASS [   0.004s] (16/26) openwepp::infile_hbp_parser_contract strict_mode_rejects_pass_dat_input_name
+        PASS [   0.010s] (17/26) openwepp::infile_hbp_parser_contract schema1_directory_and_footer_layout_guards_are_typed
+        PASS [   0.004s] (18/26) openwepp::infile_hbp_parser_contract strict_policy_rejects_legacy_forms_across_parser_and_bridge
+        PASS [   0.006s] (19/26) openwepp::infile_hbp_parser_contract strict_schema1_parse_succeeds_with_expected_hillslope_id
+        PASS [   0.063s] (20/26) openwepp::infile_hbp_parser_contract layout_cursor_truncation_guards_report_typed_contexts
+        PASS [   0.062s] (21/26) openwepp::infile_hbp_parser_contract layout_dimension_metadata_and_year_table_guards_are_typed
+        PASS [   0.064s] (22/26) openwepp::infile_hbp_parser_contract layout_header_control_fields_fail_closed_with_specific_codes
+        PASS [   0.087s] (23/26) openwepp::infile_hbp_parser_contract payload_validator_crc_and_schema2_raw_payload_crc_guards_are_typed
+        PASS [   0.110s] (24/26) openwepp::infile_hbp_parser_contract strict_schema2_parse_succeeds
+        PASS [   0.338s] (25/26) openwepp::infile_hbp_parser_contract schema2_block_table_and_footer_layout_guards_are_typed
+        PASS [   0.797s] (26/26) openwepp::infile_hbp_parser_contract schema2_checksum_raw_block_and_day_slice_guards_are_typed
+────────────
+     Summary [   0.811s] 26 tests run: 26 passed, 0 skipped

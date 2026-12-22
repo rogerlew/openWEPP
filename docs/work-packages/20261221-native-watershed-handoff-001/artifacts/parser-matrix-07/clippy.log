@@ -1,0 +1,9 @@
+Ran: cargo clippy -p openwepp-input-contract --all-targets -- -D warnings
+Result: PASS (exit 0).
+
+The prior strict diagnostics in HBP files were resolved without blanket allows:
+- unreadable f64 literals separated;
+- native required-ID validator borrows its slice;
+- physical closure arguments are typed in a borrowed structure;
+- only exact wire/custody float comparisons have local documented allows;
+- HbpDayRecord::Native is boxed.

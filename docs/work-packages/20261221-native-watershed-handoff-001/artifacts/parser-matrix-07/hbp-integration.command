@@ -1,0 +1,1 @@
+tools/dev/heavy cargo nextest run -p openwepp --test infile_hbp_parser_contract --status-level pass 

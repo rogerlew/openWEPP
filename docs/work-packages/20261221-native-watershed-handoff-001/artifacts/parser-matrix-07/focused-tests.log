@@ -1,0 +1,14 @@
+Ran: cargo nextest run -p openwepp --test infile_hbp_parser_contract
+Result: PASS, 26 tests run / 26 passed.
+
+Ran: cargo nextest run -p openwepp-runner retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+Result: PASS, 1 test run / 1 passed (489 filtered).
+
+The runner test anchors the retained actual cut08 control:
+receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/H1.hbp
+SHA-256: f6573b6f8e4c8facba11d0772b91e2de7e38ee0fce5b399dd20b3aa8d694376a
+
+It verifies the public complete-history versus private-prefix boundary, has the
+production writer refuse empty input, has the parser reject extra/nonleading/
+reordered candidates, rebuilds the retained bytes exactly through native_hbp_day_from_validated,
+and compares every retained scientific f64 family by to_bits().

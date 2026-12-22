@@ -1,0 +1,27 @@
+Source base: 4516c12118d03e054c0780b4f89a0b2356f038b2
+Environment prefix (every Cargo command):
+OPENWEPP_TASK_ID=nwh-parser07 tools/dev/develop env TMPDIR=/home/roger/owh7 CARGO_TARGET_DIR=/tmp/nwh-target-20261221
+
+Initial focused integration invocation (incorrect package target; retained as first command failure):
+cargo nextest run -p openwepp-input-contract --test infile_hbp_parser_contract
+exit 101: test target belongs to package openwepp.
+
+Focused integration command:
+cargo nextest run -p openwepp --test infile_hbp_parser_contract
+exit 0; 26 tests passed.
+
+Focused retained-control conversion/matrix command:
+cargo nextest run -p openwepp-runner retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+exit 0; 1 test passed, 489 filtered.
+
+Strict HBP-crate lint command:
+cargo clippy -p openwepp-input-contract --all-targets -- -D warnings
+exit 0.
+
+Formatting command:
+cargo fmt --all -- --check
+exit 0 after formatting.
+
+Terminal diff command:
+git diff --check
+exit 0.

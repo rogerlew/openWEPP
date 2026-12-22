@@ -7726,6 +7726,258 @@ mod tests {
     use std::collections::BTreeMap;
 
     #[test]
+    fn retained_cut08_control_native_hbp_roundtrips_through_production_conversion() {
+        const CONTROL: &[u8] = include_bytes!(
+            "../../../../docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/H1.hbp"
+        );
+        assert_eq!(
+            format!("{:x}", sha2::Sha256::digest(CONTROL)),
+            "f6573b6f8e4c8facba11d0772b91e2de7e38ee0fce5b399dd20b3aa8d694376a",
+            "the cut08 refusal control is retained exactly"
+        );
+        let source = Path::new("H1.hbp");
+        let history = openwepp_input_contract::parsers::hbp::parse_native_hbp_history_from_bytes(
+            CONTROL,
+            source,
+            openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+        )
+        .expect("retained cut08 control parses as complete history");
+        assert!(
+            history
+                .days
+                .iter()
+                .any(|day| !day.refusal_receipts.is_empty()),
+            "this control exercises real refusal operands"
+        );
+        let native_context = serde_json::to_string(&history.context).expect("canonical context");
+        let producer_binary_sha256 = history
+            .provenance
+            .producer_label
+            .strip_prefix("sha256:")
+            .expect("producer label digest")
+            .to_owned();
+        let input = super::super::NativeHbpInput {
+            hillslope_id: history.hillslope_id,
+            calendar_year: history.days[0].calendar_year,
+            descriptor_sha256: history.provenance.descriptor_sha256,
+            native_context,
+            producer_binary_sha256,
+            created_utc: history.provenance.created_utc.clone(),
+            particle_diameter_m: history
+                .particle_diameter_m
+                .as_slice()
+                .try_into()
+                .expect("five native particle diameters"),
+            days: history
+                .days
+                .iter()
+                .map(super::native_hbp_day_from_validated)
+                .collect::<Result<Vec<_>, _>>()
+                .expect("production native day conversion"),
+        };
+        let rebuilt =
+            super::super::build_native_watershed_hbp(&input).expect("production native HBP writer");
+        assert_eq!(
+            rebuilt, CONTROL,
+            "retained metadata rebuild is byte-identical"
+        );
+        let reparsed = openwepp_input_contract::parsers::hbp::parse_native_hbp_history_from_bytes(
+            &rebuilt,
+            source,
+            openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+        )
+        .expect("rebuilt complete history parses");
+        let parse_prefix = |bytes: &[u8]| {
+            openwepp_input_contract::parsers::hbp::parse_native_hbp_prefix_from_bytes(
+                bytes,
+                source,
+                openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+            )
+        };
+        assert_eq!(
+            parse_prefix(CONTROL)
+                .expect("complete history is a valid private prefix")
+                .days()
+                .len(),
+            history.days.len()
+        );
+        let mut leading = input.clone();
+        leading.days.truncate(1);
+        let leading = super::super::build_native_watershed_hbp(&leading)
+            .expect("production builder retains a leading prefix");
+        assert_eq!(
+            parse_prefix(&leading).expect("leading prefix").days().len(),
+            1
+        );
+        let incomplete =
+            openwepp_input_contract::parsers::hbp::parse_native_hbp_history_from_bytes(
+                &leading,
+                source,
+                openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+            )
+            .expect_err("ordinary history admission refuses a private prefix");
+        assert_eq!(incomplete.contract_error_id(), "HBP-E-022");
+        let mut empty = input.clone();
+        empty.days.clear();
+        assert!(
+            super::super::build_native_watershed_hbp(&empty).is_err(),
+            "production writer refuses an empty prefix"
+        );
+        let mut extra = input.clone();
+        extra.days.push(extra.days[0].clone());
+        let extra = super::super::build_native_watershed_hbp(&extra)
+            .expect("production builder emits the attempted extra prefix");
+        assert!(parse_prefix(&extra).is_err(), "extra prefix day rejects");
+        let mut nonleading = input.clone();
+        nonleading.days = vec![nonleading.days[1].clone()];
+        let nonleading = super::super::build_native_watershed_hbp(&nonleading)
+            .expect("production builder emits a nonleading candidate");
+        assert!(
+            parse_prefix(&nonleading).is_err(),
+            "nonleading prefix rejects"
+        );
+        let mut reordered = input.clone();
+        reordered.days.reverse();
+        let reordered = super::super::build_native_watershed_hbp(&reordered)
+            .expect("production builder emits reordered candidate");
+        assert!(
+            parse_prefix(&reordered).is_err(),
+            "reordered prefix rejects"
+        );
+        for (original, roundtrip) in history.days.iter().zip(&reparsed.days) {
+            let exact = |left: f64, right: f64, field: &str| {
+                assert_eq!(left.to_bits(), right.to_bits(), "{field}");
+            };
+            for (field, left, right) in [
+                (
+                    "surface",
+                    original.terminal_surface_volume_m3,
+                    roundtrip.terminal_surface_volume_m3,
+                ),
+                (
+                    "lateral",
+                    original.terminal_lateral_volume_m3,
+                    roundtrip.terminal_lateral_volume_m3,
+                ),
+                (
+                    "duration",
+                    original.duration_seconds,
+                    roundtrip.duration_seconds,
+                ),
+                (
+                    "peak",
+                    original.peak_surface_runoff_m3_s,
+                    roundtrip.peak_surface_runoff_m3_s,
+                ),
+                (
+                    "detachment",
+                    original.total_detachment_kg,
+                    roundtrip.total_detachment_kg,
+                ),
+                (
+                    "deposition",
+                    original.total_deposition_kg,
+                    roundtrip.total_deposition_kg,
+                ),
+            ] {
+                exact(left, right, field);
+            }
+            for (field, left, right) in [
+                (
+                    "concentration",
+                    &original.sediment_concentration_kg_m3,
+                    &roundtrip.sediment_concentration_kg_m3,
+                ),
+                (
+                    "fraction",
+                    &original.particle_flow_fraction,
+                    &roundtrip.particle_flow_fraction,
+                ),
+                (
+                    "hourly surface",
+                    &original.hourly_surface_volume_m3,
+                    &roundtrip.hourly_surface_volume_m3,
+                ),
+                (
+                    "hourly sediment",
+                    &original.hourly_sediment_mass_kg,
+                    &roundtrip.hourly_sediment_mass_kg,
+                ),
+                (
+                    "hourly lateral",
+                    &original.hourly_lateral_volume_m3,
+                    &roundtrip.hourly_lateral_volume_m3,
+                ),
+                (
+                    "soil water",
+                    &original.state.soil_water_kg_m2,
+                    &roundtrip.state.soil_water_kg_m2,
+                ),
+                (
+                    "soil enthalpy",
+                    &original.state.soil_enthalpy_j_m2,
+                    &roundtrip.state.soil_enthalpy_j_m2,
+                ),
+            ] {
+                for (left, right) in left.iter().zip(right) {
+                    exact(*left, *right, field);
+                }
+            }
+            for (field, left, right) in [
+                (
+                    "litter water",
+                    original.state.litter_water_kg_m2,
+                    roundtrip.state.litter_water_kg_m2,
+                ),
+                (
+                    "litter enthalpy",
+                    original.state.litter_enthalpy_j_m2,
+                    roundtrip.state.litter_enthalpy_j_m2,
+                ),
+                ("rfcum", original.state.rfcum_m, roundtrip.state.rfcum_m),
+                (
+                    "daydis",
+                    original.state.daydis_day,
+                    roundtrip.state.daydis_day,
+                ),
+                (
+                    "rill width",
+                    original.state.rill_width_m,
+                    roundtrip.state.rill_width_m,
+                ),
+                ("ifrost", original.state.ifrost, roundtrip.state.ifrost),
+            ] {
+                for (left, right) in left.into_iter().zip(right) {
+                    exact(left, right, field);
+                }
+            }
+            for (left, right) in original
+                .refusal_receipts
+                .iter()
+                .zip(&roundtrip.refusal_receipts)
+            {
+                for (field, left, right) in [
+                    ("refusal width", &left.widths_m[..], &right.widths_m[..]),
+                    (
+                        "refusal inflow",
+                        &left.attempted_lower_inflow[..],
+                        &right.attempted_lower_inflow[..],
+                    ),
+                    (
+                        "refusal total",
+                        &left.upper_totals[..],
+                        &right.upper_totals[..],
+                    ),
+                ] {
+                    for (left, right) in left.iter().zip(right) {
+                        exact(*left, *right, field);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn refused_pair_hour_excludes_discarded_upper_from_accounted_totals() {
         let mut discarded = openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive();
         discarded.total_detachment_kg = 7.0;

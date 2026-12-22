@@ -169,17 +169,19 @@ pub(super) fn validate_native_payload(
     )?;
     validate_native_physical_closure(
         layout,
-        terminal_surface_volume_m3,
-        terminal_lateral_volume_m3,
-        duration_seconds,
-        peak_surface_runoff_m3_s,
-        total_detachment_kg,
-        total_deposition_kg,
-        &sediment_concentration_kg_m3,
-        &particle_flow_fraction,
-        &hourly_surface_volume_m3,
-        &hourly_sediment_mass_kg,
-        &hourly_lateral_volume_m3,
+        &NativePhysicalClosure {
+            surface: terminal_surface_volume_m3,
+            lateral: terminal_lateral_volume_m3,
+            duration: duration_seconds,
+            peak: peak_surface_runoff_m3_s,
+            detachment: total_detachment_kg,
+            deposition: total_deposition_kg,
+            concentration: &sediment_concentration_kg_m3,
+            fractions: &particle_flow_fraction,
+            hourly_surface: &hourly_surface_volume_m3,
+            hourly_sediment: &hourly_sediment_mass_kg,
+            hourly_lateral: &hourly_lateral_volume_m3,
+        },
     )?;
     let state_values = validate_native_state_snapshots(&payload, &mut cursor, layout)?;
     let pair = |index: usize| -> Result<[f64; 2], HbpParseError> {
@@ -326,31 +328,41 @@ fn native_zero(value: f64) -> bool {
     value.to_bits() == 0.0_f64.to_bits()
 }
 
-fn validate_native_physical_closure(
-    layout: &Layout,
+struct NativePhysicalClosure<'a> {
     surface: f64,
     lateral: f64,
     duration: f64,
     peak: f64,
     detachment: f64,
     deposition: f64,
-    concentration: &[f64],
-    fractions: &[f64],
-    hourly_surface: &[f64],
-    hourly_sediment: &[f64],
-    hourly_lateral: &[f64],
+    concentration: &'a [f64],
+    fractions: &'a [f64],
+    hourly_surface: &'a [f64],
+    hourly_sediment: &'a [f64],
+    hourly_lateral: &'a [f64],
+}
+
+#[allow(clippy::float_cmp)] // Wire closure is intentionally exact; writer and parser use the prescribed fold.
+fn validate_native_physical_closure(
+    layout: &Layout,
+    values: &NativePhysicalClosure<'_>,
 ) -> Result<(), HbpParseError> {
     let invalid = |detail| format_violation(HbpFormatErrorCode::HbpE019, detail);
-    let sum_surface: f64 = hourly_surface.iter().sum();
-    let sum_lateral: f64 = hourly_lateral.iter().sum();
-    let sediment: f64 = hourly_sediment.iter().sum();
-    if sum_surface != surface || sum_lateral != lateral {
+    let sum_surface: f64 = values.hourly_surface.iter().sum();
+    let sum_lateral: f64 = values.hourly_lateral.iter().sum();
+    let sediment: f64 = values.hourly_sediment.iter().sum();
+    if sum_surface != values.surface || sum_lateral != values.lateral {
         return Err(invalid("native hourly volume sums"));
     }
-    let expected_peak = hourly_surface.iter().copied().fold(0.0_f64, f64::max) / 3600.0;
-    if expected_peak != peak
-        || (peak > 0.0 && (duration - surface / peak).abs() > 1.001e-9)
-        || (peak == 0.0 && (!native_zero(peak) || !native_zero(duration)))
+    let expected_peak = values
+        .hourly_surface
+        .iter()
+        .copied()
+        .fold(0.0_f64, f64::max)
+        / 3600.0;
+    if expected_peak != values.peak
+        || (values.peak > 0.0 && (values.duration - values.surface / values.peak).abs() > 1.001e-9)
+        || (values.peak == 0.0 && (!native_zero(values.peak) || !native_zero(values.duration)))
     {
         return Err(invalid("native peak or duration"));
     }
@@ -362,36 +374,46 @@ fn validate_native_physical_closure(
         .ok_or_else(|| invalid("native terminal width"))?;
     let sediment_scale = (sediment / width)
         .abs()
-        .max((detachment / width).abs())
-        .max((deposition / width).abs())
+        .max((values.detachment / width).abs())
+        .max((values.deposition / width).abs())
         .max(1e-9);
-    if ((sediment - (detachment - deposition)) / width).abs() > 1e-9 * sediment_scale {
+    if ((sediment - (values.detachment - values.deposition)) / width).abs() > 1e-9 * sediment_scale
+    {
         return Err(invalid("native sediment closure"));
     }
     if sediment == 0.0 {
-        if fractions.iter().any(|value| !native_zero(*value))
-            || concentration.iter().any(|value| !native_zero(*value))
+        if values.fractions.iter().any(|value| !native_zero(*value))
+            || values
+                .concentration
+                .iter()
+                .any(|value| !native_zero(*value))
         {
             return Err(invalid("native zero sediment classes"));
         }
     } else {
-        let fraction_sum: f64 = fractions.iter().sum();
+        let fraction_sum: f64 = values.fractions.iter().sum();
         if (fraction_sum - 1.0).abs() > 1e-9 {
             return Err(invalid("native fraction closure"));
         }
-        if surface == 0.0 {
-            if !native_zero(surface) || concentration.iter().any(|value| !native_zero(*value)) {
+        if values.surface == 0.0 {
+            if !native_zero(values.surface)
+                || values
+                    .concentration
+                    .iter()
+                    .any(|value| !native_zero(*value))
+            {
                 return Err(invalid("native zero surface concentrations"));
             }
-        } else if concentration
+        } else if values
+            .concentration
             .iter()
-            .zip(fractions)
-            .any(|(c, f)| (c * surface - f * sediment).abs() > 1e-9)
+            .zip(values.fractions)
+            .any(|(c, f)| (c * values.surface - f * sediment).abs() > 1e-9)
         {
             return Err(invalid("native class concentration closure"));
         }
     }
-    if lateral == 0.0 && !native_zero(lateral) {
+    if values.lateral == 0.0 && !native_zero(values.lateral) {
         return Err(invalid("native positive-zero lateral"));
     }
     Ok(())

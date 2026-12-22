@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID 585f017a-530e-4863-81e6-69c440c31ee6 with nextest profile: default
+    Starting 1 test across 14 binaries (489 tests skipped)
+        PASS [   0.017s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+────────────
+     Summary [   0.019s] 1 test run: 1 passed, 489 skipped
