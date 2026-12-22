@@ -1,0 +1,11 @@
+Observed with retained cut08 control and production builder/parser only:
+
+- Full native packet: private prefix API accepts; generic/latest-only parser rejects HBP-E-021.
+- Leading one-day packet: private prefix accepts; complete-history API rejects HBP-E-022.
+- Coherently re-framed empty directory: private prefix parser rejects HBP-E-010 (empty day directory). This is an earlier structural guard, not HBP-E-022.
+- Duplicate extra final day: HBP-E-008, because production writer derives days_in_year=3 but first/last Julian bounds collapse to one day before directory checking.
+- Ordered synthetic third day: HBP-E-022, because layout is structurally ordered and the third payload exceeds canonical ExpectedDay chronology.
+- Nonleading single day: HBP-E-022 from ExpectedDay ordinal/identity disagreement.
+- Reordered two days: HBP-E-008 because derived first/last Julian range descends before directory-order validation.
+
+No parser or writer production behavior changed. These precedence results are specific to the constructed test candidates and their existing validator order.

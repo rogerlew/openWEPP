@@ -2413,3 +2413,40 @@ Next /root/parser_matrix owns only additional rejection tests under
 artifacts/parser-boundaries-09, then /root/strict_lint owns scoped
 corrections in affected package Rust paths, with a clean-source replay of
 the selected guards after final lint edits.
+
+### 03:18 UTC — negative input precedence
+
+Accept /root/correctness HIGH and associated MEDIUM on ee6ef3045.
+The instruction to retain upstream nonnegative validation was too broad.
+SC-NATIVEPARAM-001 lines 1379–1386 and pinned infile.for lines 1381–1424
+at dac3c950 require explicit normalization of finite nonpositive geometry.
+Preserve signed raw source values in MaterialGenesisV5, reject nonfinite
+geometry and unsupported ridge types, normalize nonpositive spacing to 1 m
+and negative width to zero, apply the selected continuous default (temporary
+0.15 m or permanent spacing) and cap at spacing. Never put negative values
+in operational aliases or apply continuous temporary defaults to single
+storms. Test both real management projection and runner against independently
+specified pinned expected values. Correct the old negative-width expectation.
+Reviewer otherwise verified classification, positive zero and same-year
+and cross-year public mapping. Keep full CLI receiver test scheduled.
+
+The new empty-directory matrix initially failed to compile for lack of a
+generic Debug bound, then an expected E010 got E008. Inspect the actual
+year-table operands and earlier structure guards before choosing the
+appropriate assertions. Do not alter production parsing.
+
+### 03:22 UTC — exact parser refusal codes
+
+[Boundary matrix](artifacts/parser-boundaries-09/runner-focused-rerun3.log)
+passes. Empty directory gives E010. Duplicating or reversing days also
+invalidates the writer-derived Julian bounds, so those packets hit E008
+before directory order. A separately ordered third day against two declared
+identities reaches E022. Nonleading or incomplete public history gives E022,
+latest-only native parsing E021. [Guard order](artifacts/parser-boundaries-09/guard-precedence.txt)
+and all final source digests checked. Rerun complete coverage at freeze.
+
+Release /root/wave1_edges as sole writer to correct the two width findings
+using actual selected management and finite signed operands. Test the
+independent pinned defaults and raw custody before and after correction,
+existing supported aliases and real day boundary carry. Preserve storm
+behavior and forest-inert modes. Logs in artifacts/width-10.

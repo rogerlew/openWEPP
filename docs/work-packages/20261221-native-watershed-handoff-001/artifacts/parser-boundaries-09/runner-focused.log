@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-parser09
+  scratch: /tmp/openwepp-roger-nwh-parser09
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error[E0277]: `T` doesn't implement `Debug`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7829:18
+     |
+7829 |                 .expect_err("candidate must reject")
+     |                  ^^^^^^^^^^ the trait `Debug` is not implemented for `T`
+     |
+note: required by a bound in `Result::<T, E>::expect_err`
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:1293:4
+help: consider restricting type parameter `T` with trait `Debug`
+     |
+7823 |     fn assert_hbp_error_id<T: std::fmt::Debug>(
+     |                             +++++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101
+
+EXIT=101

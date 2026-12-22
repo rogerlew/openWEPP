@@ -1,0 +1,17 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-parser09
+  scratch: /tmp/openwepp-roger-nwh-parser09
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.66s
+────────────
+ Nextest run ID 1a8f7c06-3a37-4b86-bd86-d8e15efff589 with nextest profile: default
+    Starting 26 tests across 1 binary
+────────────
+     Summary [   0.808s] 26 tests run: 26 passed, 0 skipped
+
+EXIT=0

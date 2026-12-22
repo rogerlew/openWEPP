@@ -1,0 +1,57 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-parser09
+  scratch: /tmp/openwepp-roger-nwh-parser09
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.83s
+────────────
+ Nextest run ID 523fb223-a320-4da1-8e95-2a426c8f6f14 with nextest profile: default
+    Starting 1 test across 14 binaries (490 tests skipped)
+        FAIL [   0.016s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::retained_cut08_control_native_hbp_roundtrips_through_production_conversion ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 404 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::retained_cut08_control_native_hbp_roundtrips_through_production_conversion' (2115658) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7829:27:
+    assertion `left == right` failed
+      left: "HBP-E-008"
+     right: "HBP-E-010"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.018s] 1 test run: 0 passed, 1 failed, 490 skipped
+        FAIL [   0.016s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::retained_cut08_control_native_hbp_roundtrips_through_production_conversion ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 404 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::retained_cut08_control_native_hbp_roundtrips_through_production_conversion' (2115658) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7829:27:
+    assertion `left == right` failed
+      left: "HBP-E-008"
+     right: "HBP-E-010"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+
+EXIT=100

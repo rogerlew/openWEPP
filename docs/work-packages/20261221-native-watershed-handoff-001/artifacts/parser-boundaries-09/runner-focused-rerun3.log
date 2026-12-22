@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-parser09
+  scratch: /tmp/openwepp-roger-nwh-parser09
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.49s
+────────────
+ Nextest run ID 1fc010b6-31b5-4805-9653-99e26227ccc8 with nextest profile: default
+    Starting 1 test across 14 binaries (490 tests skipped)
+────────────
+     Summary [   0.023s] 1 test run: 1 passed, 490 skipped
+
+EXIT=0

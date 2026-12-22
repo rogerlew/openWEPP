@@ -1,0 +1,7 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-parser09
+  scratch: /tmp/openwepp-roger-nwh-parser09
+  cache:   /workdir/.cache/openwepp
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+
+EXIT=0

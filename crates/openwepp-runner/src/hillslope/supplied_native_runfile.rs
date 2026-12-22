@@ -7777,6 +7777,59 @@ mod tests {
     };
     use std::collections::BTreeMap;
 
+    fn wire_u32(bytes: &[u8], offset: &mut usize) -> u32 {
+        let value = u32::from_le_bytes(bytes[*offset..*offset + 4].try_into().expect("u32"));
+        *offset += 4;
+        value
+    }
+
+    fn skip_wire_string(bytes: &[u8], offset: &mut usize) {
+        *offset += usize::try_from(wire_u32(bytes, offset)).expect("string length");
+    }
+
+    /// Test-only framing reconstruction: retain native metadata verbatim while
+    /// replacing its directory/payload region with a coherent empty directory.
+    fn native_empty_directory_packet(bytes: &[u8]) -> Vec<u8> {
+        let mut offset = usize::try_from(u32::from_le_bytes(
+            bytes[13..17].try_into().expect("header length"),
+        ))
+        .expect("header length fits");
+        offset += 18; // hillslope dimensions through max_layers
+        skip_wire_string(bytes, &mut offset); // calendar
+        offset += 5; // metadata flag, simulation mode, native profile
+        skip_wire_string(bytes, &mut offset); // canonical native context
+        let particle_count = usize::try_from(wire_u32(bytes, &mut offset)).expect("particle count");
+        offset += particle_count * 8;
+        let year_count = usize::try_from(wire_u32(bytes, &mut offset)).expect("year count");
+        offset += year_count * 15;
+        let registry_count = usize::try_from(wire_u32(bytes, &mut offset)).expect("registry count");
+        for _ in 0..registry_count {
+            offset += 8; // native registry fixed fields
+            skip_wire_string(bytes, &mut offset);
+        }
+        let directory_start = offset;
+        let mut packet = bytes[..directory_start].to_vec();
+        packet.extend_from_slice(&0_u32.to_le_bytes());
+        packet.extend_from_slice(&super::super::crc32c(&packet[directory_start..]).to_le_bytes());
+        let file_crc_offset = packet.len();
+        packet.extend_from_slice(&0_u32.to_le_bytes());
+        packet.extend_from_slice(&0_u32.to_le_bytes());
+        packet.extend_from_slice(b"ENDHBP01");
+        let file_crc = super::super::crc32c(&packet);
+        packet[file_crc_offset..file_crc_offset + 4].copy_from_slice(&file_crc.to_le_bytes());
+        packet
+    }
+
+    fn assert_hbp_error_id<T>(
+        result: Result<T, openwepp_input_contract::parsers::hbp::HbpParseError>,
+        expected: &str,
+    ) {
+        match result {
+            Ok(_) => panic!("candidate must reject"),
+            Err(error) => assert_eq!(error.contract_error_id(), expected),
+        }
+    }
+
     #[test]
     fn retained_cut08_control_native_hbp_roundtrips_through_production_conversion() {
         const CONTROL: &[u8] = include_bytes!(
@@ -7853,6 +7906,14 @@ mod tests {
                 .len(),
             history.days.len()
         );
+        assert_hbp_error_id(
+            openwepp_input_contract::parsers::hbp::parse_hbp_from_bytes(
+                CONTROL,
+                source,
+                openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+            ),
+            "HBP-E-021",
+        );
         let mut leading = input.clone();
         leading.days.truncate(1);
         let leading = super::super::build_native_watershed_hbp(&leading)
@@ -7869,33 +7930,34 @@ mod tests {
             )
             .expect_err("ordinary history admission refuses a private prefix");
         assert_eq!(incomplete.contract_error_id(), "HBP-E-022");
-        let mut empty = input.clone();
-        empty.days.clear();
-        assert!(
-            super::super::build_native_watershed_hbp(&empty).is_err(),
-            "production writer refuses an empty prefix"
-        );
+        let empty = native_empty_directory_packet(CONTROL);
+        assert_hbp_error_id(parse_prefix(&empty), "HBP-E-010");
         let mut extra = input.clone();
         extra.days.push(extra.days[0].clone());
         let extra = super::super::build_native_watershed_hbp(&extra)
             .expect("production builder emits the attempted extra prefix");
-        assert!(parse_prefix(&extra).is_err(), "extra prefix day rejects");
+        // The duplicated final day makes the derived year cardinality/range
+        // inconsistent before directory duplicate checking begins.
+        assert_hbp_error_id(parse_prefix(&extra), "HBP-E-008");
+        let mut semantic_extra = input.clone();
+        let mut third = semantic_extra.days[1].clone();
+        third.julian_day += 1;
+        semantic_extra.days.push(third);
+        let semantic_extra = super::super::build_native_watershed_hbp(&semantic_extra)
+            .expect("production builder emits ordered semantic excess candidate");
+        assert_hbp_error_id(parse_prefix(&semantic_extra), "HBP-E-022");
         let mut nonleading = input.clone();
         nonleading.days = vec![nonleading.days[1].clone()];
         let nonleading = super::super::build_native_watershed_hbp(&nonleading)
             .expect("production builder emits a nonleading candidate");
-        assert!(
-            parse_prefix(&nonleading).is_err(),
-            "nonleading prefix rejects"
-        );
+        assert_hbp_error_id(parse_prefix(&nonleading), "HBP-E-022");
         let mut reordered = input.clone();
         reordered.days.reverse();
         let reordered = super::super::build_native_watershed_hbp(&reordered)
             .expect("production builder emits reordered candidate");
-        assert!(
-            parse_prefix(&reordered).is_err(),
-            "reordered prefix rejects"
-        );
+        // Reversal makes the writer's derived year range descend before the
+        // directory is reached, so the year-table guard has precedence.
+        assert_hbp_error_id(parse_prefix(&reordered), "HBP-E-008");
         for (original, roundtrip) in history.days.iter().zip(&reparsed.days) {
             let exact = |left: f64, right: f64, field: &str| {
                 assert_eq!(left.to_bits(), right.to_bits(), "{field}");

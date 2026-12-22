@@ -1,0 +1,23 @@
+Base HEAD: ee6ef304579544f328e729c2601813218a355dcb
+Pinned prefix: OPENWEPP_TASK_ID=nwh-parser09 tools/dev/develop env TMPDIR=/home/roger/owh7 CARGO_TARGET_DIR=/tmp/nwh-target-20261221
+
+1. cargo nextest run -p openwepp-runner retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+   Raw output/exit: runner-focused.log (EXIT=101, generic test helper used Result::expect_err and required T: Debug).
+
+2. cargo nextest run -p openwepp-runner retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+   Raw output/exit: runner-focused-rerun.log (EXIT=100, observed HBP-E-008 before an expected HBP-E-010).
+
+3. cargo nextest run -p openwepp-runner retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+   Raw output/exit: runner-focused-rerun2.log (EXIT=100, confirmed the duplicate-day candidate reaches HBP-E-008 because its derived year range/cardinality is invalid before directory validation).
+
+4. cargo nextest run -p openwepp-runner retained_cut08_control_native_hbp_roundtrips_through_production_conversion
+   Raw output/exit: runner-focused-rerun3.log (EXIT=0, PASS).
+
+5. cargo nextest run -p openwepp --test infile_hbp_parser_contract
+   Raw output/exit: integration-focused.log (EXIT=0, 26 passed).
+
+6. cargo clippy -p openwepp-input-contract --all-targets -- -D warnings
+   Raw output/exit: input-contract-clippy.log (EXIT=0).
+
+7. cargo fmt --all; git diff --check
+   Result: exit 0.
