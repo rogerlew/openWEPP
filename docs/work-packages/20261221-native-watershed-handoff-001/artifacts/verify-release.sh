@@ -43,6 +43,13 @@ for name in ['openwepp-cli-hill', 'open_wepp_runner', 'openwepp-cli-watershed']:
     if sha(dest / name) != item['sha256']:
         raise RuntimeError(f'Archive failed for {name}')
     (dest / name).chmod(0o555)
+# Keep the immutable compiler record. The prior campaign also checks binary
+# paths, so bind its execution record to the verified, relocated bytes.
+record['original_build_record_sha256'] = sha(build)
+for name, item in record['binaries'].items():
+    item['build_path'] = item['path']
+    item['path'] = str(dest / name)
+(out / 'execution-record.json').write_text(json.dumps(record, indent=2) + '\n')
 source = a.parent / 'inputs'
 original = {str(p.relative_to(source)): sha(p) for p in sorted(source.rglob('*')) if p.is_file()}
 excluded = {'hbp-comparison/H1.hbp', 'hbp-comparison/H1.hbp.creation-utc'} | {
@@ -63,6 +70,8 @@ for name, digest in original.items():
 (out / 'input-materialization.json').write_text(json.dumps(dict(
     original=original, excluded_products=sorted(excluded)), indent=2) + '\n')
 PY
+compiler_record=$build
+build=$out/execution-record.json
 hill=$out/bin/openwepp-cli-hill
 water=$out/bin/openwepp-cli-watershed
 run() {
@@ -77,7 +86,7 @@ run() {
     return "$rc"
 }
 run supervisor "$py" "$a/reproduce-watershed.py" "$water" "$hill" "$build" "$out/supervisor" --bundle "$out/inputs"
-run restart "$py" "$a/compare-native-restart.py" "$hill" "$build" "$a/../inputs" "$out/restart" --exercise-final-retry --exercise-terminal-partial
+run restart "$py" "$a/compare-native-restart.py" "$hill" "$build" "$out/inputs" "$out/restart" --exercise-final-retry --exercise-terminal-partial
 run late "$py" "$a/native-late-worker-failure.py" "$water" "$hill" "$build" "$out/inputs" "$out/late"
 run receiver "$py" "$a/receiver-negative.py" "$water" "$hill" "$build" "$out/receiver" --bundle "$out/inputs"
 job=$out/supervisor/event/output/hillslope-jobs/H1
@@ -87,8 +96,7 @@ run inventory "$py" "$a/native-inventory-mutations.py" "$job/H1.hbp" "$job/H1.ma
 run parser-build "$py" "$a/build-production-probe.py" "$a/hbp-parser-probe.rs" openwepp_input_contract "$build" "$out/parser-build"
 rlib=$("$py" -c 'import json,sys; print(json.load(open(sys.argv[1]))["libraries"]["openwepp_input_contract"]["path"])' "$build")
 run parser "$py" "$a/hbp-refusal-mutations.py" --source "$control/H1.hbp" --probe "$out/parser-build/probe" --rlib "$rlib" --build-record "$out/parser-build/result.json" --out "$out/parser" --prefix "$out/restart/trusted-private-prefix.hbp"
-# The prior driver checks paths as well as bytes. Supply the original paths.
-run protected "$py" "$prior/reproduce.py" "$CARGO_TARGET_DIR/release/openwepp-cli-hill" "$CARGO_TARGET_DIR/release/open_wepp_runner" "$build" "$out/protected"
+run protected "$py" "$prior/reproduce.py" "$hill" "$out/bin/open_wepp_runner" "$build" "$out/protected"
 for day in 1 2; do
     relative=connected-cli/native-days/2026122001/connected-pair/day-$day.json
     run "connected-day-$day" cmp "$prior/fresh-reproduction-01/$relative" "$out/protected/$relative"
@@ -96,4 +104,35 @@ for day in 1 2; do
 done
 "$py" "$a/build-record.py" capture "$out/source-after.json"
 run source-stable cmp "$out/source-before.json" "$out/source-after.json"
-run build-stable cmp "$build" "$out/build-record.json"
+run build-stable cmp "$compiler_record" "$out/build-record.json"
+"$py" - "$out" <<'PY_END'
+import hashlib, json, sys
+from pathlib import Path
+out = Path(sys.argv[1])
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+original = out / 'build-record.json'
+record = json.loads(original.read_text())
+record['original_build_record_sha256'] = sha(original)
+for name, item in record['binaries'].items():
+    path = out / 'bin' / name
+    if sha(path) != item['sha256']:
+        raise RuntimeError(f'Changed archive binary: {name}')
+    item['build_path'], item['path'] = item['path'], str(path)
+if record != json.loads((out / 'execution-record.json').read_text()):
+    raise RuntimeError('Release execution record changed')
+protected = json.loads((out / 'protected/identity.before.json').read_text())
+protected_files = {**record['source_files'], **record['additional_source_files']}
+for label, expected_files in [('helper_files', record['workflow_files']), ('fixture_files', protected_files)]:
+    if not protected[label] or any(expected_files.get(k) != v for k, v in protected[label].items()):
+        raise RuntimeError(f'Unbound protected control inputs: {label}')
+material = json.loads((out / 'input-materialization.json').read_text())
+expected = {k: v for k, v in material['original'].items() if k not in material['excluded_products']}
+actual = {str(p.relative_to(out / 'inputs')): sha(p) for p in (out / 'inputs').rglob('*') if p.is_file()}
+if len(actual) != 31 or actual != expected:
+    raise RuntimeError('Staged inventory changed during release workflows')
+(out / 'execution-verified.json').write_text(json.dumps({
+    'execution_record_sha256': sha(out / 'execution-record.json'),
+    'inputs_verified': len(actual), 'archived_binary_checksums_verified': True,
+}, indent=2) + '\n')
+PY_END

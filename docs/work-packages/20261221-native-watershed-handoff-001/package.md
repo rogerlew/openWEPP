@@ -2450,3 +2450,22 @@ using actual selected management and finite signed operands. Test the
 independent pinned defaults and raw custody before and after correction,
 existing supported aliases and real day boundary carry. Preserve storm
 behavior and forest-inert modes. Logs in artifacts/width-10.
+
+### 03:26 UTC — release verification custody
+
+Accept QA findings on protected execution paths and command custody.
+Previously, restart itself excluded the six output files and the earlier
+driver verified the original release binaries. All native workflows now
+consume the same staged 31-file tree. Use a path-relocated execution record
+with byte-verified durable copies of all three binaries for the protected
+driver and all native jobs. Keep the unmodified compiler record, original
+paths and SHA, and revalidate the copies, record and inputs after execution.
+
+Bind 54 current scripts and probes, the earlier driver and its seven
+transitive helpers in the before/after build inventory. Include the protected
+fixture trees and prior connected byte baseline. Independently rehashed
+the seven helpers and 62 fixtures against the previous fresh identity with
+no drift. Require match of the actual protected run's helper and fixture
+inventories against the compiler-bound files. /root/qa_refusal verified all
+three corrections statically. Pinned ShellCheck passed the three shell
+drivers. Actual execution remains required.

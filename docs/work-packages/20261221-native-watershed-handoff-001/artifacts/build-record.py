@@ -23,7 +23,31 @@ def capture():
              'docs/work-packages/20261220-native-connected-hillslope-001/inputs']
     extra = ['.gitattributes', 'flake.nix', 'flake.lock', 'nix', 'docs/specifications/wepp-input-files',
              'docs/work-packages/20261221-native-watershed-handoff-001/inputs']
-    if git('diff', 'HEAD', '--binary').strip():
+    helpers = Path(__file__).resolve().parent.relative_to(Path.cwd())
+    workflow = [str(p) for root in (helpers, helpers / 'qa')
+                for p in sorted(root.iterdir()) if p.suffix in {'.py', '.rs', '.sh'}]
+    # Mirror the protected reproduction's transitive inputs without changing
+    # its original source_files inventory, which it checks for exact equality.
+    previous = 'docs/work-packages/20261220-native-connected-hillslope-001/artifacts/'
+    wheat = 'docs/work-packages/20261218-native-vegetated-hillslope-001/'
+    snow = 'docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/'
+    workflow.extend(previous + name for name in [
+        'reproduce.py', 'run-case.py', 'compare-connected-restart.py',
+        'independent-correctness/connected-final-reconstruction-v2.py',
+        'independent-correctness/connected-final-reconstruction.py',
+        'independent-correctness/connected-output-reconstruction.py'])
+    workflow.extend([snow + 'cli_compare.py', wheat + 'artifacts/validation/compare_protected_bytes.py'])
+    protected = [
+        wheat + 'inputs', wheat + 'runs/baseline-dry',
+        wheat + 'artifacts/closure-20261220/fresh-reproduction-r1/candidate',
+        'docs/work-packages/20261217-native-snow-restart-001/inputs',
+        snow + 'v4-qualified-cli-r9/snow-uninterrupted',
+        previous + 'fresh-reproduction-01/connected-cli/native-days/2026122001/connected-pair']
+    for root in protected:
+        if not git('ls-files', '--', root).strip():
+            raise RuntimeError(f'Missing protected fixture tree: {root}')
+    extra.extend(protected)
+    if git('diff', 'HEAD', '--binary').strip() or git('diff', '--cached', '--binary').strip():
         raise RuntimeError('Build custody requires clean tracked source')
     untracked = git('ls-files', '--others', '--exclude-standard', '--', *roots, *extra)
     if untracked.strip():
@@ -31,7 +55,10 @@ def capture():
     def files(paths):
         return {p: sha(p) for p in git('ls-files', '--', *paths).splitlines()
                 if Path(p).is_file()}
-    return {'source_commit': git('rev-parse', 'HEAD').strip(),
+    bound_helpers = files(workflow)
+    if set(bound_helpers) != set(workflow):
+        raise RuntimeError('Missing or untracked workflow helper')
+    return {'workflow_files': bound_helpers, 'source_commit': git('rev-parse', 'HEAD').strip(),
             'source_files': files(roots), 'additional_source_files': files(extra),
             'driver_sha256': sha(__file__)}
 
