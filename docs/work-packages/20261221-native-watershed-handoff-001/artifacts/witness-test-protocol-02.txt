@@ -1,0 +1,23 @@
+Read-only preparation by /root/witness_tests, retained before measurement, 2026-12-21 23:19 UTC. No implementation or execution claim.
+
+Transport accepted-pair observability:
+Use cfg(test)-only thread-local ACCEPTED_FINE_PAIRS: RefCell<Vec<[bool;2]>>, scoped RAII/take following existing LOCALIZATION_CALLS pattern. Private EulerResult test-only fine_piece_witnesses is None for euler_stage and Some([first.warm_zero_ice_witness,second.warm_zero_ice_witness]) for successful replay_fine. Record ONLY at actual controller commit after lte_ok succeeds, before moving fine.state; never in rejection/localization/Error. No release API or process math changes.
+
+First accepted half false:
+Existing fine_phase_ledgers fixture: default parameters, state([260,280],[20,20]); ingress layer0 mass20 at320 then matching external egress20. Public advance must succeed; actual accepted trace includes a pair with false first witness; count equals report.accepted_lambda_steps; public warm_zero_ice_witness false. Retain existing initial ice and closure assertions.
+
+Second accepted half false frozen search protocol:
+Default parameters; layer0 mass20, balanced ingress/egress20, incoming temperature250; layer1 temperature280/mass20. Enumerate initial layer0 temperature TF + 0.01*k for integer k=1..=200 in ascending order. For each fresh state/trace call ONLY public advance. Select first successful result whose actual accepted trace contains [true,false]. Assert candidate exists, public witness false, trace count equals accepted steps. Do not change range/predicate after seeing results or confuse Complete candidate with controller acceptance.
+
+Coarse/localization limits:
+Existing coarse_fine_elementary_map fixture with pre[260,280]/mass20,egress10 and h=1 is NOT controller reachable (cap .25). It can only prove private coarse rejection/fine completion and untouched boundary scratch, not public accepted report. Controller commit requires complete coarse+fine+LTE, so a rejected coarse has no committed pair/report.
+Existing v12_warm_second_half_crossing: initial320-1.5e-7, ingress_with_excess(layer0,mass200,temp320,excess.2), matchingegress200. First elementary half completes, second hits ThermalUpper boundary; localization calls1; public advance returns exact Unsupported boundary, no accepted trace pairs/report. Existing exact-first endpoint case remains calls0 control.
+
+Native thermal:
+Use actual existing cold_capacity_root_then_real_solid_overflow_keeps_prefix_chronology_and_public_rollback, coarse_only_solid_overflow_retries_without_committing_scratch, and accepted warm/capacity-root fixtures. Assert actual accepted-fine witness conjunction/rollback using existing trace; helper-only synthetic endpoints do not suffice.
+
+Fatal/refusal classification:
+Existing producer has no error injection seam. Small pure role-aware classifier can encode Upper named flux_closure -> Fatal; Lower exact DirectClosureToleranceExceeded field erosion.wave1.flux_closure -> Refuse; Lower other field/error and publication_closure/TOL007 -> Fatal. Wire actual producer match through that classifier. Tests prove classifier behavior; retain actual control refusal and accounting test separately, never call classifier-only evidence a full workflow.
+
+Width:
+Extract ONE canonical normalizer from orchestrator runtime_inputs/01_management.rs inline selected-IC normalization and call it from both management projection and native runner; no duplicated formula parity oracle. Cases raw0 temporary/permanent, positive <=/> spacing, nonpositive spacing and nonfinite guard. Actual day1 carries_after and day2 carries_before widths must match by IEEE bits; day1 initial width equals normalizer applied to the actually parsed selected IC source values. Use existing actual native fixture/entrypoint, no fabricated reports.

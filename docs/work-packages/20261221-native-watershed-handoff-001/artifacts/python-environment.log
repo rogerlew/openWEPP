@@ -1,0 +1,23 @@
+Collecting numpy==2.5.2 (from -r tools/dev/requirements-validation.lock.txt (line 4))
+  Downloading numpy-2.5.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting pandas==3.0.5 (from -r tools/dev/requirements-validation.lock.txt (line 5))
+  Downloading pandas-3.0.5-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (79 kB)
+Collecting pyarrow==22.0.0 (from -r tools/dev/requirements-validation.lock.txt (line 6))
+  Downloading pyarrow-22.0.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.2 kB)
+Collecting python-dateutil==2.9.0.post0 (from -r tools/dev/requirements-validation.lock.txt (line 7))
+  Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl.metadata (8.4 kB)
+Collecting six==1.17.0 (from -r tools/dev/requirements-validation.lock.txt (line 8))
+  Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+Downloading numpy-2.5.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.7/16.7 MB 69.3 MB/s eta 0:00:00
+Downloading pandas-3.0.5-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (11.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.0/11.0 MB 54.4 MB/s eta 0:00:00
+Downloading pyarrow-22.0.0-cp312-cp312-manylinux_2_28_x86_64.whl (47.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 47.7/47.7 MB 105.1 MB/s eta 0:00:00
+Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+Installing collected packages: six, pyarrow, numpy, python-dateutil, pandas
+Successfully installed numpy-2.5.2 pandas-3.0.5 pyarrow-22.0.0 python-dateutil-2.9.0.post0 six-1.17.0
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3.1
+[notice] To update, run: /workdir/openWEPP-native-watershed-20261221/.venv/bin/python -m pip install --upgrade pip

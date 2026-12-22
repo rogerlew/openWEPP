@@ -3,10 +3,11 @@ use std::collections::HashSet;
 #[allow(clippy::wildcard_imports)]
 use super::*;
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct ParsedHeader {
     schema_major: u16,
     schema_minor: u16,
+    provenance: Option<NativeHeaderProvenance>,
 }
 
 struct ParsedMetadata {
@@ -18,6 +19,8 @@ struct ParsedMetadata {
     nofe: u16,
     max_layers: u16,
     simulation_mode: u8,
+    native_context: Option<String>,
+    native_context_typed: Option<NativeContext>,
     years: Vec<YearEntry>,
     expected_record_count: u32,
 }
@@ -47,8 +50,11 @@ pub(super) fn parse_layout(data: &[u8]) -> Result<Layout, HbpParseError> {
     let mut cursor = Cursor::new(data, 0);
 
     let header = parse_header(data, &mut cursor)?;
-    let metadata = parse_metadata(&mut cursor, header.schema_major)?;
-    parse_state_registry(&mut cursor)?;
+    let metadata = parse_metadata(&mut cursor, header.schema_major, header.schema_minor)?;
+    parse_state_registry(
+        &mut cursor,
+        header.schema_major == SUPPORTED_MAJOR_V1 && header.schema_minor == 2,
+    )?;
     let directory = parse_directory(
         &mut cursor,
         header.schema_major,
@@ -92,7 +98,9 @@ fn parse_header(data: &[u8], cursor: &mut Cursor<'_>) -> Result<ParsedHeader, Hb
         ));
     }
 
-    read_raw(cursor, 32, "header")?;
+    let descriptor_sha256: [u8; 32] = read_raw(cursor, 32, "header")?
+        .try_into()
+        .map_err(|_| format_violation(HbpFormatErrorCode::HbpE006, "header descriptor digest"))?;
     let artifact_role = read_u8(cursor, "header")?;
     if artifact_role != 1 {
         return Err(format_violation(
@@ -100,11 +108,13 @@ fn parse_header(data: &[u8], cursor: &mut Cursor<'_>) -> Result<ParsedHeader, Hb
             "unsupported artifact role",
         ));
     }
-    read_string(cursor, "header")?;
-    read_string(cursor, "header")?;
-    read_string(cursor, "header")?;
-    read_string(cursor, "header")?;
-    read_raw(cursor, 32, "header")?;
+    let profile_label = read_string(cursor, "header")?;
+    let producer_label = read_string(cursor, "header")?;
+    let created_utc = read_string(cursor, "header")?;
+    let units_label = read_string(cursor, "header")?;
+    let context_sha256: [u8; 32] = read_raw(cursor, 32, "header")?
+        .try_into()
+        .map_err(|_| format_violation(HbpFormatErrorCode::HbpE006, "header context digest"))?;
 
     let header_crc_pos = cursor.pos;
     let header_crc = read_u32(cursor, "header")?;
@@ -113,6 +123,16 @@ fn parse_header(data: &[u8], cursor: &mut Cursor<'_>) -> Result<ParsedHeader, Hb
     Ok(ParsedHeader {
         schema_major,
         schema_minor,
+        provenance: (schema_major == SUPPORTED_MAJOR_V1 && schema_minor == 2).then_some(
+            NativeHeaderProvenance {
+                descriptor_sha256,
+                context_sha256,
+                profile_label,
+                producer_label,
+                created_utc,
+                units_label,
+            },
+        ),
     })
 }
 
@@ -172,6 +192,7 @@ fn validate_header_crc(
 fn parse_metadata(
     cursor: &mut Cursor<'_>,
     schema_major: u16,
+    schema_minor: u16,
 ) -> Result<ParsedMetadata, HbpParseError> {
     let hillslope_id = read_u32(cursor, "dimension")?;
     let nyear = read_u32(cursor, "dimension")?;
@@ -182,6 +203,66 @@ fn parse_metadata(
     read_string(cursor, "dimension")?;
     read_u16(cursor, "dimension")?;
     let simulation_mode = read_u8(cursor, "dimension")?;
+
+    // Native 1.2 replaces legacy climate/site metadata with a profile and a
+    // canonical context.  Keep the legacy byte path untouched.
+    if schema_major == SUPPORTED_MAJOR_V1 && schema_minor == 2 {
+        let process_profile = read_u16(cursor, "native dimension")?;
+        if process_profile != 1 {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE016,
+                "native process profile",
+            ));
+        }
+        let native_context = read_string(cursor, "native context")?;
+        if native_context.len() > 1_048_576 {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE017,
+                "native context length",
+            ));
+        }
+        let context = parse_native_context(&native_context)?;
+        if context.hillslope_id != hillslope_id
+            || context.lanes.iter().any(|lane| {
+                lane.binding.area_m2 <= 0.0
+                    || !lane.binding.area_m2.is_finite()
+                    || lane.length_m <= 0.0
+                    || !lane.length_m.is_finite()
+                    || lane.width_m <= 0.0
+                    || !lane.width_m.is_finite()
+                    || lane.layer_count == 0
+            })
+        {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE017,
+                "native context geometry",
+            ));
+        }
+        let particle_diameter_m = parse_particle_diameters(cursor, npart)?;
+        if npart != 5 || nofe != 2 || max_layers == 0 || simulation_mode != 1 {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE016,
+                "native dimensions",
+            ));
+        }
+        let years = parse_year_table(cursor)?;
+        let expected_record_count =
+            validate_year_table(&years, nyear, schema_major, simulation_mode)?;
+        return Ok(ParsedMetadata {
+            hillslope_id,
+            nyear,
+            begin_year,
+            npart,
+            particle_diameter_m,
+            nofe,
+            max_layers,
+            simulation_mode,
+            native_context: Some(native_context),
+            native_context_typed: Some(context),
+            years,
+            expected_record_count,
+        });
+    }
 
     read_string(cursor, "metadata")?;
     read_i64(cursor, "metadata")?;
@@ -203,6 +284,8 @@ fn parse_metadata(
         nofe,
         max_layers,
         simulation_mode,
+        native_context: None,
+        native_context_typed: None,
         years,
         expected_record_count,
     })
@@ -249,7 +332,7 @@ fn parse_year_table(cursor: &mut Cursor<'_>) -> Result<Vec<YearEntry>, HbpParseE
     Ok(years)
 }
 
-fn parse_state_registry(cursor: &mut Cursor<'_>) -> Result<(), HbpParseError> {
+fn parse_state_registry(cursor: &mut Cursor<'_>, native: bool) -> Result<(), HbpParseError> {
     let registry_count = read_u32(cursor, "state registry")?;
     let mut registry_state_ids = Vec::with_capacity(registry_count as usize);
     let mut registry_seen: HashSet<u16> = HashSet::new();
@@ -262,11 +345,63 @@ fn parse_state_registry(cursor: &mut Cursor<'_>) -> Result<(), HbpParseError> {
                 "duplicate registry state id",
             ));
         }
-        validate_state_registry_entry(&entry)?;
+        if native {
+            validate_native_registry_entry(&entry)?;
+        } else {
+            validate_state_registry_entry(&entry)?;
+        }
         registry_state_ids.push(entry.state_id);
     }
 
-    validate_required_state_ids(registry_state_ids)
+    if native {
+        validate_native_required_state_ids(registry_state_ids)
+    } else {
+        validate_required_state_ids(registry_state_ids)
+    }
+}
+
+fn validate_native_registry_entry(entry: &RegistryEntry) -> Result<(), HbpParseError> {
+    let expected = match entry.state_id {
+        1000 => (1, 2, 1000, 1, DIM_NOFE),
+        1001 => (1, 2, 1001, 1, DIM_NOFE),
+        1002 => (1, 2, 1000, 2, DIM_NOFE_LAYERS),
+        1003 => (1, 2, 1001, 2, DIM_NOFE_LAYERS),
+        1004 => (1, 2, 1002, 1, DIM_NOFE),
+        1005 => (1, 2, 1003, 1, DIM_NOFE),
+        1006 => (1, 2, 1002, 1, DIM_NOFE),
+        1007 => (1, 2, 1004, 1, DIM_NOFE),
+        _ => {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE020,
+                "unknown native state registry id",
+            ));
+        }
+    };
+    if (
+        entry.required_flag,
+        entry.representation_class,
+        entry.unit_class,
+        entry.rank,
+        entry.dims_kind,
+    ) != expected
+    {
+        return Err(format_violation(
+            HbpFormatErrorCode::HbpE020,
+            "native state registry schema",
+        ));
+    }
+    Ok(())
+}
+
+fn validate_native_required_state_ids(ids: Vec<u16>) -> Result<(), HbpParseError> {
+    const REQUIRED: [u16; 8] = [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007];
+    if ids.len() != REQUIRED.len() || ids != REQUIRED {
+        return Err(format_violation(
+            HbpFormatErrorCode::HbpE020,
+            "native state registry membership",
+        ));
+    }
+    Ok(())
 }
 
 fn parse_state_registry_entry(cursor: &mut Cursor<'_>) -> Result<RegistryEntry, HbpParseError> {
@@ -1016,6 +1151,7 @@ fn build_layout(
     Layout {
         schema_major: header.schema_major,
         schema_minor: header.schema_minor,
+        header_provenance: header.provenance,
         hillslope_id: metadata.hillslope_id,
         nyear: metadata.nyear,
         begin_year: metadata.begin_year,
@@ -1024,6 +1160,8 @@ fn build_layout(
         nofe: metadata.nofe,
         max_layers: metadata.max_layers,
         simulation_mode: metadata.simulation_mode,
+        native_context: metadata.native_context,
+        native_context_typed: metadata.native_context_typed,
         years: metadata.years,
         entries: directory.entries,
         payload_blocks,

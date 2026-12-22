@@ -264,7 +264,8 @@ pub use direct_runtime::{
     DirectErosionConsolidationCarry, ErosionAdjustmentFactors, ErosionAdjustmentInputs,
     ErosionConsolidationBaselines, ErosionConsolidationInputs, ErosionFrostInputs,
     ErosionFrostRegime, ErosionIfrostCarry, ErosionRfcumInputs, advance_erosion_consolidation,
-    erosion_adjustment_factors, erosion_consolidation_baselines, resolve_erosion_frost_regime,
+    erosion_adjustment_factors, erosion_consolidation_baselines, erosion_daily_random_roughness,
+    resolve_erosion_frost_regime,
 };
 pub use direct_runtime::{
     DirectErosionInflowIntake, DirectErosionRuntimeCarry, DirectWave1DailyState,

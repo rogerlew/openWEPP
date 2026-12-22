@@ -1818,6 +1818,17 @@ fn direct_production_wave1_operand_seed(
     let orgmat = surface_layer.orgmat_pct / 100.0;
     let rfg = surface_layer.rock_frag_pct / 100.0;
 
+    // `scon.for:565-585`: surface-texture-derived random-roughness decay
+    // coefficient. The legacy `log(0)` path is bounded by `crr >= 30`, so
+    // keep that branch explicit instead of inventing an organic-matter
+    // epsilon.
+    let crr_unbounded = if orgmat > 0.0 {
+        63.0 + 62.7 * (orgmat * 50.0).ln() + 1570.0 * clay - 0.25 * (clay * 100.0).powi(2)
+    } else {
+        f64::NEG_INFINITY
+    };
+    let random_roughness_decay_coefficient = -(1.0 / crr_unbounded.max(30.0)).powf(0.6);
+
     let classes = direct_production_erosion_particle_classes(parsed_soil)?;
     let (diaeff, spgeff) = openwepp_hillslope_orchestrator::erosion_effective_particle(&classes)
         .map_err(|e| seed_blocked(format!("erosion effective particle failed: {e}")))?;
@@ -1930,8 +1941,85 @@ fn direct_production_wave1_operand_seed(
         hmax_m,
         flivmx,
         random_roughness_m,
+        random_roughness_decay_coefficient,
         initial_daydis,
     })
+}
+
+/// Canonical static Wave-1 seed for the opt-in supplied-native watershed
+/// handoff.  The source soil/slope/management remain parsed through the same
+/// production projections as the direct route; only `thetfc` is deliberately
+/// substituted with the admitted native hydraulic field-capacity state.
+pub(crate) fn native_watershed_wave1_operand_seed(
+    parsed_soil: &SoilProfile,
+    parsed_slope: &SlopeProfile,
+    management: &ManagementParseOutput,
+    native_field_capacity_theta: f64,
+) -> Result<openwepp_hillslope_orchestrator::DirectWave1OperandSeed, HillslopeCliError> {
+    if !native_field_capacity_theta.is_finite()
+        || !(0.0..=1.0).contains(&native_field_capacity_theta)
+    {
+        return Err(direct_production_executor_blocked(
+            "native watershed field_capacity_theta must be finite and in [0,1]",
+        ));
+    }
+    let management_projection = build_hillslope_pl_runtime_surfaces_from_management(management)
+        .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "native_watershed_wave1_operand_seed",
+            detail: error.to_string(),
+        })?;
+    let mut soil_projection = project_typed_soil_wb11_runtime(parsed_soil).map_err(|error| {
+        HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "native_watershed_wave1_operand_seed",
+            detail: error.to_string(),
+        }
+    })?;
+    let layer = soil_projection.layers.first_mut().ok_or_else(|| {
+        direct_production_executor_blocked("native watershed erosion seed requires soil layer")
+    })?;
+    layer.thetfc = native_field_capacity_theta;
+    let slope_projection = openwepp_hillslope_orchestrator::runtime_inputs::project_typed_slope_runtime_with_options(
+        parsed_slope,
+        SlopeRuntimeSurfaceOptions::compatibility(),
+    )
+    .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
+        surface: "native_watershed_wave1_operand_seed",
+        detail: error.to_string(),
+    })?;
+    let geometry = direct_production_typed_erosion_geometry_authority(&slope_projection)?;
+    let is_cropland = direct_production_schedule_lanuse_is_cropland(management)?;
+    let mut seed = direct_production_wave1_operand_seed(
+        parsed_soil,
+        &soil_projection,
+        &slope_projection,
+        &management_projection,
+        &geometry,
+        is_cropland,
+    )?;
+    // This opt-in active bridge is not allowed to promote the disabled
+    // production seed's historical conveniences.  Every active static
+    // operand below must be source-projected and physically usable.
+    for (name, value) in [
+        ("rspace", seed.rspace_m),
+        ("hmax", seed.hmax_m),
+        ("flivmx", seed.flivmx),
+        ("rrinit", seed.random_roughness_m),
+        ("rre", seed.random_roughness_decay_coefficient),
+        ("slplen", seed.slplen_m),
+        ("efflen", seed.efflen_m),
+        ("field_width", seed.field_width_m),
+    ] {
+        if !value.is_finite()
+            || (name != "rre" && value <= 0.0)
+            || (name == "rre" && value >= 0.0)
+        {
+            return Err(direct_production_executor_blocked(format!(
+                "native watershed erosion seed requires active source operand {name}"
+            )));
+        }
+    }
+    seed.enabled = true;
+    Ok(seed)
 }
 
 /// SC-SED-001 1b-C activation scope: whether the management schedules an

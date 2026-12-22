@@ -1,0 +1,12 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "native-watershed-protected-control"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v4 = "../handoff-control/input.json"
+native_watershed_erosion_handoff = "../handoff-control/handoff.json"
+native_watershed_receiver_profile = "../control-receiver/receiver.json"
+
+[outputs]
+native_daily = "native-days"
+pass = "H1.hbp"

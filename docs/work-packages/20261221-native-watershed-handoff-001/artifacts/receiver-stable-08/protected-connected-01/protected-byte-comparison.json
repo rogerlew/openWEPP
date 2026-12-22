@@ -1,0 +1,20 @@
+{
+  "scope": "cut08 ordinary connected control raw-pair preservation only; not final protected campaign",
+  "status": "PASS",
+  "rows": [
+    {
+      "day": 1,
+      "baseline": "docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/connected-cli/native-days/2026122001/connected-pair/day-1.json",
+      "current": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/protected-connected-01/native-days/2026122001/connected-pair/day-1.json",
+      "sha256": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+      "exact_bytes_equal": true
+    },
+    {
+      "day": 2,
+      "baseline": "docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/connected-cli/native-days/2026122001/connected-pair/day-2.json",
+      "current": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/protected-connected-01/native-days/2026122001/connected-pair/day-2.json",
+      "sha256": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112",
+      "exact_bytes_equal": true
+    }
+  ]
+}

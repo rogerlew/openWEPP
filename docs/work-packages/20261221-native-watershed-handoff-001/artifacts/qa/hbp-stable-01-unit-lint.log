@@ -1,0 +1,6 @@
+fc0e3aff34031c17a64060b767d32a430396b9850605ef2e55a6f539878ffd5d  /workdir/openWEPP-native-watershed-20261221/docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md
+f497a8773357de09502224ff1739b3fd6ca6dad11bbd1d5bb1cdb72741f4ac32  docs/specifications/wepp-input-files/specs/hbp-file.spec.md
+usage: check_sc_unit_compliance.py [-h] [--path PATH]
+                                   [--registry-source REGISTRY_SOURCE]
+                                   [--format {text,json}]
+check_sc_unit_compliance.py: error: unrecognized arguments: /workdir/openWEPP-native-watershed-20261221/docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md

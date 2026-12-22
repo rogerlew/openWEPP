@@ -1,0 +1,239 @@
+{
+  "scope": "38 intended native profile/source admission mutations; not package acceptance",
+  "status": "PASS",
+  "cases": {
+    "xks_m_s": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/xks_m_s/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "xsm_m": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/xsm_m/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "depression_storage_m": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/depression_storage_m/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "cbase_m3_s_m2": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/cbase_m3_s_m2/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "start_utc": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/start_utc/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "end_utc_exclusive": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/end_utc_exclusive/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "hillslope_id": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/hillslope_id/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "channel_id": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/channel_id/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "structure_element_id": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/structure_element_id/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "negative_zero_xks": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/negative_zero_xks/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "bed_area": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/bed_area/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "foreign_run": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/foreign_run/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "nonzero_p_m": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/nonzero_p_m/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "nonzero_plaint_m": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/nonzero_plaint_m/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "nonzero_resint_m": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/nonzero_resint_m/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "nonzero_snowmelt_m": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/nonzero_snowmelt_m/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "nonzero_irrigation_m": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/nonzero_irrigation_m/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "nonzero_evaporation_m": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/nonzero_evaporation_m/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "nonzero_condensation_m": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/nonzero_condensation_m/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "extra_source": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/extra_source/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "stale_source_digest": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/stale_source_digest/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "ishape": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ishape/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "icntrl": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/icntrl/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "ienslp": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ienslp/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "flgout": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/flgout/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "chnz": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/chnz/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "chnn": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/chnnbr/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "chnk": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/chnk/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "chntcr": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/chntcr/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "chnedm": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/chnedm/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "chneds": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/chneds/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "ctlslp": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctlslp/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "ctlz": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctlz/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "ctln": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "dtchr": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/dtchr/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "parsed_cbase": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/parsed_cbase/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "ipeak": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-02/ipeak/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    },
+    "chnnbr": {
+      "execution": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-02/chnnbr/execution",
+      "exit": 1,
+      "identity_unchanged": true,
+      "no_terminal_output": true
+    }
+  },
+  "retained_harness_failures": {
+    "negative-01/chnn": "Changed bank roughness; earlier canonical parser rejected chnn<chnnbr; label/stage expectation wrong",
+    "negative-01/ipeak": "Changed ichout output selector, compatibility-normalized and accepted; not an ipeak mutation"
+  },
+  "corrective_cases": "negative-02 uses actual receiver.chn ipeak and parser-valid bank roughness; original failures retained"
+}

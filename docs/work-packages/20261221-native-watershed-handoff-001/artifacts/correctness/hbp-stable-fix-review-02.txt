@@ -1,0 +1,110 @@
+Static same-reviewer verification at 2026-12-21T19:36:37Z of frozen HBP
+cut a371f76d9aa1033b65f0521c43a73ac1cc58d0c567678209c9dda7e784d3e811
+(base a2a4bea2b7953099ca5ee251a5d5237d70862a4e).
+
+Evidence identity
+-----------------
+
+The source patch SHA-256 and the reviewed file hashes match
+`artifacts/hbp-stable-02/source.json`. I did not run a build or test in this
+pass. I inspected the supplied stable-cut release build/execution records and
+the independent QA artifacts. The stable execution records exit 0 with source,
+binary and inputs unchanged. Candidate-09 HBP SHA-256
+`9f795e737a3812735cec2178ed713c76d2ba6f3872d890e8618300aebad600ff`
+passes the independent decoder and exact raw-field reconstruction. The focused
+author log records only two existing HBP tests passing; it is not the mutation
+suite required below.
+
+Findings
+--------
+
+HIGH / STANDALONE PARSER BLOCKER -- Canonical native-context f64 decoding
+depends on feature unification that the `openwepp-input-contract` manifest does
+not request.
+
+`crates/openwepp-input-contract/Cargo.toml:18` now uses bare `serde_json = "1"`,
+while `parsers/hbp/mod.rs:46-55` parses each f64-bearing context and requires
+byte-identical reserialization. The supplied full runner release build happens
+to compile serde_json with `float_roundtrip`, unified from the hillslope output
+and orchestrator crates, but a standalone input-contract consumer does not.
+serde_json 1.0.157's non-feature parser is explicitly not roundtrip-correct for
+all shortest f64s; its own feature-gated regression set includes canonical
+`51.248178375505404`, which the old path rounds to the neighboring
+`51.24817837550541`. That is a valid positive geometry value under the closed
+NativeContext grammar, but standalone parsing changes its bits and the
+byte-equality guard rejects the otherwise canonical context as HBP-E-017.
+
+This is not closed by the two focused input-contract tests: neither constructs
+NativeContext, and the release runner graph exercises the unified feature.
+Provide a standalone-crate test with adversarial shortest-roundtrip area/length/
+width values and a solution that does not reintroduce the previously identified
+cross-crate JSON semantic change without its required regression evidence.
+
+HIGH / PARSER CONTRACT BLOCKER -- Required context string/UTC/chronology and
+directory joins are still incomplete.
+
+`parsers/hbp/mod.rs:90-146` applies the 4096-byte limit only to `created_utc`
+and each `utc_date`; all binding IDs/calendar/epoch, source URIs, and receiver
+URI remain exempt despite SC-INFILE-HBP-001 Section 3c requiring every string
+to be bounded. `created_utc` is accepted if it merely ends in `Z`, and binding
+epochs/day dates have no grammar check. The ExpectedDay loop checks lane IDs and
+`start < end`, but does not establish ordered day ordinal/date/epoch/interval
+continuity. `payload_validator.rs:94-113` joins a payload to the corresponding
+context element and checks upper/lower equality, but never joins `utc_date` to
+the directory `calendar_year`/`julian_day`; a consistently re-CRC'd context and
+payload can therefore name one date while the directory names another.
+
+The actual producer emits the correct two-day ordered values, but parser-local
+directory/context/payload agreement and the contract-derived ExpectedDay,
+date, UTC, and string-bound mutation cases remain mandatory. Positive actual
+bytes do not prove these rejection paths.
+
+Verified fixes from hbp-stable-fix-review-01
+--------------------------------------------
+
+* CLEARED: `supplied_native_runfile.rs:3780-3855` now renders each exact pair
+  and erosion byte vector before HBP day construction and hashes those same
+  vectors that are later passed to `atomic_create_only`. The placeholder helper
+  and all-zero erosion digest are gone. QA raw reconstruction independently
+  matches both embedded digests to both actual files.
+* CLEARED: `layout_parser.rs` retains both raw header digests and all semantic
+  strings. `mod.rs:357-383` validates exact profile/SI labels, producer label,
+  creation receipt equality, descriptor digest, and SHA-256 of exact canonical
+  context bytes. `HbpNativeHistory` exposes this typed provenance.
+* CLEARED in producer/source scope: the context now retains declared receiver
+  URI, actual receiver IDs/digest, actual descriptor/runfile/supplied/current-
+  executable digests, typed lane bindings and source identities. Geometry,
+  management pointers, equal width/layer guards, digest grammar, and payload
+  ExpectedDay equality are present. The omitted rejection joins are the second
+  finding above.
+* CLEARED: `NativeStateSnapshot` exposes named litter/soil M/H and erosion carry
+  fields; it is no longer a positional public vector surface.
+* CLEARED: digest decoding, lane IDs and layer counts now return typed errors;
+  the native producer contains no placeholder/zero-default custody path.
+* CLEARED for prior regression concern: input-contract no longer enables
+  `serde_json/float_roundtrip`, so it does not newly unify that feature into
+  unrelated graphs. The standalone correctness consequence is the first
+  finding above.
+
+Residual risk and missing tests
+-------------------------------
+
+The supplied independent oracle and exact-byte reconstruction establish the
+positive two-day producer path, not malformed-input refusal. The only retained
+mutations are magic/footer rejection. Missing contract-derived negative tests
+include canonical-context order/escape/f64/string/UTC mutations; header/context
+semantic and digest mutations; date/directory and chronology mutations;
+receiver identity; physical TOL and positive-zero boundaries; dry D=P>0;
+registry/unit/value mutations; disabled-groundwater consumption; and incomplete
+history. Byte-identical minor-0/1 and standalone-crate behavior also remain
+required.
+
+Disposition
+-----------
+
+HBP approval remains BLOCKED by the two HIGH findings. The authentic source
+digests, retained provenance, named state, declared URI, and no-zero producer
+repairs are accepted. Composite checkpoint/supervisor/receiver integration,
+phase-witness transactional negatives, width-helper reuse, and day-2 custody
+receipt remain open from prior reviews; this review makes no final package or
+runtime-receiver acceptance claim.

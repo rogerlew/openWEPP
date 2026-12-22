@@ -1,0 +1,36 @@
+Author: /root/interface_science, read-only science adviser. Not acceptance review.
+
+Static: Bind the profile to a dedicated typed transmission specialization in the active hourly kernel. Admission alone is insufficient while hourly.rs:156 still publishes an unrelated literal zero.
+
+Minimal implementation:
+
+1. Add a private, validated NativeImpermeableReceiverDay capsule to WatershedNetworkFrame (network_frame.rs:532). It retains profile digest, channel/day identity, xks, xsm, depr, seven dated atmospheric primitives, disabled-groundwater authority, cbase, and prescribed geometry. Distinguish native routing explicitly from the existing legacy mode; missing native authority must fail.
+2. Bind it each day through a checked frame method. Verify exact positive-zero bits for the required zeros, finite xsm>0, positive finite geometry, authenticated date/node identity, and agreement with parsed controls. Preserve routed_channels.
+3. run_direct_interval_channel_node (hourly.rs:85) consumes the capsule and invokes a named impermeable_transmission_receipt function. Publish its returned loss, replacing the unbound literal.
+
+The function is an exact symbolic specialization of pinned trnlos.for:93–133:
+
+  tstar = timinf*xks/xsm = 0
+  potinf = [xsm*(tstar + sqrt(2*tstar)
+            − .02987*tstar^.7913) + depr]*L*W = 0
+  avwat = p − (plaint + resint) = 0
+  fhat = V + avwat*L*W = V
+
+For finite V>=0, fhat<potinf is false—including V=0. Consequently the runoff volume before channel routing equals V and rtrans=V−V=+0.
+
+There is no need to execute powers/square roots of zero, divide by potinf, or introduce a general infiltration solver. Require finite nonnegative duration if it is retained as an operand; its value cannot affect this admitted specialization. Do not reconstruct duration from the downstream routed peak.
+
+Return a receipt retaining the authority identity and actual operands/results:
+
+  profile_digest, channel_id, date,
+  external_volume_m3, tstar, potinf_m3, avwat_m,
+  pre_routing_runoff_volume_m3, transmission_loss_m3,
+  closure_residual_m3
+
+Check transmission closure under TOL-ROUTE-002: <=1e-9 m3. The specialized volume arithmetic should produce exact zero residual without clamping.
+
+Use today's external physical inflow from ws11_daily_physical_inflow_m3, including separately admitted terminal lateral receipts. Do not include initial channel storage in transmission input. Pass V−receipt.loss to the existing daily outlet closure; retain the existing initial/final storage and zero-peak retention rules unchanged. This yields the existing hydraulic result through a bound physical branch.
+
+Keep groundwater disabled through an explicit typed branch; do not infer it from this zero transmission result. Nonzero or missing primitives remain refusal, with no legacy-path fallback. I sent these insertion points directly to receiver_writer.
+
+No tests or workflow were run; independent implementation review remains required.

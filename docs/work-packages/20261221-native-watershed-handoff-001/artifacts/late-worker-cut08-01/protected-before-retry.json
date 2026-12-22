@@ -1,0 +1,16 @@
+{
+  "H1.manifest.json": "a1d221188f2c094ccd1d8784be2df488bff51caa8a9479121abac06291fc54c7",
+  "H1.hbp": "b57596e34ce6f807fb8c446bb6a1f8914b295df9db2ec5736785062f9fe55ac3",
+  "H1.hbp.creation-utc": "90fbeca81b05c4925cf570e883960594c19abc29eba9c84e5183b7bf22239f3b",
+  "native-days/2026122101/connected-pair/day-1.json": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+  "native-days/2026122101/connected-pair/day-2.json": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+  "native-days/2026122101/native-wave1-erosion/day-1.json": "23ff2253e9b55eac26e55acdbad1b5ca781343b886c481bafe73633743dbc64a",
+  "native-days/2026122101/native-wave1-erosion/day-2.json": "9a9102df0666a8cc317d431e5a751ac657bb149856c06441462fbe8c98401378",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.sink.stage": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.json": "7043d0bf49ede448f88204cac9109c44caa3acf12e062bfd87414e456afdceca",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.transaction.json": "c8bcab10a6d89fd49489f599a4508915d6dfebf229918479f5ad259ee6371e2b",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.manifest.stage": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.marker.json": "2a3e22cb6a4e0413551f91d4c228f6d9c9010d6f088f9257c70045c0a0e55541",
+  "native-days/2026122101/native-wave1-composite/final-native-hbp.stage": "b57596e34ce6f807fb8c446bb6a1f8914b295df9db2ec5736785062f9fe55ac3",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.envelope.json": "7285578678af654f6ca3e256bae069e869a41e91cae2fcfd0a3362fe1fe38c2b"
+}

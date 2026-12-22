@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+{"checkpoint_sha256":"6f3a6d300ff3e8bc7ba93a3c1e169ba829ce44723e30f005e632eed0a739ec64","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.schema: supplied_native_v4.completed_set

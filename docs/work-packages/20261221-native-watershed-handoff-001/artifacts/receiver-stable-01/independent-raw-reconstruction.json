@@ -1,0 +1,22 @@
+{
+  "audit": "hbp-raw-field-reconstruction-v1",
+  "status": "PASS",
+  "hbp_sha256": "bba7cb468665d0e05e774286d6776d5711305609c853e6cb2d109c4af2ee9d47",
+  "days": [
+    {
+      "interval": 1,
+      "pair_embedded": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+      "pair_actual": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+      "erosion_embedded": "2c92c44c3d19d7a1349865c8f79646bab98e250314d79781c00d806cd7115303",
+      "erosion_actual": "2c92c44c3d19d7a1349865c8f79646bab98e250314d79781c00d806cd7115303"
+    },
+    {
+      "interval": 2,
+      "pair_embedded": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+      "pair_actual": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+      "erosion_embedded": "60241036762b449d98813f3abff0049b13a49bc7897fac90d64aa6df78f7f76c",
+      "erosion_actual": "60241036762b449d98813f3abff0049b13a49bc7897fac90d64aa6df78f7f76c"
+    }
+  ],
+  "failures": []
+}

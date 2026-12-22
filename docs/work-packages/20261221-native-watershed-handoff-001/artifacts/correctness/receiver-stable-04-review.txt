@@ -1,0 +1,23 @@
+Static fix verification of frozen receiver-stable-04 (source patch SHA-256 9e0d482ba8a8b991b221aa573a6dc12ca83129798ed78f589600b123e763b7f6).
+Supplied Ran: frozen all-three release build PASS in 92.388 s and supervised execution exit 0 in 6.566174 s, with source/input/executable identities reported unchanged. I inspected the actual receipt and campaign state. I did not run cargo.
+
+Finding
+
+HIGH — The attempted native-mode omission guard aliases an ordinary canonical input shape and globally changes non-native routing. `run_direct_interval_channel_node` infers native provenance from any contributor having a 24-element `hourly_lateral_volume_m3`, then refuses `(required=false, capsule=None)` (`crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs:96-111`). But complete 24-hour surface/lateral pairs are the ordinary SC-ROUTE interval-lane interface, not a native marker; existing ordinary helpers and the INV-ROUTE-005(a) eligibility test construct exactly that shape (`crates/openwepp-watershed-orchestrator/src/lib_mod/network_frame.rs:1517-1534`; `crates/openwepp-watershed-orchestrator/src/lib.rs:409-431`). Consequently a non-native active hourly channel with valid lateral input now fails for missing native receiver authority. The new focused test merely encodes this false alias. Native requirement must derive from authenticated native execution/profile provenance established transactionally at dispatch/frame construction, while ordinary complete hourly pairs remain valid without a native capsule. A test must cover both sides: native dispatch cannot omit authority, and an ordinary non-native complete pair still executes its preexisting lane.
+
+Cut03 implementation findings cleared
+
+- Publication now checked-converts and assigns authenticated `structure_element_id`; the cut04 real receipt binds structure element 2. Independent output QA still needs to assert the Parquet row is 2.
+- Capsule and required-mode fields are private, and binding a capsule sets required mode transactionally. The array-length fallback intended to cover omission is not acceptable for the reason above.
+- Admission checks the frozen routing grid and selector plus all requested shape/material/control fields: `ipeak=3`, `dtchr=600`, `ntchr=144`, `ishape`, `icntrl`, `ienslp`, `flgout`, `chnz`, `chnk`, `chnedm`, `chneds`, `chnn`, `chnnbr`, `ctlz`, `chntcr`, `ctlslp`, and `ctln`.
+- Routed water state now retains the separately accumulated 24-hour local surface and lateral operands used by the same assembly loop that creates combined `qlat`; the receipt publishes both. Actual cut04 sums reproduce the HBP daily values (day 1 surface 0.23568901979124832 m3, lateral 8.510040917363788e-8 m3; day 2 surface 5.880737167369181e-22 m3, lateral 3.1459045862001697e-6 m3). This is sufficient to independently reconstruct the unchanged canonical projection and detect swap/duplication.
+
+Evidence and remaining negatives
+
+- Actual HBP SHA-256 `2149184c088a485cc5c232b7516d45a47cd046c95b71354ef5930f96b8bfd007` equals the receipt digest.
+- At inspection time the 38-case real-CLI campaign was incomplete: `results.json` contained 31 cases. The then-unreported cases were `chneds`, `ctln`, `ctlslp`, `ctlz`, `dtchr`, `ipeak`, and `parsed_cbase`. Do not claim the campaign until the durable final inventory contains all 38.
+- One recorded case, `chnn`, was marked FAIL only because the mutation was rejected earlier by parser `CHN-E-005` rather than the harness's expected CLIWAT-E-051. This is fail-closed behavior, but it does not exercise the native admission guard. Use a parser-valid paired `chnn`/`chnnbr` mutation if the obligation is specifically to prove native profile admission and typed CLI taxonomy.
+- Missing-source/capsule and stale/wrong actual HBP digest still need explicit end-to-end mutation evidence if they are not among the final 38-case inventory. The two focused kernel tests have no durable log supplied to this reviewer.
+- Control refusal, composite prefix/restart, accepted-stage phase-witness negatives, width reuse/day-2 gating, SAMEGEN late-failure retry, and terminal independent acceptance remain unchanged open requirements.
+
+Disposition: HOLD for the native-mode regression and incomplete mandatory evidence. Three cut03 implementation blockers are cleared; publication identity is statically cleared pending direct Parquet assertion.

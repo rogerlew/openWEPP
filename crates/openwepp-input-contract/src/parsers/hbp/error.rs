@@ -18,6 +18,13 @@ pub enum HbpFormatErrorCode {
     HbpE013,
     HbpE014,
     HbpE015,
+    HbpE016,
+    HbpE017,
+    HbpE018,
+    HbpE019,
+    HbpE020,
+    HbpE021,
+    HbpE022,
 }
 
 impl HbpFormatErrorCode {
@@ -38,6 +45,13 @@ impl HbpFormatErrorCode {
             Self::HbpE013 => "HBP-E-013",
             Self::HbpE014 => "HBP-E-014",
             Self::HbpE015 => "HBP-E-015",
+            Self::HbpE016 => "HBP-E-016",
+            Self::HbpE017 => "HBP-E-017",
+            Self::HbpE018 => "HBP-E-018",
+            Self::HbpE019 => "HBP-E-019",
+            Self::HbpE020 => "HBP-E-020",
+            Self::HbpE021 => "HBP-E-021",
+            Self::HbpE022 => "HBP-E-022",
         }
     }
 }
@@ -140,13 +154,20 @@ mod m04_tests {
             (HbpFormatErrorCode::HbpE013, "HBP-E-013"),
             (HbpFormatErrorCode::HbpE014, "HBP-E-014"),
             (HbpFormatErrorCode::HbpE015, "HBP-E-015"),
+            (HbpFormatErrorCode::HbpE016, "HBP-E-016"),
+            (HbpFormatErrorCode::HbpE017, "HBP-E-017"),
+            (HbpFormatErrorCode::HbpE018, "HBP-E-018"),
+            (HbpFormatErrorCode::HbpE019, "HBP-E-019"),
+            (HbpFormatErrorCode::HbpE020, "HBP-E-020"),
+            (HbpFormatErrorCode::HbpE021, "HBP-E-021"),
+            (HbpFormatErrorCode::HbpE022, "HBP-E-022"),
         ];
         let mut unique = HashSet::new();
         for (code, expected) in cases {
             assert_eq!(code.as_str(), expected);
             assert!(unique.insert(code.as_str()));
         }
-        assert_eq!(unique.len(), 14);
+        assert_eq!(unique.len(), 21);
     }
 
     #[test]

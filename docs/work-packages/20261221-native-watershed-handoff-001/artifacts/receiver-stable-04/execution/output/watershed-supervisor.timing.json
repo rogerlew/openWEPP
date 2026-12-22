@@ -1,0 +1,19 @@
+{
+  "legacy_sidecar_discovery": false,
+  "output_publication_elapsed_ms": 28,
+  "pass_inventory_elapsed_ms": 0,
+  "routing_input_elapsed_ms": 6,
+  "run_name": "native-two-day-watershed-handoff",
+  "schema": "openwepp-watershed-supervisor-timing-v1",
+  "sidecar_policy": "Compat",
+  "total_elapsed_ms": 6564,
+  "watershed_dispatch_elapsed_ms": 6,
+  "worker_pool": {
+    "completed_jobs": 1,
+    "elapsed_ms": 6528,
+    "launched_jobs": 1,
+    "requested_jobs": 1,
+    "skipped_jobs": 0,
+    "worker_count": 1
+  }
+}

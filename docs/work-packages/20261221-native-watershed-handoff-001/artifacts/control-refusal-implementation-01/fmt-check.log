@@ -1,0 +1,186 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract/src/parsers/hbp/mod.rs:38:
+ use internal_types::{DirectoryEntry, EntryPayload, Layout, PayloadBlockEntry, YearEntry};
+ pub use types::{
+     GroundwaterReservoir, HbpDayRecord, HbpDirectoryEntry, HbpLatestEventPayload,
+-    HbpLatestEventState, HbpNativeDay, HbpNativeHistory, HbpNativeRefusalReceipt, HbpNoEventKind, HbpNoEventPayload,
+-    HbpParseOptions, HbpParseResult, HbpPathResolution, HbpPayloadBlock, HbpPayloadLocator,
+-    HbpSchemaProfile, HbpWarning, HbpWarningCode, HbpYearEntry, NativeBinding, NativeContext,
+-    NativeExpectedDay, NativeHeaderProvenance, NativeLaneContext, NativeReceiver, NativeSource,
+-    NativeStateSnapshot,
++    HbpLatestEventState, HbpNativeDay, HbpNativeHistory, HbpNativeRefusalReceipt, HbpNoEventKind,
++    HbpNoEventPayload, HbpParseOptions, HbpParseResult, HbpPathResolution, HbpPayloadBlock,
++    HbpPayloadLocator, HbpSchemaProfile, HbpWarning, HbpWarningCode, HbpYearEntry, NativeBinding,
++    NativeContext, NativeExpectedDay, NativeHeaderProvenance, NativeLaneContext, NativeReceiver,
++    NativeSource, NativeStateSnapshot,
+ };
+ 
+ pub(super) fn parse_native_context(value: &str) -> Result<NativeContext, HbpParseError> {
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract/src/parsers/hbp/payload_validator.rs:229:
+     cursor: &mut Cursor<'_>,
+     hourly_sediment: &[f64],
+ ) -> Result<Vec<HbpNativeRefusalReceipt>, HbpParseError> {
+-    let count = cursor.u8().map_err(|msg| map_cursor_err(HbpFormatErrorCode::HbpE013, "native refusal count", msg))?;
+-    if count > 24 { return Err(format_violation(HbpFormatErrorCode::HbpE019, "native refusal count")); }
++    let count = cursor
++        .u8()
++        .map_err(|msg| map_cursor_err(HbpFormatErrorCode::HbpE013, "native refusal count", msg))?;
++    if count > 24 {
++        return Err(format_violation(
++            HbpFormatErrorCode::HbpE019,
++            "native refusal count",
++        ));
++    }
+     let mut receipts = Vec::with_capacity(usize::from(count));
+     let mut prior = None;
+     for _ in 0..count {
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract/src/parsers/hbp/payload_validator.rs:237:
+-        if cursor.u16().map_err(|msg| map_cursor_err(HbpFormatErrorCode::HbpE013, "native refusal length", msg))? != 202 {
+-            return Err(format_violation(HbpFormatErrorCode::HbpE019, "native refusal length"));
++        if cursor.u16().map_err(|msg| {
++            map_cursor_err(HbpFormatErrorCode::HbpE013, "native refusal length", msg)
++        })? != 202
++        {
++            return Err(format_violation(
++                HbpFormatErrorCode::HbpE019,
++                "native refusal length",
++            ));
+         }
+-        let tags = (0..10).map(|_| cursor.u8()).collect::<Result<Vec<_>, _>>().map_err(|msg| map_cursor_err(HbpFormatErrorCode::HbpE013, "native refusal tags", msg))?;
++        let tags = (0..10)
++            .map(|_| cursor.u8())
++            .collect::<Result<Vec<_>, _>>()
++            .map_err(|msg| {
++                map_cursor_err(HbpFormatErrorCode::HbpE013, "native refusal tags", msg)
++            })?;
+         let hour = tags[1];
+-        if tags[0] != 1 || hour > 23 || prior.is_some_and(|old| hour <= old)
+-            || tags[2..8] != [0, 1, 1, 1, 2, 1] || tags[8] > 1 || tags[9] != 0
+-            || hourly_sediment[usize::from(hour)].to_bits() != 0.0_f64.to_bits() {
+-            return Err(format_violation(HbpFormatErrorCode::HbpE019, "native refusal tags"));
++        if tags[0] != 1
++            || hour > 23
++            || prior.is_some_and(|old| hour <= old)
++            || tags[2..8] != [0, 1, 1, 1, 2, 1]
++            || tags[8] > 1
++            || tags[9] != 0
++            || hourly_sediment[usize::from(hour)].to_bits() != 0.0_f64.to_bits()
++        {
++            return Err(format_violation(
++                HbpFormatErrorCode::HbpE019,
++                "native refusal tags",
++            ));
+         }
+         let mut values = [0.0; 24];
+-        for value in &mut values { *value = read_payload_f64(cursor)?; }
+-        if values.iter().any(|value| !value.is_finite() || *value < 0.0) {
+-            return Err(format_violation(HbpFormatErrorCode::HbpE019, "native refusal operands"));
++        for value in &mut values {
++            *value = read_payload_f64(cursor)?;
+         }
+-        receipts.push(HbpNativeRefusalReceipt { hour, upper_active: tags[8] == 1,
+-            widths_m: values[0..4].try_into().map_err(|_| format_violation(HbpFormatErrorCode::HbpE019, "native refusal widths"))?,
+-            attempted_lower_inflow: values[4..19].try_into().map_err(|_| format_violation(HbpFormatErrorCode::HbpE019, "native refusal inflow"))?,
+-            upper_totals: values[19..24].try_into().map_err(|_| format_violation(HbpFormatErrorCode::HbpE019, "native refusal upper"))?, });
++        if values
++            .iter()
++            .any(|value| !value.is_finite() || *value < 0.0)
++        {
++            return Err(format_violation(
++                HbpFormatErrorCode::HbpE019,
++                "native refusal operands",
++            ));
++        }
++        receipts.push(HbpNativeRefusalReceipt {
++            hour,
++            upper_active: tags[8] == 1,
++            widths_m: values[0..4].try_into().map_err(|_| {
++                format_violation(HbpFormatErrorCode::HbpE019, "native refusal widths")
++            })?,
++            attempted_lower_inflow: values[4..19].try_into().map_err(|_| {
++                format_violation(HbpFormatErrorCode::HbpE019, "native refusal inflow")
++            })?,
++            upper_totals: values[19..24].try_into().map_err(|_| {
++                format_violation(HbpFormatErrorCode::HbpE019, "native refusal upper")
++            })?,
++        });
+         prior = Some(hour);
+     }
+     Ok(receipts)
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4343:
+     let sediment = erosion
+         .lower
+         .iter()
+-        .map(|state| state.as_ref().map_or(0.0, |state| state.exported_sediment_kg_m * lanes[1].seed.field_width_m))
++        .map(|state| {
++            state.as_ref().map_or(0.0, |state| {
++                state.exported_sediment_kg_m * lanes[1].seed.field_width_m
++            })
++        })
+         .collect::<Vec<_>>();
+     let hourly_sediment: [f64; 24] = sediment.try_into().map_err(|_| bad())?;
+     let total_detachment_kg = erosion
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4479:
+         hourly_surface_m3: surface,
+         hourly_sediment_kg: hourly_sediment,
+         hourly_lateral_m3: lateral,
+-        refusal_receipts: erosion.refusal_receipts.iter().map(|receipt| super::NativeHbpRefusalReceipt {
+-            hour: receipt.hour, upper_active: receipt.upper_active, widths_m: receipt.widths_m,
+-            attempted_lower_inflow: [receipt.inflow.qin_m2_s, receipt.inflow.qsout_kg_m_s, receipt.inflow.prior_slpend, receipt.inflow.prior_cnslp,
+-                receipt.inflow.prior_end_shear.0, receipt.inflow.prior_end_shear.1, receipt.inflow.prior_end_shear.2,
+-                receipt.inflow.prior_end_transport.0, receipt.inflow.prior_end_transport.1, receipt.inflow.prior_end_transport.2,
+-                receipt.inflow.exit_fractions[0], receipt.inflow.exit_fractions[1], receipt.inflow.exit_fractions[2], receipt.inflow.exit_fractions[3], receipt.inflow.exit_fractions[4]],
+-            upper_totals: receipt.upper_totals,
+-        }).collect(),
++        refusal_receipts: erosion
++            .refusal_receipts
++            .iter()
++            .map(|receipt| super::NativeHbpRefusalReceipt {
++                hour: receipt.hour,
++                upper_active: receipt.upper_active,
++                widths_m: receipt.widths_m,
++                attempted_lower_inflow: [
++                    receipt.inflow.qin_m2_s,
++                    receipt.inflow.qsout_kg_m_s,
++                    receipt.inflow.prior_slpend,
++                    receipt.inflow.prior_cnslp,
++                    receipt.inflow.prior_end_shear.0,
++                    receipt.inflow.prior_end_shear.1,
++                    receipt.inflow.prior_end_shear.2,
++                    receipt.inflow.prior_end_transport.0,
++                    receipt.inflow.prior_end_transport.1,
++                    receipt.inflow.prior_end_transport.2,
++                    receipt.inflow.exit_fractions[0],
++                    receipt.inflow.exit_fractions[1],
++                    receipt.inflow.exit_fractions[2],
++                    receipt.inflow.exit_fractions[3],
++                    receipt.inflow.exit_fractions[4],
++                ],
++                upper_totals: receipt.upper_totals,
++            })
++            .collect(),
+         state_values: [
+             litter_water,
+             litter_enthalpy,
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5767:
+         openwepp_hillslope_orchestrator::wave1_day_routes_sediment(runoff_depth_m, peakro_m_s);
+     if !chain_day_routes {
+         return Ok(NativeWatershedWave1Day {
+-            upper: (0..24).map(|_| Some(openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive())).collect(),
+-            lower: (0..24).map(|_| Some(openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive())).collect(),
++            upper: (0..24)
++                .map(|_| {
++                    Some(openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive())
++                })
++                .collect(),
++            lower: (0..24)
++                .map(|_| {
++                    Some(openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive())
++                })
++                .collect(),
+             carries: *carries,
+             carries_before_day,
+             lower_received_inflow: Vec::new(),

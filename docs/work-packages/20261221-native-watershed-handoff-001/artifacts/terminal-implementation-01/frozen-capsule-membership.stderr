@@ -1,0 +1,58 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.46s
+────────────
+ Nextest run ID a08af4ac-437f-4342-b044-3eab95c79821 with nextest profile: default
+    Starting 1 test across 14 binaries (485 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+        FAIL [  64.673s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 64.67s
+
+  stderr ───
+    {"checkpoint_sha256":"ce3336ce010c518b3aca9e107c4cac46ca4decae2f0231e98a70a74c8a453b1c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'frozen-native-hbp-terminal' (1746780) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7818:48:
+    frozen native HBP first run: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.completed_set" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay' (1746779) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7801:53:
+    fixture worker does not panic: Any { .. }
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  64.675s] 1 test run: 0 passed, 1 failed, 485 skipped
+        FAIL [  64.673s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 64.67s
+
+  stderr ───
+    {"checkpoint_sha256":"ce3336ce010c518b3aca9e107c4cac46ca4decae2f0231e98a70a74c8a453b1c","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'frozen-native-hbp-terminal' (1746780) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7818:48:
+    frozen native HBP first run: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.completed_set" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay' (1746779) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7801:53:
+    fixture worker does not panic: Any { .. }
+
+error: test run failed

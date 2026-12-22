@@ -1,0 +1,24 @@
+[
+  {
+    "argv": [
+      ".venv/bin/python",
+      "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-carry-continuity.py",
+      "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/carry-continuity-cut08-01/event.json"
+    ],
+    "start_utc": "2026-12-21T23:44:50.911199+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:44:50.943214+00:00"
+  },
+  {
+    "argv": [
+      ".venv/bin/python",
+      "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-carry-continuity.py",
+      "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/carry-continuity-cut08-01/control.json"
+    ],
+    "start_utc": "2026-12-21T23:44:50.943300+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:44:50.970418+00:00"
+  }
+]

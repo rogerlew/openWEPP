@@ -1,0 +1,2328 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs
+index c7820d135..a99c14092 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs
+@@ -206,7 +206,8 @@ pub use erosion_adjustments::{
+     DirectErosionConsolidationCarry, ErosionAdjustmentFactors, ErosionAdjustmentInputs,
+     ErosionConsolidationBaselines, ErosionConsolidationInputs, ErosionFrostInputs,
+     ErosionFrostRegime, ErosionIfrostCarry, ErosionRfcumInputs, advance_erosion_consolidation,
+-    erosion_adjustment_factors, erosion_consolidation_baselines, resolve_erosion_frost_regime,
++    erosion_adjustment_factors, erosion_consolidation_baselines, erosion_daily_random_roughness,
++    resolve_erosion_frost_regime,
+ };
+ pub(crate) use erosion_continuity::wave1_undflo;
+ pub use erosion_continuity::{
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+index 51d74e360..7bc78497b 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+@@ -1218,6 +1218,9 @@ pub struct DirectVegetatedNativeDailyResult {
+     pub(crate) initial_biology: DirectNativeInitialBiologyReceipt,
+     pub(crate) pmet_source: crate::runtime_inputs::DirectNativeV3PmetSource,
+     pub(crate) pmet_atmospheric: crate::direct_runtime::DirectPmetAtmosphericResult,
++    /// Actual day-end residue partition retained for downstream native
++    /// consumers; it is not reconstructed from management defaults.
++    pub(crate) residue_partition: crate::direct_runtime::DirectResiduePartitionState,
+     pub(crate) inventory: Box<DirectNativeDailyInventory>,
+ }
+ 
+@@ -1331,6 +1334,16 @@ impl DirectNativeHourlyReceiptSnapshot<'_> {
+         &self.receipt.completed.transport.soil_freeze
+     }
+ 
++    #[must_use]
++    pub const fn thermal_warm_zero_ice_witness(&self) -> bool {
++        self.receipt.completed.thermal.receipt.warm_zero_ice_witness
++    }
++
++    #[must_use]
++    pub const fn transport_warm_zero_ice_witness(&self) -> bool {
++        self.receipt.completed.transport.warm_zero_ice_witness
++    }
++
+     #[must_use]
+     pub fn wb14_partition(&self) -> DirectNativeWb14PartitionSnapshot {
+         DirectNativeWb14PartitionSnapshot {
+@@ -1691,6 +1704,16 @@ impl DirectVegetatedNativeDailyResult {
+         self.pmet_atmospheric
+     }
+     #[must_use]
++    pub const fn residue_partition(&self) -> &crate::direct_runtime::DirectResiduePartitionState {
++        &self.residue_partition
++    }
++    #[must_use]
++    pub fn receipt_snapshots(
++        &self,
++    ) -> impl ExactSizeIterator<Item = DirectNativeHourlyReceiptSnapshot<'_>> {
++        self.inventory.receipt_snapshots()
++    }
++    #[must_use]
+     pub fn plant_egress(&self) -> Vec<DirectVegetatedPlantEgress> {
+         self.inventory
+             .closure
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 7778bca5d..cad716598 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -2862,6 +2862,7 @@ impl DirectFrameExecutor {
+                 initial_biology: biology_seal.receipt.clone(),
+                 pmet_source: biology_seal.pmet_source.clone(),
+                 pmet_atmospheric: biology_seal.pmet_atmospheric,
++                residue_partition: day_frame.residue_partition.clone(),
+                 inventory,
+             })
+         })();
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_adjustments.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_adjustments.rs
+index eb53044ad..49b93a75a 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_adjustments.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_adjustments.rs
+@@ -261,6 +261,48 @@ fn erosion_freeze_thaw_factors(
+ // once cumulative rain-since-disturbance exceeds 0.01 m.
+ const RFCUM_CONSOLIDATION_ONSET_M: f64 = 0.01;
+ 
++/// `soil.for:513-541`: resolve today's random roughness (`rrc`) from the
++/// initial ridge roughness, rainfall-since-disturbance, and incorporated
++/// residue.  `rfcum` is metres at this boundary; legacy converts it to mm.
++///
++/// The calculation deliberately has no defaulting path: this is a physical
++/// soil state consumed by the erosion adjustment chain, so malformed source
++/// material or carry is a typed error rather than a static-`rrinit` fallback.
++pub fn erosion_daily_random_roughness(
++    rrinit_m: f64,
++    rre: f64,
++    rfcum_m: f64,
++    buried_residue_mass_kg_m2: f64,
++) -> Result<f64, DirectRuntimeError> {
++    validate_finite("erosion.roughness.rrinit_m", rrinit_m)?;
++    validate_finite("erosion.roughness.rre", rre)?;
++    validate_finite("erosion.roughness.rfcum_m", rfcum_m)?;
++    validate_finite(
++        "erosion.roughness.buried_residue_mass_kg_m2",
++        buried_residue_mass_kg_m2,
++    )?;
++    if rrinit_m < 0.0 || rre > 0.0 || rfcum_m < 0.0 || buried_residue_mass_kg_m2 < 0.0 {
++        return Err(DirectRuntimeError::DirectDomainViolation {
++            field: "erosion.roughness.daily_input",
++        });
++    }
++
++    // `cbr = max(1 - 0.5 * sum(smrm), 0.3)` and
++    // `produc = rre * cbr * (rfcum * 1000)^0.6`.
++    let cbr = (1.0 - 0.5 * buried_residue_mass_kg_m2).max(0.3);
++    let produc = rre * cbr * (rfcum_m * 1000.0).powf(0.6);
++    validate_finite("erosion.roughness.produc", produc)?;
++
++    // The legacy guard avoids `exp` underflow on long no-till runs; both
++    // guard and below-floor paths emit the canonical 6 mm roughness floor.
++    if produc <= -10.0 {
++        return Ok(0.006);
++    }
++    let rrc_m = rrinit_m * produc.exp();
++    validate_finite("erosion.roughness.rrc_m", rrc_m)?;
++    Ok(if rrc_m < 0.006 { 0.006 } else { rrc_m })
++}
++
+ /// Persistent consolidation-age carry (`soil.for` `rfcum`/`daydis`): the
+ /// cumulative rain since the last disturbance and the day count that ages
+ /// the consolidation. Threaded per-lane across days.
+@@ -273,19 +315,27 @@ pub struct DirectErosionConsolidationCarry {
+ }
+ 
+ impl DirectErosionConsolidationCarry {
+-    /// Day-zero seed from the management initial condition (`daydi1`);
+-    /// `rfcum` starts at 0. Fail-closed: the initial `daydis` must be
+-    /// finite and nonnegative (a NaN / negative `daydi1` is a typed error,
+-    /// not silently canonicalized to 0).
++    /// Legacy day-zero seed with the explicit zero-rain sentinel.
+     pub fn seed(initial_daydis: f64) -> Result<Self, DirectRuntimeError> {
++        Self::seed_with_initial_rfcum(0.0, initial_daydis)
++    }
++
++    /// Day-zero seed from the selected management initial condition.  The
++    /// input parser retains `rfcu1` in mm; its projection must convert to m
++    /// before this typed boundary.
++    pub fn seed_with_initial_rfcum(
++        initial_rfcum_m: f64,
++        initial_daydis: f64,
++    ) -> Result<Self, DirectRuntimeError> {
++        validate_finite("erosion.rfcum.initial_rfcum_m", initial_rfcum_m)?;
+         validate_finite("erosion.rfcum.initial_daydis", initial_daydis)?;
+-        if initial_daydis < 0.0 {
++        if initial_rfcum_m < 0.0 || initial_daydis < 0.0 {
+             return Err(DirectRuntimeError::DirectDomainViolation {
+-                field: "erosion.rfcum.initial_daydis",
++                field: "erosion.rfcum.initial_carry",
+             });
+         }
+         Ok(Self {
+-            rfcum_m: 0.0,
++            rfcum_m: initial_rfcum_m,
+             daydis: initial_daydis,
+         })
+     }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_seed.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_seed.rs
+index f700e1ec4..96ee9f866 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_seed.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_seed.rs
+@@ -42,10 +42,36 @@ impl DirectErosionRuntimeCarry {
+     /// Day-zero seed: consolidation from the management initial `daydi1`
+     /// (0 for the disabled seed), unfrozen surface, zero rill width.
+     pub fn seed(initial_daydis: f64) -> Result<Self, DirectRuntimeError> {
++        Self::seed_with_initial_rfcum(0.0, initial_daydis)
++    }
++
++    /// Seed the persistent erosion state from a selected management IC.
++    /// The legacy single-argument constructor retains its zero-rain
++    /// behaviour for historical callers.
++    pub fn seed_with_initial_rfcum(
++        initial_rfcum_m: f64,
++        initial_daydis: f64,
++    ) -> Result<Self, DirectRuntimeError> {
++        Self::seed_with_initial_state(initial_rfcum_m, initial_daydis, 0.0)
++    }
++
++    pub fn seed_with_initial_state(
++        initial_rfcum_m: f64,
++        initial_daydis: f64,
++        initial_rill_width_m: f64,
++    ) -> Result<Self, DirectRuntimeError> {
++        if !initial_rill_width_m.is_finite() || initial_rill_width_m < 0.0 {
++            return Err(DirectRuntimeError::DirectDomainViolation {
++                field: "erosion.rill.initial_width",
++            });
++        }
+         Ok(Self {
+-            consolidation: DirectErosionConsolidationCarry::seed(initial_daydis)?,
++            consolidation: DirectErosionConsolidationCarry::seed_with_initial_rfcum(
++                initial_rfcum_m,
++                initial_daydis,
++            )?,
+             ifrost: ErosionIfrostCarry::unfrozen(),
+-            rill_width_m: 0.0,
++            rill_width_m: initial_rill_width_m,
+         })
+     }
+ 
+@@ -113,9 +139,11 @@ pub struct DirectWave1OperandSeed {
+     /// daily state.
+     pub hmax_m: f64,
+     pub flivmx: f64,
+-    /// Random roughness (m) — management `rrinit`. First-cut static value
+-    /// (no daily rainfall decay; decay is a recorded follow-up).
++    /// Initial random roughness (m) — management `rrinit`.
+     pub random_roughness_m: f64,
++    /// Surface-soil random-roughness decay coefficient (`rre`), derived
++    /// from parsed surface organic matter and clay (`scon.for:565-585`).
++    pub random_roughness_decay_coefficient: f64,
+     /// Initial days-since-disturbance (`daydi1`, management). Seeds the
+     /// consolidation carry so the enable is faithful for both fresh
+     /// (`daydi1 = 0`) and aged starts, not just fresh disturbance.
+@@ -161,6 +189,7 @@ impl DirectWave1OperandSeed {
+             hmax_m: 0.0,
+             flivmx: 0.0,
+             random_roughness_m: 0.0,
++            random_roughness_decay_coefficient: 0.0,
+             initial_daydis: 0.0,
+         }
+     }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/tests/erosion_hb01.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/tests/erosion_hb01.rs
+index 41e124df3..c2daafa0b 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/tests/erosion_hb01.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/tests/erosion_hb01.rs
+@@ -323,6 +323,7 @@ fn hb01_continuity_seed() -> DirectWave1OperandSeed {
+         hmax_m: 0.0,
+         flivmx: 0.0,
+         random_roughness_m: 0.01,
++        random_roughness_decay_coefficient: 0.0,
+         initial_daydis: 100.0,
+     }
+ }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/lib.rs b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+index bbfd0b639..f55a7e7d0 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/lib.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+@@ -264,7 +264,8 @@ pub use direct_runtime::{
+     DirectErosionConsolidationCarry, ErosionAdjustmentFactors, ErosionAdjustmentInputs,
+     ErosionConsolidationBaselines, ErosionConsolidationInputs, ErosionFrostInputs,
+     ErosionFrostRegime, ErosionIfrostCarry, ErosionRfcumInputs, advance_erosion_consolidation,
+-    erosion_adjustment_factors, erosion_consolidation_baselines, resolve_erosion_frost_regime,
++    erosion_adjustment_factors, erosion_consolidation_baselines, erosion_daily_random_roughness,
++    resolve_erosion_frost_regime,
+ };
+ pub use direct_runtime::{
+     DirectErosionInflowIntake, DirectErosionRuntimeCarry, DirectWave1DailyState,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+index 3b32f00d6..34753f183 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -3844,6 +3844,8 @@ pub struct NativeGroundReceipt {
+     /// Accepted numerical contacts, retained even when detailed tracing is off.
+     pub capacity_contacts: Vec<NativeGroundCapacityContact>,
+     pub accepted_steps: usize,
++    /// AND-reduced certificate over accepted fine thermal Euler pieces only.
++    pub warm_zero_ice_witness: bool,
+ }
+ 
+ /// The three V6-only public facts for the admitted bare thermal regime.  The
+@@ -4791,13 +4793,52 @@ fn elementary(
+             return Err(TrialFailure::NumericalSupportLimited);
+         }
+     }
+-    let result = elementary_with_rates(s, p, h, rates)?;
++    let mut result = elementary_with_rates(s, p, h, rates)?;
+     if !wet_thermal_candidate_certificate(s, &result.0, p, b, f, rain, h)? {
+         return Err(TrialFailure::NumericalSupportLimited);
+     }
++    result.1.warm_zero_ice_witness = warm_zero_ice_piece(s, &result.0, p)?;
+     Ok(result)
+ }
+ 
++/// Accepted-piece phase certificate for the bounded erosion bridge.  The
++/// caller retains it only through receipt aggregation, so rejected candidate
++/// trials never enter the witness.
++fn warm_zero_ice_piece(
++    start: &NativeGroundState,
++    end: &NativeGroundState,
++    p: &NativeGroundParameters,
++) -> Result<bool, TrialFailure> {
++    let warm_litter = |litter: &NativeGroundLitter| {
++        litter.ice.as_kg_m2() == 0.0 && litter.temperature.as_kelvin() >= TF
++    };
++    if !warm_litter(&start.litter) || !warm_litter(&end.litter) {
++        return Ok(false);
++    }
++    for (index, (before, after)) in start.soil.iter().zip(&end.soil).enumerate() {
++        let (_, before_ice, _) = soil_phase(
++            before.temperature.as_kelvin(),
++            before.total_water.as_kg_m2(),
++            p,
++            index,
++        )?;
++        let (_, after_ice, _) = soil_phase(
++            after.temperature.as_kelvin(),
++            after.total_water.as_kg_m2(),
++            p,
++            index,
++        )?;
++        if before_ice != 0.0
++            || after_ice != 0.0
++            || before.temperature.as_kelvin() < TF
++            || after.temperature.as_kelvin() < TF
++        {
++            return Ok(false);
++        }
++    }
++    Ok(true)
++}
++
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ enum WetThermalSupport {
+     NotApplicable,
+@@ -5534,6 +5575,7 @@ fn elementary_with_rates_capacity(
+         ledger,
+         capacity_contacts: Vec::new(),
+         accepted_steps: 1,
++        warm_zero_ice_witness: true,
+     };
+     Ok((
+         NativeGroundState {
+@@ -5599,6 +5641,7 @@ pub(crate) fn add(a: &mut NativeGroundReceipt, b: &NativeGroundReceipt) {
+         a.soil_freeze[i] += x;
+     }
+     a.accepted_steps += b.accepted_steps;
++    a.warm_zero_ice_witness &= b.warm_zero_ice_witness;
+     a.capacity_contacts
+         .extend(b.capacity_contacts.iter().cloned());
+ }
+@@ -5721,7 +5764,8 @@ fn integrate_selected_event_piece_capacity(
+     if *piece_count > 64 {
+         return Err(TrialFailure::NumericalSupportLimited.into());
+     }
+-    let (state, receipt) = elementary_with_rates_capacity(s, p, dt, rates, certified_capacity)?;
++    let (state, mut receipt) = elementary_with_rates_capacity(s, p, dt, rates, certified_capacity)?;
++    receipt.warm_zero_ice_witness = warm_zero_ice_piece(s, &state, p)?;
+     // Check each transient accepted support before its diagnostic state can be
+     // discarded in trace-off operation.
+     closure(s, &state, p, &receipt)?;
+@@ -5852,6 +5896,10 @@ fn event_resolved_piece(
+                     enthalpy: energy(0.0)?,
+                     temperature: temp(temperature)?,
+                 };
++                // The exact event state replaces the Euler endpoint.  Refresh
++                // the retained accepted-piece certificate against that state;
++                // the pre-rewrite receipt cannot certify this manual root.
++                root.receipt.warm_zero_ice_witness = warm_zero_ice_piece(s, &root.state, p)?;
+                 observe_piece_event(&mut root, NativeGroundEventKey::LitterFreezeTransition, tau)?;
+                 if tau == h {
+                     return Ok(root);
+@@ -5967,6 +6015,9 @@ fn event_resolved_piece(
+         enthalpy: energy(h_root)?,
+         temperature: temp(temperature)?,
+     };
++    // Capacity roots likewise replace the Euler endpoint with the canonical
++    // inverse state, which is the phase owner for the erosion admission.
++    root.receipt.warm_zero_ice_witness = warm_zero_ice_piece(s, &root.state, p)?;
+     observe_piece_event(&mut root, NativeGroundEventKey::LitterCapacity, tau)?;
+     if tau == h {
+         return Ok(root);
+@@ -7328,6 +7379,7 @@ fn advance_native_ground_with_profile_and_rain(
+         ledger: NativeGroundLedger::default(),
+         capacity_contacts: Vec::new(),
+         accepted_steps: 0,
++        warm_zero_ice_witness: true,
+     };
+     let mut traces = Vec::new();
+     let record_trace = trace.is_some();
+@@ -7748,6 +7800,21 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn warm_zero_ice_piece_rejects_cold_or_icy_selected_event_endpoint() {
++        let p = parameters();
++        let warm = state(1.0, 1.0);
++        assert!(warm_zero_ice_piece(&warm, &warm, &p).expect("warm phase"));
++
++        // This is the retained producer predicate used for every accepted
++        // event-resolved piece, including a post-root manual litter rewrite.
++        let cold = state(1.0, -1.0);
++        assert!(!warm_zero_ice_piece(&warm, &cold, &p).expect("cold phase"));
++        let mut icy = warm.clone();
++        icy.litter.ice = mass(0.001).expect("ice");
++        assert!(!warm_zero_ice_piece(&warm, &icy, &p).expect("icy litter"));
++    }
++
+     #[test]
+     fn dry_residue_event_preserves_water_and_exports_signed_sensible_energy() {
+         let mut owner = NativeGroundConsumer::new(parameters(), state(300.0, 0.0)).expect("owner");
+@@ -7862,6 +7929,7 @@ mod tests {
+             ledger: NativeGroundLedger::default(),
+             capacity_contacts: Vec::new(),
+             accepted_steps: 1,
++            warm_zero_ice_witness: true,
+         }
+     }
+ 
+@@ -8272,6 +8340,8 @@ mod tests {
+                 .expect("untraced protocol first interval");
+         assert!(!trace.is_empty());
+         assert!(trace.iter().all(|step| step.event_keys.is_empty()));
++        assert!(traced_receipt.warm_zero_ice_witness);
++        assert!(trace.iter().all(|step| step.receipt.warm_zero_ice_witness));
+         assert_eq!(traced, plain);
+         assert_eq!(traced_receipt, plain_receipt);
+     }
+@@ -10836,6 +10906,7 @@ mod tests {
+         assert!((receipt.ledger.rain_mass_in - 1.332).abs() < 1e-12);
+         assert!((receipt.ledger.drain_mass_out - 1.105).abs() < 1e-9);
+         assert!((receipt.ledger.drain_energy_out - LF * 1.105).abs() < 1e-3);
++        assert!(receipt.warm_zero_ice_witness);
+         assert!((column.litter.enthalpy.as_j_m2() - LF * 1.2).abs() < 1e-3);
+         let capacity_piece = trace
+             .iter()
+@@ -10866,6 +10937,7 @@ mod tests {
+             None,
+         )
+         .expect("untraced capacity stage");
++        assert!(untraced_receipt.warm_zero_ice_witness);
+         assert_eq!(untraced_column, column);
+         assert_eq!(untraced_receipt, receipt);
+     }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs
+index 5d7ad322a..f5bbe3a14 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs
+@@ -31,6 +31,8 @@ pub(crate) struct HourlySoilTransportReport {
+     /// Fine-path gross conversions; never inferred from endpoint net phase.
+     pub soil_melt: Vec<AreaMass>,
+     pub soil_freeze: Vec<AreaMass>,
++    /// AND-reduced accepted-fine-stage warm/zero-ice certificate.
++    pub warm_zero_ice_witness: bool,
+     pub closure: HourlySoilTransportClosure,
+ }
+ 
+@@ -81,6 +83,7 @@ struct EulerResult {
+     edge_energy: Vec<f64>,
+     melt: Vec<f64>,
+     freeze: Vec<f64>,
++    warm_zero_ice_witness: bool,
+ }
+ 
+ /// v11 keeps finite candidate excursions separate from hard arithmetic and
+@@ -230,6 +233,7 @@ pub(crate) fn advance_hourly_soil_transport(
+             accepted_lambda_steps: 0,
+             soil_melt: vec![mass(0.0)?; pre.soil.len()],
+             soil_freeze: vec![mass(0.0)?; pre.soil.len()],
++            warm_zero_ice_witness: transport_warm_zero_ice_piece(pre, pre, parameters)?,
+             closure: HourlySoilTransportClosure {
+                 layer_mass_residuals: vec![0.0; pre.soil.len()],
+                 layer_energy_residuals: vec![0.0; pre.soil.len()],
+@@ -251,6 +255,7 @@ pub(crate) fn advance_hourly_soil_transport(
+     let mut melt = vec![0.0; pre.soil.len()];
+     let mut freeze = vec![0.0; pre.soil.len()];
+     let mut accepted = 0;
++    let mut warm_zero_ice_witness = true;
+     let mut rejected = 0_u8;
+     while lambda < 1.0 {
+         if let Some(evidence) = boundary_at_admitted_endpoint(&state, parameters, &edges, &rates)? {
+@@ -301,9 +306,12 @@ pub(crate) fn advance_hourly_soil_transport(
+         {
+             return Err(NativeGroundError::Unsupported("hourly transport boundary"));
+         }
+-        let (end, fine_energy, step_melt, step_freeze) = match (coarse, fine) {
+-            (TransportStageOutcome::Complete(coarse), TransportStageOutcome::Complete(fine))
+-                if lte_ok(
++        let (end, fine_energy, step_melt, step_freeze, step_warm_zero_ice_witness) =
++            match (coarse, fine) {
++                (
++                    TransportStageOutcome::Complete(coarse),
++                    TransportStageOutcome::Complete(fine),
++                ) if lte_ok(
+                     &coarse,
+                     &fine.state,
+                     &fine.edge_energy,
+@@ -311,96 +319,107 @@ pub(crate) fn advance_hourly_soil_transport(
+                     parameters,
+                     profile,
+                 )? =>
+-            {
+-                (fine.state, fine.edge_energy, fine.melt, fine.freeze)
+-            }
+-            (coarse, _fine) => {
+-                // Coarse is scratch only.  A boundary in either fine half is
+-                // localized by immutable replay before this component reports
+-                // that no continuation branch is owned here.
+-                // A later hard guard has priority, but `observed` is deliberately
+-                // materialized before it: no soft crossing is erased while all
+-                // owner arithmetic is being evaluated.
+-                if !observed.is_empty() {
+-                    // One global bracket is the only admissible chronology
+-                    // certificate: only a complete replay advances its left
+-                    // endpoint, and the right witness is refreshed at every
+-                    // rejected replay.  Do not localize later owners through
+-                    // an earlier invalid state.
+-                    let bracket = localize_boundary(
+-                        pre, &state, lambda, parameters, &edges, &rates, support,
+-                    )?;
+-                    let right = replay_fine(
+-                        pre,
+-                        &state,
+-                        lambda,
+-                        parameters,
+-                        &edges,
+-                        &rates,
+-                        bracket.right,
+-                    );
+-                    let evidence = fine_boundary_only(&coarse, &right);
+-                    if let Some(error) = hard_guard_from_outcomes([&right]) {
+-                        return Err(error);
+-                    }
+-                    if evidence
+-                        .iter()
+-                        .any(|e| e.kind == BoundaryEvidenceKind::AdmittedOutward)
+-                    {
+-                        return Err(NativeGroundError::Unsupported("hourly transport boundary"));
+-                    }
+-                    let evidence = evidence.first().ok_or(NativeGroundError::Numerical(
+-                        "hourly transport boundary evidence",
+-                    ))?;
+-                    debug_assert!(
+-                        evidence.admitted_stage_start.is_finite()
+-                            && evidence.fine_offset.is_finite()
+-                            && evidence.fine_offset >= 0.0
+-                    );
+-                    if let Some(prefix) = &evidence.completed_prefix {
+-                        debug_assert_eq!(prefix.state.soil.len(), pre.soil.len());
+-                        debug_assert_eq!(prefix.edge_energy.len(), edges.len());
+-                        debug_assert_eq!(prefix.melt.len(), pre.soil.len());
+-                        debug_assert_eq!(prefix.freeze.len(), pre.soil.len());
+-                    }
+-                    let left = replay_fine(
+-                        pre,
+-                        &state,
+-                        lambda,
+-                        parameters,
+-                        &edges,
+-                        &rates,
+-                        bracket.left,
+-                    );
+-                    if let TransportStageOutcome::Complete(left) = left {
+-                        if let Some(endpoint) =
+-                            boundary_at_admitted_endpoint(&left.state, parameters, &edges, &rates)?
++                {
++                    (
++                        fine.state,
++                        fine.edge_energy,
++                        fine.melt,
++                        fine.freeze,
++                        fine.warm_zero_ice_witness,
++                    )
++                }
++                (coarse, _fine) => {
++                    // Coarse is scratch only.  A boundary in either fine half is
++                    // localized by immutable replay before this component reports
++                    // that no continuation branch is owned here.
++                    // A later hard guard has priority, but `observed` is deliberately
++                    // materialized before it: no soft crossing is erased while all
++                    // owner arithmetic is being evaluated.
++                    if !observed.is_empty() {
++                        // One global bracket is the only admissible chronology
++                        // certificate: only a complete replay advances its left
++                        // endpoint, and the right witness is refreshed at every
++                        // rejected replay.  Do not localize later owners through
++                        // an earlier invalid state.
++                        let bracket = localize_boundary(
++                            pre, &state, lambda, parameters, &edges, &rates, support,
++                        )?;
++                        let right = replay_fine(
++                            pre,
++                            &state,
++                            lambda,
++                            parameters,
++                            &edges,
++                            &rates,
++                            bracket.right,
++                        );
++                        let evidence = fine_boundary_only(&coarse, &right);
++                        if let Some(error) = hard_guard_from_outcomes([&right]) {
++                            return Err(error);
++                        }
++                        if evidence
++                            .iter()
++                            .any(|e| e.kind == BoundaryEvidenceKind::AdmittedOutward)
+                         {
+-                            if endpoint.layer == evidence.layer
+-                                && matches_boundary(endpoint.boundary, evidence.boundary)
+-                                && endpoint.signed_tendency != 0.0
+-                            {
+-                                return Err(NativeGroundError::Unsupported(
+-                                    "hourly transport boundary",
+-                                ));
++                            return Err(NativeGroundError::Unsupported(
++                                "hourly transport boundary",
++                            ));
++                        }
++                        let evidence = evidence.first().ok_or(NativeGroundError::Numerical(
++                            "hourly transport boundary evidence",
++                        ))?;
++                        debug_assert!(
++                            evidence.admitted_stage_start.is_finite()
++                                && evidence.fine_offset.is_finite()
++                                && evidence.fine_offset >= 0.0
++                        );
++                        if let Some(prefix) = &evidence.completed_prefix {
++                            debug_assert_eq!(prefix.state.soil.len(), pre.soil.len());
++                            debug_assert_eq!(prefix.edge_energy.len(), edges.len());
++                            debug_assert_eq!(prefix.melt.len(), pre.soil.len());
++                            debug_assert_eq!(prefix.freeze.len(), pre.soil.len());
++                        }
++                        let left = replay_fine(
++                            pre,
++                            &state,
++                            lambda,
++                            parameters,
++                            &edges,
++                            &rates,
++                            bracket.left,
++                        );
++                        if let TransportStageOutcome::Complete(left) = left {
++                            if let Some(endpoint) = boundary_at_admitted_endpoint(
++                                &left.state,
++                                parameters,
++                                &edges,
++                                &rates,
++                            )? {
++                                if endpoint.layer == evidence.layer
++                                    && matches_boundary(endpoint.boundary, evidence.boundary)
++                                    && endpoint.signed_tendency != 0.0
++                                {
++                                    return Err(NativeGroundError::Unsupported(
++                                        "hourly transport boundary",
++                                    ));
++                                }
+                             }
+                         }
++                        return Err(NativeGroundError::Numerical(
++                            "hourly transport boundary localization",
++                        ));
+                     }
+-                    return Err(NativeGroundError::Numerical(
+-                        "hourly transport boundary localization",
+-                    ));
+-                }
+-                let _ = coarse;
+-                rejected += 1;
+-                support *= 0.5;
+-                if rejected >= 64 {
+-                    return Err(NativeGroundError::Numerical(
+-                        "hourly transport LTE exhaustion",
+-                    ));
++                    let _ = coarse;
++                    rejected += 1;
++                    support *= 0.5;
++                    if rejected >= 64 {
++                        return Err(NativeGroundError::Numerical(
++                            "hourly transport LTE exhaustion",
++                        ));
++                    }
++                    continue;
+                 }
+-                continue;
+-            }
+-        };
++            };
+         for (total, increment) in receipts.iter_mut().zip(fine_energy) {
+             *total += increment;
+         }
+@@ -410,6 +429,7 @@ pub(crate) fn advance_hourly_soil_transport(
+         for (total, increment) in freeze.iter_mut().zip(step_freeze) {
+             *total += increment;
+         }
++        warm_zero_ice_witness &= step_warm_zero_ice_witness;
+         state = end;
+         lambda += support;
+         support = (support * 2.0).min(profile.proposal_cap_s / NATIVE_HOURLY_SUPPORT_S);
+@@ -452,10 +472,40 @@ pub(crate) fn advance_hourly_soil_transport(
+             .into_iter()
+             .map(mass)
+             .collect::<Result<Vec<_>, _>>()?,
++        warm_zero_ice_witness,
+         closure,
+     })
+ }
+ 
++fn transport_warm_zero_ice_piece(
++    start: &NativeGroundState,
++    end: &NativeGroundState,
++    parameters: &NativeGroundParameters,
++) -> Result<bool, NativeGroundError> {
++    for (index, (before, after)) in start.soil.iter().zip(&end.soil).enumerate() {
++        let (_, before_ice, _) = soil_phase(
++            before.temperature.as_kelvin(),
++            before.total_water.as_kg_m2(),
++            parameters,
++            index,
++        )?;
++        let (_, after_ice, _) = soil_phase(
++            after.temperature.as_kelvin(),
++            after.total_water.as_kg_m2(),
++            parameters,
++            index,
++        )?;
++        if before_ice != 0.0
++            || after_ice != 0.0
++            || before.temperature.as_kelvin() < TF
++            || after.temperature.as_kelvin() < TF
++        {
++            return Ok(false);
++        }
++    }
++    Ok(true)
++}
++
+ /// Applies the canonical hourly transport closure acceptance predicate.
+ ///
+ /// This is shared by the producer and public readback. It deliberately keeps
+@@ -579,6 +629,8 @@ fn replay_fine(
+                                 .zip(second.freeze)
+                                 .map(|(a, b)| a + b)
+                                 .collect(),
++                            warm_zero_ice_witness: first.warm_zero_ice_witness
++                                && second.warm_zero_ice_witness,
+                         })
+                     }
+                     other => attach_fine_prefix(other, &first, half),
+@@ -1677,11 +1729,13 @@ fn euler_stage(
+         ));
+     }
+     post.validate(p)?;
++    let warm_zero_ice_witness = transport_warm_zero_ice_piece(state, &post, p)?;
+     Ok(EulerResult {
+         state: post,
+         edge_energy: edge_h,
+         melt,
+         freeze,
++        warm_zero_ice_witness,
+     })
+ }
+ 
+@@ -3673,6 +3727,7 @@ mod tests {
+             edge_energy: vec![100.0],
+             melt: vec![0.0; 2],
+             freeze: vec![0.0; 2],
++            warm_zero_ice_witness: true,
+         };
+         let profile = NativeGroundNumericalProfile::practical();
+         assert!(!lte_ok(&coarse, &fine, &[110.0], &[0.0], &p, profile).expect("fresh receipt"));
+@@ -3685,6 +3740,44 @@ mod tests {
+         ));
+     }
+ 
++    #[test]
++    fn transport_warm_zero_ice_witness_uses_phase_not_gross_ledgers() {
++        let p = parameters();
++        let warm = state([280.0, 280.0], [20.0, 20.0]);
++        assert!(transport_warm_zero_ice_piece(&warm, &warm, &p).expect("warm prestate"));
++
++        // Empty transport owns no synthetic truth: it certifies the actual
++        // prestate and leaves its diagnostic ledgers/closure byte-for-byte
++        // canonical zeroes.
++        let empty = advance_hourly_soil_transport(
++            &warm,
++            &p,
++            NativeGroundNumericalProfile::practical(),
++            &HourlySoilTransportPlan { edges: Vec::new() },
++        )
++        .expect("empty transport");
++        assert!(empty.warm_zero_ice_witness);
++        assert!(empty.soil_melt.iter().all(|value| value.as_kg_m2() == 0.0));
++        assert!(
++            empty
++                .soil_freeze
++                .iter()
++                .all(|value| value.as_kg_m2() == 0.0)
++        );
++        assert_eq!(empty.closure.mass_residual.to_bits(), 0.0_f64.to_bits());
++        assert_eq!(empty.closure.energy_residual.to_bits(), 0.0_f64.to_bits());
++
++        let cold = state([TF - 1.0, 280.0], [20.0, 20.0]);
++        let cold_empty = advance_hourly_soil_transport(
++            &cold,
++            &p,
++            NativeGroundNumericalProfile::practical(),
++            &HourlySoilTransportPlan { edges: Vec::new() },
++        )
++        .expect("cold empty transport remains physically valid");
++        assert!(!cold_empty.warm_zero_ice_witness);
++    }
++
+     #[test]
+     fn fine_phase_ledgers_close_each_store_during_melting_and_freezing() {
+         let p = parameters();
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+index 71cefe520..d548a3b6e 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+@@ -325,6 +325,7 @@ pub(crate) fn common_node_receipt_from_integrals(
+         },
+         capacity_contacts: Vec::new(),
+         accepted_steps: 0,
++        warm_zero_ice_witness: false,
+     })
+ }
+ 
+@@ -1341,6 +1342,7 @@ impl NativeGroundConsumer {
+             },
+             capacity_contacts: Vec::new(),
+             accepted_steps: phase.accepted_pairs,
++            warm_zero_ice_witness: false,
+         })
+     }
+ 
+@@ -1380,6 +1382,7 @@ impl NativeGroundConsumer {
+             },
+             capacity_contacts: Vec::new(),
+             accepted_steps: 0,
++            warm_zero_ice_witness: false,
+         }
+     }
+ 
+@@ -3684,6 +3687,7 @@ impl NativeGroundConsumer {
+             ledger: super::NativeGroundLedger::default(),
+             capacity_contacts: Vec::new(),
+             accepted_steps: prior.accepted_pairs + report.accepted_pairs,
++            warm_zero_ice_witness: false,
+         };
+         Ok(receipt)
+     }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
+index 34e1bbacc..cc2e39238 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
+@@ -231,6 +231,7 @@ fn enabled_erosion_seed() -> DirectWave1OperandSeed {
+         hmax_m: 0.0,
+         flivmx: 0.0,
+         random_roughness_m: 0.01,
++        random_roughness_decay_coefficient: 0.0,
+         initial_daydis: 100.0,
+     }
+ }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_adjustments.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_adjustments.rs
+index c7ed9b9ea..b5677f3c6 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_adjustments.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_adjustments.rs
+@@ -4,11 +4,53 @@
+ #![allow(clippy::doc_markdown)]
+ 
+ use crate::{
+-    DirectRuntimeError, ErosionAdjustmentInputs, ErosionConsolidationBaselines,
+-    ErosionConsolidationInputs, ErosionFrostRegime, erosion_adjustment_factors,
+-    erosion_consolidation_baselines,
++    DirectErosionConsolidationCarry, DirectErosionRuntimeCarry, DirectRuntimeError,
++    ErosionAdjustmentInputs, ErosionConsolidationBaselines, ErosionConsolidationInputs,
++    ErosionFrostRegime, erosion_adjustment_factors, erosion_consolidation_baselines,
++    erosion_daily_random_roughness,
+ };
+ 
++#[test]
++fn selected_management_initial_carry_preserves_mm_to_m_rfcum_and_daydis() {
++    let carry = DirectErosionRuntimeCarry::seed_with_initial_rfcum(175.0 / 1000.0, 90.0)
++        .expect("selected management IC is valid");
++    assert_eq!(carry.consolidation.rfcum_m, 0.175);
++    assert_eq!(carry.consolidation.daydis, 90.0);
++
++    // The old seed retains its explicit zero-rain sentinel for legacy users.
++    assert_eq!(
++        DirectErosionConsolidationCarry::seed(90.0)
++            .expect("legacy seed")
++            .rfcum_m,
++        0.0
++    );
++    assert!(DirectErosionRuntimeCarry::seed_with_initial_rfcum(-0.001, 90.0).is_err());
++}
++
++/// `soil.for:513-541`: random roughness is a daily soil state, not the
++/// static management `rrinit` seed.  This protects the native watershed
++/// erosion adapter from silently using the initial value after rainfall.
++#[test]
++fn daily_random_roughness_matches_soil_for_decay_floor_and_underflow_branch() {
++    // cbr = max(1 - 0.5 * 0.2, 0.3) = 0.9; rfcum is metres and the
++    // legacy equation converts it to millimetres before raising to 0.6.
++    let decayed = erosion_daily_random_roughness(0.02, -0.1, 0.01, 0.2)
++        .expect("valid soil.for roughness inputs");
++    let expected = 0.02 * (-0.1_f64 * 0.9 * (0.01_f64 * 1000.0).powf(0.6)).exp();
++    assert!((decayed - expected).abs() < 1.0e-12);
++
++    // The direct exponential result below 6 mm and the numeric-underflow
++    // guard both take the legacy 6 mm floor branch.
++    assert_eq!(
++        erosion_daily_random_roughness(0.02, -0.1, 0.1, 0.2).expect("floor inputs"),
++        0.006
++    );
++    assert_eq!(
++        erosion_daily_random_roughness(0.02, -10.0, 100.0, 0.0).expect("underflow-guard inputs"),
++        0.006
++    );
++}
++
+ fn clay_loam_consolidation_inputs() -> ErosionConsolidationInputs {
+     // McKenzie clay-loam fixture: sand 0.25, silt 0.45, orgmat 0.05,
+     // ki = 1.5e6, kr = 6e-5, shcrit = 0.5, thetfc ~ 0.283 (fixture layer).
+@@ -228,9 +270,8 @@ fn adjustment_factors_fail_closed_on_nan_and_negative_inputs() {
+ }
+ 
+ use crate::{
+-    DirectErosionConsolidationCarry, DirectRuntimeError as AdjustError, ErosionFrostInputs,
+-    ErosionIfrostCarry, ErosionRfcumInputs, advance_erosion_consolidation,
+-    resolve_erosion_frost_regime,
++    DirectRuntimeError as AdjustError, ErosionFrostInputs, ErosionIfrostCarry, ErosionRfcumInputs,
++    advance_erosion_consolidation, resolve_erosion_frost_regime,
+ };
+ 
+ fn frost_inputs(
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_seed.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_seed.rs
+index 88d729b4c..572c4bcc3 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_seed.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_seed.rs
+@@ -67,6 +67,7 @@ fn clay_loam_seed() -> DirectWave1OperandSeed {
+         hmax_m: 0.0,
+         flivmx: 0.0,
+         random_roughness_m: 0.006,
++        random_roughness_decay_coefficient: 0.0,
+         initial_daydis: 30.0,
+     }
+ }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_wave1_continuity.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_wave1_continuity.rs
+index c5906bd2e..d23e616fb 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_wave1_continuity.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_wave1_continuity.rs
+@@ -55,6 +55,7 @@ fn crafted_enabled_seed() -> DirectWave1OperandSeed {
+         hmax_m: 0.0,
+         flivmx: 0.0,
+         random_roughness_m: 0.01,
++        random_roughness_decay_coefficient: 0.0,
+         initial_daydis: 100.0,
+     }
+ }
+diff --git a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs
+index bfd8d52ab..1d1eac8e3 100644
+--- a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs
++++ b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs
+@@ -1818,6 +1818,17 @@ fn direct_production_wave1_operand_seed(
+     let orgmat = surface_layer.orgmat_pct / 100.0;
+     let rfg = surface_layer.rock_frag_pct / 100.0;
+ 
++    // `scon.for:565-585`: surface-texture-derived random-roughness decay
++    // coefficient. The legacy `log(0)` path is bounded by `crr >= 30`, so
++    // keep that branch explicit instead of inventing an organic-matter
++    // epsilon.
++    let crr_unbounded = if orgmat > 0.0 {
++        63.0 + 62.7 * (orgmat * 50.0).ln() + 1570.0 * clay - 0.25 * (clay * 100.0).powi(2)
++    } else {
++        f64::NEG_INFINITY
++    };
++    let random_roughness_decay_coefficient = -(1.0 / crr_unbounded.max(30.0)).powf(0.6);
++
+     let classes = direct_production_erosion_particle_classes(parsed_soil)?;
+     let (diaeff, spgeff) = openwepp_hillslope_orchestrator::erosion_effective_particle(&classes)
+         .map_err(|e| seed_blocked(format!("erosion effective particle failed: {e}")))?;
+@@ -1930,10 +1941,87 @@ fn direct_production_wave1_operand_seed(
+         hmax_m,
+         flivmx,
+         random_roughness_m,
++        random_roughness_decay_coefficient,
+         initial_daydis,
+     })
+ }
+ 
++/// Canonical static Wave-1 seed for the opt-in supplied-native watershed
++/// handoff.  The source soil/slope/management remain parsed through the same
++/// production projections as the direct route; only `thetfc` is deliberately
++/// substituted with the admitted native hydraulic field-capacity state.
++pub(crate) fn native_watershed_wave1_operand_seed(
++    parsed_soil: &SoilProfile,
++    parsed_slope: &SlopeProfile,
++    management: &ManagementParseOutput,
++    native_field_capacity_theta: f64,
++) -> Result<openwepp_hillslope_orchestrator::DirectWave1OperandSeed, HillslopeCliError> {
++    if !native_field_capacity_theta.is_finite()
++        || !(0.0..=1.0).contains(&native_field_capacity_theta)
++    {
++        return Err(direct_production_executor_blocked(
++            "native watershed field_capacity_theta must be finite and in [0,1]",
++        ));
++    }
++    let management_projection = build_hillslope_pl_runtime_surfaces_from_management(management)
++        .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
++            surface: "native_watershed_wave1_operand_seed",
++            detail: error.to_string(),
++        })?;
++    let mut soil_projection = project_typed_soil_wb11_runtime(parsed_soil).map_err(|error| {
++        HillslopeCliError::RuntimeSurfaceFailure {
++            surface: "native_watershed_wave1_operand_seed",
++            detail: error.to_string(),
++        }
++    })?;
++    let layer = soil_projection.layers.first_mut().ok_or_else(|| {
++        direct_production_executor_blocked("native watershed erosion seed requires soil layer")
++    })?;
++    layer.thetfc = native_field_capacity_theta;
++    let slope_projection = openwepp_hillslope_orchestrator::runtime_inputs::project_typed_slope_runtime_with_options(
++        parsed_slope,
++        SlopeRuntimeSurfaceOptions::compatibility(),
++    )
++    .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
++        surface: "native_watershed_wave1_operand_seed",
++        detail: error.to_string(),
++    })?;
++    let geometry = direct_production_typed_erosion_geometry_authority(&slope_projection)?;
++    let is_cropland = direct_production_schedule_lanuse_is_cropland(management)?;
++    let mut seed = direct_production_wave1_operand_seed(
++        parsed_soil,
++        &soil_projection,
++        &slope_projection,
++        &management_projection,
++        &geometry,
++        is_cropland,
++    )?;
++    // This opt-in active bridge is not allowed to promote the disabled
++    // production seed's historical conveniences.  Every active static
++    // operand below must be source-projected and physically usable.
++    for (name, value) in [
++        ("rspace", seed.rspace_m),
++        ("hmax", seed.hmax_m),
++        ("flivmx", seed.flivmx),
++        ("rrinit", seed.random_roughness_m),
++        ("rre", seed.random_roughness_decay_coefficient),
++        ("slplen", seed.slplen_m),
++        ("efflen", seed.efflen_m),
++        ("field_width", seed.field_width_m),
++    ] {
++        if !value.is_finite()
++            || (name != "rre" && value <= 0.0)
++            || (name == "rre" && value >= 0.0)
++        {
++            return Err(direct_production_executor_blocked(format!(
++                "native watershed erosion seed requires active source operand {name}"
++            )));
++        }
++    }
++    seed.enabled = true;
++    Ok(seed)
++}
++
+ /// SC-SED-001 1b-C activation scope: whether the management schedules an
+ /// active tillage sequence (a real soil-disturbance operation). The
+ /// single-OFE Wave-1 first cut hardcodes the NON-TILLED (forest /
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+index ee62fe26a..ae5ebd31f 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -33,12 +33,38 @@ const NATIVE_KEY: &str = "supplied_native_ground_v1";
+ const NATIVE_V2_KEY: &str = "supplied_native_ground_v2";
+ const NATIVE_V3_KEY: &str = "supplied_native_ground_v3";
+ const NATIVE_V4_KEY: &str = "supplied_native_ground_v4";
++const NATIVE_WATERSHED_EROSION_HANDOFF_KEY: &str = "native_watershed_erosion_handoff";
+ 
+ struct NativeRunfile {
+     run_name: String,
+     supplied_pointer: String,
+     supplied_path: PathBuf,
+     native_daily: PathBuf,
++    watershed_erosion_handoff: Option<PathBuf>,
++}
++
++/// Opt-in source custody only; it deliberately does not widen the closed V4
++/// supplied-native wire document.
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++struct NativeWatershedErosionHandoffV1 {
++    schema: String,
++    version: u8,
++    supplied_v4_sha256: String,
++    hillslope_id: u32,
++    lanes: [NativeWatershedErosionLaneV1; 2],
++    #[serde(skip)]
++    descriptor_path: PathBuf,
++}
++
++#[derive(Debug, Deserialize)]
++#[serde(deny_unknown_fields)]
++struct NativeWatershedErosionLaneV1 {
++    binding: supplied_native::Binding,
++    soil_path: String,
++    soil_sha256: String,
++    slope_path: String,
++    slope_sha256: String,
+ }
+ 
+ #[derive(Debug, Serialize, Deserialize)]
+@@ -3175,6 +3201,46 @@ fn execute_v4_connected(
+     }
+     let run_digest = sha256_bytes_hex(runfile_bytes);
+     let supplied_digest = sha256_bytes_hex(supplied_bytes);
++    let watershed_erosion_handoff = config
++        .watershed_erosion_handoff
++        .as_deref()
++        .map(|path| admit_native_watershed_erosion_handoff(path, &supplied_digest, &input))
++        .transpose()?;
++    let watershed_wave1_lanes = watershed_erosion_handoff
++        .as_ref()
++        .map(|handoff| native_watershed_wave1_seeds(request, handoff, &input))
++        .transpose()?;
++    if let Some(lanes) = &watershed_wave1_lanes {
++        if lanes[0].seed.field_width_m != lanes[1].seed.field_width_m {
++            return Err(admission(
++                "supplied_native_v4.watershed_erosion_handoff.equal_width",
++            ));
++        }
++    }
++    if watershed_wave1_lanes.is_some() && (stop_after_commit || resume.is_some()) {
++        // The composite native+erosion restart envelope is not yet present;
++        // admitting a V4-only restart would lose the sediment carries.
++        return Err(admission(
++            "supplied_native_v4.watershed_erosion_handoff.restart",
++        ));
++    }
++    let mut watershed_erosion_carries = match watershed_wave1_lanes.as_ref() {
++        Some(lanes) => Some([
++            openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry::seed_with_initial_state(
++                lanes[0].initial_rfcum_m,
++                lanes[0].initial_daydis,
++                lanes[0].initial_rill_width_m,
++            )
++            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?,
++            openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry::seed_with_initial_state(
++                lanes[1].initial_rfcum_m,
++                lanes[1].initial_daydis,
++                lanes[1].initial_rill_width_m,
++            )
++            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?,
++        ]),
++        None => None,
++    };
+     let final_manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
+         request
+             .output_dir
+@@ -3191,6 +3257,10 @@ fn execute_v4_connected(
+         path: pair_dir.clone(),
+         source,
+     })?;
++    let erosion_dir = pair_dir
++        .parent()
++        .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.result"))?
++        .join("native-wave1-erosion");
+     // An ordinary retry after final-run-manifest failure consumes only the
+     // public connected pairs.  It must not construct/restore a checkpoint or
+     // dispatch either day's solver.
+@@ -3640,6 +3710,12 @@ fn execute_v4_connected(
+         }
+         start_index = 1;
+     }
++    if watershed_wave1_lanes.is_some() {
++        fs::create_dir_all(&erosion_dir).map_err(|source| HillslopeCliError::Io {
++            path: erosion_dir.clone(),
++            source,
++        })?;
++    }
+     for day_index in start_index..input.lanes[0].days.len() {
+         recheck_snapshot(
+             runfile_path,
+@@ -3652,6 +3728,36 @@ fn execute_v4_connected(
+             &executor, &mut frame, &surfaces, &input, day_index,
+         )
+         .map_err(convert)?;
++        let erosion_bytes = if let (Some(lanes), Some(carries)) = (
++            watershed_wave1_lanes.as_ref(),
++            watershed_erosion_carries.as_mut(),
++        ) {
++            let erosion_day = execute_native_watershed_wave1_day(
++                lanes, carries, &upper, &lower, &input, day_index,
++            )?;
++            if erosion_day.upper.len() != 24
++                || erosion_day.lower.len() != 24
++                || !erosion_day.carries.iter().all(|carry| {
++                    carry.consolidation.rfcum_m.is_finite()
++                        && carry.consolidation.daydis.is_finite()
++                        && carry.rill_width_m.is_finite()
++                })
++            {
++                return Err(admission(
++                    "supplied_native_v4.watershed_erosion_handoff.result",
++                ));
++            }
++            Some(render_native_watershed_wave1_day(
++                &erosion_day,
++                lanes,
++                &input,
++                day_index,
++                &run_digest,
++                &supplied_digest,
++            )?)
++        } else {
++            None
++        };
+         #[cfg(test)]
+         test_observe_solver_invocation(day_index);
+         let upper_body_bytes = openwepp_hillslope_output::native_daily_sink::render_native_connected_vegetated_lane_body(&upper)
+@@ -3863,6 +3969,24 @@ fn execute_v4_connected(
+             }
+         }
+         retain_validated_public_output(&mut outputs, path, sha256_bytes_hex(&bytes));
++        if let Some(erosion_bytes) = erosion_bytes {
++            let erosion_path = erosion_dir.join(format!("day-{}.json", identity.day_interval_id));
++            match atomic_create_only(&erosion_path, &erosion_bytes)
++                .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
++            {
++                AtomicCreateOnly::Created => {}
++                AtomicCreateOnly::AlreadyExists => {
++                    if read_regular(&erosion_path)
++                        .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
++                        != erosion_bytes
++                    {
++                        return Err(admission(
++                            "supplied_native_v4.watershed_erosion_handoff.conflict",
++                        ));
++                    }
++                }
++            }
++        }
+     }
+     if outputs.files.len() != input.lanes[0].days.len() {
+         return Err(admission("supplied_native_v4.completed_set"));
+@@ -4523,7 +4647,22 @@ fn parse_native_runfile(
+         ));
+     }
+     let inputs = table(top, "inputs")?;
+-    exact_keys(inputs, &[native_key], "inputs")?;
++    let handoff = inputs
++        .get(NATIVE_WATERSHED_EROSION_HANDOFF_KEY)
++        .and_then(toml::Value::as_str)
++        .map(|value| resolve(runfile, value))
++        .transpose()?;
++    let expected_inputs: &[&str] = if handoff.is_some() {
++        &[native_key, NATIVE_WATERSHED_EROSION_HANDOFF_KEY]
++    } else {
++        &[native_key]
++    };
++    exact_keys(inputs, expected_inputs, "inputs")?;
++    if handoff.is_some() && native_key != NATIVE_V4_KEY {
++        return Err(parse(
++            "native watershed erosion handoff requires supplied_native_ground_v4",
++        ));
++    }
+     let outputs = table(top, "outputs")?;
+     exact_keys(outputs, &["native_daily"], "outputs")?;
+     let supplied_pointer = string(inputs, native_key, "inputs")?.to_string();
+@@ -4534,8 +4673,628 @@ fn parse_native_runfile(
+         supplied_pointer,
+         supplied_path,
+         native_daily,
++        watershed_erosion_handoff: handoff,
++    })
++}
++
++fn admit_native_watershed_erosion_handoff(
++    path: &Path,
++    supplied_sha256: &str,
++    input: &supplied_native::SuppliedNativeGroundRunV4,
++) -> Result<NativeWatershedErosionHandoffV1, HillslopeCliError> {
++    let bytes = fs::read(path).map_err(|source| HillslopeCliError::Io {
++        path: path.to_path_buf(),
++        source,
++    })?;
++    let mut handoff: NativeWatershedErosionHandoffV1 = serde_json::from_slice(&bytes)
++        .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff"))?;
++    handoff.descriptor_path = path.to_path_buf();
++    if handoff.schema != "openwepp.native-watershed-erosion-handoff"
++        || handoff.version != 1
++        || handoff.hillslope_id == 0
++        || handoff.supplied_v4_sha256 != supplied_sha256
++    {
++        return Err(admission("supplied_native_v4.watershed_erosion_handoff"));
++    }
++    for (index, lane) in handoff.lanes.iter().enumerate() {
++        if lane.binding != input.lanes[index].binding
++            || !is_canonical_sha256(&lane.soil_sha256)
++            || !is_canonical_sha256(&lane.slope_sha256)
++        {
++            return Err(admission("supplied_native_v4.watershed_erosion_handoff"));
++        }
++        for (candidate, expected) in [
++            (&lane.soil_path, &lane.soil_sha256),
++            (&lane.slope_path, &lane.slope_sha256),
++        ] {
++            let source = resolve(path, candidate)?;
++            if sha256_file_hex(&source)
++                .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff"))?
++                != *expected
++            {
++                return Err(admission("supplied_native_v4.watershed_erosion_handoff"));
++            }
++        }
++    }
++    Ok(handoff)
++}
++
++/// Admit the descriptor's canonical source operands and construct the exact
++/// production Wave-1 seed before a native candidate is allowed to run.  This
++/// is deliberately separate from V4 decoding: the closed hydraulic document
++/// never grows soil/slope payload fields.
++struct NativeWatershedWave1Lane {
++    seed: openwepp_hillslope_orchestrator::DirectWave1OperandSeed,
++    /// Parsed `rfcu1` converted once from the legacy management mm basis.
++    initial_rfcum_m: f64,
++    /// Parsed `daydi1` in days.
++    initial_daydis: f64,
++    initial_rill_width_m: f64,
++    /// Exact Julian dates with a selected positive-depth disturbance.
++    disturbance_days: BTreeSet<usize>,
++}
++
++fn native_watershed_wave1_seeds(
++    request: &HillslopeRunRequest,
++    handoff: &NativeWatershedErosionHandoffV1,
++    input: &supplied_native::SuppliedNativeGroundRunV4,
++) -> Result<[NativeWatershedWave1Lane; 2], HillslopeCliError> {
++    let build = |lane_index: usize| -> Result<NativeWatershedWave1Lane, HillslopeCliError> {
++        let source = &handoff.lanes[lane_index];
++        let lane = &input.lanes[lane_index];
++        let slope_path = resolve(&handoff.descriptor_path, &source.slope_path)?;
++        let soil_path = resolve(&handoff.descriptor_path, &source.soil_path)?;
++        let slope = super::parse_hillslope_slope_input(request, &slope_path)?;
++        let management = openwepp_input_contract::parsers::management::parse_management_from_str(
++            &lane.vegetated.management_utf8,
++            openwepp_input_contract::parsers::management::ParseMode::Strict,
++        )
++        .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.management"))?;
++        let management = openwepp_hillslope_orchestrator::runtime_inputs::select_management_ofe(
++            &management,
++            lane.vegetated.management_ofe_index,
++        )
++        .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.management_ofe"))?;
++        let (initial_rfcum_m, initial_daydis, initial_rill_width_m) =
++            native_watershed_initial_erosion_carry(&management)?;
++        let disturbance_days = native_watershed_disturbance_days(&management)?;
++        let soil = super::parse_hillslope_soil_input(request, &soil_path, &slope, &management)?;
++        let native_field_capacity_theta = lane
++            .hydraulics
++            .layers
++            .first()
++            .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.hydraulics"))?
++            .field_capacity_theta_1;
++        let seed = super::native_watershed_wave1_operand_seed(
++            &soil,
++            &slope,
++            &management,
++            native_field_capacity_theta,
++        )?;
++        let native_length_m = lane.hydraulics.subsurface.slope_length_m;
++        let expected_width_m = lane.binding.area_m2 / native_length_m;
++        if !seed.slplen_m.is_finite()
++            || !seed.field_width_m.is_finite()
++            || seed.slplen_m <= 0.0
++            || seed.field_width_m <= 0.0
++            || seed.slplen_m != native_length_m
++            || seed.slplen_m * seed.field_width_m != lane.binding.area_m2
++            || seed.field_width_m != expected_width_m
++        {
++            return Err(admission(
++                "supplied_native_v4.watershed_erosion_handoff.geometry",
++            ));
++        }
++        Ok(NativeWatershedWave1Lane {
++            seed,
++            initial_rfcum_m,
++            initial_daydis,
++            initial_rill_width_m,
++            disturbance_days,
++        })
++    };
++    Ok([build(0)?, build(1)?])
++}
++
++/// Extract the selected one-OFE cropland IC with the source units intact
++/// until the one documented mm-to-m conversion at this adapter boundary.
++fn native_watershed_initial_erosion_carry(
++    management: &openwepp_input_contract::parsers::management::ManagementParseOutput,
++) -> Result<(f64, f64, f64), HillslopeCliError> {
++    let initial_ref = *management
++        .schedule
++        .ofe_initial_refs
++        .first()
++        .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.initial"))?;
++    let initial = management
++        .registries
++        .initials
++        .get(
++            initial_ref
++                .checked_sub(1)
++                .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.initial"))?,
++        )
++        .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.initial"))?;
++    let openwepp_input_contract::parsers::management::InitialScenarioData::Cropland(data) =
++        &initial.data
++    else {
++        return Err(admission(
++            "supplied_native_v4.watershed_erosion_handoff.initial",
++        ));
++    };
++    let rfcum_m = data.residue_line[0] / 1000.0;
++    let daydis = data.base_line[2];
++    if !rfcum_m.is_finite() || !daydis.is_finite() || rfcum_m < 0.0 || daydis < 0.0 {
++        return Err(admission(
++            "supplied_native_v4.watershed_erosion_handoff.initial",
++        ));
++    }
++    let width =
++        native_watershed_initial_rill_width(data.thaw_line[4], data.rtyp, data.residue_line[4])?;
++    Ok((rfcum_m, daydis, width))
++}
++
++/// Pinned `infile.for` run-start normalization for a selected cropland IC.
++/// A later tillage event has separate authority to reset a temporary rill.
++fn native_watershed_initial_rill_width(
++    raw_width: f64,
++    rtyp: usize,
++    rspace: f64,
++) -> Result<f64, HillslopeCliError> {
++    let normalized_rspace = if rspace > 0.0 { rspace } else { 1.0 };
++    let width = if raw_width > 0.0 {
++        raw_width
++    } else if rtyp == 1 {
++        0.15
++    } else {
++        normalized_rspace
++    };
++    if !width.is_finite() || width <= 0.0 || width > normalized_rspace {
++        return Err(admission(
++            "supplied_native_v4.watershed_erosion_handoff.initial",
++        ));
++    }
++    Ok(width)
++}
++
++/// Resolve the actual selected schedule's positive-depth operation dates.
++/// The native bridge has no within-day management executor, so only a day
++/// proven operation-free is admissible; unrelated dates do not reject it.
++fn native_watershed_disturbance_days(
++    management: &openwepp_input_contract::parsers::management::ManagementParseOutput,
++) -> Result<BTreeSet<usize>, HillslopeCliError> {
++    let mut days = BTreeSet::new();
++    for yearly_ref in management
++        .schedule
++        .slots
++        .iter()
++        .flat_map(|slot| slot.yearly_refs.iter().copied())
++    {
++        let yearly = management
++            .registries
++            .yearlies
++            .get(yearly_ref.checked_sub(1).ok_or_else(|| {
++                admission("supplied_native_v4.watershed_erosion_handoff.management")
++            })?)
++            .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.management"))?;
++        let openwepp_input_contract::parsers::management::YearlyScenarioData::Cropland(crop) =
++            &yearly.data
++        else {
++            return Err(admission(
++                "supplied_native_v4.watershed_erosion_handoff.management",
++            ));
++        };
++        if crop.tilseq == 0 {
++            continue;
++        }
++        let surface = management
++            .registries
++            .surfaces
++            .get(crop.tilseq - 1)
++            .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.management"))?;
++        for operation in &surface.operations {
++            if operation.tildep > 0.0 {
++                days.insert(operation.mdate);
++            }
++        }
++    }
++    Ok(days)
++}
++
++/// The bounded bridge admits only the source-proven zero frost regime.  Check
++/// every retained hour rather than only a final endpoint: a transient freeze
++/// or melt would make `ifrost = 0` an invented regime selection.
++fn native_watershed_reject_snow_ice_or_frost_carry(
++    result: &openwepp_hillslope_orchestrator::DirectVegetatedNativeDailyResult,
++    carry: openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry,
++) -> Result<(), HillslopeCliError> {
++    if carry.ifrost.0 != 0 {
++        return Err(admission(
++            "supplied_native_v4.watershed_erosion_handoff.ifrost",
++        ));
++    }
++    for (hour, receipt) in result.receipt_snapshots().enumerate() {
++        if receipt.request().forcing.ground_snow_kg_m2 != 0.0 {
++            return Err(admission(
++                "supplied_native_v4.watershed_erosion_handoff.snow",
++            ));
++        }
++        if receipt.thermal_prestate().litter.ice.as_kg_m2() != 0.0
++            || receipt.thermal_poststate().litter.ice.as_kg_m2() != 0.0
++            || receipt.transport_poststate().litter.ice.as_kg_m2() != 0.0
++        {
++            return Err(admission(
++                "supplied_native_v4.watershed_erosion_handoff.litter_ice",
++            ));
++        }
++        if !receipt.thermal_warm_zero_ice_witness() || !receipt.transport_warm_zero_ice_witness() {
++            return Err(HillslopeCliError::RuntimeSurfaceFailure {
++                surface: "supplied_native_v4.watershed_erosion_handoff.phase_witness",
++                detail: format!(
++                    "actual native lane {} hour {} lacks accepted warm zero-ice witness",
++                    result.lane_id(),
++                    hour,
++                ),
++            });
++        }
++        for phases in [
++            receipt
++                .thermal_pre_soil_phases()
++                .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.frost"))?,
++            receipt
++                .thermal_post_soil_phases()
++                .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.frost"))?,
++            receipt
++                .transport_post_soil_phases()
++                .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.frost"))?,
++        ] {
++            if phases.iter().any(|phase| phase.ice.as_kg_m2() != 0.0) {
++                return Err(admission(
++                    "supplied_native_v4.watershed_erosion_handoff.soil_ice",
++                ));
++            }
++        }
++    }
++    Ok(())
++}
++
++/// Execute the bounded native V4 sediment bridge for one committed hydraulic
++/// candidate day.  It intentionally publishes nothing: HBP minor-2 and the
++/// composite checkpoint remain the sole future publication boundary.
++struct NativeWatershedWave1Day {
++    upper: Vec<openwepp_hillslope_orchestrator::DirectWave1ContinuityState>,
++    lower: Vec<openwepp_hillslope_orchestrator::DirectWave1ContinuityState>,
++    carries: [openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry; 2],
++}
++
++/// Render a closed, receipt-lineaged diagnostic artifact for the actual
++/// native erosion day.  This is intentionally separate from the V4 pair and
++/// HBP schemas: it preserves the full 24-hour Wave-1 custody without claiming
++/// that HBP framing/checkpoint integration is complete.
++fn render_native_watershed_wave1_day(
++    day: &NativeWatershedWave1Day,
++    lanes: &[NativeWatershedWave1Lane; 2],
++    input: &supplied_native::SuppliedNativeGroundRunV4,
++    day_index: usize,
++    runfile_sha256: &str,
++    supplied_sha256: &str,
++) -> Result<Vec<u8>, HillslopeCliError> {
++    let identity = &input.lanes[0].days[day_index].identity;
++    let state = |state: &openwepp_hillslope_orchestrator::DirectWave1ContinuityState| {
++        serde_json::json!({
++            "active": state.active,
++            "qout_m2_s": state.qout_m2_s,
++            "inflow_sediment_kg_m": state.inflow_sediment_kg_m,
++            "exported_sediment_kg_m": state.exported_sediment_kg_m,
++            "total_detachment_kg": state.total_detachment_kg,
++            "total_deposition_kg": state.total_deposition_kg,
++            "sediment_concentration_kg_m3": state.sediment_concentration_kg_m3,
++            "exit_class_fractions": state.exit_class_fractions,
++            "end_shear_coefficients": state.end_shear_coefficients,
++            "end_transport_coefficients": state.end_transport_coefficients,
++            "publication_closure_residual_kg_m": state.publication_closure_residual_kg_m,
++            "flux_closure_residual": state.flux_closure_residual,
++            "flux_closure_scale": state.flux_closure_scale,
++            "flux_refused_quanta": state.flux_refused_quanta,
++        })
++    };
++    let wire = serde_json::json!({
++        "schema": "openwepp-native-wave1-erosion-day-v1",
++        "version": 1,
++        "status": "candidate-diagnostic-not-hbp",
++        "runfile_sha256": runfile_sha256,
++        "supplied_v4_sha256": supplied_sha256,
++        "identity": {"day_ordinal": identity.day_ordinal, "day_interval_id": identity.day_interval_id, "utc_date": identity.utc_date},
++        "source_lineage": input.lanes.iter().map(|lane| serde_json::json!({
++            "lane_id": lane.lane.lane_id,
++            "source_id": lane.binding.source_id,
++            "provider_id": lane.binding.provider_id,
++            "tile_id": lane.binding.tile_id,
++            "area_id": lane.binding.area_id,
++            "area_m2": lane.binding.area_m2,
++        })).collect::<Vec<_>>(),
++        "per_ofe_particle_classes": lanes.iter().map(|lane| lane.seed.classes.iter().map(|class| serde_json::json!({
++            "diameter_m": class.dia_m,
++            "specific_gravity": class.spg,
++            "source_fraction": class.frac,
++            "fall_velocity_m_s": class.fall_m_s,
++        })).collect::<Vec<_>>()).collect::<Vec<_>>(),
++        "hours": {
++            "upper": day.upper.iter().map(state).collect::<Vec<_>>(),
++            "lower": day.lower.iter().map(state).collect::<Vec<_>>(),
++        },
++        "carries_after_day": day.carries.iter().map(|carry| serde_json::json!({
++            "rfcum_m": carry.consolidation.rfcum_m,
++            "daydis": carry.consolidation.daydis,
++            "ifrost": carry.ifrost.0,
++            "rill_width_m": carry.rill_width_m,
++        })).collect::<Vec<_>>(),
++    });
++    validate_v4_pair_numeric_values(&wire)?;
++    serde_json::to_vec(&wire)
++        .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.result"))
++}
++
++fn execute_native_watershed_wave1_day(
++    lanes: &[NativeWatershedWave1Lane; 2],
++    carries: &mut [openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry; 2],
++    upper: &openwepp_hillslope_orchestrator::DirectVegetatedNativeDailyResult,
++    lower: &openwepp_hillslope_orchestrator::DirectVegetatedNativeDailyResult,
++    input: &supplied_native::SuppliedNativeGroundRunV4,
++    day_index: usize,
++) -> Result<NativeWatershedWave1Day, HillslopeCliError> {
++    let seeds = [&lanes[0].seed, &lanes[1].seed];
++    if input
++        .lanes
++        .iter()
++        .flat_map(|lane| &lane.hydraulics.layers)
++        .any(|layer| layer.frozen_depth_m != 0.0 || layer.frozen_water_m != 0.0)
++    {
++        return Err(admission(
++            "supplied_native_v4.watershed_erosion_handoff.frost",
++        ));
++    }
++    let results = [upper, lower];
++    for lane in 0..2 {
++        let date = &input.lanes[lane].days[day_index].identity.utc_date;
++        let julian_day = supplied_native::calendar(date)
++            .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.date"))?
++            .julian_day;
++        if lanes[lane]
++            .disturbance_days
++            .contains(&usize::from(julian_day))
++        {
++            return Err(admission(
++                "supplied_native_v4.watershed_erosion_handoff.disturbance",
++            ));
++        }
++        native_watershed_reject_snow_ice_or_frost_carry(results[lane], carries[lane])?;
++    }
++    let mut rainfall = [[0.0_f64; 24]; 2];
++    let mut surface = [[0.0_f64; 24]; 2];
++    let roughness_rfcum_m = [
++        carries[0].consolidation.rfcum_m,
++        carries[1].consolidation.rfcum_m,
++    ];
++    let mut rill_width_prior_m = [carries[0].rill_width_m, carries[1].rill_width_m];
++    for lane in 0..2 {
++        for (hour, receipt) in results[lane].receipt_snapshots().enumerate() {
++            let wb14 = receipt.wb14_partition().runoff_depth_m.as_meters();
++            let top_saturation = receipt.gross_edges().fold(0.0, |sum, edge| {
++                match edge {
++                openwepp_hillslope_orchestrator::DirectNativeGrossEdgeSnapshot::ExternalEgress {
++                    amount_m,
++                    sink: "TopSaturation",
++                    ..
++                } => sum + amount_m,
++                _ => sum,
++            }
++            });
++            // WB14 runoff is the actual native `reid.for` excess-support
++            // surface.  TopSaturation is added only to the hydraulic volume.
++            rainfall[lane][hour] =
++                results[lane].packet().rain_receipts[hour].mass.as_kg_m2() / 1000.0;
++            surface[lane][hour] = wb14 + top_saturation;
++        }
++    }
++    if rainfall[1].iter().any(|value| *value != 0.0) {
++        return Err(admission(
++            "supplied_native_v4.watershed_erosion_handoff.receiver_local_rain",
++        ));
++    }
++
++    for lane in 0..2 {
++        let mean_temperature_c = (input.lanes[lane].days[day_index]
++            .growth_weather
++            .temperature_max_c
++            + input.lanes[lane].days[day_index]
++                .growth_weather
++                .temperature_min_c)
++            / 2.0;
++        carries[lane].consolidation =
++            openwepp_hillslope_orchestrator::advance_erosion_consolidation(
++                carries[lane].consolidation,
++                &openwepp_hillslope_orchestrator::ErosionRfcumInputs {
++                    precipitation_m: rainfall[lane].iter().sum(),
++                    irrigation_depth_m: 0.0,
++                    mean_temperature_c,
++                    irrigation_is_furrow: false,
++                    tillage_surface_disturbance: None,
++                },
++            )
++            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?;
++    }
++    let days_since_disturbance = [
++        carries[0].consolidation.daydis,
++        carries[1].consolidation.daydis,
++    ];
++
++    // `irs.for` computes one hillslope-global runmax/pkrmax before
++    // `contin.for` enters OFE/hour processing.  Do not apply passby anew
++    // per lane or per hour; positive upstream qin remains an explicit
++    // lower-hour activation after this gate.
++    let runoff_depth_m = surface
++        .iter()
++        .map(|hours| hours.iter().sum::<f64>())
++        .fold(0.0_f64, f64::max);
++    let peakro_m_s = surface
++        .iter()
++        .flat_map(|hours| hours.iter().copied())
++        .fold(0.0_f64, f64::max)
++        / 3600.0;
++    let chain_day_routes =
++        openwepp_hillslope_orchestrator::wave1_day_routes_sediment(runoff_depth_m, peakro_m_s);
++    if !chain_day_routes {
++        return Ok(NativeWatershedWave1Day {
++            upper: vec![
++                openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive();
++                24
++            ],
++            lower: vec![
++                openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive();
++                24
++            ],
++            carries: *carries,
++        });
++    }
++    let mut upper_hours = Vec::with_capacity(24);
++    let mut lower_hours = Vec::with_capacity(24);
++    for hour in 0..24 {
++        let build_daily = |lane: usize,
++                           inflow: Option<openwepp_hillslope_orchestrator::Wave1InflowOperands>,
++                           qin_m2_s: f64,
++                           rill_width_prior_m: f64|
++         -> Result<
++            openwepp_hillslope_orchestrator::DirectWave1DailyState,
++            HillslopeCliError,
++        > {
++            let local_rain = rainfall[lane][hour];
++            let residue = results[lane].residue_partition();
++            let growth = results[lane].biology().state_after();
++            let random_roughness_m =
++                openwepp_hillslope_orchestrator::erosion_daily_random_roughness(
++                    seeds[lane].random_roughness_m,
++                    seeds[lane].random_roughness_decay_coefficient,
++                    roughness_rfcum_m[lane],
++                    residue.buried_residue_kg_m2,
++                )
++                .map_err(|source| {
++                    HillslopeCliError::SuppliedNativeGroundDirectRuntime { source }
++                })?;
++            let excess_m = results[lane]
++                .receipt_snapshots()
++                .nth(hour)
++                .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.hour"))?
++                .wb14_partition()
++                .runoff_depth_m
++                .as_meters();
++            let runoff_depth_m = surface[lane][hour];
++            Ok(openwepp_hillslope_orchestrator::DirectWave1DailyState {
++                peakro_m_s: runoff_depth_m / 3600.0,
++                runoff_depth_m,
++                effdrn_s: 3600.0,
++                qin_m2_s,
++                inflow,
++                excess_intervals: vec![openwepp_hillslope_orchestrator::ErosionExcessInterval {
++                    duration_s: 3600.0,
++                    rainfall_intensity_m_s: local_rain / 3600.0,
++                    excess_m,
++                    snowmelt_active: false,
++                }],
++                canopy_cover_fraction: growth.canopy_cover_fraction,
++                canopy_height_m: growth.canopy_height_m,
++                interrill_cover_fraction: residue.interrill_cover_fraction,
++                rill_cover_fraction: residue.rill_cover_fraction,
++                live_root_mass_kg_m2: growth.root_mass_kg_m2,
++                dead_root_mass_kg_m2: residue.root_residue_kg_m2,
++                buried_residue_mass_kg_m2: residue.buried_residue_kg_m2,
++                random_roughness_m,
++                rill_width_prior_m,
++                days_since_disturbance: days_since_disturbance[lane],
++                frost_regime: openwepp_hillslope_orchestrator::ErosionFrostRegime::Unfrozen,
++                // The admitted receiver profile has no local rain.  It may
++                // still route/deposit incoming sediment but cannot create
++                // interrill detachment from runon/lateral water.
++                theta_suppressed: excess_m <= 0.0,
++                beta: if local_rain > 0.0 { 0.5 } else { 1.0 },
++                strldn: 0.0,
++            })
++        };
++        let upper_daily = build_daily(0, None, 0.0, rill_width_prior_m[0])?;
++        let upper_inputs =
++            openwepp_hillslope_orchestrator::assemble_wave1_continuity_inputs_quantum(
++                &seeds[0],
++                &upper_daily,
++                chain_day_routes,
++            )
++            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?;
++        let upper_state = openwepp_hillslope_orchestrator::compute_direct_wave1_continuity_quantum(
++            &upper_inputs,
++            chain_day_routes,
++        )
++        .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?;
++        carries[0].rill_width_m = upper_inputs.width_m;
++        rill_width_prior_m[0] = upper_inputs.width_m;
++        let qin_m2_s = native_surface_qin_m2_s(surface[0][hour], seeds[0].slplen_m)?;
++        let qsout_kg_m_s = upper_state.exported_sediment_kg_m / 3600.0;
++        let exit_fractions = if qin_m2_s > 0.0 {
++            upper_state.exit_class_fractions.ok_or_else(|| {
++                admission("supplied_native_v4.watershed_erosion_handoff.exit_fractions")
++            })?
++        } else {
++            [0.0; 5]
++        };
++        let inflow = openwepp_hillslope_orchestrator::Wave1InflowOperands {
++            qin_m2_s,
++            qsout_kg_m_s,
++            prior_slpend: seeds[0].slpend,
++            prior_cnslp: seeds[0].avg_slope,
++            prior_end_shear: upper_state.end_shear_coefficients,
++            prior_end_transport: upper_state.end_transport_coefficients,
++            exit_fractions,
++        };
++        let lower_daily = build_daily(1, Some(inflow), 0.0, rill_width_prior_m[1])?;
++        let lower_inputs =
++            openwepp_hillslope_orchestrator::assemble_wave1_continuity_inputs_quantum(
++                &seeds[1],
++                &lower_daily,
++                true,
++            )
++            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?;
++        let lower_state = openwepp_hillslope_orchestrator::compute_direct_wave1_continuity_quantum(
++            &lower_inputs,
++            true,
++        )
++        .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?;
++        carries[1].rill_width_m = lower_inputs.width_m;
++        rill_width_prior_m[1] = lower_inputs.width_m;
++        upper_hours.push(upper_state);
++        lower_hours.push(lower_state);
++    }
++    Ok(NativeWatershedWave1Day {
++        upper: upper_hours,
++        lower: lower_hours,
++        carries: *carries,
+     })
+ }
++
++/// Convert an actual local surface depth to the per-width Wave-1 inflow
++/// discharge. `V=A·depth` and `A=W·L`, hence `qin=depth·L/3600`.
++fn native_surface_qin_m2_s(
++    surface_depth_m: f64,
++    slope_length_m: f64,
++) -> Result<f64, HillslopeCliError> {
++    if !surface_depth_m.is_finite()
++        || !slope_length_m.is_finite()
++        || surface_depth_m < 0.0
++        || slope_length_m <= 0.0
++    {
++        return Err(admission(
++            "supplied_native_v4.watershed_erosion_handoff.qin",
++        ));
++    }
++    Ok(surface_depth_m * slope_length_m / 3600.0)
++}
+ fn exact_keys(
+     table: &toml::map::Map<String, toml::Value>,
+     expected: &[&str],
+@@ -4978,6 +5737,41 @@ mod tests {
+     };
+     use std::collections::BTreeMap;
+ 
++    #[test]
++    fn native_wave1_qin_uses_depth_times_length_not_width_division() {
++        // A=100 m2, L=10 m, W=10 m: V=depth*A and
++        // V/(W*3600)=depth*L/3600.
++        let qin = super::native_surface_qin_m2_s(0.02, 10.0).expect("valid geometry");
++        assert!((qin - (0.02 * 10.0 / 3600.0)).abs() < 1.0e-15);
++        assert!(super::native_surface_qin_m2_s(0.02, 0.0).is_err());
++        assert!(super::native_surface_qin_m2_s(-0.02, 10.0).is_err());
++    }
++
++    #[test]
++    fn native_wave1_initial_rill_width_uses_selected_ic_normalization() {
++        // `infile.for`: temporary raw-zero rills start at 0.15 m, whereas
++        // permanent raw-zero rills start at their normalized spacing.
++        assert_eq!(
++            super::native_watershed_initial_rill_width(0.0, 1, 0.8).expect("temporary IC width"),
++            0.15
++        );
++        assert_eq!(
++            super::native_watershed_initial_rill_width(0.0, 2, 0.8).expect("permanent IC width"),
++            0.8
++        );
++        assert_eq!(
++            super::native_watershed_initial_rill_width(0.0, 2, 0.0)
++                .expect("nonpositive spacing normalizes"),
++            1.0
++        );
++        assert_eq!(
++            super::native_watershed_initial_rill_width(0.35, 1, 0.8)
++                .expect("positive raw width retained"),
++            0.35
++        );
++        assert!(super::native_watershed_initial_rill_width(0.9, 1, 0.8).is_err());
++    }
++
+     #[test]
+     fn supplied_restart_option_allows_authenticated_resume_and_stop() {
+         let digest = "a".repeat(64);
+diff --git a/docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md b/docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md
+index 72fe32b56..f5ce0d85a 100644
+--- a/docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md
+@@ -4,9 +4,9 @@ title: Hillslope Binary Pass Input Parser Contract (H<hillslope_id>.hbp)
+ status: in_review
+ maturity: draft
+ owner: openWEPP
+-contract_version: 0.2.5
++contract_version: 0.2.6
+ evidence_mode: Static
+-last_updated_utc: 2026-08-09T00:00:00Z
++last_updated_utc: 2026-12-21T00:00:00Z
+ ---
+ 
+ # SC-INFILE-HBP-001 Hillslope Binary Pass Input Parser Contract
+@@ -41,7 +41,7 @@ directory mappings, and payload-block metadata.
+ 
+ | Case | Input schema | Source-model stance | Simulation-model stance | Evidence |
+ | --- | --- | --- | --- | --- |
+-| A | `schema_major=1`, `schema_minor<=1` | Accept. | Parse and validate schema `1.x` daily payload layout; runoff-EVENT payloads carry the minor-gated field set (Section 3a). | `[DIRECT][E-SPEC-HBP-01]`, `[DIRECT][E-WF-HBP-01]` |
++| A | `schema_major=1`, `schema_minor<=1`, or exactly `(1,2,process_profile=1)` | Accept. | Minor 0/1 retains the legacy daily layout; minor 2 is only the closed native profile in Section 3c. | `[DIRECT][E-SPEC-HBP-01]`, `[DIRECT][E-WF-HBP-01]`, `[ADVISORY][NATIVE-HBP-01]` |
+ | B | `schema_major=2`, `schema_minor<=1` | Accept. | Parse and validate schema `2.x` block-directory layout; day-slice payload encoding shares the Section 3a minor gating. | `[DIRECT][E-SPEC-HBP-01]`, `[DIRECT][E-WF-HBP-01]` |
+ | C | unsupported major | Reject. | Emit typed unsupported-schema failure. | `[DIRECT][E-WF-HBP-01]` |
+ | D | supported major but higher unsupported minor (file header **or** per-payload `payload_schema_minor`) | Reject. | Emit typed unsupported-minor failure — a newer payload is rejected loudly, never silently mis-parsed. | `[DIRECT][E-WF-HBP-01]` |
+@@ -50,6 +50,10 @@ Minor `1` is the ADR-0036/E.2 additive EVENT extension (Section 3a). Minor-`0`
+ payloads remain fully parseable (the minor-1 fields are absent by definition);
+ minor-`1` payloads are rejected by pre-E.2 readers via Case D.
+ 
++Minor `2` is not an additive legacy EVENT body. It is accepted only when the
++schema-major is `1`, `process_profile=1`, and every payload declares
++`payload_schema_minor=2`; all other minor-2 triples fail closed.
++
+ ## 2. Source Grammar and Source-vs-Simulation Model
+ 
+ ### 2.1 Source Grammar (Normative Draft)
+@@ -135,6 +139,109 @@ parser-local.
+ The final two scaled integers are fixed-position groundwater/baseflow fields
+ owned by `SC-GWBASEFLOW-001`, not skippable padding.
+ 
++## 3c. Native Watershed Profile (schema `1.2`, profile `1`)
++
++This is a closed, profile-specific body. It does not alter any minor-0/1 byte,
++metadata, registry, payload, or latest-only API behavior. `simulation_mode=1`
++remains the physical continuous-mode value and is not the profile discriminator.
++Older bounded-minor readers reject it; no external-reader compatibility is
++claimed. Integers are little-endian, strings are `u32` UTF-8 byte length plus
++bytes, and all native scientific scalars are f64 SI.
++
++Immediately after `dimension.simulation_mode`, native files write
++`process_profile:u16=1`, `native_context:string`, `particle_count:u32=5`, and
++`particle_diameter_m:f64[5]`. The legacy climate/site metadata block is absent.
++The header's first digest is SHA-256 of the exact descriptor bytes; its second
++digest is SHA-256 of canonical `native_context` UTF-8 bytes. The four existing
++header strings are, in order: `openwepp-native-watershed-hbp/1`, `sha256:` plus
++the actual producer executable digest, the persisted UTC creation receipt
++(`YYYY-MM-DDTHH:MM:SSZ`), and `SI-native-v1`. Retry restores that creation
++receipt; it does not read a new clock or relabel the prior bytes. Header digest
++bytes are ordinary SHA-256 output order, not integer-endian reinterpretations.
++
++`native_context` is compact canonical JSON (no BOM, whitespace, or trailing
++newline; declaration-order fields; ordinary JSON escapes; no Unicode
++normalization; shortest-roundtrip finite f64; lowercase Hex64) under 1 MiB,
++with each string at most 4096 UTF-8 bytes. Parser reserialization must be
++byte-identical and rejects duplicate, missing, or unknown fields:
++
++```text
++NativeContext { schema:"openwepp.hbp.native-context", version:1,
++  run_id:u64, hillslope_id:u32, descriptor_sha256:Hex64,
++  supplied_v4_sha256:Hex64, runfile_sha256:Hex64,
++  producer_binary_sha256:Hex64, created_utc:UTCString,
++  lanes:[LaneContext;2], terminal_lane_id:u32, terminal_receiver:Receiver,
++  expected_days:[ExpectedDay;N], groundwater_reservoir:"disabled" }
++LaneContext { lane_id:u32, binding:Binding, soil:Source, slope:Source,
++  management:Source, length_m:f64, width_m:f64, layer_count:u16 }
++Source { source_uri:String, sha256:Hex64 }
++Receiver { receiver_profile_sha256:Hex64, watershed_element_id:u32, channel_id:u32 }
++ExpectedDay { upper:DayIdentity, lower:DayIdentity }
++```
++
++`Binding` and `DayIdentity` retain their actual supplied-native fields and
++types. Lanes are upper then lower with explicit ordinal IDs `0` and `1`; lower
++is terminal. A `Source.source_uri` is the declared reference resolved relative
++to its owning descriptor/supplied document, except management is its fixed JSON
++pointer into `supplied_v4`; the management digest hashes the decoded management
++text selected by that pointer. Other Source digests hash their resolved file's
++exact bytes. Areas/lengths/widths are positive finite, satisfy the
++existing geometry guard, widths and positive layer counts agree, and each
++ExpectedDay retains both distinct lane identities while sharing its interval.
++ExpectedDay is the canonical ordered expected chronology, not merely a first
++date/count. The receiver profile is an independent runfile input: its hash is
++in context only and never in a descriptor that would create a digest cycle.
++
++Every native payload retains the existing 15-byte common header then writes
++`day_identity:string` containing the canonical ExpectedDay `{upper,lower}`
++identity, exact-byte `native_pair_sha256[32]` and
++`erosion_day_sha256[32]`, surface volume, terminal lateral volume, duration,
++peak surface runoff, total detachment, total deposition (all f64 SI), five
++concentrations, five fractions, and three count-prefixed ordered 24-element
++f64 vectors for surface volume, sediment mass, and terminal lateral volume.
++It then writes exactly eight ascending registry entries: 1000 litter water
++(kg/m², `[2]`); 1001 litter enthalpy (J/m², `[2]`); 1002 soil water (kg/m²,
++`[2,max_layers]`); 1003 soil enthalpy (J/m², `[2,max_layers]`); 1004 rfcum
++(m, `[2]`); 1005 daydis (day, `[2]`); 1006 rill width (m, `[2]`); and 1007
++ifrost (ifrost-enum, `[2]`). New unit tags are 1000..1004 respectively;
++all entries have required=1, representation=2/f64, and dimensions kind 1
++NOFE or kind 2 NOFE_LAYERS as applicable. Values are finite; masses and
++carry magnitudes are nonnegative, enthalpy is signed, no padding layers are
++permitted, and ifrost is exact positive-zero bits only.
++
++Surface values are only lower/terminal external `WB14+TopSaturation` egress;
++lateral values are only lower/terminal external lateral receipt to the named
++receiver. Internal upper-to-lower handoff, deep loss, and groundwater are not
++aliases. Daily totals use the prescribed left-to-right 24-hour sum, peak is
++`max(surface_hour)/3600`, and duration is `surface/peak` under TOL-SED-009
++when positive; zero surface requires positive-zero peak and duration. Let
++`S=sum(hourly sediment)`: it closes to chain `D-P` under TOL-SED-007 in its
++actual kg/m basis. With positive surface, `C_i*V` closes to `fraction_i*S`
++under TOL-ROUTE-007 (1e-9 kg) and fractions sum under TOL-SED-005. With zero
++surface, all concentrations are positive-zero while actual `S`, `D`, `P`, and
++fractions remain retained (SC-SED-001 INV-SED-016(g)); no concentration
++reconstruction or sediment loss occurs. A dry terminal day may retain `D=P>0`.
++
++The writer owns actual-source extraction, receiver lineage, arithmetic,
++phase qualification, and retry-stable creation custody. Parser-local ownership
++is profile/layout/cursor/CRC, canonical context, finite domains, registry, and
++directory/context/payload agreement. Trusted source hashes, snapshot equality,
++complete chronology, and consumer custody are run-level validation. Native
++history exposes `GroundwaterReservoir::Disabled`; legacy latest-only APIs reject
++this profile unless they expose complete history, terminal lateral flow, and
++the typed disabled branch without fabricating groundwater operands.
++
++Contract-derived tests for this profile mutate, one at a time: version/profile
++triples; canonical-context field/order/escape/digest; header digest and creation
++receipt; receiver identity; terminal surface/lateral aliases; each hourly count,
++order, and total/peak/duration operand; sediment/class closure; the zero-carrier
++and dry `D=P>0` cases; terminal particle source/order; every registry
++unit/dimension/value; disabled-groundwater consumption; and ExpectedDay
++chronology. They also retain byte-identical minor-0/1 writer fixtures and
++unchanged legacy parser/latest-only behavior. A native writer/parser/inventory
++integration run and independent reconstruction remain required before profile
++activation.
++
+ ## 3b. Latest-Day NoEvent / Non-Runoff Payload State
+ 
+ The parser must expose the latest represented day as typed state, not as an
+@@ -213,6 +320,13 @@ Closure hooks:
+ | `HBP-E-013` | syntax | truncated payload or malformed payload/state encoding |
+ | `HBP-E-014` | cross-file | expected hillslope id mismatch |
+ | `HBP-E-015` | semantic | minor-1 hourly-surface structural violation (count != 24, non-finite, or negative element) |
++| `HBP-E-016` | semantic | unsupported or inconsistent native process profile triple |
++| `HBP-E-017` | syntax | malformed or non-canonical native context |
++| `HBP-E-018` | semantic | native digest, directory, payload, or identity disagreement |
++| `HBP-E-019` | semantic | native water/sediment physical closure violation |
++| `HBP-E-020` | semantic | native registry or snapshot mismatch |
++| `HBP-E-021` | semantic | legacy latest-only API refused native profile |
++| `HBP-E-022` | semantic | incomplete native history where complete expected chronology is required |
+ No silent fallback to legacy text pass family is permitted.
+ 
+ ## 8. Cross-File Consistency Constraints
+@@ -253,6 +367,11 @@ No silent fallback to legacy text pass family is permitted.
+    valid `NO_EVENT`/`SUBEVENT` records are distinguishable from missing or
+    malformed payload state. Surface runoff/sediment zeros are valid only when
+    derived from a validated typed no-event state.
++8. Native-profile intake validates every ordered ExpectedDay pair, including
++   dry days, with no duplicate, gap, or reordered hour. It compares header and
++   payload source identities against independently trusted descriptor, supplied
++   V4, receiver-profile, and composite-custody inputs; self-contained digests
++   alone are internal consistency, never authentication.
+ 
+ ## 9. Boundary Export Mapping
+ 
+@@ -312,6 +431,7 @@ openWEPP boundary names are aliases only (Section 3).
+ 
+ | Date UTC | Version | Change |
+ | --- | --- | --- |
++| `2026-12-21` | `0.2.6` | Native watershed HBP1.2 amendment: adds the closed `(1,2,profile=1)` layout, canonical context/provenance custody, actual terminal water/sediment and eight-state registry semantics, disabled-groundwater history, and parser/run-level failure allocation. Legacy minor-0/1 behavior remains unchanged. |
+ | `2026-08-09` | `0.2.5` | PEAK-HOURLY consumer-key closure: required HBP EVENT calendar identity to come from the selected producer row and required real consumers to join HBP and pass-Parquet events by year plus Julian day, eliminating the fixed fixture-year and Julian-only ambiguity on multi-year runs. |
+ | `2026-08-09` | `0.2.4` | PEAK-HOURLY producer amendment: defined minor-1 peak as maximum hourly mean flow reconstructed from hourly runoff volumes, relabeled duration as rectangular-equivalent, and bound peak/duration to the event-volume basis. |
+ | `2026-07-09` | `0.2.3` | WSHED-W9 amendment: added typed latest-day no-event/non-runoff parser state, source event-kind preservation, no stale prior-`EVENT` reuse after later `NO_EVENT`/`SUBEVENT`, and `G-HBP-013` watershed inventory handoff authority. |
+diff --git a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+index 562fe509c..bcecc42d5 100644
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + land-surface-energy/soil reviewer
+-contract_version: 27
++contract_version: 28
+ producer_scope:
+   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
+   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
+@@ -1727,6 +1727,78 @@ retained.  Every named topology/receipt-custody violation and unequal V4
+ biological-weather/PMET input rejects, while V1--V3 bytes and dry/snow controls
+ remain retained.
+ 
++## Revision 28: opt-in native watershed erosion handoff
++
++The supplied-native V4 document remains a closed hydraulic/biology input: its
++root and all existing V1--V4 input, daily-output, and native-only checkpoint
++bytes are unchanged. A V4 run requesting a watershed PASS instead names a separate,
++versioned `native_watershed_erosion_handoff_v1` descriptor in its runfile.
++Absence is an explicit no-PASS selection; requesting PASS without the descriptor
++rejects before a native candidate is run. The descriptor binds the exact
++supplied-V4 SHA-256, watershed hillslope ID, both V4 bindings, and per-lane
++canonical source text plus SHA-256 for WEPP soil and slope profiles. Management
++authority remains the bound V4 `management_utf8`/SHA and cannot be duplicated.
++
++Admission is restricted to the fixed directed V4 pair, snow/ice-free days, no
++active disturbance, and the equal-width identity `W=A_i/L_i` for each lane
++with matching finite positive W. Parsed terminal slope length must equal native
++`L_i` in m; parsed field width must equal `A_i/L_i` in m; their product must
++equal `A_i` in m2, and both lanes must have the same width. Parsed soil supplies texture, rock/organic fractions, `Ki`, `Kr`,
++and `tau_c`; its canonical source parameters are an explicit
++ASSUMED_FOR_EXECUTION physical parameter provenance, not an observation claim
++about the generic native soil. The actual native hydraulic surface-layer
++`field_capacity_theta` supplies `thetfc` for consolidation/frost adjustments;
++it must be finite and in-domain but need not equal the unrelated parsed-soil
++theta. No alternative hydraulic evolution, tuning, or hydration model is
++introduced. The descriptor cannot carry derived particle classes, adjusted
++erodibility, cover, roots, roughness, or defaults.
++
++After the V4 hydraulic candidate succeeds, before composite commit, retained
++actual receipts and biology/material custody are the only daily erosion
++operands. Per hour, local
++surface volume is terminal `WB14+TopSaturation`, with `runoff_depth=V/A`,
++`peakro=runoff_depth/3600 s`, `efflen=slplen=L`, and `effdrn=3600 s`. Solve
++upper then lower. Only upper surface `qout=V/(W*3600 s)` and
++`qsout=S/(W*3600 s)`, with same-hour class fractions/final coefficients, enter
++lower sediment inflow. V4 Lateral remains in the existing WB14 water path and
++is neither sediment qin nor rainfall/interrill input. Random roughness is the
++daily `soil.for:513-541` `rrc`, computed before that day's later `rfcum`
++accumulation from parsed surface clay/organic-matter `scon.for:565-585` `rre`,
++the carried prior `rfcum`, and the actual committed TOTAL buried-residue mass;
++static `rrinit` is only its initial condition. Consolidation, frost, and
++rill-width carry persist per lane. Native-only V4 checkpoints remain byte-exact;
++the opt-in route uses the closed `openwepp.native-watershed.checkpoint` v1
++composite: descriptor SHA-256; exact embedded `CheckpointV5` bytes and hash;
++committed `DayIdentity`; both binding-keyed `{rfcum_m,daydis,ifrost,rill_width_m}`
++carries; committed erosion-day bytes/hash; cumulative HBP-prefix bytes/hash;
++and ordered `{DayIdentity,native_pair_sha256,erosion_day_sha256}` prefix entries.
++The pending-transfer set is empty and `committed=true`. Candidate native frames,
++erosion carries, pair, erosion day and HBP prefix are rendered and revalidated
++before the marker is installed last; only then are both live owners replaced.
++Recovery revalidates an already-marked generation without replaying physics.
++No partial erosion carry, PASS, or V4 owner may become visible after a failure.
++
++For this bounded snow-free erosion admission, phase eligibility is not selected
++from signed/gross transport `soil_melt`/`soil_freeze` diagnostic ledgers:
++those ledgers remain exact closure operands and may contain floating arithmetic
++associations despite zero physical ice. Each retained hour exposes an
++accepted-fine-stage warm/zero-ice witness. The thermal witness covers litter
++and every soil layer; the transport witness covers every soil layer. Every
++accepted fine Euler piece has start/end phase inversions with exactly zero ice
++and temperature at or above physical `Tf`; its affine `H-Lf*M` relation then
++certifies no hidden intermediate ice. Coarse proposals, rejected fine trials,
++and localization scratch do not contribute a witness; empty transport derives
++its witness from retained prestate. Snow forcing, retained endpoint phase-ice,
++and nonzero `ifrost` remain hard exclusions. A missing/false witness rejects;
++diagnostic melt/freeze values remain unchanged.
++
++`INV-NATIVEPARAM-026`: source digests/bindings, geometry, actual committed
++operands, hour-ordered handoff, lateral separation, and restart carry are one
++fail-closed obligation. Missing/changed source, unsupported snow/ice or
++disturbance, geometry mismatch, duplicated water routing, stale carry, or PASS
++requested without descriptor rejects. This is static interface authority only;
++it makes no calibration claim. `[DIRECT][Static] + [INFERENCE][Static]`
++
+ ## Binding Exposure Index
+ 
+ | Entry | Source | Status | Classification | Canonical IDs | Gate | Notes |
+@@ -1756,6 +1828,7 @@ remain retained.
+ | `ordinary-supplied-v3-vegetated` | Revision 24 parsed-management vegetated input | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-023` | `dual-independent-review-complete` | Bounded one-OFE annual modeled path; V1/V2 stay closed; static authority adopted, runtime qualification remains HOLD. |
+ | `ordinary-supplied-v6-hydraulic-witness` | Revision 26 capture/readback schema | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-024` | `dual-independent-review-complete` | Bounded V6 capture/emission/readback, CheckpointV4 and ordinary final-only authority adopted for the existing vegetated V3 route only; implementation/runtime qualification HOLD pending the delivery gate. |
+ | `ordinary-supplied-v4-connected-liquid` | Revision 27 two-OFE connected-liquid schema | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-025` | `dual-independent-review-required` | Default-off fixed two-OFE topology; separate component water/enthalpy custody, restart and public closure are required before implementation qualification. |
++| `native-watershed-erosion-handoff-v1` | Revision 28 V4-to-Wave-1 descriptor | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-026` | `dual-independent-review-required` | Separate descriptor preserves V4 bytes; canonical source and committed native custody are both required. |
+ 
+ ## Change log
+ 
+@@ -1790,3 +1863,4 @@ remain retained.
+ | 2026-12-19 | 25 | Clarified native phase-based four-cell WCF, separate immutable R0 and liquid-projection residual, exact replay without water normalization; runtime/source qualification remains HOLD. |
+ | 2026-12-20 | 26 | Closed V6 thermal/hydraulic witness and V4-wrapper grammar, initially prospective and then adopted after complementary independent authority review for the existing bounded vegetated V3 route; predicates and V1–V5 unchanged, implementation/runtime qualification HOLD pending the delivery gate. |
+ | 2026-12-21 | 27 | Added static, default-off two-OFE supplied-V4 authority: closed directed topology, separated 24-hour surface/lateral transfer with actual liquid enthalpy, exact single area conversion, per-OFE/hillslope closure, and atomic restart/publication custody. |
++| 2026-12-21 | 28 | Added static opt-in V4 watershed-erosion authority: source soil/slope digest custody, native hydraulic `thetfc`, equal-width geometry, ordered Wave-1 chain, separate lateral treatment, and persistent restart carry. |
+diff --git a/docs/specifications/science-contracts/contracts/SC-SED-001.md b/docs/specifications/science-contracts/contracts/SC-SED-001.md
+index bb4065530..9f3a306c2 100644
+--- a/docs/specifications/science-contracts/contracts/SC-SED-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-SED-001.md
+@@ -4,7 +4,7 @@ title: Hillslope Erosion Process Contract
+ status: in_review
+ maturity: draft
+ owner: openWEPP maintainers + hydrology reviewer
+-contract_version: 64
++contract_version: 65
+ producer_scope:
+   - Hillslope sediment continuity, detachment/deposition, and transport-capacity surfaces
+   - Event erosion boundary payloads consumed by routing/channel domains
+@@ -812,10 +812,40 @@ Current legacy erosion inputs are unchanged and no activation is authorized.
+ | GAP-SED-008 | Uniform per-event class-fraction timing (ADR-0036 D2, E.2): the per-class resolution of the serialized hourly sediment mass `S_h` applies the event-level class fractions (`frcflw`, GAP-SED-007 basis) uniformly across the event's hours. NARROWED (E.4): each hour quantum now exits with its OWN enriched composition and the day-level published fractions are the export-mass-weighted blend across quanta — the within-event class dynamics exist in the solver. What remains open is only the INTERCHANGE surface: the serialized hourly `S_h` stays total-mass (no per-class-hourly channel), so hour-resolved class-composition consumers still see the day-level blend; the per-class-hourly channel remains a future additive interchange extension. | Hour-resolved class-composition consumers must not treat the uniform split as enriched timing; hour-resolved total mass (`S_h`) and event-level class mass are unaffected. Superseded with E.4. | open | `[DIRECT][Static]` |
+ | GAP-SED-009 | Absolute erosion magnitude (E.5 adjudication, 2026-07-05): the single-OFE p61 instrument over-detaches ~6× against legacy delivery at MATCHED per-event, per-width cut-points, and the p102 2-OFE instrument corroborates the same ~4–6× class at OUTLET-AGGREGATE detachment scope (order-of-magnitude evidence only — pass rows are outlet-scoped, so a per-day chain-export delivery comparison does not yet exist), ATTRIBUTED to the erosion ground-cover pathway — the erosion daily covers consume only the mass-derived residue-partition cover, while forest no-decomp ICs declare high `inrcov`/`rilcov` with near-zero seeded residue mass (legacy holds the declared covers; the declared authority already reaches the WB16 friction path and the frost depth seeding, but not the erosion cover operands). NOT water-driven (p102 50-year runoff volume within ~1% of legacy) and NOT structural (all E.1–E.4 conservation closures hold). | RE-JUDGED (2026-07-05, WP `20260705-erosion-ground-cover-authority-defect-closure-001`): the cover pathway is CLOSED (`SC-RESIDUE-001#INV-RESIDUE-020` — pools seeded from the declared IC covers per `init1.for`, covers re-derived daily per `covcal.for`; legacy resolved as recomputed-from-pools). Post-fix: p61 dominant event 3.97 vs legacy 4.2 kg/m (within ~6%, from ~6× over, consistent with the 0.73× water cut); p102 outlet detachment 17.4 vs legacy ~19.4 kg/m/yr (from ~84). Residual gap scope: within-band deviations ride the water judgment; the small-event divergence RE-ATTRIBUTED — the day gate is legacy-exact (0.010 m / 2.78e-6 m/s AND-semantics, `contin.for:970-973`) and the divergence is the WB16 `peakro` operand on trace events (water-side Investigation flag, bounded). Full record: the closure artifact in the 20260705 WP. | closed | `[DIRECT][Static] + [Ran]` |
+ 
++## Revision 65: native V4 hourly Wave-1 boundary
++
++For the opt-in `native_watershed_erosion_handoff_v1` only, the existing Wave-1
++solver is the sole sediment producer. Its static seed is constructed from the
++digest-bound parsed soil/slope/management authority and the actual native
++surface-layer field-capacity theta (`thetfc`), while its daily cover, root,
++residue, rain/excess, frost, and hourly terminal-water operands are read from
++the committed native V4 custody. No scalar sediment, particle, cover, or
++hydrograph substitute is admitted. `[DIRECT][Static] + [INFERENCE][Static]`
++
++For hour `h` and lane `i`, let `V_i,h` be actual terminal
++`WB14_i,h + TopSaturation_i,h` volume. Then
++`q_runoff=V_i,h/A_i`, `peakro=q_runoff/3600 s`, `effdrn=3600 s`, and with the
++required equal width `W=A_i/L_i`, `qout_i,h=V_i,h/(W*3600 s)`. The solver's
++exported hourly mass `S_i,h` gives `qsout_i,h=S_i,h/(W*3600 s)`. Upper is
++solved before lower for every h; lower receives only the upper surface qout,
++qsout, exit fractions, and that quantum's final coefficient sets. The existing
++V4 Lateral water receipt remains in the receiver's WB14 hydraulic supply and
++is excluded from sediment qin and rainfall-excess/interrill intensity. This is
++the baseline `watbal.for`/`xinflo.for` separation, not a new mixing model.
++
++`INV-SED-019`: native handoff validates nonnegative finite V/S, each geometry
++identity, upper-to-lower hour identity, and `sum_h S_exit = tdet - tdep` on the
++chain aggregate. It serializes the lower exit `V_h`/`S_h`, never an upper or
++internal flow. Missing upstream coefficients/fractions on a positive qin,
++material mismatch, or carry loss is typed failure. Snow/ice, active disturbance,
++and non-equal-width pairs are out of this profile and reject.
++`[DIRECT][Static] + [INFERENCE][Static]`
++
+ ## Revision History
+ 
+ | Date UTC | Version | Author | Change |
+ |---|---|---|---|
++| `2026-12-21` | `65` | `Codex` | Static native V4 Wave-1 handoff authority: digest-bound soil/slope/management seed, actual committed native daily operands, equal-width hour equations, upper-to-lower surface-only sediment handoff, and chain closure. |
+ | `2026-12-08` | `64` | `Codex` | Bounded native nonlinear class-wise WEPP canopy-response CK authority; no activation. |
+ | `2026-08-09` | `63` | `Codex` | QA correction: made `TOL-SED-009` the dimensionally valid absolute `1.001e-9 s` threshold enforced by the active erosion guard, replacing the prior seconds-squared relative expression. |
+ | `2026-08-09` | `62` | `Codex` | Review correction: added the seconds-dimensional `TOL-SED-009` custody check for rectangular-equivalent duration and removed the erroneous reuse of sediment mass-flux tolerance `TOL-SED-001`. |
+diff --git a/docs/specifications/wepp-input-files/specs/hbp-file.spec.md b/docs/specifications/wepp-input-files/specs/hbp-file.spec.md
+index 0d28c22de..4cfa493c4 100644
+--- a/docs/specifications/wepp-input-files/specs/hbp-file.spec.md
++++ b/docs/specifications/wepp-input-files/specs/hbp-file.spec.md
+@@ -6,8 +6,8 @@
+ - `title`: `WEPP Hillslope Binary Pass Input Surface (HBP)`
+ - `status`: `draft`
+ - `owner`: `openWEPP`
+-- `spec_version`: `0.2.0`
+-- `last_updated_utc`: `2026-05-29T00:00:00Z`
++- `spec_version`: `0.2.1`
++- `last_updated_utc`: `2026-12-21T00:00:00Z`
+ - `evidence_mode`: `Static`
+ 
+ ## Evidence anchors
+@@ -32,7 +32,7 @@ Evidence: `/workdir/wepp-forest/docs/contracts/watershed-hillslope-pass-reader-c
+ 
+ | Case | File schema | Source behavior | openWEPP parser stance |
+ | --- | --- | --- | --- |
+-| A | `schema_major=1`, `schema_minor<=1` | [DIRECT] daily payload region (`schema 1.x`) supported; minor `1` adds the ADR-0036 hourly EVENT surfaces. | accept under strict structural/invariant validation. |
++| A | `schema_major=1`, `schema_minor<=1`, or exactly `(1,2,process_profile=1)` | [DIRECT] daily payload region (`schema 1.x`) supported; minor `1` adds ADR-0036 hourly EVENT surfaces and minor `2` is the closed native watershed profile. | accept only under its profile-specific structural/invariant validation. |
+ | B | `schema_major=2`, `schema_minor<=1` | [DIRECT] compressed yearly payload blocks (`schema 2.x`) supported; day-slice payloads share the minor-gated EVENT field set. | accept under strict structural/invariant validation. |
+ | C | unsupported major | [DIRECT] rejected. | typed `UnsupportedSchemaMajor` failure. |
+ | D | supported major, higher unsupported minor (header or per-payload) | [DIRECT] rejected. | typed `UnsupportedSchemaMinor` failure. |
+@@ -40,6 +40,37 @@ Evidence: `/workdir/wepp-forest/docs/contracts/watershed-hillslope-pass-reader-c
+ [DIRECT] Supported schema rules are explicitly defined in file-family contract and reader implementation.
+ Evidence: `/workdir/wepp-forest/docs/contracts/hillslope-binary-pass-format.md`, `/workdir/wepppyo3/wepp_interchange/src/hill_hbp.rs`.
+ 
++## 3a. Native watershed profile (`schema_major=1`, `schema_minor=2`)
++
++Minor-2 is accepted only with `process_profile:u16=1` immediately after
++`simulation_mode`, `payload_schema_minor=2` for every payload, `nofe=2`,
++`npart=5`, equal positive actual layer counts, and physical
++`simulation_mode=1`. It is a distinct body, not a legacy EVENT extension;
++minor-0/1 bytes and reader behavior stay unchanged and major-2 remains
++minor<=1.
++
++The dimension block continues with canonical `native_context:string`, particle
++count, and five f64 metre diameters. Context is compact canonical JSON with
++ordered upper/lower lane bindings (IDs 0/1), resolved source identity/digests,
++independent receiver-profile digest, ExpectedDay `{upper,lower}` chronology,
++and `groundwater_reservoir:"disabled"`. It is bounded to 1 MiB, rejects
++unknown/duplicate/missing fields, and reserializes byte-identically. Header
++digests bind exact descriptor bytes and context bytes; producer digest and UTC
++creation receipt are retry-stable header strings. The receiver hash must never
++be inserted into a descriptor that participates in its own digest.
++
++The uniform native payload carries exact day identity and native-pair/erosion
++JSON byte digests, separate terminal surface and lateral 24-hour vectors,
++sediment 24-hour vector, f64 SI totals/peak/duration/class vectors, then state
++registry IDs 1000..1007 (litter/soil M,H plus rfcum, daydis, rill width and
++positive-zero ifrost). Surface is only lower-terminal external WB14+
++TopSaturation egress; lateral is only lower-terminal external lateral receipt;
++internal transfer, deep loss, and groundwater are excluded. Zero local surface
++requires positive-zero peak/duration/concentrations but retains actual
++sediment, detachment/deposition and fractions under INV-SED-016(g). Full field
++grammar, tolerances, typed errors, parser/run-level ownership and legacy API
++refusal are normative in `SC-INFILE-HBP-001` Section 3c.
++
+ ## 4. Naming and pass-family policy
+ 
+ Canonical process-mode HBP naming:

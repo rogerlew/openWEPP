@@ -1,0 +1,73 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error[E0425]: cannot find value `rill_width_prior_m` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4315:35
+     |
+4315 |         let upper_prior_width_m = rill_width_prior_m[0];
+     |                                   ^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `rill_width_prior_m` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4316:35
+     |
+4316 |         let lower_prior_width_m = rill_width_prior_m[1];
+     |                                   ^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `upper_prior_width_m` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5911:32
+     |
+5911 |                     widths_m: [upper_prior_width_m, lower_prior_width_m, upper_inputs.width_m, lower_inputs.width_m], inflow,
+     |                                ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `lower_prior_width_m` in this scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5911:53
+     |
+5911 |                     widths_m: [upper_prior_width_m, lower_prior_width_m, upper_inputs.width_m, lower_inputs.width_m], inflow,
+     |                                                     ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-runner` (lib) due to 4 previous errors
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.03s
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.95s
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.55s
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.07s

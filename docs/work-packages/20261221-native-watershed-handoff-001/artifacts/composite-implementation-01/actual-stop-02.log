@@ -1,0 +1,10 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+/tmp/nwh-composite-run-nWXFHe
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.schema: supplied_native_v4.restart_argument

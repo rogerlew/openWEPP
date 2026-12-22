@@ -1,0 +1,8 @@
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `release` profile [optimized] target(s) in 1m 37s

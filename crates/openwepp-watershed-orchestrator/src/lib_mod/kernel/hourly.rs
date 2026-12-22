@@ -1,3 +1,5 @@
+use crate::lib_mod::network_frame::{NativeImpermeableReceiverDay, NativeImpermeableTransmissionReceipt};
+
 impl Ws10ChannelImpoundmentKernel {
     fn ws11_interval_lane_active(
         input: &DirectWatershedKernelInput<'_>,
@@ -93,6 +95,24 @@ impl Ws10ChannelImpoundmentKernel {
         let peak_discharge_m3_s = water_state.q1_m3_s.iter().copied().fold(0.0_f64, f64::max);
         let physical_inflow_m3 =
             Self::ws11_daily_physical_inflow_m3(input, &water_state, context.dtchr)?;
+        let transmission_receipt = match (input.frame.native_impermeable_receiver_required(), input.frame.native_impermeable_receiver_day()) {
+            (true, None) => return Err(Self::missing_required(Ws10NodeClass::Channel, "native_impermeable_receiver_authority")),
+            (_, Some(authority)) => Self::ws11_native_impermeable_transmission_receipt(
+                authority, context.node_id, physical_inflow_m3,
+            ).and_then(|receipt| {
+                if receipt.closure_residual_m3.abs() > 1.0e-9 {
+                    Err(Self::domain_violation(Ws10NodeClass::Channel, BoundarySymbol::from("native_impermeable_transmission_closure"), receipt.closure_residual_m3))
+                } else { Ok(receipt) }
+            }).map(Some)?,
+            (false, None) => None,
+        };
+        let transmission_loss_m3 = transmission_receipt
+            .as_ref()
+            .map_or(0.0, |receipt| receipt.transmission_loss_m3);
+        // Retain the exact authoritative receipt used to debit daily closure;
+        // publication must never reconstruct this diagnostic from aliases.
+        water_state.transmission_receipt = transmission_receipt;
+        let routed_physical_inflow_m3 = physical_inflow_m3 - transmission_loss_m3;
         if peak_discharge_m3_s <= WS10_ZERO_THRESHOLD {
             // Pinned `wshchr.for:653-654`: without a routed discharge event,
             // no daily outlet volume exists. Retain every available cubic
@@ -101,7 +121,7 @@ impl Ws10ChannelImpoundmentKernel {
             water_state.final_storage_m3 = Self::require_non_negative_computed(
                 Ws10NodeClass::Channel,
                 BoundarySymbol::from("ws11_zero_peak_final_storage"),
-                physical_inflow_m3 + water_state.initial_storage_m3,
+                routed_physical_inflow_m3 + water_state.initial_storage_m3,
             )?;
         }
         let sediment_state = Self::ws11_route_interval_sediment(
@@ -111,13 +131,13 @@ impl Ws10ChannelImpoundmentKernel {
             ntchr,
         )?;
         let channel_outflow_m3 = Self::ws11_close_daily_outlet_volume(
-            physical_inflow_m3,
+            routed_physical_inflow_m3,
             water_state.initial_storage_m3,
             water_state.final_storage_m3,
         )?;
         // The typed balance `Inflow - Outflow - Loss - Storage` consumes all
         // water available today, including explicitly carried initial storage.
-        let channel_inflow_m3 = physical_inflow_m3 + water_state.initial_storage_m3;
+        let channel_inflow_m3 = routed_physical_inflow_m3 + water_state.initial_storage_m3;
         let channel_storage_m3 = water_state.final_storage_m3;
         let duration_seconds = if peak_discharge_m3_s <= WS10_ZERO_THRESHOLD {
             0.0
@@ -153,7 +173,7 @@ impl Ws10ChannelImpoundmentKernel {
             peak_discharge_m3_s,
             duration_seconds,
             channel_baseflow_m3: channel_baseflow.volume_m3,
-            channel_loss_m3: 0.0,
+            channel_loss_m3: transmission_loss_m3,
             groundwater_deep_seepage_m3: channel_baseflow.deep_seepage_m3,
             sediment_yield_kg: daily_egress_total_kg,
             wave_state: representative_wave.map(|state| RoutedChannelWaveState {
@@ -181,6 +201,26 @@ impl Ws10ChannelImpoundmentKernel {
             },
             interval_sediment_state: Some(sediment_state),
         })))
+    }
+
+    fn ws11_native_impermeable_transmission_receipt(
+        authority: &NativeImpermeableReceiverDay,
+        node_id: u32,
+        external_volume_m3: f64,
+    ) -> Result<NativeImpermeableTransmissionReceipt, Ws10GuardError> {
+        if authority.channel_id != node_id || authority.xks_m_s.to_bits() != 0
+            || authority.depression_storage_m.to_bits() != 0 || authority.cbase_m3_s_m2.to_bits() != 0
+            || !authority.xsm_m.is_finite() || authority.xsm_m <= 0.0
+            || !authority.channel_length_m.is_finite() || authority.channel_length_m <= 0.0
+            || !authority.channel_bottom_width_m.is_finite() || authority.channel_bottom_width_m <= 0.0
+            || !authority.channel_slope.is_finite() || authority.channel_slope <= 0.0
+            || !authority.channel_bed_area_m2.is_finite() || authority.channel_bed_area_m2 <= 0.0
+            || (authority.channel_length_m * authority.channel_bottom_width_m - authority.channel_bed_area_m2).abs() > 1.0e-12
+            || authority.atmospheric_primitives_m.iter().any(|value| value.to_bits() != 0)
+            || !external_volume_m3.is_finite() || external_volume_m3 < 0.0
+        { return Err(Self::domain_violation(Ws10NodeClass::Channel, BoundarySymbol::from("native_impermeable_transmission"), external_volume_m3)); }
+        let receipt = NativeImpermeableTransmissionReceipt { profile_digest: authority.profile_digest.clone(), channel_id: authority.channel_id, date: authority.date.clone(), external_volume_m3, tstar: 0.0, potinf_m3: 0.0, avwat_m: 0.0, pre_routing_runoff_volume_m3: external_volume_m3, transmission_loss_m3: 0.0, closure_residual_m3: external_volume_m3 - external_volume_m3 };
+        Ok(receipt)
     }
 
     fn ws11_daily_physical_inflow_m3(
@@ -222,14 +262,29 @@ impl Ws10ChannelImpoundmentKernel {
         ntchr: usize,
     ) -> Result<(RoutedChannelIntervalWaterState, Option<Ws11WaveRoutingState>), Ws10GuardError> {
         let mut hourly_lateral_volume_m3 = [0.0_f64; 24];
+        let mut hourly_local_surface_m3 = [0.0_f64; 24];
+        let mut hourly_local_lateral_m3 = [0.0_f64; 24];
         for hillslope_id in &input.step.contributor_hillslopes {
             let contribution = input
                 .frame
                 .hillslope_contributions
                 .get(hillslope_id)
                 .ok_or_else(|| Self::missing_required(Ws10NodeClass::Channel, "hillslope_contribution"))?;
+            Self::ws11_validate_hourly_contribution_vector(
+                &contribution.hourly_runoff_volume_m3,
+                "hourly_surface_volume_m3",
+            )?;
+            Self::ws11_validate_hourly_contribution_vector(
+                &contribution.hourly_lateral_volume_m3,
+                "hourly_lateral_volume_m3",
+            )?;
             for (hour, value) in contribution.hourly_runoff_volume_m3.iter().enumerate() {
                 hourly_lateral_volume_m3[hour] += *value;
+                hourly_local_surface_m3[hour] += *value;
+            }
+            for (hour, value) in contribution.hourly_lateral_volume_m3.iter().enumerate() {
+                hourly_lateral_volume_m3[hour] += *value;
+                hourly_local_lateral_m3[hour] += *value;
             }
         }
         let projected_lateral_volume_m3 = Self::ws11_project_hourly_totals(
@@ -353,9 +408,28 @@ impl Ws10ChannelImpoundmentKernel {
                 storage_change_m3: routed.storage_change_m3,
                 initial_storage_m3,
                 final_storage_m3,
+                terminal_spatial_m3_s: routed.terminal_spatial_m3_s,
+                hourly_local_surface_m3: hourly_local_surface_m3.to_vec(),
+                hourly_local_lateral_m3: hourly_local_lateral_m3.to_vec(),
+                transmission_receipt: None,
             },
             routed.representative,
         ))
+    }
+
+    fn ws11_validate_hourly_contribution_vector(
+        values: &[f64],
+        symbol: &'static str,
+    ) -> Result<(), Ws10GuardError> {
+        if values.is_empty() { return Ok(()); }
+        if values.len() != 24 || values.iter().any(|value| !value.is_finite() || *value < 0.0) {
+            return Err(Self::domain_violation(
+                Ws10NodeClass::Channel,
+                BoundarySymbol::from(symbol),
+                values.len() as f64,
+            ));
+        }
+        Ok(())
     }
 
     #[allow(clippy::too_many_lines)]
@@ -396,6 +470,7 @@ impl Ws10ChannelImpoundmentKernel {
                     q1_m3_s: vec![0.0; qin_m3_s.len()],
                     storage_change_m3: vec![0.0; qin_m3_s.len()],
                     representative: None,
+                    terminal_spatial_m3_s: Vec::new(),
                 },
                 0.0,
             ));
@@ -554,6 +629,7 @@ impl Ws10ChannelImpoundmentKernel {
                 q1_m3_s,
                 storage_change_m3,
                 representative,
+                terminal_spatial_m3_s: previous_spatial,
             },
             final_storage_m3,
         ))

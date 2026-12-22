@@ -1,0 +1,27 @@
+{
+  "status": "prospectively frozen modeled physical inputs; parser/workflow qualification NOT RUN",
+  "base": "a2a4bea2b7953099ca5ee251a5d5237d70862a4e",
+  "prescribed": [
+    "receiver.slp",
+    "receiver.chn",
+    "chan.inp",
+    "receiver.json"
+  ],
+  "copied_sources": {
+    "receiver.str": "tests/fixtures/watershed/p102-sediment-active/runs/pw0.str",
+    "receiver.imp": "tests/fixtures/watershed/p102-sediment-active/runs/pw0.imp",
+    "receiver.sol": "tests/fixtures/watershed/p102-sediment-active/runs/pw0.sol"
+  },
+  "sha256": {
+    "chan.inp": "0781b0e5af835e40ff0a6d77c82717fa0a1047f291ebb1819c8079dcd46527d7",
+    "receiver.chn": "e20aa90e06e1edcf6ef48c928022b343d3646c2192362a24d71ec74b734dcf2c",
+    "receiver.imp": "c3c267c6bdf2752874c4522ccea118bf136f04478d1d8c28473a2d042de94cc1",
+    "receiver.json": "8aa51dd478c932c6d371887762fe8dd97835cd7c50b9988965764d20ebdad64a",
+    "receiver.slp": "16ef5a0bb162d6acf6e16288267f24775def417578c652e9189fbe42cdeb56ef",
+    "receiver.sol": "e66ac38f4d08d00b63190782ccf1d320f710a113df3a683d425a6b78be953b2a",
+    "receiver.str": "95f1b35e30af46e07f2d793e0d538bc415811100ff3da3952a006de5aa883540"
+  },
+  "physical_scope": "Prescribed rectangular rigid-lined impermeable experimental receiver, not calibrated p102 site properties. Each zero atmospheric operand is identically zero throughout its dated day, not net cancellation. xsm is a positive prescribed domain parameter, not fitted conductivity. chnk is independently zero erodibility. cbase is independently zero groundwater supply. Incoming sediment transport/deposition and authentic initial/final channel water storage remain active.",
+  "profile_schema_status": "Prospective closed profile. Numeric physical predicates frozen before receiver measurements; implementation and independent review still required.",
+  "storage": "Canonical Manning/boundary-rate initial storage; carry day-one final storage into day two. chnedm/chneds are depth-to-nonerodible, not water depth."
+}

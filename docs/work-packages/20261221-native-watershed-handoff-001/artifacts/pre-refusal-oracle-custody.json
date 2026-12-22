@@ -1,0 +1,10 @@
+{
+  "native-hbp-independent-oracle.py": {
+    "retained": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle-pre-refusal.py",
+    "sha256": "40a0a4192de5728b7040948a053421a08ecd2198505f85561a5a3e09f18070ef"
+  },
+  "hbp-raw-field-reconstruction.py": {
+    "retained": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction-pre-refusal.py",
+    "sha256": "561215467130fc330995f6b18a839796c33ea6d07cc7f611385aceb246d65070"
+  }
+}

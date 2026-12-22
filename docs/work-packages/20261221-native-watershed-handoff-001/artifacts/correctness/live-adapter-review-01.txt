@@ -1,0 +1,118 @@
+Independent correctness review — live native Wave-1 adapter, cut inspected through
+2026-12-21T17:35Z
+
+Scope and evidence
+
+Static: inspected the live diff from base a2a4bea2b for
+`execute_native_watershed_wave1_day`, its native seed/carry admission, and the
+new daily-random-roughness producer. Compared the relevant order, units, and
+guards with SC-NATIVEPARAM-001 rev28, SC-SED-001 rev65/INV-SED-013/016/019,
+the package's bounded physical-profile decision, and pinned `irs.for`,
+`contin.for`, `soil.for`, `scon.for`, and `infile.for`. Ran: no workflow or test
+in this review pass. Supplied package logs were not commands run by this
+reviewer. Full package remains HOLD.
+
+Findings (current open blockers)
+
+1. HIGH — initial erosion carry is not source-authentic. In
+`crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs` the native
+route initializes each carry with `DirectErosionRuntimeCarry::seed` using only
+`seed.initial_daydis`; that producer sets `rfcum_m=0`. In
+`crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs`
+the optional `daydis` lookup is not backed by any emitted management projection
+symbol and falls through to 0. The frozen selected initial condition instead
+declares `daydis=90` and `rfcu1=175 mm`; pinned `infile.for:1358-1359` installs
+both and `:1434` converts rfcum to metres. Consequently day-one roughness and
+consolidation age use `{0 m,0 d}` instead of `{0.175 m,90 d}`. Add typed,
+selected-OFE source projection for both values and seed the native carry with
+both. Test a nonzero initial-rfcum/nonzero-daydis case and the metre conversion.
+
+2. HIGH — global passby is calculated but can still be bypassed. The live
+`supplied_native_runfile.rs` now correctly constructs the hillslope-global
+maximum daily depth and peak rate, matching pinned `irs.for:761-763`, but it
+continues the hourly loop when that gate is false and invokes the lower solve
+with `chain_day_routes || qin_m2_s > 0`. Pinned `contin.for:976-982` and
+INV-SED-013 put the one day gate before all OFE/hour activation. A positive qin
+activates a full-reinfiltration hour only after the chain day was admitted; it
+cannot override a rejected day. On global false, retain/publish water as
+required but produce no sediment solve/handoff for every hour.
+
+3. HIGH — the bounded no-snow/no-ice profile is not admitted, and frost custody
+is discarded. `execute_native_watershed_wave1_day` hardcodes
+`ErosionFrostRegime::Unfrozen`; no exact guard checks the retained hourly native
+forcing, litter state, or projected soil phases for snow/ice, and
+`carry.ifrost` is neither resolved nor explicitly proven invariant zero. For
+this bounded profile, reject any nonzero ground snow, litter ice, soil ice,
+hourly melt/freeze, or nonzero incoming ifrost from actual retained custody;
+then a zero ifrost/Unfrozen outcome is justified. Otherwise use the canonical
+frost resolver and advance authenticated ifrost. Add positive zero-regime and
+mutation reject tests.
+
+4. HIGH — no exact dated disturbance admission exists. The function always
+passes `tillage_surface_disturbance=None`, while the frozen management contains
+a rotation with positive-depth tillage operations. A blanket whole-schedule
+reject would incorrectly reject the selected May 9-10 arm if those dates are
+operation-free; the required check is exact selected-day proof that no active
+disturbance occurs. Reject a mutation that moves a positive-depth operation
+onto an admitted day. Do not silently promote the direct seed's disabled-route
+fallbacks: every active operand must either be explicitly projected or follow
+a named pinned baseline sentinel rule. In particular the initial `daydis`
+fallback is already materially wrong (finding 1).
+
+5. MEDIUM — theta suppression is tied to lane identity and rain rather than
+the retained excess-support predicate. The live state uses
+`lane == 1 && local_rain == 0`. INV-SED-016 requires an hour without a
+rainfall-excess period to suppress interrill supply. Bind suppression for both
+lanes to actual retained WB14 excess support (`excess_m <= 0`), while leaving
+beta tied to the local-rainfall mode and preserving runon deposition.
+
+6. HIGH (maintainability/science drift) — the runner has a second
+orchestration-sensitive implementation of consolidation timing, frost choice,
+day gating, hourly daily-state assembly, and rill-width carry relative to
+`crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion.rs`. It does
+not copy the continuity equations—the canonical roughness, consolidation,
+assembly, and solver producers are reused—but this duplicated selection/order
+logic already caused stale daydis, per-lane gating, and hardcoded frost drift.
+Within the bounded package, a small shared carry/frost/day-gate helper plus
+explicit source-alignment, parity, and mutation tests is sufficient; no broad
+legacy-adapter refactor is required. Native receipt extraction and same-hour
+upper-to-lower ownership may remain distinct.
+
+Fixes verified on the current live cut
+
+- Surface is treated as depth, and upper-to-lower water discharge is now
+  `depth*L/3600 = depth*A/(W*3600)` with finite/nonnegative guards.
+- Geometry now binds parsed slope length to actual
+  `hydraulics.subsurface.slope_length_m`, width to `A/L`, product to area, and
+  both lane widths to each other.
+- Daily random roughness arithmetic matches pinned `soil.for:513-541` and
+  `scon.for:565-575`, including prior-rfcum timing, buried-residue factor,
+  6-mm floor, and underflow branch. Its initial carry source remains blocked by
+  finding 1.
+- `days_since_disturbance` is now consumed after the daily consolidation
+  advance while roughness retains prior rfcum, matching legacy within-day
+  order.
+- The day gate now uses hillslope-global maxima rather than independent
+  per-lane gates; finding 2 is the remaining false-day bypass.
+- Positive upper surface qin now requires an actual exit-class fraction value
+  rather than keying that requirement only to positive sediment export.
+
+Residual risk and missing tests
+
+Only a qin unit-conversion test was visible for the adapter in this cut. Still
+required are adapter-level tests for the global-passby false case, two active
+hours with sequential rill-width mutation, full reinfiltration with incoming
+deposition after day admission, actual same-hour coefficient/fraction handoff,
+nonzero source carry, dated disturbance reject, snow/ice/ifrost rejects, lower
+rain exclusion, excess-based theta suppression, and two-day carry continuity.
+The prior contract-first red-test sequencing defect remains; later green tests
+cannot be represented as a preimplementation red. Composite checkpoint/HBP
+publication and full package execution were outside this bounded live-source
+pass and remain unaccepted.
+
+Verdict
+
+Not approved. The dimensional, geometry, roughness-formula, daydis-order, and
+positive-qin fraction fixes are statically accepted, but findings 1-6 and the
+listed executed evidence remain blocking. Same reviewer should verify the next
+stable cut; this review does not substitute for full package acceptance.

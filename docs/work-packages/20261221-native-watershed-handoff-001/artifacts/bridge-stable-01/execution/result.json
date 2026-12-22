@@ -1,0 +1,85 @@
+{
+  "status": "execution only; not scientific qualification",
+  "argv": [
+    "/workdir/.cache/openwepp/native-watershed-20261221-target/release/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/execution/inputs/run",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/execution/output",
+    "--policy",
+    "compat",
+    "--direct-production-executor"
+  ],
+  "cwd": "/workdir/openWEPP-native-watershed-20261221",
+  "source_bundle": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/input-bundle",
+  "source_inputs_before": {
+    "erosion-sources/lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "erosion-sources/lane-1.slp": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394",
+    "erosion-sources/soil.sol": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+    "run/case.run": "c59d03fc08ab4ddaaad2d65ce80ac290f1284c94b88b0de8a082f1c716ea01d8",
+    "run/handoff.json": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a",
+    "run/input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8"
+  },
+  "copied_inputs_before": {
+    "erosion-sources/lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "erosion-sources/lane-1.slp": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394",
+    "erosion-sources/soil.sol": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+    "run/case.run": "c59d03fc08ab4ddaaad2d65ce80ac290f1284c94b88b0de8a082f1c716ea01d8",
+    "run/handoff.json": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a",
+    "run/input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8"
+  },
+  "executables": {
+    "entry": "/workdir/.cache/openwepp/native-watershed-20261221-target/release/openwepp-cli-hill"
+  },
+  "executable_sha256_before": {
+    "entry": "68f6d69375b48f2fc66baef1070d4d9d8a94e58a1853f37116fc875fa3903e16"
+  },
+  "build_record": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/build-record.json",
+  "build_record_sha256": "70e6bce4ef66b5242312530c74b89d275acba1aa757bcfba57128270262334c7",
+  "driver_sha256": "097db4c0ef4051a60b9f35ce6d40f14c27d50b22a522fef6856166bec8c5471a",
+  "start_utc": "2026-12-21T18:21:32.563848+00:00",
+  "exit": 0,
+  "wall_seconds": 6.257741769019049,
+  "user_cpu_seconds": 6.144327,
+  "system_cpu_seconds": 0.084527,
+  "end_utc": "2026-12-21T18:21:38.821719+00:00",
+  "source_inputs_after": {
+    "erosion-sources/lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "erosion-sources/lane-1.slp": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394",
+    "erosion-sources/soil.sol": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+    "run/case.run": "c59d03fc08ab4ddaaad2d65ce80ac290f1284c94b88b0de8a082f1c716ea01d8",
+    "run/handoff.json": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a",
+    "run/input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8"
+  },
+  "copied_original_inputs_after": {
+    "erosion-sources/lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "erosion-sources/lane-1.slp": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394",
+    "erosion-sources/soil.sol": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+    "run/case.run": "c59d03fc08ab4ddaaad2d65ce80ac290f1284c94b88b0de8a082f1c716ea01d8",
+    "run/handoff.json": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a",
+    "run/input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8"
+  },
+  "executable_sha256_after": {
+    "entry": "68f6d69375b48f2fc66baef1070d4d9d8a94e58a1853f37116fc875fa3903e16"
+  },
+  "files_after": {
+    "build-record": "70e6bce4ef66b5242312530c74b89d275acba1aa757bcfba57128270262334c7",
+    "inputs/erosion-sources/lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "inputs/erosion-sources/lane-1.slp": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394",
+    "inputs/erosion-sources/soil.sol": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+    "inputs/run/case.run": "c59d03fc08ab4ddaaad2d65ce80ac290f1284c94b88b0de8a082f1c716ea01d8",
+    "inputs/run/handoff.json": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a",
+    "inputs/run/input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8",
+    "inputs/run/native-days/2026122101/connected-pair/day-1.json": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+    "inputs/run/native-days/2026122101/connected-pair/day-2.json": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+    "inputs/run/native-days/2026122101/native-wave1-erosion/day-1.json": "a0a9a0be49e4cfb4bcefe2cd805b55ed5e18324ba854ee4c267b4d386287cde9",
+    "inputs/run/native-days/2026122101/native-wave1-erosion/day-2.json": "a9165a019ff4e665e7958880b6ff0ec66e534f81da053f11c33b579d888ad707",
+    "output/openwepp_hillslope_run_manifest.json": "6ecf57885a5db882d86c4f438d3f0281ff6f5e6337cd8920d90843009f714faa",
+    "started.json": "343bfe3a0f96e8ce0faeda1f0bcc29d2b80a564c960ad88b7ff85a54ba3e5ee6",
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "execution_identity_unchanged": true
+}

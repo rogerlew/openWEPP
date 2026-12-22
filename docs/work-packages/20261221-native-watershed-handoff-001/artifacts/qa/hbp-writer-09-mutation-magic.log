@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 286, in <module>
+    main()
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 249, in main
+    c, descriptor_sha, context_sha, strings = header(data)
+                                              ^^^^^^^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 79, in header
+    if c.raw(8) != b"WFPHBP01": raise OracleError("magic")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+OracleError: magic

@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "--run-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/inputs/watershed/../hbp-comparison",
+    "--run-file",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1/H1.run.toml",
+    "--output-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1",
+    "--policy",
+    "compat",
+    "--manifest-path",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1/H1.manifest.json"
+  ],
+  "elapsed_ms": 6336,
+  "expected_manifest": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1/H1.manifest.json",
+  "expected_pass": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1/H1.hbp",
+  "failure_policy": "stop-launching-pending-jobs-after-first-hard-failure;wait-for-in-flight-jobs",
+  "freshness_marker": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1/H1.freshness",
+  "hillslope_id": 1,
+  "schema": "openwepp-watershed-hillslope-job-timing-v1",
+  "status_code": 0,
+  "stderr_log": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1/H1.stderr.log",
+  "stdout_log": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1/H1.stdout.log",
+  "success": true,
+  "worker_concurrency": 1
+}

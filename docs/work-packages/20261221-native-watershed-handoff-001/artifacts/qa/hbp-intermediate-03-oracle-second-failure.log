@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 286, in <module>
+    main()
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 255, in main
+    context = parse_context(raw_context, context_sha, descriptor_sha, strings)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 102, in parse_context
+    if list(context) != required or context["schema"] != "openwepp.hbp.native-context" or context["version"] != 1 or context["groundwater_reservoir"] != "disabled": raise OracleError("native context shape")
+                                                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OracleError: native context shape

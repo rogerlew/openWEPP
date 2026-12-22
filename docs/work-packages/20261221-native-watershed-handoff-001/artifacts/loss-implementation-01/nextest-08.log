@@ -1,0 +1,14 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.57s
+────────────
+ Nextest run ID 3fd22e20-f000-4d7e-9d1a-16912e5b7542 with nextest profile: default
+    Starting 10 tests across 1 binary
+────────────
+     Summary [   0.288s] 10 tests run: 10 passed, 0 skipped
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.27s

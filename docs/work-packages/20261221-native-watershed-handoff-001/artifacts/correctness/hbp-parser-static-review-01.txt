@@ -1,0 +1,145 @@
+Static independent HBP parser review at 2026-12-21T18:47:31Z.
+
+Reviewed stable cut
+-------------------
+
+The sole writer confirmed that `crates/openwepp-input-contract/src/parsers/hbp/*`
+was stable during this review.  Hashes observed at the start and end of the pass
+were identical:
+
+* error.rs: 3eae98a3b66f47284526fb515d64365d62cf063adda24e44694eac7d72bf6f3b
+* internal_types.rs: 49d9fae129f7bd728d53256d78a883f9dd014db687940595fdc9b1bfccd891ea
+* layout_parser.rs: 0077ba570036c0cf8d58955d3b664d64f187ffafc2ab66a11e92598b3e1d6b25
+* mod.rs: d68ecf6ab3eb258ace5e885cb30a52120258d9256b6a9c305e2f0bdc9ccedded
+* payload_validator.rs: 931f50cde8ea2cec414e2f540f18b3442e65237be3fd17680d0e27f8c6443c0c
+* types.rs: 1c497bbabfae090cc8dae9b8362beede4f1462a207f878fed7f95dceb58417e1
+* SC-INFILE-HBP-001.md: fc0e3aff34031c17a64060b767d32a430396b9850605ef2e55a6f539878ffd5d
+* hbp-file.spec.md: f497a8773357de09502224ff1739b3fd6ca6dad11bbd1d5bb1cdb72741f4ac32
+
+Findings
+--------
+
+HIGH / CONTRACT BLOCKER -- Native context and provenance are not parsed as the
+closed canonical schema and the header-to-context digest/receipt joins do not
+exist.
+
+`layout_parser.rs:99-111` reads and discards both 32-byte header digests and all
+four header strings.  `layout_parser.rs:193-227` accepts `native_context` as an
+opaque UTF-8 `String` after only a 1 MiB total-length check.  It does not parse
+the declared `NativeContext`, reject duplicate/missing/unknown or out-of-order
+fields, enforce the 4096-byte member-string limit and typed domains, or
+reserialize byte-identically.  Consequently it also cannot enforce:
+
+* descriptor/context digest agreement or lowercase Hex64 fields;
+* exact artifact label, actual producer digest string, retry-stable UTC receipt,
+  SI label, and their equality to context;
+* typed run/hillslope/lane bindings, upper/lower IDs, terminal lane, positive
+  areas/geometry, equal widths/layer counts, or header hillslope agreement;
+* source URI/digest identity, management JSON-pointer form, independent
+  receiver key/source/digest/element/channel identity, or disabled-groundwater
+  declaration; and
+* typed ExpectedDay chronology.
+
+Any arbitrary short JSON, non-JSON text, header strings, and digest bytes pass
+this boundary if the surrounding CRC/layout is valid.  That directly violates
+SC-INFILE-HBP-001 Section 3c and gates G-HBP-014/015.  Current HBP-E-017 is
+reachable only for gross string length/malformed binary-string encoding, not
+for the contract's malformed/non-canonical context cases.
+
+HIGH / CONTRACT AND API BLOCKER -- The advertised complete-history API loses
+authoritative native identity, digest, particles, and state/carry data and
+cannot reject a prefix relative to ExpectedDay.
+
+`payload_validator.rs:70-78` retains `day_identity` as an opaque string and
+discards both `native_pair_sha256` and `erosion_day_sha256` after checking only
+that 32 bytes exist.  `payload_validator.rs:163-219` validates the envelopes and
+domains of states 1000..1007 but discards every value.  The public
+`HbpNativeDay` at `types.rs:162-180` therefore has no typed `{upper,lower}` day
+identity, either source digest, litter/soil M/H, rfcum/daydis/rill-width/ifrost,
+or terminal particle diameters.  `parse_native_hbp_history_from_bytes` at
+`mod.rs:209-234` returns only `Vec<HbpNativeDay>` and loses the parsed context,
+header provenance, dimensions, particles, directory metadata, and state
+snapshots.  The ordinary `HbpParseResult` does expose particles/layout, but all
+ordinary/latest APIs correctly reject native before returning it, so consumers
+cannot combine the two surfaces.
+
+Because context ExpectedDay is never parsed, a self-consistent shortened year
+table/directory/payload set is accepted even if the opaque context names a
+longer chronology.  There is no comparison among ExpectedDay identity,
+directory `(sim_year,calendar_year,julian_day,event_kind)`, and payload identity,
+nor upper/lower source/date/interval agreement.  HBP-E-022 is never constructed;
+HBP-E-018 is used only for binary truncation of the two digest fields, never for
+digest or identity disagreement.  The API retains terminal lateral and a typed
+`GroundwaterReservoir::Disabled`, but that alone is not the complete native
+history required by Section 3c and G-HBP-015/018.
+
+HIGH / NUMERICAL CONTRACT BLOCKER -- The native physical validator implements
+only finite/nonnegative domains and event-kind sign classification; all
+G-HBP-016 closures and exact positive-zero rules are absent.
+
+`payload_validator.rs:79-116` reads the scalar/vector operands but never checks
+the prescribed left-to-right hourly sums against terminal surface/lateral
+totals, `peak=max(surface_h)/3600`, duration under TOL-SED-009, hourly sediment
+`S` against chain `D-P` under TOL-SED-007, fraction closure under TOL-SED-005,
+or `C_i*V` against `fraction_i*S` under TOL-ROUTE-007.  Thus materially altered
+totals, peak, duration, sediment, concentration, or fractions are accepted.
+
+`native_nonnegative` at :140-145 admits negative zero.  The equality checks at
+:147-152 therefore treat `-0.0` as zero, and zero-surface payloads do not require
+positive-zero surface/lateral, peak, duration, or all concentrations.  A dry
+terminal `D=P>0`, `S=0` record is representable and D/P are retained, as
+required, but arbitrary nonclosing dry or wet records are equally accepted.
+This leaves HBP-E-019 and the mutation obligations in Section 3c materially
+underimplemented.
+
+HIGH / VERSION-DISPATCH BLOCKER -- A legacy schema-1.0/1.1 file can advertise a
+minor-2 payload and reach the legacy payload decoder.
+
+The legacy route calls `validate_payload_minor(layout.schema_major, ...)` at
+`payload_validator.rs:41-45`; :366-388 compares only against the maximum
+supported minor for major 1, now `2`, rather than against the file's validated
+minor/profile.  A schema-1.0 or 1.1 file with `payload_schema_minor=2` is
+therefore accepted for legacy decoding instead of being rejected.  This breaks
+the atomic rule that minor 2 exists only for exact `(major=1,minor=2,profile=1)`
+and Case D's per-payload forward-minor refusal.  The rejection path also maps an
+unsupported payload minor to HBP-E-013, while the contract assigns unsupported
+header or per-payload minor to HBP-E-004.
+
+Cleared items
+-------------
+
+* Header major 2 remains capped at minor 1; unsupported majors and higher
+  header minors reject.
+* File-level native dispatch requires schema 1.2, `process_profile=1`,
+  `simulation_mode=1`, `nofe=2`, `npart=5`, and positive `max_layers`.
+  Native payloads require payload minor 2 and exactly eight snapshots.
+* Legacy latest/result APIs reject schema 1.2 with HBP-E-021 before returning a
+  lossy latest-event result.
+* Directory ordering, year-table cardinality/range, common payload-header key
+  equality, payload/footer CRCs, exact native registry ID order/schema, vector
+  counts 5/5/24/24/24, and finite/nonnegative vector domains are enforced.
+* State validation correctly permits signed enthalpy only for IDs 1001/1003,
+  requires other state values nonnegative, and requires exact positive-zero
+  bits for both ID-1007 ifrost values.  No padding snapshot values are accepted.
+* Native day values retain separate terminal surface/lateral arrays and expose
+  the disabled-groundwater enum; no groundwater-zero alias was introduced.
+
+Residual risk and missing evidence
+----------------------------------
+
+No build or test was run in this pass to avoid target contention.  The writer
+confirmed there is no retained parser test log yet.  Source inspection found no
+native parser tests exercising canonical context, digest disagreement,
+ExpectedDay completeness/identity joins, physical-closure mutations,
+positive-zero mutations, complete typed state readback, or legacy-minor-2
+refusal.  Real emitted bytes and full writer/parser/inventory integration remain
+mandatory after these source blockers are corrected; a successful parse by the
+current permissive implementation would not be acceptance evidence.
+
+Disposition
+-----------
+
+Parser approval is BLOCKED by the four HIGH findings above.  This is a static
+boundary review only; it makes no runtime, byte-emission, restart, or full
+package acceptance claim.  The prior bridge review and its open findings remain
+unchanged.

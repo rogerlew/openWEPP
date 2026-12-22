@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.26s
+────────────
+ Nextest run ID c9f9ee98-f859-47b3-9afe-0cf7e3be7f11 with nextest profile: default
+    Starting 11 tests across 1 binary
+────────────
+     Summary [   0.283s] 11 tests run: 11 passed, 0 skipped
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.51s

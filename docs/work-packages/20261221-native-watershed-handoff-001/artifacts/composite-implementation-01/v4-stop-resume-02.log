@@ -1,0 +1,59 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.93s
+────────────
+ Nextest run ID 18beb2ff-bfc4-44fd-9af4-e60c068d6b51 with nextest profile: default
+    Starting 1 test across 14 binaries (484 tests skipped)
+        FAIL [  32.776s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 398 filtered out; finished in 32.77s
+
+  stderr ───
+    {"checkpoint_sha256":"e14bbb2c84fd4858f28fb15e85ce082460b5ba9b7eadd4369687ab0e8304b193","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (1682378) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7448:22:
+    resume: Io { path: "/tmp/nwh-tmp/openwepp-supplied-native-runfile-v4-connected-resume-1682376-0/native-days/2026122001/native-wave1-erosion/day-1.json", source: Os { code: 2, kind: NotFound, message: "No such file or directory" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs' (1682377) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7472:14:
+    resume worker join: Any { .. }
+
+  Cancelling due to test failure: 
+────────────
+     Summary [  32.778s] 1 test run: 0 passed, 1 failed, 484 skipped
+        FAIL [  32.776s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 398 filtered out; finished in 32.77s
+
+  stderr ───
+    {"checkpoint_sha256":"e14bbb2c84fd4858f28fb15e85ce082460b5ba9b7eadd4369687ab0e8304b193","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (1682378) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7448:22:
+    resume: Io { path: "/tmp/nwh-tmp/openwepp-supplied-native-runfile-v4-connected-resume-1682376-0/native-days/2026122001/native-wave1-erosion/day-1.json", source: Os { code: 2, kind: NotFound, message: "No such file or directory" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs' (1682377) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7472:14:
+    resume worker join: Any { .. }
+
+error: test run failed

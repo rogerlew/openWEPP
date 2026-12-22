@@ -9,7 +9,8 @@ pub use dispatch::{
 };
 pub use kernel::Ws10ChannelImpoundmentKernel;
 pub use network_frame::{
-    ChannelTillageDayState, HillslopeContribution, RoutedChannelGeometryState,
+    ChannelTillageDayState, HillslopeContribution, NativeImpermeableReceiverDay,
+    NativeImpermeableTransmissionReceipt, RoutedChannelGeometryState,
     RoutedChannelIntervalClassLedger, RoutedChannelIntervalHydraulicState,
     RoutedChannelIntervalSedimentState, RoutedChannelIntervalWaterState,
     RoutedChannelSedimentState, RoutedChannelState, RoutedChannelWaveState, RoutedImpoundmentState,

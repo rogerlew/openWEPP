@@ -1,0 +1,114 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error[E0382]: borrow of moved value: `hbp`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8259:19
+     |
+8177 |         let hbp = run.join("H1.hbp");
+     |             --- move occurs because `hbp` has type `std::path::PathBuf`, which does not implement the `Copy` trait
+...
+8195 |         assert_eq!(fs::read(hbp).expect("repaired hbp"), expected[2]);
+     |                             --- value moved here
+...
+8259 |         fs::write(&hbp, b"foreign final HBP").expect("install conflicting later target");
+     |                   ^^^^ value borrowed here after move
+     |
+help: consider borrowing `hbp`
+     |
+8195 |         assert_eq!(fs::read(&hbp).expect("repaired hbp"), expected[2]);
+     |                             +
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.35s
+────────────
+ Nextest run ID 7c3e3af7-4c9c-4dab-8ce5-f3a6bda32fc0 with nextest profile: default
+    Starting 1 test across 14 binaries (485 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+        SLOW [>120.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+        FAIL [ 155.008s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 155.00s
+
+  stderr ───
+    {"checkpoint_sha256":"583c3078fa3cd900d9518290be5f2ead0e902a1c9ad97f8afd33eedc8c929450","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    actual-entry receipt terminal capsule repair: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt marker-present terminal refusal: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt malformed terminal capsule refusal: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt dangling terminal capsule refusal: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt creation-receipt repair: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt conflicting later target refusal: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'frozen-native-hbp-terminal' (1767222) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8274:9:
+    assertion failed: execute_native(&run, manifest.clone()).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay' (1767221) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8153:14:
+    fixture worker does not panic: Any { .. }
+
+  Cancelling due to test failure: 
+────────────
+     Summary [ 155.010s] 1 test run: 0 passed, 1 failed, 485 skipped
+        FAIL [ 155.008s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 155.00s
+
+  stderr ───
+    {"checkpoint_sha256":"583c3078fa3cd900d9518290be5f2ead0e902a1c9ad97f8afd33eedc8c929450","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+    actual-entry receipt terminal capsule repair: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt marker-present terminal refusal: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt malformed terminal capsule refusal: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt dangling terminal capsule refusal: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt creation-receipt repair: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+    actual-entry receipt conflicting later target refusal: native_ground=0 generic_cold_clock=0 hourly_soil_transport=0
+
+    thread 'frozen-native-hbp-terminal' (1767222) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8274:9:
+    assertion failed: execute_native(&run, manifest.clone()).is_err()
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay' (1767221) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8153:14:
+    fixture worker does not panic: Any { .. }
+
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.35s
+────────────
+ Nextest run ID e16ee513-515c-4f61-8dd1-e451bdb29172 with nextest profile: default
+    Starting 1 test across 14 binaries (485 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+        SLOW [>120.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+────────────
+     Summary [ 158.055s] 1 test run: 1 passed (1 slow), 485 skipped

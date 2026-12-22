@@ -1,0 +1,46 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/nwhb.3hpen3y7 CARGO_TARGET_DIR=/tmp/nwh-target-20261221; rustc -Vv; cargo -V; tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill --bin open_wepp_runner --bin openwepp-cli-watershed --message-format=json-render-diagnostics"
+  ],
+  "source_record_sha256": "7703ed052ebf278c90dfd27b60df64f6968d069ea6210a6542fed01532e8ca48",
+  "patch_sha256": "3433694987fff1cf0e896ef0645712e1ce61fbb0ffd25bb8cba35d0bec692f4a",
+  "start_utc": "2026-12-21T23:03:18.331179+00:00",
+  "status": "frozen intermediate build; not whole-package qualification",
+  "exit": 0,
+  "end_utc": "2026-12-21T23:05:05.771300+00:00",
+  "wall_seconds": 107.44007234903984,
+  "user_cpu_seconds": 413.338521,
+  "system_cpu_seconds": 6.128590999999999,
+  "source_unchanged": true,
+  "libraries": {
+    "openwepp_input_contract": {
+      "path": "/tmp/nwh-target-20261221/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rlib",
+      "sha256": "1394fee328958ae7d540cb07b05038495819064fc63ea7f65525122afa6dbdea"
+    },
+    "openwepp_runner": {
+      "path": "/tmp/nwh-target-20261221/release/deps/libopenwepp_runner-e2b931dfdbfc6c1f.rlib",
+      "sha256": "0870c94e6afbbe1ed7882f0d2726fa6a6154dd0eaa8b07d502351065f269c38a"
+    }
+  },
+  "orchestrator_features": [
+    []
+  ],
+  "binaries": {
+    "openwepp-cli-hill": {
+      "path": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-hill",
+      "sha256": "977960f3109e0135700a3ad5f587e71ba0bb2197a3216da9e4b2aa0d94b8abb5"
+    },
+    "open_wepp_runner": {
+      "path": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/open_wepp_runner",
+      "sha256": "6a2399e1a6626c73cfe42b9f6a713b6836ec2422e041af292d7322d0acd013c7"
+    },
+    "openwepp-cli-watershed": {
+      "path": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-watershed",
+      "sha256": "89545486b4d492b9037a36af3e293cd7d44b1e8b304fb52289fa421cf12b5ace"
+    }
+  }
+}

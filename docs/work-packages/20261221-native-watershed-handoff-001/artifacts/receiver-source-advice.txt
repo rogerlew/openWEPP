@@ -1,0 +1,99 @@
+Author: /root/interface_science, science_advisor; advisory, not independent acceptance.
+Original final response follows.
+
+**Static:** Recommend freezing the following imposed rectangular, rigid-lined receiver. These are explicit experimental parameters, not calibrated p102 site properties. No files changed or runs performed.
+
+`receiver.slp`:
+
+```text
+97.5
+1
+0.0 1.0
+2 10.0
+0.0 0.02 1.0 0.02
+```
+
+This specifies one 10 m reach, 1 m field/bottom width and constant slope 0.02. The rectangular bed area is **10 m²**; hillslope contributing area remains **350 m²**.
+
+`receiver.chn`:
+
+```text
+99.1
+1
+3
+1.500000
+Prescribed rectangular experimental receiver
+Rigid impermeable lining; modeled parameters
+No atmospheric water exchange or groundwater supply
+2
+1
+1
+0
+1.0 0.04
+0.04 0.0 19.0 0.0 0.0
+0.02 1.0 0.04
+```
+
+Interpretation:
+
+- `ishape=2`: rectangular, with hydraulic area `width × water_depth`.
+- `chnnbr=chnn=0.04`: prescribed Manning roughness.
+- `chnk=0`: non-erodible lining; transport/deposition still execute.
+- `chnedm=chneds=0`: non-erodible material starts at the surface. These are **not water depths**.
+- Retain p102’s `chntcr=19 Pa`; detachment remains zero because erodibility is zero.
+- `chnz=ctlz=1` satisfies required source-field domains; rectangular hydraulic geometry does not interpret this as its sidewall slope.
+- Retain routing selector `ipeak=3`, header ratio `1.5`, and control flags `icntrl=1`, `ienslp=1`, `flgout=0`.
+
+`chan.inp`:
+
+```text
+3 600
+0.0
+1
+2
+```
+
+Here the first `3` is the **output selector**, not `ipeak`. This preserves the 600-second grid and selects structure element 2, corresponding to runtime channel 1. Explicit `cbase=0` prevents inherited baseflow from dominating the selected **0.235689 m³** day-one surface event.
+
+Retain the original p102 structure and zero-impoundment files. Copy its soil source for the existing particle-composition producer, with explicit provenance; do not invent particle diameters. Leave the original fixture unchanged.
+
+The closed receiver profile should contain only:
+
+```text
+schema, version
+hillslope_id = 1
+channel_id = 1
+structure_element_id = 2
+native_run_id
+native_handoff_descriptor_sha256
+start_utc = 1990-05-09T00:00:00Z
+end_utc_exclusive = 1990-05-11T00:00:00Z
+contributing_hillslope_area_m2 = 350
+channel_length_m = 10
+channel_bottom_width_m = 1
+channel_bed_area_m2 = 10
+channel_slope = 0.02
+xks_m_s = +0
+xsm_m = 0.1
+depression_storage_m = +0
+cbase_m3_s_m2 = +0
+days = [two dated boundary records]
+```
+
+Each dated boundary record must explicitly provide separate `p_m`, `plaint_m`, `resint_m`, `snowmelt_m`, `irrigation_m`, `evaporation_m` and `condensation_m`, all positive zero. Define these as identically zero throughout that day—not values inferred from cancellation. `xsm=0.1 m` is a prescribed equation-domain parameter; at `xks=0` the transmission result is independent of its positive value.
+
+Reject unknown fields, wrong dates, nonzero excluded inputs, nonfinite values, mismatched geometry, nonzero baseflow or incompatible channel sources. Bind source files through their actual input digests.
+
+**Do not require a prospective HBP digest.** After the worker completes, bind the actual validated inventory digest and verify its hillslope/run/descriptor identities, 350 m² area, particle metadata and exact two-day history against the profile. Record that binding in the execution receipt.
+
+Finally, retain canonical initial storage: compute `S0` from the first interval’s boundary rates and Manning geometry. Do not force a dry start or derive water storage from `chnedm`. Carry day-one final storage into day two and include `S0` in the independent two-day balance. This setup still requires parser, geometry and actual workflow verification before qualification.
+
+Follow-up transcription check, original final response:
+
+**Static:** No transcription or semantic mismatch found. The frozen geometry, zero boundary inputs and storage treatment match my recommendation.
+
+**Ran:** Verified every recorded file digest, byte identity of all three copied p102 sources, positive-zero primitives, and descriptor binding to `handoff-comparison/handoff.json`. Native run ID and areas match: `2026122101`, `100+250=350 m²`.
+
+Parser/workflow qualification and independent acceptance remain outstanding.
+
+I did not write `receiver-source-advice.txt`: my developer-assigned adviser role is read-only. Please retain my preceding final response verbatim at that path.

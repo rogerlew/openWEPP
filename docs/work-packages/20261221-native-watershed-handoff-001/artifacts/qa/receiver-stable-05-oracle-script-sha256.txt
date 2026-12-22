@@ -1,0 +1,2 @@
+190ed3b121c5f0587abc66e0c2f56c8812db51533ec419eb1282b3aba67e3a7d  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py
+82b86ca515469f2d1c193cec81a1a416b639cfffe932ffb1bd7bc16d5db02bfd  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py

@@ -1,0 +1,51 @@
+{
+  "scope": "syntax only; no execution/reproduction/qualification claim",
+  "checks": [
+    {
+      "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/reproduce-watershed.py",
+      "sha256": "5e74b0c85809adfeeb4f1eb973b70e1bfb699f1bed548b8bf91edfc665dc6a0f",
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "py_compile",
+        "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/reproduce-watershed.py"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v5.py",
+      "sha256": "4087708d9244bc045f1a77163f2f407594a29ff7b3e1dda48c0b5e0f735aa091",
+      "argv": [
+        ".venv/bin/python",
+        "-m",
+        "py_compile",
+        "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v5.py"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/fresh-build.sh",
+      "sha256": "c39835d8f3bf73cefc89ec116653bbd4ea541aad89411bc99a62151ca2fd803a",
+      "argv": [
+        "bash",
+        "-n",
+        "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/fresh-build.sh"
+      ],
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualify.sh",
+      "sha256": "2306d406098c1b18c605f4db1bb8dcdd8a21a57b0ce0dbc98a9b9828a8b902e3",
+      "argv": [
+        "bash",
+        "-n",
+        "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualify.sh"
+      ],
+      "exit": 0,
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+Static same-reviewer fix verification with supplied/independently produced cut06 execution evidence. Review snapshot taken while the separate loss writer owned later production edits; no cargo or production/source edit was performed by this reviewer.
+
+Inspected source hashes
+
+- `crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs` `9607542b4aa4ccdd572a10f6b2b53b0cfcda3fab6fc0061402cbffd7167f32f0`
+- `crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs` `1816dd2daebed70268828b61662c90d7997ac8151f263e92b85a5f53b59af2f8`
+- `crates/openwepp-input-contract/src/parsers/hbp/types.rs` `8911f166404d08ba33b69004e034362086b1fe01312abd4475fb3c338eb437d1`
+- `crates/openwepp-input-contract/src/parsers/hbp/payload_validator.rs` `39bdeddb8b88b756fc75c9335844c02cfd34f9d2a2cb086e3be65e1c13cab97e`
+- `crates/openwepp-runner/src/watershed_supervisor.rs` `3e6c6925aa5e146655860a627fcf3051c78e3fae2270610ad6508d521df02bc6`
+- `crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs` `98ada6bf8a1c69c614439bfb6eb145d2c13befd47fcf315d11a6563ab713bfc4`
+- `docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md` `56db5bcd233cc897c6b891bbb2e806dd0934cd8525aa9f55c3eed98f293c2a70`
+
+Findings
+
+No new source contradiction was found in the two addressed refusal fixes. The former final-receiver-custody HIGH is only **statically fixed, not execution-cleared**: current CLI source serializes day-bound `wave1_diagnostic_refusals`, but cut06 predates this addition and its actual receiver receipt has no such field. Cut07 or later must execute the exact current source, and an independent decoder must compare every published field to the same day's decoded HBP receipt before this HIGH closes.
+
+Fix 1 — pair-hour D/P accounting: cleared by source plus cut06 execution.
+
+- `native_hbp_day_from_actual` constructs the refused-hour set from typed receipts and calls one centralized `native_wave1_accounted_totals` helper. That helper chains upper and lower states and excludes the same `hour=index%24` from both lanes before summing detachment/deposition. It does not erase the discarded upper candidate from diagnostic custody and does not roll back either assembled width or daily consolidation carry.
+- The focused unit test uses a discarded upper state with nonzero D/P and proves both lanes at that hour are excluded while accepted upper/lower states remain summed.
+- Independent cut06 control decoding found exactly one refusal at zero-based day 0/hour 1, `upper_active=true`, widths `[0.15,0.15,0.15,0.15]`, lower unavailable, and two discarded lane quanta. The discarded upper candidate retained `exported=0.6234661935944886 kg/m`, `D=6.234661935944903 kg`, `P=0`; accounted HBP day totals instead contain `D=5.237269146875465 kg`, `P=5.2372691468754695 kg`, and terminal hourly sediment sum positive-zero. Thus the positive discarded upper contribution is absent, while accepted-hour D/P remain.
+- The raw reconstruction independently recomputed accepted-hour D/P from the erosion JSON, explicitly skipped both lanes at refused hours, matched HBP exact fields, and matched embedded pair/erosion byte digests. Day-one carried state retains `rfcum=[0.2154,0.175]`, `daydis=[91,91]`, rill widths `[0.15,0.15]`, and `ifrost=[0,0]`. Day two advances to `rfcum=[0.2174,0.175]`, `daydis=[92,92]` with the same widths.
+- The positive comparison execution has no receipt and preserves the unrefused positive export: day-one D `11.471931082820369 kg`, P `5.2372691468754695 kg`, terminal sediment `6.234661935944886 kg`. This distinguishes refusal exclusion from blanket whole-day zeroing.
+
+Fix 2 — receiver receipt custody: source shape is correct, execution evidence pending.
+
+- Supervisor inventory now retains the full typed `HbpNativeRefusalReceipt` vector in addition to checked pair-hour and discarded-lane counts.
+- Current CLI emits receipts from each `history.days[day_index].refusal_receipts`, so chronology is day-bound rather than reconstructed from a flattened count. The JSON repeats the exact fixed semantics: upper lane 0, refusing lane 1, diagnostic `erosion.wave1.flux_closure`, refusal count 1, discarded lane quanta 2, upper disposition discarded, actual upper activity, unavailable lower result, four widths, 15 attempted-lower-inflow operands, and five discarded upper totals.
+- The HBP wire remains aligned with SC-INFILE-HBP-001 §3c: `receipt_bytes=202` is the body excluding the u16 prefix (10 tag bytes + 24 LE f64); parser validation fixes version/lane/diagnostic/count/disposition/status tags, sorted unique hour, positive-zero refused `S_h`, finite signed coefficients, nonnegative width/qin/qsout/slopes/totals, and fraction domain/closure. The typed receipt's array ordering is the contract ordering; current receiver JSON preserves those exact arrays without a numerical reinterpretation.
+
+Execution evidence and limits
+
+- Supplied cut06 control execution: exit 0, wall 6.450326392 s, identities unchanged. Supplied positive execution: exit 0, wall 11.363236260 s, identities unchanged.
+- Independent byte oracle and raw-field reconstruction both report PASS for control and positive HBP. Control receiver reconstruction remains `PARTIAL_PENDING_COMPARISON`; positive receiver reconstruction reports PASS. Water reconstruction provides the signed positive-minus-control outlet delta `+0.23568598088577514 m3` and conservation evidence, but it is not refusal-JSON custody evidence.
+- Cut06 actual final JSON explicitly lacks `wave1_diagnostic_refusals`; therefore it cannot close the second HIGH merely because current source contains the field.
+
+Remaining required coverage
+
+- Execute current source and independently compare final receiver JSON refusal count, hour, fixed semantic tags, widths, all attempted operands, and discarded upper totals to decoded HBP and erosion bytes; also require no receipt on the positive arm.
+- No derived mutation evidence yet covers wrong receipt body length, fixed tag/lane/diagnostic/count/disposition/status mutations, duplicate/out-of-order hour, operand nonfinite/domain failures, fraction closure, or nonzero refused-hour `S_h`.
+- The actual control proves the exact named lower diagnostic after positive upper export. Static matching shows upper errors and every other lower error remain fatal, but dedicated injected tests for those two fatal classes were not supplied.
+- Composite checkpoint/retry custody remains separately open; this review does not infer it from HBP/receiver success.
+
+Disposition: Fix 1 is cleared. Fix 2 remains HOLD only for actual-current-source execution and independent final-receipt comparison; its current source encoding is acceptable. Overall package acceptance remains HOLD for the separately recorded composite, loss aggregation, phase-witness negative, and terminal workflow requirements.

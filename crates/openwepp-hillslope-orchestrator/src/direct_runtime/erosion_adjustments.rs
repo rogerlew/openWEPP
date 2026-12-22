@@ -261,6 +261,48 @@ fn erosion_freeze_thaw_factors(
 // once cumulative rain-since-disturbance exceeds 0.01 m.
 const RFCUM_CONSOLIDATION_ONSET_M: f64 = 0.01;
 
+/// `soil.for:513-541`: resolve today's random roughness (`rrc`) from the
+/// initial ridge roughness, rainfall-since-disturbance, and incorporated
+/// residue.  `rfcum` is metres at this boundary; legacy converts it to mm.
+///
+/// The calculation deliberately has no defaulting path: this is a physical
+/// soil state consumed by the erosion adjustment chain, so malformed source
+/// material or carry is a typed error rather than a static-`rrinit` fallback.
+pub fn erosion_daily_random_roughness(
+    rrinit_m: f64,
+    rre: f64,
+    rfcum_m: f64,
+    buried_residue_mass_kg_m2: f64,
+) -> Result<f64, DirectRuntimeError> {
+    validate_finite("erosion.roughness.rrinit_m", rrinit_m)?;
+    validate_finite("erosion.roughness.rre", rre)?;
+    validate_finite("erosion.roughness.rfcum_m", rfcum_m)?;
+    validate_finite(
+        "erosion.roughness.buried_residue_mass_kg_m2",
+        buried_residue_mass_kg_m2,
+    )?;
+    if rrinit_m < 0.0 || rre > 0.0 || rfcum_m < 0.0 || buried_residue_mass_kg_m2 < 0.0 {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "erosion.roughness.daily_input",
+        });
+    }
+
+    // `cbr = max(1 - 0.5 * sum(smrm), 0.3)` and
+    // `produc = rre * cbr * (rfcum * 1000)^0.6`.
+    let cbr = (1.0 - 0.5 * buried_residue_mass_kg_m2).max(0.3);
+    let produc = rre * cbr * (rfcum_m * 1000.0).powf(0.6);
+    validate_finite("erosion.roughness.produc", produc)?;
+
+    // The legacy guard avoids `exp` underflow on long no-till runs; both
+    // guard and below-floor paths emit the canonical 6 mm roughness floor.
+    if produc <= -10.0 {
+        return Ok(0.006);
+    }
+    let rrc_m = rrinit_m * produc.exp();
+    validate_finite("erosion.roughness.rrc_m", rrc_m)?;
+    Ok(if rrc_m < 0.006 { 0.006 } else { rrc_m })
+}
+
 /// Persistent consolidation-age carry (`soil.for` `rfcum`/`daydis`): the
 /// cumulative rain since the last disturbance and the day count that ages
 /// the consolidation. Threaded per-lane across days.
@@ -273,19 +315,27 @@ pub struct DirectErosionConsolidationCarry {
 }
 
 impl DirectErosionConsolidationCarry {
-    /// Day-zero seed from the management initial condition (`daydi1`);
-    /// `rfcum` starts at 0. Fail-closed: the initial `daydis` must be
-    /// finite and nonnegative (a NaN / negative `daydi1` is a typed error,
-    /// not silently canonicalized to 0).
+    /// Legacy day-zero seed with the explicit zero-rain sentinel.
     pub fn seed(initial_daydis: f64) -> Result<Self, DirectRuntimeError> {
+        Self::seed_with_initial_rfcum(0.0, initial_daydis)
+    }
+
+    /// Day-zero seed from the selected management initial condition.  The
+    /// input parser retains `rfcu1` in mm; its projection must convert to m
+    /// before this typed boundary.
+    pub fn seed_with_initial_rfcum(
+        initial_rfcum_m: f64,
+        initial_daydis: f64,
+    ) -> Result<Self, DirectRuntimeError> {
+        validate_finite("erosion.rfcum.initial_rfcum_m", initial_rfcum_m)?;
         validate_finite("erosion.rfcum.initial_daydis", initial_daydis)?;
-        if initial_daydis < 0.0 {
+        if initial_rfcum_m < 0.0 || initial_daydis < 0.0 {
             return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "erosion.rfcum.initial_daydis",
+                field: "erosion.rfcum.initial_carry",
             });
         }
         Ok(Self {
-            rfcum_m: 0.0,
+            rfcum_m: initial_rfcum_m,
             daydis: initial_daydis,
         })
     }

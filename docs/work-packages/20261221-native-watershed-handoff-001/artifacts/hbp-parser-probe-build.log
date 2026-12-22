@@ -1,0 +1,14 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/parser-probe-20261221
+  scratch: /tmp/openwepp-roger-parser-probe-20261221
+  cache:   /workdir/.cache/openwepp
+error: linking with `cc` failed: exit status: 1
+  |
+  = note:  "cc" "-m64" "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-06/rustcSosVqF/symbols.o" "<2 object files omitted>" "-Wl,--as-needed" "-Wl,-Bstatic" "/workdir/.cache/openwepp/native-watershed-20261221-target/release/deps/{libopenwepp_input_contract-b35e7d4480683efa,libopenwepp_management_schema-a3492e7e7354a174,libserde_yaml-1109bc3b999acdee,libryu-ccd336125e951820,libindexmap-47932f0820345396,libequivalent-e2de779805c42fb0,libhashbrown-7c666220749bd930,libunsafe_libyaml-78e74a25c9103abc,libflate2-dda154335c24d38b,libminiz_oxide-cb014a10f3bafb1a,libsimd_adler32-eb34ec376b85c005,libcrc32fast-d1c836d84fb9a99e,libsha2-cde7af6762867586,libcpufeatures-f41314d0478406bf,libcfg_if-c212e61767ceacd6,libdigest-85639d2b43dc6656,libblock_buffer-c001f8a97bfbb36b,libcrypto_common-96deffb6df730779,libgeneric_array-55e3a67b3826f973,libtypenum-34cb8edeaea116f0,libserde_json-ddd14adbf4a637df,libmemchr-445cc097febe6088,libzmij-bfb3fc6106cebdc2,libitoa-37b09170bbf7baa1,libserde-700eab5ecba425d0,libserde_core-55865b7169c6da67}.rlib" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lgcc_s" "-lutil" "-lrt" "-lpthread" "-lm" "-ldl" "-lc" "-L" "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-06/rustcSosVqF/raw-dylibs" "-Wl,--eh-frame-hdr" "-Wl,-z,noexecstack" "-L" "<sysroot>/lib/rustlib/x86_64-unknown-linux-gnu/lib" "-o" "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-06/native-hbp-parser-probe" "-Wl,--gc-sections" "-pie" "-Wl,-z,relro,-z,now" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: /nix/store/0ak73m7gnlzzn70shp4z620bgn7k638k-binutils-2.46/bin/ld.bfd: /workdir/.cache/openwepp/native-watershed-20261221-target/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rlib: error adding symbols: file format not recognized
+          clang: error: linker command failed with exit code 1 (use -v to see invocation)
+          
+
+error: aborting due to 1 previous error
+

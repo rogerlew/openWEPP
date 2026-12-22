@@ -1,0 +1,50 @@
+{
+  "schema": "openwepp.native-watershed-receiver",
+  "version": 1,
+  "hillslope_id": 1,
+  "channel_id": 1,
+  "structure_element_id": 2,
+  "native_run_id": 2026122101,
+  "native_handoff_descriptor_sha256": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a",
+  "start_utc": "1990-05-09T00:00:00Z",
+  "end_utc_exclusive": "1990-05-11T00:00:00Z",
+  "contributing_hillslope_area_m2": 350.0,
+  "channel_length_m": 10.0,
+  "channel_bottom_width_m": 1.0,
+  "channel_bed_area_m2": 10.0,
+  "channel_slope": 0.02,
+  "xks_m_s": 0.0,
+  "xsm_m": 0.1,
+  "depression_storage_m": 0.0,
+  "cbase_m3_s_m2": 0.0,
+  "sources": {
+    "chan.inp": "0781b0e5af835e40ff0a6d77c82717fa0a1047f291ebb1819c8079dcd46527d7",
+    "receiver.chn": "8b373cdfcf237dcee0e1fa2ec1182752ef485e5399e38d747b9ba28ac6fd9bda",
+    "receiver.imp": "c3c267c6bdf2752874c4522ccea118bf136f04478d1d8c28473a2d042de94cc1",
+    "receiver.slp": "16ef5a0bb162d6acf6e16288267f24775def417578c652e9189fbe42cdeb56ef",
+    "receiver.sol": "e66ac38f4d08d00b63190782ccf1d320f710a113df3a683d425a6b78be953b2a",
+    "receiver.str": "95f1b35e30af46e07f2d793e0d538bc415811100ff3da3952a006de5aa883540"
+  },
+  "days": [
+    {
+      "date": "1990-05-09",
+      "p_m": 0.0,
+      "plaint_m": 0.0,
+      "resint_m": 0.0,
+      "snowmelt_m": 0.0,
+      "irrigation_m": 0.0,
+      "evaporation_m": 0.0,
+      "condensation_m": 0.0
+    },
+    {
+      "date": "1990-05-10",
+      "p_m": 0.0,
+      "plaint_m": 0.0,
+      "resint_m": 0.0,
+      "snowmelt_m": 0.0,
+      "irrigation_m": 0.0,
+      "evaporation_m": 0.0,
+      "condensation_m": 0.0
+    }
+  ]
+}

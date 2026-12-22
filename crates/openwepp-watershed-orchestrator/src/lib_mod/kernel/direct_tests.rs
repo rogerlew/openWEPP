@@ -36,6 +36,7 @@ NODE IMPOUNDMENT 1 H 2 0 0 C 1 0 0 I 0 0 0
     pub(super) fn test_channel_control() -> WatershedChannelControlRecord {
         WatershedChannelControlRecord {
             node_id: 7,
+            length_m: 12.0,
             ishape: 2,
             icntrl: 0,
             ienslp: 1,
@@ -123,6 +124,7 @@ NODE IMPOUNDMENT 1 H 2 0 0 C 1 0 0 I 0 0 0
             particle_diameter_m: vec![0.0002, 0.0005],
             particle_flow_fraction: vec![0.25, 0.75],
             hourly_runoff_volume_m3: Vec::new(),
+            hourly_lateral_volume_m3: Vec::new(),
             hourly_sediment_mass_kg: Vec::new(),
         }
     }

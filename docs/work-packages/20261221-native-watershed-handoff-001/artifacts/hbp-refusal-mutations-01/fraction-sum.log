@@ -1,0 +1,1 @@
+REJECT FormatViolation { code: HbpE019, detail: "native refusal fractions" }

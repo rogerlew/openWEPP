@@ -1,0 +1,33 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+error[E0063]: missing field `random_roughness_decay_coefficient` in initializer of `DirectWave1OperandSeed`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/tests/erosion_hb01.rs:294:5
+    |
+294 |     DirectWave1OperandSeed {
+    |     ^^^^^^^^^^^^^^^^^^^^^^ missing `random_roughness_decay_coefficient`
+
+error[E0063]: missing field `random_roughness_decay_coefficient` in initializer of `DirectWave1OperandSeed`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:202:5
+    |
+202 |     DirectWave1OperandSeed {
+    |     ^^^^^^^^^^^^^^^^^^^^^^ missing `random_roughness_decay_coefficient`
+
+error[E0063]: missing field `random_roughness_decay_coefficient` in initializer of `DirectWave1OperandSeed`
+  --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_seed.rs:48:5
+   |
+48 |     DirectWave1OperandSeed {
+   |     ^^^^^^^^^^^^^^^^^^^^^^ missing `random_roughness_decay_coefficient`
+
+error[E0063]: missing field `random_roughness_decay_coefficient` in initializer of `DirectWave1OperandSeed`
+  --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_wave1_continuity.rs:26:5
+   |
+26 |     DirectWave1OperandSeed {
+   |     ^^^^^^^^^^^^^^^^^^^^^^ missing `random_roughness_decay_coefficient`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

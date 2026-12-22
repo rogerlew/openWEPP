@@ -1,0 +1,2 @@
+2026-12-21T19:09:10Z
+command: openwepp-cli-hill --run-dir /workdir/nwh21/hbp-writer-06-run/hbp-comparison --run-file case.run --output-dir /workdir/nwh21/hbp-writer-06-run/hbp-comparison/output --policy compat

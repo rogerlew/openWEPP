@@ -1,0 +1,40 @@
+{
+  "schema": "openwepp.native-watershed-erosion-handoff",
+  "version": 1,
+  "supplied_v4_sha256": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8",
+  "hillslope_id": 1,
+  "lanes": [
+    {
+      "binding": {
+        "run_id": 2026122101,
+        "source_id": "preston-mn-p4-cli-1990-connected",
+        "provider_id": "v4-modeled-weather-0",
+        "tile_id": "ofe-1",
+        "area_id": "ofe-1",
+        "area_m2": 100,
+        "calendar": "proleptic_gregorian_utc",
+        "epoch_utc": "1990-05-09T00:00:00Z"
+      },
+      "soil_path": "../erosion-sources/soil.sol",
+      "soil_sha256": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+      "slope_path": "../erosion-sources/lane-0.slp",
+      "slope_sha256": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85"
+    },
+    {
+      "binding": {
+        "run_id": 2026122101,
+        "source_id": "preston-mn-p4-cli-1990-connected",
+        "provider_id": "v4-modeled-weather-1",
+        "tile_id": "ofe-2",
+        "area_id": "ofe-2",
+        "area_m2": 250,
+        "calendar": "proleptic_gregorian_utc",
+        "epoch_utc": "1990-05-09T00:00:00Z"
+      },
+      "soil_path": "../erosion-sources/soil.sol",
+      "soil_sha256": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+      "slope_path": "../erosion-sources/lane-1.slp",
+      "slope_sha256": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394"
+    }
+  ]
+}

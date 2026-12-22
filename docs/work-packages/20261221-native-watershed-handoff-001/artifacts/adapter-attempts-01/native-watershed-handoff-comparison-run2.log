@@ -1,0 +1,8 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.97s
+     Running `/workdir/.cache/openwepp/native-watershed-20261221-target/debug/openwepp-cli-hill --run-dir /workdir/nwh21 --run-file /workdir/nwh21/native-watershed-handoff-comparison.run --output-dir /workdir/nwh21/native-watershed-handoff-comparison-output --direct-production-executor`
+CLIHILL-E-011 runtime surface failure for r7c_direct_production_executor: HS-SIMPIPE-E-001 native watershed erosion handoff excludes active disturbance

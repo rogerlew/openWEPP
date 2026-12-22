@@ -1,0 +1,27 @@
+{
+  "status": "execution only; scientific acceptance requires independent audit",
+  "argv": [
+    "/workdir/.cache/openwepp/native-watershed-20261221-target/release/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/positive-water-01",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/positive-water-01/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-native-watershed-20261221",
+  "inputs": {
+    "case.run": "3196f6132884f2c915332371d991fa06de12cd52adf142fee55c98f722f35da2",
+    "input.json": "3c5b5e7e1dde529153f673c841b2f15acb39ae00fc14d0e559ab5c1a470ac000"
+  },
+  "binary": "/workdir/.cache/openwepp/native-watershed-20261221-target/release/openwepp-cli-hill",
+  "binary_sha256_before": "ab008d46209f6d5e8ea322ffa17fec88ff115e4d620ab080a1f36e530984ff29",
+  "worker": null,
+  "worker_sha256_before": null,
+  "build_record": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/baseline-01/comparison.json",
+  "build_record_sha256": "36beb509c72d904fe4ed19186d87da26bfd9e8d0a205a78f0a9f101455341996",
+  "driver_sha256": "a9f1d5845f24732b93bb6fdf613b712ebe3e6dbcebfdc02b09a25e945ae1260f",
+  "start_utc": "2026-12-21T16:47:32.991401+00:00"
+}

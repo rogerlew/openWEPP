@@ -1,0 +1,116 @@
+Static same-reviewer verification of bridge-stable-01.
+
+Reviewed source snapshot
+------------------------
+
+Base a2a4bea2b7953099ca5ee251a5d5237d70862a4e; source.patch SHA-256
+5dd07a6558fcb12ff7274d25a8a79bd4ba51e0f8d2ea4f60e7952db6d19f8e15.
+Every changed-file hash in source.json matched the live frozen source, and the
+live base diff reproduced that patch SHA.
+
+Findings
+--------
+
+HIGH -- Initial rill-width normalization still diverges from pinned infile.for.
+
+supplied_native_runfile.rs:4839-4857 preserves positive raw width but rejects it
+when width > normalized rspace.  Pinned infile.for:1418-1423 and the existing
+SC-NATIVEPARAM source normalization cap the width to rspace.  The focused test
+at supplied_native_runfile.rs:5751 also asserts the incorrect rejection for
+raw width .9 m / spacing .8 m.  The same defect rejects a temporary default
+.15 m when normalized spacing is smaller, instead of capping it.
+
+The helper also silently turns nonfinite source operands into defaults:
+NaN raw_width is treated as nonpositive and NaN rspace as the default 1 m.
+This violates the fail-closed source/domain obligation.  Validate both source
+numbers as finite, perform the pinned negative/nonpositive normalization, then
+cap the resulting width at normalized rspace.  Add positive-over-spacing,
+default-over-spacing, and nonfinite rejection tests.  This normalization is
+already implemented in the management projection; the new runner copy has
+already drifted, so extract/reuse one shared canonical helper rather than keep
+substantial duplicated source physics.
+
+MEDIUM / TEST BLOCKER -- The new accepted-path witness lacks required
+transactional negative tests.
+
+The code structure now carries a witness on each transport Euler result,
+ANDs both fine halves, commits it only after LTE acceptance, computes thermal
+event-piece witnesses with trace disabled, refreshes both manual litter-root
+rewrites, ANDs recursive pieces, and consumes the hourly witnesses in the
+bridge.  However the added tests exercise only the pure predicate, empty
+transport, a positive capacity-root trace/untraced case, and the selected warm
+case.  They do not prove:
+
+* a cold/icy accepted transport first half makes the report false even if the
+  second/final endpoint is warm;
+* the equivalent second-half case;
+* cold/icy coarse, rejected fine, failed-prefix, or localization scratch cannot
+  contaminate a warm committed result, and a warm scratch path cannot hide a
+  cold accepted result;
+* a controller-level accepted cold/icy H0 or capacity-root rewrite produces a
+  false aggregate witness, including trace-off operation.
+
+These were named acceptance tests in frost-owner-review-01 and remain required;
+helper-only assertions do not cover controller custody.
+
+HIGH / CONTRACT BLOCKER -- Native HBP common-header event kind is still
+undefined.
+
+SC-INFILE-HBP-001 Section 3c says every native payload retains the existing
+15-byte common header and then defines a uniform body, but never defines its
+event_kind byte.  The reviewed physical rule is: kind 2 for positive terminal
+surface export; kind 1 for zero surface plus positive terminal lateral export;
+kind 0 only when neither is positive.  All three retain the same native body,
+including actual S/D/P/fractions and state; native kinds 0/1 must not invoke the
+legacy no-event sediment zero-fill.  Without this rule the writer/parser can
+classify the same physical day differently or silently drop INV-SED-016(g)
+accounting.  Add the mapping and exact-zero/finite domains to Section 3c and
+the hbp-file spec before implementation.
+
+Cleared items
+-------------
+
+* Initial rfcum=0.175 m and daydis=90 are sourced from the selected management
+  IC; selected raw-zero temporary width reaches the live run as .15 m.
+* Transport witness now covers both fine halves and excludes coarse/rejected
+  candidates by commit placement.  Empty transport derives from prestate.
+* Thermal witness now covers ordinary/event-resolved pieces independent of
+  trace, both manual root rewrites, recursive tails, and accepted fine receipt
+  aggregation.
+* Gross soil melt/freeze arithmetic and closure operands are unchanged.  The
+  bridge consumes the source witness instead of requiring gross ledgers to be
+  exact zero, while retaining outer hourly soil/litter phase checks.
+* The bridge checks both lanes over all retained hours, uses actual WB14 excess
+  separately from WB14+TopSaturation surface, excludes lateral from sediment
+  qin/rain, applies one hillslope day gate, executes upper then lower each hour,
+  and threads per-hour rill width.
+* Source digests, selected-management slicing, native length/area/field-width
+  geometry, lower local-rain exclusion, and source actual cover/root/residue
+  operands are fail-closed at the reviewed cut.
+* The HBP draft's terminal surface/lateral aliases, chain S=D-P accounting,
+  INV-SED-016(g) zero-concentration retention, actual terminal particles,
+  final M/H and carry registries, and typed disabled groundwater source joins
+  are physically coherent.  Production writer/parser/inventory remains absent.
+
+Execution evidence and residual risk
+------------------------------------
+
+The package audit r12-native-erosion-bridge-audit.json reports PASS and records
+selected .15 m carries, positive surface/deposition, and zero refused quanta.
+The retained target JUnit at review time contains only the one runner width
+test; package artifacts/tmp does not exist, so the claimed three orchestrator
+focused runs were not independently attributable from retained logs.
+
+An independent rerun attempt was not evidence: cargo-nextest is absent from the
+bounded shell; a cargo-test fallback failed because that shell lacked linker
+`cc`, while a parallel runner attempt was refused by the shared target lock.
+No test result is claimed from those attempts.
+
+Disposition
+-----------
+
+The prior witness implementation defects are statically fixed, but the source
+normalization defect, missing transactional tests, and native HBP event-kind
+contract gap block approval.  Full package acceptance remains HOLD; HBP runtime,
+composite restart, receiver integration, and required full workflows remain
+unimplemented/unexecuted at this review cut.

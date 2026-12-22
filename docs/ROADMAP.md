@@ -59,8 +59,9 @@ records81.5681 cumulative active hours plus unobserved older publication time.
    Source f52da890e was delivered via e3aad2baf and reproduced in a fresh checkout;
    all20 compared daily files match exactly. The bounded functional increment is complete.
 2. Execute the [native watershed handoff ExecPlan](work-packages/20261221-native-watershed-handoff-001/package.md)
-   when commissioned. Preserve the connected control and require a separate
-   positive runoff event to prove PASS generation and channel outlet response.
+   under the commissioned eight-active-hour ceiling. Real PASS/channel transfer is
+   demonstrated; production remains on HOLD for the recorded review and validation
+   gaps. Preserve the connected control and all dependency/default holds.
 3. Retain refreeze, exact-boundary, wider forcing and cover qualification
    for affected domains. Reopen snow work on a demonstrated required gap.
    Resolve admission and the ten dependency findings before adoption.

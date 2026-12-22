@@ -1,0 +1,1 @@
+cd /workdir/openWEPP-native-watershed-20261221 && .venv/bin/python --version

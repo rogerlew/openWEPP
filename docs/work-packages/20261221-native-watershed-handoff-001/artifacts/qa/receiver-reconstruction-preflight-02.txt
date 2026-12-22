@@ -1,0 +1,34 @@
+Receiver reconstruction preflight 02
+Evidence class: Static; no receiver receipt, receiver run, or public Parquet was available.
+
+Implemented QA artifact only:
+  receiver-reconstruction-v2.py
+
+The v2 oracle rejects a receipt unless it binds the exact receiver profile and
+all listed receiver source bytes, the independent HBP oracle digest and the
+profile identities/dates.  It requires the frozen 144 x 600-second grid,
+explicit 24-hour HBP projection indices, exact prescribed zero local fluxes,
+per-class TOL-ROUTE-006/007 closure, TOL-ROUTE-008 hourly projection, and
+TOL-ROUTE-009 water/storage comparisons.  It independently computes first-day
+rectangular-Manning boundary-mean storage; it does not treat interval
+storage_change_m3 as a physical stored-volume state.  KW final storage requires
+all terminal spatial Manning areas; zero-peak retention is separately marked.
+
+Unexecuted mandatory joins:
+  * authenticated receipt and routed-frame terminal area evidence;
+  * native HBP report from the same final run;
+  * candidate and frozen-control public chanwb Parquet;
+  * final profile/source bytes in that run root.
+
+Tooling observation:
+  .venv/bin/python -m py_compile receiver-reconstruction-v2.py passed outside
+  the Nix shell. Direct pyarrow import there fails because libstdc++.so.6 is
+  unavailable. Root independently verified pyarrow 22.0.0 inside
+  `tools/dev/develop`; that is the only valid execution environment. A bounded
+  QA retry through that shell was refused before execution because the active
+  task owns the shared Cargo target (`openWEPP-native-watershed-20261221-
+  a1104beb16fc`). No competing target/task identity or alternate parser was
+  used. The Parquet execution gate remains unrun pending both the actual inputs
+  and target availability.
+
+Conclusion: preparation only, no receiver or public-output acceptance claim.

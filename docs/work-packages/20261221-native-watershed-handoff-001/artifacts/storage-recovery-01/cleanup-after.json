@@ -1,0 +1,10 @@
+{
+  "free_bytes": {
+    "/workdir": 17848741888,
+    "/tmp": 154939691008,
+    "/home/roger": 141813395456
+  },
+  "retired": 51,
+  "protected_unchanged": true,
+  "canonical_sha256": "bbf4b06a159d22dfe5d6fa5e67ba6bbbce4e774c41050ccbb235bca4381afe23"
+}

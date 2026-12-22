@@ -1,0 +1,322 @@
+[
+  {
+    "label": "event-execute",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/run-bundle.py",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-watershed",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/build-record.json",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/inputs",
+      "watershed/case.run",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event",
+      "--hill-binary",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-hill",
+      "--argument=--policy",
+      "--argument=compat"
+    ],
+    "start_utc": "2026-12-21T23:08:08.742250+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:15.938141+00:00"
+  },
+  {
+    "label": "event-hbp",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/H1.hbp",
+      "--descriptor",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/handoff-comparison/handoff.json",
+      "--supplied-v4",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/handoff-comparison/input.json",
+      "--runfile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/H1.run.toml",
+      "--receiver-profile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/receiver/receiver.json",
+      "--native-days",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-hbp.json"
+    ],
+    "start_utc": "2026-12-21T23:08:15.938386+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:15.985848+00:00"
+  },
+  {
+    "label": "event-raw",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py",
+      "--oracle",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/H1.hbp",
+      "--native-root",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-raw.json"
+    ],
+    "start_utc": "2026-12-21T23:08:15.986043+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:16.032407+00:00"
+  },
+  {
+    "label": "event-water-heat",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/connected-water-reconstruction-v3.py",
+      "--candidate-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1",
+      "--output",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-water-heat.json",
+      "--manifest",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/H1.manifest.json",
+      "--expected-run-id",
+      "2026122101",
+      "--expected-days",
+      "2",
+      "--expected-upper-area-m2",
+      "100",
+      "--expected-lower-area-m2",
+      "250"
+    ],
+    "start_utc": "2026-12-21T23:08:16.032803+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:16.089231+00:00"
+  },
+  {
+    "label": "event-receiver",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v7.py",
+      "--profile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/receiver/receiver.json",
+      "--receiver-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/receiver",
+      "--receipt",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--hbp-oracle-report",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-hbp.json",
+      "--public-chanwb",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/interchange/chanwb.parquet",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-receiver.json"
+    ],
+    "start_utc": "2026-12-21T23:08:16.089472+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:16.420454+00:00"
+  },
+  {
+    "label": "event-public-sediment",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+      "--receipt",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--receiver-audit",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-receiver.json",
+      "--loss-chn",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/interchange/loss_pw0.chn.parquet",
+      "--expected-rows",
+      "1",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-public-sediment.json"
+    ],
+    "start_utc": "2026-12-21T23:08:16.420820+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:16.748580+00:00"
+  },
+  {
+    "label": "event-all-loss-tables",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v3.py",
+      "--interchange",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/interchange",
+      "--hbp-report",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-hbp.json",
+      "--receiver-audit",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-receiver.json",
+      "--receiver-receipt",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-all-loss-tables.json"
+    ],
+    "start_utc": "2026-12-21T23:08:16.748869+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:17.095692+00:00"
+  },
+  {
+    "label": "control-execute",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/run-bundle.py",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-watershed",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/build-record.json",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/inputs",
+      "watershed-control/case.run",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control",
+      "--hill-binary",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-hill",
+      "--argument=--policy",
+      "--argument=compat"
+    ],
+    "start_utc": "2026-12-21T23:08:17.096034+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:24.132491+00:00"
+  },
+  {
+    "label": "control-hbp",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/H1.hbp",
+      "--descriptor",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/inputs/handoff-control/handoff.json",
+      "--supplied-v4",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/inputs/handoff-control/input.json",
+      "--runfile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/H1.run.toml",
+      "--receiver-profile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/inputs/control-receiver/receiver.json",
+      "--native-days",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-hbp.json"
+    ],
+    "start_utc": "2026-12-21T23:08:24.132775+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:24.175510+00:00"
+  },
+  {
+    "label": "control-raw",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py",
+      "--oracle",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/H1.hbp",
+      "--native-root",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-raw.json"
+    ],
+    "start_utc": "2026-12-21T23:08:24.175748+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:24.219189+00:00"
+  },
+  {
+    "label": "control-water-heat",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/connected-water-reconstruction-v3.py",
+      "--candidate-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1",
+      "--output",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-water-heat.json",
+      "--manifest",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/H1.manifest.json",
+      "--expected-run-id",
+      "2026122001",
+      "--expected-days",
+      "2",
+      "--expected-upper-area-m2",
+      "100",
+      "--expected-lower-area-m2",
+      "250"
+    ],
+    "start_utc": "2026-12-21T23:08:24.219599+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:24.273958+00:00"
+  },
+  {
+    "label": "control-receiver",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v7.py",
+      "--profile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/inputs/control-receiver/receiver.json",
+      "--receiver-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/inputs/control-receiver",
+      "--receipt",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--hbp-oracle-report",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-hbp.json",
+      "--public-chanwb",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/interchange/chanwb.parquet",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-receiver.json"
+    ],
+    "start_utc": "2026-12-21T23:08:24.274230+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:24.564019+00:00"
+  },
+  {
+    "label": "control-public-sediment",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+      "--receipt",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--receiver-audit",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-receiver.json",
+      "--loss-chn",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/interchange/loss_pw0.chn.parquet",
+      "--expected-rows",
+      "1",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-public-sediment.json"
+    ],
+    "start_utc": "2026-12-21T23:08:24.564442+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:24.849447+00:00"
+  },
+  {
+    "label": "control-all-loss-tables",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v3.py",
+      "--interchange",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/interchange",
+      "--hbp-report",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-hbp.json",
+      "--receiver-audit",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-receiver.json",
+      "--receiver-receipt",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-all-loss-tables.json"
+    ],
+    "start_utc": "2026-12-21T23:08:24.849772+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:25.165470+00:00"
+  },
+  {
+    "label": "signed-comparison",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v7.py",
+      "--profile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/receiver/receiver.json",
+      "--receiver-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/receiver",
+      "--receipt",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--hbp-oracle-report",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event-hbp.json",
+      "--public-chanwb",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/interchange/chanwb.parquet",
+      "--control-chanwb",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/interchange/chanwb.parquet",
+      "--control-audit-report",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control-receiver.json",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/signed-comparison.json"
+    ],
+    "start_utc": "2026-12-21T23:08:25.165788+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-21T23:08:25.475334+00:00"
+  }
+]

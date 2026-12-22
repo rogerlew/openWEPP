@@ -1,0 +1,3 @@
+Command: TMPDIR=/tmp/nwh-refusal CARGO_TARGET_DIR=/workdir/.cache/openwepp/native-watershed-20261221-target tools/dev/develop bash -eu -c 'export TMPDIR=/tmp/nwh-refusal CARGO_TARGET_DIR=/workdir/.cache/openwepp/native-watershed-20261221-target; cargo fmt --all; tools/dev/heavy cargo test -p openwepp-runner --lib refused_pair_hour_excludes_discarded_upper_from_accounted_totals'
+Result: PASS; 1 passed, 0 failed, 398 filtered out; finished 0.00s (wall 12.1s including compilation).
+Note: retained after the fact from the command's direct terminal output; it is not represented as a raw tee log.

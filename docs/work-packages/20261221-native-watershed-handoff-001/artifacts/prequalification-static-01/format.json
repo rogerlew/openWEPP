@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "recorded_after_execution_from_actual_tool_call": true,
+  "scope": "prequalification diagnostic; not terminal acceptance",
+  "exit": 1,
+  "start_utc": "2026-12-21T23:42:12Z",
+  "end_utc": "2026-12-21T23:42:14Z",
+  "before_patch_sha256": "f675c9ff03ce0fd46fce1eece32b588ecd540f330c537128201bcd147c11b16d",
+  "after_patch_sha256": "f675c9ff03ce0fd46fce1eece32b588ecd540f330c537128201bcd147c11b16d",
+  "source_patch_unchanged": true
+}

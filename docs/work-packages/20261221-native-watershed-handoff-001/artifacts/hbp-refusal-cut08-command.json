@@ -1,0 +1,16 @@
+[
+  "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+  "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-refusal-mutations.py",
+  "--source",
+  "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-07/control/output/hillslope-jobs/H1/H1.hbp",
+  "--probe",
+  "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/parser-probe-cut08-01/probe",
+  "--rlib",
+  "/tmp/nwh-target-20261221/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rlib",
+  "--out",
+  "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-refusal-cut08-01",
+  "--build-record",
+  "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/parser-probe-cut08-01/result.json",
+  "--prefix",
+  "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/trusted-private-prefix.hbp"
+]

@@ -1,0 +1,24 @@
+Author: /root/interface_science, science_advisor. Original final response.
+
+Static: The transport freeze diagnostic must not select the erosion frost regime.
+
+hourly_transport.rs:1633–1671 computes:
+- M_post = M_origin + (lambda + dl) * net
+- W_raw = W_start + dl * net
+- freeze = max(W_raw − W_post, 0)
+
+For all-liquid soil, canonical inversion returns W_post=M_post, I_post=0. The two mass expressions have different floating-point associations, so the diagnostic can be positive with exactly zero ice. SC-NATIVEGROUND’s v9 transport operator defines these projected-minus-raw ledgers; v11 explicitly gives all-liquid W′=a. Preserve the existing values and closure checks.
+
+The phase authority is native_ground.rs:4400–4450, soil_phase/soil_inverse. Hourly endpoints alone cannot exclude real intervening freeze/thaw.
+
+Recommended bounded correction:
+1. Retain an exact witness from accepted fine elementary stages for thermal litter/soil and transport soil.
+2. For this warm qualification, require every elementary start/end to be warm and canonical ice exactly zero. Affine H and M make H−Lf*M affine, so warm endpoints certify the intervening Euler piece.
+3. Combine both fine halves; commit witnesses only when that fine proposal is accepted. Coarse, rejected, and localization scratch cannot contribute.
+4. Expose the witness through the existing receipt snapshot. Replace transport-ledger frost selection with this witness; retain snow, carry, endpoint-phase, diagnostic, and closure checks.
+
+Thermal soil mass is fixed (native_ground.rs:5488–5499), but thermal litter mass changes through vapor/rain/drain. Do not generalize a fixed-mass ledger argument to litter.
+
+Ran: Read-only Python inspection of both frozen comparison days found thermal soil melt/freeze exactly zero. Transport phase diagnostics reach 1.4210854715202004e-14 kg/m². Day-one retained temperatures are at least 279.413 K. These observations support the diagnosis but do not replace the missing accepted-stage witness.
+
+Acceptance requires independent review and tests distinguishing warm cancellation, genuine intermediate ice, and rejected-trial contamination. No epsilon, clamp, input change, or diagnostic rewrite is warranted.

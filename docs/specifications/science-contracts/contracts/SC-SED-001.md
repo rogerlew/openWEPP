@@ -4,7 +4,7 @@ title: Hillslope Erosion Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 64
+contract_version: 65
 producer_scope:
   - Hillslope sediment continuity, detachment/deposition, and transport-capacity surfaces
   - Event erosion boundary payloads consumed by routing/channel domains
@@ -787,7 +787,7 @@ Current legacy erosion inputs are unchanged and no activation is authorized.
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
-| `SED-NATIVE-V64` | joint authority package | `active` | `flagged-binding-addition` | `INV-SED-018` | dual review | `c_j` fraction, `h_j m`, `CK` fraction; caller supplies supported WEPP height meaning. |
+| `SED-NATIVE-V64` | joint authority package | `active` | `maps-to-existing-INV` | `INV-SED-018` | dual review | `c_j` fraction, `h_j m`, `CK` fraction; caller supplies supported WEPP height meaning. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
@@ -812,10 +812,40 @@ Current legacy erosion inputs are unchanged and no activation is authorized.
 | GAP-SED-008 | Uniform per-event class-fraction timing (ADR-0036 D2, E.2): the per-class resolution of the serialized hourly sediment mass `S_h` applies the event-level class fractions (`frcflw`, GAP-SED-007 basis) uniformly across the event's hours. NARROWED (E.4): each hour quantum now exits with its OWN enriched composition and the day-level published fractions are the export-mass-weighted blend across quanta — the within-event class dynamics exist in the solver. What remains open is only the INTERCHANGE surface: the serialized hourly `S_h` stays total-mass (no per-class-hourly channel), so hour-resolved class-composition consumers still see the day-level blend; the per-class-hourly channel remains a future additive interchange extension. | Hour-resolved class-composition consumers must not treat the uniform split as enriched timing; hour-resolved total mass (`S_h`) and event-level class mass are unaffected. Superseded with E.4. | open | `[DIRECT][Static]` |
 | GAP-SED-009 | Absolute erosion magnitude (E.5 adjudication, 2026-07-05): the single-OFE p61 instrument over-detaches ~6× against legacy delivery at MATCHED per-event, per-width cut-points, and the p102 2-OFE instrument corroborates the same ~4–6× class at OUTLET-AGGREGATE detachment scope (order-of-magnitude evidence only — pass rows are outlet-scoped, so a per-day chain-export delivery comparison does not yet exist), ATTRIBUTED to the erosion ground-cover pathway — the erosion daily covers consume only the mass-derived residue-partition cover, while forest no-decomp ICs declare high `inrcov`/`rilcov` with near-zero seeded residue mass (legacy holds the declared covers; the declared authority already reaches the WB16 friction path and the frost depth seeding, but not the erosion cover operands). NOT water-driven (p102 50-year runoff volume within ~1% of legacy) and NOT structural (all E.1–E.4 conservation closures hold). | RE-JUDGED (2026-07-05, WP `20260705-erosion-ground-cover-authority-defect-closure-001`): the cover pathway is CLOSED (`SC-RESIDUE-001#INV-RESIDUE-020` — pools seeded from the declared IC covers per `init1.for`, covers re-derived daily per `covcal.for`; legacy resolved as recomputed-from-pools). Post-fix: p61 dominant event 3.97 vs legacy 4.2 kg/m (within ~6%, from ~6× over, consistent with the 0.73× water cut); p102 outlet detachment 17.4 vs legacy ~19.4 kg/m/yr (from ~84). Residual gap scope: within-band deviations ride the water judgment; the small-event divergence RE-ATTRIBUTED — the day gate is legacy-exact (0.010 m / 2.78e-6 m/s AND-semantics, `contin.for:970-973`) and the divergence is the WB16 `peakro` operand on trace events (water-side Investigation flag, bounded). Full record: the closure artifact in the 20260705 WP. | closed | `[DIRECT][Static] + [Ran]` |
 
+## Revision 65: native V4 hourly Wave-1 boundary
+
+For the opt-in `native_watershed_erosion_handoff_v1` only, the existing Wave-1
+solver is the sole sediment producer. Its static seed is constructed from the
+digest-bound parsed soil/slope/management authority and the actual native
+surface-layer field-capacity theta (`thetfc`), while its daily cover, root,
+residue, rain/excess, frost, and hourly terminal-water operands are read from
+the committed native V4 custody. No scalar sediment, particle, cover, or
+hydrograph substitute is admitted. `[DIRECT][Static] + [INFERENCE][Static]`
+
+For hour `h` and lane `i`, let `V_i,h` be actual terminal
+`WB14_i,h + TopSaturation_i,h` volume. Then
+`q_runoff=V_i,h/A_i`, `peakro=q_runoff/3600 s`, `effdrn=3600 s`, and with the
+required equal width `W=A_i/L_i`, `qout_i,h=V_i,h/(W*3600 s)`. The solver's
+exported hourly mass `S_i,h` gives `qsout_i,h=S_i,h/(W*3600 s)`. Upper is
+solved before lower for every h; lower receives only the upper surface qout,
+qsout, exit fractions, and that quantum's final coefficient sets. The existing
+V4 Lateral water receipt remains in the receiver's WB14 hydraulic supply and
+is excluded from sediment qin and rainfall-excess/interrill intensity. This is
+the baseline `watbal.for`/`xinflo.for` separation, not a new mixing model.
+
+`INV-SED-019`: native handoff validates nonnegative finite V/S, each geometry
+identity, upper-to-lower hour identity, and `sum_h S_exit = tdet - tdep` on the
+chain aggregate. It serializes the lower exit `V_h`/`S_h`, never an upper or
+internal flow. Missing upstream coefficients/fractions on a positive qin,
+material mismatch, or carry loss is typed failure. Snow/ice, active disturbance,
+and non-equal-width pairs are out of this profile and reject.
+`[DIRECT][Static] + [INFERENCE][Static]`
+
 ## Revision History
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-21` | `65` | `Codex` | Static native V4 Wave-1 handoff authority: digest-bound soil/slope/management seed, actual committed native daily operands, equal-width hour equations, upper-to-lower surface-only sediment handoff, and chain closure. |
 | `2026-12-08` | `64` | `Codex` | Bounded native nonlinear class-wise WEPP canopy-response CK authority; no activation. |
 | `2026-08-09` | `63` | `Codex` | QA correction: made `TOL-SED-009` the dimensionally valid absolute `1.001e-9 s` threshold enforced by the active erosion guard, replacing the prior seconds-squared relative expression. |
 | `2026-08-09` | `62` | `Codex` | Review correction: added the seconds-dimensional `TOL-SED-009` custody check for rectangular-equivalent duration and removed the erroneous reuse of sediment mass-flux tolerance `TOL-SED-001`. |

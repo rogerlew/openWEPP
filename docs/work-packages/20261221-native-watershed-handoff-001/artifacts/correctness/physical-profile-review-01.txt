@@ -1,0 +1,26 @@
+Static: inspected pinned `trnlos.for`, `wshirs.for`, `wshchr.for`, current channel parser/runtime, Wave-1 rainfall/excess assembly, and frozen arm construction. Ran: no workflows.
+
+Findings:
+
+1. High — current unconditional `channel_loss_m3 = 0` cannot satisfy this decision. The proposed impermeable experimental mode is physically legitimate only as a new typed, closed specialization of `trnlos`, with explicit branch identity and provenance. It must not become a fallback for absent natural-channel transmission operands.
+
+2. Medium — “zero atmospheric flux” must bind primitive operands, not only their net. Require channel-local `p = plaint = resint = 0`, plus zero snowmelt and irrigation. With `p=0` but nonzero interception, `fhat` becomes negative and can enter the `potinf=0` Case-IV division branch.
+
+3. Medium — the wet-lower versus qualified dry-lower comparison is not a handoff/no-handoff experiment because lower initial wetness differs and both routes retain V4 handoff. It is a valid protected state-response control, but deltas cannot be attributed solely to handoff presence. Handoff acceptance requires direct operand and custody reconstruction.
+
+4. Medium — the rain-excluded arm does not authorize general mixed local-rain/runon execution. Current `wb14_hourly_excess_m` stores terminal WB14 runoff, which can include routed supply and lacks source apportionment. Lower local rain exactly zero makes interrill intensity and detachment supply zero while preserving runon-driven rill flow/deposition; any positive local rain must remain out of scope until a true local-excess producer exists.
+
+The impermeable boundary itself is source-consistent: finite `timinf`, `xks=+0`, finite `xsm>0`, `depr=+0`, zero local atmospheric operands, and positive channel geometry give `tstar=potinf=rtrans=0`; positive runon becomes `runoff=runon/A`, while zero runon remains nonsingular. Exact zero may be emitted as the algebraically derived specialization, not via a generic residual clamp.
+
+`chnk=0` is independently valid as parsed channel erodibility and can represent rigid lining/no detachment. It must never alias hydraulic `xks`; incoming sediment transport and deposition remain active.
+
+Missing derived tests:
+
+- Positive and zero runon through the impermeable mode.
+- Every nonzero atmospheric operand, `xks>0`, invalid `xsm`, `depr>0`, invalid geometry/duration, missing or foreign mode.
+- Independent mutation of `chnk` and `xks`.
+- Positive WB14/TopSaturation output with zero lower rain proving zero interrill supply but active rill/deposition.
+- TopSaturation, upstream surface, and lateral misclassified as rainfall/excess.
+- Frozen predicates before native erosion measurement.
+
+Verdict: no blocker to these contract-first bounded scope decisions if the stated guards and labels are adopted. This is not runtime approval; full package HOLD and the six original findings remain.

@@ -1,0 +1,144 @@
+Independent correctness review — proposed HBP major-1/minor-2 native profile
+2026-12-21T17:55Z
+
+Scope and evidence
+
+Static: reviewed `artifacts/native-hbp-layout-advice.txt`, current
+SC-INFILE-HBP-001, `hbp-file.spec.md`, the schema-1 writer in
+`crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs`, the
+publication adapter in `04_direct_publication.rs`, and the HBP parser layout,
+payload and public types. The recorded external HBP authority paths were not
+available, consistent with the adviser's stated evidence limit. Ran: no tests
+or workflows. This is pre-contract design review, not runtime approval.
+
+Findings required before contract authoring/activation
+
+1. HIGH — the native context is not actually specified. The advice refers to
+a “previously proposed closed native context”, but no field grammar exists in
+the retained artifact or current contracts. Define its exact versioned schema:
+run/hillslope/descriptor and supplied-V4 digests; ordered upper/lower Binding
+objects; per-lane soil, slope and management identities/digests; terminal lane
+and terminal receiver identity; local area/length/width/layer counts; expected
+first DayIdentity and exact record/day count or exact ordered expected dates;
+groundwater-reservoir enum; and profile version. Define the string's canonical
+byte serialization (including field order, escaping, Unicode policy and no
+unknown fields), the byte domain hashed by the context digest, maximum length,
+and duplicate-field rejection. Without an expected chronology in this trusted
+context, “complete dates/no gaps” cannot distinguish a valid two-record prefix
+from a truncated history.
+
+2. HIGH — all existing header slots need conditional minor-2 semantics and a
+trusted anchor, not merely nonzero values. For `(major=1,minor=2,profile=1)`,
+name and define both 32-byte fields and all four strings currently consumed by
+the parser (producer, source, creation/time, unit-system slot), including
+SHA-256 byte order and exact source bytes. Specify where the creation receipt
+originates and how it is persisted so retry does not silently mint different
+provenance. Because descriptor/context digests stored inside the same file are
+only self-consistency checks, run-level authentication must compare them to
+trusted descriptor/supplied/composite-checkpoint custody supplied outside the
+HBP. Define the exact bytes behind each per-day `native_pair_sha256` and
+`erosion_day_sha256`, avoiding any circular inclusion of the HBP prefix.
+Header/context/payload digest disagreement must be typed failure.
+
+3. HIGH — terminal surface and lateral lineage is underspecified. Bind
+`hourly_surface_volume_m3` to the actual lower/exit OFE terminal
+`WB14+TopSaturation` external surface egress, once, on the lower binding area.
+Bind `hourly_lateral_volume_m3` to the actual lower/exit OFE terminal lateral
+external egress and its named watershed/channel receiver. Explicitly exclude
+the upper-to-lower internal lateral transfer, upper surface handoff, deep-soil
+loss, groundwater baseflow/deep seepage, and any residual-derived quantity.
+The terminal receiver identity must be in the context and agree with retained
+receipt custody. Require finite nonnegative per-hour values and ordered hour
+identity, with each daily total reconstructed by the same ordered 24-hour sum.
+
+4. HIGH — the advised zero-carrier sediment rejection conflicts with
+SC-SED-001 INV-SED-016(g). Minor-2 must faithfully encode a canonical
+inflow-only exit day as `surface_volume=peak=duration=0`, all class
+concentrations exactly positive-zero, while retaining positive `S_h`, D/P and
+the actual exiting class fractions. Event kind remains water-only. If a future
+package narrows that producer regime, it must be an explicit upstream
+SC-NATIVEPARAM admission restriction, never an HBP rule and never mass loss.
+Principal accepted this correction during review.
+
+5. HIGH — sediment/class closure needs exact conditional rules and tolerances.
+The hourly exit mass sum is the scalar export authority and must close to
+chain-aggregated `D-P`; D and P remain independently nonnegative actual totals,
+including dry-terminal `D=P>0, export=0`. With positive terminal surface
+volume, require `C_i*V = fraction_i*sum(S_h)` per terminal class and sum over
+classes, under named tolerances; with zero local volume/peak, INV-SED-016(g)
+supersedes concentration reconstruction as described above. Fractions are
+unit-sum within TOL-SED-005 when export exists and exactly positive-zero when
+it does not. Header particle diameters and payload class order must come from
+the actual terminal OFE's five-class seed; do not require a global/same-soil
+override when OFE sources differ. Name the f64 ordered-sum/closure tolerances
+rather than saying totals are simply “equal”.
+
+6. HIGH — disabled groundwater must remain a typed state through the real
+consumer. A context string alone is insufficient if existing latest-event or
+watershed APIs subsequently fabricate numeric `gwbfv/gwdsv=0`. The native day
+has no groundwater fields; the parser/history model must expose
+`GroundwaterReservoir::Disabled` (or an equivalent closed enum), keep generated
+Qb/Qs operands absent, and prohibit lateral/deep-loss aliases. Any compatibility
+consumer requiring numeric legacy fields must reject the native profile unless
+it explicitly consumes the typed disabled branch. This is required by
+SC-GWBASEFLOW-001 INV-001/008, which distinguishes disabled from true generated
+zero.
+
+7. HIGH — the state registry wire is incomplete until numeric unit tags and
+deterministic ordering are frozen. Assign non-colliding u16 values and names for
+kg/m2, J/m2, metres, days and ifrost-enum; define exact registry labels,
+`dims_kind`, rank and dimensions for IDs 1000-1007. Require registry and payload
+membership exactly once and in one canonical order. All values are f64 only if
+that choice is explicit; ifrost must be exact positive-zero for this qualified
+unfrozen profile (not NaN, -0.0, fractional or another integer). Mass, rfcum,
+daydis and rill width are finite/nonnegative; enthalpy is finite/signed; soil
+lane/layer ordering is upper then lower and native top-to-bottom, with both
+actual layer counts equal to `max_layers`. Snapshot comparison to external
+native-pair/erosion custody belongs to authenticated run-level validation, not
+parser self-consistency alone.
+
+8. MEDIUM — validation ownership and typed failures are not allocated. Amend
+SC-INFILE-HBP-001 and the file spec with separate writer, parser-local, and
+run-level gates: parser-local owns exact layout/profile/minor, cursor, CRC,
+finite/domain, registry and internal directory/payload/context agreement;
+writer owns actual-source extraction and water/sediment arithmetic; run-level
+owns trusted digest/source/snapshot agreement, expected two-day chronology and
+consumer custody. Add error codes for unsupported process profile, malformed
+native context, digest/identity mismatch, native physical closure, native
+registry/snapshot mismatch and legacy-API profile refusal. Do not overload
+“truncated payload” for all of these.
+
+Accepted design points
+
+- A profile-specific schema-1 minor-2 body is preferable to appending after
+  six unidentified legacy integers. No legacy/external reader forward-
+  compatibility claim is made; older bounded-minor readers must reject it.
+- Raise only major-1 supported minor to 2; major-2 remains <=1. Require the
+  triple `(major=1, minor=2, process_profile=1)` and payload minor exactly 2.
+- Minor-0/1 header, metadata, registry, payload and parser behavior remain
+  byte/behavior identical and receive mutation fixtures.
+- f64 SI fields for the native body avoid scaled-i64 loss. Surface and lateral
+  remain separate; `simulation_mode=1` is physical mode, not the profile key.
+- A uniform body for kinds 0/1/2 correctly retains dry-day state and sediment
+  accounting. Kind 2 is positive surface, kind 1 zero surface plus positive
+  lateral, and kind 0 neither; none may cause sediment/state elision.
+- History APIs returning ordered `HbpDayRecord::{Legacy,Native}` are required.
+  Existing latest-only APIs must reject native files unless they expose the
+  complete native history/lateral/disabled-groundwater semantics.
+
+Residual evidence/tests required after canonical amendment
+
+Contract tests must mutate every version/profile/context/header digest,
+terminal receiver, surface/lateral alias, hour order/count, total/peak/duration,
+sediment closure, zero-carrier INV-SED-016(g) case, dry `D=P>0` case,
+terminal-class ordering, registry unit/dimension/value, disabled-groundwater
+and chronology guard. Retain byte-identical minor-0/1 writer fixtures and
+unchanged legacy parser/latest behavior. Runtime approval additionally needs
+actual two-day native writer/parser/watershed integration and independent
+reconstruction; this design review supplies none.
+
+Verdict
+
+The major-1/minor-2 profile direction is viable, but the eight findings above
+block canonical authoring as a complete wire/physical contract. No production
+or contract activation is approved by this review.

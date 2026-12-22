@@ -1,0 +1,25 @@
+Static fix verification by /root/correctness, transcribed by root from original response.
+Frozen patch 06a2aca2…18f0da7; reviewed files match source.json. No build or workflow run by reviewer.
+
+1. HIGH — Execution receipt does not bind the actual HBP bytes.
+openwepp-cli-watershed.rs:810 records only hbp_path; it omits the validated HBP SHA-256 required by receiver-source advice. It is published using overwrite-capable fs::write at815 rather than atomic/create-only custody. Worker-manifest comparison correctly authenticates inventory bytes, but binding is absent from terminal execution receipt.
+
+2. HIGH — Missing native transmission authority remains fail-open.
+hourly.rs:103 ends in .unwrap_or(0.0). Kernel has no explicit native-mode discriminator, so absence of NativeImpermeableReceiverDay silently aliases legacy zero-loss path. Missing native authority must fail.
+
+3. HIGH — Symbolic transmission receipt is incomplete and not causally applied.
+NativeImpermeableTransmissionReceipt retains only loss/residual at hourly.rs:3. It drops profile/channel/date, external volume, tstar, potinf, avwat, pre-routing runoff, and is not retained in routed state or JSON. Daily outlet closure at129 receives unadjusted physical inflow rather than V-receipt.loss. Admitted result is exact zero so output unchanged, but named branch neither proves nor controls routed volume.
+
+4. HIGH — Frozen receiver source semantics remain under-guarded.
+openwepp-cli-watershed.rs:683 checks only terminal length/width/slope. It does not enforce prescribed ishape=2, chnk=0, chnedm=chneds=0, roughness/control fields, or bed area. channel_bed_area_m2 validated but discarded; start_utc/end_utc_exclusive/source_digests unused. Self-consistent profile/source mutation could enable erodible/incompatible physics while updating its digest.
+
+5. MEDIUM — Chronology publication still leaves water_year=1.
+Lines767–775 set year/simulation year/day index/Julian/month/day but not default water year from network_frame.rs:492. Both1990 days publish incorrect water-year identity.
+
+6. MEDIUM — Closed source-map admission permits extra entries.
+openwepp-cli-watershed.rs:1543 requires six expected files but never profile.sources.len()==6. deny_unknown_fields does not close map keys.
+
+Cleared prior findings: native inventory directly selects complete-history parser and verifies worker manifest against same bytes at watershed_supervisor.rs:562; profile/HBP run/descriptor/profilehash/receiverIDs/dates/area joined; sign-aware positive zero; configured/discovered GW rejected and actual cbase/disabled GW rechecked; all chronology except wateryear populated; transmission physical input includes surface/lateral and excludes initial storage; terminal spatial KW state retained.
+
+Residual: no focused negatives for missing authority, receipt/HBP mutation, incompatible material controls, extra source keys or wateryear. Complete SC-ROUTE guard/binding/vector amendment open. Full receiver workflow, control refusal, composite restart, phase-witness negatives and package acceptance outstanding.
+Verdict: prior blockers substantially reduced; cut02 blocked on custody/fail-open/source semantics.

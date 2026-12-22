@@ -1,0 +1,8 @@
+{
+  "directory": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/hbp-stable-02",
+  "binaries": {
+    "openwepp-cli-hill": "9da2529cd84e5c60dd890f65f7fa806a6ff66334378a584985d73cde62d64d9e",
+    "open_wepp_runner": "5d8bd612ca71bf79a5221a1b105ca18c5cbc605fc6558120b37f7938ec72014f",
+    "openwepp-cli-watershed": "c5b02639d0a612efb975c92a8f2a50d12c188e32a3105f2ea759767f46ab359a"
+  }
+}

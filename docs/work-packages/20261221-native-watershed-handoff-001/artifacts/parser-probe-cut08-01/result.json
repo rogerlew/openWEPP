@@ -1,0 +1,41 @@
+{
+  "argv": [
+    "tools/dev/heavy",
+    "rustc",
+    "--edition=2024",
+    "-C",
+    "lto=thin",
+    "-C",
+    "opt-level=3",
+    "--crate-name",
+    "native_production_probe",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-parser-probe.rs",
+    "-L",
+    "dependency=/tmp/nwh-target-20261221/release/deps",
+    "--extern",
+    "openwepp_input_contract=/tmp/nwh-target-20261221/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rlib",
+    "-o",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/parser-probe-cut08-01/probe"
+  ],
+  "inputs_before": {
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-parser-probe.rs": "d65bcfef41fc18cc7ee97b0bf9d5b606edb78ee885b162c840e03774dc623be5",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/build-record.json": "fd2397e1ffdfcd4e08ddf099a2f0bae30b7fdd9722ce852c8accbebebcec5066",
+    "/tmp/nwh-target-20261221/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rlib": "1394fee328958ae7d540cb07b05038495819064fc63ea7f65525122afa6dbdea",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/build-production-probe.py": "b5f852ffcd2175999c645555b34c037e537667998f6debe1d6a80198484a6531"
+  },
+  "source_sha256": "d65bcfef41fc18cc7ee97b0bf9d5b606edb78ee885b162c840e03774dc623be5",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 21.1.8\n",
+  "start_utc": "2026-12-21T23:06:32.731412+00:00",
+  "exit": 0,
+  "wall_seconds": 2.571967165975366,
+  "end_utc": "2026-12-21T23:06:35.303668+00:00",
+  "inputs_after": {
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-parser-probe.rs": "d65bcfef41fc18cc7ee97b0bf9d5b606edb78ee885b162c840e03774dc623be5",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/build-record.json": "fd2397e1ffdfcd4e08ddf099a2f0bae30b7fdd9722ce852c8accbebebcec5066",
+    "/tmp/nwh-target-20261221/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rlib": "1394fee328958ae7d540cb07b05038495819064fc63ea7f65525122afa6dbdea",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/build-production-probe.py": "b5f852ffcd2175999c645555b34c037e537667998f6debe1d6a80198484a6531"
+  },
+  "inputs_unchanged": true,
+  "output_sha256": "7aa95b952f6aa5a6bd6aad1ec6fb069cc1ae746008be8869f26c9fe791c338f9",
+  "output_path": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/parser-probe-cut08-01/probe"
+}

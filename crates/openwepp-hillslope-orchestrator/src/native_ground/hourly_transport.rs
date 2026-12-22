@@ -31,6 +31,8 @@ pub(crate) struct HourlySoilTransportReport {
     /// Fine-path gross conversions; never inferred from endpoint net phase.
     pub soil_melt: Vec<AreaMass>,
     pub soil_freeze: Vec<AreaMass>,
+    /// AND-reduced accepted-fine-stage warm/zero-ice certificate.
+    pub warm_zero_ice_witness: bool,
     pub closure: HourlySoilTransportClosure,
 }
 
@@ -81,6 +83,7 @@ struct EulerResult {
     edge_energy: Vec<f64>,
     melt: Vec<f64>,
     freeze: Vec<f64>,
+    warm_zero_ice_witness: bool,
 }
 
 /// v11 keeps finite candidate excursions separate from hard arithmetic and
@@ -230,6 +233,7 @@ pub(crate) fn advance_hourly_soil_transport(
             accepted_lambda_steps: 0,
             soil_melt: vec![mass(0.0)?; pre.soil.len()],
             soil_freeze: vec![mass(0.0)?; pre.soil.len()],
+            warm_zero_ice_witness: transport_warm_zero_ice_piece(pre, pre, parameters)?,
             closure: HourlySoilTransportClosure {
                 layer_mass_residuals: vec![0.0; pre.soil.len()],
                 layer_energy_residuals: vec![0.0; pre.soil.len()],
@@ -251,6 +255,7 @@ pub(crate) fn advance_hourly_soil_transport(
     let mut melt = vec![0.0; pre.soil.len()];
     let mut freeze = vec![0.0; pre.soil.len()];
     let mut accepted = 0;
+    let mut warm_zero_ice_witness = true;
     let mut rejected = 0_u8;
     while lambda < 1.0 {
         if let Some(evidence) = boundary_at_admitted_endpoint(&state, parameters, &edges, &rates)? {
@@ -301,9 +306,12 @@ pub(crate) fn advance_hourly_soil_transport(
         {
             return Err(NativeGroundError::Unsupported("hourly transport boundary"));
         }
-        let (end, fine_energy, step_melt, step_freeze) = match (coarse, fine) {
-            (TransportStageOutcome::Complete(coarse), TransportStageOutcome::Complete(fine))
-                if lte_ok(
+        let (end, fine_energy, step_melt, step_freeze, step_warm_zero_ice_witness) =
+            match (coarse, fine) {
+                (
+                    TransportStageOutcome::Complete(coarse),
+                    TransportStageOutcome::Complete(fine),
+                ) if lte_ok(
                     &coarse,
                     &fine.state,
                     &fine.edge_energy,
@@ -311,96 +319,107 @@ pub(crate) fn advance_hourly_soil_transport(
                     parameters,
                     profile,
                 )? =>
-            {
-                (fine.state, fine.edge_energy, fine.melt, fine.freeze)
-            }
-            (coarse, _fine) => {
-                // Coarse is scratch only.  A boundary in either fine half is
-                // localized by immutable replay before this component reports
-                // that no continuation branch is owned here.
-                // A later hard guard has priority, but `observed` is deliberately
-                // materialized before it: no soft crossing is erased while all
-                // owner arithmetic is being evaluated.
-                if !observed.is_empty() {
-                    // One global bracket is the only admissible chronology
-                    // certificate: only a complete replay advances its left
-                    // endpoint, and the right witness is refreshed at every
-                    // rejected replay.  Do not localize later owners through
-                    // an earlier invalid state.
-                    let bracket = localize_boundary(
-                        pre, &state, lambda, parameters, &edges, &rates, support,
-                    )?;
-                    let right = replay_fine(
-                        pre,
-                        &state,
-                        lambda,
-                        parameters,
-                        &edges,
-                        &rates,
-                        bracket.right,
-                    );
-                    let evidence = fine_boundary_only(&coarse, &right);
-                    if let Some(error) = hard_guard_from_outcomes([&right]) {
-                        return Err(error);
-                    }
-                    if evidence
-                        .iter()
-                        .any(|e| e.kind == BoundaryEvidenceKind::AdmittedOutward)
-                    {
-                        return Err(NativeGroundError::Unsupported("hourly transport boundary"));
-                    }
-                    let evidence = evidence.first().ok_or(NativeGroundError::Numerical(
-                        "hourly transport boundary evidence",
-                    ))?;
-                    debug_assert!(
-                        evidence.admitted_stage_start.is_finite()
-                            && evidence.fine_offset.is_finite()
-                            && evidence.fine_offset >= 0.0
-                    );
-                    if let Some(prefix) = &evidence.completed_prefix {
-                        debug_assert_eq!(prefix.state.soil.len(), pre.soil.len());
-                        debug_assert_eq!(prefix.edge_energy.len(), edges.len());
-                        debug_assert_eq!(prefix.melt.len(), pre.soil.len());
-                        debug_assert_eq!(prefix.freeze.len(), pre.soil.len());
-                    }
-                    let left = replay_fine(
-                        pre,
-                        &state,
-                        lambda,
-                        parameters,
-                        &edges,
-                        &rates,
-                        bracket.left,
-                    );
-                    if let TransportStageOutcome::Complete(left) = left {
-                        if let Some(endpoint) =
-                            boundary_at_admitted_endpoint(&left.state, parameters, &edges, &rates)?
+                {
+                    (
+                        fine.state,
+                        fine.edge_energy,
+                        fine.melt,
+                        fine.freeze,
+                        fine.warm_zero_ice_witness,
+                    )
+                }
+                (coarse, _fine) => {
+                    // Coarse is scratch only.  A boundary in either fine half is
+                    // localized by immutable replay before this component reports
+                    // that no continuation branch is owned here.
+                    // A later hard guard has priority, but `observed` is deliberately
+                    // materialized before it: no soft crossing is erased while all
+                    // owner arithmetic is being evaluated.
+                    if !observed.is_empty() {
+                        // One global bracket is the only admissible chronology
+                        // certificate: only a complete replay advances its left
+                        // endpoint, and the right witness is refreshed at every
+                        // rejected replay.  Do not localize later owners through
+                        // an earlier invalid state.
+                        let bracket = localize_boundary(
+                            pre, &state, lambda, parameters, &edges, &rates, support,
+                        )?;
+                        let right = replay_fine(
+                            pre,
+                            &state,
+                            lambda,
+                            parameters,
+                            &edges,
+                            &rates,
+                            bracket.right,
+                        );
+                        let evidence = fine_boundary_only(&coarse, &right);
+                        if let Some(error) = hard_guard_from_outcomes([&right]) {
+                            return Err(error);
+                        }
+                        if evidence
+                            .iter()
+                            .any(|e| e.kind == BoundaryEvidenceKind::AdmittedOutward)
                         {
-                            if endpoint.layer == evidence.layer
-                                && matches_boundary(endpoint.boundary, evidence.boundary)
-                                && endpoint.signed_tendency != 0.0
-                            {
-                                return Err(NativeGroundError::Unsupported(
-                                    "hourly transport boundary",
-                                ));
+                            return Err(NativeGroundError::Unsupported(
+                                "hourly transport boundary",
+                            ));
+                        }
+                        let evidence = evidence.first().ok_or(NativeGroundError::Numerical(
+                            "hourly transport boundary evidence",
+                        ))?;
+                        debug_assert!(
+                            evidence.admitted_stage_start.is_finite()
+                                && evidence.fine_offset.is_finite()
+                                && evidence.fine_offset >= 0.0
+                        );
+                        if let Some(prefix) = &evidence.completed_prefix {
+                            debug_assert_eq!(prefix.state.soil.len(), pre.soil.len());
+                            debug_assert_eq!(prefix.edge_energy.len(), edges.len());
+                            debug_assert_eq!(prefix.melt.len(), pre.soil.len());
+                            debug_assert_eq!(prefix.freeze.len(), pre.soil.len());
+                        }
+                        let left = replay_fine(
+                            pre,
+                            &state,
+                            lambda,
+                            parameters,
+                            &edges,
+                            &rates,
+                            bracket.left,
+                        );
+                        if let TransportStageOutcome::Complete(left) = left {
+                            if let Some(endpoint) = boundary_at_admitted_endpoint(
+                                &left.state,
+                                parameters,
+                                &edges,
+                                &rates,
+                            )? {
+                                if endpoint.layer == evidence.layer
+                                    && matches_boundary(endpoint.boundary, evidence.boundary)
+                                    && endpoint.signed_tendency != 0.0
+                                {
+                                    return Err(NativeGroundError::Unsupported(
+                                        "hourly transport boundary",
+                                    ));
+                                }
                             }
                         }
+                        return Err(NativeGroundError::Numerical(
+                            "hourly transport boundary localization",
+                        ));
                     }
-                    return Err(NativeGroundError::Numerical(
-                        "hourly transport boundary localization",
-                    ));
+                    let _ = coarse;
+                    rejected += 1;
+                    support *= 0.5;
+                    if rejected >= 64 {
+                        return Err(NativeGroundError::Numerical(
+                            "hourly transport LTE exhaustion",
+                        ));
+                    }
+                    continue;
                 }
-                let _ = coarse;
-                rejected += 1;
-                support *= 0.5;
-                if rejected >= 64 {
-                    return Err(NativeGroundError::Numerical(
-                        "hourly transport LTE exhaustion",
-                    ));
-                }
-                continue;
-            }
-        };
+            };
         for (total, increment) in receipts.iter_mut().zip(fine_energy) {
             *total += increment;
         }
@@ -410,6 +429,7 @@ pub(crate) fn advance_hourly_soil_transport(
         for (total, increment) in freeze.iter_mut().zip(step_freeze) {
             *total += increment;
         }
+        warm_zero_ice_witness &= step_warm_zero_ice_witness;
         state = end;
         lambda += support;
         support = (support * 2.0).min(profile.proposal_cap_s / NATIVE_HOURLY_SUPPORT_S);
@@ -452,8 +472,38 @@ pub(crate) fn advance_hourly_soil_transport(
             .into_iter()
             .map(mass)
             .collect::<Result<Vec<_>, _>>()?,
+        warm_zero_ice_witness,
         closure,
     })
+}
+
+fn transport_warm_zero_ice_piece(
+    start: &NativeGroundState,
+    end: &NativeGroundState,
+    parameters: &NativeGroundParameters,
+) -> Result<bool, NativeGroundError> {
+    for (index, (before, after)) in start.soil.iter().zip(&end.soil).enumerate() {
+        let (_, before_ice, _) = soil_phase(
+            before.temperature.as_kelvin(),
+            before.total_water.as_kg_m2(),
+            parameters,
+            index,
+        )?;
+        let (_, after_ice, _) = soil_phase(
+            after.temperature.as_kelvin(),
+            after.total_water.as_kg_m2(),
+            parameters,
+            index,
+        )?;
+        if before_ice != 0.0
+            || after_ice != 0.0
+            || before.temperature.as_kelvin() < TF
+            || after.temperature.as_kelvin() < TF
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// Applies the canonical hourly transport closure acceptance predicate.
@@ -579,6 +629,8 @@ fn replay_fine(
                                 .zip(second.freeze)
                                 .map(|(a, b)| a + b)
                                 .collect(),
+                            warm_zero_ice_witness: first.warm_zero_ice_witness
+                                && second.warm_zero_ice_witness,
                         })
                     }
                     other => attach_fine_prefix(other, &first, half),
@@ -1677,11 +1729,13 @@ fn euler_stage(
         ));
     }
     post.validate(p)?;
+    let warm_zero_ice_witness = transport_warm_zero_ice_piece(state, &post, p)?;
     Ok(EulerResult {
         state: post,
         edge_energy: edge_h,
         melt,
         freeze,
+        warm_zero_ice_witness,
     })
 }
 
@@ -3673,6 +3727,7 @@ mod tests {
             edge_energy: vec![100.0],
             melt: vec![0.0; 2],
             freeze: vec![0.0; 2],
+            warm_zero_ice_witness: true,
         };
         let profile = NativeGroundNumericalProfile::practical();
         assert!(!lte_ok(&coarse, &fine, &[110.0], &[0.0], &p, profile).expect("fresh receipt"));
@@ -3683,6 +3738,44 @@ mod tests {
             lte_ok(&coarse, &fine, &[f64::MAX], &[f64::MAX], &p, profile),
             Err(NativeGroundError::Numerical("hourly cumulative energy"))
         ));
+    }
+
+    #[test]
+    fn transport_warm_zero_ice_witness_uses_phase_not_gross_ledgers() {
+        let p = parameters();
+        let warm = state([280.0, 280.0], [20.0, 20.0]);
+        assert!(transport_warm_zero_ice_piece(&warm, &warm, &p).expect("warm prestate"));
+
+        // Empty transport owns no synthetic truth: it certifies the actual
+        // prestate and leaves its diagnostic ledgers/closure byte-for-byte
+        // canonical zeroes.
+        let empty = advance_hourly_soil_transport(
+            &warm,
+            &p,
+            NativeGroundNumericalProfile::practical(),
+            &HourlySoilTransportPlan { edges: Vec::new() },
+        )
+        .expect("empty transport");
+        assert!(empty.warm_zero_ice_witness);
+        assert!(empty.soil_melt.iter().all(|value| value.as_kg_m2() == 0.0));
+        assert!(
+            empty
+                .soil_freeze
+                .iter()
+                .all(|value| value.as_kg_m2() == 0.0)
+        );
+        assert_eq!(empty.closure.mass_residual.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(empty.closure.energy_residual.to_bits(), 0.0_f64.to_bits());
+
+        let cold = state([TF - 1.0, 280.0], [20.0, 20.0]);
+        let cold_empty = advance_hourly_soil_transport(
+            &cold,
+            &p,
+            NativeGroundNumericalProfile::practical(),
+            &HourlySoilTransportPlan { edges: Vec::new() },
+        )
+        .expect("cold empty transport remains physically valid");
+        assert!(!cold_empty.warm_zero_ice_witness);
     }
 
     #[test]

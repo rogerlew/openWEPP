@@ -1,0 +1,19 @@
+{
+  "binaries": {
+    "openwepp-cli-hill": {
+      "path": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-03/openwepp-cli-hill",
+      "sha256": "be2bd455c8ab7f5fa73358a16c8dc1bbd0d9297a30ed0df8ffbdb5d258ea1b53"
+    },
+    "open_wepp_runner": {
+      "path": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-03/open_wepp_runner",
+      "sha256": "f08d3802c0bf9da856e3ac37057abb410fee24d3727af0adbc54205ebcac6b4d"
+    },
+    "openwepp-cli-watershed": {
+      "path": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-03/openwepp-cli-watershed",
+      "sha256": "23a4b29d1439921d8cc0563bf90ca9101a9509e9220a1ce5849370c81e2076fe"
+    }
+  },
+  "orchestrator_features": [
+    []
+  ]
+}

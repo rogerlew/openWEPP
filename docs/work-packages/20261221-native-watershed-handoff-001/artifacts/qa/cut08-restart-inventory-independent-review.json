@@ -1,0 +1,42 @@
+{
+  "review": "secondary QA independent actual-evidence readback",
+  "evidence_class": "Static readback of retained cut08 artifacts; no helper rerun",
+  "restart": {
+    "artifact": "artifacts/native-restart-cut08-01",
+    "bounded_status": "PASS for fresh full/stop/resume equivalence before the separately exercised final retry",
+    "commands": {
+      "full_exit": 0,
+      "stop_exit": 0,
+      "resume_exit": 0,
+      "full_oracle_exit": 0,
+      "resumed_oracle_exit": 0
+    },
+    "receipt": {
+      "schema": "openwepp.supplied-native-checkpoint-ready-v1",
+      "committed_day_ordinal": 0,
+      "committed_day_interval_id": 1,
+      "checkpoint_sha256": "52ba3f9c7ccf37f14a8e3f46f1f0d5d4b2a9923dc85e4c6d428782835225046c"
+    },
+    "oracle_reports": {
+      "full": "PASS; hbp_sha256=9fe6556005456f5aa0a0feaeeb13177df5f5006776cca83502a999ba40f206c7; created_utc=2026-12-21T23:05:41Z",
+      "resumed": "PASS; hbp_sha256=cbd32550153a9a40e090a40ccf60218abcbf7c632ee3c3197aaf40f59b2c9dc8; created_utc=2026-12-21T23:05:50Z",
+      "normalized_report_sha256": "d026481ccfa978a7878d3a0a87a4bf3565dc685fc03b51cca66f9c3374775ff7 for both after removing resultant HBP digest and replacing only context/header creation UTC"
+    },
+    "raw_public_sets": "both arms contain exactly day-1.json and day-2.json in each connected-pair and native-wave1-erosion directory",
+    "source_and_binary": "cut08 build record exit=0, wall_seconds=107.44007234903984; copied CLI hash 977960f3109e0135700a3ad5f587e71ba0bb2197a3216da9e4b2aa0d94b8abb5",
+    "final_retry": "NOT PASS: separate final-retry exit=1, CLIHILL-E-020 supplied_native_v1.schema: supplied_native_v4.completed_set. Its attempt removed the resumed output manifest from live path; retained before-retry HBP and manifest bind the completed pre-retry result. No overall comparison.json exists, so this review does not infer package acceptance."
+  },
+  "inventory": {
+    "artifact": "artifacts/native-inventory-cut08-01",
+    "status": "PASS within direct inventory-boundary scope",
+    "cases": 16,
+    "passed": 16,
+    "valid_cases": ["valid", "valid-generated"],
+    "negative_cases": ["corrupt", "truncated", "stale", "duplicate", "foreign", "partial-foreign", "partial-missing", "missing-marker", "missing-timing", "missing-manifest", "invalid-manifest", "missing-checksum", "nonstring-checksum", "digest-mismatch"],
+    "inputs_unchanged": true,
+    "probe_sha256": "57ac6dc8eec5fa94b5a0d3a603fd1b930481f9cbc0d508ba891696005f81b664",
+    "probe_build": "artifacts/inventory-probe-cut08-01/result.json: exit=0, inputs_unchanged=true; compiled against cut08 openwepp_runner rlib",
+    "not_proven": ["worker execution", "routing", "supervisor end-to-end orchestration", "solver no-replay", "final-only retry"]
+  },
+  "disposition": "Bounded restart equivalence and direct inventory outcomes independently confirmed. The failed final-retry evidence remains a blocking known failure pending source repair and fresh evidence; it is not converted into an acceptance claim."
+}

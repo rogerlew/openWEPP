@@ -1,0 +1,128 @@
+Static same-reviewer verification at 2026-12-21T18:36:48Z.
+
+Scope and source identity
+-------------------------
+
+This pass reviewed only the stable bridge/phase-proof portions requested by the
+package owner.  The HBP writer/parser was still moving and was not reviewed or
+approved.  Observed source SHA-256 values were:
+
+* supplied_native_runfile.rs:
+  d75d0ca8d68da65e238872bcf11081e4efabb81a7a0dbd113388a9497b4561ec
+* native_ground.rs:
+  4214cba5f6d3eddd1c891dca6e7e853405761aa23c6daf44fef22a553d023265
+* native_ground/hourly_transport.rs:
+  da347649013af351062c6c58e5dc813a1fc565d079855051a8a0974836af38ed
+
+Findings
+--------
+
+MEDIUM / TEST BLOCKER -- The accepted-path phase witness still lacks its named
+transactional negative tests.
+
+The source custody remains structurally correct: hourly_transport.rs:289-328
+selects only the accepted fine result, :432 commits its witness, and :556-636
+ANDs both fine halves; native_ground.rs:5767-5768 certifies every accepted
+event piece, :5902 and :6020 refresh both manual root rewrites, and receipt
+aggregation ANDs recursive pieces.  But current tests still cover only the pure
+predicate, empty transport, and warm positive trace/untraced cases
+(hourly_transport.rs:3743-3778; native_ground.rs:7803-7815 and
+:10909-10940).  The writer explicitly confirmed that the following remain
+unimplemented:
+
+* accepted transport first-half false / second-half true must report false;
+* accepted first-half true / second-half false must report false;
+* a cold/icy coarse proposal, rejected fine result, completed failed prefix,
+  or localization scratch must not contaminate a warm committed result;
+* conversely, a warm rejected/scratch path must not hide a cold/icy accepted
+  result;
+* accepted cold/icy H0-root and capacity-root rewrites must make the controller
+  aggregate false, including trace-off operation and recursive-tail
+  aggregation.
+
+These are path-custody tests, not duplicates of the helper predicate assertions.
+They remain required before the new witness can support erosion admission.
+
+MEDIUM / SCIENCE-DRIFT RISK -- Initial rill-width normalization remains a
+second implementation of canonical management projection logic.
+
+supplied_native_runfile.rs:4884-4908 now numerically agrees with the pinned
+rule, but runtime_inputs/01_management.rs:745-761 independently implements the
+same spacing default, rtyp default, and width cap.  The runner copy already
+diverged once in this package (rejecting over-spacing values and accepting
+nonfinite defaults), demonstrating concrete drift rather than a hypothetical
+style concern.  Centralize this small normalization behind one typed canonical
+helper, with callers mapping the typed error at their boundary.  If the copy is
+intentionally retained, the package needs an explicit justification and parity
+tests over rtyp 1/2, raw zero/positive, nonpositive spacing, over-spacing, and
+nonfinite inputs.
+
+MEDIUM / EVIDENCE BLOCKER -- No executed test authenticates the new two-day
+carry/receiver custody JSON.
+
+supplied_native_runfile.rs:5114 snapshots both carries before consolidation or
+hourly mutation; :5319-5329 stores the same Copy `Wave1InflowOperands` value
+passed to the lower OFE; and :5085-5099 serializes every carry field and every
+operand field.  This closes the source-shape defect statically.  There is still
+no focused JSON emission/mutation test or durable log.  Required evidence is a
+real two-day run (or a focused renderer/executor test using real admitted
+inputs) proving:
+
+* day 1 `carries_before_day` equals the selected IC and day 2 before equals day
+  1 after, bit-for-bit for rfcum, daydis, ifrost, and width;
+* each routed hour has exactly one lower operand record equal to the operands
+  consumed by lower, including qin, qsout, both coefficient tuples, both
+  slopes, and all five class fractions;
+* the no-route branch intentionally emits no receiver records while retaining
+  24 inactive upper/lower states; and
+* malformed/nonfinite rendered custody fails closed.
+
+The sidecar is presently labelled candidate diagnostic and is not part of the
+V4 restart transaction/final output authentication.  It cannot by itself close
+the package's required HBP/composite-checkpoint custody; that remains a later
+integration obligation, not a defect in the narrowly reviewed diagnostic
+shape.
+
+Cleared items
+-------------
+
+* The prior HIGH width arithmetic defect is fixed statically.
+  supplied_native_runfile.rs:4889 rejects nonfinite raw width or spacing,
+  :4894 applies the pinned nonpositive-spacing default, :4895-4901 preserves
+  the rtyp-specific/raw-positive choice, and :4902 caps both positive and
+  default widths to spacing.  Tests at :5826-5858 cover positive-over-spacing,
+  default-over-spacing, and NaN rejection.  Parsed cropland rtyp is already
+  constrained to 1 or 2 by the management parser.
+* `carries_before_day` is captured before successful-day mutation and persists
+  across the live two-day carry object.  The exact lower receipt object is
+  copied before being passed as `Some(inflow)`; the JSON enumerates every field
+  of `Wave1InflowOperands`.
+* The accepted-stage witness source, rejected/coarse commit isolation, both
+  transport fine halves, event/manual-root refresh, trace-off retention, and
+  gross melt/freeze ledger arithmetic remain as cleared in
+  stable-fix-review-01.  The two native-ground files were not modified after
+  the prior stable capture.
+* Previously cleared all-hour bridge ordering, surface-only qin, geometry,
+  source cover/residue/root inputs, frost guards, and source digest bindings
+  were not weakened in the reviewed portions.
+
+Execution evidence and residual risk
+------------------------------------
+
+No test or workflow command was executed in this pass: the package owner
+requested use of durable logs where possible and avoidance of a concurrent
+target build.  Read-only source/hash inspection was performed.  The writer
+reported one focused width test pass (nextest run ID
+7aed8cbe-e8ae-4677-9e17-9eb674e79546) but retained no artifact log, so this
+review does not count it as durable evidence.  The writer also explicitly
+confirmed there is no custody JSON test and none of the named transactional
+witness negatives has been implemented.
+
+Disposition
+-----------
+
+The width and custody source-shape fixes are statically correct, but the three
+MEDIUM blockers above remain.  Bridge approval and full package acceptance
+remain HOLD.  HBP real-byte writer/parser integration, composite restart
+authentication, receiver integration, and the package's required executed
+workflows remain outside this bounded pass and are not approved here.

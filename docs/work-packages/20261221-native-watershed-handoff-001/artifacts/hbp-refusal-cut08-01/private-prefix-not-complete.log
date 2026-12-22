@@ -1,0 +1,1 @@
+REJECT FormatViolation { code: HbpE022, detail: "native history cardinality" }

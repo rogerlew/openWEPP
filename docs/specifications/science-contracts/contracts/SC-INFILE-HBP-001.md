@@ -4,9 +4,9 @@ title: Hillslope Binary Pass Input Parser Contract (H<hillslope_id>.hbp)
 status: in_review
 maturity: draft
 owner: openWEPP
-contract_version: 0.2.5
+contract_version: 0.2.7
 evidence_mode: Static
-last_updated_utc: 2026-08-09T00:00:00Z
+last_updated_utc: 2026-12-21T00:00:00Z
 ---
 
 # SC-INFILE-HBP-001 Hillslope Binary Pass Input Parser Contract
@@ -41,7 +41,7 @@ directory mappings, and payload-block metadata.
 
 | Case | Input schema | Source-model stance | Simulation-model stance | Evidence |
 | --- | --- | --- | --- | --- |
-| A | `schema_major=1`, `schema_minor<=1` | Accept. | Parse and validate schema `1.x` daily payload layout; runoff-EVENT payloads carry the minor-gated field set (Section 3a). | `[DIRECT][E-SPEC-HBP-01]`, `[DIRECT][E-WF-HBP-01]` |
+| A | `schema_major=1`, `schema_minor<=1`, or exactly `(1,2,process_profile=1)` | Accept. | Minor 0/1 retains the legacy daily layout; minor 2 is only the closed native profile in Section 3c. | `[DIRECT][E-SPEC-HBP-01]`, `[DIRECT][E-WF-HBP-01]`, `[ADVISORY][NATIVE-HBP-01]` |
 | B | `schema_major=2`, `schema_minor<=1` | Accept. | Parse and validate schema `2.x` block-directory layout; day-slice payload encoding shares the Section 3a minor gating. | `[DIRECT][E-SPEC-HBP-01]`, `[DIRECT][E-WF-HBP-01]` |
 | C | unsupported major | Reject. | Emit typed unsupported-schema failure. | `[DIRECT][E-WF-HBP-01]` |
 | D | supported major but higher unsupported minor (file header **or** per-payload `payload_schema_minor`) | Reject. | Emit typed unsupported-minor failure — a newer payload is rejected loudly, never silently mis-parsed. | `[DIRECT][E-WF-HBP-01]` |
@@ -49,6 +49,10 @@ directory mappings, and payload-block metadata.
 Minor `1` is the ADR-0036/E.2 additive EVENT extension (Section 3a). Minor-`0`
 payloads remain fully parseable (the minor-1 fields are absent by definition);
 minor-`1` payloads are rejected by pre-E.2 readers via Case D.
+
+Minor `2` is not an additive legacy EVENT body. It is accepted only when the
+schema-major is `1`, `process_profile=1`, and every payload declares
+`payload_schema_minor=2`; all other minor-2 triples fail closed.
 
 ## 2. Source Grammar and Source-vs-Simulation Model
 
@@ -135,6 +139,148 @@ parser-local.
 The final two scaled integers are fixed-position groundwater/baseflow fields
 owned by `SC-GWBASEFLOW-001`, not skippable padding.
 
+## 3c. Native Watershed Profile (schema `1.2`, profile `1`)
+
+This is a closed, profile-specific body. It does not alter any minor-0/1 byte,
+metadata, registry, payload, or latest-only API behavior. `simulation_mode=1`
+remains the physical continuous-mode value and is not the profile discriminator.
+Older bounded-minor readers reject it; no external-reader compatibility is
+claimed. Integers are little-endian, strings are `u32` UTF-8 byte length plus
+bytes, and all native scientific scalars are f64 SI.
+
+Immediately after `dimension.simulation_mode`, native files write
+`process_profile:u16=1`, `native_context:string`, `particle_count:u32=5`, and
+`particle_diameter_m:f64[5]`. The legacy climate/site metadata block is absent.
+The header's first digest is SHA-256 of the exact descriptor bytes; its second
+digest is SHA-256 of canonical `native_context` UTF-8 bytes. The four existing
+header strings are, in order: `openwepp-native-watershed-hbp/1`, `sha256:` plus
+the actual producer executable digest, the persisted UTC creation receipt
+(`YYYY-MM-DDTHH:MM:SSZ`), and `SI-native-v1`. Retry restores that creation
+receipt; it does not read a new clock or relabel the prior bytes. Header digest
+bytes are ordinary SHA-256 output order, not integer-endian reinterpretations.
+
+`native_context` is compact canonical JSON (no BOM, whitespace, or trailing
+newline; declaration-order fields; ordinary JSON escapes; no Unicode
+normalization; shortest-roundtrip finite f64; lowercase Hex64) under 1 MiB,
+with each string at most 4096 UTF-8 bytes. Parser reserialization must be
+byte-identical and rejects duplicate, missing, or unknown fields:
+
+```text
+NativeContext { schema:"openwepp.hbp.native-context", version:1,
+  run_id:u64, hillslope_id:u32, descriptor_sha256:Hex64,
+  supplied_v4_sha256:Hex64, runfile_sha256:Hex64,
+  producer_binary_sha256:Hex64, created_utc:UTCString,
+  lanes:[LaneContext;2], terminal_lane_id:u32, terminal_receiver:Receiver,
+  expected_days:[ExpectedDay;N], groundwater_reservoir:"disabled" }
+Binding { run_id:u64, source_id:String, provider_id:String, tile_id:String,
+  area_id:String, area_m2:f64, calendar:String, epoch_utc:String }
+DayIdentity { source_id:String, provider_id:String, tile_id:String,
+  area_id:String, day_ordinal:u64, utc_date:String, start_epoch_s:u64,
+  end_epoch_s:u64, day_interval_id:u64 }
+LaneContext { lane_id:u32, binding:Binding, soil:Source, slope:Source,
+  management:Source, length_m:f64, width_m:f64, layer_count:u16 }
+Source { source_uri:String, sha256:Hex64 }
+Receiver { runfile_key:"native_watershed_receiver_profile", source_uri:String,
+  receiver_profile_sha256:Hex64, watershed_element_id:u32, channel_id:u32 }
+ExpectedDay { upper:DayIdentity, lower:DayIdentity }
+```
+
+`Binding` and `DayIdentity` retain their actual supplied-native fields and
+types. Lanes are upper then lower with explicit ordinal IDs `0` and `1`; lower
+is terminal. A `Source.source_uri` is the declared reference resolved relative
+to its owning descriptor/supplied document, except management is its fixed JSON
+pointer `/lanes/{lane_id}/vegetated/management_utf8` into the exact supplied-V4
+JSON document. The pointed JSON value must be a JSON string; its digest hashes
+the UTF-8 bytes after JSON string-token decoding, with no newline insertion or
+Unicode normalization. Other Source digests hash their resolved file's exact
+bytes. `native_watershed_receiver_profile` is an independent runfile `[inputs]`
+key; its source URI resolves relative to that runfile, and run-level custody
+compares the resolved file's exact-byte SHA-256 to Receiver before HBP staging.
+It is not a descriptor key. Areas/lengths/widths are positive finite, satisfy the
+existing geometry guard, widths and positive layer counts agree, and each
+ExpectedDay retains both distinct lane identities while sharing its interval.
+ExpectedDay is the canonical ordered expected chronology, not merely a first
+date/count. The receiver profile is an independent runfile input: its hash is
+in context only and never in a descriptor that would create a digest cycle.
+
+Every native payload retains the existing 15-byte common header then writes
+`day_identity:string` containing the canonical ExpectedDay `{upper,lower}`
+identity, exact-byte `native_pair_sha256[32]` and
+`erosion_day_sha256[32]`, surface volume, terminal lateral volume, duration,
+peak surface runoff, total detachment, total deposition (all f64 SI), five
+concentrations, five fractions, and three count-prefixed ordered 24-element
+f64 vectors for surface volume, sediment mass, and terminal lateral volume.
+Immediately after those vectors and before the snapshots, it writes
+`refusal_receipt_count:u8` (0..24), then receipts whose `receipt_bytes:u16`
+is exactly 202: this is the body length excluding that u16, so each wire
+receipt occupies exactly 204 bytes. The body starts with tags `version=1`, hour 0..23,
+upper lane 0, refusing lane 1, diagnostic 1 (`erosion.wave1.flux_closure`),
+refusal count 1, discarded lane quanta 2, upper disposition 1 (discarded),
+actual upper-active 0/1, and lower-result status 0 (unavailable). Its 24 LE
+f64 values are exactly: widths `[upper_prior_m,lower_prior_m,upper_assembled_m,
+lower_assembled_m]`; attempted lower inflow `[qin_m2_s,qsout_kg_m_s,
+prior_slpend,prior_cnslp,prior_end_shear_0..2,prior_end_transport_0..2,
+exit_fraction_0..4]`; and discarded upper totals `[qout_m2_s,exported_kg_m,
+inflow_kg_m,total_detachment_kg,total_deposition_kg]`. Widths, qin, qsout,
+the two slopes, and totals are finite nonnegative; coefficient values are only
+required finite because their signed canonical domains remain owned by the
+Wave-1 solver; fractions are finite in `[0,1]`, sum to one when qin is
+positive and are positive-zero when qin is zero. Receipts are strictly
+hour-sorted/unique and domain-valid. They prove named diagnostic refusal only, never a
+lower result; residual and scale remain private. A receipt requires terminal
+hourly sediment positive-zero and excludes both lane quanta from D/P.
+It then writes exactly eight ascending registry entries: 1000 litter water
+(kg/m², `[2]`); 1001 litter enthalpy (J/m², `[2]`); 1002 soil water (kg/m²,
+`[2,max_layers]`); 1003 soil enthalpy (J/m², `[2,max_layers]`); 1004 rfcum
+(m, `[2]`); 1005 daydis (day, `[2]`); 1006 rill width (m, `[2]`); and 1007
+ifrost (ifrost-enum, `[2]`). New unit tags are 1000..1004 respectively;
+all entries have required=1, representation=2/f64, and dimensions kind 1
+NOFE or kind 2 NOFE_LAYERS as applicable. Values are finite; masses and
+carry magnitudes are nonnegative, enthalpy is signed, no padding layers are
+permitted, and ifrost is exact positive-zero bits only.
+
+Surface values are only lower/terminal external `WB14+TopSaturation` egress;
+lateral values are only lower/terminal external lateral receipt to the named
+receiver. Internal upper-to-lower handoff, deep loss, and groundwater are not
+aliases. Daily totals use the prescribed left-to-right 24-hour sum, peak is
+`max(surface_hour)/3600`, and duration is `surface/peak` under TOL-SED-009
+when positive; zero surface requires positive-zero peak and duration. Let
+`S=sum(hourly sediment)`: it closes to chain `D-P` under TOL-SED-007 in its
+actual kg/m basis. With positive surface, `C_i*V` closes to `fraction_i*S`
+under TOL-ROUTE-007 (1e-9 kg) and fractions sum under TOL-SED-005. With zero
+surface, all concentrations are positive-zero while actual `S`, `D`, `P`, and
+fractions remain retained (SC-SED-001 INV-SED-016(g)); no concentration
+reconstruction or sediment loss occurs. A dry terminal day may retain `D=P>0`.
+For `S>0`, daily class mass is the prescribed left-to-right sum of actual
+terminal hourly `S_h * f_{h,i}` products and daily fraction is class mass / `S`;
+for `S=0`, every fraction is exact positive-zero. This is a source reduction,
+not a water-volume-derived composition.
+The common-header event kind is derived exactly once: `2` iff terminal surface
+volume is finite and >0; otherwise `1` iff terminal lateral volume is finite
+and >0; otherwise `0` iff both are exact positive-zero. Negative/nonfinite
+volume rejects. Every kind retains this complete native body and never invokes
+the legacy no-event sediment zero-fill.
+
+The writer owns actual-source extraction, receiver lineage, arithmetic,
+phase qualification, and retry-stable creation custody. Parser-local ownership
+is profile/layout/cursor/CRC, canonical context, finite domains, registry, and
+directory/context/payload agreement. Trusted source hashes, snapshot equality,
+complete chronology, and consumer custody are run-level validation. Native
+history exposes `GroundwaterReservoir::Disabled`; legacy latest-only APIs reject
+this profile unless they expose complete history, terminal lateral flow, and
+the typed disabled branch without fabricating groundwater operands.
+
+Contract-derived tests for this profile mutate, one at a time: version/profile
+triples; canonical-context field/order/escape/digest; header digest and creation
+receipt; receiver identity; terminal surface/lateral aliases; each hourly count,
+order, and total/peak/duration operand; sediment/class closure; the zero-carrier
+and dry `D=P>0` cases; terminal particle source/order; every registry
+unit/dimension/value; disabled-groundwater consumption; and ExpectedDay
+chronology. They also retain byte-identical minor-0/1 writer fixtures and
+unchanged legacy parser/latest-only behavior. A native writer/parser/inventory
+integration run and independent reconstruction remain required before profile
+activation.
+
 ## 3b. Latest-Day NoEvent / Non-Runoff Payload State
 
 The parser must expose the latest represented day as typed state, not as an
@@ -213,6 +359,13 @@ Closure hooks:
 | `HBP-E-013` | syntax | truncated payload or malformed payload/state encoding |
 | `HBP-E-014` | cross-file | expected hillslope id mismatch |
 | `HBP-E-015` | semantic | minor-1 hourly-surface structural violation (count != 24, non-finite, or negative element) |
+| `HBP-E-016` | semantic | unsupported or inconsistent native process profile triple |
+| `HBP-E-017` | syntax | malformed or non-canonical native context |
+| `HBP-E-018` | semantic | native digest, directory, payload, or identity disagreement |
+| `HBP-E-019` | semantic | native water/sediment physical closure violation |
+| `HBP-E-020` | semantic | native registry or snapshot mismatch |
+| `HBP-E-021` | semantic | legacy latest-only API refused native profile |
+| `HBP-E-022` | semantic | incomplete native history where complete expected chronology is required |
 No silent fallback to legacy text pass family is permitted.
 
 ## 8. Cross-File Consistency Constraints
@@ -253,6 +406,11 @@ No silent fallback to legacy text pass family is permitted.
    valid `NO_EVENT`/`SUBEVENT` records are distinguishable from missing or
    malformed payload state. Surface runoff/sediment zeros are valid only when
    derived from a validated typed no-event state.
+8. Native-profile intake validates every ordered ExpectedDay pair, including
+   dry days, with no duplicate, gap, or reordered hour. It compares header and
+   payload source identities against independently trusted descriptor, supplied
+   V4, receiver-profile, and composite-custody inputs; self-contained digests
+   alone are internal consistency, never authentication.
 
 ## 9. Boundary Export Mapping
 
@@ -278,6 +436,25 @@ No silent fallback to legacy text pass family is permitted.
 
 ## 11. Guard Map and Invariant Linkage
 
+### Native composite checkpoint custody (draft, pending dual review)
+
+The runner may retain a nonempty leading HBP1.2 prefix only in a private
+checkpoint capsule; ordinary HBP parsing and watershed dispatch require the
+complete declared history. The capsule retains exact prefix bytes/digest,
+terminal pair and erosion bytes/digests, complete canonical context and
+creation receipt. Before any restore or repair it validates every ordered
+prefix day against its public pair and erosion objects, source/context/current
+bindings, and terminal carry bits. A complete final HBP candidate is strictly
+read back and staged privately before the final public pair/erosion targets;
+preflight rejects conflicts before repair, and the final capsule marker is
+create-only and written last. Derived tests cover empty/nonleading/extra
+prefix refusal, exact f64/state/refusal reconstruction, ordered mutation
+rejection, publication-stage failures and zero solver replay on repair.
+This native terminal-capsule custody is the HBP-side enforcement of the
+cross-boundary fail-closed obligation `SC-NATIVEPARAM-001#INV-NATIVEPARAM-026`;
+`G-HBP-019` allocates its local parser/publication guard and does not create a
+second physical or checkpoint-schema authority.
+
 | Guard ID | Invariant / rule | Enforcement path | Failure behavior |
 | --- | --- | --- | --- |
 | `G-HBP-001` | canonical magic and naming-policy closure | preamble + header parse | `HBP-E-001`/`HBP-E-002` |
@@ -293,8 +470,40 @@ No silent fallback to legacy text pass family is permitted.
 | `G-HBP-011` | minor-1 hourly-surface structural closure (count = 24, finite, non-negative) | runoff-EVENT payload validator | `HBP-E-015` |
 | `G-HBP-012` | groundwater/baseflow pass handoff fields are fixed-position scaled non-negative volumes | runoff-EVENT payload validator + watershed pass inventory | `HBP-E-013` or run-level inventory failure |
 | `G-HBP-013` | latest represented day state is typed as runoff `EVENT` or validated no-event/non-runoff state; stale prior `EVENT` must not survive later `NO_EVENT`/`SUBEVENT` records | payload validator + parser finalization + watershed pass inventory | `HBP-E-013` or `CLIWAT-E-045` |
+| `G-HBP-014` | native `(1,2,profile=1)` triple, exact minor-2 body and canonical context | parser header/metadata/payload dispatch | `HBP-E-016`/`HBP-E-017` |
+| `G-HBP-015` | native header/context/directory/payload identity and exact ExpectedDay chronology | parser-local consistency; run-level trusted-custody comparison | `HBP-E-018`/`HBP-E-022` |
+| `G-HBP-016` | terminal-only water lineage, native hour/totals/peak/duration and sediment conditional closure | native writer plus parser physical validator | `HBP-E-019` |
+| `G-HBP-017` | eight native registry entries, dimensions, units, phase/carry domains | native registry and payload validator | `HBP-E-020` |
+| `G-HBP-018` | native history retains terminal lateral and typed disabled groundwater; legacy latest-only consumer refuses it | history API and watershed/latest-event consumer boundary | `HBP-E-021` |
+| `G-HBP-019` | private terminal capsule binds exact final pair, erosion and complete HBP bytes/digests to current source/context; all targets are preflighted before create-only repair and the capsule marker is installed last | native runner terminal publication/repair boundary | typed `supplied_native_v4.composite.final_capsule`, `.final_marker`, or `.final_retry` admission failure; no solver replay |
 
 ## 12. Legacy Symbol Continuity and Alias Map
+
+## Variables and Units
+
+| Symbol | Units | Meaning |
+| --- | --- | --- |
+| terminal water volume | m³ | lower terminal external surface/lateral water |
+| peak terminal runoff | m³/s | maximum hourly mean terminal surface discharge |
+| terminal sediment | kg | hourly sediment, detachment, deposition |
+| state water/enthalpy/carry | kg/m², J/m², m/day | native snapshot state |
+
+## Symbol Alias Map
+
+| Canonical symbol | Boundary/API name | Scope | Units check |
+| --- | --- | --- |
+| terminal surface | `terminal_surface_volume_m3` | lower external WB14 + TopSaturation only | m³ |
+| terminal lateral | `terminal_lateral_volume_m3` | lower external lateral only | m³ |
+
+## Binding Exposure Index
+
+| Entry | Source | Status | Class | IDs | Gate | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `Binding-DayIdentity` | canonical context and ExpectedDay payload string | `active` | `maps-to-existing-INV` | `INV-SED-016` | `none` | both lanes; history reader/run-level custody |
+| `receiver-profile` | independent runfile key plus context digest | `active` | `maps-to-existing-INV` | `INV-SED-016` | `none` | terminal receiver identity |
+| `terminal-water-sediment` | native body ordered hourly vectors | `active` | `maps-to-existing-INV` | `INV-SED-016` | `none` | lower terminal m³/kg lineage |
+| `native-state-carry` | registry IDs 1000–1007 | `active` | `maps-to-existing-INV` | `INV-SED-016` | `none` | both-lane M/H and erosion carry custody |
+| `native-terminal-capsule` | exact final pair/erosion/HBP bytes and source digests | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-026` | `dual-independent-review-required` | HBP local enforcement is `G-HBP-019`; core §11 binds this row to external `SC-NATIVEPARAM-001#INV-NATIVEPARAM-026`. Derived tests must cover target-stage fault, conflict, corruption, and zero-replay repair. |
 
 Canonical symbols remain authoritative and unchanged:
 `hillslope_id`, `nyear`, `npart`, `nofe`, `max_layers`, `simulation_mode`,
@@ -312,6 +521,9 @@ openWEPP boundary names are aliases only (Section 3).
 
 | Date UTC | Version | Change |
 | --- | --- | --- |
+| `2026-12-21` | `0.2.6` | Native watershed HBP1.2 amendment: adds the closed `(1,2,profile=1)` layout, canonical context/provenance custody, actual terminal water/sediment and eight-state registry semantics, disabled-groundwater history, and parser/run-level failure allocation. Legacy minor-0/1 behavior remains unchanged. |
+| `2026-12-21` | `0.2.7` | Native HBP1.2 exact lower Wave-1 diagnostic-refusal receipt before snapshots: actual operands, explicit unavailable lower result, and zero pair-hour accounting; residual/scale remain private. |
+| `2026-12-21` | `0.2.8-draft` | Private native composite prefix/final-capsule custody and marker-last repair obligations; pending dual review and runtime qualification. |
 | `2026-08-09` | `0.2.5` | PEAK-HOURLY consumer-key closure: required HBP EVENT calendar identity to come from the selected producer row and required real consumers to join HBP and pass-Parquet events by year plus Julian day, eliminating the fixed fixture-year and Julian-only ambiguity on multi-year runs. |
 | `2026-08-09` | `0.2.4` | PEAK-HOURLY producer amendment: defined minor-1 peak as maximum hourly mean flow reconstructed from hourly runoff volumes, relabeled duration as rectangular-equivalent, and bound peak/duration to the event-volume basis. |
 | `2026-07-09` | `0.2.3` | WSHED-W9 amendment: added typed latest-day no-event/non-runoff parser state, source event-kind preservation, no stale prior-`EVENT` reuse after later `NO_EVENT`/`SUBEVENT`, and `G-HBP-013` watershed inventory handoff authority. |

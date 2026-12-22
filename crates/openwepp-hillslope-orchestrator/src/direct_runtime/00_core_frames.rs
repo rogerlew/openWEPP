@@ -1218,6 +1218,9 @@ pub struct DirectVegetatedNativeDailyResult {
     pub(crate) initial_biology: DirectNativeInitialBiologyReceipt,
     pub(crate) pmet_source: crate::runtime_inputs::DirectNativeV3PmetSource,
     pub(crate) pmet_atmospheric: crate::direct_runtime::DirectPmetAtmosphericResult,
+    /// Actual day-end residue partition retained for downstream native
+    /// consumers; it is not reconstructed from management defaults.
+    pub(crate) residue_partition: crate::direct_runtime::DirectResiduePartitionState,
     pub(crate) inventory: Box<DirectNativeDailyInventory>,
 }
 
@@ -1329,6 +1332,16 @@ impl DirectNativeHourlyReceiptSnapshot<'_> {
     #[must_use]
     pub fn transport_soil_freeze(&self) -> &[openwepp_unit_boundary::AreaMass] {
         &self.receipt.completed.transport.soil_freeze
+    }
+
+    #[must_use]
+    pub const fn thermal_warm_zero_ice_witness(&self) -> bool {
+        self.receipt.completed.thermal.receipt.warm_zero_ice_witness
+    }
+
+    #[must_use]
+    pub const fn transport_warm_zero_ice_witness(&self) -> bool {
+        self.receipt.completed.transport.warm_zero_ice_witness
     }
 
     #[must_use]
@@ -1689,6 +1702,16 @@ impl DirectVegetatedNativeDailyResult {
     #[must_use]
     pub const fn pmet_atmospheric(&self) -> crate::direct_runtime::DirectPmetAtmosphericResult {
         self.pmet_atmospheric
+    }
+    #[must_use]
+    pub const fn residue_partition(&self) -> &crate::direct_runtime::DirectResiduePartitionState {
+        &self.residue_partition
+    }
+    #[must_use]
+    pub fn receipt_snapshots(
+        &self,
+    ) -> impl ExactSizeIterator<Item = DirectNativeHourlyReceiptSnapshot<'_>> {
+        self.inventory.receipt_snapshots()
     }
     #[must_use]
     pub fn plant_egress(&self) -> Vec<DirectVegetatedPlantEgress> {

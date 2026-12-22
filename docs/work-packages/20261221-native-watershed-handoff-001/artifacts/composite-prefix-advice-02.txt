@@ -1,0 +1,19 @@
+Static recommendation from /root/interface_science; retained by root.
+No tests, solver execution, edits or acceptance review performed.
+
+Retain an actual HBP1.2 prefix packet in the composite checkpoint. This satisfies the existing prefix-bytes obligation and preserves f64 values without another scientific JSON codec.
+
+The existing writer accepts a nonempty day vector; directory/year table/footer describe records actually present. Keep context.expected_days describing the ENTIRE supplied run, including when only day one is present. native_hbp_context currently builds expected_days from completed writer-input vector (supplied_native_runfile.rs:4557); derive it instead from both supplied lanes' full ordered identities.
+
+Add distinct checkpoint-only parse_native_hbp_prefix_from_bytes -> ValidatedNativeHbpPrefix. Share existing native structural/provenance/physical/registry/payload validation. Change only its final cardinality rule: 1 <= records <= expected_days.len(), and record[k].identity == expected_days[k]. Complete-history API still requires records == expected_days.len(). No permissive option in ordinary watershed parsing; prefix type must not be accepted by dispatch.
+
+Prefix result retains exact original packet bytes/canonical context string, header provenance/terminal particle metadata/parsed days, committed count/final identity. Restore HbpNativeDay to NativeHbpDayInput through checked conversion: five classes,24hourlyvalues, exactstate dimensions, typeddisabledGW; copy scalars/arrays/identitystrings/digests directly. Explicitly map litterwater/enthalpy,rfcum,daydis,width,ifrost and layeredwater/enthalpy. Never reconstruct sediment from concentration.
+
+Exactness requires prefix SHA matches stored digest; every parsed scientific f64.to_bits() equals writer counterpart during staging readback; rebuilding SAME prefix with retained context/header provenance yields identical bytes. Existing native context reparses six geometry numbers via local raw JSON tokens and Rust f64 parser; reuse bounded pattern for composite carry JSON numbers. Do not enable global float_roundtrip. Embedded HBP,V5,erosion documents remain exact byte blobs with lossless byte encoding.
+
+Reuse current commit machinery: render candidate pair/erosion/cumulativeHBPprefix/composite; readbackvalidate alljoins; markerlast; thenreplace liveowners. Recovery authenticates marker generation/orderedentries before restoring eitherowner. Newday append rebuilds directoryoffsets/CRCs normally; prior day payloadvalues retained does not mean oldpacket literalbyteprefix of newpacket.
+
+Earlier read-only plan's 'typed Wave1 refusal leaves no pair' is incorrect for authorized named LOWER-lane flux-diagnostic refusal. It commits nativewaterday, explicitly refused pair-hour zero sediment contributions andactualcarry withtypedrefusalcustody. Other successfulhours stayintact. Fatalerrors includingTOL-SED-007 abort candidatetransaction.
+
+Same-generation retry/recovery: restoredcreationreceipt/sourcebindings/scientificoperands/finalHBPbytes exact; no freshtimestamp/provenance.
+Independent uninterrupted versus resumed experiments: actualcreationtimestamps/runfile-byte digests maylegitimatelydiffer. Comparecomplete scientific histories/carries/balances separately andexplicitlyenumerate allowedprovenance differences. No scientificf64 differences or weakening same-generation integrity.

@@ -1,0 +1,34 @@
+{
+  "status": "execution only; not scientific qualification",
+  "argv": [
+    "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/hbp-stable-01/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-stable-01/control-connected/inputs",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-stable-01/control-connected/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-native-watershed-20261221",
+  "source_bundle": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261220-native-connected-hillslope-001/inputs/connected",
+  "source_inputs_before": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "copied_inputs_before": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "executables": {
+    "entry": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/hbp-stable-01/openwepp-cli-hill"
+  },
+  "executable_sha256_before": {
+    "entry": "d5af828d9cf7a13e4136314e082d95054c4f465f80368632ee276295056d2f3c"
+  },
+  "build_record": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-stable-01/build-record.json",
+  "build_record_sha256": "5541192ae7bb59d1db0f17139269a78150a69235c4be9abb4d503d43afb912cb",
+  "driver_sha256": "097db4c0ef4051a60b9f35ce6d40f14c27d50b22a522fef6856166bec8c5471a",
+  "start_utc": "2026-12-21T19:18:43.747621+00:00"
+}

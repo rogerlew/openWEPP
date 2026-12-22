@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.81s
+────────────
+ Nextest run ID b3ded753-e6bf-4951-83eb-17531123abf8 with nextest profile: default
+    Starting 5 tests across 1 binary (33 tests skipped)
+────────────
+     Summary [   0.005s] 5 tests run: 5 passed, 33 skipped

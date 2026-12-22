@@ -1,0 +1,30 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+error[E0425]: cannot find value `declared_simulation_years` in this scope
+   --> crates/openwepp-watershed-output/src/writers.rs:762:39
+    |
+762 |     let declared_last = i16::try_from(declared_simulation_years).map_err(|_| {
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `expected_simulation_years` in this scope
+   --> crates/openwepp-watershed-output/src/writers.rs:768:26
+    |
+768 |     let expected_years = expected_simulation_years
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `declared_simulation_years` in this scope
+   --> crates/openwepp-watershed-output/src/writers.rs:772:8
+    |
+772 |     if declared_simulation_years == 0 || expected_years != declared_years {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-watershed-output` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-watershed-output` exited with code 101

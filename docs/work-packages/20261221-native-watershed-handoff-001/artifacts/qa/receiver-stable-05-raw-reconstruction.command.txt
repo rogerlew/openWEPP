@@ -1,0 +1,1 @@
+.venv/bin/python artifacts/qa/hbp-raw-field-reconstruction.py --oracle artifacts/qa/native-hbp-independent-oracle.py --hbp receiver-stable-05/execution/output/hillslope-jobs/H1/H1.hbp --native-root receiver-stable-05/execution/output/hillslope-jobs/H1/native-days/2026122101 --out artifacts/qa/receiver-stable-05-raw-reconstruction.json

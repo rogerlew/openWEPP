@@ -1,0 +1,141 @@
+[
+  {
+    "label": "full",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/output",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-21T23:05:41.358343+00:00",
+    "exit": 0,
+    "wall_seconds": 8.519188100006431,
+    "user_cpu_seconds": 7.5657250000000005,
+    "system_cpu_seconds": 0.25201799999999996,
+    "end_utc": "2026-12-21T23:05:49.877605+00:00"
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/hbp-comparison",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/output",
+      "--policy",
+      "compat",
+      "--supplied-native-stop-after-commit"
+    ],
+    "start_utc": "2026-12-21T23:05:50.038826+00:00",
+    "exit": 0,
+    "wall_seconds": 3.3881463859579526,
+    "user_cpu_seconds": 3.259466999999999,
+    "system_cpu_seconds": 0.09501400000000004,
+    "end_utc": "2026-12-21T23:05:53.427102+00:00"
+  },
+  {
+    "label": "resume",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/hbp-comparison",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/output",
+      "--policy",
+      "compat",
+      "--supplied-native-resume",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/hbp-comparison/native-days/2026122101/native-wave1-composite/day-1.restart.json",
+      "--supplied-native-checkpoint-sha256",
+      "52ba3f9c7ccf37f14a8e3f46f1f0d5d4b2a9923dc85e4c6d428782835225046c"
+    ],
+    "start_utc": "2026-12-21T23:05:54.117641+00:00",
+    "exit": 0,
+    "wall_seconds": 3.4448464979650453,
+    "user_cpu_seconds": 3.274254000000001,
+    "system_cpu_seconds": 0.15320899999999993,
+    "end_utc": "2026-12-21T23:05:57.562613+00:00"
+  },
+  {
+    "label": "full-oracle",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/oracle.executed.py",
+      "--hbp",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison/H1.hbp",
+      "--descriptor",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/handoff-comparison/handoff.json",
+      "--supplied-v4",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/handoff-comparison/input.json",
+      "--runfile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison/case.run",
+      "--receiver-profile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/receiver/receiver.json",
+      "--native-days",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison/native-days/2026122101",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full-hbp-audit.json"
+    ],
+    "start_utc": "2026-12-21T23:05:57.744600+00:00",
+    "exit": 0,
+    "wall_seconds": 0.04210792400408536,
+    "user_cpu_seconds": 0.03185900000000075,
+    "system_cpu_seconds": 0.009956000000000076,
+    "end_utc": "2026-12-21T23:05:57.786866+00:00"
+  },
+  {
+    "label": "resumed-oracle",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/oracle.executed.py",
+      "--hbp",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/hbp-comparison/H1.hbp",
+      "--descriptor",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/handoff-comparison/handoff.json",
+      "--supplied-v4",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/handoff-comparison/input.json",
+      "--runfile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/hbp-comparison/case.run",
+      "--receiver-profile",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/receiver/receiver.json",
+      "--native-days",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/hbp-comparison/native-days/2026122101",
+      "--out",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed-hbp-audit.json"
+    ],
+    "start_utc": "2026-12-21T23:05:58.042374+00:00",
+    "exit": 0,
+    "wall_seconds": 0.0414343070005998,
+    "user_cpu_seconds": 0.039167999999998315,
+    "system_cpu_seconds": 0.0020089999999999275,
+    "end_utc": "2026-12-21T23:05:58.083943+00:00"
+  },
+  {
+    "label": "final-retry",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/inputs/hbp-comparison",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/resumed/output",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-21T23:05:58.383340+00:00",
+    "exit": 1,
+    "wall_seconds": 0.3065822900389321,
+    "user_cpu_seconds": 0.2257460000000009,
+    "system_cpu_seconds": 0.07428200000000007,
+    "end_utc": "2026-12-21T23:05:58.690088+00:00"
+  }
+]

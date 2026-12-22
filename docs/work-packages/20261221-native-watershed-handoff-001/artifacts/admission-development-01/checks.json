@@ -1,0 +1,98 @@
+[
+  {
+    "contract": "SC-INFILE-HBP-001",
+    "check": "binding",
+    "exit": 0,
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"
+    ],
+    "observed_contract_sha256": "56db5bcd233cc897c6b891bbb2e806dd0934cd8525aa9f55c3eed98f293c2a70"
+  },
+  {
+    "contract": "SC-INFILE-HBP-001",
+    "check": "units",
+    "exit": 0,
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"
+    ],
+    "observed_contract_sha256": "56db5bcd233cc897c6b891bbb2e806dd0934cd8525aa9f55c3eed98f293c2a70"
+  },
+  {
+    "contract": "SC-SED-001",
+    "check": "binding",
+    "exit": 0,
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-SED-001.md"
+    ],
+    "observed_contract_sha256": "d60e4fff5d92834880bee2889bc514f17a946e3e2abd93afc3c778ce100ade61"
+  },
+  {
+    "contract": "SC-SED-001",
+    "check": "units",
+    "exit": 0,
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SED-001.md"
+    ],
+    "observed_contract_sha256": "d60e4fff5d92834880bee2889bc514f17a946e3e2abd93afc3c778ce100ade61"
+  },
+  {
+    "contract": "SC-ROUTE-001",
+    "check": "binding",
+    "exit": 0,
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"
+    ],
+    "observed_contract_sha256": "b3e14e55443bc47aed488a14ed32bd6fee95a96a5246efe3cbee8b315ac0c083"
+  },
+  {
+    "contract": "SC-ROUTE-001",
+    "check": "units",
+    "exit": 0,
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"
+    ],
+    "observed_contract_sha256": "b3e14e55443bc47aed488a14ed32bd6fee95a96a5246efe3cbee8b315ac0c083"
+  },
+  {
+    "contract": "SC-NATIVEPARAM-001",
+    "check": "binding",
+    "exit": 0,
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+    ],
+    "observed_contract_sha256": "ad5775b8f30055b8f80a9a10586e9bb8219f206ccb4848164bbd8f88c49051ac"
+  },
+  {
+    "contract": "SC-NATIVEPARAM-001",
+    "check": "units",
+    "exit": 0,
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+    ],
+    "observed_contract_sha256": "ad5775b8f30055b8f80a9a10586e9bb8219f206ccb4848164bbd8f88c49051ac"
+  }
+]

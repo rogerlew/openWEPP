@@ -1,0 +1,15 @@
+{
+  "status": "Copied actual r12 outputs; intermediate source cut not frozen by this record",
+  "base": "a2a4bea2b7953099ca5ee251a5d5237d70862a4e",
+  "files": {
+    "case.run": "9a3aae89fb40cccd6cb5b741d50e75fd603637904800e2db0957697ac46ce155",
+    "native-days/2026122101/connected-pair/day-1.json": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+    "native-days/2026122101/connected-pair/day-2.json": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+    "native-days/2026122101/native-wave1-erosion/day-1.json": "c0275b7d5abfaf6010432ce86880284564912f88f1dfd53166629a59e3276568",
+    "native-days/2026122101/native-wave1-erosion/day-2.json": "7deed2f1fb5ab38f05ac178186f6bd3d5cb7908b6c81e4e09494e70aef392bf8",
+    "output/openwepp_hillslope_run_manifest.json": "2eaab15f0308d94cf71517043529e55e6714b8ea7db3265cb0b428c0231a8520",
+    "stderr.log": "0e291a0c5f9e84b033a595eac908357abceb81a0c57d988ee2f32b45b82d39fc",
+    "stdout.log": "552e72f950bab6befc419890bf46e1893c5e487a4ed842f28d9fe361216af08b"
+  },
+  "binary_record_sha256": "fddcd9569b94ad1c6b6b0c44f817f29612387a61e909d984636fc326643d035d"
+}

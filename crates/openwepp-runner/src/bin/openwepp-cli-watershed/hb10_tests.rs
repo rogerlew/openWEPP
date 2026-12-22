@@ -209,6 +209,10 @@ fn crfrac_input_priorities_are_characterized() {
     let profile = parse_watershed_crfrac_soil(&soil, SidecarPolicy::Compat).unwrap();
     let control = |node_id| WatershedChannelControlRecord {
         node_id,
+        // This isolated soil-fraction projection fixture has no channel
+        // geometry input; retain the minimal positive channel length needed
+        // by the typed control record without exercising routing geometry.
+        length_m: 1.0,
         ishape: 1,
         icntrl: 0,
         ienslp: 0,

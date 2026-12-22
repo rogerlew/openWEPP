@@ -1,0 +1,22 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+error[E0432]: unresolved import `crate::erosion_daily_random_roughness`
+ --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_adjustments.rs:9:38
+  |
+9 |     erosion_consolidation_baselines, erosion_daily_random_roughness,
+  |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `erosion_daily_random_roughness` in the root
+
+warning: unused import: `erosion_daily_random_roughness`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:209:66
+    |
+209 |     erosion_adjustment_factors, erosion_consolidation_baselines, erosion_daily_random_roughness,
+    |                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+For more information about this error, try `rustc --explain E0432`.
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 1 warning
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error; 1 warning emitted

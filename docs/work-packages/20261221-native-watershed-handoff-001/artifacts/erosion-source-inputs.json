@@ -1,0 +1,23 @@
+{
+  "status": "FROZEN_SOURCE_INPUTS_BEFORE_SEDIMENT_MEASUREMENT; no PASS runfile or activation",
+  "source_soil": "docs/work-packages/20260707-laned-router-d16-rowcrop-canhgt-active-runtime-publication-001/artifacts/selected-cohort-runs/mn_corn_h4/p4.sol",
+  "source_soil_sha256": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+  "source_slope": "docs/work-packages/20260707-laned-router-d16-rowcrop-canhgt-active-runtime-publication-001/artifacts/selected-cohort-runs/mn_corn_h4/p4.slp",
+  "source_slope_sha256": "8cd2e476318e6f062adbadcf1cd28c8cfc3caabd47ef11481a3d25839498e683",
+  "modeled_scenario": "ASSUMED_FOR_EXECUTION: retain source soil texture/erodibility; native hydraulic parameters remain explicit authority. Prescribed slope lengths10/25,width10,slope.1 match frozen native geometry. Azimuth201.9336/elevation396.8 retain original p4 context. No calibrated-site claim.",
+  "source_files": {
+    "lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "lane-1.slp": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394",
+    "soil.sol": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be"
+  },
+  "descriptors": {
+    "positive": {
+      "input.json": "3c5b5e7e1dde529153f673c841b2f15acb39ae00fc14d0e559ab5c1a470ac000",
+      "handoff.json": "fff7206b06ec5a0a65d6d6248793b3a403be7ca2fa7f8565cd04c9e05b4b5e1c"
+    },
+    "comparison": {
+      "input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8",
+      "handoff.json": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a"
+    }
+  }
+}

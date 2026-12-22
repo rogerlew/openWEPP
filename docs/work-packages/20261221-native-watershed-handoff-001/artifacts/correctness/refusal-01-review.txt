@@ -1,0 +1,7 @@
+Static: /root/correctness, same independent correctness reviewer, 2026-12-21 21:51 UTC. Source snapshot supplied_native_runfile.rs b8f838b5…, HBP writer1816dd2d…, types8911f166…, validatorb666b63c…, supervisord683caa5… (prefix identities from original response; frozen cut05 retains complete source).
+HIGH: Lower-lane refusal still counts the discarded upper candidate detachment/deposition in daily HBP totals. upper_state remains Some and aggregation sums it while refused-hour S_h is zero. Violates whole-pair zero-accounting and can fail daily closure.
+HIGH: Full typed refusal custody stops at decoded HBP. Supervisor retains counts; final receiver receipt lacks hour/lane/diagnostic/attempted operands. Digest-only custody insufficient for adopted receiver requirement.
+Wire format matches amended contract:202-byte body,fixed tags,24operands,signed coefficient domains,sorted unique hours,positive-zero refused S_h.
+Missing derived tests:positive upper followed by lower refusal; both lanes excluded S/D/P with actualwidth/consolidationcarry; upper/non-fluxlower errorsfatal; roundtrip+malformedlength/tags/domain/nonzeroS; finalreceivercustody.
+Public sediment v2 driver and4negativeartifacts consistent: null/NaN/wrongID/missingrow fail withoutreport, originalinputsunchanged. Aggregate-only; doesnotqualifylossaggregation.
+Disposition HOLD pending2fixes+derivedexecution.

@@ -1,0 +1,8 @@
+{
+  "directory": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/bridge-stable-01",
+  "binaries": {
+    "openwepp-cli-hill": "68f6d69375b48f2fc66baef1070d4d9d8a94e58a1853f37116fc875fa3903e16",
+    "open_wepp_runner": "19b302bcc3e9caf8661e62bf2a710247b394d3f9a76172b57603dd0f1332d7c3",
+    "openwepp-cli-watershed": "0bc998136c69c9ccb89c7486573c3fb62bb0789bdf576f8df8de03c99637ad28"
+  }
+}

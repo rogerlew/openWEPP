@@ -1,0 +1,11 @@
+Static: /root/implementation, read-only extraction, 2026-12-21.
+No source edits or acceptance review.
+
+watershed_supervisor.rs:526-579 parses only latest_event_state; native HBP1.2 needs ordered complete-day inventory.
+openwepp-cli-watershed.rs:458-559 derives area from source_runfile and builds one contribution; native branch needs authenticated context area and chronological May9/10 iteration.
+openwepp-cli-watershed.rs:569-590 dispatches and publishes once; existing writer accepts a frame slice.
+openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs:224-236 sums only hourly_runoff_volume_m3; distinct hourly subsurface must enter once and not as generated_baseflow_m3.
+hourly.rs:260-354 preserves interval_water_state q1/qin/qlat/final_storage; fresh initial storage uses ws11_hydraulic_reach_storage_m3. Retain routed_channels across days.
+network_frame.rs:149-170 offers explicit WatershedGroundwaterRoutingAuthority::Disabled.
+Frozen receiver must validate individual primitive zeros and xks+0/xsm.1/depr+0/cbase0; no generic fallback. chnk0 is erodibility, not conductivity. Preserve shape2 geometry and erosion state.
+Required focused checks: primitive rejection; day1/day2 storage continuity; surface/lateral counted once with no baseflow alias; dated two-frame output; missing/duplicate/out-of-order/contextless history rejection.

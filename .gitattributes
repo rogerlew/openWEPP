@@ -82,3 +82,6 @@ docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-202
 
 # Preserve the retained transition-map response verbatim.
 docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/transaction-transition-map.txt -whitespace
+
+# Preserve the frozen native erosion soil source and its bound byte digest.
+docs/work-packages/20261221-native-watershed-handoff-001/inputs/erosion-sources/soil.sol -text -whitespace

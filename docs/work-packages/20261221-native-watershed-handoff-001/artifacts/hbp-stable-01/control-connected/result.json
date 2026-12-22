@@ -1,0 +1,62 @@
+{
+  "status": "execution only; not scientific qualification",
+  "argv": [
+    "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/hbp-stable-01/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-stable-01/control-connected/inputs",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-stable-01/control-connected/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-native-watershed-20261221",
+  "source_bundle": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261220-native-connected-hillslope-001/inputs/connected",
+  "source_inputs_before": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "copied_inputs_before": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "executables": {
+    "entry": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/hbp-stable-01/openwepp-cli-hill"
+  },
+  "executable_sha256_before": {
+    "entry": "d5af828d9cf7a13e4136314e082d95054c4f465f80368632ee276295056d2f3c"
+  },
+  "build_record": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-stable-01/build-record.json",
+  "build_record_sha256": "5541192ae7bb59d1db0f17139269a78150a69235c4be9abb4d503d43afb912cb",
+  "driver_sha256": "097db4c0ef4051a60b9f35ce6d40f14c27d50b22a522fef6856166bec8c5471a",
+  "start_utc": "2026-12-21T19:18:43.747621+00:00",
+  "exit": 0,
+  "wall_seconds": 6.206049748987425,
+  "user_cpu_seconds": 6.142507,
+  "system_cpu_seconds": 0.045500000000000006,
+  "end_utc": "2026-12-21T19:18:49.953791+00:00",
+  "source_inputs_after": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "copied_original_inputs_after": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "executable_sha256_after": {
+    "entry": "d5af828d9cf7a13e4136314e082d95054c4f465f80368632ee276295056d2f3c"
+  },
+  "files_after": {
+    "build-record": "5541192ae7bb59d1db0f17139269a78150a69235c4be9abb4d503d43afb912cb",
+    "inputs/case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "inputs/input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0",
+    "inputs/native-days/2026122001/connected-pair/day-1.json": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+    "inputs/native-days/2026122001/connected-pair/day-2.json": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112",
+    "output/openwepp_hillslope_run_manifest.json": "cdb2b1e7a8e81d29647d72568132863148c882a7cca14c7fdfd3a2408bf23c2b",
+    "started.json": "781e457681c76e83035fc011b334e6bd4d58ef970cb49e09e13fa7e9d425146f",
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "execution_identity_unchanged": true
+}

@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+error[E0616]: field `history` of struct `ValidatedNativeHbpPrefix` is private
+   --> crates/openwepp-input-contract/src/parsers/hbp/mod.rs:563:87
+    |
+563 |     parse_native_hbp_from_bytes(bytes, source_path, options, false).map(|value| value.history)
+    |                                                                                       ^^^^^^^ private field
+
+For more information about this error, try `rustc --explain E0616`.
+error: could not compile `openwepp-input-contract` (lib) due to 1 previous error

@@ -144,6 +144,100 @@ pub struct WatershedRoutingGlobals {
     pub groundwater_baseflow: WatershedGroundwaterRoutingAuthority,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeImpermeableReceiverDay {
+    pub(crate) profile_digest: String,
+    pub(crate) channel_id: u32,
+    pub(crate) date: String,
+    pub(crate) xks_m_s: f64,
+    pub(crate) xsm_m: f64,
+    pub(crate) depression_storage_m: f64,
+    pub(crate) atmospheric_primitives_m: [f64; 7],
+    pub(crate) cbase_m3_s_m2: f64,
+    pub(crate) channel_length_m: f64,
+    pub(crate) channel_bottom_width_m: f64,
+    pub(crate) channel_slope: f64,
+    pub(crate) channel_bed_area_m2: f64,
+}
+
+impl NativeImpermeableReceiverDay {
+    #[allow(clippy::too_many_arguments)]
+    pub fn admitted(
+        profile_digest: String,
+        channel_id: u32,
+        date: String,
+        xks_m_s: f64,
+        xsm_m: f64,
+        depression_storage_m: f64,
+        atmospheric_primitives_m: [f64; 7],
+        cbase_m3_s_m2: f64,
+        channel_length_m: f64,
+        channel_bottom_width_m: f64,
+        channel_slope: f64,
+        channel_bed_area_m2: f64,
+    ) -> Result<Self, WatershedNetworkFrameError> {
+        let value = Self {
+            profile_digest,
+            channel_id,
+            date,
+            xks_m_s,
+            xsm_m,
+            depression_storage_m,
+            atmospheric_primitives_m,
+            cbase_m3_s_m2,
+            channel_length_m,
+            channel_bottom_width_m,
+            channel_slope,
+            channel_bed_area_m2,
+        };
+        if value.profile_digest.len() != 64
+            || value.channel_id == 0
+            || value.date.is_empty()
+            || value.xks_m_s.to_bits() != 0
+            || !value.xsm_m.is_finite()
+            || value.xsm_m <= 0.0
+            || value.depression_storage_m.to_bits() != 0
+            || value.cbase_m3_s_m2.to_bits() != 0
+            || value
+                .atmospheric_primitives_m
+                .iter()
+                .any(|v| v.to_bits() != 0)
+            || !value.channel_length_m.is_finite()
+            || value.channel_length_m <= 0.0
+            || !value.channel_bottom_width_m.is_finite()
+            || value.channel_bottom_width_m <= 0.0
+            || !value.channel_slope.is_finite()
+            || value.channel_slope <= 0.0
+            || !value.channel_bed_area_m2.is_finite()
+            || value.channel_bed_area_m2 <= 0.0
+            || (value.channel_length_m * value.channel_bottom_width_m - value.channel_bed_area_m2)
+                .abs()
+                > 1.0e-12
+        {
+            return Err(WatershedNetworkFrameError::InvalidTerminalPublication {
+                node_id: value.channel_id,
+                field: "native_impermeable_receiver_authority",
+                value: value.xks_m_s,
+            });
+        }
+        Ok(value)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeImpermeableTransmissionReceipt {
+    pub profile_digest: String,
+    pub channel_id: u32,
+    pub date: String,
+    pub external_volume_m3: f64,
+    pub tstar: f64,
+    pub potinf_m3: f64,
+    pub avwat_m: f64,
+    pub pre_routing_runoff_volume_m3: f64,
+    pub transmission_loss_m3: f64,
+    pub closure_residual_m3: f64,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum WatershedGroundwaterRoutingAuthority {
     Disabled,
@@ -213,6 +307,7 @@ pub struct WatershedChannelSegmentPoint {
 #[derive(Debug, Clone, PartialEq)]
 pub struct WatershedChannelControlRecord {
     pub node_id: u32,
+    pub length_m: f64,
     pub ishape: i32,
     pub icntrl: i32,
     pub ienslp: i32,
@@ -265,6 +360,9 @@ pub struct HillslopeContribution {
     /// minor-0 shards): hour-integrated exit runoff volume (m³) and
     /// exported sediment mass (kg) on a shared 24-slot time base.
     pub hourly_runoff_volume_m3: Vec<f64>,
+    /// Independent terminal lateral receipt on the same 24-slot grid. This
+    /// is not generated baseflow and is added once to channel lateral water.
+    pub hourly_lateral_volume_m3: Vec<f64>,
     pub hourly_sediment_mass_kg: Vec<f64>,
 }
 
@@ -301,6 +399,13 @@ pub struct RoutedChannelIntervalWaterState {
     pub storage_change_m3: Vec<f64>,
     pub initial_storage_m3: f64,
     pub final_storage_m3: f64,
+    /// Actual final KW/MC spatial discharge vector; observational only.
+    pub terminal_spatial_m3_s: Vec<f64>,
+    /// Separate native-HBP operands consumed before canonical channel lateral
+    /// merge; diagnostic custody only, never a second routing path.
+    pub hourly_local_surface_m3: Vec<f64>,
+    pub hourly_local_lateral_m3: Vec<f64>,
+    pub transmission_receipt: Option<NativeImpermeableTransmissionReceipt>,
 }
 
 /// Carried channel geometry for the active interval sediment lane.
@@ -540,9 +645,60 @@ pub struct WatershedNetworkFrame {
     pub channel_tillage_day_state: BTreeMap<u32, ChannelTillageDayState>,
     pub routed_impoundments: BTreeMap<u32, RoutedImpoundmentState>,
     pub publication_frame: Option<WatershedPublicationFrame>,
+    native_impermeable_receiver_day: Option<NativeImpermeableReceiverDay>,
+    native_impermeable_receiver_required: bool,
 }
 
 impl WatershedNetworkFrame {
+    /// Establishes authenticated native dispatch before a sealed daily capsule.
+    pub fn begin_native_impermeable_receiver_dispatch(&mut self) {
+        self.native_impermeable_receiver_required = true;
+    }
+    pub(crate) fn native_impermeable_receiver_day(&self) -> Option<&NativeImpermeableReceiverDay> {
+        self.native_impermeable_receiver_day.as_ref()
+    }
+    pub(crate) fn native_impermeable_receiver_required(&self) -> bool {
+        self.native_impermeable_receiver_required
+    }
+    pub fn bind_native_impermeable_receiver_day(
+        &mut self,
+        authority: NativeImpermeableReceiverDay,
+    ) -> Result<(), WatershedNetworkFrameError> {
+        if authority.profile_digest.len() != 64
+            || authority.channel_id == 0
+            || authority.date.is_empty()
+            || authority.xks_m_s.to_bits() != 0
+            || !authority.xsm_m.is_finite()
+            || authority.xsm_m <= 0.0
+            || authority.depression_storage_m.to_bits() != 0
+            || authority.cbase_m3_s_m2.to_bits() != 0
+            || authority
+                .atmospheric_primitives_m
+                .iter()
+                .any(|value| value.to_bits() != 0)
+            || !authority.channel_length_m.is_finite()
+            || authority.channel_length_m <= 0.0
+            || !authority.channel_bottom_width_m.is_finite()
+            || authority.channel_bottom_width_m <= 0.0
+            || !authority.channel_slope.is_finite()
+            || authority.channel_slope <= 0.0
+            || !authority.channel_bed_area_m2.is_finite()
+            || authority.channel_bed_area_m2 <= 0.0
+            || (authority.channel_length_m * authority.channel_bottom_width_m
+                - authority.channel_bed_area_m2)
+                .abs()
+                > 1.0e-12
+        {
+            return Err(WatershedNetworkFrameError::InvalidTerminalPublication {
+                node_id: authority.channel_id,
+                field: "native_impermeable_receiver_authority",
+                value: authority.xks_m_s,
+            });
+        }
+        self.native_impermeable_receiver_day = Some(authority);
+        self.native_impermeable_receiver_required = true;
+        Ok(())
+    }
     /// Build the typed network frame from validated watershed parser products.
     ///
     /// # Errors
@@ -582,6 +738,8 @@ impl WatershedNetworkFrame {
             channel_tillage_day_state: BTreeMap::new(),
             routed_impoundments: BTreeMap::new(),
             publication_frame: None,
+            native_impermeable_receiver_day: None,
+            native_impermeable_receiver_required: false,
         })
     }
 
@@ -1225,6 +1383,7 @@ fn build_channel_controls(
             node_id,
             WatershedChannelControlRecord {
                 node_id,
+                length_m: ofe.slplen,
                 ishape: definition.ishape,
                 icntrl: definition.icntrl,
                 ienslp: definition.ienslp,
@@ -1374,6 +1533,7 @@ NODE IMPOUNDMENT 1 H 2 0 0 C 1 0 0 I 0 0 0
             particle_diameter_m: vec![0.001],
             particle_flow_fraction: vec![1.0],
             hourly_runoff_volume_m3: vec![0.0; 24],
+            hourly_lateral_volume_m3: vec![0.0; 24],
             hourly_sediment_mass_kg,
         }
     }

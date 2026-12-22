@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "scope": "Check actual adjacent erosion carries by IEEE bits; not width-normalizer parity.",
+  "source_files": {
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days/2026122001/native-wave1-erosion/day-1.json": "e5fff910a5ca7793c5da537eee326e9cf7f3407b9b4d6079b838cecdf886251e",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days/2026122001/native-wave1-erosion/day-2.json": "816fff32385907e4f9256e9d6342669d6b28a16629909525da4b4559c0acde8b"
+  },
+  "driver_sha256": "444098c36a9c12dd463234b7143a5971ed9bafbac5965cbcaa867e56aaf61851",
+  "carries": [
+    {
+      "lane": 0,
+      "f64_bits": {
+        "rfcum_m": "a679c7293a92cb3f",
+        "daydis": "0000000000c05640",
+        "rill_width_m": "333333333333c33f"
+      },
+      "ifrost": 0
+    },
+    {
+      "lane": 1,
+      "f64_bits": {
+        "rfcum_m": "666666666666c63f",
+        "daydis": "0000000000c05640",
+        "rill_width_m": "333333333333c33f"
+      },
+      "ifrost": 0
+    }
+  ],
+  "first_day_refusal_count": 1,
+  "not_proven": [
+    "canonical initial width normalization",
+    "producer fatal error classification"
+  ]
+}

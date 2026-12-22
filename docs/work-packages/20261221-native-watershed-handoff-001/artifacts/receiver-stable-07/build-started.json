@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/nwhb.0qm_2_md CARGO_TARGET_DIR=/tmp/nwh-target-20261221; rustc -Vv; cargo -V; tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill --bin open_wepp_runner --bin openwepp-cli-watershed --message-format=json-render-diagnostics"
+  ],
+  "source_record_sha256": "bc7d9a6e707389a124ab1057660881dcf3702fbb0ee279849416ed9cf31bbfd7",
+  "patch_sha256": "0efca17bf666f08005ad09b16956da7ac421f4b60b663d9de1e11a0c2ce32acd",
+  "start_utc": "2026-12-21T22:14:33.926141+00:00",
+  "status": "frozen intermediate build; not whole-package qualification"
+}

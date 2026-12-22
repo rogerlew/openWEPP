@@ -1,0 +1,13 @@
+Static: /root/interface_science read-only advice, 2026-12-21. Adviser is not an acceptance reviewer. No workflow/test executed.
+
+Canonical SC-SED INV016(f) permits only named TOL008 erosion.wave1.flux_closure refusal after the separate TOL007 gate. erosion_continuity.rs2306-2319 checks exact publication closure first; all publication-closure and other errors remain fatal. erosion.rs877-886 skips a refused lane/hour, excluding its inflow/export/D/P and incrementing count. Existing MOFE publication03_executor.rs4521-4603 has no upstream retraction; a lower-only native catch can lose already-counted upstream mass.
+
+Rill-width evolution occurs in input planning before diagnostic acceptance (erosion.rs581-598,816-819). Daily consolidation has independent authority. Blanket carry rollback is not established behavior.
+
+Recommendation REQUIRING EXPLICIT BOUNDED AMENDMENT: native refusal unit could be the entire ordered two-OFE hour. Keep both sediment results provisional until pair success. On exact diagnostic, discard pair accounting together, surface refusal identity/count, preserve real native water. No fabricated deposition or presentation of discarded coefficients as accepted.
+
+For LOWER-lane refusal both actual hydraulic width assemblies exist: retain their actual width evolution and day consolidation, discard both provisional sediment contributions, record hour/lane/diagnostic and attempted operands as diagnostic evidence.
+
+UPPER-lane refusal has no solve-final coefficients for legitimate lower assembly. Zero/prior-hour/invented coefficients are invalid. Either retain required actual hydraulic carry independently under explicit authority, or remain fail-closed. Whole-pair width rollback changes next-hour physics and needs separate authority.
+
+The frozen control's failing lane/hour was not identified by inspected stderr. Establish it before selecting a correction. Required tests: downstream refusal after positive upper export, carry continuity, publication-closure errors stay fatal, and surfaced refusal custody through HBP consumption. The current error alone does not prove input physics outside the profile. No acceptance or authority amendment is implied by this advice.

@@ -49,6 +49,7 @@ pub(super) struct PayloadBlockEntry {
 pub(super) struct Layout {
     pub(super) schema_major: u16,
     pub(super) schema_minor: u16,
+    pub(super) header_provenance: Option<NativeHeaderProvenance>,
     pub(super) hillslope_id: u32,
     pub(super) nyear: u32,
     pub(super) begin_year: i32,
@@ -57,8 +58,11 @@ pub(super) struct Layout {
     pub(super) nofe: u16,
     pub(super) max_layers: u16,
     pub(super) simulation_mode: u8,
+    pub(super) native_context: Option<String>,
+    pub(super) native_context_typed: Option<NativeContext>,
     pub(super) years: Vec<YearEntry>,
     pub(super) entries: Vec<DirectoryEntry>,
     pub(super) payload_blocks: Vec<PayloadBlockEntry>,
     pub(super) raw_payload_blocks: Vec<Vec<u8>>,
 }
+use super::types::{NativeContext, NativeHeaderProvenance};

@@ -1,0 +1,1 @@
+pre-refusal replay output is byte-identical to the executed cut06 v6 control audit JSON.

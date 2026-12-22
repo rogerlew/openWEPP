@@ -3844,6 +3844,8 @@ pub struct NativeGroundReceipt {
     /// Accepted numerical contacts, retained even when detailed tracing is off.
     pub capacity_contacts: Vec<NativeGroundCapacityContact>,
     pub accepted_steps: usize,
+    /// AND-reduced certificate over accepted fine thermal Euler pieces only.
+    pub warm_zero_ice_witness: bool,
 }
 
 /// The three V6-only public facts for the admitted bare thermal regime.  The
@@ -4791,11 +4793,50 @@ fn elementary(
             return Err(TrialFailure::NumericalSupportLimited);
         }
     }
-    let result = elementary_with_rates(s, p, h, rates)?;
+    let mut result = elementary_with_rates(s, p, h, rates)?;
     if !wet_thermal_candidate_certificate(s, &result.0, p, b, f, rain, h)? {
         return Err(TrialFailure::NumericalSupportLimited);
     }
+    result.1.warm_zero_ice_witness = warm_zero_ice_piece(s, &result.0, p)?;
     Ok(result)
+}
+
+/// Accepted-piece phase certificate for the bounded erosion bridge.  The
+/// caller retains it only through receipt aggregation, so rejected candidate
+/// trials never enter the witness.
+fn warm_zero_ice_piece(
+    start: &NativeGroundState,
+    end: &NativeGroundState,
+    p: &NativeGroundParameters,
+) -> Result<bool, TrialFailure> {
+    let warm_litter = |litter: &NativeGroundLitter| {
+        litter.ice.as_kg_m2() == 0.0 && litter.temperature.as_kelvin() >= TF
+    };
+    if !warm_litter(&start.litter) || !warm_litter(&end.litter) {
+        return Ok(false);
+    }
+    for (index, (before, after)) in start.soil.iter().zip(&end.soil).enumerate() {
+        let (_, before_ice, _) = soil_phase(
+            before.temperature.as_kelvin(),
+            before.total_water.as_kg_m2(),
+            p,
+            index,
+        )?;
+        let (_, after_ice, _) = soil_phase(
+            after.temperature.as_kelvin(),
+            after.total_water.as_kg_m2(),
+            p,
+            index,
+        )?;
+        if before_ice != 0.0
+            || after_ice != 0.0
+            || before.temperature.as_kelvin() < TF
+            || after.temperature.as_kelvin() < TF
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -5534,6 +5575,7 @@ fn elementary_with_rates_capacity(
         ledger,
         capacity_contacts: Vec::new(),
         accepted_steps: 1,
+        warm_zero_ice_witness: true,
     };
     Ok((
         NativeGroundState {
@@ -5599,6 +5641,7 @@ pub(crate) fn add(a: &mut NativeGroundReceipt, b: &NativeGroundReceipt) {
         a.soil_freeze[i] += x;
     }
     a.accepted_steps += b.accepted_steps;
+    a.warm_zero_ice_witness &= b.warm_zero_ice_witness;
     a.capacity_contacts
         .extend(b.capacity_contacts.iter().cloned());
 }
@@ -5721,7 +5764,8 @@ fn integrate_selected_event_piece_capacity(
     if *piece_count > 64 {
         return Err(TrialFailure::NumericalSupportLimited.into());
     }
-    let (state, receipt) = elementary_with_rates_capacity(s, p, dt, rates, certified_capacity)?;
+    let (state, mut receipt) = elementary_with_rates_capacity(s, p, dt, rates, certified_capacity)?;
+    receipt.warm_zero_ice_witness = warm_zero_ice_piece(s, &state, p)?;
     // Check each transient accepted support before its diagnostic state can be
     // discarded in trace-off operation.
     closure(s, &state, p, &receipt)?;
@@ -5852,6 +5896,10 @@ fn event_resolved_piece(
                     enthalpy: energy(0.0)?,
                     temperature: temp(temperature)?,
                 };
+                // The exact event state replaces the Euler endpoint.  Refresh
+                // the retained accepted-piece certificate against that state;
+                // the pre-rewrite receipt cannot certify this manual root.
+                root.receipt.warm_zero_ice_witness = warm_zero_ice_piece(s, &root.state, p)?;
                 observe_piece_event(&mut root, NativeGroundEventKey::LitterFreezeTransition, tau)?;
                 if tau == h {
                     return Ok(root);
@@ -5967,6 +6015,9 @@ fn event_resolved_piece(
         enthalpy: energy(h_root)?,
         temperature: temp(temperature)?,
     };
+    // Capacity roots likewise replace the Euler endpoint with the canonical
+    // inverse state, which is the phase owner for the erosion admission.
+    root.receipt.warm_zero_ice_witness = warm_zero_ice_piece(s, &root.state, p)?;
     observe_piece_event(&mut root, NativeGroundEventKey::LitterCapacity, tau)?;
     if tau == h {
         return Ok(root);
@@ -7328,6 +7379,7 @@ fn advance_native_ground_with_profile_and_rain(
         ledger: NativeGroundLedger::default(),
         capacity_contacts: Vec::new(),
         accepted_steps: 0,
+        warm_zero_ice_witness: true,
     };
     let mut traces = Vec::new();
     let record_trace = trace.is_some();
@@ -7749,6 +7801,21 @@ mod tests {
     }
 
     #[test]
+    fn warm_zero_ice_piece_rejects_cold_or_icy_selected_event_endpoint() {
+        let p = parameters();
+        let warm = state(1.0, 1.0);
+        assert!(warm_zero_ice_piece(&warm, &warm, &p).expect("warm phase"));
+
+        // This is the retained producer predicate used for every accepted
+        // event-resolved piece, including a post-root manual litter rewrite.
+        let cold = state(1.0, -1.0);
+        assert!(!warm_zero_ice_piece(&warm, &cold, &p).expect("cold phase"));
+        let mut icy = warm.clone();
+        icy.litter.ice = mass(0.001).expect("ice");
+        assert!(!warm_zero_ice_piece(&warm, &icy, &p).expect("icy litter"));
+    }
+
+    #[test]
     fn dry_residue_event_preserves_water_and_exports_signed_sensible_energy() {
         let mut owner = NativeGroundConsumer::new(parameters(), state(300.0, 0.0)).expect("owner");
         owner
@@ -7862,6 +7929,7 @@ mod tests {
             ledger: NativeGroundLedger::default(),
             capacity_contacts: Vec::new(),
             accepted_steps: 1,
+            warm_zero_ice_witness: true,
         }
     }
 
@@ -8272,6 +8340,8 @@ mod tests {
                 .expect("untraced protocol first interval");
         assert!(!trace.is_empty());
         assert!(trace.iter().all(|step| step.event_keys.is_empty()));
+        assert!(traced_receipt.warm_zero_ice_witness);
+        assert!(trace.iter().all(|step| step.receipt.warm_zero_ice_witness));
         assert_eq!(traced, plain);
         assert_eq!(traced_receipt, plain_receipt);
     }
@@ -10836,6 +10906,7 @@ mod tests {
         assert!((receipt.ledger.rain_mass_in - 1.332).abs() < 1e-12);
         assert!((receipt.ledger.drain_mass_out - 1.105).abs() < 1e-9);
         assert!((receipt.ledger.drain_energy_out - LF * 1.105).abs() < 1e-3);
+        assert!(receipt.warm_zero_ice_witness);
         assert!((column.litter.enthalpy.as_j_m2() - LF * 1.2).abs() < 1e-3);
         let capacity_piece = trace
             .iter()
@@ -10866,6 +10937,7 @@ mod tests {
             None,
         )
         .expect("untraced capacity stage");
+        assert!(untraced_receipt.warm_zero_ice_witness);
         assert_eq!(untraced_column, column);
         assert_eq!(untraced_receipt, receipt);
     }

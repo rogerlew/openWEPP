@@ -1,0 +1,19 @@
+{
+  "observed_utc": "2026-12-21T19:55:43.193513+00:00",
+  "status": "read-only; no cleanup performed",
+  "filesystems": {
+    "/workdir": {
+      "device": 64515,
+      "available_bytes": 22838128640,
+      "reserve_bytes": 12000000000,
+      "mount": "TARGET   SOURCE                    FSTYPE OPTIONS\n/workdir /dev/mapper/workdir_crypt ext4   rw,relatime,stripe=64\n"
+    },
+    "/tmp": {
+      "device": 64514,
+      "available_bytes": 154940096512,
+      "reserve_bytes": 65000000000,
+      "mount": "TARGET SOURCE                FSTYPE OPTIONS\n/tmp   /dev/mapper/tmp_crypt ext4   rw,nosuid,nodev,relatime,stripe=64\n"
+    }
+  },
+  "df": "Filesystem                            1B-blocks          Used    Available Use% Mounted on\n/dev/mapper/workdir_crypt         1426659713024 1403804807168  22838128640  99% /workdir\n/dev/mapper/tmp_crypt              539961516032  385004642304 154940096512  72% /tmp\n/dev/mapper/ubuntu--vg-ubuntu--lv  499680116736  331657981952 142564597760  70% /\n"
+}

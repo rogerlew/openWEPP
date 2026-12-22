@@ -1,0 +1,43 @@
+{
+  "status": "execution only; not scientific qualification",
+  "argv": [
+    "/workdir/.cache/openwepp/native-watershed-20261221-target/release/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/execution/inputs/run",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/execution/output",
+    "--policy",
+    "compat",
+    "--direct-production-executor"
+  ],
+  "cwd": "/workdir/openWEPP-native-watershed-20261221",
+  "source_bundle": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/input-bundle",
+  "source_inputs_before": {
+    "erosion-sources/lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "erosion-sources/lane-1.slp": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394",
+    "erosion-sources/soil.sol": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+    "run/case.run": "c59d03fc08ab4ddaaad2d65ce80ac290f1284c94b88b0de8a082f1c716ea01d8",
+    "run/handoff.json": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a",
+    "run/input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8"
+  },
+  "copied_inputs_before": {
+    "erosion-sources/lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "erosion-sources/lane-1.slp": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394",
+    "erosion-sources/soil.sol": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be",
+    "run/case.run": "c59d03fc08ab4ddaaad2d65ce80ac290f1284c94b88b0de8a082f1c716ea01d8",
+    "run/handoff.json": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a",
+    "run/input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8"
+  },
+  "executables": {
+    "entry": "/workdir/.cache/openwepp/native-watershed-20261221-target/release/openwepp-cli-hill"
+  },
+  "executable_sha256_before": {
+    "entry": "68f6d69375b48f2fc66baef1070d4d9d8a94e58a1853f37116fc875fa3903e16"
+  },
+  "build_record": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/build-record.json",
+  "build_record_sha256": "70e6bce4ef66b5242312530c74b89d275acba1aa757bcfba57128270262334c7",
+  "driver_sha256": "097db4c0ef4051a60b9f35ce6d40f14c27d50b22a522fef6856166bec8c5471a",
+  "start_utc": "2026-12-21T18:21:32.563848+00:00"
+}

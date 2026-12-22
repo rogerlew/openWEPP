@@ -1,0 +1,1 @@
+Primary retained receipt evidence: comparison-water-01/native-days/2026122101/connected-pair/day-1.json; lane 0 hour 0 pre/post/transport phases all ice=0, thermal soil_freeze=0, transport diagnostic soil_freeze layer 1=5.329070518200751e-15 kg m^-2.

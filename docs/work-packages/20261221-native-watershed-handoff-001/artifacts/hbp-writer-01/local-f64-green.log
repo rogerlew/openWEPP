@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+error[E0422]: cannot find struct, variant or union type `NativeDayIdentity` in this scope
+   --> crates/openwepp-input-contract/src/parsers/hbp/mod.rs:601:24
+    |
+601 |         let identity = NativeDayIdentity {
+    |                        ^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this struct
+    |
+573 +     use crate::parsers::hbp::types::NativeDayIdentity;
+    |
+
+error[E0282]: type annotations needed
+   --> crates/openwepp-input-contract/src/parsers/hbp/mod.rs:587:23
+    |
+587 |         let source = |uri| NativeSource {
+    |                       ^^^
+588 |             source_uri: uri.into(),
+    |                         --- type must be known at this point
+    |
+help: consider giving this closure parameter an explicit type
+    |
+587 |         let source = |uri: /* Type */| NativeSource {
+    |                          ++++++++++++
+
+Some errors have detailed explanations: E0282, E0422.
+For more information about an error, try `rustc --explain E0282`.
+error: could not compile `openwepp-input-contract` (lib test) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-input-contract` exited with code 101

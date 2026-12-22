@@ -1,0 +1,94 @@
+{
+  "cases": [
+    [
+      "valid",
+      "ordinary",
+      null
+    ],
+    [
+      "valid-generated",
+      "generated",
+      null
+    ],
+    [
+      "corrupt",
+      "ordinary",
+      "failed parsing required native"
+    ],
+    [
+      "truncated",
+      "ordinary",
+      "failed parsing required native"
+    ],
+    [
+      "stale",
+      "generated",
+      "stale relative to freshness marker"
+    ],
+    [
+      "duplicate",
+      "duplicate",
+      "duplicate hillslope id"
+    ],
+    [
+      "foreign",
+      "foreign",
+      "failed parsing required native"
+    ],
+    [
+      "partial-foreign",
+      "partial",
+      "failed parsing required native"
+    ],
+    [
+      "partial-missing",
+      "partial-missing",
+      "pass inventory missing hillslope 2"
+    ],
+    [
+      "missing-marker",
+      "generated",
+      "missing freshness marker"
+    ],
+    [
+      "missing-timing",
+      "generated",
+      "missing timing record"
+    ],
+    [
+      "missing-manifest",
+      "generated",
+      "missing manifest"
+    ],
+    [
+      "invalid-manifest",
+      "ordinary",
+      "invalid native worker manifest"
+    ],
+    [
+      "missing-checksum",
+      "ordinary",
+      "lacks output_checksums.native_hbp"
+    ],
+    [
+      "nonstring-checksum",
+      "ordinary",
+      "lacks output_checksums.native_hbp"
+    ],
+    [
+      "digest-mismatch",
+      "ordinary",
+      "digest differs from worker manifest"
+    ]
+  ],
+  "inputs": {
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison/H1.hbp": "9fe6556005456f5aa0a0feaeeb13177df5f5006776cca83502a999ba40f206c7",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/output/openwepp_hillslope_run_manifest.json": "a52a8cb9f34102fa490e8cd87a723bf1e69144f05374dbc28fc22cd4339eeef6",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/inventory-probe-cut08-01/probe": "57ac6dc8eec5fa94b5a0d3a603fd1b930481f9cbc0d508ba891696005f81b664",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/inventory-probe-cut08-01/result.json": "b56082f1a28aa7505d8c410a19ef9124f6b9e430e81644b0f9c7e3fe9d780927",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-mutations.py": "43ea15c280572bdf69495eb24f0f21c44ade7338574629498a43b19364723e13",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-probe.rs": "01f347a4dedaac76c962cd4cf25277c0b8d02c750b62d58768e66aa76d0de4e7",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe": "57ac6dc8eec5fa94b5a0d3a603fd1b930481f9cbc0d508ba891696005f81b664"
+  },
+  "scope": "Production supervisor inventory negatives; no routing/worker execution claim."
+}

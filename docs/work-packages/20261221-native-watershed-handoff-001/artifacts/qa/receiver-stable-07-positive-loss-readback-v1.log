@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/qa-refusal-20261221
+  scratch: /tmp/openwepp-roger-qa-refusal-20261221
+  cache:   /workdir/.cache/openwepp
+Traceback (most recent call last):
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-07-native-loss-table-readback-v1-executed.py", line 77, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-07-native-loss-table-readback-v1-executed.py", line 47, in main
+    if r['Type']!='hillslope' or r['wepp_id']!=1: fail(f'{key}: hillslope identity')
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-07-native-loss-table-readback-v1-executed.py", line 14, in fail
+    def fail(message): raise ValueError(message)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: hill: hillslope identity

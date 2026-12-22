@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/qa-refusal-20261221
+  scratch: /tmp/openwepp-roger-qa-refusal-20261221
+  cache:   /workdir/.cache/openwepp
+Traceback (most recent call last):
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v6.py", line 367, in <module>
+    main()
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v6.py", line 266, in main
+    refusal_audit = audit_refusal_join(day, raw, date)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v6.py", line 161, in audit_refusal_join
+    raise AuditError(f"{date}: wave1_diagnostic_refusals list required")
+AuditError: 1990-05-09: wave1_diagnostic_refusals list required

@@ -1,0 +1,12 @@
+run_name = "native-watershed-hbp-comparison"
+schema = "openwepp-hillslope-runfile-v1"
+unit_system = "metric"
+
+[inputs]
+native_watershed_erosion_handoff = "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/inputs/handoff-comparison/handoff.json"
+native_watershed_receiver_profile = "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/inputs/receiver/receiver.json"
+supplied_native_ground_v4 = "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/inputs/handoff-comparison/input.json"
+
+[outputs]
+native_daily = "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1/native-days"
+pass = "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/ctln/execution/output/hillslope-jobs/H1/H1.hbp"

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 286, in <module>
+    main()
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 274, in main
+    verify_footer(data, directory_start, directory_end, entries)
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 215, in verify_footer
+    if magic != b"ENDHBP01" or count != len(entries): raise OracleError("footer fields")
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OracleError: footer fields

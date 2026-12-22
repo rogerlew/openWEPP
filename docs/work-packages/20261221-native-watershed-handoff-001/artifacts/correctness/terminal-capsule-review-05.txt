@@ -1,0 +1,30 @@
+Static: same-reviewer terminal-capsule fix verification. No test execution was performed; the focused negative matrix was still running and no retained log was available.
+
+Inspected identities:
+- crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs: 8becd9495c42e09a4007ae23671a3c9e04e76647a3ddfaeea24e6ff724f101a3
+- docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md: f7810356b7cc7f7a537836bc0a02fa078bb2185360cea419ae3184d261089fc8
+- docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md: ca971bd07df360801e3fb94e297c12b3c53e1ddc84636fdd9e3c48dea1411c36
+
+Findings:
+
+- HIGH — Uninterrupted nonfinal erosion files are written by the checkpoint branch and then execution continues without retaining their validated external digests. Ordinary completed-set retry checks every erosion digest against HBP but likewise does not retain those digests. Final-manifest assembly later rehashes erosion paths, so a post-validation mutation can be blessed. Retain every erosion artifact through final installation and use the retained digest.
+
+- HIGH — Required auxiliary custody is implemented but not consistently used. The private final candidate and nonterminal checkpoint/envelope/sink-stage/manifest-stage/transaction/marker paths still use optional name-only `retain_existing_auxiliary_path`. Missing files and content mutation can therefore pass final recheck. These closed native artifacts must use the required auxiliary digest category.
+
+- HIGH — Initial terminal candidate publication preflights exact bytes, but `atomic_create_only(candidate)` accepts `AlreadyExists` unconditionally. A conflicting replacement appearing after preflight is accepted, and the candidate is later retained only by name. Use the checked create-missing helper or exact reread on `AlreadyExists`.
+
+- HIGH — Capsule-absent admission classifies only the capsule itself. Orphan terminal candidate, marker, HBP, or terminal erosion material can remain while capsule is absent; execution can enter the solver and discover the conflict only during late terminal publication. G-HBP-019 requires foreign or corrupt terminal target material to reject without solver replay. Perform early terminal-namespace/target triage and reject terminal artifacts without their capsule.
+
+Cleared statically:
+
+- Capsule discovery precedes clock allocation.
+- Capsule retry derives and repairs the exact retained creation receipt; it does not allocate a fresh timestamp.
+- `symlink_metadata` distinguishes absent capsule from existing nonregular material.
+- Current runfile, supplied input, binary, handoff, receiver and canonical HBP context are compared before repair writes.
+- Candidate, creation receipt, pair, erosion, HBP and marker are preflighted before repair; an existing marker with any missing target rejects.
+- Terminal marker is installed last when absent, and exact all-present retry is idempotent.
+- General-K restoration retains and validates all ordered prefix pair/erosion joins and binds the terminal HBP digest to the actual committed V5 pair.
+- Required auxiliary names and digests participate in exact-directory closure without entering public output counts.
+- SC-NATIVEPARAM now names `openwepp.supplied-native-wave1-composite` v1, matching implementation.
+
+Disposition: terminal acceptance remains blocked by the four HIGH findings and by pending executed negative, nonterminal, general-K, witness/fatal and full-suite evidence.

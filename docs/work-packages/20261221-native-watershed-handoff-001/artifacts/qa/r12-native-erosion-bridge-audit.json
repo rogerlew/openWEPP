@@ -1,0 +1,105 @@
+{
+  "audit": "r12-native-erosion-bridge-v1",
+  "days": [
+    {
+      "carries_after_day": [
+        {
+          "daydis": 91.0,
+          "ifrost": 0,
+          "rfcum_m": 0.21539999999999998,
+          "rill_width_m": 0.15
+        },
+        {
+          "daydis": 91.0,
+          "ifrost": 0,
+          "rfcum_m": 0.175,
+          "rill_width_m": 0.15
+        }
+      ],
+      "day": 1,
+      "metrics": {
+        "active_qout_checks": 16,
+        "deposition_kg": [
+          0.0,
+          5.23726914687547
+        ],
+        "detachment_kg": [
+          11.471931082820369,
+          0.0
+        ],
+        "exit_kg": [
+          11.471931082820355,
+          6.234661935944886
+        ],
+        "refused_quanta": 0,
+        "surface_volume_m3": [
+          2.8519460886014043,
+          0.23568901979124832
+        ],
+        "terminal_lateral_m3": [
+          1.5954491220752828e-07,
+          8.510040917363788e-08
+        ]
+      }
+    },
+    {
+      "carries_after_day": [
+        {
+          "daydis": 92.0,
+          "ifrost": 0,
+          "rfcum_m": 0.21739999999999998,
+          "rill_width_m": 0.15
+        },
+        {
+          "daydis": 92.0,
+          "ifrost": 0,
+          "rfcum_m": 0.175,
+          "rill_width_m": 0.15
+        }
+      ],
+      "day": 2,
+      "metrics": {
+        "active_qout_checks": 0,
+        "deposition_kg": [
+          0.0,
+          0.0
+        ],
+        "detachment_kg": [
+          0.0,
+          0.0
+        ],
+        "exit_kg": [
+          0.0,
+          0.0
+        ],
+        "refused_quanta": 0,
+        "surface_volume_m3": [
+          0.0,
+          5.880737167369181e-22
+        ],
+        "terminal_lateral_m3": [
+          6.474721890898712e-06,
+          3.1459045862001697e-06
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "No per-class incoming lower-lane sediment mass is emitted; class-level chain closure cannot be independently reconstructed.",
+    "No explicit sediment initial-state object is emitted; rfcum/daydis/rill-width initial values are only checked against the frozen fixture expectation.",
+    "Inactive sediment qout is intentionally not compared to hydraulic surface flux."
+  ],
+  "manifest": {
+    "binary_sha256": "20acf3fbaa9d3219f8bfd3ca294fa027c55cb255742d7d04fed02f7276b2a3fa",
+    "input_checksums": {
+      "/workdir/nwh21/native-watershed-handoff-comparison-run12/case.run": "9a3aae89fb40cccd6cb5b741d50e75fd603637904800e2db0957697ac46ce155",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/inputs/handoff-comparison/input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8"
+    },
+    "output_checksums": {
+      "/workdir/nwh21/native-watershed-handoff-comparison-native-days-r12/2026122101/connected-pair/day-1.json": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+      "/workdir/nwh21/native-watershed-handoff-comparison-native-days-r12/2026122101/connected-pair/day-2.json": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff"
+    },
+    "source_commit": "a2a4bea2b7953099ca5ee251a5d5237d70862a4e"
+  },
+  "status": "PASS"
+}

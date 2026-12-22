@@ -325,6 +325,7 @@ pub(crate) fn common_node_receipt_from_integrals(
         },
         capacity_contacts: Vec::new(),
         accepted_steps: 0,
+        warm_zero_ice_witness: false,
     })
 }
 
@@ -1341,6 +1342,7 @@ impl NativeGroundConsumer {
             },
             capacity_contacts: Vec::new(),
             accepted_steps: phase.accepted_pairs,
+            warm_zero_ice_witness: false,
         })
     }
 
@@ -1380,6 +1382,7 @@ impl NativeGroundConsumer {
             },
             capacity_contacts: Vec::new(),
             accepted_steps: 0,
+            warm_zero_ice_witness: false,
         }
     }
 
@@ -3684,6 +3687,7 @@ impl NativeGroundConsumer {
             ledger: super::NativeGroundLedger::default(),
             capacity_contacts: Vec::new(),
             accepted_steps: prior.accepted_pairs + report.accepted_pairs,
+            warm_zero_ice_witness: false,
         };
         Ok(receipt)
     }

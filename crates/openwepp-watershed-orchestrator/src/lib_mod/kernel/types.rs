@@ -37,6 +37,7 @@ struct Ws11BaselineWaveSeries {
     q1_m3_s: Vec<f64>,
     storage_change_m3: Vec<f64>,
     representative: Option<Ws11WaveRoutingState>,
+    terminal_spatial_m3_s: Vec<f64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

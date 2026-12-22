@@ -1,0 +1,18 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/qa-refusal-20261221
+  scratch: /tmp/openwepp-roger-qa-refusal-20261221
+  cache:   /workdir/.cache/openwepp
+Traceback (most recent call last):
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v1.py", line 77, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v1.py", line 55, in main
+    close(r['Discharge Volume'],outlet,key+' outlet'); close(r['Sediment Yield'],total_egress/1000,key+' yield tonne',MASS_TOL/1000); close(r['Soil Loss'],ch_det,key+' D',MASS_TOL); close(r['Upland Charge'],external,key+' external excludes Sinit')
+                                                                                                                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v1.py", line 19, in close
+    if abs(finite(actual, name)-expected) > tol: fail(f"{name}: {actual!r} != {expected!r} (tol {tol})")
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v1.py", line 14, in fail
+    def fail(message): raise ValueError(message)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: chn external excludes Sinit: 0.23569225079624345 != 0.23569225079624367 (tol 0.0)

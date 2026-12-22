@@ -1,0 +1,34 @@
+{
+  "audit": "native-loss-table-readback-v2",
+  "status": "PASS",
+  "hbp_sha256": "6d4c20bc9da0722e669684c34a143838d31e82c0fe7bd4d72653a92f9960c595",
+  "receiver_receipt_sha256": "1b305683c9908fd27f252f1fede2d8e7f50923204c90c65ae8fcec58a0794e6f",
+  "tables": {
+    "hill": "52db2ed6394a08fa901eb2f6a6dda8bbf5b567fb37c10585647e2aff54c9a4c2",
+    "chn": "29b2ce56df7536158cf2068ee0cb0c9bfd47da1206285be9fae4fa43b050ef72",
+    "out": "cd13be165b769753a79a32a54349fe7ec3ed3455af1af5203568b248b4275c60",
+    "class": "d12beccf98e5c7a4174eece37aea2322f670355e1130e3bdf0244e5ea20adf33",
+    "annual_hill": "6278bfcd60edab7570077ddffc3ec0b78cddaeebbfea2201379ea73932d9c9ac",
+    "annual_chn": "1b7db79d29f1b0bf7086d4717e59a96d33240ad29d0adfa5bd0eef536acab608",
+    "annual_out": "18a7ca987a8db5fa20bf63f171ce55097de7b70c2e7e452d0bb7eb6eac6e9d39",
+    "annual_class": "add0e5a6a41a6d99fc93654c89670eeae1f7e85d9c805034552d0108dc8b0485"
+  },
+  "operands": {
+    "surface_m3": 0.23568901979124832,
+    "lateral_m3": 3.2310049953738076e-06,
+    "hill_export_kg": 6.234661935944886,
+    "hill_detachment_kg": 11.471931082820369,
+    "hill_deposition_kg": 5.2372691468754695,
+    "channel_outlet_m3": 0.23568598088577514,
+    "channel_external_m3_excluding_sinit": 0.23569225079624345,
+    "channel_detachment_kg": 0.0,
+    "channel_egress_kg": [
+      0.3647277232527758,
+      0.7606287561852759,
+      2.525038084057679,
+      1.8557730880704641,
+      0.3607057686486936
+    ],
+    "area_ha": 0.035
+  }
+}

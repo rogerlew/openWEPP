@@ -1,0 +1,210 @@
+[
+  {
+    "case": "valid",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "ordinary",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/valid"
+    ],
+    "exit": 0,
+    "stdout": "ACCEPT days=2\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "valid-generated",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "generated",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/valid-generated"
+    ],
+    "exit": 0,
+    "stdout": "ACCEPT days=2\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "corrupt",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "ordinary",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/corrupt"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 failed parsing required native pass history /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/corrupt/H1.hbp for hillslope 1: HBP-E-013: state registry: invalid utf8 string\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "truncated",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "ordinary",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/truncated"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 failed parsing required native pass history /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/truncated/H1.hbp for hillslope 1: HBP-E-013: truncated payload\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "stale",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "generated",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/stale"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 generated pass inventory pass file for hillslope 1 is stale relative to freshness marker: /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/stale/H1.hbp\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "duplicate",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "duplicate",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/duplicate"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-042 duplicate hillslope id 1 in pass inventory expectations\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "foreign",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "foreign",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/foreign"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 failed parsing required native pass history /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/foreign/H1.hbp for hillslope 2: HBP-E-014: hillslope id mismatch (expected 2, found 1)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "partial-foreign",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "partial",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/partial-foreign"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 failed parsing required native pass history /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/partial-foreign/H1.hbp for hillslope 2: HBP-E-014: hillslope id mismatch (expected 2, found 1)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "partial-missing",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "partial-missing",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/partial-missing"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 pass inventory missing hillslope 2 pass file /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/partial-missing/H2.hbp: No such file or directory (os error 2)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "missing-marker",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "generated",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/missing-marker"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 generated pass inventory for hillslope 1 missing freshness marker /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/missing-marker/freshness.marker: No such file or directory (os error 2)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "missing-timing",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "generated",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/missing-timing"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 generated pass inventory for hillslope 1 missing timing record /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/missing-timing/timing.json: No such file or directory (os error 2)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "missing-manifest",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "generated",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/missing-manifest"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 generated pass inventory for hillslope 1 missing manifest /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/missing-manifest/H1.manifest.json: No such file or directory (os error 2)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "invalid-manifest",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "ordinary",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/invalid-manifest"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 invalid native worker manifest /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/invalid-manifest/H1.manifest.json: EOF while parsing an object at line 1 column 1\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "missing-checksum",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "ordinary",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/missing-checksum"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 native worker manifest /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/missing-checksum/H1.manifest.json lacks output_checksums.native_hbp\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "nonstring-checksum",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "ordinary",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/nonstring-checksum"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 native worker manifest /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/nonstring-checksum/H1.manifest.json lacks output_checksums.native_hbp\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "digest-mismatch",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/bin/probe",
+      "ordinary",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-cut08-01/digest-mismatch"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 native HBP digest differs from worker manifest for hillslope 1\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  }
+]

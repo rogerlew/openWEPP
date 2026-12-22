@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/nwhb.lkqqr9g8 CARGO_TARGET_DIR=/workdir/.cache/openwepp/native-watershed-20261221-target; rustc -Vv; cargo -V; tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill --bin open_wepp_runner --bin openwepp-cli-watershed --message-format=json-render-diagnostics"
+  ],
+  "source_record_sha256": "f0aa05f40e0e440f32eb04d9f98be67350a8bf2e3627d832160bbbf250113cab",
+  "patch_sha256": "95238e903c7bc5a7f44dc12fce264c829cbfc13b27935d05398526fa3f29d8d9",
+  "start_utc": "2026-12-21T21:49:29.325719+00:00",
+  "status": "frozen intermediate build; not whole-package qualification"
+}

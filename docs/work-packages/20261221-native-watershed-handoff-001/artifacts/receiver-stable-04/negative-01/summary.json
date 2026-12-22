@@ -1,0 +1,6 @@
+{
+  "scope": "receiver profile/source admission mutations only; not HBP/restart or package qualification",
+  "source_inputs_unchanged": true,
+  "cases": 38,
+  "passed": 36
+}

@@ -1,0 +1,80 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+error[E0382]: borrow of moved value: `manifest`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8173:25
+     |
+8145 |         let manifest = root.join("output/final.json");
+     |             -------- move occurs because `manifest` has type `std::path::PathBuf`, which does not implement the `Copy` trait
+...
+8164 |         execute_native(&run, manifest).expect("capsule repair");
+     |                              -------- value moved here
+...
+8173 |         fs::remove_file(&manifest).expect("remove manifest for marker negative");
+     |                         ^^^^^^^^^ value borrowed here after move
+     |
+note: consider changing this parameter type in function `execute_native` to borrow instead if owning the value isn't necessary
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8100:24
+     |
+8098 |     fn execute_native(
+     |        -------------- in this function
+8099 |         dir: &Path,
+8100 |         manifest_path: PathBuf,
+     |                        ^^^^^^^ this parameter takes ownership of the value
+help: consider cloning the value if the performance cost is acceptable
+     |
+8164 |         execute_native(&run, manifest.clone()).expect("capsule repair");
+     |                                      ++++++++
+
+error[E0382]: borrow of moved value: `pair`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8174:25
+     |
+8148 |         let pair = daily.join("connected-pair/day-2.json");
+     |             ---- move occurs because `pair` has type `std::path::PathBuf`, which does not implement the `Copy` trait
+...
+8166 |         assert_eq!(fs::read(pair).expect("repaired pair"), expected[0]);
+     |                             ---- value moved here
+...
+8174 |         fs::remove_file(&pair).expect("remove target beneath marker");
+     |                         ^^^^^ value borrowed here after move
+     |
+help: consider borrowing `pair`
+     |
+8166 |         assert_eq!(fs::read(&pair).expect("repaired pair"), expected[0]);
+     |                             +
+
+error[E0382]: borrow of moved value: `marker`
+    --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8187:25
+     |
+8153 |         let marker = daily.join("native-wave1-composite/final-native-capsule.marker.json");
+     |             ------ move occurs because `marker` has type `std::path::PathBuf`, which does not implement the `Copy` trait
+...
+8169 |         assert_eq!(fs::read(marker).expect("repaired marker"), expected[3]);
+     |                             ------ value moved here
+...
+8187 |         fs::remove_file(&marker).expect("remove marker for malformed capsule");
+     |                         ^^^^^^^ value borrowed here after move
+     |
+help: consider borrowing `marker`
+     |
+8169 |         assert_eq!(fs::read(&marker).expect("repaired marker"), expected[3]);
+     |                             +
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `openwepp-runner` (lib test) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.31s
+────────────
+ Nextest run ID 80b69c35-3c58-4471-8691-207b0158a9b3 with nextest profile: default
+    Starting 1 test across 14 binaries (485 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+────────────
+     Summary [ 116.590s] 1 test run: 1 passed (1 slow), 485 skipped

@@ -1,0 +1,8 @@
+{
+  "source": "/home/roger/.cache/openwepp/native-watershed-20261221-recovery-01/runner-test-binary",
+  "destination": "/home/roger/.cache/openwepp/native-watershed-20261221-recovery-01/restore-proof/native-test-binary",
+  "sha256": "bbf4b06a159d22dfe5d6fa5e67ba6bbbce4e774c41050ccbb235bca4381afe23",
+  "mode": 33261,
+  "mtime_ns": 1797889017645984933,
+  "no_overwrite": true
+}

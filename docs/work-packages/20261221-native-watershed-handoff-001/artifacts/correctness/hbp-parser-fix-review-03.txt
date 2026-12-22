@@ -1,0 +1,16 @@
+Reviewer: /root/correctness, same independent reviewer. Original response:
+
+Static fix verification of observed parser cut (`mod.rs` SHA-256 `299252c…a836`):
+
+HIGH remains: chronology uses unchecked `u64 + 1` for day ordinal and interval ID. `MAX` panics in debug and wraps in release, potentially admitting `MAX→0`. Writer was notified.
+
+Cleared by source inspection:
+
+- Standalone f64 exactness via structural `RawValue` extraction; no global `float_roundtrip`.
+- Counterexample `51.248178375505404` and escaped key-like strings.
+- All native-context string bounds.
+- Strict created/binding UTC grammar.
+- Paired and cross-day chronology.
+- UTC date-to-directory year/Julian agreement.
+
+Inspected retained focused evidence: 5/5 tests passed. Still needed: exponent geometry, oversized-string, exhaustive UTC/lower-continuity, overflow, and re-CRC’d HBP directory-date mutation tests. No reviewer cargo execution.

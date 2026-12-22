@@ -80,6 +80,66 @@ mod hourly_tests {
     }
 
     #[test]
+    fn native_impermeable_receipt_rejects_mutated_authority() {
+        let authority = NativeImpermeableReceiverDay::admitted(
+            "a".repeat(64), 7, "1990-05-09".to_string(), 0.0, 0.1, 0.0,
+            [0.0; 7], 0.0, 10.0, 1.0, 0.02, 10.0,
+        ).expect("sealed authority");
+        let receipt = Ws10ChannelImpoundmentKernel::ws11_native_impermeable_transmission_receipt(
+            &authority, 7, 3.5,
+        ).expect("zero-loss receipt");
+        assert_eq!(receipt.pre_routing_runoff_volume_m3, 3.5);
+        assert_eq!(receipt.transmission_loss_m3.to_bits(), 0);
+        assert!(Ws10ChannelImpoundmentKernel::ws11_native_impermeable_transmission_receipt(
+            &authority, 8, 3.5,
+        ).is_err());
+        assert!(NativeImpermeableReceiverDay::admitted(
+            "a".repeat(64), 7, "1990-05-09".to_string(), 0.0, 0.1, 0.0,
+            [0.0, 1.0e-9, 0.0, 0.0, 0.0, 0.0, 0.0], 0.0, 10.0, 1.0, 0.02, 10.0,
+        ).is_err());
+        assert!(NativeImpermeableReceiverDay::admitted(
+            "a".repeat(64), 7, "1990-05-09".to_string(), -0.0, 0.1, 0.0,
+            [0.0; 7], 0.0, 10.0, 1.0, 0.02, 10.0,
+        ).is_err());
+        assert!(NativeImpermeableReceiverDay::admitted(
+            "a".repeat(64), 7, "1990-05-09".to_string(), 0.0, 0.1, 0.0,
+            [0.0; 7], 0.0, 10.0, 1.0, 0.02, 9.0,
+        ).is_err());
+    }
+
+    #[test]
+    fn native_dispatch_requires_capsule_while_ordinary_hourly_pair_runs() {
+        let mut frame = test_network_frame();
+        frame.routing_globals.ipeak = 3;
+        frame.routing_globals.dtchr_seconds = 3600.0;
+        frame.routing_globals.ntchr = 24.0;
+        frame.routing_globals.cbase = 0.0;
+        frame.routing_globals.nchnum = 0.0;
+        frame.channel_controls.insert(7, test_channel_control());
+        let mut contribution = test_hillslope_contribution();
+        contribution.hourly_runoff_volume_m3 = vec![0.0; 24];
+        contribution.hourly_lateral_volume_m3 = vec![0.0; 24];
+        contribution.hourly_sediment_mass_kg = vec![0.0; 24];
+        frame.add_hillslope_contribution(contribution);
+        let step = DispatchStep {
+            sequence_index: 0,
+            node: TopologyNodeKey::new(TopologyNodeKind::Channel, 7),
+            dependency_nodes: Vec::new(),
+            contributor_hillslopes: vec![3],
+            status: Ws10ChannelImpoundmentKernel::direct_ok_status(TopologyNodeKind::Channel),
+        };
+        assert!(Ws10ChannelImpoundmentKernel::run_direct_channel_node(
+            &DirectWatershedKernelInput { step: &step, frame: &frame },
+        )
+        .is_ok());
+        frame.begin_native_impermeable_receiver_dispatch();
+        assert!(Ws10ChannelImpoundmentKernel::run_direct_channel_node(
+            &DirectWatershedKernelInput { step: &step, frame: &frame },
+        )
+        .is_err());
+    }
+
+    #[test]
     fn wshedw11b_vector01_single_interval_uses_pinned_operands() {
         let mut hourly = [0.0_f64; 24];
         hourly[7] = 12.0;
@@ -1300,6 +1360,10 @@ mod hourly_tests {
             qin_m3_s,
             qlat_total_m3_s,
             q1_m3_s,
+            terminal_spatial_m3_s: Vec::new(),
+            hourly_local_surface_m3: Vec::new(),
+            hourly_local_lateral_m3: Vec::new(),
+            transmission_receipt: None,
         };
         let routed = Ws10ChannelImpoundmentKernel::ws11_route_interval_sediment(
             &input, &context, &water, 24,

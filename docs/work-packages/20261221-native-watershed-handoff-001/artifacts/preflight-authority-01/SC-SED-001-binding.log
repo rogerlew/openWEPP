@@ -1,0 +1,2 @@
+FAIL docs/specifications/science-contracts/contracts/SC-SED-001.md: 1 issue(s)
+- SED-NATIVE-V64: invalid binding classification flagged-binding-addition

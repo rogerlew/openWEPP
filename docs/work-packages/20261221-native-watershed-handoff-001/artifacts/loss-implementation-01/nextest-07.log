@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.66s
+────────────
+ Nextest run ID f0010946-5908-4c12-8c2d-278681cf5a7e with nextest profile: default
+    Starting 10 tests across 1 binary
+        FAIL [   0.004s] ( 4/10) openwepp-watershed-output writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates
+  stdout ───
+
+    running 1 test
+    test writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates' (1672251) panicked at crates/openwepp-watershed-output/src/writers.rs:3340:18:
+    calendar annual groups may share one declared simulation year: NativeLossCoverage { detail: "published simulation year differs from authenticated chronology" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 6 tests still running
+────────────
+     Summary [   0.284s] 10 tests run: 9 passed, 1 failed, 0 skipped
+        FAIL [   0.004s] ( 4/10) openwepp-watershed-output writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates
+  stdout ───
+
+    running 1 test
+    test writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates' (1672251) panicked at crates/openwepp-watershed-output/src/writers.rs:3340:18:
+    calendar annual groups may share one declared simulation year: NativeLossCoverage { detail: "published simulation year differs from authenticated chronology" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

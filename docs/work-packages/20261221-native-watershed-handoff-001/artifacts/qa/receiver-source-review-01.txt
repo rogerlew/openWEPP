@@ -1,0 +1,11 @@
+Independent reviewer: /root/qa, rust_qa_reviewer. Original final response:
+
+Static receiver QA: no canonical parser/kernel blocker for the frozen profile.
+
+- `ishape=2`, `chnk=0`, `chnedm=chneds=0`, and `cbase=0` are admitted by current parser/domain guards.
+- Shape-2 width/length/slope are positive and valid.
+- `chnedm/chneds` feed nonerodible-depth scaffold, not hydraulic water depth.
+- `chnk=0` zeros channel detachment without bypassing transport/deposition or channel-storage routing.
+- All receiver source hashes and the handoff-comparison descriptor hash match their frozen record.
+
+Not run: no existing standalone harness accepts this exact receiver bundle without a full watershed runfile and HBP; `receiver.json` is not consumed by production yet. No synthetic workflow was created.

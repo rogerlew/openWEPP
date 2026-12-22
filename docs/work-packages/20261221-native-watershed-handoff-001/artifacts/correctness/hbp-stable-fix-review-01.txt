@@ -1,0 +1,169 @@
+Static same-reviewer verification of frozen HBP cut 7e9b2d2e05009fb41084f0de2e625cb41d70a17260e4cc8a470ad87fef56bf41.
+
+Evidence identity
+-----------------
+
+The live source hashes matched `artifacts/hbp-stable-01/source.json`; the patch
+hash matched its recorded value.  `build-record.json` records release build
+exit 0 with unchanged source, and `execution/result.json` records actual writer
+exit 0 with unchanged source/binary/inputs.  The frozen HBP is SHA-256
+`0b6140d4d271088a5c29a7e6ac15a8a1dc86a943658f29ac12df62581871c767`
+(7187 bytes).  These executions establish reachability only, not acceptance.
+
+Findings
+--------
+
+HIGH / PROVENANCE BLOCKER -- Both per-day source-byte digests are wrong.
+
+`supplied_native_runfile.rs:3784-3795` constructs each HBP day before the exact
+connected-pair JSON wire is rendered and passes `bytes_digest_placeholder`.
+That helper at :4245-4247 hashes `upper_body_bytes || lower_body_bytes`, not the
+actual `connected-pair/day-N.json` bytes (including their exact serialization
+and any terminal newline).  `native_hbp_day_from_actual` then writes
+`erosion_day_sha256: [0; 32]` at :4435-4436 rather than hashing the exact
+`native-wave1-erosion/day-N.json` bytes.
+
+The retained raw-byte diagnostic confirms the defect for both actual days:
+
+* day 1 embedded pair `43082fbc...a72d8c`, actual pair
+  `99465bca...19a46`; embedded erosion all-zero, actual erosion
+  `705018d8...cd154`;
+* day 2 embedded pair `2e7e6e3f...943edd`, actual pair
+  `ef6aff1b...a38bff`; embedded erosion all-zero, actual erosion
+  `7db9a648...156cb`.
+
+The production parser now retains these arrays, but it has no trusted source
+bytes with which to validate them.  Strict self-readback therefore passes the
+invalid producer.  HBP emission must bind the actual published pair-file bytes
+and actual erosion-file bytes; placeholder/fragment/zero digests are not an
+admissible intermediate representation.
+
+HIGH / PARSER PROVENANCE BLOCKER -- Header digests and semantic strings are
+still discarded and never joined to typed context.
+
+`layout_parser.rs:99-111` reads and discards the descriptor digest, all four
+header strings, and the context digest. `ParsedHeader` retains only
+major/minor.  The parser therefore does not check or expose:
+
+* header descriptor digest = `context.descriptor_sha256`;
+* SHA-256(exact canonical context bytes) = header context digest;
+* exact profile label and SI label;
+* `sha256:<producer>` = context producer digest; or
+* header creation receipt = typed context creation receipt with exact UTC
+  grammar.
+
+This leaves the first prior HIGH finding open.  It also explains why the
+writer's strict readback accepts the invalid day digests and would accept
+arbitrary CRC-consistent header provenance.  The frozen emitted bytes do carry
+the actual release executable digest
+`d5af828d...d2f3c`, matching `build-record.json`, and a persisted
+`2026-12-21T19:16:32Z` receipt; those actual bytes do not replace parser
+validation or semantic readback retention.
+
+HIGH / CONTEXT-IDENTITY BLOCKER -- Typed canonical JSON exists, but required
+domains and cross-field/source/date joins remain incomplete.
+
+`types.rs` now defines closed `deny_unknown_fields` structures and
+`parse_native_context` reserializes byte-identically.  However
+`mod.rs:44-88`, `layout_parser.rs:201-227`, and
+`payload_validator.rs:70-112` do not enforce:
+
+* lowercase Hex64 for every digest, the 4096-byte limit for each string, or UTC
+  grammar for `created_utc`/binding epochs/dates;
+* context `run_id` agreement with both bindings, management URI exactness,
+  equal lane widths/layer counts, or context layer counts equal to
+  `max_layers`;
+* ExpectedDay source/provider/tile/area identities against their lane binding,
+  ordered day ordinal/date/epoch continuity, or UTC date against directory
+  calendar year/Julian day; and
+* the declared receiver URI identity at the parser boundary.
+
+Cardinality and byte-equality to the corresponding context ExpectedDay are now
+checked, but a consistently forged context/payload identity still passes.  The
+writer also serializes `terminal_receiver.source_uri` from the resolved
+absolute path (`native_hbp_context`, :4547-4553); the frozen HBP contains a
+workspace-specific `/workdir/.../receiver.json` path rather than the declared
+runfile URI `../receiver/receiver.json` required for relative resolution and
+portable provenance.  The frozen writer does source actual receiver IDs
+(`watershed_element_id=2`, `channel_id=1`) and exact receiver bytes rather than
+hardcoding IDs; that part is cleared.
+
+MEDIUM / TYPED-SEAM BLOCKER -- State values are retained but remain positional
+`Vec<Vec<f64>>` rather than a typed native snapshot.
+
+`payload_validator.rs:301-361` now returns all eight validated value vectors,
+but `HbpNativeDay.state_snapshots` at `types.rs:263-264` exposes only registry
+order by comment.  Consumers must remember ID, units, rank, OFE/layer shape,
+and signedness externally.  This is not a typed state/carry handoff comparable
+to the typed context/digests/disabled-groundwater fields.  Expose the eight
+semantic surfaces without positional aliases; retain exact values and layer
+shape.
+
+MEDIUM / ERROR-MASKING RISK -- Digest and identity construction still contains
+silent zero defaults.
+
+`02_output_and_climate_helpers.rs` decodes its own SHA-256 hex with
+`unwrap_or(0)`, while `supplied_native_runfile.rs:4245-4247` converts a digest
+with `unwrap_or([0; 32])`; lane IDs/layer counts similarly use zero defaults in
+`native_hbp_context`.  These paths are currently fed apparently infallible
+values, but a production custody boundary must return a typed failure rather
+than manufacture a valid-looking zero identity.  The all-zero erosion digest
+shows why zero is not a harmless fallback in this format.
+
+MEDIUM / CROSS-CRATE REGRESSION SCOPE -- `serde_json/float_roundtrip` is not an
+HBP-local feature change for every consumer graph.
+
+The runner release graph already enabled this feature at base `a2a4bea2b`
+through both `openwepp-hillslope-output` and
+`openwepp-hillslope-orchestrator`, so protected connected/wheat/dry/snow runner
+comparisons do not exercise a new JSON-number parser configuration.  However,
+`openwepp-landuse-migrate` depends on `openwepp-input-contract` and unfeatured
+`serde_json`, and directly parses JSON in `src/lib.rs:1211`.  Adding the feature
+to input-contract newly unifies it into that release graph.  In pinned
+serde_json 1.0.157 the feature selects concise lexical f64 parsing instead of
+the non-feature POW10 multiply/divide path, so edge decimal inputs can acquire
+different bits.  Retain this as explicit cross-crate production impact and run
+the landuse JSON migration tests plus adversarial decimal parity; runner-only
+protected comparisons cannot close it.
+
+Cleared prior HIGH items
+------------------------
+
+* Native context is now a declaration-ordered typed schema with unknown-field
+  rejection and byte-identical canonical reserialization.  Complete-history
+  cardinality is compared to ExpectedDay, payload identity is typed/canonical,
+  and HBP-E-022 is reachable.
+* `HbpNativeHistory` now retains context, particles, dimensions and all days;
+  each day retains both digest arrays, separate surface/lateral/sediment
+  vectors, D/P, classes, state values and typed disabled groundwater.  The
+  digest values themselves remain invalid as described above.
+* Native physical validation now implements left-to-right water totals, exact
+  hourly peak, TOL-SED-009 duration, width-basis TOL-SED-007 sediment closure,
+  TOL-SED-005 fractions, TOL-ROUTE-007 class closure, and positive-zero rules.
+  Signed enthalpy and exact positive-zero ifrost remain correct.  The
+  independent oracle reaches the later raw-digest comparison, corroborating
+  these closures on the emitted frozen bytes.
+* Legacy schema 1.0/1.1 payload minor 2 now rejects using the file minor and
+  exact native dispatch; unsupported payload minor maps to HBP-E-004.  Major 2
+  remains capped at minor 1, and legacy latest-only APIs retain HBP-E-021
+  refusal.
+* The frozen writer uses the actual executable digest, persisted second-precision
+  UTC receipt, descriptor/supplied/runfile/receiver digests, actual receiver
+  IDs, terminal-lane particle diameters, two-day chronology, and exact profile
+  IDs.  This does not clear the parser joins or per-day source-byte digest
+  defects above.
+
+Residual risk and disposition
+------------------------------
+
+The frozen build/run are valid executed evidence for reachability, but the
+strict production readback shares the missing provenance checks.  Mutation
+tests are still required for header/context strings and digests, every context
+join, date/directory agreement, source-byte day digests, snapshot typed
+readback, physical TOL/+0 boundaries, minor dispatch, and incomplete history.
+
+HBP approval remains BLOCKED by the three HIGH and three MEDIUM findings above.
+Composite checkpoint authentication, supervisor/receiver integration, phase
+witness transactional negatives, width-helper duplication, and the day-2
+carry/receiver custody test remain open from prior reviews.  No full-package or
+runtime-receiver acceptance is claimed.

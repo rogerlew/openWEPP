@@ -1,0 +1,50 @@
+{
+  "status": "execution only; scientific acceptance requires independent audit",
+  "argv": [
+    "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/protected-connected-01",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/protected-connected-01/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-native-watershed-20261221",
+  "inputs": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "binary": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-hill",
+  "binary_sha256_before": "977960f3109e0135700a3ad5f587e71ba0bb2197a3216da9e4b2aa0d94b8abb5",
+  "worker": null,
+  "worker_sha256_before": null,
+  "build_record": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/build-record.json",
+  "build_record_sha256": "fd2397e1ffdfcd4e08ddf099a2f0bae30b7fdd9722ce852c8accbebebcec5066",
+  "driver_sha256": "a9f1d5845f24732b93bb6fdf613b712ebe3e6dbcebfdc02b09a25e945ae1260f",
+  "start_utc": "2026-12-21T23:09:43.082049+00:00",
+  "exit": 0,
+  "wall_seconds": 6.465008853003383,
+  "user_cpu_seconds": 6.395648,
+  "system_cpu_seconds": 0.049608,
+  "end_utc": "2026-12-21T23:09:49.547210+00:00",
+  "binary_sha256_after": "977960f3109e0135700a3ad5f587e71ba0bb2197a3216da9e4b2aa0d94b8abb5",
+  "worker_sha256_after": null,
+  "input_sha256_after": {
+    "case.run": "1e8e4b21ef18b4274ee69ce41273f73f9a0c52d0c3d324f2a5ea2d29235e8174",
+    "input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0"
+  },
+  "public_output_sha256": {
+    "native-days/2026122001/connected-pair/day-1.json": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+    "native-days/2026122001/connected-pair/day-1.restart.envelope.json": "2e39df11e3e70270508b0552a557331af485aaec96f1e638d3d1286a17e19ffa",
+    "native-days/2026122001/connected-pair/day-1.restart.json": "f9877c5b48b126b7aeff66f7e509943aa77f2a571582d9979a17784fb3662494",
+    "native-days/2026122001/connected-pair/day-1.restart.manifest.stage": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+    "native-days/2026122001/connected-pair/day-1.restart.marker.json": "ef9df594f67d56702187949f87745a2938ff3f1ed3b95c0515af8cbe821f0633",
+    "native-days/2026122001/connected-pair/day-1.restart.sink.stage": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+    "native-days/2026122001/connected-pair/day-1.restart.transaction.json": "b2e044638b93630bc4fa6215b90f3a30c0ada9565c495a7f37b99660e689bc82",
+    "native-days/2026122001/connected-pair/day-2.json": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112",
+    "output/openwepp_hillslope_run_manifest.json": "b6610e26bfdf4bcfa7fce20dded5fb14f2c88c3a5d7014b16ce598f329cfba13"
+  },
+  "execution_identity_unchanged": true
+}

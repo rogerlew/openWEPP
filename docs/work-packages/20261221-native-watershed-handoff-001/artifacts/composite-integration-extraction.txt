@@ -1,0 +1,16 @@
+Static: /root/implementation read-only extraction, 2026-12-21 ~19:24 UTC.
+No source edits or acceptance claim. Lines refer to the observed current cut.
+
+supplied_native_runfile.rs:
+- Marker/envelope/transaction types93+, V5 checkpoint147-170. Reuse V5 exact bytes and SHA as nested hydraulic object.
+- RestartPaths/StagedRestartBytes479-504. stage_then_publish_stopped_prefix728-783 persists envelope/checkpoint/sinkstage/manifeststage/transaction; publish_visible_then_install_marker700-725 installs create-only marker LAST after visible byte readback. persist_restart_component786-817 accepts existing identical bytes only.
+- V4 restore3500-3734 authenticates envelope/checkpoint/source/topology/pair/binding/hydraulics/management/sidecars, restores cloned candidate, rechecks source, installs missing marker, then swaps live frame. Composite must also clone/restore actual Wave1 carry and ordered HBP prefix before either owner swap.
+- First-stop V5 construction3850-3986 serializes two midnight states, binds pair bytes/digest and pending_transfer=[], emits receipt and stages. Narrow wrapper seam for exact V5 bytes/hash plus actual erosion carries/daybytes/hash and committed HBP prefix.
+- Explicit blocker3237-3243 rejects handoff plus stop/resume because V5 has no sediment carry. Do not remove until real composite state exists.
+- native_hbp_days is in-memory3752/3828; final HBP built4038-4134. Restore ordered committed prefix rather than replay/reconstruct missing history.
+- Ordinary retry namespace3279-3490 accepts only day JSON and six V4 auxiliaries under connected-pair; sibling private native-wave1-composite staging avoids false acceptance or completed_set rejection. Never put partial .hbp in consumer discovery namespace.
+- Complete-final ordinary retry3267-3494 validates public pairs/custody/source then writes missing manifest without solver replay. Composite analog validates all pairs/erosion/prefix/creation custody before missing final HBP/manifest. Preserve legacy completed-manifest reject3262-3268.
+- HBP writer NativeHbpInput in02_output_and_climate_helpers.rs81; actual-day projection4263/context4473. Typed private prefix differs from complete public reader at4105-4111.
+- Restart interruption hooks2971-2995/tests7021+; source mutation3141-3178, V4 tests7629-7826 and markerlessV3 tests8694-8709; solver invocation counter3061-3093 enables zero-replay proof.
+
+Authority: candidate physics before commitment, marker-last custody, embedded V5 exact bytes, actual Wave1 carry (no defaults/reconstruction), and complete public HBP history. Internal prefix must not satisfy ordinary consumer acceptance.

@@ -1,0 +1,94 @@
+{
+  "executor": "root; not independent review",
+  "inputs": {
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/execution/output/interchange/loss_pw0.chn.parquet": "b78e8f8c3b63b6dfbf1764f08e5a369baf40ce854a7044b780fde0a406b9e68a",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/execution/output/hillslope-jobs/H1/receiver-receipt.json": "aa37beeb7759ab2fd1a9bf9bd32f9a1dff63fa70dec8cc80550ac01e19bb9b06",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/cut04/receiver.json": "4c0f927cc4d0382522ad10967803c53fea4bbd072329a4a336cb7cdd14151df5",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py": "203b20de4ff62f3635c25c12b9ac16bbc22d7c103e2db37e30ba5c7ec1fa17ed"
+  },
+  "inputs_unchanged": true,
+  "driver_sha256": "e5702fee6a20e7f7119d85ed5cbc055b433d13658bae41b7d5306aabb6b801b8",
+  "cases": [
+    {
+      "case": "null",
+      "argv": [
+        "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+        "--receipt",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/execution/output/hillslope-jobs/H1/receiver-receipt.json",
+        "--receiver-audit",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/cut04/receiver.json",
+        "--loss-chn",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/public-sediment-negative-01/null.parquet",
+        "--expected-rows",
+        "2",
+        "--out",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/public-sediment-negative-01/null.json"
+      ],
+      "exit": 1,
+      "report_exists": false,
+      "mutation_sha256": "857a11657b6722cbe245bc506e8f160e57a6bcf270ce6a8accdfe39f97b1f48f"
+    },
+    {
+      "case": "nan",
+      "argv": [
+        "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+        "--receipt",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/execution/output/hillslope-jobs/H1/receiver-receipt.json",
+        "--receiver-audit",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/cut04/receiver.json",
+        "--loss-chn",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/public-sediment-negative-01/nan.parquet",
+        "--expected-rows",
+        "2",
+        "--out",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/public-sediment-negative-01/nan.json"
+      ],
+      "exit": 1,
+      "report_exists": false,
+      "mutation_sha256": "a58a12fb5792ce6c574722ed00825dc641c3f11c01d16d0f3c072365f7a13082"
+    },
+    {
+      "case": "wrong-id",
+      "argv": [
+        "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+        "--receipt",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/execution/output/hillslope-jobs/H1/receiver-receipt.json",
+        "--receiver-audit",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/cut04/receiver.json",
+        "--loss-chn",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/public-sediment-negative-01/wrong-id.parquet",
+        "--expected-rows",
+        "2",
+        "--out",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/public-sediment-negative-01/wrong-id.json"
+      ],
+      "exit": 1,
+      "report_exists": false,
+      "mutation_sha256": "31e260282d587e4b5384562e0308f7c9fb1e384200d0f4441daa674cabf4a11c"
+    },
+    {
+      "case": "missing-row",
+      "argv": [
+        "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+        "--receipt",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/execution/output/hillslope-jobs/H1/receiver-receipt.json",
+        "--receiver-audit",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/cut04/receiver.json",
+        "--loss-chn",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/public-sediment-negative-01/missing-row.parquet",
+        "--expected-rows",
+        "2",
+        "--out",
+        "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/public-sediment-negative-01/missing-row.json"
+      ],
+      "exit": 1,
+      "report_exists": false,
+      "mutation_sha256": "7b16483f525d6dcfc872141eb613e3f7e362d295939971ccf0d08ed3d5e80580"
+    }
+  ],
+  "status": "PASS"
+}

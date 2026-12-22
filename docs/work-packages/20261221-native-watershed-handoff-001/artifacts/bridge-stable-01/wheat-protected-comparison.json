@@ -1,0 +1,34 @@
+[
+  {
+    "arm": "limited",
+    "day": 1,
+    "candidate": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/control-wheat-limited/inputs/native-days/2026121801/lane-000/day-1.json",
+    "baseline": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/limited/native-days/2026121801/lane-000/day-1.json",
+    "equal": true,
+    "sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f"
+  },
+  {
+    "arm": "limited",
+    "day": 2,
+    "candidate": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/control-wheat-limited/inputs/native-days/2026121801/lane-000/day-2.json",
+    "baseline": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/limited/native-days/2026121801/lane-000/day-2.json",
+    "equal": true,
+    "sha256": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3"
+  },
+  {
+    "arm": "sufficient",
+    "day": 1,
+    "candidate": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/control-wheat-sufficient/inputs/native-days/2026121801/lane-000/day-1.json",
+    "baseline": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/sufficient/native-days/2026121801/lane-000/day-1.json",
+    "equal": true,
+    "sha256": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a"
+  },
+  {
+    "arm": "sufficient",
+    "day": 2,
+    "candidate": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/control-wheat-sufficient/inputs/native-days/2026121801/lane-000/day-2.json",
+    "baseline": "docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/closure-20261220/fresh-reproduction-r1/candidate/sufficient/native-days/2026121801/lane-000/day-2.json",
+    "equal": true,
+    "sha256": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7"
+  }
+]

@@ -1,0 +1,24 @@
+Receiver stable-02 HBP evidence audit
+Evidence class: Ran independent QA scripts; no receiver admission.
+
+Worker HBP:
+  H1.hbp sha256 cd91cfd1c03a9a32d677b192df90ced296e08fd014a60363ec895ccbf553a037
+  normalized worker H1.run.toml sha256 d888a290a374959cd7385cfd124e7e4f17df7a0596a647fca70e53fd29ea08f5
+
+PASS:
+  receiver-stable-02-independent-hbp.json: native HBP independent byte/context,
+  normalized-runfile, receiver-profile, and raw pair/erosion digest checks pass.
+  receiver-stable-02-raw-reconstruction.json: raw pair/erosion reconstruction
+  passes (no listed failures).
+  receiver-stable-02-water-heat-reconstruction.json: independent public-operand
+  water/heat reconstruction reports final public fields verified and cross-day
+  state handoff verified.
+
+Receiver result remains FAIL / not admitted:
+  execution exit 1; retained stderr:
+  CLIWAT-E-051 parsed channel geometry differs from native receiver authority
+
+Consequences:
+  no receiver receipt exists; no terminal KW vector is available for audit;
+  no receiver/public chanwb output exists; v4 is not invoked; no channel or
+  receiver acceptance is claimed. Control comparison remains unavailable.

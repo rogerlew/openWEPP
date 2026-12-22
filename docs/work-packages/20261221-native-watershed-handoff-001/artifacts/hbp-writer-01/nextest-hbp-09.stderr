@@ -1,0 +1,8 @@
+   Compiling serde_json v1.0.157
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.13s
+────────────
+ Nextest run ID 01b3c029-b74f-4f85-b624-21e0d90f4b78 with nextest profile: default
+    Starting 2 tests across 1 binary (31 tests skipped)
+────────────
+     Summary [   0.005s] 2 tests run: 2 passed, 31 skipped

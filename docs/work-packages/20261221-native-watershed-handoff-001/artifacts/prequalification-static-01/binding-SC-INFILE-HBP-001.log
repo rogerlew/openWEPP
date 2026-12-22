@@ -1,0 +1,2 @@
+FAIL docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md: 1 issue(s)
+- native-terminal-capsule: referenced binding ID INV-NATIVEPARAM-026 not present in contract

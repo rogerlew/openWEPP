@@ -42,10 +42,36 @@ impl DirectErosionRuntimeCarry {
     /// Day-zero seed: consolidation from the management initial `daydi1`
     /// (0 for the disabled seed), unfrozen surface, zero rill width.
     pub fn seed(initial_daydis: f64) -> Result<Self, DirectRuntimeError> {
+        Self::seed_with_initial_rfcum(0.0, initial_daydis)
+    }
+
+    /// Seed the persistent erosion state from a selected management IC.
+    /// The legacy single-argument constructor retains its zero-rain
+    /// behaviour for historical callers.
+    pub fn seed_with_initial_rfcum(
+        initial_rfcum_m: f64,
+        initial_daydis: f64,
+    ) -> Result<Self, DirectRuntimeError> {
+        Self::seed_with_initial_state(initial_rfcum_m, initial_daydis, 0.0)
+    }
+
+    pub fn seed_with_initial_state(
+        initial_rfcum_m: f64,
+        initial_daydis: f64,
+        initial_rill_width_m: f64,
+    ) -> Result<Self, DirectRuntimeError> {
+        if !initial_rill_width_m.is_finite() || initial_rill_width_m < 0.0 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "erosion.rill.initial_width",
+            });
+        }
         Ok(Self {
-            consolidation: DirectErosionConsolidationCarry::seed(initial_daydis)?,
+            consolidation: DirectErosionConsolidationCarry::seed_with_initial_rfcum(
+                initial_rfcum_m,
+                initial_daydis,
+            )?,
             ifrost: ErosionIfrostCarry::unfrozen(),
-            rill_width_m: 0.0,
+            rill_width_m: initial_rill_width_m,
         })
     }
 
@@ -113,9 +139,11 @@ pub struct DirectWave1OperandSeed {
     /// daily state.
     pub hmax_m: f64,
     pub flivmx: f64,
-    /// Random roughness (m) — management `rrinit`. First-cut static value
-    /// (no daily rainfall decay; decay is a recorded follow-up).
+    /// Initial random roughness (m) — management `rrinit`.
     pub random_roughness_m: f64,
+    /// Surface-soil random-roughness decay coefficient (`rre`), derived
+    /// from parsed surface organic matter and clay (`scon.for:565-585`).
+    pub random_roughness_decay_coefficient: f64,
     /// Initial days-since-disturbance (`daydi1`, management). Seeds the
     /// consolidation carry so the enable is faithful for both fresh
     /// (`daydi1 = 0`) and aged starts, not just fresh disturbance.
@@ -161,6 +189,7 @@ impl DirectWave1OperandSeed {
             hmax_m: 0.0,
             flivmx: 0.0,
             random_roughness_m: 0.0,
+            random_roughness_decay_coefficient: 0.0,
             initial_daydis: 0.0,
         }
     }

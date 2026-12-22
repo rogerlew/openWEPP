@@ -1,0 +1,7 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `/workdir/.cache/openwepp/native-watershed-20261221-target/debug/openwepp-cli-hill --run-dir /workdir/nwh21 --run-file /workdir/nwh21/native-watershed-handoff-comparison.run --output-dir /workdir/nwh21/native-watershed-handoff-comparison-output --direct-production-executor`
+CLIHILL-E-019 hillslope OFE topology mismatch: slope=1 management=3 soil=1 mismatches=[slope-management,management-soil]

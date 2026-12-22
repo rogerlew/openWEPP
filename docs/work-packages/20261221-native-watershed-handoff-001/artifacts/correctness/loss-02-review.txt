@@ -1,0 +1,8 @@
+Static: /root/correctness same-reviewer loss fix verification,2026-12-21~22:27UTC. No source edits/cargo by reviewer.
+HIGH: public native writer accepts declared_simulation_years independently without >0/exact distinct authenticated expected simulation-year validation. Zero can divide by zero;999 silently mis-scales. Validate contiguous distinct expected identities and declared count before writing; negative public-entrypoint tests required.
+MEDIUM: validated_native_loss_total result is passed as _validated_total but ignored; actual writer repeats the unchecked fold. Use the validated total directly.
+Source-positive: diameter conversion guard is correct; calendar groups no longer equated with simulation-year divisor; pre-write aggregate validation is reachable. Prior scope not fully cleared due remaining above.
+Required execution: PUBLIC writer cross-Dec31/Jan1 same simulation year produces2annualrows andaverage40 not20. PUBLIC writer overflow/diameter overflow/zero divisor/mismatched divisor returns typederror andall13pathsabsent. Private reducer/validator-only tests do not prove publication behavior.
+Cut07v3 actual both-arm eight-table audits verify their stated row/field-unit/ID/operand,digest,finite numeric,class mass/diameter/null scope; custodySHA verifies. They do not inspect Parquet schema-level dataset/schema/table metadata, so do not claim complete metadata audit without another retained check.
+Parser1positive+23negative/relink evidence remains bounded functional parser scope.
+Verdict HOLD pending remaining public-seam fixes/test evidence; same reviewer verifies corrections.

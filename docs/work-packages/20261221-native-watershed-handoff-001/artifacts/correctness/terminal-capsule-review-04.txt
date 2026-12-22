@@ -1,0 +1,39 @@
+Static review only; pending native test execution not considered.
+
+Findings:
+
+- HIGH — creation identity is mutated before repair validation. The runner creates `<hbp>.creation-utc` before inspecting the terminal capsule. If the capsule exists but the receipt is missing, retry writes a fresh clock value and later rejects the context mismatch, leaving a new artifact. Capsule discovery must precede allocation; use `capsule.created_utc` to preflight/repair the exact receipt or reject conflicts.
+
+- HIGH — `capsule_path.exists()` does not safely classify custody material. A dangling symlink reports false and can bypass repair into solver execution. Use `symlink_metadata`: absent is the only no-capsule state; every existing nonregular object rejects before frame construction.
+
+- HIGH — repair validates internally consistent HBP but does not compare its canonical context and creation receipt to current binary, handoff, receiver, runfile, and supplied identities before writing targets. The later completed-set check is too late.
+
+- HIGH — terminal preflight is incomplete:
+
+  - private `final-native-hbp.stage` is not preflighted;
+  - an existing exact marker is accepted while pair, erosion, or HBP targets are missing;
+  - initial terminal publication writes pair, then erosion, then HBP without first preflighting every public target.
+
+  Thus a later conflict can leave partial publication, and repair can occur beneath an already-visible marker. Preflight every target first; marker-present with any missing/conflicting target must reject; marker creation remains last.
+
+- HIGH — prior general-K retention remains incomplete: ordered prefix pairs and erosion files are validated but not all retained in the output snapshot. Resume after K>0 can fail public-day cardinality and lacks final mutation protection.
+
+- MEDIUM/HIGH — `required_auxiliary_files` now retains digests, but those paths are not added to the exact-directory `expected_names` set. A one-day private directory permits arbitrary extras; mixed legacy auxiliary entries can instead make valid required files appear unexpected. Required auxiliaries need both digest recheck and exact membership, while remaining outside public output counts/checksums.
+
+- HIGH contract mismatch — SC-NATIVEPARAM names the closed schema `openwepp.native-watershed.checkpoint` v1, while production accepts/emits `openwepp.supplied-native-wave1-composite` v1. Exact schema authority must be reconciled before acceptance.
+
+Cleared:
+
+- Terminal HBP candidate and capsule are staged before final public pair publication.
+- Capsule raw pair/erosion/HBP digests and all ordered HBP-to-pair/erosion joins are checked.
+- Marker creation is last when the marker is initially absent.
+- HBP and erosion outputs now have external digest custody in the normal terminal path.
+- `G-HBP-019` and the BEI correctly describe strict preflight, current-source binding, marker-last repair, and zero replay; implementation does not yet satisfy all of those obligations.
+
+Inspected identities:
+
+- `supplied_native_runfile.rs`: `2d380cf4e9f643793261ee2fc4a9cc8dc2ab4c2c8d2844c97f0d5aa65b7d8b22`
+- `SC-INFILE-HBP-001.md`: `884713a3458f3f61c3dbde08b753742315556a3d4cc164ab2f50ca1d532806a1`
+- `SC-NATIVEPARAM-001.md`: `619c4bbfa180aa513e40f3d9cabfeb7dea9cb4a02c19cd3cdd598efdb11e107b`
+
+The terminal transaction remains blocked on the findings above; draft dual-review status is not runtime approval.

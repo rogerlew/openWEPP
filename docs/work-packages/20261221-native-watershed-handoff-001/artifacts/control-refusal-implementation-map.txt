@@ -1,0 +1,44 @@
+Static read-only map from /root/hbp_writer, summarized by root. No edits or runs.
+
+execute_native_watershed_wave1_day in supplied_native_runfile.rs:5570+:
+Catch only the lower compute_direct_wave1_continuity_quantum call, before its
+error is wrapped as DirectDayExecutionFailure. Match the exact typed
+DirectClosureToleranceExceeded field erosion.wave1.flux_closure. Upper and every
+other lower error stay fatal.
+
+Real operands available at lower failure:
+- successful upper_state (provisional/discarded on pair refusal);
+- exact inflow / Wave1InflowOperands, already appended to lower_received_inflow;
+- upper_inputs.width_m and lower_inputs.width_m;
+- carries_before_day and independently consolidated current carries.
+Upper width is already committed; lower width is currently committed only after
+successful solve. Retain the actual lower assembled width on this named refusal.
+Actual hydraulic water is assembled independently by native_hbp_day_from_actual.
+
+No lower solved state exists on error. Flux residual/scale are computed privately
+and discarded by the existing field-only error. They are unavailable here and
+must not be invented.
+
+Receipt sites: NativeWatershedWave1Day; NativeHbpDayInput and
+build_native_hbp_payload in 02_output_and_climate_helpers.rs; HbpNativeDay in
+input-contract hbp/types.rs; payload_validator.rs::validate_native_payload;
+render_native_watershed_wave1_day for the actual erosion JSON.
+Receipt must define zero-based day/hour/lane indices, lower lane1, exact field,
+diagnostic_count1 versus discarded_lane_results2, and real attempted operands.
+Expose it through actual HBP decoding/receiver custody, not a digest alone.
+
+Required derived tests: lower diagnostic after positive upper S; zero pair-hour
+sediment contribution with unchanged actual water; upper/other errors fatal;
+both width/consolidation carries retained; receipt roundtrip and malformed
+index/count/lane/field/nonzero refused-hour S rejection; retry/digest custody.
+
+Principal clarification: the map suggested inactive placeholder states. Do not
+publish fabricated hydraulic/coefficient states as actual results. Represent
+accepted, pass-by and refused outcomes explicitly, or omit unproduced states
+with the typed receipt. Only their authorized sediment accounting contribution
+is zero. Retain the real upper candidate as discarded diagnostic evidence.
+
+Composite seam: existing V5 stage_then_publish_stopped_prefix near line3850
+stages marker-last. Extend private composite custody with actual Wave-1 carries,
+ordered HBP prefix bytes/digests and refusal receipt, validate all before live
+owner swap, and keep partial HBP outside ordinary consumer discovery.

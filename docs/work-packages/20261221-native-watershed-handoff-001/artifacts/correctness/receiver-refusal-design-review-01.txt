@@ -1,0 +1,17 @@
+Reviewer: /root/correctness, same independent correctness reviewer.
+Static interim advice, 2026-12-21. No implementation acceptance.
+
+Receiver source review interim: narrow SC-ROUTE amendment is scientifically legitimate only as an exact closed impermeable specialization of pinned trnlos.for, not as acceptance of hourly.rs `channel_loss_m3:0`. Required typed admission: xks exact +0; xsm finite >0 (0.1 prescribed, not soil/chnk alias); depression exact +0; every named local atmospheric/irrigation flux and cbase exact +0; finite nonnegative runon/duration; positive geometry; source/profile hashes/IDs; no groundwater. Equation gives tstar=potinf=0, fhat=runon, runoff=runon/A and transmission residual governed by INV004/TOL002; zero-runon branch must avoid any potinf division. Preserve Manning-derived initial storage and day carry. `chnk=0` is erodibility only. Amendment/tests must deny natural-channel/calibration claims and include zero/positive runon, malformed excluded flux, source mismatch, storage/carry closure. No receiver implementation acceptance.
+
+INV016(f) review: narrow lower-only two-OFE pair-hour refusal is scientifically coherent with an explicit contract amendment. Lower `flux_closure` occurs only after TOL007 and both solve-final assemblies exist; treating upper+lower sediment outputs as provisional and atomically discarding both S/D/P preserves telescoped zero chain mass. Preserve actual water, both pre-diagnostic rill-width evolutions, daily consolidation, and other independent carries; blanket rollback would diverge from current refusal semantics. Concrete guards: exact typed enum/field match only; lane must be terminal/lower and topology exactly two OFEs; upper diagnostic and every other error (especially publication_closure/TOL007) fatal; no sediment/class result or coefficients committed/presented accepted. Receipt must disambiguate diagnostic count=1 from discarded result count=2 and define hour/lane indexing. Current HBP1.2 has no typed refusal/attempted-operand fields, so 'through HBP' is not yet implementable without an atomic schema/parser/writer amendment (or separately authenticated joined receipt explicitly authorized); a digest alone is not consumer-readable custody. Tests must include lower refusal after positive upper export, zero pair S/D/P and day chain closure, width/carry next-hour continuity, TOL007/upper/other-lower errors fatal, exact receipt identity/count/attempted residual+scale/operands, parser mutation and retry custody. No objection to contract-first scope; no implementation acceptance.
+
+Final response:
+
+Static interim advice:
+
+- Parser fixes remain in progress and are not verified. The writer acknowledged the exponent/key-scanning and UTC/chronology defects.
+- A narrow impermeable-receiver SC-ROUTE amendment is legitimate if it derives zero transmission from guarded `trnlos` operands, preserves storage carry, and makes no natural-channel claim. Current constant-zero routing is not accepted.
+- Lower-only two-OFE pair-hour `flux_closure` refusal is conserving if both provisional sediment results are discarded atomically while water, widths, and consolidation remain actual. Exact typed matching and fatal handling of all other errors are required.
+- HBP1.2 currently lacks typed refusal/attempted-operand custody. That requires an atomic schema amendment or explicitly authorized authenticated joined receipt before implementation can satisfy the proposed handoff.
+
+No implementation or runtime acceptance is granted.

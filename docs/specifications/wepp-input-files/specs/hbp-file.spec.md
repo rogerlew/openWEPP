@@ -6,8 +6,8 @@
 - `title`: `WEPP Hillslope Binary Pass Input Surface (HBP)`
 - `status`: `draft`
 - `owner`: `openWEPP`
-- `spec_version`: `0.2.0`
-- `last_updated_utc`: `2026-05-29T00:00:00Z`
+- `spec_version`: `0.2.1`
+- `last_updated_utc`: `2026-12-21T00:00:00Z`
 - `evidence_mode`: `Static`
 
 ## Evidence anchors
@@ -32,13 +32,57 @@ Evidence: `/workdir/wepp-forest/docs/contracts/watershed-hillslope-pass-reader-c
 
 | Case | File schema | Source behavior | openWEPP parser stance |
 | --- | --- | --- | --- |
-| A | `schema_major=1`, `schema_minor<=1` | [DIRECT] daily payload region (`schema 1.x`) supported; minor `1` adds the ADR-0036 hourly EVENT surfaces. | accept under strict structural/invariant validation. |
+| A | `schema_major=1`, `schema_minor<=1`, or exactly `(1,2,process_profile=1)` | [DIRECT] daily payload region (`schema 1.x`) supported; minor `1` adds ADR-0036 hourly EVENT surfaces and minor `2` is the closed native watershed profile. | accept only under its profile-specific structural/invariant validation. |
 | B | `schema_major=2`, `schema_minor<=1` | [DIRECT] compressed yearly payload blocks (`schema 2.x`) supported; day-slice payloads share the minor-gated EVENT field set. | accept under strict structural/invariant validation. |
 | C | unsupported major | [DIRECT] rejected. | typed `UnsupportedSchemaMajor` failure. |
 | D | supported major, higher unsupported minor (header or per-payload) | [DIRECT] rejected. | typed `UnsupportedSchemaMinor` failure. |
 
 [DIRECT] Supported schema rules are explicitly defined in file-family contract and reader implementation.
 Evidence: `/workdir/wepp-forest/docs/contracts/hillslope-binary-pass-format.md`, `/workdir/wepppyo3/wepp_interchange/src/hill_hbp.rs`.
+
+## 3a. Native watershed profile (`schema_major=1`, `schema_minor=2`)
+
+Minor-2 is accepted only with `process_profile:u16=1` immediately after
+`simulation_mode`, `payload_schema_minor=2` for every payload, `nofe=2`,
+`npart=5`, equal positive actual layer counts, and physical
+`simulation_mode=1`. It is a distinct body, not a legacy EVENT extension;
+minor-0/1 bytes and reader behavior stay unchanged and major-2 remains
+minor<=1.
+
+The dimension block continues with canonical `native_context:string`, particle
+count, and five f64 metre diameters. Context is compact canonical JSON with
+ordered upper/lower lane bindings (IDs 0/1), resolved source identity/digests,
+independent receiver-profile digest, ExpectedDay `{upper,lower}` chronology,
+and `groundwater_reservoir:"disabled"`. It is bounded to 1 MiB, rejects
+unknown/duplicate/missing fields, and reserializes byte-identically. Header
+digests bind exact descriptor bytes and context bytes; producer digest and UTC
+creation receipt are retry-stable header strings. The receiver hash must never
+be inserted into a descriptor that participates in its own digest.
+
+Context Binding fields are ordered `run_id:u64, source_id:String,
+provider_id:String, tile_id:String, area_id:String, area_m2:f64,
+calendar:String, epoch_utc:String`; DayIdentity fields are ordered
+`source_id, provider_id, tile_id, area_id:String, day_ordinal:u64, utc_date:String,
+start_epoch_s:u64, end_epoch_s:u64, day_interval_id:u64`. Management is exactly
+the JSON string at `/lanes/{lane_id}/vegetated/management_utf8` in supplied-V4;
+its digest is the post-JSON-token-decoding UTF-8 bytes. Receiver is the separate
+runfile `[inputs] native_watershed_receiver_profile` key resolved relative to
+the runfile and SHA-256 checked over exact file bytes; it is never descriptor
+content. Event kind is 2 iff positive terminal surface, else 1 iff zero surface
+and positive terminal lateral, else 0 iff both are positive-zero; all retain
+the complete native body including actual sediment/state data.
+
+The uniform native payload carries exact day identity and native-pair/erosion
+JSON byte digests, separate terminal surface and lateral 24-hour vectors,
+sediment 24-hour vector, f64 SI totals/peak/duration/class vectors, then state
+registry IDs 1000..1007 (litter/soil M,H plus rfcum, daydis, rill width and
+positive-zero ifrost). Surface is only lower-terminal external WB14+
+TopSaturation egress; lateral is only lower-terminal external lateral receipt;
+internal transfer, deep loss, and groundwater are excluded. Zero local surface
+requires positive-zero peak/duration/concentrations but retains actual
+sediment, detachment/deposition and fractions under INV-SED-016(g). Full field
+grammar, tolerances, typed errors, parser/run-level ownership and legacy API
+refusal are normative in `SC-INFILE-HBP-001` Section 3c.
 
 ## 4. Naming and pass-family policy
 

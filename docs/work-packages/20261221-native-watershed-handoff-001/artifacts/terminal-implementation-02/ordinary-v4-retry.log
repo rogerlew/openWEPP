@@ -1,0 +1,9 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.62s
+────────────
+ Nextest run ID 7cfc1d84-9e1a-457d-8821-100ca8505000 with nextest profile: default
+    Starting 2 tests across 14 binaries (484 tests skipped)

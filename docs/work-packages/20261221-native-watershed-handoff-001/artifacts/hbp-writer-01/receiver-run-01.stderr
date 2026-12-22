@@ -1,0 +1,6 @@
+CLIWAT-E-023 invalid TOML in /workdir/nwh21/receiver-actual-01/watershed/case.run: TOML parse error at line 5, column 1
+  |
+5 | [inputs]
+  | ^^^^^^^^
+missing field `pw0_str`
+

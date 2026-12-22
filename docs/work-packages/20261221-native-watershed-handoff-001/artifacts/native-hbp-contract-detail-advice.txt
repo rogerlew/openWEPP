@@ -1,0 +1,122 @@
+Author: /root/interface_science, science_advisor; advisory, not independent acceptance.
+Original final response, Markdown headings normalized.
+
+Static only: The eight findings can be closed with the following explicit profile amendment. No implementation or workflow was run.
+
+Use only (major=1, minor=2, process_profile=1). Preserve minor-0/1 bytes and behavior; major-2 remains minor≤1. simulation_mode=1 retains its physical continuous-simulation meaning.
+
+Closed native_context grammar
+
+Use typed JSON objects with these fields, in the stated order; reject missing, duplicate, and unknown fields:
+
+NativeContext {
+ schema: "openwepp.hbp.native-context",
+ version: 1,
+ run_id: u64,
+ hillslope_id: u32,
+ descriptor_sha256: Hex64,
+ supplied_v4_sha256: Hex64,
+ runfile_sha256: Hex64,
+ producer_binary_sha256: Hex64,
+ created_utc: UTCString,
+ lanes: [LaneContext; 2],
+ terminal_lane_id: u32,
+ terminal_receiver: Receiver,
+ expected_days: [ExpectedDay; N],
+ groundwater_reservoir: "disabled"
+}
+
+LaneContext {
+ lane_id: u32,
+ binding: Binding,
+ soil: Source,
+ slope: Source,
+ management: Source,
+ length_m: f64,
+ width_m: f64,
+ layer_count: u16
+}
+
+Source { source_uri: String, sha256: Hex64 }
+
+Receiver {
+ receiver_profile_sha256: Hex64,
+ watershed_element_id: u32,
+ channel_id: u32
+}
+
+ExpectedDay { upper: DayIdentity, lower: DayIdentity }
+
+Binding uses the actual fields from supplied_native_contract.rs:515:
+run_id, source_id, provider_id, tile_id, area_id,
+area_m2, calendar, epoch_utc
+
+DayIdentity uses all actual fields from :549:
+source_id, provider_id, tile_id, area_id, day_ordinal,
+utc_date, start_epoch_s, end_epoch_s, day_interval_id
+
+Types remain the source types: identity counters/times u64, identifiers/date strings, area f64. Store lanes upper then lower; terminal lane must equal the lower lane. Source.source_uri retains the declared input reference, interpreted relative to its owning descriptor/supplied document; its digest hashes the actual resolved file bytes.
+
+Require positive finite area/length/width, area=length*width under the existing geometry guard, equal widths, equal positive layer counts, and matching run/binding identities. expected_days supplies both the first identity and complete expected count. Its two identities must share date/time interval while retaining their distinct lane identities.
+
+Canonical bytes and provenance
+
+Serialize typed objects in declaration order using compact serde_json serialization: UTF-8, no whitespace/BOM/trailing newline, ordinary JSON string escaping, no Unicode normalization, finite shortest-roundtrip f64 formatting. Integers use decimal integer spelling. Require parser reserialization to reproduce the context bytes exactly. Freeze serialization vectors for integral floats, exponents, escapes and non-ASCII strings. Maximum context length: 1 MiB; individual strings: 4096 UTF-8 bytes. Hex64 is exactly lowercase hexadecimal.
+
+The existing header slots acquire these conditional meanings:
+First 32-byte digest: SHA-256 of exact descriptor file bytes
+String 1: Literal openwepp-native-watershed-hbp/1
+String 2: sha256: followed by actual producer executable SHA-256
+String 3: Actual persisted creation timestamp, UTC YYYY-MM-DDTHH:MM:SSZ
+String 4: Literal SI-native-v1
+Second 32-byte digest: SHA-256 of canonical context UTF-8 bytes, excluding its length prefix
+
+Digest bytes use standard SHA-256 output order, with no integer-endian reinterpretation. Header binary digest/time must equal context values. Do not claim a Git revision.
+
+Before first HBP staging, durably capture the actual executable digest and creation timestamp in the composite transaction’s creation receipt. Every retry restores that receipt; it must not read a fresh clock or attribute recovered bytes to the retry executable. Ordinary resumed computation must satisfy the package’s producer-custody rules.
+
+Per-day pair/erosion digests hash their exact durable JSON file bytes, including any existing newline. Neither source document may include its resulting HBP digest. The composite checkpoint binds those documents and HBP bytes afterward.
+
+These hashes provide internal consistency only. Authenticated run-level validation compares them against independently supplied descriptor, inputs, receiver profile and composite custody.
+
+Native registry
+
+Use these new, non-colliding unit tags: 1000=kg/m², 1001=J/m², 1002=m, 1003=day, 1004=ifrost-enum.
+
+All entries have required=1, representation=2 (f64). Existing dimension kinds are 1=NOFE, 2=NOFE_LAYERS.
+
+ID | exact label | unit | rank/kind | dimensions
+1000 | native_litter_total_water | 1000 | 1/1 | [2]
+1001 | native_litter_enthalpy | 1001 | 1/1 | [2]
+1002 | native_soil_total_water | 1000 | 2/2 | [2,max_layers]
+1003 | native_soil_enthalpy | 1001 | 2/2 | [2,max_layers]
+1004 | erosion_rfcum | 1002 | 1/1 | [2]
+1005 | erosion_daydis | 1003 | 1/1 | [2]
+1006 | erosion_rill_width | 1002 | 1/1 | [2]
+1007 | erosion_ifrost | 1004 | 1/1 | [2]
+
+Registry and payload entries occur exactly once in ascending ID order. Flatten upper lane then lower, each soil column top-to-bottom. All values finite; enthalpy signed, other physical quantities nonnegative. ifrost must be positive-zero bits, not negative zero or another numeric value. No padding layers.
+
+Native M/H snapshots come from inventory.final_state(); erosion snapshots from actual postday carries. External source equality belongs to authenticated run-level validation.
+
+Arithmetic and chronology
+
+- Surface hours are lower-lane terminal WB14+TopSaturation; lateral hours are lower-lane external lateral receipts to the declared receiver. Exclude internal transfers, deep loss and groundwater.
+- Store 24 ordered hourly f64 values per series. Daily water totals must reproduce the prescribed left-to-right hourly sum exactly; peak is exactly max(surface_h)/3600. These are serialization identities, not new physical tolerances.
+- Positive-volume duration uses TOL-SED-009, 1.001e-9 s, against V/peak. Zero volume requires positive-zero peak/duration.
+- Let S=sum(hourly_sediment). Check chain closure using TOL-SED-007 in its actual kg/m units: divide exported mass, D and P by common width before applying its formula. D/P remain independent, nonnegative values.
+- Published fractions use TOL-SED-005, abs(sum(f)-1)≤1e-9 when S>0; all fractions positive-zero when S=0.
+- Positive volume requires class mass consistency C_i*V≈f_i*S. Explicitly adopt TOL-ROUTE-007’s 1e-9 kg as the native interchange class-mass tolerance; it does not replace the tighter Wave-1 closure.
+- Zero volume/peak requires positive-zero concentrations while retaining S_h, D/P and exiting fractions under INV-SED-016(g). Never reconstruct or discard S from concentration in that branch.
+- Header diameters and class ordering are the actual terminal seed’s five classes.
+- Directory/payload dates must equal the corresponding expected identity pair. An explicitly requested checkpoint-prefix reader may return an incomplete prefix; watershed consumption requires the complete expected history.
+
+Validation ownership
+
+Writer: actual-source extraction, receiver lineage, arithmetic, phase qualification and retry-stable creation custody.
+Parser: exact version/profile/layout, bounded allocation, CRC/footer/cursors, canonical context, registry, finite domains, arithmetic consistency and directory/context/payload identity agreement.
+Run-level validator: trusted hashes, source and snapshot equality, complete expected chronology, and actual consumer custody.
+
+Add distinct errors: HBP-E-016 unsupported profile; 017 malformed context; 018 digest/identity mismatch; 019 native physical closure; 020 registry/snapshot mismatch; 021 legacy API refusal; 022 incomplete native history.
+
+Expose GroundwaterReservoir::Disabled in native history. A compatibility consumer may produce numeric zeros only inside an explicit, provenance-retaining disabled branch; generated reservoir operands remain absent. Legacy latest-only APIs must otherwise reject native input.

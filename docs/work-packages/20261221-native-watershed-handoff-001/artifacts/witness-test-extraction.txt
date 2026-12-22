@@ -1,0 +1,24 @@
+Static: /root/implementation read-only extraction, 2026-12-21; no edits/acceptance.
+Observed source line numbers may shift during implementation.
+
+hourly_transport.rs: aggregate warm_zero_ice_witness35-38, advance_hourly_soil_transport210-475 (accepted-fine-only AND432), classifier transport_warm_zero_ice_piece480-515.
+Existing tests:
+- transport_warm_zero_ice_witness_uses_phase_not_gross_ledgers3744-3780: empty-identity warmtrue/coldfalse only; not accepted-half coverage.
+- exact_first_half_outward_contact_is_consumed_without_relocalization2331-2400: first-half membership, no localizer call.
+- v12_warm_first_half_crossing_is_localized_from_fine_evidence2411.
+- v12_warm_second_half_crossing_retains_the_first_fine_prefix2437.
+- coarse_fine_elementary_map_keeps_scratch_and_fine_boundary_distinct3402.
+- LOCALIZATION_CALLS970/2038; assertions2379-2400.
+Private euler_stage/replay_fine available to same-module tests; aggregate public report exists, no new production per-half API is needed merely to test ownership.
+
+native_ground.rs: NativeGroundReceipt3827; DirectNative receipt accessors in direct_runtime/00_core_frames.rs1338.
+Existing thermal/controller fixtures:
+- warm_zero_ice_piece_rejects_cold_or_icy_selected_event_endpoint7804 (classifier only).
+- capacity_event_enters_active_state_and_drains_remaining_hour10870 (positive H0/capacity root).
+- active_h0_root_retains_event_when_positive_j_tail_ends_above_zero11117.
+- cold_capacity_root_then_real_solid_overflow_keeps_prefix_chronology_and_public_rollback10703 (both cold fine-half placements and rollback).
+- coarse_only_solid_overflow_retries_without_committing_scratch10817.
+- warm_active_vapor_localizer_replays_from_immutable_state8769.
+- late_fine_numerical_scratch_failure_localizes_prefix_without_commit9530.
+
+Required gap remains actual accepted first/second-half false witness and rejected/coarse/localization isolation tests; existing positive/helper tests alone do not prove these. Reuse canonical fixtures and test-only observability, not new solver physics or production defaults.

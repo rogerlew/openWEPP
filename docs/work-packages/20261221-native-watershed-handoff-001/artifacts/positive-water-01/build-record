@@ -1,0 +1,26 @@
+{
+  "source_commit": "a2a4bea2b7953099ca5ee251a5d5237d70862a4e",
+  "production_source_diff": "",
+  "comparison": [
+    {
+      "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/baseline-01/run/native-days/2026122001/connected-pair/day-1.json",
+      "actual_sha256": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+      "expected_sha256": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c",
+      "equal": true
+    },
+    {
+      "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/baseline-01/run/native-days/2026122001/connected-pair/day-2.json",
+      "actual_sha256": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112",
+      "expected_sha256": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112",
+      "equal": true
+    }
+  ],
+  "binaries": {
+    "openwepp-cli-hill": "ab008d46209f6d5e8ea322ffa17fec88ff115e4d620ab080a1f36e530984ff29",
+    "openwepp-cli-watershed": "4d2729fed49a72bf86a0c2024fbd281899360603ec34723439019b8ecfc32b71"
+  },
+  "hbp_files": [],
+  "user_cpu_seconds": 6.1,
+  "system_cpu_seconds": 0.08,
+  "wall_seconds": 6.2
+}

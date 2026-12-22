@@ -1,0 +1,42 @@
+[
+  {
+    "differences": [
+      {
+        "path": "/closure/mass_bound_kg",
+        "actual": 0.0009566725750445649,
+        "expected": 0.000956672575044565,
+        "delta": -1.0842021724855044e-19
+      }
+    ],
+    "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/positive-water-01/native-days/2026122101/connected-pair/day-1.json",
+    "failure": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/positive-water-01/native-days/2026122101/connected-pair/day-1.json: whole hillslope budget"
+  },
+  {
+    "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/positive-water-01/native-days/2026122101/connected-pair/day-2.json",
+    "strict_audit": "PASS"
+  },
+  {
+    "differences": [
+      {
+        "path": "/closure/mass_bound_kg",
+        "actual": 0.0006076664230433548,
+        "expected": 0.0006076664230433549,
+        "delta": -1.0842021724855044e-19
+      }
+    ],
+    "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/comparison-water-01/native-days/2026122101/connected-pair/day-1.json",
+    "failure": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/comparison-water-01/native-days/2026122101/connected-pair/day-1.json: whole hillslope budget"
+  },
+  {
+    "differences": [
+      {
+        "path": "/closure/mass_bound_kg",
+        "actual": 0.0004659262707286241,
+        "expected": 0.0004659262707286243,
+        "delta": -1.6263032587282567e-19
+      }
+    ],
+    "path": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/comparison-water-01/native-days/2026122101/connected-pair/day-2.json",
+    "failure": "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/comparison-water-01/native-days/2026122101/connected-pair/day-2.json: whole hillslope budget"
+  }
+]

@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/parser-probe-20261221
+  scratch: /tmp/openwepp-roger-parser-probe-20261221
+  cache:   /workdir/.cache/openwepp

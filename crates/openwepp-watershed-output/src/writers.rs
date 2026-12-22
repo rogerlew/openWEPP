@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
 use std::fs::{self, File};
 use std::io;
@@ -40,6 +40,12 @@ pub enum WatershedWriterError {
         field_name: String,
         data_type: String,
     },
+    NativeLossCoverage {
+        detail: String,
+    },
+    NativeLossMetadata {
+        detail: String,
+    },
 }
 
 impl WatershedWriterError {
@@ -49,6 +55,8 @@ impl WatershedWriterError {
             Self::Io { code, .. } | Self::Parquet { code, .. } => code,
             Self::UnitMetadata { .. } => "OWOUT-UNIT-E-001",
             Self::UnsupportedFieldType { .. } => "OWSOUT-E-006",
+            Self::NativeLossCoverage { .. } => "OWSOUT-E-007",
+            Self::NativeLossMetadata { .. } => "OWSOUT-E-008",
         }
     }
 }
@@ -81,6 +89,16 @@ impl fmt::Display for WatershedWriterError {
                 "{} unsupported watershed output field type {data_type} for {field_name}",
                 self.code()
             ),
+            Self::NativeLossCoverage { detail } => write!(
+                formatter,
+                "{} native loss coverage error: {detail}",
+                self.code()
+            ),
+            Self::NativeLossMetadata { detail } => write!(
+                formatter,
+                "{} native loss metadata error: {detail}",
+                self.code()
+            ),
         }
     }
 }
@@ -91,9 +109,45 @@ impl std::error::Error for WatershedWriterError {
             Self::Io { source, .. } => Some(source),
             Self::Parquet { .. }
             | Self::UnitMetadata { .. }
-            | Self::UnsupportedFieldType { .. } => None,
+            | Self::UnsupportedFieldType { .. }
+            | Self::NativeLossCoverage { .. }
+            | Self::NativeLossMetadata { .. } => None,
         }
     }
+}
+
+/// Native-only loss operands retained beside the daily publication frame.
+/// They are intentionally not inferred from storage-inclusive channel summaries.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeLossPublicationFrame {
+    pub daily: WatershedPublicationFrame,
+    pub hill: NativeHillLossOperands,
+    pub channel: NativeChannelLossOperands,
+    pub class_egress_kg: [f64; 5],
+    pub particle_diameter_m: [f64; 5],
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeHillLossOperands {
+    pub hillslope_id: i32,
+    pub area_m2: f64,
+    pub runoff_m3: f64,
+    pub subrunoff_m3: f64,
+    pub baseflow_m3: f64,
+    pub detachment_kg: f64,
+    pub deposition_kg: f64,
+    pub yield_kg: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeChannelLossOperands {
+    pub element_id: i32,
+    pub channel_id: i32,
+    pub discharge_m3: f64,
+    pub subrunoff_m3: f64,
+    pub yield_kg: f64,
+    pub soil_loss_kg: f64,
+    pub external_runon_m3: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -722,6 +776,45 @@ pub fn write_typed_publication_parquet_outputs(
     write_output_record_parquet_outputs(outputs, publication_frames)
 }
 
+pub fn write_native_typed_publication_parquet_outputs(
+    outputs: &WatershedOutputConfig,
+    publication_frames: &[NativeLossPublicationFrame],
+    declared_simulation_years: usize,
+    expected_dates: &[(i16, i8, i8)],
+    expected_simulation_years: &[i16],
+) -> Result<(), WatershedWriterError> {
+    let declared_last = i16::try_from(declared_simulation_years).map_err(|_| {
+        WatershedWriterError::NativeLossCoverage {
+            detail: "declared simulation years overflow i16".into(),
+        }
+    })?;
+    let declared_years = (1..=declared_last).collect::<BTreeSet<_>>();
+    let expected_years = expected_simulation_years
+        .iter()
+        .copied()
+        .collect::<BTreeSet<_>>();
+    let ordered_years = expected_simulation_years.first() == Some(&1)
+        && expected_simulation_years.last() == Some(&declared_last)
+        && expected_simulation_years.windows(2).all(|pair| {
+            matches!(pair[1].checked_sub(pair[0]), Some(0 | 1))
+        });
+    if declared_simulation_years == 0 || expected_years != declared_years || !ordered_years {
+        return Err(WatershedWriterError::NativeLossCoverage { detail: "authenticated simulation years must be positive, contiguous, and equal declared years".into() });
+    }
+    let daily = publication_frames
+        .iter()
+        .map(|frame| frame.daily.clone())
+        .collect::<Vec<_>>();
+    let reduced = reduce_native_loss_frames(
+        publication_frames,
+        expected_dates,
+        expected_simulation_years,
+    )?;
+    let total = validated_native_loss_total(&reduced)?;
+    write_non_loss_outputs(outputs, &daily)?;
+    write_native_loss_outputs(outputs, &reduced, total, declared_simulation_years)
+}
+
 fn write_output_record_parquet_outputs<T>(
     outputs: &WatershedOutputConfig,
     records: &[T],
@@ -729,11 +822,7 @@ fn write_output_record_parquet_outputs<T>(
 where
     T: WatershedOutputRecord,
 {
-    write_schema_output(&outputs.ebe_pw0, watershed_ebe_schema(), records)?;
-    write_schema_output(&outputs.chan_out, watershed_chan_peak_schema(), records)?;
-    write_schema_output(&outputs.chanwb, watershed_chanwb_schema(), records)?;
-    write_schema_output(&outputs.chnwb, watershed_chnwb_schema(), records)?;
-    write_schema_output(&outputs.soil_pw0, watershed_soil_schema(), records)?;
+    write_non_loss_outputs(outputs, records)?;
     write_schema_output(
         &outputs.loss_hill,
         watershed_loss_average_hill_schema(),
@@ -774,6 +863,21 @@ where
         watershed_loss_all_years_class_schema(),
         records,
     )?;
+    Ok(())
+}
+
+fn write_non_loss_outputs<T>(
+    outputs: &WatershedOutputConfig,
+    records: &[T],
+) -> Result<(), WatershedWriterError>
+where
+    T: WatershedOutputRecord,
+{
+    write_schema_output(&outputs.ebe_pw0, watershed_ebe_schema(), records)?;
+    write_schema_output(&outputs.chan_out, watershed_chan_peak_schema(), records)?;
+    write_schema_output(&outputs.chanwb, watershed_chanwb_schema(), records)?;
+    write_schema_output(&outputs.chnwb, watershed_chnwb_schema(), records)?;
+    write_schema_output(&outputs.soil_pw0, watershed_soil_schema(), records)?;
     Ok(())
 }
 
@@ -2065,6 +2169,416 @@ fn loss_table_metadata(table: &str) -> HashMap<String, String> {
     metadata
 }
 
+#[derive(Clone)]
+struct NativeLossTotals {
+    year: i16,
+    hillslope_id: i32,
+    element_id: i32,
+    channel_id: i32,
+    area_m2: f64,
+    runoff_m3: f64,
+    subrunoff_m3: f64,
+    baseflow_m3: f64,
+    detachment_kg: f64,
+    deposition_kg: f64,
+    yield_kg: f64,
+    channel_discharge_m3: f64,
+    channel_subrunoff_m3: f64,
+    channel_yield_kg: f64,
+    channel_soil_loss_kg: f64,
+    external_runon_m3: f64,
+    class_egress_kg: [f64; 5],
+    particle_diameter_m: [f64; 5],
+}
+
+fn reduce_native_loss_frames(
+    frames: &[NativeLossPublicationFrame],
+    expected_dates: &[(i16, i8, i8)],
+    expected_simulation_years: &[i16],
+) -> Result<Vec<NativeLossTotals>, WatershedWriterError> {
+    if frames.is_empty() || expected_simulation_years.is_empty() {
+        return Err(WatershedWriterError::NativeLossCoverage {
+            detail: "requires nonempty frames and declared simulation years".into(),
+        });
+    }
+    let first = &frames[0];
+    if expected_dates.len() != frames.len() || expected_simulation_years.len() != frames.len() {
+        return Err(WatershedWriterError::NativeLossCoverage {
+            detail: "published chronology differs from authenticated expected days".into(),
+        });
+    }
+    let mut dates = Vec::with_capacity(frames.len());
+    let mut sim_days = BTreeSet::new();
+    let mut by_year = BTreeMap::<i16, NativeLossTotals>::new();
+    for (index, frame) in frames.iter().enumerate() {
+        let day = &frame.daily;
+        if day.simulation_year != expected_simulation_years[index] {
+            return Err(WatershedWriterError::NativeLossCoverage {
+                detail: "published simulation year differs from authenticated chronology".into(),
+            });
+        }
+        let scalar_operands = [
+            frame.hill.area_m2,
+            frame.hill.runoff_m3,
+            frame.hill.subrunoff_m3,
+            frame.hill.baseflow_m3,
+            frame.hill.detachment_kg,
+            frame.hill.deposition_kg,
+            frame.hill.yield_kg,
+            frame.channel.discharge_m3,
+            frame.channel.subrunoff_m3,
+            frame.channel.yield_kg,
+            frame.channel.soil_loss_kg,
+            frame.channel.external_runon_m3,
+        ];
+        if scalar_operands
+            .iter()
+            .any(|value| !value.is_finite() || *value < 0.0)
+            || frame
+                .particle_diameter_m
+                .iter()
+                .any(|value| !value.is_finite() || *value <= 0.0 || *value > f64::MAX / 1_000.0)
+            || frame
+                .class_egress_kg
+                .iter()
+                .any(|value| !value.is_finite() || *value < 0.0)
+        {
+            return Err(WatershedWriterError::NativeLossMetadata {
+                detail: "native loss operand is non-finite or outside its nonnegative domain"
+                    .into(),
+            });
+        }
+        let class_total: f64 = frame.class_egress_kg.iter().sum();
+        if (class_total - frame.channel.yield_kg).abs() > 1.0e-9 {
+            return Err(WatershedWriterError::NativeLossMetadata {
+                detail: "routed class egress sum differs from channel sediment yield".into(),
+            });
+        }
+        dates.push((day.year, day.month, day.day_of_month));
+        if !sim_days.insert(day.sim_day_index) {
+            return Err(WatershedWriterError::NativeLossCoverage {
+                detail: "duplicate native calendar/simulation day".into(),
+            });
+        }
+        if frame.hill.hillslope_id != first.hill.hillslope_id
+            || frame.hill.area_m2 != first.hill.area_m2
+            || frame.channel.element_id != first.channel.element_id
+            || frame.channel.channel_id != first.channel.channel_id
+            || frame.particle_diameter_m != first.particle_diameter_m
+        {
+            return Err(WatershedWriterError::NativeLossMetadata {
+                detail: "static entity, area, or particle metadata drift".into(),
+            });
+        }
+        let entry = by_year.entry(day.year).or_insert_with(|| NativeLossTotals {
+            year: day.year,
+            hillslope_id: frame.hill.hillslope_id,
+            element_id: frame.channel.element_id,
+            channel_id: frame.channel.channel_id,
+            area_m2: frame.hill.area_m2,
+            runoff_m3: 0.0,
+            subrunoff_m3: 0.0,
+            baseflow_m3: 0.0,
+            detachment_kg: 0.0,
+            deposition_kg: 0.0,
+            yield_kg: 0.0,
+            channel_discharge_m3: 0.0,
+            channel_subrunoff_m3: 0.0,
+            channel_yield_kg: 0.0,
+            channel_soil_loss_kg: 0.0,
+            external_runon_m3: 0.0,
+            class_egress_kg: [0.0; 5],
+            particle_diameter_m: frame.particle_diameter_m,
+        });
+        entry.runoff_m3 += frame.hill.runoff_m3;
+        entry.subrunoff_m3 += frame.hill.subrunoff_m3;
+        entry.baseflow_m3 += frame.hill.baseflow_m3;
+        entry.detachment_kg += frame.hill.detachment_kg;
+        entry.deposition_kg += frame.hill.deposition_kg;
+        entry.yield_kg += frame.hill.yield_kg;
+        entry.channel_discharge_m3 += frame.channel.discharge_m3;
+        entry.channel_subrunoff_m3 += frame.channel.subrunoff_m3;
+        entry.channel_yield_kg += frame.channel.yield_kg;
+        entry.channel_soil_loss_kg += frame.channel.soil_loss_kg;
+        entry.external_runon_m3 += frame.channel.external_runon_m3;
+        for index in 0..5 {
+            entry.class_egress_kg[index] += frame.class_egress_kg[index];
+        }
+    }
+    if dates.as_slice() != expected_dates
+        || sim_days
+            .iter()
+            .copied()
+            .enumerate()
+            .any(|(index, day)| day != i32::try_from(index + 1).unwrap_or(i32::MAX))
+    {
+        return Err(WatershedWriterError::NativeLossCoverage {
+            detail: "missing chronological day or declared year coverage".into(),
+        });
+    }
+    if expected_dates.windows(2).any(|pair| pair[0] >= pair[1])
+        || by_year.values().any(|total| {
+            [
+                total.runoff_m3,
+                total.subrunoff_m3,
+                total.baseflow_m3,
+                total.detachment_kg,
+                total.deposition_kg,
+                total.yield_kg,
+                total.channel_discharge_m3,
+                total.channel_subrunoff_m3,
+                total.channel_yield_kg,
+                total.channel_soil_loss_kg,
+                total.external_runon_m3,
+            ]
+            .iter()
+            .any(|value| !value.is_finite())
+        })
+    {
+        return Err(WatershedWriterError::NativeLossCoverage {
+            detail: "native loss chronology is non-monotone or annual accumulation overflowed"
+                .into(),
+        });
+    }
+    Ok(by_year.into_values().collect())
+}
+
+fn validated_native_loss_total(
+    annual: &[NativeLossTotals],
+) -> Result<NativeLossTotals, WatershedWriterError> {
+    let mut total = annual[0].clone();
+    total.year = 0;
+    total.runoff_m3 = 0.0;
+    total.subrunoff_m3 = 0.0;
+    total.baseflow_m3 = 0.0;
+    total.detachment_kg = 0.0;
+    total.deposition_kg = 0.0;
+    total.yield_kg = 0.0;
+    total.channel_discharge_m3 = 0.0;
+    total.channel_subrunoff_m3 = 0.0;
+    total.channel_yield_kg = 0.0;
+    total.channel_soil_loss_kg = 0.0;
+    total.external_runon_m3 = 0.0;
+    total.class_egress_kg = [0.0; 5];
+    for item in annual {
+        total.runoff_m3 += item.runoff_m3;
+        total.subrunoff_m3 += item.subrunoff_m3;
+        total.baseflow_m3 += item.baseflow_m3;
+        total.detachment_kg += item.detachment_kg;
+        total.deposition_kg += item.deposition_kg;
+        total.yield_kg += item.yield_kg;
+        total.channel_discharge_m3 += item.channel_discharge_m3;
+        total.channel_subrunoff_m3 += item.channel_subrunoff_m3;
+        total.channel_yield_kg += item.channel_yield_kg;
+        total.channel_soil_loss_kg += item.channel_soil_loss_kg;
+        total.external_runon_m3 += item.external_runon_m3;
+        for index in 0..5 {
+            total.class_egress_kg[index] += item.class_egress_kg[index];
+        }
+    }
+    if [
+        total.runoff_m3,
+        total.subrunoff_m3,
+        total.baseflow_m3,
+        total.detachment_kg,
+        total.deposition_kg,
+        total.yield_kg,
+        total.channel_discharge_m3,
+        total.channel_subrunoff_m3,
+        total.channel_yield_kg,
+        total.channel_soil_loss_kg,
+        total.external_runon_m3,
+    ]
+    .iter()
+    .any(|value| !value.is_finite())
+    {
+        return Err(WatershedWriterError::NativeLossMetadata {
+            detail: "all-year native loss accumulation overflowed".into(),
+        });
+    }
+    Ok(total)
+}
+
+fn write_native_loss_outputs(
+    outputs: &WatershedOutputConfig,
+    annual: &[NativeLossTotals],
+    validated_total: NativeLossTotals,
+    declared_years: usize,
+) -> Result<(), WatershedWriterError> {
+    let years = declared_years as f64;
+    write_native_loss_table(
+        &outputs.loss_all_years_hill,
+        watershed_loss_all_years_hill_schema()?,
+        annual,
+        false,
+        years,
+    )?;
+    write_native_loss_table(
+        &outputs.loss_all_years_chn,
+        watershed_loss_all_years_chn_schema()?,
+        annual,
+        false,
+        years,
+    )?;
+    write_native_loss_table(
+        &outputs.loss_all_years_out,
+        watershed_loss_all_years_out_schema()?,
+        annual,
+        false,
+        years,
+    )?;
+    write_native_loss_table(
+        &outputs.loss_all_years_class_data,
+        watershed_loss_all_years_class_schema()?,
+        annual,
+        false,
+        years,
+    )?;
+    write_native_loss_table(
+        &outputs.loss_hill,
+        watershed_loss_average_hill_schema()?,
+        &[validated_total.clone()],
+        true,
+        years,
+    )?;
+    write_native_loss_table(
+        &outputs.loss_chn,
+        watershed_loss_average_chn_schema()?,
+        &[validated_total.clone()],
+        true,
+        years,
+    )?;
+    write_native_loss_table(
+        &outputs.loss_out,
+        watershed_loss_average_out_schema()?,
+        &[validated_total.clone()],
+        true,
+        years,
+    )?;
+    write_native_loss_table(
+        &outputs.loss_class_data,
+        watershed_loss_average_class_schema()?,
+        &[validated_total],
+        true,
+        years,
+    )
+}
+
+fn write_native_loss_table(
+    path: &Path,
+    schema: Schema,
+    totals: &[NativeLossTotals],
+    average: bool,
+    years: f64,
+) -> Result<(), WatershedWriterError> {
+    let mut columns: Vec<ArrayRef> = Vec::new();
+    let classes = schema.fields().iter().any(|field| field.name() == "Class");
+    let rows = if classes {
+        totals.len() * 5
+    } else {
+        totals.len()
+    };
+    for field in schema.fields() {
+        let name = field.name();
+        let divisor = if average { years } else { 1.0 };
+        match field.data_type() {
+            DataType::Int8 => columns.push(Arc::new(Int8Array::from(
+                (0..rows)
+                    .map(|i| i8::try_from(i % 5 + 1).unwrap_or(0))
+                    .collect::<Vec<_>>(),
+            ))),
+            DataType::Int16 => columns.push(Arc::new(Int16Array::from(
+                (0..rows)
+                    .map(|i| totals[if classes { i / 5 } else { i }].year)
+                    .collect::<Vec<_>>(),
+            ))),
+            DataType::Int32 => columns.push(Arc::new(Int32Array::from(
+                (0..rows)
+                    .map(|i| {
+                        let t = &totals[if classes { i / 5 } else { i }];
+                        if name == "chn_enum" {
+                            t.channel_id
+                        } else if name == "wepp_id"
+                            && !schema.fields().iter().any(|f| f.name() == "chn_enum")
+                        {
+                            t.hillslope_id
+                        } else {
+                            t.element_id
+                        }
+                    })
+                    .collect::<Vec<_>>(),
+            ))),
+            DataType::Utf8 => columns.push(Arc::new(StringArray::from(
+                (0..rows)
+                    .map(|_| {
+                        if name == "key" {
+                            "runoff_volume"
+                        } else if name == "units" {
+                            "m^3"
+                        } else {
+                            "watershed"
+                        }
+                    })
+                    .collect::<Vec<_>>(),
+            ))),
+            DataType::Float64 => columns.push(Arc::new(Float64Array::from(
+                (0..rows)
+                    .map(|i| {
+                        let t = &totals[if classes { i / 5 } else { i }];
+                        let c = i % 5;
+                        match name.as_str() {
+                            "Runoff Volume" => Some(t.runoff_m3 / divisor),
+                            "Discharge Volume" | "value" => Some(t.channel_discharge_m3 / divisor),
+                            "Subrunoff Volume" => Some(t.subrunoff_m3 / divisor),
+                            "Subsuface Flow Volume" => Some(t.channel_subrunoff_m3 / divisor),
+                            "Baseflow Volume" => Some(t.baseflow_m3 / divisor),
+                            "Soil Loss" => Some(
+                                if name == "Soil Loss"
+                                    && schema.fields().iter().any(|f| f.name() == "chn_enum")
+                                {
+                                    t.channel_soil_loss_kg / divisor
+                                } else {
+                                    t.detachment_kg / divisor
+                                },
+                            ),
+                            "Sediment Deposition" => Some(t.deposition_kg / divisor),
+                            "Sediment Yield" => {
+                                Some(if schema.fields().iter().any(|f| f.name() == "chn_enum") {
+                                    t.channel_yield_kg / 1000.0 / divisor
+                                } else {
+                                    t.yield_kg / divisor
+                                })
+                            }
+                            "Upland Charge" => Some(t.external_runon_m3 / divisor),
+                            "Hillslope Area" | "Contributing Area" => Some(t.area_m2 / 10_000.0),
+                            "Diameter" => Some(t.particle_diameter_m[c] * 1000.0),
+                            "Fraction In Flow Exiting" => {
+                                let mass: f64 = t.class_egress_kg.iter().sum();
+                                (mass > 0.0).then(|| t.class_egress_kg[c] / mass)
+                            }
+                            _ => None,
+                        }
+                    })
+                    .collect::<Vec<_>>(),
+            ))),
+            other => {
+                return Err(WatershedWriterError::UnsupportedFieldType {
+                    field_name: name.clone(),
+                    data_type: format!("{other:?}"),
+                });
+            }
+        }
+    }
+    let batch = RecordBatch::try_new(Arc::new(schema.clone()), columns).map_err(|e| {
+        WatershedWriterError::Parquet {
+            code: "OWSOUT-E-005",
+            path: path.to_path_buf(),
+            detail: e.to_string(),
+        }
+    })?;
+    write_batch(path, schema, batch)
+}
+
 fn write_single_output(
     path: &Path,
     schema: Schema,
@@ -2087,6 +2601,21 @@ fn write_single_output(
     }
 
     let batch = build_row_batch(&schema, records)?;
+    write_batch(path, schema, batch)
+}
+
+fn write_batch(
+    path: &Path,
+    schema: Schema,
+    batch: RecordBatch,
+) -> Result<(), WatershedWriterError> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|source| WatershedWriterError::Io {
+            code: "OWSOUT-E-003",
+            path: parent.to_path_buf(),
+            source,
+        })?;
+    }
     let file = File::create(path).map_err(|source| WatershedWriterError::Io {
         code: "OWSOUT-E-003",
         path: path.to_path_buf(),
@@ -2606,6 +3135,295 @@ mod tests {
             ],
         );
 
+        if base.exists() {
+            fs::remove_dir_all(base).expect("temp directory cleanup should succeed");
+        }
+    }
+
+    #[test]
+    fn native_loss_writer_reduces_two_days_to_one_annual_and_average_row() {
+        let (base, config) = temp_config("openwepp_native_loss_reduction");
+        let mut first = sample_typed_publication_frame();
+        first.year = 2026;
+        first.simulation_year = 1;
+        first.sim_day_index = 1;
+        first.month = 12;
+        first.day_of_month = 31;
+        first.runoff_volume_m3 = 20.0;
+        first.total_detachment_kg = 2.0;
+        let mut second = first.clone();
+        second.year = 2027;
+        second.sim_day_index = 2;
+        second.month = 1;
+        second.day_of_month = 1;
+        second.runoff_volume_m3 = 20.0;
+        second.total_detachment_kg = 5.0;
+        write_native_typed_publication_parquet_outputs(
+            &config,
+            &[
+                NativeLossPublicationFrame {
+                    daily: first,
+                    hill: NativeHillLossOperands {
+                        hillslope_id: 1,
+                        area_m2: 5_000.0,
+                        runoff_m3: 20.0,
+                        subrunoff_m3: 1.0,
+                        baseflow_m3: 0.0,
+                        detachment_kg: 2.0,
+                        deposition_kg: 0.0,
+                        yield_kg: 2.0,
+                    },
+                    channel: NativeChannelLossOperands {
+                        element_id: 44,
+                        channel_id: 12,
+                        discharge_m3: 8.0,
+                        subrunoff_m3: 1.0,
+                        yield_kg: 3.0,
+                        soil_loss_kg: 3.0,
+                        external_runon_m3: 20.0,
+                    },
+                    class_egress_kg: [1.0, 2.0, 0.0, 0.0, 0.0],
+                    particle_diameter_m: [0.0001, 0.0002, 0.0003, 0.0004, 0.0005],
+                },
+                NativeLossPublicationFrame {
+                    daily: second,
+                    hill: NativeHillLossOperands {
+                        hillslope_id: 1,
+                        area_m2: 5_000.0,
+                        runoff_m3: 20.0,
+                        subrunoff_m3: 2.0,
+                        baseflow_m3: 0.0,
+                        detachment_kg: 5.0,
+                        deposition_kg: 0.0,
+                        yield_kg: 5.0,
+                    },
+                    channel: NativeChannelLossOperands {
+                        element_id: 44,
+                        channel_id: 12,
+                        discharge_m3: 25.0,
+                        subrunoff_m3: 2.0,
+                        yield_kg: 7.0,
+                        soil_loss_kg: 7.0,
+                        external_runon_m3: 20.0,
+                    },
+                    class_egress_kg: [3.0, 4.0, 0.0, 0.0, 0.0],
+                    particle_diameter_m: [0.0001, 0.0002, 0.0003, 0.0004, 0.0005],
+                },
+            ],
+            1,
+            &[(2026, 12, 31), (2027, 1, 1)],
+            &[1, 1],
+        )
+        .expect("native loss aggregation should succeed");
+        let annual = first_batch(&config.loss_all_years_hill, "annual native loss");
+        assert_eq!(annual.num_rows(), 2);
+        assert_float64_values(&annual, "Runoff Volume", &[20.0, 20.0]);
+        assert_float64_values(&annual, "Soil Loss", &[2.0, 5.0]);
+        let average = first_batch(&config.loss_hill, "average native loss");
+        assert_eq!(average.num_rows(), 1);
+        assert_float64_values(&average, "Runoff Volume", &[40.0]);
+        let classes = first_batch(&config.loss_class_data, "native class loss");
+        assert_eq!(classes.num_rows(), 5);
+        assert_float64_values(
+            &classes,
+            "Fraction In Flow Exiting",
+            &[0.4, 0.6, 0.0, 0.0, 0.0],
+        );
+        if base.exists() {
+            fs::remove_dir_all(base).expect("temp directory cleanup should succeed");
+        }
+    }
+
+    #[test]
+    fn native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates() {
+        let frame = |year, day_index, day, runoff| NativeLossPublicationFrame {
+            daily: WatershedPublicationFrame {
+                year,
+                simulation_year: year - 2025,
+                sim_day_index: day_index,
+                month: 1,
+                day_of_month: day,
+                runoff_volume_m3: runoff,
+                area_m2: Some(100.0),
+                element_id: 9,
+                channel_id: 4,
+                ..WatershedPublicationFrame::default()
+            },
+            hill: NativeHillLossOperands {
+                hillslope_id: 1,
+                area_m2: 100.0,
+                runoff_m3: runoff,
+                subrunoff_m3: 0.0,
+                baseflow_m3: 0.0,
+                detachment_kg: 0.0,
+                deposition_kg: 0.0,
+                yield_kg: runoff,
+            },
+            channel: NativeChannelLossOperands {
+                element_id: 9,
+                channel_id: 4,
+                discharge_m3: runoff,
+                subrunoff_m3: 0.0,
+                yield_kg: runoff,
+                soil_loss_kg: 0.0,
+                external_runon_m3: runoff,
+            },
+            class_egress_kg: [runoff, 0.0, 0.0, 0.0, 0.0],
+            particle_diameter_m: [0.0001; 5],
+        };
+        let annual = reduce_native_loss_frames(
+            &[
+                frame(2026, 1, 1, 10.0),
+                frame(2027, 2, 1, 20.0),
+                frame(2027, 3, 2, 30.0),
+            ],
+            &[(2026, 1, 1), (2027, 1, 1), (2027, 1, 2)],
+            &[1, 2, 2],
+        )
+        .expect("unequal day counts must retain annual totals");
+        assert_eq!(annual.len(), 2);
+        assert_eq!(annual[0].runoff_m3, 10.0);
+        assert_eq!(annual[1].runoff_m3, 50.0);
+        let duplicate = reduce_native_loss_frames(
+            &[frame(2026, 1, 1, 1.0), frame(2026, 2, 1, 2.0)],
+            &[(2026, 1, 1), (2026, 1, 2)],
+            &[1, 1],
+        );
+        assert!(matches!(
+            duplicate,
+            Err(WatershedWriterError::NativeLossCoverage { .. })
+        ));
+        let missing_last = reduce_native_loss_frames(
+            &[frame(2026, 1, 1, 1.0)],
+            &[(2026, 1, 1), (2026, 1, 2)],
+            &[1],
+        );
+        assert!(matches!(
+            missing_last,
+            Err(WatershedWriterError::NativeLossCoverage { .. })
+        ));
+        let mut drift = frame(2026, 2, 2, 1.0);
+        drift.hill.area_m2 = 101.0;
+        let static_drift = reduce_native_loss_frames(
+            &[frame(2026, 1, 1, 1.0), drift],
+            &[(2026, 1, 1), (2026, 1, 2)],
+            &[1, 1],
+        );
+        assert!(matches!(
+            static_drift,
+            Err(WatershedWriterError::NativeLossMetadata { .. })
+        ));
+        let mut dec31 = frame(2026, 1, 31, 10.0);
+        dec31.daily.month = 12;
+        let mut jan1 = frame(2027, 2, 1, 30.0);
+        jan1.daily.simulation_year = 1;
+        let cross_year =
+            reduce_native_loss_frames(&[dec31, jan1], &[(2026, 12, 31), (2027, 1, 1)], &[1, 1])
+                .expect("calendar annual groups may share one declared simulation year");
+        assert_eq!(cross_year.len(), 2);
+        let cross_total = validated_native_loss_total(&cross_year).expect("cross-year total");
+        assert_eq!(cross_total.runoff_m3, 40.0);
+        let huge_one = frame(2026, 1, 1, 1.0e308);
+        let huge_two = frame(2027, 2, 1, 1.0e308);
+        let huge_annual = reduce_native_loss_frames(
+            &[huge_one, huge_two],
+            &[(2026, 1, 1), (2027, 1, 1)],
+            &[1, 2],
+        )
+        .expect("finite annual totals are admitted before all-year fold");
+        assert!(matches!(
+            validated_native_loss_total(&huge_annual),
+            Err(WatershedWriterError::NativeLossMetadata { .. })
+        ));
+        let mut diameter_overflow = frame(2026, 1, 1, 1.0);
+        diameter_overflow.particle_diameter_m[0] = f64::MAX;
+        assert!(matches!(
+            reduce_native_loss_frames(&[diameter_overflow], &[(2026, 1, 1)], &[1]),
+            Err(WatershedWriterError::NativeLossMetadata { .. })
+        ));
+    }
+
+    #[test]
+    fn native_public_writer_rejects_invalid_declared_coverage_before_outputs() {
+        let (base, config) = temp_config("openwepp_native_loss_public_reject");
+        let frame = NativeLossPublicationFrame {
+            daily: WatershedPublicationFrame {
+                year: 2026,
+                simulation_year: 1,
+                sim_day_index: 1,
+                month: 1,
+                day_of_month: 1,
+                ..WatershedPublicationFrame::default()
+            },
+            hill: NativeHillLossOperands {
+                hillslope_id: 1,
+                area_m2: 1.0,
+                runoff_m3: 1.0,
+                subrunoff_m3: 0.0,
+                baseflow_m3: 0.0,
+                detachment_kg: 1.0,
+                deposition_kg: 0.0,
+                yield_kg: 1.0,
+            },
+            channel: NativeChannelLossOperands {
+                element_id: 1,
+                channel_id: 1,
+                discharge_m3: 1.0,
+                subrunoff_m3: 0.0,
+                yield_kg: 1.0,
+                soil_loss_kg: 1.0,
+                external_runon_m3: 1.0,
+            },
+            class_egress_kg: [1.0, 0.0, 0.0, 0.0, 0.0],
+            particle_diameter_m: [0.0001; 5],
+        };
+        for (declared, years) in [
+            (0, vec![1]), (2, vec![1]), (2, vec![2, 1]), (2, vec![1, 2, 1]),
+        ] {
+            assert!(
+                write_native_typed_publication_parquet_outputs(
+                    &config,
+                    &[frame.clone()],
+                    declared,
+                    &[(2026, 1, 1)],
+                    &years
+                )
+                .is_err()
+            );
+            assert!(required_paths(&config).iter().all(|path| !path.exists()));
+        }
+        let mut diameter = frame.clone();
+        diameter.particle_diameter_m[0] = f64::MAX;
+        assert!(
+            write_native_typed_publication_parquet_outputs(
+                &config,
+                &[diameter],
+                1,
+                &[(2026, 1, 1)],
+                &[1]
+            )
+            .is_err()
+        );
+        assert!(required_paths(&config).iter().all(|path| !path.exists()));
+        let mut huge_one = frame.clone();
+        huge_one.hill.runoff_m3 = 1.0e308;
+        huge_one.channel.discharge_m3 = 1.0e308;
+        let mut huge_two = huge_one.clone();
+        huge_two.daily.year = 2027;
+        huge_two.daily.simulation_year = 2;
+        huge_two.daily.sim_day_index = 2;
+        huge_two.daily.day_of_month = 2;
+        assert!(
+            write_native_typed_publication_parquet_outputs(
+                &config,
+                &[huge_one, huge_two],
+                2,
+                &[(2026, 1, 1), (2027, 1, 2)],
+                &[1, 2]
+            )
+            .is_err()
+        );
+        assert!(required_paths(&config).iter().all(|path| !path.exists()));
         if base.exists() {
             fs::remove_dir_all(base).expect("temp directory cleanup should succeed");
         }

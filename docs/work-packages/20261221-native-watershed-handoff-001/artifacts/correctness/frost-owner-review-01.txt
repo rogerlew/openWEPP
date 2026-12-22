@@ -1,0 +1,112 @@
+Static review; no runtime workflow or test was executed.
+
+Scope
+-----
+Independent review of the native watershed bridge's frost admission after the
+r11 rejection on a transport_soil_freeze value of
+5.329070518200751e-15 kg m^-2.  Reviewed the live guard in
+supplied_native_runfile.rs, native_ground/hourly_transport.rs, the thermal
+adaptive controller in native_ground.rs, and SC-NATIVEGROUND-001 revision 52.
+
+Findings
+--------
+
+HIGH -- Gross transport conversion is not a phase-occupancy predicate.
+
+The live bridge rejects any nonzero transport_soil_melt or
+transport_soil_freeze.  hourly_transport.rs explicitly defines these arrays as
+"Fine-path gross conversions; never inferred from endpoint net phase."  Each
+Euler stage computes raw_w from the stage liquid plus dl*net, projects the
+endpoint with soil_inverse, and records max(w-raw_w,0) / max(raw_w-w,0).
+Because endpoint total M is formed with a different binary64 association, an
+all-liquid start and endpoint can produce the observed positive 5.329e-15
+ledger while canonical endpoint ice remains exactly zero.  SC-NATIVEGROUND-001
+requires the actual arrays as unmodified transport-closure operands; it does
+not make them the owner of retained ice.
+
+Required correction: do not require either gross array to equal zero.  Retain,
+authenticate, reconstruct, and validate the existing values and closure
+unchanged.  Do not net, threshold, clamp, or rewrite them.
+
+HIGH -- The selected stronger no-ice scope needs a producer-owned accepted
+fine-path witness; outer hourly endpoints alone are insufficient.
+
+The principal selected the exact warm/zero-ice profile, rather than a weaker
+hour-boundary-only profile.  Its source-owned predicate must be:
+
+  canonical temperature >= Tf AND canonical ice == 0
+
+at the start and poststate of every elementary Euler piece belonging to the
+finally accepted fine path.  The predicate is ANDed across elementary pieces,
+the two accepted fine halves, accepted outer steps, and all retained hours.
+Coarse candidates, rejected fine probes, failure prefixes, and localization
+scratch must not affect it.  A localized Complete replay is eligible only when
+that replay is the transaction ultimately committed.  An empty transport plan
+must evaluate its actual prestate, not manufacture true.
+
+This exact endpoint witness is sufficient on each selected piece without an
+epsilon: M and H are affine during a transport Euler piece, so warm surplus
+H-Lf*M is affine; thermal-soil M is fixed; and thermal-litter M and H are both
+affine during an elementary piece.  Nonnegative warm surplus at both endpoints
+therefore excludes an interior cold crossing on that piece.  Requiring
+temperature >= Tf as well as zero ice is material: a subfreezing unsaturated
+soil can canonically contain zero ice and is outside the chosen warm profile.
+
+HIGH -- Thermal aggregation must include event-resolved internal pieces and
+post-integration root rewrites, independently of diagnostic tracing.
+
+A thermal FineTrial half can contain several event_resolved_piece elementary
+pieces.  With trace disabled, their states are not retained in `pieces`, so a
+witness derived only from trace records or FineTrial half/end states is
+incomplete.  The event code also manually rewrites litter state after H=0 and
+capacity roots.  The witness must be propagated in ordinary production when
+trace is off and re-evaluated after each such root rewrite, including tau==h
+returns.  The ultimately accepted FineTrial alone may update the report-level
+witness.  Litter, every soil layer, and transport soil require coverage;
+transport litter is covered by thermal ownership plus the existing exact
+thermal-to-transport litter-copy invariant.
+
+Required evidence before acceptance
+-----------------------------------
+
+* The selected r11 case passes with its unchanged positive gross transport
+  ledger and exact warm/zero-ice witness.
+* First-half, second-half, event-resolved internal-piece/root, and transport
+  mutations that create T<Tf or positive ice make the witness false.
+* Cold/icy coarse, rejected fine, failed-prefix, and localization scratch do
+  not contaminate a warm accepted replay; a cold accepted replay cannot be
+  hidden by warm scratch.
+* Trace-on and trace-off runs produce the same witness; empty transport derives
+  it from prestate; exact Tf with zero ice is admitted and positive ice is not.
+* Gross melt/freeze bytes and all thermal/transport closure results remain
+  unchanged.  If the witness is serialized as admission evidence, mutation or
+  omission must reject at the authenticated boundary.
+
+Disposition
+-----------
+
+The producer-witness direction is scientifically acceptable with the precise
+coverage above.  The current exact-zero gross-ledger guard is not acceptable.
+This is static design review only, not runtime or package approval.
+
+Live implementation addendum observed during review
+----------------------------------------------------
+
+The first draft appeared in the shared worktree before this review closed and
+does not yet meet the requirement:
+
+* hourly_transport.rs currently evaluates transport_warm_zero_ice_piece only
+  between the accepted proposal's outer start and final end.  replay_fine's
+  first-half endpoint is not included.  The two halves refresh donor-energy
+  rates separately, so this is not the required per-elementary-piece proof.
+  Each EulerResult must own its piece witness; replay_fine must AND first and
+  second; only the accepted fine result may update the report aggregate.
+* native_ground.rs sets the thermal witness in elementary(), but the nonzero-
+  rain event-resolved route calls elementary_with_rates_capacity directly and
+  leaves its receipt's default true.  It also manually rewrites litter states
+  at event roots without refreshing the witness.  Therefore the source-
+  qualified rainy route can claim true without checking all accepted pieces.
+* The runner still consumes exact-zero gross melt/freeze arrays, and the daily
+  snapshot did not yet expose the new producer witness at this observed cut.
+
+These are implementation blockers, not merely missing tests.

@@ -1,0 +1,7 @@
+{
+  "scope": "event/control execution and independent reconstruction only",
+  "status": "PASS",
+  "package_acceptance": "requires separate qualification and review",
+  "signed_comparison": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/signed-comparison.json",
+  "helpers_unchanged": true
+}

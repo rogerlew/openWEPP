@@ -1,0 +1,552 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:579:
+ }
+ 
+ fn retain_validated_auxiliary_output(
+-    outputs: &mut ValidatedPublicOutputsSnapshot, path: PathBuf, field: &'static str,
++    outputs: &mut ValidatedPublicOutputsSnapshot,
++    path: PathBuf,
++    field: &'static str,
+ ) -> Result<(), HillslopeCliError> {
+     let (_, snapshot) = capture_public_output(&path, field)?;
+     outputs.required_auxiliary_files.insert(path, snapshot);
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3499:
+         if capsule_path.exists() {
+             let capsule_bytes = read_regular(&capsule_path)
+                 .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+-            let capsule: SuppliedNativeWave1TerminalCapsule = serde_json::from_slice(&capsule_bytes)
+-                .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+-            let hbp = config.native_hbp.as_ref().ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+-            if capsule.schema != "openwepp.supplied-native-wave1-terminal-capsule" || capsule.version != 1
+-                || capsule.runfile_sha256 != run_digest || capsule.supplied_sha256 != supplied_digest
++            let capsule: SuppliedNativeWave1TerminalCapsule =
++                serde_json::from_slice(&capsule_bytes)
++                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
++            let hbp = config
++                .native_hbp
++                .as_ref()
++                .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
++            if capsule.schema != "openwepp.supplied-native-wave1-terminal-capsule"
++                || capsule.version != 1
++                || capsule.runfile_sha256 != run_digest
++                || capsule.supplied_sha256 != supplied_digest
+                 || capsule.final_pair_sha256 != sha256_bytes_hex(&capsule.final_pair)
+                 || capsule.final_erosion_sha256 != sha256_bytes_hex(&capsule.final_erosion)
+-                || capsule.native_hbp_sha256 != sha256_bytes_hex(&capsule.native_hbp) {
++                || capsule.native_hbp_sha256 != sha256_bytes_hex(&capsule.native_hbp)
++            {
+                 return Err(admission("supplied_native_v4.composite.final_retry"));
+             }
+-            let history = openwepp_input_contract::parsers::hbp::parse_native_hbp_history_from_bytes(
+-                &capsule.native_hbp, hbp, openwepp_input_contract::parsers::hbp::HbpParseOptions::strict())
++            let history =
++                openwepp_input_contract::parsers::hbp::parse_native_hbp_history_from_bytes(
++                    &capsule.native_hbp,
++                    hbp,
++                    openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
++                )
+                 .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+-            if history.days.len() != input.lanes[0].days.len() { return Err(admission("supplied_native_v4.composite.final_retry")); }
+-            let final_day = input.lanes[0].days.last().ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
++            if history.days.len() != input.lanes[0].days.len() {
++                return Err(admission("supplied_native_v4.composite.final_retry"));
++            }
++            let final_day = input.lanes[0]
++                .days
++                .last()
++                .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+             let pair = pair_dir.join(format!("day-{}.json", final_day.identity.day_interval_id));
+-            let erosion = erosion_dir.join(format!("day-{}.json", final_day.identity.day_interval_id));
++            let erosion =
++                erosion_dir.join(format!("day-{}.json", final_day.identity.day_interval_id));
+             let marker = composite_dir.join("final-native-capsule.marker.json");
+-            let marker_bytes = serde_json::to_vec(&SuppliedNativeWave1TerminalMarker { schema: "openwepp.supplied-native-wave1-terminal-marker".into(), version: 1, capsule_sha256: sha256_bytes_hex(&capsule_bytes) })
+-                .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+-            let pair_exists = preflight_exact_terminal_target(&pair, &capsule.final_pair, "supplied_native_v4.composite.final_retry")?;
+-            let erosion_exists = preflight_exact_terminal_target(&erosion, &capsule.final_erosion, "supplied_native_v4.composite.final_retry")?;
+-            let hbp_exists = preflight_exact_terminal_target(hbp, &capsule.native_hbp, "supplied_native_v4.composite.final_retry")?;
+-            let marker_exists = preflight_exact_terminal_target(&marker, &marker_bytes, "supplied_native_v4.composite.final_retry")?;
++            let marker_bytes = serde_json::to_vec(&SuppliedNativeWave1TerminalMarker {
++                schema: "openwepp.supplied-native-wave1-terminal-marker".into(),
++                version: 1,
++                capsule_sha256: sha256_bytes_hex(&capsule_bytes),
++            })
++            .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
++            let pair_exists = preflight_exact_terminal_target(
++                &pair,
++                &capsule.final_pair,
++                "supplied_native_v4.composite.final_retry",
++            )?;
++            let erosion_exists = preflight_exact_terminal_target(
++                &erosion,
++                &capsule.final_erosion,
++                "supplied_native_v4.composite.final_retry",
++            )?;
++            let hbp_exists = preflight_exact_terminal_target(
++                hbp,
++                &capsule.native_hbp,
++                "supplied_native_v4.composite.final_retry",
++            )?;
++            let marker_exists = preflight_exact_terminal_target(
++                &marker,
++                &marker_bytes,
++                "supplied_native_v4.composite.final_retry",
++            )?;
+             let mut prior = Vec::new();
+             for (index, day) in input.lanes[0].days.iter().enumerate() {
+-                let pair_bytes = if index + 1 == input.lanes[0].days.len() { capsule.final_pair.clone() } else { read_regular(&pair_dir.join(format!("day-{}.json", day.identity.day_interval_id))).map_err(|_| admission("supplied_native_v4.composite.final_retry"))? };
++                let pair_bytes = if index + 1 == input.lanes[0].days.len() {
++                    capsule.final_pair.clone()
++                } else {
++                    read_regular(
++                        &pair_dir.join(format!("day-{}.json", day.identity.day_interval_id)),
++                    )
++                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?
++                };
+                 validate_v4_connected_pair_wire(&pair_bytes, &input, index, &prior)?;
+-                let erosion_bytes = if index + 1 == input.lanes[0].days.len() { capsule.final_erosion.clone() } else { read_regular(&erosion_dir.join(format!("day-{}.json", day.identity.day_interval_id))).map_err(|_| admission("supplied_native_v4.composite.final_retry"))? };
+-                if history.days[index].native_pair_sha256 != sha256_bytes_from_hex(&sha256_bytes_hex(&pair_bytes))? || history.days[index].erosion_day_sha256 != sha256_bytes_from_hex(&sha256_bytes_hex(&erosion_bytes))? { return Err(admission("supplied_native_v4.composite.final_retry")); }
++                let erosion_bytes = if index + 1 == input.lanes[0].days.len() {
++                    capsule.final_erosion.clone()
++                } else {
++                    read_regular(
++                        &erosion_dir.join(format!("day-{}.json", day.identity.day_interval_id)),
++                    )
++                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?
++                };
++                if history.days[index].native_pair_sha256
++                    != sha256_bytes_from_hex(&sha256_bytes_hex(&pair_bytes))?
++                    || history.days[index].erosion_day_sha256
++                        != sha256_bytes_from_hex(&sha256_bytes_hex(&erosion_bytes))?
++                {
++                    return Err(admission("supplied_native_v4.composite.final_retry"));
++                }
+                 prior.push(pair_bytes);
+             }
+-            if !pair_exists { create_missing_terminal_target(&pair, &capsule.final_pair, "supplied_native_v4.composite.final_retry")?; }
+-            if !erosion_exists { create_missing_terminal_target(&erosion, &capsule.final_erosion, "supplied_native_v4.composite.final_retry")?; }
+-            if !hbp_exists { create_missing_terminal_target(hbp, &capsule.native_hbp, "supplied_native_v4.composite.final_retry")?; }
+-            if !marker_exists { create_missing_terminal_target(&marker, &marker_bytes, "supplied_native_v4.composite.final_retry")?; }
++            if !pair_exists {
++                create_missing_terminal_target(
++                    &pair,
++                    &capsule.final_pair,
++                    "supplied_native_v4.composite.final_retry",
++                )?;
++            }
++            if !erosion_exists {
++                create_missing_terminal_target(
++                    &erosion,
++                    &capsule.final_erosion,
++                    "supplied_native_v4.composite.final_retry",
++                )?;
++            }
++            if !hbp_exists {
++                create_missing_terminal_target(
++                    hbp,
++                    &capsule.native_hbp,
++                    "supplied_native_v4.composite.final_retry",
++                )?;
++            }
++            if !marker_exists {
++                create_missing_terminal_target(
++                    &marker,
++                    &marker_bytes,
++                    "supplied_native_v4.composite.final_retry",
++                )?;
++            }
+         }
+     }
+     // An ordinary retry after final-run-manifest failure consumes only the
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3705:
+                     hbp_path.clone(),
+                     sha256_bytes_hex(&candidate_bytes),
+                 );
+-                retain_validated_auxiliary_output(&mut outputs, candidate,
+-                    "supplied_native_v4.composite.final_retry")?;
++                retain_validated_auxiliary_output(
++                    &mut outputs,
++                    candidate,
++                    "supplied_native_v4.composite.final_retry",
++                )?;
+                 let capsule_path = composite_dir.join("final-native-capsule.json");
+                 let capsule_bytes = read_regular(&capsule_path)
+                     .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3713:
+-                let capsule: SuppliedNativeWave1TerminalCapsule = serde_json::from_slice(&capsule_bytes)
+-                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
++                let capsule: SuppliedNativeWave1TerminalCapsule =
++                    serde_json::from_slice(&capsule_bytes)
++                        .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+                 if capsule.schema != "openwepp.supplied-native-wave1-terminal-capsule"
+                     || capsule.version != 1
+                     || capsule.runfile_sha256 != run_digest
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3718:
+                     || capsule.supplied_sha256 != supplied_digest
+                     || capsule.native_hbp != candidate_bytes
+                     || capsule.native_hbp_sha256 != sha256_bytes_hex(&candidate_bytes)
+-                    || capsule.final_pair != *prior.last().ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?
++                    || capsule.final_pair
++                        != *prior
++                            .last()
++                            .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?
+                     || capsule.final_erosion_sha256 != sha256_bytes_hex(&capsule.final_erosion)
+                 {
+                     return Err(admission("supplied_native_v4.composite.final_retry"));
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4098:
+             for (index, day) in restored_hbp_prefix.iter().enumerate() {
+                 let interval = input.lanes[0].days[index].identity.day_interval_id;
+                 let pair_path = pair_dir.join(format!("day-{interval}.json"));
+-                let pair = read_regular(&pair_path).map_err(|_| admission("supplied_native_v4.composite.custody"))?;
++                let pair = read_regular(&pair_path)
++                    .map_err(|_| admission("supplied_native_v4.composite.custody"))?;
+                 validate_v4_connected_pair_wire(&pair, &input, index, &prior_pairs)?;
+                 let erosion = erosion_dir.join(format!("day-{interval}.json"));
+                 if day.native_pair_sha256 != sha256_bytes_from_hex(&sha256_bytes_hex(&pair))?
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4105:
+-                    || day.erosion_day_sha256 != sha256_bytes_from_hex(&sha256_file_hex(&erosion)
+-                        .map_err(|_| admission("supplied_native_v4.composite.erosion"))?)? {
++                    || day.erosion_day_sha256
++                        != sha256_bytes_from_hex(
++                            &sha256_file_hex(&erosion)
++                                .map_err(|_| admission("supplied_native_v4.composite.erosion"))?,
++                        )?
++                {
+                     return Err(admission("supplied_native_v4.composite.custody"));
+                 }
+                 retain_validated_public_output(&mut outputs, pair_path, sha256_bytes_hex(&pair));
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4116:
+                 prior_pairs.push(pair);
+             }
+             let committed_digest = sha256_bytes_from_hex(&checkpoint.committed_pair_sha256)?;
+-            if restored_hbp_prefix.last().is_none_or(|day| day.native_pair_sha256 != committed_digest) {
++            if restored_hbp_prefix
++                .last()
++                .is_none_or(|day| day.native_pair_sha256 != committed_digest)
++            {
+                 return Err(admission("supplied_native_v4.composite.custody"));
+             }
+         }
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4152:
+         {
+             return Err(admission("supplied_native_v4.restart_custody"));
+         }
+-        let authenticated_prior = (0..committed_index).map(|index| {
+-            read_regular(&pair_dir.join(format!("day-{}.json", input.lanes[0].days[index].identity.day_interval_id)))
++        let authenticated_prior = (0..committed_index)
++            .map(|index| {
++                read_regular(&pair_dir.join(format!(
++                    "day-{}.json",
++                    input.lanes[0].days[index].identity.day_interval_id
++                )))
+                 .map_err(|_| admission("supplied_native_v4.restart_custody"))
+-        }).collect::<Result<Vec<_>, _>>()?;
+-        validate_v4_connected_pair_wire(&checkpoint.committed_pair, &input, committed_index, &authenticated_prior)?;
++            })
++            .collect::<Result<Vec<_>, _>>()?;
++        validate_v4_connected_pair_wire(
++            &checkpoint.committed_pair,
++            &input,
++            committed_index,
++            &authenticated_prior,
++        )?;
+         for lane in 0..2 {
+             let saved = &checkpoint.lanes[lane];
+             if serde_json::to_vec(&saved.binding)
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4452:
+         let path = pair_dir.join(format!("day-{}.json", identity.day_interval_id));
+         if day_index + 1 == input.lanes[0].days.len()
+             && let (Some(handoff), Some(lanes), Some(receiver_sha), Some(created_utc)) = (
+-                watershed_erosion_handoff.as_ref(), watershed_wave1_lanes.as_ref(),
+-                native_receiver_profile_sha256.as_ref(), native_hbp_created_utc.as_ref(),
+-            ) {
+-            let candidate_bytes = build_validated_native_hbp(&input, config, handoff, lanes,
+-                receiver_sha, &run_digest, &supplied_digest, created_utc, native_hbp_days.clone())?;
+-            fs::create_dir_all(&composite_dir).map_err(|source| HillslopeCliError::Io { path: composite_dir.clone(), source })?;
++                watershed_erosion_handoff.as_ref(),
++                watershed_wave1_lanes.as_ref(),
++                native_receiver_profile_sha256.as_ref(),
++                native_hbp_created_utc.as_ref(),
++            )
++        {
++            let candidate_bytes = build_validated_native_hbp(
++                &input,
++                config,
++                handoff,
++                lanes,
++                receiver_sha,
++                &run_digest,
++                &supplied_digest,
++                created_utc,
++                native_hbp_days.clone(),
++            )?;
++            fs::create_dir_all(&composite_dir).map_err(|source| HillslopeCliError::Io {
++                path: composite_dir.clone(),
++                source,
++            })?;
+             let candidate = composite_dir.join("final-native-hbp.stage");
+             match atomic_create_only(&candidate, &candidate_bytes)
+-                .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))? {
+-                AtomicCreateOnly::Created => {},
+-                AtomicCreateOnly::AlreadyExists if read_regular(&candidate)
+-                    .map_err(|_| admission("supplied_native_v4.native_hbp.final_candidate"))? == candidate_bytes => {},
+-                AtomicCreateOnly::AlreadyExists => return Err(admission("supplied_native_v4.native_hbp.final_candidate")),
++                .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
++            {
++                AtomicCreateOnly::Created => {}
++                AtomicCreateOnly::AlreadyExists
++                    if read_regular(&candidate).map_err(|_| {
++                        admission("supplied_native_v4.native_hbp.final_candidate")
++                    })? == candidate_bytes => {}
++                AtomicCreateOnly::AlreadyExists => {
++                    return Err(admission("supplied_native_v4.native_hbp.final_candidate"));
++                }
+             }
+             let final_erosion = erosion_bytes
+                 .as_ref()
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4486:
+                 .map_err(|_| admission("supplied_native_v4.composite.final_capsule"))?;
+             let capsule_path = composite_dir.join("final-native-capsule.json");
+             match atomic_create_only(&capsule_path, &capsule_bytes)
+-                .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))? {
++                .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
++            {
+                 AtomicCreateOnly::Created => {}
+-                AtomicCreateOnly::AlreadyExists if read_regular(&capsule_path)
+-                    .map_err(|_| admission("supplied_native_v4.composite.final_capsule"))? == capsule_bytes => {},
+-                AtomicCreateOnly::AlreadyExists => return Err(admission("supplied_native_v4.composite.final_capsule")),
++                AtomicCreateOnly::AlreadyExists
++                    if read_regular(&capsule_path)
++                        .map_err(|_| admission("supplied_native_v4.composite.final_capsule"))?
++                        == capsule_bytes => {}
++                AtomicCreateOnly::AlreadyExists => {
++                    return Err(admission("supplied_native_v4.composite.final_capsule"));
++                }
+             }
+             final_native_hbp_candidate = Some(candidate_bytes);
+         }
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4822:
+                     }
+                 }
+             }
+-            retain_validated_external_output(&mut outputs, erosion_path,
+-                sha256_bytes_hex(erosion_bytes));
++            retain_validated_external_output(
++                &mut outputs,
++                erosion_path,
++                sha256_bytes_hex(erosion_bytes),
++            );
+         }
+     }
+-    if input.lanes[0].days.iter().any(|day| !outputs.files.contains_key(
+-        &pair_dir.join(format!("day-{}.json", day.identity.day_interval_id)),
+-    )) {
++    if input.lanes[0].days.iter().any(|day| {
++        !outputs
++            .files
++            .contains_key(&pair_dir.join(format!("day-{}.json", day.identity.day_interval_id)))
++    }) {
+         return Err(admission("supplied_native_v4.completed_set"));
+     }
+     recheck_snapshot(
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:5481:
+     created_utc: &str,
+     days: Vec<super::NativeHbpDayInput>,
+ ) -> Result<Vec<u8>, HillslopeCliError> {
+-    let path = config.native_hbp.as_ref().ok_or_else(|| admission("supplied_native_v4.native_hbp"))?;
+-    let context = native_hbp_context(input, handoff,
+-        config.watershed_receiver_profile.as_ref().ok_or_else(|| admission("supplied_native_v4.native_hbp"))?,
+-        config.watershed_receiver_profile_uri.as_deref().ok_or_else(|| admission("supplied_native_v4.native_hbp"))?,
+-        receiver_sha, run_digest, supplied_digest, created_utc)?;
+-    let descriptor_sha256 = sha256_bytes_from_hex(&sha256_file_hex(&handoff.descriptor_path)
+-        .map_err(|_| admission("supplied_native_v4.native_hbp"))?)?;
+-    let producer_binary_sha256 = sha256_file_hex(&std::env::current_exe()
+-        .map_err(|_| admission("supplied_native_v4.native_hbp.binary"))?)
+-        .map_err(|_| admission("supplied_native_v4.native_hbp.binary"))?;
+-    let calendar_year = days.first().ok_or_else(|| admission("supplied_native_v4.native_hbp"))?.calendar_year;
++    let path = config
++        .native_hbp
++        .as_ref()
++        .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?;
++    let context = native_hbp_context(
++        input,
++        handoff,
++        config
++            .watershed_receiver_profile
++            .as_ref()
++            .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?,
++        config
++            .watershed_receiver_profile_uri
++            .as_deref()
++            .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?,
++        receiver_sha,
++        run_digest,
++        supplied_digest,
++        created_utc,
++    )?;
++    let descriptor_sha256 = sha256_bytes_from_hex(
++        &sha256_file_hex(&handoff.descriptor_path)
++            .map_err(|_| admission("supplied_native_v4.native_hbp"))?,
++    )?;
++    let producer_binary_sha256 = sha256_file_hex(
++        &std::env::current_exe().map_err(|_| admission("supplied_native_v4.native_hbp.binary"))?,
++    )
++    .map_err(|_| admission("supplied_native_v4.native_hbp.binary"))?;
++    let calendar_year = days
++        .first()
++        .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?
++        .calendar_year;
+     let bytes = super::build_native_watershed_hbp(&super::NativeHbpInput {
+-        hillslope_id: handoff.hillslope_id, calendar_year, descriptor_sha256, native_context: context,
+-        producer_binary_sha256, created_utc: created_utc.to_owned(),
+-        particle_diameter_m: lanes[1].seed.classes.map(|class| class.dia_m), days,
++        hillslope_id: handoff.hillslope_id,
++        calendar_year,
++        descriptor_sha256,
++        native_context: context,
++        producer_binary_sha256,
++        created_utc: created_utc.to_owned(),
++        particle_diameter_m: lanes[1].seed.classes.map(|class| class.dia_m),
++        days,
+     })?;
+     let history = openwepp_input_contract::parsers::hbp::parse_native_hbp_history_from_bytes(
+-        &bytes, path, openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+-    ).map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
+-        surface: "supplied_native_v4.native_hbp.readback", detail: source.to_string(),
++        &bytes,
++        path,
++        openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
++    )
++    .map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
++        surface: "supplied_native_v4.native_hbp.readback",
++        detail: source.to_string(),
+     })?;
+-    if history.days.len() != input.lanes[0].days.len() { return Err(admission("supplied_native_v4.native_hbp.readback")); }
++    if history.days.len() != input.lanes[0].days.len() {
++        return Err(admission("supplied_native_v4.native_hbp.readback"));
++    }
+     Ok(bytes)
+ }
+ 
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7809:
+ 
+     #[test]
+     fn frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay() {
+-        std::thread::Builder::new().name("frozen-native-hbp-terminal".into())
+-            .stack_size(32 * 1024 * 1024).spawn(|| frozen_native_hbp_terminal_capsule_recovery_body())
+-            .expect("fixture worker starts").join().expect("fixture worker does not panic");
++        std::thread::Builder::new()
++            .name("frozen-native-hbp-terminal".into())
++            .stack_size(32 * 1024 * 1024)
++            .spawn(|| frozen_native_hbp_terminal_capsule_recovery_body())
++            .expect("fixture worker starts")
++            .join()
++            .expect("fixture worker does not panic");
+     }
+ 
+     fn frozen_native_hbp_terminal_capsule_recovery_body() {
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7818:
+-        const INPUTS: &str = concat!(env!("CARGO_MANIFEST_DIR"),
+-            "/../../docs/work-packages/20261221-native-watershed-handoff-001/inputs");
++        const INPUTS: &str = concat!(
++            env!("CARGO_MANIFEST_DIR"),
++            "/../../docs/work-packages/20261221-native-watershed-handoff-001/inputs"
++        );
+         let root = test_dir("frozen-native-hbp-terminal-capsule");
+         copy_fixture_tree(Path::new(INPUTS), &root);
+         let run = root.join("hbp-comparison");
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7823:
+         fs::copy(run.join("case.run"), run.join("native.run.toml")).expect("public runfile alias");
+         // The package retains these six old products beside immutable inputs;
+         // a genuine run starts without them, exactly like its CLI driver.
+-        for name in ["H1.hbp", "H1.hbp.creation-utc"] { let _ = fs::remove_file(run.join(name)); }
++        for name in ["H1.hbp", "H1.hbp.creation-utc"] {
++            let _ = fs::remove_file(run.join(name));
++        }
+         let daily = run.join("native-days/2026122101");
+         let _ = fs::remove_dir_all(&daily);
+         let manifest = root.join("output/final.json");
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7833:
+         let erosion = daily.join("native-wave1-erosion/day-2.json");
+         let hbp = run.join("H1.hbp");
+         let marker = daily.join("native-wave1-composite/final-native-capsule.marker.json");
+-        let expected = [fs::read(&pair).expect("pair"), fs::read(&erosion).expect("erosion"), fs::read(&hbp).expect("hbp"), fs::read(&marker).expect("marker")];
+-        for path in [&pair, &erosion, &hbp, &marker, &manifest] { fs::remove_file(path).expect("simulate retained partial publication"); }
++        let expected = [
++            fs::read(&pair).expect("pair"),
++            fs::read(&erosion).expect("erosion"),
++            fs::read(&hbp).expect("hbp"),
++            fs::read(&marker).expect("marker"),
++        ];
++        for path in [&pair, &erosion, &hbp, &marker, &manifest] {
++            fs::remove_file(path).expect("simulate retained partial publication");
++        }
+         reset_actual_solver_entry_counts();
+         execute_native(&run, manifest).expect("capsule repair");
+         assert_no_actual_entries("terminal capsule repair");
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output/src/writers.rs:795:
+         .collect::<BTreeSet<_>>();
+     let ordered_years = expected_simulation_years.first() == Some(&1)
+         && expected_simulation_years.last() == Some(&declared_last)
+-        && expected_simulation_years.windows(2).all(|pair| {
+-            matches!(pair[1].checked_sub(pair[0]), Some(0 | 1))
+-        });
++        && expected_simulation_years
++            .windows(2)
++            .all(|pair| matches!(pair[1].checked_sub(pair[0]), Some(0 | 1)));
+     if declared_simulation_years == 0 || expected_years != declared_years || !ordered_years {
+         return Err(WatershedWriterError::NativeLossCoverage { detail: "authenticated simulation years must be positive, contiguous, and equal declared years".into() });
+     }
+Diff in /workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output/src/writers.rs:3378:
+             particle_diameter_m: [0.0001; 5],
+         };
+         for (declared, years) in [
+-            (0, vec![1]), (2, vec![1]), (2, vec![2, 1]), (2, vec![1, 2, 1]),
++            (0, vec![1]),
++            (2, vec![1]),
++            (2, vec![2, 1]),
++            (2, vec![1, 2, 1]),
+         ] {
+             assert!(
+                 write_native_typed_publication_parquet_outputs(
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+error: let chains are only allowed in Rust 2024 or later
+    --> /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:3399:8
+     |
+3399 |     if let Some(path) = &config.native_hbp
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: let chains are only allowed in Rust 2024 or later
+    --> /workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:4454:16
+     |
+4454 |               && let (Some(handoff), Some(lanes), Some(receiver_sha), Some(created_utc)) = (
+     |  ________________^
+4455 | |                 watershed_erosion_handoff.as_ref(), watershed_wave1_lanes.as_ref(),
+4456 | |                 native_receiver_profile_sha256.as_ref(), native_hbp_created_utc.as_ref(),
+4457 | |             ) {
+     | |_____________^
+
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.60s
+────────────
+ Nextest run ID 91d3ba35-4b7c-4b99-9686-c9a3b83029e2 with nextest profile: default
+    Starting 1 test across 14 binaries (485 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+────────────
+     Summary [  73.373s] 1 test run: 1 passed (1 slow), 485 skipped
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.99s

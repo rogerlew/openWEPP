@@ -1,0 +1,10 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "native-watershed-bridge-stable-01"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v4 = "input.json"
+native_watershed_erosion_handoff = "handoff.json"
+
+[outputs]
+native_daily = "native-days"

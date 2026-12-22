@@ -1,0 +1,10 @@
+{
+  "check.log": {
+    "original_path": "/workdir/openWEPP-native-watershed-20261221/artifacts/loss-implementation-01/check.log",
+    "sha256": "1955751b3f4192c974ec451138c257d3cf985770febac7e3f5cafe05e87046ef"
+  },
+  "nextest.log": {
+    "original_path": "/workdir/openWEPP-native-watershed-20261221/artifacts/loss-implementation-01/nextest.log",
+    "sha256": "7382704a24ae383360565918d14b2d88eb61e2482f9eba5bf1415e60c3830067"
+  }
+}

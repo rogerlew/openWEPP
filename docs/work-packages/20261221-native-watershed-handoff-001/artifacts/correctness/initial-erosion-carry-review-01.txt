@@ -1,0 +1,40 @@
+Static review; no runtime workflow or test was executed.
+
+HIGH -- The native bridge's run-start rill-width carry is not source-true.
+
+The live adapter calls DirectErosionRuntimeCarry::seed_with_initial_rfcum,
+which unconditionally sets rill_width_m=0.  The pinned baseline does not do
+that at run start: infile.for:1350-1351 initializes both width and wdhtop from
+widt1, then infile.for:1381-1423 applies the continuous-management rules
+(nonpositive rspace -> 1 m; temporary-rill nonpositive width -> 0.15 m;
+permanent-rill nonpositive width -> rspace; positive width preserved; width
+capped at rspace).  Only a later qualifying tillage disturbance resets a
+temporary-rill width to zero (soil.for:340-347).  shears.for then grows the
+carried width with max(prior_width, 1.13*q^0.303); it does not independently
+recover the management initial width.
+
+The selected management has raw width 0 and rtyp=1, so its canonical initial
+carry is 0.15 m, not 0.  Starting at zero changes first-event hydraulic radius,
+shear, transport coefficients, and the persisted width.  The parser exposes
+the raw source as InitialCroplandData.thaw_line[4], and the existing management
+projection already embodies the canonical normalization.  The bridge must seed
+the carry from that selected normalized IC value, fail closed on source/domain
+mismatch, and test positive/raw-zero temporary and permanent cases.  A generic
+zero-carry constructor is not valid authority for this route.
+
+NO ADDITIONAL ARITHMETIC BLOCKER -- Initial ifrost=0 has pinned run-start
+authority, but its lineage must be explicit.
+
+Pinned inidat.for:410 initializes ifrost(i)=0 before simulation and the initial
+management block does not replace it.  Therefore zero is legitimate for a
+fresh cold-start run, provided the bridge binds that source rule to day-zero,
+requires the selected exact warm/zero-ice producer witness and existing outer
+phase checks, advances the resulting carry day by day, and restores it from
+the authenticated composite checkpoint on restart.  Merely observing that the
+generic helper returned zero, or reseeding zero on restart, is not evidence.
+Tests must distinguish fresh day-zero construction from checkpoint recovery and
+must reject a changed/missing persisted ifrost carry.
+
+Disposition: current rill-width initialization blocks science parity.  The
+ifrost numeric seed need not change, but its source/restart proof remains an
+acceptance obligation.

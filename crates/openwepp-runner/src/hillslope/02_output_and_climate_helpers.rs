@@ -51,6 +51,253 @@ struct HbpHeaderInput {
     particle_diameter_m: Vec<f64>,
 }
 
+/// Closed HBP1.2 native writer input.  This intentionally bypasses legacy
+/// EVENT climate/groundwater placeholders.
+#[derive(Clone)]
+pub(crate) struct NativeHbpDayInput {
+    pub sim_year_index: u32,
+    pub calendar_year: i32,
+    pub julian_day: u16,
+    pub expected_day_identity: String,
+    pub native_pair_sha256: [u8; 32],
+    pub erosion_day_sha256: [u8; 32],
+    pub surface_volume_m3: f64,
+    pub lateral_volume_m3: f64,
+    pub duration_seconds: f64,
+    pub peak_surface_runoff_m3_s: f64,
+    pub total_detachment_kg: f64,
+    pub total_deposition_kg: f64,
+    pub concentration_kg_m3: [f64; 5],
+    pub fractions: [f64; 5],
+    pub hourly_surface_m3: [f64; 24],
+    pub hourly_sediment_kg: [f64; 24],
+    pub hourly_lateral_m3: [f64; 24],
+    pub refusal_receipts: Vec<NativeHbpRefusalReceipt>,
+    pub state_values: [[f64; 2]; 6],
+    pub soil_water_kg_m2: Vec<f64>,
+    pub soil_enthalpy_j_m2: Vec<f64>,
+}
+
+#[derive(Clone)]
+pub(crate) struct NativeHbpRefusalReceipt {
+    pub hour: u8,
+    pub upper_active: bool,
+    pub widths_m: [f64; 4],
+    pub attempted_lower_inflow: [f64; 15],
+    pub upper_totals: [f64; 5],
+}
+
+#[derive(Clone)]
+pub(crate) struct NativeHbpInput {
+    pub hillslope_id: u32,
+    pub calendar_year: i32,
+    pub descriptor_sha256: [u8; 32],
+    pub native_context: String,
+    pub producer_binary_sha256: String,
+    pub created_utc: String,
+    pub particle_diameter_m: [f64; 5],
+    pub days: Vec<NativeHbpDayInput>,
+}
+
+/// Serialize the closed SC-INFILE-HBP-001 §3c HBP1.2 profile.  This is kept
+/// deliberately separate from the historical EVENT writer above: minor 2 has
+/// different metadata, registry, payload, and groundwater semantics.
+pub(crate) fn build_native_watershed_hbp(
+    input: &NativeHbpInput,
+) -> Result<Vec<u8>, HillslopeCliError> {
+    if input.days.is_empty() || input.days.len() > usize::from(u16::MAX) {
+        return Err(native_hbp_failure("native history cardinality"));
+    }
+    let max_layers = u16::try_from(input.days[0].soil_water_kg_m2.len() / 2)
+        .map_err(|_| native_hbp_failure("native layer cardinality"))?;
+    if max_layers == 0
+        || input.days.iter().any(|day| {
+            day.soil_water_kg_m2.len() != usize::from(max_layers) * 2
+                || day.soil_enthalpy_j_m2.len() != usize::from(max_layers) * 2
+        })
+    {
+        return Err(native_hbp_failure("native layered state shape"));
+    }
+    let first = &input.days[0];
+    let last = input.days.last().ok_or_else(|| native_hbp_failure("native history"))?;
+    let mut file = Vec::new();
+    let mut header = Vec::new();
+    header.extend_from_slice(HBP_MAGIC);
+    put_u16(&mut header, 1);
+    put_u16(&mut header, 2);
+    put_u8(&mut header, 1);
+    let header_bytes_pos = header.len();
+    put_u32(&mut header, 0);
+    header.extend_from_slice(&input.descriptor_sha256);
+    put_u8(&mut header, 1);
+    put_string(&mut header, "openwepp-native-watershed-hbp/1")?;
+    put_string(&mut header, &format!("sha256:{}", input.producer_binary_sha256))?;
+    put_string(&mut header, &input.created_utc)?;
+    put_string(&mut header, "SI-native-v1")?;
+    // The context digest is an ordinary SHA-256 byte sequence; the caller
+    // supplies canonical context and the production staging path binds its
+    // actual executable/creation receipt before this writer is invoked.
+    header.extend_from_slice(&sha256_bytes(&input.native_context)?);
+    let header_crc_pos = header.len();
+    put_u32(&mut header, 0);
+    let header_len = u32::try_from(header.len()).map_err(|_| native_hbp_failure("header length"))?;
+    put_u32_at(&mut header, header_bytes_pos, header_len);
+    let header_crc = crc32c(&header);
+    put_u32_at(&mut header, header_crc_pos, header_crc);
+    file.extend_from_slice(&header);
+
+    put_u32(&mut file, input.hillslope_id);
+    put_u32(&mut file, 1);
+    put_i32(&mut file, input.calendar_year);
+    put_u16(&mut file, 5);
+    put_u16(&mut file, 2);
+    put_u16(&mut file, max_layers);
+    put_string(&mut file, "gregorian")?;
+    put_u16(&mut file, 1);
+    put_u8(&mut file, 1);
+    put_u16(&mut file, 1);
+    put_string(&mut file, &input.native_context)?;
+    put_u32(&mut file, 5);
+    for value in input.particle_diameter_m { put_f64(&mut file, value); }
+    put_u32(&mut file, 1);
+    put_u32(&mut file, 1);
+    put_i32(&mut file, input.calendar_year);
+    put_u16(&mut file, u16::try_from(input.days.len()).map_err(|_| native_hbp_failure("native day count"))?);
+    put_u16(&mut file, first.julian_day);
+    put_u16(&mut file, last.julian_day);
+    put_u8(&mut file, 0);
+    append_native_state_registry(&mut file)?;
+
+    let payloads = input.days.iter().map(|day| build_native_hbp_payload(day, max_layers)).collect::<Result<Vec<_>, _>>()?;
+    let directory_start = file.len();
+    let directory_len = 4usize.checked_add(27usize.checked_mul(payloads.len()).ok_or_else(|| native_hbp_failure("native directory"))?).ok_or_else(|| native_hbp_failure("native directory"))?;
+    let mut offset = directory_start.checked_add(directory_len).ok_or_else(|| native_hbp_failure("native offset"))?;
+    put_u32(&mut file, u32::try_from(payloads.len()).map_err(|_| native_hbp_failure("native directory count"))?);
+    for (day, payload) in input.days.iter().zip(&payloads) {
+        put_u32(&mut file, day.sim_year_index);
+        put_i32(&mut file, day.calendar_year);
+        put_u16(&mut file, day.julian_day);
+        put_u8(&mut file, native_event_kind(day)?);
+        put_u64(&mut file, u64::try_from(offset).map_err(|_| native_hbp_failure("native offset"))?);
+        put_u32(&mut file, u32::try_from(payload.len()).map_err(|_| native_hbp_failure("native payload length"))?);
+        put_u32(&mut file, crc32c(payload));
+        offset = offset.checked_add(payload.len()).ok_or_else(|| native_hbp_failure("native payload offset"))?;
+    }
+    for payload in &payloads { file.extend_from_slice(payload); }
+    let directory_crc = crc32c(&file[directory_start..directory_start + directory_len]);
+    put_u32(&mut file, directory_crc);
+    let file_crc_pos = file.len();
+    put_u32(&mut file, 0);
+    put_u32(&mut file, u32::try_from(payloads.len()).map_err(|_| native_hbp_failure("native footer count"))?);
+    file.extend_from_slice(HBP_FOOTER_MAGIC);
+    let file_crc = crc32c(&file);
+    put_u32_at(&mut file, file_crc_pos, file_crc);
+    Ok(file)
+}
+
+fn native_hbp_failure(detail: &'static str) -> HillslopeCliError {
+    HillslopeCliError::RuntimeSurfaceFailure { surface: "outputs.pass", detail: format!("{SIMOUT_GUARD_ID} {detail}") }
+}
+
+fn sha256_bytes(value: &str) -> Result<[u8; 32], HillslopeCliError> {
+    // The repository already uses SHA-256 hex custody helpers; decode their
+    // canonical output here to retain the HBP wire's raw digest representation.
+    let hex = crate::shared::sha256_bytes_hex(value.as_bytes());
+    let mut bytes = [0_u8; 32];
+    for (index, slot) in bytes.iter_mut().enumerate() {
+        *slot = u8::from_str_radix(&hex[index * 2..index * 2 + 2], 16)
+            .map_err(|_| native_hbp_failure("context digest encoding"))?;
+    }
+    Ok(bytes)
+}
+
+fn append_native_state_registry(file: &mut Vec<u8>) -> Result<(), HillslopeCliError> {
+    const STATES: [(u16, u16, u8, u8); 8] = [
+        (1000, 1000, 1, HBP_DIM_NOFE), (1001, 1001, 1, HBP_DIM_NOFE),
+        (1002, 1000, 2, HBP_DIM_NOFE_LAYERS), (1003, 1001, 2, HBP_DIM_NOFE_LAYERS),
+        (1004, 1002, 1, HBP_DIM_NOFE), (1005, 1003, 1, HBP_DIM_NOFE),
+        (1006, 1002, 1, HBP_DIM_NOFE), (1007, 1004, 1, HBP_DIM_NOFE),
+    ];
+    put_u32(file, u32::try_from(STATES.len()).map_err(|_| native_hbp_failure("native registry"))?);
+    for (id, unit, rank, dims) in STATES {
+        put_u16(file, id); put_u8(file, 1); put_u8(file, 2); put_u16(file, unit); put_u8(file, rank); put_u8(file, dims);
+        put_string(file, &format!("native_state_{id}"))?;
+    }
+    Ok(())
+}
+
+fn build_native_hbp_payload(day: &NativeHbpDayInput, max_layers: u16) -> Result<Vec<u8>, HillslopeCliError> {
+    validate_native_hbp_day(day)?;
+    let mut payload = Vec::new();
+    put_u32(&mut payload, day.sim_year_index); put_i32(&mut payload, day.calendar_year); put_u16(&mut payload, day.julian_day);
+    put_u8(&mut payload, native_event_kind(day)?); put_u16(&mut payload, 2); put_u16(&mut payload, 8);
+    put_string(&mut payload, &day.expected_day_identity)?;
+    payload.extend_from_slice(&day.native_pair_sha256); payload.extend_from_slice(&day.erosion_day_sha256);
+    for value in [day.surface_volume_m3, day.lateral_volume_m3, day.duration_seconds, day.peak_surface_runoff_m3_s, day.total_detachment_kg, day.total_deposition_kg] { put_f64(&mut payload, value); }
+    for values in [&day.concentration_kg_m3[..], &day.fractions[..], &day.hourly_surface_m3[..], &day.hourly_sediment_kg[..], &day.hourly_lateral_m3[..]] {
+        put_u32(&mut payload, u32::try_from(values.len()).map_err(|_| native_hbp_failure("native vector length"))?);
+        for value in values { put_f64(&mut payload, *value); }
+    }
+    put_u8(&mut payload, u8::try_from(day.refusal_receipts.len()).map_err(|_| native_hbp_failure("native refusal count"))?);
+    for receipt in &day.refusal_receipts {
+        put_u16(&mut payload, 202);
+        for tag in [1, receipt.hour, 0, 1, 1, 1, 2, 1, u8::from(receipt.upper_active), 0] { put_u8(&mut payload, tag); }
+        for value in receipt.widths_m.into_iter().chain(receipt.attempted_lower_inflow).chain(receipt.upper_totals) { put_f64(&mut payload, value); }
+    }
+    let scalar = |index: usize| -> [f64; 2] { day.state_values[index] };
+    append_native_state(&mut payload, 1000, 1000, &[scalar(0)])?;
+    append_native_state(&mut payload, 1001, 1001, &[scalar(1)])?;
+    append_native_state(&mut payload, 1002, 1000, &[day.soil_water_kg_m2.clone()])?;
+    append_native_state(&mut payload, 1003, 1001, &[day.soil_enthalpy_j_m2.clone()])?;
+    append_native_state(&mut payload, 1004, 1002, &[scalar(2)])?;
+    append_native_state(&mut payload, 1005, 1003, &[scalar(3)])?;
+    append_native_state(&mut payload, 1006, 1002, &[scalar(4)])?;
+    append_native_state(&mut payload, 1007, 1004, &[scalar(5)])?;
+    let _ = max_layers;
+    Ok(payload)
+}
+
+fn append_native_state(payload: &mut Vec<u8>, id: u16, unit: u16, rows: &[impl AsRef<[f64]>]) -> Result<(), HillslopeCliError> {
+    let mut entry = Vec::new(); put_u8(&mut entry, 1); put_u8(&mut entry, 2); put_u16(&mut entry, unit);
+    let layered = id == 1002 || id == 1003;
+    put_u8(&mut entry, if layered { 2 } else { 1 }); put_u32(&mut entry, 2);
+    if layered { put_u32(&mut entry, u32::try_from(rows[0].as_ref().len() / 2).map_err(|_| native_hbp_failure("native layers"))?); }
+    for row in rows { for value in row.as_ref() { put_f64(&mut entry, *value); } }
+    put_u16(payload, id); put_u32(payload, u32::try_from(entry.len()).map_err(|_| native_hbp_failure("native state length"))?); payload.extend_from_slice(&entry); Ok(())
+}
+
+fn native_event_kind(day: &NativeHbpDayInput) -> Result<u8, HillslopeCliError> {
+    if !day.surface_volume_m3.is_finite() || !day.lateral_volume_m3.is_finite() || day.surface_volume_m3 < 0.0 || day.lateral_volume_m3 < 0.0 { return Err(native_hbp_failure("native terminal water")); }
+    Ok(if day.surface_volume_m3 > 0.0 { 2 } else if day.lateral_volume_m3 > 0.0 { 1 } else { 0 })
+}
+
+fn validate_native_hbp_day(day: &NativeHbpDayInput) -> Result<(), HillslopeCliError> {
+    native_event_kind(day)?;
+    let sum_surface: f64 = day.hourly_surface_m3.iter().sum(); let sum_lateral: f64 = day.hourly_lateral_m3.iter().sum();
+    if [day.surface_volume_m3, day.lateral_volume_m3, day.duration_seconds, day.peak_surface_runoff_m3_s, day.total_detachment_kg, day.total_deposition_kg, sum_surface, sum_lateral].iter().any(|v| !v.is_finite() || *v < 0.0) { return Err(native_hbp_failure("native finite domain")); }
+    if day.hourly_surface_m3.iter().chain(day.hourly_lateral_m3.iter()).chain(day.hourly_sediment_kg.iter()).any(|v| !v.is_finite() || *v < 0.0) { return Err(native_hbp_failure("native hourly domain")); }
+    if sum_surface != day.surface_volume_m3 || sum_lateral != day.lateral_volume_m3 { return Err(native_hbp_failure("native hourly volume closure")); }
+    let peak = day.hourly_surface_m3.iter().copied().fold(0.0_f64, f64::max) / 3600.0;
+    if peak != day.peak_surface_runoff_m3_s || (peak > 0.0 && day.duration_seconds != day.surface_volume_m3 / peak) || (peak == 0.0 && (day.duration_seconds != 0.0 || day.peak_surface_runoff_m3_s != 0.0)) { return Err(native_hbp_failure("native peak duration closure")); }
+    let mut prior = None;
+    for receipt in &day.refusal_receipts {
+        let operands = receipt.widths_m.into_iter().chain(receipt.attempted_lower_inflow).chain(receipt.upper_totals).collect::<Vec<_>>();
+        let fractions = &receipt.attempted_lower_inflow[10..15];
+        if receipt.hour > 23 || prior.is_some_and(|hour| receipt.hour <= hour)
+            || operands.iter().any(|v| !v.is_finite())
+            || operands[0..8].iter().any(|v| *v < 0.0)
+            || operands[19..24].iter().any(|v| *v < 0.0)
+            || fractions.iter().any(|v| !(0.0..=1.0).contains(v))
+            || (receipt.attempted_lower_inflow[0] > 0.0 && (fractions.iter().sum::<f64>() - 1.0).abs() > 1.0e-9)
+            || (receipt.attempted_lower_inflow[0] == 0.0 && fractions.iter().any(|v| v.to_bits() != 0.0_f64.to_bits()))
+            || day.hourly_sediment_kg[usize::from(receipt.hour)].to_bits() != 0.0_f64.to_bits() {
+            return Err(native_hbp_failure("native refusal receipt"));
+        }
+        prior = Some(receipt.hour);
+    }
+    Ok(())
+}
+
 const DIRECT_WAT_WEPP_ID: i32 = 1;
 const HBP_MAGIC: &[u8; 8] = b"WFPHBP01";
 const HBP_FOOTER_MAGIC: &[u8; 8] = b"ENDHBP01";

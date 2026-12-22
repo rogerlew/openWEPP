@@ -1,0 +1,20 @@
+Findings
+
+- BLOCKER — `SC-NATIVEPARAM-001` rev28 lacks a precise, testable composite checkpoint schema: version, fields/digests, atomic install/recovery ordering, and rejection cases are unspecified.
+
+- BLOCKER — `SC-SED-001` rev65 lacks an explicit HBP profile/receiver field map for lower-exit hourly `V_h`/`S_h`, peak, class payloads, units, and consumer.
+
+- BLOCKER — Actual daily roughness custody is absent. Existing builder labels `rrinit` a static first-cut/no-daily-decay value; it cannot satisfy the stated actual committed daily operand.
+
+- HIGH — Upstream hourly final coefficients and exit fractions have no named field set, cardinality/order, domain, carry identity, or mutation controls.
+
+- HIGH — Current descriptor code is only a custody scaffold and discards the admitted value. It does not yet validate parsed geometry/soil, snow/disturbance, PASS binding, Wave-1/HBP, duplicate-water prevention, or composite restart.
+
+- HIGH — No package artifact proves the claimed `cargo check`, red-test baseline, or restore-green workflow. Do not claim them as run.
+
+Non-blocking
+
+- Duplicate invariant is corrected to `INV-SED-019`; individual geometry equality wording is improved.
+- Descriptor absence preserves ordinary V4 input-key behavior, but PASS-without-descriptor is not wired/testable yet.
+
+QA verdict: draft authority and descriptor scaffold are not acceptance-ready; static review only.

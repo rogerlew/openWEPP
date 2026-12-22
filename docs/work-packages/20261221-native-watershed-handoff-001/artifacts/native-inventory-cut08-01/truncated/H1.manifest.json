@@ -1,0 +1,34 @@
+{
+  "schema": "openwepp-hillslope-run-manifest-v1",
+  "engine": "openwepp",
+  "binary_path": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/bin/openwepp-cli-hill",
+  "binary_sha256": "977960f3109e0135700a3ad5f587e71ba0bb2197a3216da9e4b2aa0d94b8abb5",
+  "binary_sidecar_path": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/bin/openwepp-cli-hill.json",
+  "binary_sidecar_sha256": "a4480c7768570bb40d9b80b7c67386aa59524b2b4f0814fa559f17d13491841f",
+  "source_commit": "a2a4bea2b7953099ca5ee251a5d5237d70862a4e",
+  "invoked_utc": "2026-12-21T23:05:49.871794001Z",
+  "argv": [
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/bin/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/output",
+    "--policy",
+    "compat"
+  ],
+  "run_dir": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison",
+  "run_file": "case.run",
+  "input_checksums": {
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison/../handoff-comparison/input.json": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison/case.run": "645f718eb0ec9fe3ae41dad756ffcc04dc8a39c1326e869a5a4725adcdd7b1d3"
+  },
+  "output_checksums": {
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison/native-days/2026122101/connected-pair/day-1.json": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-restart-cut08-01/full/inputs/hbp-comparison/native-days/2026122101/connected-pair/day-2.json": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+    "native_erosion_day_1": "24bc434cea75d73aba5cabc3e03649f6307926fb46203e1285d608c9f91e6920",
+    "native_erosion_day_2": "f4a9b5821c413a33601661c40a048c8dd843ec9fa243358a34670495f5c97042",
+    "native_hbp": "3980730ca308cac13730e6fb55a32d640d4f102bff7ed49a3c1907795c838223"
+  }
+}

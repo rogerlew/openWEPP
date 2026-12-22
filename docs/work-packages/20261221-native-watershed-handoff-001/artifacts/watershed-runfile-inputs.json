@@ -1,0 +1,9 @@
+{
+  "status": "prospective native intake descriptor; parser/workflow NOT RUN",
+  "scope": "explicit native profile supplies its six source-bound files and dated primitive boundaries; legacy intake unchanged when absent",
+  "files": {
+    "inputs/watershed/case.run": "72dc4fb490b059fe68a44f97b9a588254bb8f63532364d7946d9753f2542b1b1",
+    "inputs/receiver/receiver.json": "8aa51dd478c932c6d371887762fe8dd97835cd7c50b9988965764d20ebdad64a",
+    "inputs/hbp-comparison/case.run": "645f718eb0ec9fe3ae41dad756ffcc04dc8a39c1326e869a5a4725adcdd7b1d3"
+  }
+}

@@ -1,0 +1,26 @@
+Static review; no cargo execution due active writer/build ownership.
+Reviewer: /root/correctness, same independent correctness reviewer.
+
+HIGH — general-K remains hardcoded to the first checkpoint:
+- staging requires validated.days().len() == 1;
+- restoration also requires exactly one prefix day;
+- the restored committed pair is validated as day index 0 with no prior pairs, despite computing committed_index.
+A cumulative checkpoint after day K therefore fails or is checked against the wrong chronology. Require prefix length day_index + 1 / committed_index + 1, validate the committed pair at committed_index with authenticated prior pair bytes, and crossjoin every prefix day to its ordered pair and erosion artifact.
+Locations: supplied_native_runfile.rs:3683,3715,3749,4109 (reviewed snapshot).
+
+Cleared statically:
+- Prefix bytes, digest, and canonical context are no longer externally mutable.
+- Authenticated hillslope ID, particle diameters, OFE count, and layer count now have immutable accessors.
+- Ordinary complete-history parsing still cannot dispatch a partial prefix.
+- Composite checkpoint namespace is a run-scoped sibling of connected-pair; partial HBP/checkpoint material is not placed in the consumer discovery directory.
+- Retained context parser evidence already covers exponent-form geometry, structural raw-number extraction, long strings, strict UTC/calendar continuity, paired identities, and ordinal overflow. Those older findings need not be repeated.
+
+Mandatory missing tests:
+- Four-or-more-day run: checkpoint after day 2 or 3, resume, and prove exact scientific history/carries against uninterrupted execution.
+- Prefix parser matrix: empty, extra, reordered/non-leading, incomplete accepted only by prefix API, and the same incomplete packet rejected by complete-history API.
+- Bitwise parse→conversion checks covering every scientific f64 family, including layered state and refusal operands.
+- Rebuild a prefix using only authenticated retained metadata and prove byte identity.
+- General-K mutation cases for every prior pair/erosion digest or byte payload, prefix cardinality/order, committed identity, and carry/HBP terminal-state crossjoin.
+- Zero-replay assertion for resumed committed days.
+
+The prefix capability and namespace repairs clear their prior findings. General-K chronology/cumulative-prefix handling remains blocking. Inspected source hashes were types.rs 7004454b…, hbp/mod.rs 112b37bb…, and supplied_native_runfile.rs e0853692…; the final-retry WIP path was excluded.

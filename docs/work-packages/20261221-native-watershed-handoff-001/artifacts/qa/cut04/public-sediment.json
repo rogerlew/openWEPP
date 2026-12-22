@@ -1,0 +1,10 @@
+{
+  "audit": "public-sediment-readback-v1",
+  "status": "PASS",
+  "receipt_sha256": "aa37beeb7759ab2fd1a9bf9bd32f9a1dff63fa70dec8cc80550ac01e19bb9b06",
+  "loss_chn_sha256": "b78e8f8c3b63b6dfbf1764f08e5a369baf40ce854a7044b780fde0a406b9e68a",
+  "receipt_egress_kg": 5.866873420214889,
+  "public_sediment_yield_tonne": 0.005866873420214888,
+  "conversion": "writers.rs:2241 kg/1000; schema writers.rs:1927/1957 tonne",
+  "limitation": "loss_pw0.chn has no day columns; aggregate only, no row-order chronology claim"
+}

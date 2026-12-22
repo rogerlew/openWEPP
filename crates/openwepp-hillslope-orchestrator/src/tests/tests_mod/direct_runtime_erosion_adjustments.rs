@@ -4,10 +4,52 @@
 #![allow(clippy::doc_markdown)]
 
 use crate::{
-    DirectRuntimeError, ErosionAdjustmentInputs, ErosionConsolidationBaselines,
-    ErosionConsolidationInputs, ErosionFrostRegime, erosion_adjustment_factors,
-    erosion_consolidation_baselines,
+    DirectErosionConsolidationCarry, DirectErosionRuntimeCarry, DirectRuntimeError,
+    ErosionAdjustmentInputs, ErosionConsolidationBaselines, ErosionConsolidationInputs,
+    ErosionFrostRegime, erosion_adjustment_factors, erosion_consolidation_baselines,
+    erosion_daily_random_roughness,
 };
+
+#[test]
+fn selected_management_initial_carry_preserves_mm_to_m_rfcum_and_daydis() {
+    let carry = DirectErosionRuntimeCarry::seed_with_initial_rfcum(175.0 / 1000.0, 90.0)
+        .expect("selected management IC is valid");
+    assert_eq!(carry.consolidation.rfcum_m, 0.175);
+    assert_eq!(carry.consolidation.daydis, 90.0);
+
+    // The old seed retains its explicit zero-rain sentinel for legacy users.
+    assert_eq!(
+        DirectErosionConsolidationCarry::seed(90.0)
+            .expect("legacy seed")
+            .rfcum_m,
+        0.0
+    );
+    assert!(DirectErosionRuntimeCarry::seed_with_initial_rfcum(-0.001, 90.0).is_err());
+}
+
+/// `soil.for:513-541`: random roughness is a daily soil state, not the
+/// static management `rrinit` seed.  This protects the native watershed
+/// erosion adapter from silently using the initial value after rainfall.
+#[test]
+fn daily_random_roughness_matches_soil_for_decay_floor_and_underflow_branch() {
+    // cbr = max(1 - 0.5 * 0.2, 0.3) = 0.9; rfcum is metres and the
+    // legacy equation converts it to millimetres before raising to 0.6.
+    let decayed = erosion_daily_random_roughness(0.02, -0.1, 0.01, 0.2)
+        .expect("valid soil.for roughness inputs");
+    let expected = 0.02 * (-0.1_f64 * 0.9 * (0.01_f64 * 1000.0).powf(0.6)).exp();
+    assert!((decayed - expected).abs() < 1.0e-12);
+
+    // The direct exponential result below 6 mm and the numeric-underflow
+    // guard both take the legacy 6 mm floor branch.
+    assert_eq!(
+        erosion_daily_random_roughness(0.02, -0.1, 0.1, 0.2).expect("floor inputs"),
+        0.006
+    );
+    assert_eq!(
+        erosion_daily_random_roughness(0.02, -10.0, 100.0, 0.0).expect("underflow-guard inputs"),
+        0.006
+    );
+}
 
 fn clay_loam_consolidation_inputs() -> ErosionConsolidationInputs {
     // McKenzie clay-loam fixture: sand 0.25, silt 0.45, orgmat 0.05,
@@ -228,9 +270,8 @@ fn adjustment_factors_fail_closed_on_nan_and_negative_inputs() {
 }
 
 use crate::{
-    DirectErosionConsolidationCarry, DirectRuntimeError as AdjustError, ErosionFrostInputs,
-    ErosionIfrostCarry, ErosionRfcumInputs, advance_erosion_consolidation,
-    resolve_erosion_frost_regime,
+    DirectRuntimeError as AdjustError, ErosionFrostInputs, ErosionIfrostCarry, ErosionRfcumInputs,
+    advance_erosion_consolidation, resolve_erosion_frost_regime,
 };
 
 fn frost_inputs(

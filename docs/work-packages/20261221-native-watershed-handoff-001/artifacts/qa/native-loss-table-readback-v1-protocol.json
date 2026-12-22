@@ -1,0 +1,17 @@
+{
+  "audit": "native-loss-table-readback-v1",
+  "status": "FROZEN_PENDING_CUT07",
+  "scope": "QA-only readback of all eight native loss-table Parquet outputs; no producer or routing execution",
+  "inputs": ["independent HBP decoder report", "independently audited receiver report and receipt", "eight loss-table Parquet files"],
+  "row_membership": {"annual_and_average_hill_chn_out": 1, "annual_and_average_class": 5, "daily_hill_chn_out": 2},
+  "identities": {"Type": "watershed (writer run-mode/schema label, not hill/channel dataset discriminator)", "hillslope_wepp_id": 1, "watershed_structure_wepp_id": 2, "channel_enum": 1, "simulation_years": [1990]},
+  "operands": {
+    "hill": "HBP sum surface/lateral, D/P, and terminal hourly sediment export; area from native context",
+    "channel": "audited receiver outlet, detachment, external input excluding initial storage, and class egress",
+    "out": "actual terminal receiver outlet under key runoff_volume and units m^3",
+    "classes": "HBP diameter_m * 1000 mm; receiver egress mass fractions; unavailable specific gravity/mineralogy are null"
+  },
+  "tolerance": {"canonical_mass_kg": 1e-9, "relative_relaxation": "forbidden"},
+  "zero_export": "Fraction In Flow Exiting must be null, not an invented zero or normalized fraction",
+  "authority": "SC-ROUTE-001 INV-ROUTE-024; writer compatibility encoding: crates/openwepp-watershed-output/src/writers.rs utf8_value emits Type=watershed for all watershed-output loss schemas while loss-table-specific wepp_id/chn_enum identify the dataset"
+}

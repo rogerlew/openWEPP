@@ -1,0 +1,25 @@
+{
+  "frozen_utc": "2026-12-21T19:24:39.752380+00:00",
+  "status": "prospective receiver comparison; no channel measurement yet",
+  "protected_source": "docs/work-packages/20261220-native-connected-hillslope-001/inputs/connected/input.json",
+  "protected_input_byte_identity": true,
+  "scope": "metadata only; original control physics unchanged, same receiver physical source bytes; state-response comparison, not isolated handoff switch",
+  "predicate": {
+    "two_day_event_minus_control_public_outlet_water_m3_min": 0.001,
+    "conservation_and_chronology": "all existing canonical checks mandatory",
+    "sediment": "actual producer/channel class closure; no positive sediment threshold added"
+  },
+  "files": {
+    "inputs/handoff-control/handoff.json": "22d9b5f00272cce33c99c932859b405c706baf0eb3dfaecff8071fe9da4b2f24",
+    "inputs/handoff-control/input.json": "093e08d599656be5e730f5a237eacf31e08e706e83a3536566d128499d25f9d0",
+    "inputs/control-receiver/chan.inp": "0781b0e5af835e40ff0a6d77c82717fa0a1047f291ebb1819c8079dcd46527d7",
+    "inputs/control-receiver/receiver.chn": "e20aa90e06e1edcf6ef48c928022b343d3646c2192362a24d71ec74b734dcf2c",
+    "inputs/control-receiver/receiver.imp": "c3c267c6bdf2752874c4522ccea118bf136f04478d1d8c28473a2d042de94cc1",
+    "inputs/control-receiver/receiver.json": "5d7c3ad9cb353251f4fb27e65623b8bbdd5023ac430365ed4e2343c0bfbd4741",
+    "inputs/control-receiver/receiver.slp": "16ef5a0bb162d6acf6e16288267f24775def417578c652e9189fbe42cdeb56ef",
+    "inputs/control-receiver/receiver.sol": "e66ac38f4d08d00b63190782ccf1d320f710a113df3a683d425a6b78be953b2a",
+    "inputs/control-receiver/receiver.str": "95f1b35e30af46e07f2d793e0d538bc415811100ff3da3952a006de5aa883540",
+    "inputs/hbp-control/case.run": "6763c84d6f855c525ccb9c008ac01d950054a4998e45add84b704a3a5169c4e9",
+    "inputs/watershed-control/case.run": "443ea45a85393d5b7a343a1f5f7bef76ba556eb0aa2593b8c750daf25afdee2d"
+  }
+}

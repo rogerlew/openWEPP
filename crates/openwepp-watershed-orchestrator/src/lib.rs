@@ -7,16 +7,18 @@ mod lib_mod;
 pub use lib_mod::{
     ChannelTillageDayState, DispatchDiagnostic, DispatchDiagnosticCode, DispatchStep,
     HillslopeContribution, MESSAGE_CYCLE_DETECTED, MESSAGE_DISPATCH_OK, MESSAGE_MISSING_DEPENDENCY,
-    MESSAGE_PRECONDITION_FAILED, RoutedChannelGeometryState, RoutedChannelIntervalClassLedger,
-    RoutedChannelIntervalHydraulicState, RoutedChannelIntervalSedimentState,
-    RoutedChannelIntervalWaterState, RoutedChannelSedimentState, RoutedChannelState,
-    RoutedChannelWaveState, RoutedImpoundmentState, WatershedChannelControlRecord,
-    WatershedChannelRatingCurveControl, WatershedChannelSegmentPoint, WatershedDispatchError,
-    WatershedDispatchReport, WatershedFrameExecutionReport, WatershedFrameStepReport,
-    WatershedGroundwaterRoutingAuthority, WatershedImpoundmentControlRecord, WatershedNetworkFrame,
-    WatershedNetworkFrameError, WatershedPublicationFrame, WatershedRoutingGlobals,
-    Ws10ChannelImpoundmentKernel, execute_watershed_dispatch_with_frame,
-    schedule_watershed_dispatch, schedule_watershed_dispatch_with_gate,
+    MESSAGE_PRECONDITION_FAILED, NativeImpermeableReceiverDay,
+    NativeImpermeableTransmissionReceipt, RoutedChannelGeometryState,
+    RoutedChannelIntervalClassLedger, RoutedChannelIntervalHydraulicState,
+    RoutedChannelIntervalSedimentState, RoutedChannelIntervalWaterState,
+    RoutedChannelSedimentState, RoutedChannelState, RoutedChannelWaveState, RoutedImpoundmentState,
+    WatershedChannelControlRecord, WatershedChannelRatingCurveControl,
+    WatershedChannelSegmentPoint, WatershedDispatchError, WatershedDispatchReport,
+    WatershedFrameExecutionReport, WatershedFrameStepReport, WatershedGroundwaterRoutingAuthority,
+    WatershedImpoundmentControlRecord, WatershedNetworkFrame, WatershedNetworkFrameError,
+    WatershedPublicationFrame, WatershedRoutingGlobals, Ws10ChannelImpoundmentKernel,
+    execute_watershed_dispatch_with_frame, schedule_watershed_dispatch,
+    schedule_watershed_dispatch_with_gate,
 };
 
 #[cfg(test)]
@@ -421,6 +423,7 @@ mod tests {
             particle_diameter_m: vec![0.001],
             particle_flow_fraction: vec![1.0],
             hourly_runoff_volume_m3: vec![0.0; 24],
+            hourly_lateral_volume_m3: vec![0.0; 24],
             hourly_sediment_mass_kg: vec![0.0; 24],
         };
         let mut without_pair = with_pair(2);

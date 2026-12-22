@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/workdir/nwh21 CARGO_TARGET_DIR=/workdir/.cache/openwepp/native-watershed-20261221-target; rustc -Vv; cargo -V; tools/dev/heavy cargo build --locked --release -p openwepp-runner --bin openwepp-cli-hill --bin open_wepp_runner --bin openwepp-cli-watershed --message-format=json-render-diagnostics"
+  ],
+  "source_record_sha256": "8d764780106674083c981909c134b91827317f54245df5f76689fdbe624cd822",
+  "patch_sha256": "a371f76d9aa1033b65f0521c43a73ac1cc58d0c567678209c9dda7e784d3e811",
+  "start_utc": "2026-12-21T19:33:15.299470+00:00",
+  "status": "frozen intermediate build; not whole-package qualification",
+  "exit": 0,
+  "end_utc": "2026-12-21T19:33:44.136175+00:00",
+  "wall_seconds": 28.836637262022123,
+  "user_cpu_seconds": 113.972013,
+  "system_cpu_seconds": 2.500221,
+  "source_unchanged": true,
+  "binaries": {
+    "openwepp-cli-hill": {
+      "path": "/workdir/.cache/openwepp/native-watershed-20261221-target/release/openwepp-cli-hill",
+      "sha256": "9da2529cd84e5c60dd890f65f7fa806a6ff66334378a584985d73cde62d64d9e"
+    },
+    "open_wepp_runner": {
+      "path": "/workdir/.cache/openwepp/native-watershed-20261221-target/release/open_wepp_runner",
+      "sha256": "5d8bd612ca71bf79a5221a1b105ca18c5cbc605fc6558120b37f7938ec72014f"
+    },
+    "openwepp-cli-watershed": {
+      "path": "/workdir/.cache/openwepp/native-watershed-20261221-target/release/openwepp-cli-watershed",
+      "sha256": "c5b02639d0a612efb975c92a8f2a50d12c188e32a3105f2ea759767f46ab359a"
+    }
+  }
+}

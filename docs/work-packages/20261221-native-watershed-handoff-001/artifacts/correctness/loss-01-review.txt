@@ -1,0 +1,44 @@
+Independent correctness review: native loss reducer and refusal receipt, cut07
+Reviewer: /root/correctness
+Evidence class: Static source/authority inspection plus inspection of supplied Ran artifacts; reviewer ran no build or test command.
+
+Identity and scope
+- Base: a2a4bea2b7953099ca5ee251a5d5237d70862a4e
+- Frozen patch SHA-256: 0efca17bf666f08005ad09b16956da7ac421f4b60b663d9de1e11a0c2ce32acd
+- source.json/source.after.json SHA-256: bc7d9a6e707389a124ab1057660881dcf3702fbb0ee279849416ed9cf31bbfd7 (byte-identical)
+- writers.rs SHA-256: 52dce247f3b175fc6c5edbc636c995dea93d7f62cf8fd3abfca91d67e2d688ae
+- openwepp-cli-watershed.rs SHA-256: 8e260d5586ace3ce72e12e57f87dbbf3aa48a6f5e224a207337cec4b7fecd4fc
+- SC-ROUTE-001.md SHA-256: 44a3493a6d04a8f19ba1f6a457490e00633449d79e31a4834e02cedacf803e11
+- Reviewed INV-ROUTE-024/guard-map/BEI, pinned annchn/endchn aggregation lineage, native loss source and focused tests, cut07 actual positive/control receipts, and retained parser mutation/relink custody.
+
+Findings
+
+HIGH — All-run average accumulation can serialize non-finite totals after all admitted annual operands passed their finite checks.
+Location: crates/openwepp-watershed-output/src/writers.rs:2322-2365, 2394-2420.
+Evidence: reduce_native_loss_frames checks each calendar-year accumulation for finiteness, but write_native_loss_outputs folds those finite annual values again without checking the fold. Two finite annual values near f64::MAX can overflow to +inf. The writer then divides/writes inf; class accumulation can likewise make the fraction inf/inf = NaN. INV-ROUTE-024's guard map requires typed refusal on non-finite values. Add a post-fold finite-domain guard before writing any loss table and a multi-year overflow negative.
+
+HIGH — Calendar-year grouping is incorrectly equated with the declared simulation-year divisor.
+Location: crates/openwepp-watershed-output/src/writers.rs:2286-2304, 2322-2327; crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs:1044-1072.
+Evidence: INV-ROUTE-024 separately requires annual grouping by calendar year and average totals divided by declared simulation years. The reducer rejects unless by_year.len() == declared_simulation_years, then discards the declared count and derives the divisor from annual.len(). A valid declared simulation year whose admitted chronology crosses December 31 therefore cannot publish its two calendar-year annual rows and one-declared-year average. Preserve the declared divisor independently, validate simulation-year coverage on its own identity, and add a one-simulation-year/cross-calendar-boundary derived test.
+
+HIGH — Diameter unit conversion can produce a non-finite public value from an admitted finite native operand.
+Location: crates/openwepp-watershed-output/src/writers.rs:2206-2224, 2511.
+Evidence: the reducer accepts every finite positive particle_diameter_m, including f64::MAX. Multiplication by 1000 then writes +inf in the mm field. The generic native writer entrypoint must either enforce the authoritative physical diameter domain or validate that the conversion result is finite before publication. Add a conversion-overflow negative.
+
+Cleared portions / same-reviewer fix verification
+- The original daily-row/average-schema defect is structurally corrected: the native entrypoint validates and reduces frames before writing; all-year hill/channel rows are calendar-year totals, and average hill/channel rows are a single total divided by the divisor. This clearance is subject to the declared-year defect above.
+- CLI operand custody is source-correct on this cut: hill surface/lateral and HBP chain D/P/export are distinct from channel discharge/lateral/detachment/egress; channel Upland Charge uses transmission.external_volume_m3 and explicitly excludes carried initial storage; hill and channel identifiers are distinct.
+- Schema projections preserve hill kg versus channel tonne conversion, volume fields remain m^3, and area is static ha rather than divided by years.
+- Five class rows carry actual particle diameters and routed class egress; fractions use summed class mass / summed total mass. Specific gravity and mineralogy fields are null, not the old 2.65/placeholder composition. Zero total export returns null fractions. This clears the original class/grain placeholder defect for admitted physical values, subject to the diameter-overflow finding.
+- Cut07 control receiver-receipt.json contains exactly one day-1/hour-1 refusal and day 2 none; positive contains none. The JSON tags are the exact contract meanings (upper lane 0, refusing lane 1, flux_closure, count 1, two discarded quanta, upper discarded, lower unavailable) and retains widths, attempted lower inflow, and discarded upper totals. The ordered arrays match SC-INFILE-HBP-001 section 3c's named wire order.
+- Supplied parser campaign results.json reports positive acceptance plus 23 distinct refusal/body/corruption negatives, all passing, with unchanged inputs. Its rebuilt probe custody record links the exact cut06 rlib and probe source and produced a byte-identical probe binary. This is credible parser/relink evidence, not physics, supervisor, or restart acceptance.
+
+Residual risk and missing execution/tests
+- The three HIGH findings block acceptance of the cut07 reducer and require same-reviewer fix verification.
+- The focused 10-test PASS log does not cover all-run overflow, diameter conversion overflow, or a simulation year crossing a calendar-year boundary.
+- Cut07 build PASS and the actual positive/control CLI executions establish executable reachability only. Independent eight-table reconstruction of exact cut07 bytes, including annual/average row cardinality, units, IDs, class fractions/diameters/null metadata, and final receipt/hash custody, was not yet available during this review.
+- The actual refusal JSON is now present, but final acceptance still needs the announced independent exact HBP-to-receiver-JSON operand/tag/count comparison. The parser campaign does not substitute for that publication seam check.
+- Composite checkpoint/restart, phase-witness negative coverage, and other package-wide gates remain outside this bounded review and open; no overall package approval is implied.
+
+Verdict
+HOLD for the three concrete native-loss defects above. The refusal receipt source and observed cut07 control/positive cardinality have no additional static blocker in this bounded scope, but their independent exact readback evidence remains pending.

@@ -35,13 +35,18 @@ use openwepp_topology::{
     TopologyNodeKind, TopologyValidationReport, validate_pre_execution_topology,
 };
 use openwepp_watershed_orchestrator::{
-    HillslopeContribution, WatershedChannelControlRecord, WatershedGroundwaterRoutingAuthority,
-    WatershedNetworkFrame, execute_watershed_dispatch_with_frame,
+    HillslopeContribution, NativeImpermeableReceiverDay, WatershedChannelControlRecord,
+    WatershedGroundwaterRoutingAuthority, WatershedNetworkFrame,
+    execute_watershed_dispatch_with_frame,
 };
 use openwepp_watershed_output::contracts::{WatershedOutputConfig, validate_output_contract};
-use openwepp_watershed_output::writers::write_typed_publication_parquet_outputs;
+use openwepp_watershed_output::writers::{
+    NativeChannelLossOperands, NativeHillLossOperands, NativeLossPublicationFrame,
+    write_native_typed_publication_parquet_outputs, write_typed_publication_parquet_outputs,
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 
 const WATERSHED_RUNFILE_SCHEMA_ID: &str = "openwepp-watershed-runfile-v1";
 const HILLSLOPE_RUN_MANIFEST_SCHEMA_ID: &str = "openwepp-hillslope-run-manifest-v1";
@@ -435,6 +440,27 @@ fn finish_watershed_plan(
     let pass_inventory = run_plan.validate_pass_inventory()?;
     let pass_inventory_elapsed_ms = pass_inventory_started.elapsed().as_millis();
 
+    if pass_inventory
+        .entries()
+        .iter()
+        .any(|entry| entry.native_history.is_some())
+    {
+        return finish_native_watershed_history(
+            output_dir,
+            sidecar_policy,
+            legacy_sidecar_discovery,
+            runfile,
+            run_plan,
+            supervisor_started,
+            topology_validation,
+            network_frame,
+            sidecar_warnings,
+            worker_report,
+            pass_inventory,
+            pass_inventory_elapsed_ms,
+        );
+    }
+
     let routing_input_started = Instant::now();
     let mut routed_particle_class_count = 0_usize;
     for entry in pass_inventory.entries() {
@@ -471,8 +497,11 @@ fn finish_watershed_plan(
             typed_particle_diameters,
             typed_particle_flow_fractions,
             hourly_runoff_volume_m3,
+            hourly_lateral_volume_m3,
             hourly_sediment_mass_kg,
-        ) = match &entry.latest_event_state {
+        ) = match entry.latest_event_state.as_ref().ok_or_else(|| format!(
+            "CLIWAT-E-051 native HBP inventory reached legacy latest-event routing for hillslope {hillslope_id}"
+        ))? {
             HbpLatestEventState::EventPayload(payload) => {
                 let sediment_concentrations = &payload.sediment_concentration_kg_m3;
                 let particle_diameters = &payload.particle_diameter_m;
@@ -522,6 +551,7 @@ fn finish_watershed_plan(
                     typed_particle_diameters,
                     typed_particle_flow_fractions,
                     payload.hourly_runoff_volume_m3.clone(),
+                    Vec::new(),
                     payload.hourly_sediment_mass_kg.clone(),
                 )
             }
@@ -535,6 +565,7 @@ fn finish_watershed_plan(
                 vec![0.0; class_count],
                 entry.particle_diameter_m.clone(),
                 vec![0.0; class_count],
+                Vec::new(),
                 Vec::new(),
                 Vec::new(),
             ),
@@ -553,6 +584,7 @@ fn finish_watershed_plan(
             particle_diameter_m: typed_particle_diameters,
             particle_flow_fraction: typed_particle_flow_fractions,
             hourly_runoff_volume_m3,
+            hourly_lateral_volume_m3,
             hourly_sediment_mass_kg,
         });
     }
@@ -604,6 +636,514 @@ fn finish_watershed_plan(
         },
     )?;
 
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+fn finish_native_watershed_history(
+    output_dir: &Path,
+    sidecar_policy: SidecarPolicy,
+    legacy_sidecar_discovery: bool,
+    runfile: WatershedRunfileResolved,
+    _run_plan: &WatershedRunPlan,
+    supervisor_started: Instant,
+    topology_validation: TopologyValidationReport,
+    mut network_frame: WatershedNetworkFrame,
+    sidecar_warnings: Vec<String>,
+    worker_report: HillslopeWorkerPoolReport,
+    pass_inventory: openwepp_runner::PassInventory,
+    pass_inventory_elapsed_ms: u128,
+) -> Result<(), String> {
+    if pass_inventory.entries().len() != 1 {
+        return Err(
+            "CLIWAT-E-051 native receiver requires exactly one complete native HBP inventory entry"
+                .to_string(),
+        );
+    }
+    let entry = &pass_inventory.entries()[0];
+    let history = entry
+        .native_history
+        .as_ref()
+        .ok_or_else(|| "CLIWAT-E-051 native/legacy inventory mix is unsupported".to_string())?;
+    let receiver = runfile.native_receiver.as_ref().ok_or_else(|| {
+        "CLIWAT-E-051 native HBP requires retained validated receiver authority".to_string()
+    })?;
+    if receiver.hillslope_id != entry.hillslope_id
+        || history.context.run_id != receiver.native_run_id
+        || history.context.descriptor_sha256 != receiver.descriptor_sha256
+        || history.context.terminal_receiver.receiver_profile_sha256 != receiver.profile_sha256
+        || history.context.terminal_receiver.channel_id != receiver.channel_id
+        || history.context.terminal_receiver.watershed_element_id != receiver.structure_element_id
+        || history.context.expected_days.len() != receiver.days.len()
+    {
+        return Err("CLIWAT-E-051 native HBP/receiver identity custody mismatch".to_string());
+    }
+    if history.days.len() != 2 || history.context.expected_days.len() != history.days.len() {
+        return Err(
+            "CLIWAT-E-051 native receiver requires the declared complete two-day chronology"
+                .to_string(),
+        );
+    }
+    if !runfile
+        .hillslope_blocks_by_id
+        .contains_key(&entry.hillslope_id)
+    {
+        return Err(format!(
+            "CLIWAT-E-016 missing hillslopes_block entry for native hillslope {}",
+            entry.hillslope_id
+        ));
+    }
+    let native_area_m2 = history
+        .context
+        .lanes
+        .iter()
+        .try_fold(0.0_f64, |sum, lane| {
+            if !lane.binding.area_m2.is_finite() || lane.binding.area_m2 <= 0.0 {
+                Err("CLIWAT-E-051 native HBP has invalid lane contributing area".to_string())
+            } else {
+                Ok(sum + lane.binding.area_m2)
+            }
+        })?;
+    if !native_area_m2.is_finite() || native_area_m2 <= 0.0 {
+        return Err("CLIWAT-E-051 native HBP contributing area is invalid".to_string());
+    }
+    let area_m2 = Some(native_area_m2);
+    if (native_area_m2 - receiver.contributing_hillslope_area_m2).abs() > 1.0e-12 {
+        return Err(
+            "CLIWAT-E-051 native HBP lane-area sum differs from receiver authority".to_string(),
+        );
+    }
+    if !exact_positive_zero(network_frame.routing_globals.cbase)
+        || !matches!(
+            network_frame.routing_globals.groundwater_baseflow,
+            WatershedGroundwaterRoutingAuthority::Disabled
+        )
+    {
+        return Err(
+            "CLIWAT-E-051 native receiver requires parsed cbase=+0 and disabled groundwater"
+                .to_string(),
+        );
+    }
+    if network_frame.routing_globals.ipeak != 3
+        || network_frame.routing_globals.dtchr_seconds != 600.0
+        || network_frame.routing_globals.ntchr != 144.0
+    {
+        return Err(
+            "CLIWAT-E-051 native receiver routing globals differ from frozen profile".to_string(),
+        );
+    }
+    let channel = network_frame
+        .channel_controls
+        .get(&receiver.channel_id)
+        .ok_or_else(|| {
+            "CLIWAT-E-051 native receiver channel is absent from parsed controls".to_string()
+        })?;
+    let terminal = channel
+        .segment_points
+        .last()
+        .ok_or_else(|| "CLIWAT-E-051 native receiver channel has no parsed geometry".to_string())?;
+    // Parsed channel controls retain the pinned WEPP 3.281 ft/m projection.
+    let width_m = terminal.width_b_ft / 3.281;
+    if (channel.length_m - receiver.channel_length_m).abs() > 1.0e-12
+        || (width_m - receiver.channel_bottom_width_m).abs() > 1.0e-12
+        || (terminal.slope - receiver.channel_slope).abs() > 1.0e-12
+        || (channel.length_m * width_m - receiver.channel_bed_area_m2).abs() > 1.0e-12
+    {
+        return Err(format!(
+            "CLIWAT-E-051 parsed channel geometry differs from native receiver authority: parsed_length={} expected_length={} parsed_width={} expected_width={} parsed_slope={} expected_slope={}",
+            channel.length_m,
+            receiver.channel_length_m,
+            width_m,
+            receiver.channel_bottom_width_m,
+            terminal.slope,
+            receiver.channel_slope
+        ));
+    }
+    if channel.ishape != 2
+        || channel.icntrl != 1
+        || channel.ienslp != 1
+        || channel.flgout != 0
+        || channel.chnz != 1.0
+        || channel.chnk != 0.0
+        || channel.chnedm != 0.0
+        || channel.chneds != 0.0
+        || (channel.chnn - 0.04).abs() > 1.0e-12
+        || (channel.chnnbr - 0.04).abs() > 1.0e-12
+        || (channel.ctlz - 1.0).abs() > 1.0e-12
+        || (channel.chntcr - 19.0).abs() > 1.0e-12
+        || (channel.ctlslp - 0.02).abs() > 1.0e-12
+        || (channel.ctln - 0.04).abs() > 1.0e-12
+    {
+        return Err("CLIWAT-E-051 parsed channel material/shape controls differ from impermeable receiver authority".to_string());
+    }
+    let class_count = history.particle_diameter_m.len();
+    validate_routed_particle_class_count(class_count)?;
+    project_channel_crfrac_from_watershed_soil(
+        &mut network_frame,
+        &runfile.soil_path,
+        class_count,
+        sidecar_policy,
+    )?;
+
+    let routing_input_started = Instant::now();
+    let mut publication_frames = Vec::with_capacity(history.days.len());
+    let mut receipt_days = Vec::with_capacity(history.days.len());
+    network_frame.begin_native_impermeable_receiver_dispatch();
+    let watershed_dispatch_started = Instant::now();
+    for (day_index, day) in history.days.iter().enumerate() {
+        let receiver_day = receiver.days.get(day_index).ok_or_else(|| {
+            format!("CLIWAT-E-051 receiver day missing at native chronology index {day_index}")
+        })?;
+        if day.expected_day.lower.utc_date != receiver_day.date {
+            return Err(format!(
+                "CLIWAT-E-051 native HBP/receiver date mismatch at index {day_index}"
+            ));
+        }
+        let receiver_capsule = NativeImpermeableReceiverDay::admitted(
+            receiver.profile_sha256.clone(),
+            receiver.channel_id,
+            receiver_day.date.clone(),
+            0.0,
+            receiver.xsm_m,
+            0.0,
+            [
+                receiver_day.p_m,
+                receiver_day.plaint_m,
+                receiver_day.resint_m,
+                receiver_day.snowmelt_m,
+                receiver_day.irrigation_m,
+                receiver_day.evaporation_m,
+                receiver_day.condensation_m,
+            ],
+            receiver.cbase_m3_s_m2,
+            receiver.channel_length_m,
+            receiver.channel_bottom_width_m,
+            receiver.channel_slope,
+            receiver.channel_bed_area_m2,
+        )
+        .map_err(|error| {
+            format!("CLIWAT-E-051 native receiver authority admission failed: {error}")
+        })?;
+        network_frame
+            .bind_native_impermeable_receiver_day(receiver_capsule)
+            .map_err(|error| {
+                format!("CLIWAT-E-051 native receiver authority bind failed: {error}")
+            })?;
+        if day.hourly_surface_volume_m3.len() != 24
+            || day.hourly_lateral_volume_m3.len() != 24
+            || day.hourly_sediment_mass_kg.len() != 24
+        {
+            return Err(format!(
+                "CLIWAT-E-051 native day {day_index} has malformed hourly cardinality"
+            ));
+        }
+        for (field, values) in [
+            ("surface", &day.hourly_surface_volume_m3),
+            ("lateral", &day.hourly_lateral_volume_m3),
+            ("sediment", &day.hourly_sediment_mass_kg),
+        ] {
+            if values
+                .iter()
+                .any(|value| !value.is_finite() || *value < 0.0)
+            {
+                return Err(format!(
+                    "CLIWAT-E-051 native day {day_index} has invalid hourly {field} value"
+                ));
+            }
+        }
+        network_frame.hillslope_contributions.clear();
+        network_frame.add_hillslope_contribution(HillslopeContribution {
+            hillslope_id: entry.hillslope_id,
+            area_m2,
+            peak_runoff_m3_s: day.peak_surface_runoff_m3_s,
+            duration_seconds: day.duration_seconds,
+            generated_baseflow_m3: 0.0,
+            groundwater_deep_seepage_m3: 0.0,
+            total_detachment_kg: day.total_detachment_kg,
+            total_deposition_kg: day.total_deposition_kg,
+            sediment_concentration_kg_m3: day.sediment_concentration_kg_m3.clone(),
+            particle_diameter_m: history.particle_diameter_m.clone(),
+            particle_flow_fraction: day.particle_flow_fraction.clone(),
+            hourly_runoff_volume_m3: day.hourly_surface_volume_m3.clone(),
+            hourly_lateral_volume_m3: day.hourly_lateral_volume_m3.clone(),
+            hourly_sediment_mass_kg: day.hourly_sediment_mass_kg.clone(),
+        });
+        let report =
+            execute_watershed_dispatch_with_frame(&mut network_frame, &topology_validation)
+                .map_err(|error| {
+                    format!(
+                        "CLIWAT-E-019 native day {day_index} watershed execution failed: {error}"
+                    )
+                })?;
+        if !report.dispatch_report.is_success() {
+            return Err(format!(
+                "CLIWAT-E-020 native day {day_index} watershed dispatch failure"
+            ));
+        }
+        let mut publication = network_frame
+            .publish_typed_routing_report(&report)
+            .map_err(|error| {
+                format!("CLIWAT-E-019 native day {day_index} watershed publication failed: {error}")
+            })?;
+        let date = &day.expected_day.lower.utc_date;
+        let mut pieces = date.split('-');
+        let year = pieces.next().and_then(|value| value.parse::<i16>().ok());
+        let month = pieces.next().and_then(|value| value.parse::<i8>().ok());
+        let day_of_month = pieces.next().and_then(|value| value.parse::<i8>().ok());
+        let (Some(year), Some(month), Some(day_of_month)) = (year, month, day_of_month) else {
+            return Err(format!(
+                "CLIWAT-E-051 native day {day_index} has invalid calendar date {date}"
+            ));
+        };
+        if pieces.next().is_some() {
+            return Err(format!(
+                "CLIWAT-E-051 native day {day_index} has invalid calendar date {date}"
+            ));
+        }
+        publication.year = year;
+        publication.water_year = year;
+        publication.element_id = i32::try_from(receiver.structure_element_id)
+            .map_err(|_| "CLIWAT-E-051 native receiver structure element overflow".to_string())?;
+        if publication.element_id
+            != i32::try_from(receiver.structure_element_id).map_err(|_| {
+                "CLIWAT-E-051 native receiver structure element overflow".to_string()
+            })?
+        {
+            return Err(
+                "CLIWAT-E-051 native receiver public element identity mismatch".to_string(),
+            );
+        }
+        publication.simulation_year = i16::try_from(day.sim_year_index)
+            .map_err(|_| format!("CLIWAT-E-051 native day {day_index} simulation year overflow"))?;
+        publication.sim_day_index = i32::try_from(day_index + 1)
+            .map_err(|_| format!("CLIWAT-E-051 native day index overflow"))?;
+        publication.julian = i16::try_from(day.julian_day)
+            .map_err(|_| format!("CLIWAT-E-051 native day {day_index} Julian overflow"))?;
+        publication.month = month;
+        publication.day_of_month = day_of_month;
+        let routed = network_frame
+            .routed_channels
+            .get(&receiver.channel_id)
+            .ok_or_else(|| {
+                "CLIWAT-E-051 native receiver routed channel state is missing".to_string()
+            })?;
+        let water = routed.interval_water_state.as_ref().ok_or_else(|| {
+            "CLIWAT-E-051 native receiver interval water observation is missing".to_string()
+        })?;
+        let sediment = routed.interval_sediment_state.as_ref().ok_or_else(|| {
+            "CLIWAT-E-051 native receiver interval sediment observation is missing".to_string()
+        })?;
+        if water.qin_m3_s.len() != 144
+            || water.qlat_total_m3_s.len() != 144
+            || water.q1_m3_s.len() != 144
+            || water.storage_change_m3.len() != 144
+            || sediment.intervals.len() != 144
+        {
+            return Err(
+                "CLIWAT-E-051 native receiver requires a complete 144-slot channel grid"
+                    .to_string(),
+            );
+        }
+        if water.hourly_local_surface_m3.len() != 24 || water.hourly_local_lateral_m3.len() != 24 {
+            return Err(
+                "CLIWAT-E-051 native receiver lacks separate consumed hourly water operands"
+                    .to_string(),
+            );
+        }
+        let intervals = (0..144).map(|index| {
+            let ledger = &sediment.intervals[index];
+            json!({"index":index,"hbp_hour_index":index / 6,"dt_s":water.dtchr_seconds,
+                "qin_m3_s":water.qin_m3_s[index],"qlat_m3_s":water.qlat_total_m3_s[index],
+                "qout_m3_s":water.q1_m3_s[index],"storage_change_m3":water.storage_change_m3[index],
+                "ingress_kg":ledger.inlet_kg,"lateral_ingress_kg":ledger.lateral_kg,
+                "detachment_kg":ledger.detached_kg,"deposition_kg":ledger.deposited_kg,"egress_kg":ledger.egress_kg})
+        }).collect::<Vec<_>>();
+        let transmission = water.transmission_receipt.as_ref().ok_or_else(|| {
+            "CLIWAT-E-051 native receiver routed channel lacks transmission receipt".to_string()
+        })?;
+        if transmission.profile_digest != receiver.profile_sha256
+            || transmission.channel_id != receiver.channel_id
+            || transmission.date != receiver_day.date
+        {
+            return Err(
+                "CLIWAT-E-051 native receiver transmission receipt identity mismatch".to_string(),
+            );
+        }
+        let storage_closure_kind = if routed.peak_discharge_m3_s <= 1.0e-12 {
+            "zero_peak_retention"
+        } else {
+            "kw_terminal_manning_mean"
+        };
+        receipt_days.push(json!({"date": receiver_day.date,
+            "physical_surface_inflow_m3": day.terminal_surface_volume_m3,
+            "physical_lateral_inflow_m3": day.terminal_lateral_volume_m3,
+            "hourly_local_surface_m3":water.hourly_local_surface_m3,
+            "hourly_local_lateral_m3":water.hourly_local_lateral_m3,
+            "initial_storage_m3": water.initial_storage_m3,
+            "final_storage_m3":water.final_storage_m3,"outlet_m3":routed.channel_outflow_m3,
+            "transmission_receipt":{"profile_digest":transmission.profile_digest,"channel_id":transmission.channel_id,"date":transmission.date,"external_volume_m3":transmission.external_volume_m3,"tstar":transmission.tstar,"potinf_m3":transmission.potinf_m3,"avwat_m":transmission.avwat_m,"pre_routing_runoff_volume_m3":transmission.pre_routing_runoff_volume_m3,"transmission_loss_m3":transmission.transmission_loss_m3,"closure_residual_m3":transmission.closure_residual_m3},
+            "transmission_loss_m3":routed.channel_loss_m3,"baseflow_m3":routed.channel_baseflow_m3,"storage_closure_kind":storage_closure_kind,
+            "excluded_fluxes":{"p_m":receiver_day.p_m,"plaint_m":receiver_day.plaint_m,"resint_m":receiver_day.resint_m,"snowmelt_m":receiver_day.snowmelt_m,"irrigation_m":receiver_day.irrigation_m,"evaporation_m":receiver_day.evaporation_m,"condensation_m":receiver_day.condensation_m},
+            "class_ingress_kg":sediment.daily_inlet_kg,"class_lateral_ingress_kg":sediment.daily_lateral_kg,
+            "class_detachment_kg":sediment.daily_detached_kg,"class_deposition_kg":sediment.daily_deposited_kg,"class_egress_kg":sediment.daily_egress_kg,
+            "wave1_diagnostic_refusals":day.refusal_receipts.iter().map(|receipt| json!({
+                "hour":receipt.hour,"upper_lane":0,"refusing_lane":1,
+                "diagnostic":"erosion.wave1.flux_closure","refusal_count":1,
+                "discarded_lane_quanta":2,"upper_candidate_disposition":"discarded",
+                "upper_active":receipt.upper_active,"lower_result_status":"unavailable",
+                "widths_m":receipt.widths_m,"attempted_lower_inflow":receipt.attempted_lower_inflow,
+                "discarded_upper_totals":receipt.upper_totals,
+            })).collect::<Vec<_>>(),
+            "terminal_spatial_m3_s":water.terminal_spatial_m3_s,"intervals":intervals}));
+        let class_egress_kg: [f64; 5] =
+            sediment.daily_egress_kg.clone().try_into().map_err(|_| {
+                "CLIWAT-E-051 native receiver requires exactly five routed sediment classes"
+                    .to_string()
+            })?;
+        let particle_diameter_m: [f64; 5] = history
+            .particle_diameter_m
+            .clone()
+            .try_into()
+            .map_err(|_| {
+                "CLIWAT-E-051 native receiver requires exactly five particle diameters".to_string()
+            })?;
+        publication_frames.push(NativeLossPublicationFrame {
+            // `channel_inflow_m3` includes carried `sinit`; loss-table upland
+            // charge is the authenticated external rvolon receipt only.
+            hill: NativeHillLossOperands {
+                hillslope_id: i32::try_from(entry.hillslope_id)
+                    .map_err(|_| "CLIWAT-E-051 hillslope id overflow".to_string())?,
+                area_m2: native_area_m2,
+                runoff_m3: day.terminal_surface_volume_m3,
+                subrunoff_m3: day.terminal_lateral_volume_m3,
+                baseflow_m3: 0.0,
+                detachment_kg: day.total_detachment_kg,
+                deposition_kg: day.total_deposition_kg,
+                yield_kg: day.hourly_sediment_mass_kg.iter().sum(),
+            },
+            channel: NativeChannelLossOperands {
+                element_id: publication.element_id,
+                channel_id: publication.channel_id,
+                discharge_m3: routed.channel_outflow_m3,
+                subrunoff_m3: water.hourly_local_lateral_m3.iter().sum(),
+                yield_kg: routed.sediment_yield_kg,
+                soil_loss_kg: sediment.daily_detached_kg.iter().sum(),
+                external_runon_m3: transmission.external_volume_m3,
+            },
+            class_egress_kg,
+            particle_diameter_m,
+            daily: publication,
+        });
+    }
+    let watershed_dispatch_elapsed_ms = watershed_dispatch_started.elapsed().as_millis();
+    let routing_input_elapsed_ms = routing_input_started.elapsed().as_millis();
+    for warning in &sidecar_warnings {
+        eprintln!("sidecar-warning: {warning}");
+    }
+    let output_publication_started = Instant::now();
+    let declared_simulation_years = history
+        .days
+        .iter()
+        .map(|day| day.sim_year_index)
+        .collect::<BTreeSet<_>>()
+        .len();
+    let expected_dates = history
+        .days
+        .iter()
+        .map(|day| {
+            let mut parts = day.expected_day.lower.utc_date.split('-');
+            let year = parts.next().and_then(|value| value.parse::<i16>().ok());
+            let month = parts.next().and_then(|value| value.parse::<i8>().ok());
+            let day_of_month = parts.next().and_then(|value| value.parse::<i8>().ok());
+            match (year, month, day_of_month, parts.next()) {
+                (Some(year), Some(month), Some(day_of_month), None) => {
+                    Ok((year, month, day_of_month))
+                }
+                _ => Err(
+                    "CLIWAT-E-051 native HBP has invalid authenticated expected date".to_string(),
+                ),
+            }
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let expected_simulation_years = history
+        .days
+        .iter()
+        .map(|day| {
+            i16::try_from(day.sim_year_index)
+                .map_err(|_| "CLIWAT-E-051 native expected simulation year overflow".to_string())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    write_native_typed_publication_parquet_outputs(
+        &runfile.outputs,
+        &publication_frames,
+        declared_simulation_years,
+        &expected_dates,
+        &expected_simulation_years,
+    )
+    .map_err(|error| format!("CLIWAT-E-034 native watershed output writer failure: {error}"))?;
+    let receipt_path = entry
+        .pass_file_path
+        .parent()
+        .ok_or_else(|| "CLIWAT-E-051 native pass has no receipt parent".to_string())?
+        .join("receiver-receipt.json");
+    let receipt = json!({"schema":"openwepp.native-watershed-receiver-receipt","version":1,
+        "hbp_path":entry.pass_file_path,"hbp_sha256":entry.pass_sha256,"profile_path":receiver.profile_path,"receiver_profile_sha256":receiver.profile_sha256,
+        "native_run_id":receiver.native_run_id,"hillslope_id":entry.hillslope_id,"channel_id":receiver.channel_id,
+        "structure_element_id":receiver.structure_element_id,"days":receipt_days});
+    let receipt_bytes = serde_json::to_vec_pretty(&receipt)
+        .map_err(|error| format!("CLIWAT-E-034 native receipt serialization: {error}"))?;
+    use std::io::Write;
+    let receipt_stage = receipt_path.with_extension("json.stage");
+    let mut receipt_file = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&receipt_stage)
+        .map_err(|error| {
+            format!(
+                "CLIWAT-E-034 native receipt stage create {}: {error}",
+                receipt_stage.display()
+            )
+        })?;
+    receipt_file.write_all(&receipt_bytes).map_err(|error| {
+        format!(
+            "CLIWAT-E-034 native receipt stage write {}: {error}",
+            receipt_stage.display()
+        )
+    })?;
+    receipt_file.sync_all().map_err(|error| {
+        format!(
+            "CLIWAT-E-034 native receipt stage sync {}: {error}",
+            receipt_stage.display()
+        )
+    })?;
+    drop(receipt_file);
+    fs::hard_link(&receipt_stage, &receipt_path).map_err(|error| {
+        format!(
+            "CLIWAT-E-034 native receipt create-only publish {}: {error}",
+            receipt_path.display()
+        )
+    })?;
+    fs::remove_file(&receipt_stage).map_err(|error| {
+        format!(
+            "CLIWAT-E-034 native receipt stage cleanup {}: {error}",
+            receipt_stage.display()
+        )
+    })?;
+    let output_publication_elapsed_ms = output_publication_started.elapsed().as_millis();
+    write_watershed_supervisor_timing(
+        output_dir,
+        runfile.run_name.as_str(),
+        sidecar_policy,
+        legacy_sidecar_discovery,
+        &worker_report,
+        WatershedSupervisorTiming {
+            pass_inventory: pass_inventory_elapsed_ms,
+            routing_input: routing_input_elapsed_ms,
+            watershed_dispatch: watershed_dispatch_elapsed_ms,
+            output_publication: output_publication_elapsed_ms,
+            total: supervisor_started.elapsed().as_millis(),
+        },
+    )?;
     Ok(())
 }
 
@@ -848,6 +1388,11 @@ fn build_watershed_run_plan(
             });
         }
         let generated_output_root = generated_hillslope_output_root_for_pass(&block.pass_file_path);
+        let native_history_required = !block.use_existing_pass_file
+            && block
+                .run_file_path
+                .as_deref()
+                .is_some_and(native_hillslope_runfile_selected);
         expected_passes.push(PassInventoryExpectation {
             hillslope_id: *hillslope_id,
             pass_file_path: block.pass_file_path.clone(),
@@ -857,6 +1402,7 @@ fn build_watershed_run_plan(
                 .then(|| generated_output_root.join(format!("H{hillslope_id}.freshness"))),
             timing_path: (!block.use_existing_pass_file)
                 .then(|| generated_output_root.join(format!("H{hillslope_id}.timing.json"))),
+            native_history_required,
         });
     }
 
@@ -867,6 +1413,19 @@ fn build_watershed_run_plan(
         hillslope_jobs,
         expected_passes,
     )
+}
+
+fn native_hillslope_runfile_selected(path: &Path) -> bool {
+    fs::read_to_string(path)
+        .ok()
+        .and_then(|payload| payload.parse::<toml::Value>().ok())
+        .and_then(|document| {
+            document
+                .get("inputs")
+                .and_then(toml::Value::as_table)
+                .map(|inputs| inputs.contains_key("supplied_native_ground_v4"))
+        })
+        .unwrap_or(false)
 }
 
 fn hillslope_area_m2_from_source_runfile(source_runfile: &Path) -> Result<f64, String> {
@@ -1025,13 +1584,22 @@ struct WatershedRunfileDocument {
 
 #[derive(Debug, Deserialize, Default)]
 struct WatershedRunfileInputs {
+    #[serde(default)]
     pw0_str: String,
+    #[serde(default)]
     pw0_chn: String,
+    #[serde(default)]
     pw0_imp: String,
+    #[serde(default)]
     pw0_man: String,
+    #[serde(default)]
     pw0_slp: String,
+    #[serde(default)]
     pw0_cli: String,
+    #[serde(default)]
     pw0_sol: String,
+    #[serde(default)]
+    native_watershed_receiver_profile: Option<String>,
     #[serde(default)]
     hillslopes_block: Vec<WatershedHillslopeBlock>,
     #[serde(default)]
@@ -1112,6 +1680,7 @@ struct WatershedRunfileResolved {
     tcr_overlay_present: bool,
     hillslope_blocks_by_id: BTreeMap<u32, WatershedHillslopeBlockResolved>,
     runfile_warnings: Vec<String>,
+    native_receiver: Option<NativeReceiverAuthority>,
     outputs: WatershedOutputsResolved,
 }
 
@@ -1138,6 +1707,21 @@ fn parse_watershed_runfile(
     })?;
 
     validate_watershed_runfile_document(&runfile)?;
+
+    // The native receiver profile is an explicit, closed alternative to the
+    // legacy pw0 family.  Do this before resolving legacy required strings so
+    // a native job cannot be admitted by padding it with fictitious inputs.
+    if let Some(profile) = runfile.inputs.native_watershed_receiver_profile.clone() {
+        return parse_native_receiver_runfile(
+            run_file_path,
+            sidecar_policy,
+            legacy_sidecar_discovery,
+            run_dir,
+            output_dir,
+            runfile,
+            &profile,
+        );
+    }
 
     let watershed_structure_path =
         resolve_required_runfile_path(run_file_path, &runfile.inputs.pw0_str, "inputs.pw0_str")?;
@@ -1186,6 +1770,320 @@ fn parse_watershed_runfile(
         climate_path,
         soil_path,
     )
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeReceiverProfile {
+    schema: String,
+    version: u32,
+    hillslope_id: u32,
+    channel_id: u32,
+    structure_element_id: u32,
+    #[allow(dead_code)]
+    native_run_id: u64,
+    native_handoff_descriptor_sha256: String,
+    start_utc: String,
+    end_utc_exclusive: String,
+    contributing_hillslope_area_m2: f64,
+    channel_length_m: f64,
+    channel_bottom_width_m: f64,
+    channel_bed_area_m2: f64,
+    channel_slope: f64,
+    xks_m_s: f64,
+    xsm_m: f64,
+    depression_storage_m: f64,
+    cbase_m3_s_m2: f64,
+    sources: BTreeMap<String, String>,
+    days: Vec<NativeReceiverDay>,
+}
+
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+struct NativeReceiverAuthority {
+    profile_path: PathBuf,
+    profile_sha256: String,
+    hillslope_id: u32,
+    channel_id: u32,
+    structure_element_id: u32,
+    native_run_id: u64,
+    descriptor_sha256: String,
+    start_utc: String,
+    end_utc_exclusive: String,
+    contributing_hillslope_area_m2: f64,
+    channel_length_m: f64,
+    channel_bottom_width_m: f64,
+    channel_bed_area_m2: f64,
+    channel_slope: f64,
+    cbase_m3_s_m2: f64,
+    xsm_m: f64,
+    source_digests: BTreeMap<String, String>,
+    days: Vec<NativeReceiverDay>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeReceiverDay {
+    date: String,
+    p_m: f64,
+    plaint_m: f64,
+    resint_m: f64,
+    snowmelt_m: f64,
+    irrigation_m: f64,
+    evaporation_m: f64,
+    condensation_m: f64,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn parse_native_receiver_runfile(
+    run_file_path: &Path,
+    sidecar_policy: SidecarPolicy,
+    legacy_sidecar_discovery: bool,
+    run_dir: &Path,
+    output_dir: &Path,
+    mut runfile: WatershedRunfileDocument,
+    profile_reference: &str,
+) -> Result<WatershedRunfileResolved, String> {
+    if legacy_sidecar_discovery {
+        return Err("CLIWAT-E-050 native receiver forbids legacy sidecar discovery".to_string());
+    }
+    if runfile.inputs.gwcoeff.is_some() || run_dir.join("gwcoeff.txt").is_file() {
+        return Err(
+            "CLIWAT-E-050 native receiver forbids configured or discovered groundwater authority"
+                .to_string(),
+        );
+    }
+    let profile_path = resolve_required_runfile_path(
+        run_file_path,
+        profile_reference,
+        "inputs.native_watershed_receiver_profile",
+    )?;
+    let profile_bytes = fs::read(&profile_path).map_err(|error| {
+        format!(
+            "CLIWAT-E-050 failed reading native receiver profile {}: {error}",
+            profile_path.display()
+        )
+    })?;
+    let profile: NativeReceiverProfile =
+        serde_json::from_slice(&profile_bytes).map_err(|error| {
+            format!(
+                "CLIWAT-E-050 invalid native receiver profile {}: {error}",
+                profile_path.display()
+            )
+        })?;
+    if profile.schema != "openwepp.native-watershed-receiver" || profile.version != 1 {
+        return Err("CLIWAT-E-050 unsupported native receiver profile schema/version".to_string());
+    }
+    if profile.native_handoff_descriptor_sha256.len() != 64
+        || !profile
+            .native_handoff_descriptor_sha256
+            .bytes()
+            .all(|byte| byte.is_ascii_hexdigit())
+        || profile.days.len() != 2
+        || !profile.contributing_hillslope_area_m2.is_finite()
+        || profile.contributing_hillslope_area_m2 <= 0.0
+        || !profile.channel_length_m.is_finite()
+        || profile.channel_length_m <= 0.0
+        || !profile.channel_bottom_width_m.is_finite()
+        || profile.channel_bottom_width_m <= 0.0
+        || !profile.channel_bed_area_m2.is_finite()
+        || profile.channel_bed_area_m2 <= 0.0
+        || !profile.channel_slope.is_finite()
+        || profile.channel_slope <= 0.0
+        || !exact_positive_zero(profile.xks_m_s)
+        || !profile.xsm_m.is_finite()
+        || profile.xsm_m <= 0.0
+        || !exact_positive_zero(profile.depression_storage_m)
+        || !exact_positive_zero(profile.cbase_m3_s_m2)
+        || profile.start_utc.trim().is_empty()
+        || profile.end_utc_exclusive.trim().is_empty()
+    {
+        return Err(
+            "CLIWAT-E-050 native receiver profile violates impermeable admission domain"
+                .to_string(),
+        );
+    }
+    if profile.days[0].date >= profile.days[1].date
+        || profile.start_utc != format!("{}T00:00:00Z", profile.days[0].date)
+        || profile.end_utc_exclusive != next_utc_midnight(&profile.days[1].date)?
+    {
+        return Err(
+            "CLIWAT-E-050 native receiver chronology does not bind its two-day profile".to_string(),
+        );
+    }
+    for day in &profile.days {
+        if day.date.trim().is_empty()
+            || [
+                day.p_m,
+                day.plaint_m,
+                day.resint_m,
+                day.snowmelt_m,
+                day.irrigation_m,
+                day.evaporation_m,
+                day.condensation_m,
+            ]
+            .iter()
+            .any(|value| !exact_positive_zero(*value))
+        {
+            return Err(
+                "CLIWAT-E-050 native receiver atmospheric primitives violate impermeable admission"
+                    .to_string(),
+            );
+        }
+    }
+    let directory = profile_path
+        .parent()
+        .ok_or_else(|| "CLIWAT-E-050 native receiver profile has no parent".to_string())?;
+    let required = [
+        ("receiver.str", "pw0_str"),
+        ("receiver.chn", "pw0_chn"),
+        ("receiver.imp", "pw0_imp"),
+        ("receiver.slp", "pw0_slp"),
+        ("receiver.sol", "pw0_sol"),
+        ("chan.inp", "chaninp"),
+    ];
+    if profile.sources.len() != required.len() {
+        return Err(
+            "CLIWAT-E-050 native receiver sources must contain exactly six entries".to_string(),
+        );
+    }
+    let mut paths = BTreeMap::new();
+    for (name, field) in required {
+        let expected = profile.sources.get(name).ok_or_else(|| {
+            format!("CLIWAT-E-050 native receiver profile missing source digest {name}")
+        })?;
+        if expected.len() != 64 || !expected.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return Err(format!(
+                "CLIWAT-E-050 invalid native receiver digest for {name}"
+            ));
+        }
+        let path = directory.join(name);
+        let bytes = fs::read(&path).map_err(|error| {
+            format!(
+                "CLIWAT-E-050 failed reading authenticated receiver source {}: {error}",
+                path.display()
+            )
+        })?;
+        let actual = format!("{:x}", Sha256::digest(bytes));
+        if actual != *expected {
+            return Err(format!(
+                "CLIWAT-E-050 native receiver digest mismatch for {name}"
+            ));
+        }
+        paths.insert(field, path);
+    }
+    if runfile.inputs.hillslopes_block.len() != 1 {
+        return Err(
+            "CLIWAT-E-050 native receiver supports exactly one hillslope block".to_string(),
+        );
+    }
+    let block_id = runfile.inputs.hillslopes_block[0].hillslope_id;
+    if block_id != profile.hillslope_id
+        || profile.channel_id != 1
+        || profile.structure_element_id != 2
+    {
+        return Err(
+            "CLIWAT-E-050 native receiver profile/runfile topology identity mismatch".to_string(),
+        );
+    }
+    let path = |field: &str| {
+        paths
+            .get(field)
+            .cloned()
+            .ok_or_else(|| format!("CLIWAT-E-050 missing resolved receiver {field}"))
+    };
+    runfile.inputs.chaninp = Some(path("chaninp")?.to_string_lossy().into_owned());
+    let authority = NativeReceiverAuthority {
+        profile_path: profile_path.clone(),
+        profile_sha256: format!("{:x}", Sha256::digest(&profile_bytes)),
+        hillslope_id: profile.hillslope_id,
+        channel_id: profile.channel_id,
+        structure_element_id: profile.structure_element_id,
+        native_run_id: profile.native_run_id,
+        descriptor_sha256: profile.native_handoff_descriptor_sha256.clone(),
+        start_utc: profile.start_utc.clone(),
+        end_utc_exclusive: profile.end_utc_exclusive.clone(),
+        contributing_hillslope_area_m2: profile.contributing_hillslope_area_m2,
+        channel_length_m: profile.channel_length_m,
+        channel_bottom_width_m: profile.channel_bottom_width_m,
+        channel_bed_area_m2: profile.channel_bed_area_m2,
+        channel_slope: profile.channel_slope,
+        cbase_m3_s_m2: profile.cbase_m3_s_m2,
+        xsm_m: profile.xsm_m,
+        source_digests: profile.sources.clone(),
+        days: profile.days.clone(),
+    };
+    // Management and climate are not receiver inputs in this impermeable profile;
+    // retain a real authenticated source solely for legacy sidecar exclusion plumbing.
+    parse_watershed_runfile_hillslopes(
+        run_file_path,
+        sidecar_policy,
+        false,
+        run_dir,
+        output_dir,
+        runfile,
+        path("pw0_str")?,
+        path("pw0_chn")?,
+        path("pw0_imp")?,
+        path("pw0_sol")?,
+        path("pw0_slp")?,
+        path("pw0_sol")?,
+        path("pw0_sol")?,
+    )
+    .map(|mut resolved| {
+        resolved.native_receiver = Some(authority);
+        resolved
+    })
+}
+
+fn exact_positive_zero(value: f64) -> bool {
+    value.is_finite() && value.to_bits() == 0
+}
+
+fn next_utc_midnight(date: &str) -> Result<String, String> {
+    let bytes = date.as_bytes();
+    if bytes.len() != 10
+        || bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || !bytes
+            .iter()
+            .enumerate()
+            .all(|(index, value)| index == 4 || index == 7 || value.is_ascii_digit())
+    {
+        return Err("CLIWAT-E-050 native receiver date is not YYYY-MM-DD".to_string());
+    }
+    let year = date[0..4]
+        .parse::<i32>()
+        .map_err(|_| "CLIWAT-E-050 invalid receiver year".to_string())?;
+    let month = date[5..7]
+        .parse::<u32>()
+        .map_err(|_| "CLIWAT-E-050 invalid receiver month".to_string())?;
+    let mut day = date[8..10]
+        .parse::<u32>()
+        .map_err(|_| "CLIWAT-E-050 invalid receiver day".to_string())?;
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let month_days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return Err("CLIWAT-E-050 invalid receiver month".to_string()),
+    };
+    if day == 0 || day > month_days {
+        return Err("CLIWAT-E-050 invalid receiver day".to_string());
+    }
+    let mut next_month = month;
+    let mut next_year = year;
+    day += 1;
+    if day > month_days {
+        day = 1;
+        next_month += 1;
+    }
+    if next_month > 12 {
+        next_month = 1;
+        next_year += 1;
+    }
+    Ok(format!("{next_year:04}-{next_month:02}-{day:02}T00:00:00Z"))
 }
 
 #[allow(
@@ -1546,6 +2444,7 @@ fn finish_watershed_runfile_outputs(
         tcr_overlay_present,
         hillslope_blocks_by_id,
         runfile_warnings,
+        native_receiver: None,
         outputs,
     })
 }

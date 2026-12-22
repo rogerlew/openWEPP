@@ -1,0 +1,192 @@
+{
+  "rejected_cases": 37,
+  "all_rejected_have_no_terminal_output": true,
+  "cases": [
+    {
+      "case": "xks_m_s",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "xsm_m",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "depression_storage_m",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "cbase_m3_s_m2",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "start_utc",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "end_utc_exclusive",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "hillslope_id",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "channel_id",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "structure_element_id",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "negative_zero_xks",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "bed_area",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "foreign_run",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "nonzero_p_m",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "nonzero_plaint_m",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "nonzero_resint_m",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "nonzero_snowmelt_m",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "nonzero_irrigation_m",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "nonzero_evaporation_m",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "nonzero_condensation_m",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "extra_source",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "stale_source_digest",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "ishape",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "icntrl",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "ienslp",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "flgout",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "chnz",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "chnn",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "chnnbr",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "chnk",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "chntcr",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "chnedm",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "chneds",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "ctlslp",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "ctlz",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "ctln",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "dtchr",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    },
+    {
+      "case": "parsed_cbase",
+      "no_public_channel_output": true,
+      "no_receiver_receipt": true
+    }
+  ],
+  "excluded_accepted_case": "ipeak label actually mutated ichout, compatibility-normalized; not an ipeak negative"
+}

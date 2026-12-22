@@ -1,0 +1,21 @@
+Static proposal from /root/interface_science, retained by root. No edits, tests or acceptance claim.
+
+Add one bounded refusal vector in native HBP1.2 after the three hourly arrays and before snapshots. Amend candidate contract first; old frozen bytes remain historical evidence.
+
+receipt_count:u8 (0..24). Each receipt: receipt_bytes:u16 exactly202, then ten u8 fields: version1, hour0..23, upper_lane0, refusing_lane1, diagnostic1 (erosion.wave1.flux_closure), refusal_count1, discarded_lane_quanta2, upper_disposition1 (discarded), upper_active actual0/1, lower_result_status0 (unavailable).
+Then little-endian f64 widths[4], attempted_lower_inflow[15], upper_candidate_totals[5], all copied directly from actual typed operands.
+
+Widths fixed order (m): upper prior, lower prior, upper assembled, lower assembled.
+Inflow fixed order: qin_m2_s, qsout_kg_m_s, prior_slpend, prior_cnslp, prior_end_shear[3], prior_end_transport[3], exit_fractions[5].
+Upper totals: qout_m2_s, exported_sediment_kg_m, inflow_sediment_kg_m, total_detachment_kg, total_deposition_kg.
+
+This is actual attempted lower input and minimum discarded-upper accounting witness, not a lower result. Do not serialize invented lower coefficients/inactive state/flux residual/flux scale.
+
+Erosion JSON tagged refused hour retains same fields/exact diagnostic string, upper_candidate_disposition=discarded, actual upper candidate's existing scientific projection, lower_result=null, pair accounting disposition=refused_zero_contribution. Private flux residual/scale stay out of new serialized projection. Existing erosion-document digest binds exact JSON bytes/hour; no digest cycle.
+
+Bit-exact JSON/binary comparison locally decodes relevant numeric tokens with RawValue -> Rust f64 and compares to_bits(). Do not roundtrip scientific values through default serde_json::Value or global float_roundtrip.
+
+Validation: strictly increasing hours; reject duplicates/out-of-range/lane/code/status/count/length/trailing-byte mutations. All operands finite; widths/load totals nonnegative, signed coefficients retain canonical domains. Upper qout/export/fractions/final coefficients match attempted inflow and hash-bound candidate under existing producer equations. Independently check discarded upper candidate TOL-SED-007 identity.
+Each refused hour's ACCOUNTED terminal S_h is +0; both lanes' D/P contributions excluded. DailyD/P sum accepted hours, not whole-day zero. Surface/lateral arrays and actual width/consolidation carries unchanged.
+
+Receiver retains typed receipts and erosion-document digest, counts one refused pair-hour/two discarded lane-quanta per receipt, routes actualwater/accounted sediment. Do not label natural zero erosion or add compensating deposition. Explicit native-profile amendment and independent mutation/closure review required.

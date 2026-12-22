@@ -1,0 +1,10 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "native-watershed-handoff-comparison"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v4 = "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/inputs/handoff-comparison/input.json"
+native_watershed_erosion_handoff = "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/inputs/handoff-comparison/handoff.json"
+
+[outputs]
+native_daily = "/workdir/nwh21/native-watershed-handoff-comparison-native-days-r12"

@@ -1,0 +1,4 @@
+# Frozen executables are retained locally under principal custody. Their source,
+# build records, hashes and reproduction drivers are the versioned evidence.
+**/bin/
+**/probe

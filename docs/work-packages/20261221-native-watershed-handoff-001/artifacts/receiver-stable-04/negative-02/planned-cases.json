@@ -1,0 +1,22 @@
+[
+  {
+    "name": "ipeak",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 2,
+    "token": 0,
+    "original": "3",
+    "value": "4",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "chnnbr",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 11,
+    "token": 1,
+    "original": "0.04",
+    "value": "0.03",
+    "error": "CLIWAT-E-051"
+  }
+]

@@ -40,7 +40,11 @@ pub(super) fn validate_payload(
 
     let header = read_payload_header(&mut cursor)?;
     validate_payload_key(&header, entry)?;
-    validate_payload_minor(layout.schema_major, header.payload_schema_minor)?;
+    validate_payload_minor(
+        layout.schema_major,
+        layout.schema_minor,
+        header.payload_schema_minor,
+    )?;
 
     let latest_event_state = parse_latest_event_state(&mut cursor, layout, &header)?;
     let state_ids_seen =
@@ -50,6 +54,426 @@ pub(super) fn validate_payload(
     validate_required_state_ids(&state_ids_seen)?;
 
     Ok(PayloadValidationResult { latest_event_state })
+}
+
+pub(super) fn validate_native_payload(
+    data: &[u8],
+    layout: &Layout,
+    entry: &DirectoryEntry,
+) -> Result<HbpNativeDay, HbpParseError> {
+    let payload = extract_payload(data, layout, entry)?;
+    let mut cursor = Cursor::new(&payload, 0);
+    let header = read_payload_header(&mut cursor)?;
+    validate_payload_key(&header, entry)?;
+    if header.payload_schema_minor != 2 || header.state_snapshot_count != 8 {
+        return Err(format_violation(
+            HbpFormatErrorCode::HbpE016,
+            "native payload profile",
+        ));
+    }
+    let expected_day_identity = cursor
+        .string()
+        .map_err(|msg| map_cursor_err(HbpFormatErrorCode::HbpE017, "native identity", msg))?;
+    let expected_day: NativeExpectedDay =
+        serde_json::from_str(&expected_day_identity).map_err(|_| {
+            format_violation(HbpFormatErrorCode::HbpE018, "native expected day identity")
+        })?;
+    if serde_json::to_string(&expected_day).map_err(|_| {
+        format_violation(HbpFormatErrorCode::HbpE018, "native expected day identity")
+    })? != expected_day_identity
+    {
+        return Err(format_violation(
+            HbpFormatErrorCode::HbpE018,
+            "native expected day canonical order",
+        ));
+    }
+    let context = layout
+        .native_context_typed
+        .as_ref()
+        .ok_or_else(|| format_violation(HbpFormatErrorCode::HbpE017, "native context missing"))?;
+    let ordinal = layout
+        .entries
+        .iter()
+        .position(|candidate| {
+            candidate.sim_year_index == entry.sim_year_index
+                && candidate.calendar_year == entry.calendar_year
+                && candidate.julian_day == entry.julian_day
+        })
+        .ok_or_else(|| format_violation(HbpFormatErrorCode::HbpE022, "native day directory"))?;
+    if context.expected_days.get(ordinal) != Some(&expected_day)
+        || expected_day.upper.utc_date != expected_day.lower.utc_date
+        || expected_day.upper.start_epoch_s != expected_day.lower.start_epoch_s
+        || expected_day.upper.end_epoch_s != expected_day.lower.end_epoch_s
+        || expected_day.upper.day_interval_id != expected_day.lower.day_interval_id
+    {
+        return Err(format_violation(
+            HbpFormatErrorCode::HbpE022,
+            "native expected chronology",
+        ));
+    }
+    let (calendar_year, julian_day) = native_calendar_day(&expected_day.upper.utc_date)?;
+    if (calendar_year, julian_day) != (entry.calendar_year, entry.julian_day) {
+        return Err(format_violation(
+            HbpFormatErrorCode::HbpE022,
+            "native directory calendar identity",
+        ));
+    }
+    let native_pair_sha256: [u8; 32] = cursor
+        .raw(32)
+        .map_err(|msg| map_cursor_err(HbpFormatErrorCode::HbpE018, "native pair digest", msg))?
+        .try_into()
+        .map_err(|_| format_violation(HbpFormatErrorCode::HbpE018, "native pair digest"))?;
+    let erosion_day_sha256: [u8; 32] = cursor
+        .raw(32)
+        .map_err(|msg| map_cursor_err(HbpFormatErrorCode::HbpE018, "erosion day digest", msg))?
+        .try_into()
+        .map_err(|_| format_violation(HbpFormatErrorCode::HbpE018, "erosion day digest"))?;
+    let terminal_surface_volume_m3 = native_nonnegative(read_payload_f64(&mut cursor)?, "surface")?;
+    let terminal_lateral_volume_m3 = native_nonnegative(read_payload_f64(&mut cursor)?, "lateral")?;
+    let duration_seconds = native_nonnegative(read_payload_f64(&mut cursor)?, "duration")?;
+    let peak_surface_runoff_m3_s = native_nonnegative(read_payload_f64(&mut cursor)?, "peak")?;
+    let total_detachment_kg = native_nonnegative(read_payload_f64(&mut cursor)?, "detachment")?;
+    let total_deposition_kg = native_nonnegative(read_payload_f64(&mut cursor)?, "deposition")?;
+    let sediment_concentration_kg_m3 =
+        read_counted_payload_f64_values(&mut cursor, 5, "native concentration count")?;
+    let particle_flow_fraction =
+        read_counted_payload_f64_values(&mut cursor, 5, "native fraction count")?;
+    let hourly_surface_volume_m3 =
+        read_counted_payload_f64_values(&mut cursor, 24, "native surface hour count")?;
+    let hourly_sediment_mass_kg =
+        read_counted_payload_f64_values(&mut cursor, 24, "native sediment hour count")?;
+    let hourly_lateral_volume_m3 =
+        read_counted_payload_f64_values(&mut cursor, 24, "native lateral hour count")?;
+    let refusal_receipts = read_native_refusal_receipts(&mut cursor, &hourly_sediment_mass_kg)?;
+    for values in [
+        &sediment_concentration_kg_m3,
+        &particle_flow_fraction,
+        &hourly_surface_volume_m3,
+        &hourly_sediment_mass_kg,
+        &hourly_lateral_volume_m3,
+    ] {
+        if values
+            .iter()
+            .any(|value| !value.is_finite() || *value < 0.0)
+        {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE019,
+                "native finite nonnegative vector",
+            ));
+        }
+    }
+    validate_native_event_kind(
+        header.event_kind,
+        terminal_surface_volume_m3,
+        terminal_lateral_volume_m3,
+    )?;
+    validate_native_physical_closure(
+        layout,
+        terminal_surface_volume_m3,
+        terminal_lateral_volume_m3,
+        duration_seconds,
+        peak_surface_runoff_m3_s,
+        total_detachment_kg,
+        total_deposition_kg,
+        &sediment_concentration_kg_m3,
+        &particle_flow_fraction,
+        &hourly_surface_volume_m3,
+        &hourly_sediment_mass_kg,
+        &hourly_lateral_volume_m3,
+    )?;
+    let state_values = validate_native_state_snapshots(&payload, &mut cursor, layout)?;
+    let pair = |index: usize| -> Result<[f64; 2], HbpParseError> {
+        state_values[index]
+            .clone()
+            .try_into()
+            .map_err(|_| format_violation(HbpFormatErrorCode::HbpE020, "native state cardinality"))
+    };
+    let state = NativeStateSnapshot {
+        litter_water_kg_m2: pair(0)?,
+        litter_enthalpy_j_m2: pair(1)?,
+        soil_water_kg_m2: state_values[2].clone(),
+        soil_enthalpy_j_m2: state_values[3].clone(),
+        rfcum_m: pair(4)?,
+        daydis_day: pair(5)?,
+        rill_width_m: pair(6)?,
+        ifrost: pair(7)?,
+    };
+    validate_payload_consumed(&cursor, payload.len())?;
+    Ok(HbpNativeDay {
+        sim_year_index: header.sim_year_index,
+        calendar_year: header.calendar_year,
+        julian_day: header.julian_day,
+        event_kind: header.event_kind,
+        expected_day_identity,
+        expected_day,
+        native_pair_sha256,
+        erosion_day_sha256,
+        terminal_surface_volume_m3,
+        terminal_lateral_volume_m3,
+        duration_seconds,
+        peak_surface_runoff_m3_s,
+        total_detachment_kg,
+        total_deposition_kg,
+        sediment_concentration_kg_m3,
+        particle_flow_fraction,
+        hourly_surface_volume_m3,
+        hourly_sediment_mass_kg,
+        hourly_lateral_volume_m3,
+        refusal_receipts,
+        state,
+        groundwater_reservoir: GroundwaterReservoir::Disabled,
+    })
+}
+
+fn read_native_refusal_receipts(
+    cursor: &mut Cursor<'_>,
+    hourly_sediment: &[f64],
+) -> Result<Vec<HbpNativeRefusalReceipt>, HbpParseError> {
+    let count = cursor
+        .u8()
+        .map_err(|msg| map_cursor_err(HbpFormatErrorCode::HbpE013, "native refusal count", msg))?;
+    if count > 24 {
+        return Err(format_violation(
+            HbpFormatErrorCode::HbpE019,
+            "native refusal count",
+        ));
+    }
+    let mut receipts = Vec::with_capacity(usize::from(count));
+    let mut prior = None;
+    for _ in 0..count {
+        if cursor.u16().map_err(|msg| {
+            map_cursor_err(HbpFormatErrorCode::HbpE013, "native refusal length", msg)
+        })? != 202
+        {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE019,
+                "native refusal length",
+            ));
+        }
+        let tags = (0..10)
+            .map(|_| cursor.u8())
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|msg| {
+                map_cursor_err(HbpFormatErrorCode::HbpE013, "native refusal tags", msg)
+            })?;
+        let hour = tags[1];
+        if tags[0] != 1
+            || hour > 23
+            || prior.is_some_and(|old| hour <= old)
+            || tags[2..8] != [0, 1, 1, 1, 2, 1]
+            || tags[8] > 1
+            || tags[9] != 0
+            || hourly_sediment[usize::from(hour)].to_bits() != 0.0_f64.to_bits()
+        {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE019,
+                "native refusal tags",
+            ));
+        }
+        let mut values = [0.0; 24];
+        for value in &mut values {
+            *value = read_payload_f64(cursor)?;
+        }
+        if values.iter().any(|value| !value.is_finite())
+            || values[0..8].iter().any(|value| *value < 0.0)
+            || values[19..24].iter().any(|value| *value < 0.0)
+        {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE019,
+                "native refusal operands",
+            ));
+        }
+        let fractions = &values[14..19];
+        let fraction_sum: f64 = fractions.iter().sum();
+        if fractions.iter().any(|value| !(0.0..=1.0).contains(value))
+            || (values[4] > 0.0 && (fraction_sum - 1.0).abs() > 1.0e-9)
+            || (values[4] == 0.0
+                && fractions
+                    .iter()
+                    .any(|value| value.to_bits() != 0.0_f64.to_bits()))
+        {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE019,
+                "native refusal fractions",
+            ));
+        }
+        receipts.push(HbpNativeRefusalReceipt {
+            hour,
+            upper_active: tags[8] == 1,
+            widths_m: values[0..4].try_into().map_err(|_| {
+                format_violation(HbpFormatErrorCode::HbpE019, "native refusal widths")
+            })?,
+            attempted_lower_inflow: values[4..19].try_into().map_err(|_| {
+                format_violation(HbpFormatErrorCode::HbpE019, "native refusal inflow")
+            })?,
+            upper_totals: values[19..24].try_into().map_err(|_| {
+                format_violation(HbpFormatErrorCode::HbpE019, "native refusal upper")
+            })?,
+        });
+        prior = Some(hour);
+    }
+    Ok(receipts)
+}
+
+fn native_nonnegative(value: f64, field: &'static str) -> Result<f64, HbpParseError> {
+    if !value.is_finite() || value < 0.0 || (value == 0.0 && value.to_bits() != 0.0_f64.to_bits()) {
+        return Err(format_violation(HbpFormatErrorCode::HbpE019, field));
+    }
+    Ok(value)
+}
+
+fn native_zero(value: f64) -> bool {
+    value.to_bits() == 0.0_f64.to_bits()
+}
+
+fn validate_native_physical_closure(
+    layout: &Layout,
+    surface: f64,
+    lateral: f64,
+    duration: f64,
+    peak: f64,
+    detachment: f64,
+    deposition: f64,
+    concentration: &[f64],
+    fractions: &[f64],
+    hourly_surface: &[f64],
+    hourly_sediment: &[f64],
+    hourly_lateral: &[f64],
+) -> Result<(), HbpParseError> {
+    let invalid = |detail| format_violation(HbpFormatErrorCode::HbpE019, detail);
+    let sum_surface: f64 = hourly_surface.iter().sum();
+    let sum_lateral: f64 = hourly_lateral.iter().sum();
+    let sediment: f64 = hourly_sediment.iter().sum();
+    if sum_surface != surface || sum_lateral != lateral {
+        return Err(invalid("native hourly volume sums"));
+    }
+    let expected_peak = hourly_surface.iter().copied().fold(0.0_f64, f64::max) / 3600.0;
+    if expected_peak != peak
+        || (peak > 0.0 && (duration - surface / peak).abs() > 1.001e-9)
+        || (peak == 0.0 && (!native_zero(peak) || !native_zero(duration)))
+    {
+        return Err(invalid("native peak or duration"));
+    }
+    let width = layout
+        .native_context_typed
+        .as_ref()
+        .map(|context| context.lanes[1].width_m)
+        .filter(|value| value.is_finite() && *value > 0.0)
+        .ok_or_else(|| invalid("native terminal width"))?;
+    let sediment_scale = (sediment / width)
+        .abs()
+        .max((detachment / width).abs())
+        .max((deposition / width).abs())
+        .max(1e-9);
+    if ((sediment - (detachment - deposition)) / width).abs() > 1e-9 * sediment_scale {
+        return Err(invalid("native sediment closure"));
+    }
+    if sediment == 0.0 {
+        if fractions.iter().any(|value| !native_zero(*value))
+            || concentration.iter().any(|value| !native_zero(*value))
+        {
+            return Err(invalid("native zero sediment classes"));
+        }
+    } else {
+        let fraction_sum: f64 = fractions.iter().sum();
+        if (fraction_sum - 1.0).abs() > 1e-9 {
+            return Err(invalid("native fraction closure"));
+        }
+        if surface == 0.0 {
+            if !native_zero(surface) || concentration.iter().any(|value| !native_zero(*value)) {
+                return Err(invalid("native zero surface concentrations"));
+            }
+        } else if concentration
+            .iter()
+            .zip(fractions)
+            .any(|(c, f)| (c * surface - f * sediment).abs() > 1e-9)
+        {
+            return Err(invalid("native class concentration closure"));
+        }
+    }
+    if lateral == 0.0 && !native_zero(lateral) {
+        return Err(invalid("native positive-zero lateral"));
+    }
+    Ok(())
+}
+
+fn validate_native_event_kind(kind: u8, surface: f64, lateral: f64) -> Result<(), HbpParseError> {
+    let valid = match kind {
+        2 => surface > 0.0,
+        1 => surface == 0.0 && lateral > 0.0,
+        0 => surface == 0.0 && lateral == 0.0,
+        _ => false,
+    };
+    if !valid {
+        return Err(format_violation(
+            HbpFormatErrorCode::HbpE019,
+            "native event kind",
+        ));
+    }
+    Ok(())
+}
+
+fn validate_native_state_snapshots(
+    payload: &[u8],
+    cursor: &mut Cursor<'_>,
+    layout: &Layout,
+) -> Result<Vec<Vec<f64>>, HbpParseError> {
+    const IDS: [u16; 8] = [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007];
+    let mut snapshots = Vec::with_capacity(IDS.len());
+    for id in IDS {
+        let envelope = read_state_envelope(payload, cursor)?;
+        if envelope.state_id != id {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE020,
+                "native state order",
+            ));
+        }
+        let mut state_cursor = Cursor::new(payload, cursor.pos);
+        let fields = read_state_schema_fields(&mut state_cursor)?;
+        let expected_dims = if id == 1002 || id == 1003 {
+            vec![2, u32::from(layout.max_layers)]
+        } else {
+            vec![2]
+        };
+        let expected_unit = match id {
+            1000 | 1002 => 1000,
+            1001 | 1003 => 1001,
+            1004 | 1006 => 1002,
+            1005 => 1003,
+            _ => 1004,
+        };
+        if fields.required_flag != 1
+            || fields.representation_class != 2
+            || fields.unit_class != expected_unit
+            || fields.dims != expected_dims
+        {
+            return Err(format_violation(
+                HbpFormatErrorCode::HbpE020,
+                "native state schema",
+            ));
+        }
+        let count = state_value_count(&fields.dims);
+        let mut values = Vec::with_capacity(count);
+        for _ in 0..count {
+            let value = state_cursor
+                .f64()
+                .map_err(|msg| map_cursor_err(HbpFormatErrorCode::HbpE020, "native state", msg))?;
+            if !value.is_finite()
+                || ((id != 1001 && id != 1003) && value < 0.0)
+                || (id == 1007 && value.to_bits() != 0.0_f64.to_bits())
+            {
+                return Err(format_violation(
+                    HbpFormatErrorCode::HbpE020,
+                    "native state value",
+                ));
+            }
+            values.push(value);
+        }
+        validate_state_cursor_end(&state_cursor, envelope.entry_end)?;
+        cursor.pos = envelope.entry_end;
+        snapshots.push(values);
+    }
+    Ok(snapshots)
 }
 
 fn extract_payload(
@@ -209,12 +633,16 @@ fn supported_payload_minor(schema_major: u16) -> Result<u16, HbpParseError> {
 
 fn validate_payload_minor(
     schema_major: u16,
+    file_schema_minor: u16,
     payload_schema_minor: u16,
 ) -> Result<(), HbpParseError> {
     let supported_payload_minor = supported_payload_minor(schema_major)?;
-    if payload_schema_minor > supported_payload_minor {
+    if payload_schema_minor > supported_payload_minor
+        || payload_schema_minor > file_schema_minor
+        || payload_schema_minor == 2
+    {
         return Err(format_violation(
-            HbpFormatErrorCode::HbpE013,
+            HbpFormatErrorCode::HbpE004,
             "unsupported payload minor",
         ));
     }

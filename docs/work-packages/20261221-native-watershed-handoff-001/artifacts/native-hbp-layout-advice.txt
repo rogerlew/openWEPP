@@ -1,0 +1,107 @@
+Author: /root/interface_science, science_advisor. Advisory design, not independent acceptance.
+Original final response (local source links rendered as paths):
+
+Static: Recommend a profile-specific native body inside major 1, minor 2. This supersedes my earlier suggestion to append fields to the complete minor-1 EVENT body: that body contains six unidentified integers currently written as zeros. No external-reader compatibility claim is supported; the normative external format documents were unavailable at their recorded paths.
+
+All integers remain little-endian. Strings use the existing u32 byte_length + UTF-8 bytes encoding. Native scientific values use f64 SI, without scaled-i64 quantization.
+
+File layout
+
+Preserve header framing, dimension fields, year table, directory, payload offsets and footer machinery. Immediately after the dimension block’s existing simulation_mode:u8, insert:
+
+process_profile:u16 = 1
+native_context:string
+particle_count:u32 = 5
+particle_diameter_m:f64[5]
+
+This replaces the legacy climate/site metadata block. It must not call the current metadata writer that emits p1.cli and zero metadata.
+
+Use the previously proposed closed native context, adding groundwater_reservoir: "disabled".
+Retain actual run/source/descriptor identities, both existing Binding objects, local length, width and layer count. Require nofe=2, npart=5, equal actual layer counts and max_layers equal to that count. Preserve physical simulation_mode=1; never use it as a profile discriminator.
+
+The existing header also contains placeholder identity buffers and strings. The native amendment must explicitly bind those positions to real provenance rather than reuse fixed timestamps or zero identities. A concrete native interpretation is: first 32-byte identity = descriptor digest; second = exact native-context digest; producer/source/time strings identify the actual producer artifact and retained creation receipt. Persist that metadata for retry.
+
+Raise only SUPPORTED_MINOR_V1 to 2. Leave SUPPORTED_MINOR_V2=1. Require (major=1, minor=2, profile=1) together.
+
+Native daily payload
+
+Retain the existing 15-byte payload header:
+sim_year_index:u32
+calendar_year:i32
+julian_day:u16
+event_kind:u8
+payload_schema_minor:u16 = 2
+state_snapshot_count:u16 = 8
+
+Follow it with this uniform native body for every day kind:
+day_identity:string # existing closed DayIdentity
+native_pair_sha256:byte[32]
+erosion_day_sha256:byte[32]
+surface_volume_m3:f64
+terminal_lateral_volume_m3:f64
+duration_seconds:f64
+peak_surface_runoff_m3_s:f64
+total_detachment_kg:f64
+total_deposition_kg:f64
+concentration_count:u32 = 5
+sediment_concentration_kg_m3:f64[5]
+fraction_count:u32 = 5
+particle_flow_fraction:f64[5]
+surface_hour_count:u32 = 24
+hourly_surface_volume_m3:f64[24]
+sediment_hour_count:u32 = 24
+hourly_sediment_mass_kg:f64[24]
+lateral_hour_count:u32 = 24
+hourly_lateral_volume_m3:f64[24]
+eight native state entries
+
+There are no legacy concentration-time, alpha, six-integer or groundwater fields. Groundwater absence means the context’s typed disabled scope, never lateral or deep-soil-loss substitution.
+
+Kind 2 means positive surface export; kind 1 means zero surface but positive lateral export; kind 0 means neither. All retain their actual sediment accounting. A terminal dry day can legitimately have equal positive chain detachment/deposition. Positive exported sediment with zero surface carrier rejects.
+
+Native states and actual accessors
+
+Use the existing state-entry envelope and registry encoding. Assign IDs 1000–1007; all use representation class 2/f64, required flag 1. Introduce explicit native unit tags for kg/m², J/m², metres, days and enum.
+
+1000 Litter total water [2]
+1001 Litter enthalpy [2]
+1002 Soil total water [2,max_layers]
+1003 Soil enthalpy [2,max_layers]
+1004 consolidation.rfcum_m [2]
+1005 consolidation.daydis [2]
+1006 rill_width_m [2]
+1007 ifrost.0, exactly encoded [2]
+
+For each DirectVegetatedNativeDailyResult:
+result.inventory().final_state()
+  .litter.total_water.as_kg_m2()
+  .litter.enthalpy.as_j_m2()
+  .soil[j].total_water.as_kg_m2()
+  .soil[j].enthalpy.as_j_m2()
+
+Accessors are in crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs:1614. The same values already appear under each validated lane body’s final_state. IDs 1004–1007 come from the actual post-day DirectErosionRuntimeCarry, already serialized as carries_after_day.
+
+Require exact catalog membership, dimensions and units; finite values; nonnegative mass/length/age; signed enthalpy; qualified unfrozen ifrost. These snapshots provide diagnostic custody—not complete restart or downstream heat transport.
+
+Small API changes
+- Add HbpProcessProfile, HbpNativeContext, HbpNativeDay and HbpNativeSnapshots.
+- Add history-reading entry points returning ordered HbpDayRecord::{Legacy,Native}.
+- Pass major/minor/profile through parse_metadata, registry validation and payload validation.
+- Branch native decoding immediately after the shared payload header; leave existing legacy decoding unchanged.
+- Retain snapshot values instead of merely consuming/discarding them.
+- Preserve existing latest-only APIs for minor 0/1. Reject native profiles through those APIs unless they explicitly expose the complete native semantics; never silently drop lateral/history.
+- Build the native writer from typed complete days, reusing byte/CRC/directory helpers—not build_hbp_state_entry, which fabricates zeros.
+
+Required checks
+
+Retain header, directory, payload and file integrity checks and exact cursor consumption. Additionally enforce:
+- Payload minor exactly 2 for native files; no mixed profiles.
+- Identity agreement across directory, payload, native context and committed source records.
+- Complete chronological expected dates, including dry days; no duplicates, gaps or reordered hours.
+- Surface/lateral totals equal their respective hourly sums.
+- Peak equals maximum hourly surface volume divided by 3600; duration equals surface volume/peak, with the explicit zero-flow convention.
+- Exported sediment equals hourly mass sum and chain detachment−deposition; class concentrations reconstruct class export.
+- Snapshot values match the authenticated native pair and erosion-day custody.
+- Byte-identical existing minor-0/1 writer fixtures and unchanged legacy parser behavior.
+
+Canonical changes belong in both SC-INFILE-HBP-001 and hbp-file.spec.md, with independent review before activation.

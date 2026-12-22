@@ -7,10 +7,12 @@ use std::thread;
 use std::time::{Instant, SystemTime};
 
 use openwepp_input_contract::parsers::hbp::{
-    HbpLatestEventPayload, HbpLatestEventState, HbpParseOptions,
-    parse_hbp_from_path_with_latest_event_state,
+    HbpLatestEventPayload, HbpLatestEventState, HbpNativeHistory, HbpNativeRefusalReceipt,
+    HbpParseOptions, parse_hbp_from_bytes, parse_hbp_from_bytes_with_latest_event_state,
+    parse_native_hbp_history_from_bytes,
 };
 use serde_json::json;
+use sha2::{Digest, Sha256};
 use toml::Value;
 
 use crate::api::RunnerLaunchRequest;
@@ -333,7 +335,6 @@ impl HillslopeJob {
                 "generated hillslope runfile",
             );
         }
-        self.remove_stale_outputs()?;
         let mut document = payload.parse::<Value>().map_err(|error| {
             format!(
                 "CLIWAT-E-044 invalid TOML in hillslope source runfile {}: {error}",
@@ -342,6 +343,15 @@ impl HillslopeJob {
         })?;
 
         validate_hillslope_runfile_schema(&document, &self.source_run_file_path)?;
+        let native_profile = document
+            .get("inputs")
+            .and_then(Value::as_table)
+            .is_some_and(|inputs| inputs.contains_key("supplied_native_ground_v4"));
+        if native_profile {
+            self.reject_native_retry_conflict()?;
+        } else {
+            self.remove_stale_outputs()?;
+        }
         rewrite_hillslope_runfile_inputs(&mut document, &self.source_run_file_path)?;
         rewrite_hillslope_runfile_outputs(&mut document, self)?;
 
@@ -371,6 +381,22 @@ impl HillslopeJob {
             (&self.stderr_log_path, "stale generated stderr log"),
         ] {
             remove_file_if_exists(path, label)?;
+        }
+        Ok(())
+    }
+
+    fn reject_native_retry_conflict(&self) -> Result<(), String> {
+        for (path, label) in [
+            (&self.expected_pass_file, "native pass"),
+            (&self.expected_manifest_file, "native manifest"),
+            (&self.freshness_marker_path, "native freshness marker"),
+        ] {
+            if path.exists() {
+                return Err(format!(
+                    "CLIWAT-E-044 refusing native retry because committed {label} already exists: {}",
+                    path.display()
+                ));
+            }
         }
         Ok(())
     }
@@ -463,6 +489,9 @@ pub struct PassInventoryExpectation {
     pub produced_by_job: bool,
     pub freshness_marker_path: Option<PathBuf>,
     pub timing_path: Option<PathBuf>,
+    /// Explicit supervisor admission selected from the trusted hillslope
+    /// runfile, never inferred by attempting the legacy parser first.
+    pub native_history_required: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -491,10 +520,21 @@ pub struct PassInventoryEntry {
     pub pass_file_path: PathBuf,
     pub manifest_file_path: Option<PathBuf>,
     pub pass_size_bytes: u64,
+    pub pass_sha256: String,
     pub nofe: u16,
     pub npart: u16,
     pub particle_diameter_m: Vec<f64>,
-    pub latest_event_state: HbpLatestEventState,
+    /// Present only for legacy HBP profiles. Native HBP1.2 has no lossy
+    /// latest-event projection; its ordered history is retained below.
+    pub latest_event_state: Option<HbpLatestEventState>,
+    pub native_history: Option<HbpNativeHistory>,
+    /// Exact authenticated refusal custody; this is distinct from a natural
+    /// zero-sediment hour and from the convenience counters below.
+    pub native_refusal_receipts: Vec<HbpNativeRefusalReceipt>,
+    /// Authenticated named diagnostic refusals; natural zero sediment is not
+    /// represented here.
+    pub native_refused_pair_hours: u32,
+    pub native_discarded_lane_quanta: u32,
     pub produced_by_job: bool,
 }
 
@@ -523,7 +563,63 @@ impl PassInventoryEntry {
         }
         validate_generated_freshness(expectation, &metadata)?;
 
-        let (hbp, latest_event_state) = parse_hbp_from_path_with_latest_event_state(
+        let pass_bytes = fs::read(&expectation.pass_file_path).map_err(|error| {
+            format!(
+                "CLIWAT-E-045 failed reading pass inventory file {} for hillslope {}: {error}",
+                expectation.pass_file_path.display(),
+                expectation.hillslope_id
+            )
+        })?;
+        if expectation.native_history_required {
+            validate_native_manifest_hbp_digest(expectation, &pass_bytes)?;
+            let native_history = parse_native_hbp_history_from_bytes(
+                &pass_bytes, &expectation.pass_file_path,
+                HbpParseOptions { expected_hillslope_id: Some(expectation.hillslope_id) },
+            ).map_err(|error| format!(
+                "CLIWAT-E-045 failed parsing required native pass history {} for hillslope {}: {error}",
+                expectation.pass_file_path.display(), expectation.hillslope_id
+            ))?;
+            if native_history.particle_diameter_m.is_empty() {
+                return Err(format!(
+                    "CLIWAT-E-045 native pass inventory file {} has no particle classes",
+                    expectation.pass_file_path.display()
+                ));
+            }
+            let native_refused_pair_hours = u32::try_from(
+                native_history
+                    .days
+                    .iter()
+                    .map(|day| day.refusal_receipts.len())
+                    .sum::<usize>(),
+            )
+            .map_err(|_| "CLIWAT-E-045 native refusal count overflow".to_string())?;
+            let native_refusal_receipts = native_history
+                .days
+                .iter()
+                .flat_map(|day| day.refusal_receipts.iter().cloned())
+                .collect::<Vec<_>>();
+            return Ok(Self {
+                hillslope_id: expectation.hillslope_id,
+                pass_file_path: expectation.pass_file_path.clone(),
+                manifest_file_path: expectation.manifest_file_path.clone(),
+                pass_size_bytes: metadata.len(),
+                pass_sha256: format!("{:x}", Sha256::digest(&pass_bytes)),
+                nofe: native_history.nofe,
+                npart: u16::try_from(native_history.particle_diameter_m.len())
+                    .map_err(|_| "CLIWAT-E-045 native particle class count overflow".to_string())?,
+                particle_diameter_m: native_history.particle_diameter_m.clone(),
+                latest_event_state: None,
+                native_history: Some(native_history),
+                native_refusal_receipts,
+                native_refused_pair_hours,
+                native_discarded_lane_quanta: native_refused_pair_hours
+                    .checked_mul(2)
+                    .ok_or_else(|| "CLIWAT-E-045 native discarded count overflow".to_string())?,
+                produced_by_job: expectation.produced_by_job,
+            });
+        }
+        let hbp = parse_hbp_from_bytes(
+            &pass_bytes,
             &expectation.pass_file_path,
             HbpParseOptions {
                 expected_hillslope_id: Some(expectation.hillslope_id),
@@ -552,14 +648,21 @@ impl PassInventoryEntry {
                 expectation.hillslope_id
             ));
         }
-        let latest_event_state = latest_event_state.ok_or_else(|| {
+        let native_history = None;
+        let latest_event_state = Some(parse_hbp_from_bytes_with_latest_event_state(
+                &pass_bytes, &expectation.pass_file_path,
+                HbpParseOptions { expected_hillslope_id: Some(expectation.hillslope_id) },
+            ).map_err(|error| format!(
+                "CLIWAT-E-045 failed parsing pass inventory event {} for hillslope {}: {error}",
+                expectation.pass_file_path.display(), expectation.hillslope_id
+            ))?.1.ok_or_else(|| {
             format!(
                 "CLIWAT-E-045 pass inventory file {} for hillslope {} has no latest HBP event state",
                 expectation.pass_file_path.display(),
                 expectation.hillslope_id
             )
-        })?;
-        if let HbpLatestEventState::EventPayload(payload) = &latest_event_state {
+        })?);
+        if let Some(HbpLatestEventState::EventPayload(payload)) = &latest_event_state {
             validate_latest_event_vectors(
                 expectation.hillslope_id,
                 hbp.npart,
@@ -573,13 +676,59 @@ impl PassInventoryEntry {
             pass_file_path: expectation.pass_file_path.clone(),
             manifest_file_path: expectation.manifest_file_path.clone(),
             pass_size_bytes: metadata.len(),
+            pass_sha256: format!("{:x}", Sha256::digest(&pass_bytes)),
             nofe: hbp.nofe,
             npart: hbp.npart,
             particle_diameter_m: hbp.particle_diameter_m,
             latest_event_state,
+            native_history,
+            native_refusal_receipts: Vec::new(),
+            native_refused_pair_hours: 0,
+            native_discarded_lane_quanta: 0,
             produced_by_job: expectation.produced_by_job,
         })
     }
+}
+
+fn validate_native_manifest_hbp_digest(
+    expectation: &PassInventoryExpectation,
+    pass_bytes: &[u8],
+) -> Result<(), String> {
+    let path = expectation.manifest_file_path.as_ref().ok_or_else(|| {
+        format!(
+            "CLIWAT-E-045 native pass inventory hillslope {} lacks worker manifest",
+            expectation.hillslope_id
+        )
+    })?;
+    let value: serde_json::Value = serde_json::from_slice(&fs::read(path).map_err(|error| {
+        format!(
+            "CLIWAT-E-045 failed reading native worker manifest {}: {error}",
+            path.display()
+        )
+    })?)
+    .map_err(|error| {
+        format!(
+            "CLIWAT-E-045 invalid native worker manifest {}: {error}",
+            path.display()
+        )
+    })?;
+    let expected = value
+        .pointer("/output_checksums/native_hbp")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| {
+            format!(
+                "CLIWAT-E-045 native worker manifest {} lacks output_checksums.native_hbp",
+                path.display()
+            )
+        })?;
+    let actual = format!("{:x}", Sha256::digest(pass_bytes));
+    if expected != actual {
+        return Err(format!(
+            "CLIWAT-E-045 native HBP digest differs from worker manifest for hillslope {}",
+            expectation.hillslope_id
+        ));
+    }
+    Ok(())
 }
 
 fn validate_generated_freshness(
@@ -733,11 +882,31 @@ fn rewrite_hillslope_runfile_inputs(
                 source_run_file.display()
             )
         })?;
+    if inputs.contains_key("supplied_native_ground_v4") {
+        return rewrite_native_hillslope_runfile_inputs(inputs, source_run_file);
+    }
     for key in ["soil", "management", "slope", "climate"] {
         rewrite_required_input_path(inputs, source_run_file, key)?;
     }
     if inputs.contains_key("pmetpara") {
         rewrite_optional_input_path(inputs, source_run_file, "pmetpara")?;
+    }
+    Ok(())
+}
+
+/// The supplied-native watershed profile has no legacy soil/management/climate
+/// keys.  Normalize only its three explicit custody inputs; descriptor-internal
+/// relative paths retain their original descriptor base and are not rewritten.
+fn rewrite_native_hillslope_runfile_inputs(
+    inputs: &mut toml::map::Map<String, Value>,
+    source_run_file: &Path,
+) -> Result<(), String> {
+    for key in [
+        "supplied_native_ground_v4",
+        "native_watershed_erosion_handoff",
+        "native_watershed_receiver_profile",
+    ] {
+        rewrite_required_input_path(inputs, source_run_file, key)?;
     }
     Ok(())
 }
@@ -821,6 +990,9 @@ fn rewrite_hillslope_runfile_outputs(
                 job.source_run_file_path.display()
             )
         })?;
+    if outputs.contains_key("native_daily") {
+        return rewrite_native_hillslope_runfile_outputs(outputs, job);
+    }
     for key in ["pass", "loss"] {
         validate_output_string(outputs, &job.source_run_file_path, key)?;
     }
@@ -860,6 +1032,24 @@ fn rewrite_hillslope_runfile_outputs(
         }
     }
 
+    Ok(())
+}
+
+fn rewrite_native_hillslope_runfile_outputs(
+    outputs: &mut toml::map::Map<String, Value>,
+    job: &HillslopeJob,
+) -> Result<(), String> {
+    for key in ["native_daily", "pass"] {
+        validate_output_string(outputs, &job.source_run_file_path, key)?;
+    }
+    outputs.insert(
+        "native_daily".to_string(),
+        Value::String(job.output_root.join("native-days").display().to_string()),
+    );
+    outputs.insert(
+        "pass".to_string(),
+        Value::String(job.expected_pass_file.display().to_string()),
+    );
     Ok(())
 }
 

@@ -1,0 +1,6 @@
+CLIWAT-E-023 invalid TOML in /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-writer-01/positive-run-02/inputs/watershed/case.run: TOML parse error at line 5, column 1
+  |
+5 | [inputs]
+  | ^^^^^^^^
+missing field `pw0_str`
+

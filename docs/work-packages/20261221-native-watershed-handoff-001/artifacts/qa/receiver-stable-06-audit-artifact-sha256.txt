@@ -1,0 +1,10 @@
+190ed3b121c5f0587abc66e0c2f56c8812db51533ec419eb1282b3aba67e3a7d  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py
+82b86ca515469f2d1c193cec81a1a416b639cfffe932ffb1bd7bc16d5db02bfd  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py
+db79ad212533c41e42307babfc75f3b8239b11a7c0d7fa880867b42d72010508  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-06-control-independent-hbp.json
+7f297f2a512b4b8ca40c8f5dc739db2d222118d3662d13d9e8ffef214d47697e  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-06-control-raw-reconstruction.json
+d5636e517504741c2c3111579a9d03a38107eb998e88bea2463168b3fc671513  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-06-control-receiver-reconstruction-v6.json
+4768aa3ddf920fef1c1534ad2a4f0c8b5749fd8bcc30cf89340df98b580fcc20  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-06-control-water-reconstruction-v3.json
+e4d22059f8ea8c476b4bbc934f2a730752720a7e4ef916efb55baaed37e336c2  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-06-positive-independent-hbp.json
+b8652bd270ae5b2407b9c42f3dc823d91d641bbf78113350fd2d911f2e7a3c74  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-06-positive-raw-reconstruction.json
+9fd756548e1b074e32b0239ca4f7c934a269e721b73b5751341c9ab87a84fcd7  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-06-positive-receiver-reconstruction-v6.json
+c3abe276c29aa5d33e9cf5bbda79ad5b813806070e81d4a1071769640eae0005  docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-stable-06-positive-water-reconstruction-v3.json

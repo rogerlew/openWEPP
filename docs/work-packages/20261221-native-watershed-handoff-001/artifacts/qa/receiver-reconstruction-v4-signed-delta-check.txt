@@ -1,0 +1,10 @@
+Observational signed comparison check
+Evidence class: Static arithmetic check; no receiver measurement.
+
+event outlet = 10.000 m3
+control outlet = 10.002 m3
+event - control = -0.002 m3
+-0.002 < +0.001, therefore full comparison MUST FAIL.
+
+This rejects the former absolute-delta behavior, which would have accepted
+abs(-0.002) >= 0.001.

@@ -1,0 +1,18 @@
+Static review only; /root/correctness, same independent reviewer.
+Source hash 2c3011ece9ae7fc868cbcfa892044fa2a82c5e0cd6b4a38d78137f8b477bc91a.
+
+HIGH — resume does not bind the HBP prefix terminal day to embedded V5. prefix_committed_index and committed_index are independently derived but never compared; terminal HBP pair digest is not joined to checkpoint.committed_pair_sha256. Committed pair still validated as day0 with no prior history (runfile3713,3755,3789).
+HIGH — resume validates only terminal erosion. Every prefix day must join its ordered public pair and erosion bytes/digests before hydraulic or sediment state restoration.
+HIGH — final-day publication has unrecoverable failure window: final pair/erosion visible before final-native-hbp.stage is built. Crash leaves complete pair set with no retry candidate. Stage/validate complete candidate first, then publish final pair/erosion and final transaction marker last.
+HIGH — output custody asymmetric. Retry retains HBP as external validated output but normal completion does not; neither path retains every erosion validated digest through final-manifest installation. Rehashing for manifest is not final exact-byte recheck.
+MEDIUM/HIGH — transaction auxiliaries are name-only allowances. Missing/disappearing files accepted, no retained content digest. Retry accepts arbitrary subset of expected checkpoint/envelope/transaction/marker. Required auxiliaries need exact-set enforcement and retained digest/semantic validation.
+
+Cleared statically:
+- cumulative staging requires day_index+1 prefix records;
+- finalretry strictly parses complete HBP and joins all finalcandidate day digests to public pair/erosion;
+- retry actual output_pass and native_hbp/native_erosion checksum keys match normal;
+- ordinary non-Wave1 V4 no longer requires erosion outputs;
+- externaloutput category avoids claimingexclusiveparent forHBP withinputs;
+- privatecomposite namespace separatefrompublicpairdiscovery.
+
+Minimalcorrection: oneorderedprefixloop validates everypair/erosion; terminalidentity/index/digests equalV5; finalcandidate marker-lasttransaction; exactdigests forrequiredexternal/auxiliaryartifacts throughmanifestinstall. No runtimeapproval inferred.

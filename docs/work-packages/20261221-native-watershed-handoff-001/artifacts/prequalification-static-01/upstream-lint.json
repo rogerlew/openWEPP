@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "tools/dev/heavy",
+    "cargo",
+    "clippy",
+    "-p",
+    "openwepp-hillslope-orchestrator",
+    "-p",
+    "openwepp-input-contract",
+    "-p",
+    "openwepp-watershed-orchestrator",
+    "-p",
+    "openwepp-watershed-output",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "recorded_after_execution_from_actual_tool_call": true,
+  "scope": "prequalification diagnostic; not terminal acceptance",
+  "exit": 101,
+  "start_utc": "2026-12-21T23:53:45Z",
+  "end_utc": "2026-12-21T23:53:49Z",
+  "before_patch_sha256": "a1b1b3f6e15be9cc495035fd5596677dc91ec742c7fc75ae85e4c3c98249bd15",
+  "after_patch_sha256": "a1b1b3f6e15be9cc495035fd5596677dc91ec742c7fc75ae85e4c3c98249bd15",
+  "source_patch_unchanged": true
+}

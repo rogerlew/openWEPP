@@ -1,0 +1,60 @@
+[
+  {
+    "case": {
+      "name": "ipeak",
+      "kind": "source",
+      "file": "receiver.chn",
+      "line": 2,
+      "token": 0,
+      "original": "3",
+      "value": "4",
+      "error": "CLIWAT-E-051"
+    },
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/run-bundle.py",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-04/openwepp-cli-watershed",
+      "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/build-record.json",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-02/ipeak/fixture",
+      "watershed/case.run",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-02/ipeak/execution",
+      "--hill-binary",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-04/openwepp-cli-hill",
+      "--argument=--policy",
+      "--argument=compat"
+    ],
+    "status": "PASS_EXPECTED_REJECTION",
+    "execution_exit": 1,
+    "stderr": "CLIWAT-E-051 native receiver routing globals differ from frozen profile\n",
+    "wall_seconds": 6.369038696982898
+  },
+  {
+    "case": {
+      "name": "chnnbr",
+      "kind": "source",
+      "file": "receiver.chn",
+      "line": 11,
+      "token": 1,
+      "original": "0.04",
+      "value": "0.03",
+      "error": "CLIWAT-E-051"
+    },
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/run-bundle.py",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-04/openwepp-cli-watershed",
+      "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/build-record.json",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-02/chnnbr/fixture",
+      "watershed/case.run",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-02/chnnbr/execution",
+      "--hill-binary",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-04/openwepp-cli-hill",
+      "--argument=--policy",
+      "--argument=compat"
+    ],
+    "status": "PASS_EXPECTED_REJECTION",
+    "execution_exit": 1,
+    "stderr": "CLIWAT-E-051 parsed channel material/shape controls differ from impermeable receiver authority\n",
+    "wall_seconds": 6.9372408160124905
+  }
+]

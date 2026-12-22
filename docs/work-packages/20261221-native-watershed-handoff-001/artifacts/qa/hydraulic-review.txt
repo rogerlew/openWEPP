@@ -1,0 +1,11 @@
+Findings
+
+- None for the frozen hydraulic-feasibility scope.
+
+Non-blocking follow-ups
+
+- PASS/watershed consumer, sediment, restart, and malformed-file acceptance remain unexecuted and cannot be inferred from this feasibility pair.
+
+Ran: QA-only strict reconstruction passes for both arms in `artifacts/qa/`. The prior three `mass_bound_kg` bit deltas are a legitimate auditor operation-order mismatch; writer-aligned arithmetic preserves physical closure tolerances and changes no science predicate. Frozen inputs, caloric provenance, area identities, output hashes, manifests, and positive/comparison surface-response predicate verified.
+
+QA pass for this bounded evidence scope; not a package acceptance.

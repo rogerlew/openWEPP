@@ -1,0 +1,1 @@
+CLIWAT-E-009 failed parsing watershed channel /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-04/negative-01/chnn/execution/inputs/watershed/../receiver/receiver.chn: CHN-E-005: line 13 field 'chnn' value 0.04 violates >= chnnbr

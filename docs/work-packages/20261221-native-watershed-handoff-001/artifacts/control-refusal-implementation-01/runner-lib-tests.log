@@ -1,0 +1,278 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling serde_json v1.0.157
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 33.44s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-watershed-20261221-target/debug/deps/openwepp_runner-6313cb9ca6a0e706)
+
+running 398 tests
+test hillslope::direct_production_ksatadj_tests::active_ksatadj_final_wb14_conductivity_remains_frost_limited ... ok
+test hillslope::direct_production_ksatadj_tests::active_ksatadj_supplies_wb14_effective_conductivity_before_base_fallback ... ok
+test hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_top_level_control_surface ... ok
+test hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_input_control_surface ... ok
+test hillslope::laned_active::tests::diagnostic_max_dt_selector_requires_active_trace ... ok
+test hillslope::laned_active::tests::step_trace_selector_requires_explicit_one ... ok
+test hillslope::laned_active::tests::trace_detail_filter_parses_one_based_day_lane ... ok
+test hillslope::laned_active::tests::trace_selector_requires_explicit_one ... ok
+test hillslope::direct_seed_projections::cqr_row7_seed_projection_tests::cqr_row7_wb11_frozen_depth_refresh_covers_fine_scalar_and_guard_paths ... ok
+test hillslope::laned_shadow::tests::dynamic_canopy_operands_reach_cell_parameters ... ok
+test hillslope::laned_shadow::tests::diagnostic_profile_helpers_cover_opt_in_surfaces_without_public_outputs ... ok
+test hillslope::laned_shadow::tests::day_change_commits_zero_source_day_and_finalize_commits_tail_day ... ok
+test hillslope::laned_shadow::tests::missing_buffered_operands_fail_closed_before_cascade ... ok
+test hillslope::laned_shadow::tests::observe_row_rejects_invalid_lane_area_and_runoff_domains ... ok
+test hillslope::laned_shadow::tests::routing_window_keeps_drain_tail_for_hour_24_source ... ok
+test hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_accepts_documented_control_surface ... ok
+test hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_interception_biomass_mode ... ok
+test hillslope::laned_shadow::tests::validate_lane_day_operands_rejects_invalid_dynamic_inputs ... ok
+test hillslope::intake_lane_setup::runtime_surface_helpers::forest_pmet_fail_closed_tests::mixed_cropland_forest_schedule_is_rejected_by_single_pmet_surface ... ok
+test hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_accepts_explicit_interception_biomass_modes ... ok
+test hillslope::erosion_tillage_scope_tests::no_tillage_scope_disables_wave1_for_tilled_cropland_only ... ok
+test hillslope::laned_shadow_dynamic_operand_tests::laned_shadow_dynamic_operands_preserve_hourly_rainfall_when_valid ... ok
+test hillslope::laned_active::tests::mesh_policy_parser_defaults_parses_and_rejects_invalid_target_dx ... ok
+test hillslope::laned_active::tests::max_dt_parser_defaults_parses_and_rejects_invalid_caps ... ok
+test hillslope::laned_shadow_dynamic_operand_tests::laned_shadow_dynamic_operands_reject_zero_canhgt_when_lai_positive ... ok
+test hillslope::laned_shadow_dynamic_operand_tests::laned_shadow_dynamic_operands_reject_missing_canhgt_when_lai_positive ... ok
+test hillslope::laned_shadow_dynamic_operand_tests::m08_dynamic_operand_guards_preserve_index_and_priority ... ok
+test hillslope::accumulation_melt_trace_tests::real_trace_formatter_preserves_phase_depth_swe_and_distinct_melt_operands ... ok
+test hillslope::intake_lane_setup::runtime_surface_helpers::forest_pmet_fail_closed_tests::cropland_pmet_miss_keeps_compatibility_first_row_fallback ... ok
+test hillslope::intake_lane_setup::runtime_surface_helpers::forest_pmet_fail_closed_tests::native_forest_pmet_miss_fails_closed_no_first_row_fallback ... ok
+test hillslope::output_transaction::tests::existing_wat5_rejects_before_sibling_outputs_are_touched ... ok
+test hillslope::output_transaction::tests::staged_name_removal_failure_rolls_back_linked_output ... ok
+test hillslope::output_transaction::tests::mid_publication_failure_restores_the_complete_preexisting_set ... ok
+test hillslope::output_transaction::tests::manifest_construction_failure_surfaces_incomplete_rollback ... ok
+test hillslope::erosion_tillage_scope_tests::lanuse_resolution_is_schedule_scoped_and_fails_closed_without_authority ... ok
+test hillslope::output_transaction::tests::missing_manifest_rolls_back_published_outputs ... ok
+test hillslope::erosion_tillage_scope_tests::tillage_detector_is_schedule_scoped_not_registry_scoped ... ok
+test hillslope::output_transaction::tests::rollback_cleanup_failure_is_surfaced_and_retains_backup_bytes ... ok
+test hillslope::output_transaction::tests::success_commits_every_output_and_manifest_last ... ok
+test hillslope::laned_shadow::tests::runner_profile_slots_accumulate_for_routed_day ... ok
+test hillslope::output_transaction::tests::wat5_target_created_during_simulation_is_never_replaced ... ok
+test hillslope::rme_runfile::closed_rme_selectors ... ok
+test hillslope::snow_diagnostic_capture_tests::absent_empty_and_filtered_requests_disable_capture ... ok
+test hillslope::snow_diagnostic_capture_tests::selected_request_requires_verbose_payload_before_writer_io ... ok
+test hillslope::laned_shadow::tests::dynamic_rainfall_intensity_changes_routed_cascade_result ... ok
+test hillslope::snow_terminal_event_trace_tests::parsed_schema_v8_consumer_rejects_adaptive_alias_and_scope_poisons ... ok
+test hillslope::snowbench::tests::date_continuity_accepts_leap_day_sequence ... ok
+test hillslope::snowbench::tests::date_continuity_rejects_invalid_calendar_day ... ok
+test hillslope::snowbench::tests::date_continuity_rejects_non_uniform_daily_step ... ok
+test hillslope::snowbench::tests::openwepp_snow_projection_uses_climate_date_for_sim_day_index ... ok
+test hillslope::laned_shadow::tests::positive_uniform_shape_day_without_routed_melt_classifies_lump_only_source ... ok
+test hillslope::snowbench_coe_density::tests::replay_uses_generated_melt_and_contact_rain_once ... ok
+test hillslope::snowbench_coe_density::tests::boundary_requires_finite_nonnegative_authoritative_source_columns ... ok
+test hillslope::snowbench_coe_melt::tests::canopy_series_accepts_ordered_finite_unit_interval_rows ... ok
+test hillslope::snowbench_coe_melt::tests::coe_melt_consumer_fails_closed_on_material_daily_swe_residual ... ok
+test hillslope::snowbench_coe_melt::tests::forcing_line_accepts_and_converts_complete_physical_row ... ok
+test hillslope::snowbench_coe_melt::tests::canopy_series_rejects_io_header_shape_sequence_and_domain_failures ... ok
+test hillslope::snowbench_coe_melt::tests::forcing_line_rejects_column_and_timestamp_failures ... ok
+test hillslope::snowbench_coe_melt::tests::forcing_line_rejects_numeric_and_physical_domain_failures ... ok
+test hillslope::snowbench_physics_bulk::tests::dry_compaction_increases_density_without_mass_drift ... ok
+test hillslope::snowbench_physics_bulk::tests::excess_liquid_release_ignores_bare_ground_rain ... ok
+test hillslope::snowbench_physics_bulk::tests::fresh_snow_density_is_bounded_and_warmer_snow_is_denser ... ok
+test hillslope::snowbench_physics_bulk::tests::named_variants_are_global_and_distinct_from_candidate_v1 ... ok
+test hillslope::snowbench_physics_bulk::tests::sample_sequence_closes_mass_and_emits_daily_rows ... ok
+test hillslope::snowbench_coe_melt::tests::noncanonical_new_snow_density_fails_closed_at_consumer_storage_boundary ... ok
+test hillslope::snowbench_physics_bulk::tests::subfreezing_pack_refreezes_retained_liquid_using_cold_content ... ok
+test hillslope::snowbench_physics_bulk::tests::wet_compaction_releases_excess_liquid_and_preserves_mass_balance ... ok
+test hillslope::stage3_evaluation_operator_tests::conflicting_or_unknown_requests_fail_closed ... ok
+test hillslope::stage3_evaluation_operator_tests::default_and_legacy_compatibility_are_typed ... ok
+test hillslope::laned_shadow::tests::positive_uniform_shape_day_routes_and_classifies_routed_melt_source ... ok
+test hillslope::snow_terminal_event_trace_tests::parsed_schema_v8_consumer_reconstructs_and_rejects_poison ... ok
+test hillslope::stage3_evaluation_real_consumer_tests::disabled_full_row_retains_the_frozen_schema_v4_bytes ... ok
+test hillslope::stage3_evaluation_real_consumer_tests::full_solver_rows_reconstruct_all_v5_operands_and_reject_adjacent_aliases ... ok
+test hillslope::stage3_evaluation_real_consumer_tests::inactive_day_emits_declared_v6_evaluation_without_mutating_authority ... ok
+test hillslope::stage3_trace_field_tests::formatter_preserves_exact_liquid_and_hourly_thermal_operands ... ok
+test hillslope::stage3_trace_field_tests::schema_v5_consumer_reconstructs_shadow_operands_and_rejects_production_aliases ... ok
+test hillslope::supplied_native::tests::admission_classes_are_closed_and_field_stable ... ok
+test hillslope::stage3_evaluation_real_consumer_tests::schema_v6_terminal_tuple_uses_null_after_surface_fields ... ok
+test hillslope::supplied_native::tests::canonical_caloric_receipt_tolerance_is_delegated_to_native_validator ... ok
+test hillslope::stage3_evaluation_real_consumer_tests::schema_v6_real_consumer_reads_complete_tuples_and_reconstructs_primitives ... ok
+test hillslope::supplied_native::tests::complete_preflight_rejects_reviewed_later_day_and_initial_guards ... ok
+test hillslope::supplied_native::tests::decodes_complete_two_day_fixture ... ok
+test hillslope::supplied_native::tests::common_nullable_fields_remain_required_for_v2_wire ... ok
+test hillslope::supplied_native::tests::complete_preflight_keeps_plant_clock_and_vector_classes_distinct ... ok
+test hillslope::stage3_evaluation_real_consumer_tests::schema_v6_serialized_dynamic_substeps_preserve_exact_transition_continuity ... ok
+test hillslope::supplied_native::tests::dry_two_day_control_still_executes_and_renders_native_sinks ... ok
+test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... ok
+test hillslope::supplied_native::tests::frozen_limited_and_sufficient_v3_headers_qualify_without_execution ... ok
+test hillslope::supplied_native::tests::indexed_vegetated_candidate_rejects_foreign_lane_before_packet_mutation ... ok
+test hillslope::supplied_native::tests::executes_valid_ten_layer_warm_null_v2_day_zero ... ok
+test hillslope::rme_plant_free::tests::rme_checkpoint_roundtrip_requires_retained_digest ... ok
+test hillslope::rme_plant_free::tests::may_direct_rejects_crossed_inputs_and_discards_occupied_candidate ... ok
+test hillslope::rme_plant_free::tests::may_six_rejects_equal_heat_from_another_clock ... ok
+test hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour ... ok
+test hillslope::supplied_native::tests::projects_two_supplied_days_without_reseeding_hydraulics ... ok
+test hillslope::supplied_native::tests::qualified_plant_free_accepts_and_preserves_negative_zero ... ok
+test hillslope::supplied_native::tests::qualified_plant_free_constructor_rejects_all_contract_guards ... ok
+test hillslope::supplied_native::tests::qualified_plant_free_rejects_every_zero_numeric_field ... ok
+test hillslope::supplied_native::tests::rejects_hydraulic_seed_mismatch_and_nonfinite_forcing ... ok
+test hillslope::supplied_native::tests::rejects_nonzero_plant_free_declarations ... ok
+test hillslope::supplied_native::tests::rejects_unknown_top_level_field ... ok
+test hillslope::supplied_native::tests::shared_cold_dto_requires_nullable_keys_but_accepts_explicit_null ... ok
+test hillslope::supplied_native::tests::shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases ... ok
+test hillslope::supplied_native::tests::supplied_native_plant_free_preproposal_guards_reject_and_rollback ... ok
+test hillslope::supplied_native::tests::v3_biology_seal_rejects_foreign_receipt_stale_state_and_forged_date ... ok
+test hillslope::supplied_native::tests::v3_biology_seal_uses_402_raw_ly_and_source_wheat_state ... ok
+test hillslope::rme_plant_free::tests::rme_may_arrival_authenticates_and_blocks_bare_continuation ... ok
+test hillslope::supplied_native::tests::v3_header_rejects_forged_ordinal_date_and_epoch_before_frame_mutation ... ok
+test hillslope::supplied_native::tests::v3_later_day_common_tamper_rejects_before_frame_construction ... ok
+test hillslope::supplied_native::tests::v3_pmet_sidecar_rejects_digest_duplicate_and_crop_substitution_before_frame ... ok
+test hillslope::supplied_native::tests::v3_rejects_injected_inter_ofe_liquid_before_candidate_mutation ... ok
+test hillslope::supplied_native::tests::v3_source_selector_rejects_source_actions_and_unsupported_year_transition ... ok
+test hillslope::supplied_native::tests::v3_successor_keeps_legacy_calendar_boundary ... ok
+test hillslope::rme_plant_free::tests::rme_pair_authentication_commit_and_restart ... ok
+test hillslope::supplied_native::tests::v4_rejects_closed_constructor_and_future_lane_poisons ... ok
+test hillslope::rme_plant_free::tests::rme_plant_free_captures_only_native_result ... ok
+test hillslope::supplied_native::tests::write_ng40_late_arrival_control ... ignored, writes the prospectively frozen NG40 mixed-day supplied input
+test hillslope::rme_plant_free::tests::may_noon_tracks_frost_without_replaying_the_sixth_hour ... ok
+test hillslope::supplied_native_publication::tests::actual_r6_v4_sink_yields_authenticated_checkpoint_witness ... ok
+test hillslope::supplied_native_publication::tests::actual_r8_v4_sink_rejects_absent_retirement_before_checkpoint_witness ... ok
+test hillslope::rme_plant_free::tests::rme_checkpoint_rejects_uncommitted_and_out_of_scope_frames ... ok
+test hillslope::supplied_native_publication::tests::actual_r8_v4_sink_rejects_missing_fresh_parameters_before_publication ... ok
+test hillslope::supplied_native_publication::tests::actual_v3_sink_header_binds_canonical_identity_domains_and_receipts ... ok
+test hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_public_accounting_object_grammar ... ok
+test hillslope::supplied_native_publication::tests::cleanup_failure_retains_primary_and_cleanup_context ... ok
+test hillslope::supplied_native_publication::tests::conflicting_or_orphaned_targets_reject ... ok
+test hillslope::supplied_native_publication::tests::duplicate_free_json_rejects_nested_duplicate_and_accepts_reordered_header ... ok
+test hillslope::supplied_native_publication::tests::first_publish_and_identical_retry_leave_bytes_unchanged ... ok
+test hillslope::supplied_native_publication::tests::impossible_interval_or_calendar_identity_is_rejected_before_writing ... ok
+test hillslope::supplied_native_publication::tests::late_failure_cleans_only_new_result_and_keeps_earlier_day ... ok
+test hillslope::supplied_native_publication::tests::malformed_duplicate_and_nonregular_targets_preserve_sentinel ... ok
+test hillslope::supplied_native_publication::tests::published_parts_apply_canonical_rain_calorics_without_sink_ledger ... ok
+test hillslope::supplied_native_publication::tests::raced_result_replacement_is_preserved_during_rollback ... ok
+test hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked ... ok
+test hillslope::supplied_native_publication::tests::real_native_daily_serializer_sink_publishes_with_exact_identity ... ok
+test hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits ... ok
+test hillslope::supplied_native_publication::tests::sparse_sink_header_rejects_each_nonmatching_identity_before_writing ... ok
+test hillslope::supplied_native_publication::tests::symlink_target_preserves_sentinel ... ok
+test hillslope::supplied_native_publication::tests::unknown_manifest_field_rejects_without_touching_result ... ok
+test hillslope::supplied_native_publication::tests::v2_semantic_reader_binds_daily_endpoints_and_shared_hour_zero_prestate ... ok
+test hillslope::supplied_native_publication::tests::v2_sink_closed_grammar_rejects_malformed_variants_before_filesystem_mutation ... ok
+test hillslope::supplied_native_publication::tests::v3_endpoint_energy_scale_keeps_owner_endpoints_on_one_rhs ... ok
+test hillslope::supplied_native_publication::tests::v3_gross_phase_total_groups_nonnegative_soil_before_litter ... ok
+test hillslope::supplied_native_publication::tests::v3_ground_clock_is_closed_cardinal_and_physical ... ok
+test hillslope::supplied_native_publication::tests::v3_mixed_cold_clocks_are_closed_ordered_and_bare ... ok
+test hillslope::supplied_native_publication::tests::v3_owner_energy_scale_keeps_mixed_sign_owners_on_one_canonical_rhs ... ok
+test hillslope::supplied_native::tests::ng40_late_arrival_r3_executes_day_two_and_admits_v3_publication ... ok
+test hillslope::supplied_native_publication::tests::v3_phase_clock_integrals_and_times_are_closed ... ok
+test hillslope::supplied_native_publication::tests::v3_phase_history_and_receipt_identity_mutations_reject ... ok
+test hillslope::supplied_native_publication::tests::v3_radiation_cover_and_endpoint_custody_are_closed_and_joined ... ok
+test hillslope::supplied_native_publication::tests::v3_raw_ground_admits_independent_internal_transfer_melt_fixture ... ok
+test hillslope::supplied_native_publication::tests::v3_raw_ground_rejects_hourly_vapor_and_wb14_aliases ... ok
+test hillslope::supplied_native_publication::tests::v3_raw_ground_rejects_internal_edge_and_bridge_aliases ... ok
+test hillslope::supplied_native_publication::tests::v3_two_clock_receipt_pairing_does_not_regroup_two_layer_melt_freeze_terms ... ok
+test hillslope::supplied_native_publication::tests::v3_wb14_partition_uses_uncancelled_three_term_ingress_scale ... ok
+test hillslope::supplied_native_publication::tests::v5_hourly_reader_accepts_existing_internal_transfer_control ... ok
+test hillslope::supplied_native_publication::tests::v5_internal_transport_direction_uses_owner_predicate ... ok
+test hillslope::supplied_native_publication::tests::v5_json_bits_eq_distinguishes_positive_and_negative_zero ... ok
+test hillslope::supplied_native_publication::tests::v5_local_balance_keeps_gross_operands_and_rejects_nonfinite ... ok
+test hillslope::supplied_native_publication::tests::v3_raw_ground_plant_export_fixture_closes_tagged_egress_shape ... ok
+
+running 1 test
+test hillslope::supplied_native_publication::tests::v5_reader_rejects_missing_source_and_unmodified_historical_output ... ok
+test hillslope::supplied_native_publication::tests::actual_v3_sink_header_closes_recursive_public_metadata_grammar ... ok
+test hillslope::supplied_native_publication::tests::sc47_v4_reader_accepts_reconstructed_r5_and_rejects_poison ... ok
+test hillslope::supplied_native_publication::tests::actual_r6_v4_reader_rejects_all_frozen_sc48_poison_recipes ... ok
+{"checkpoint_sha256":"56864ecaa41a86c4593fa267af5e6b05d9ec64bbbe78473940bc5993c5a0c9fd","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"56864ecaa41a86c4593fa267af5e6b05d9ec64bbbe78473940bc5993c5a0c9fd","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"56864ecaa41a86c4593fa267af5e6b05d9ec64bbbe78473940bc5993c5a0c9fd","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs ... ok
+test hillslope::supplied_native::tests::ng40_late_arrival_r7_preserves_two_phase_receipt_enthalpies_through_publication ... ok
+test hillslope::supplied_native::tests::ordinal94_p2_postmix_late_cover_exit_rejects_day_atomically ... ok
+test hillslope::rme_plant_free::tests::may_daylight_keeps_the_sunrise_prefix_and_rejects_later_crossing ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_process_loss_child ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_v1_downgrade_is_rejected_after_canonical_rebinding ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_two_id_component_reorder_is_directional_and_atomic ... ok
+test hillslope::supplied_native::tests::late_optical_timing_direct_day_two_reaches_phase_publication_path ... ok
+test hillslope::supplied_native_runfile::tests::completed_public_set_scanner_rejects_orphans_gaps_foreign_and_symlink_paths ... ok
+test hillslope::supplied_native_runfile::tests::completed_public_set_recheck_rejects_replacement_after_validation ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_semantic_metadata_poisons_reach_direct_before_mutation ... ok
+{"checkpoint_sha256":"56864ecaa41a86c4593fa267af5e6b05d9ec64bbbe78473940bc5993c5a0c9fd","committed_day_interval_id":3,"committed_day_ordinal":2,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native::tests::ng40_recooling_direct_renderer_reader_publication_regression ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_staged_and_committed_recovery_resume_once ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_terminal_snow_witness_and_final_only_poison_precedence ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_terminal_state_and_final_only_poison_precedence_are_atomic ... ok
+test hillslope::supplied_native::tests::frozen_non_dyadic_wet_v5_v6_roundtrip ... ok
+test hillslope::supplied_native::tests::v4_transfer_receipt_vectors_reject_before_lower_mutation ... ok
+test hillslope::supplied_native_runfile::tests::native_wave1_initial_rill_width_uses_selected_ic_normalization ... ok
+test hillslope::supplied_native_runfile::tests::native_wave1_qin_uses_depth_times_length_not_width_division ... ok
+test hillslope::supplied_native::tests::v4_admits_only_the_closed_ordered_two_ofe_topology ... ok
+test hillslope::supplied_native_runfile::tests::public_entry_preserves_legacy_runfile_error_surface_before_native_key ... ok
+test hillslope::supplied_native_runfile::tests::public_entry_rejects_later_day_receipt_and_roughness_before_native_days ... ok
+test hillslope::supplied_native_runfile::tests::public_entry_reports_nonzero_lane_as_native_lane_topology ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_unknown_version_and_incomplete_v2_are_typed_and_atomic ... ok
+test hillslope::supplied_native::tests::v3_first_midnight_checkpoint_restores_fresh_owner_and_preserves_day_two_sink ... ok
+test hillslope::supplied_native_runfile::tests::sink_commit_mapper_keeps_e020_class_and_cleanup_causes ... ok
+test hillslope::supplied_native_runfile::tests::public_entry_classifies_wrong_type_and_extra_field_without_text_confusion ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_restore_executes_only_successors ... ok
+test hillslope::supplied_native_runfile::tests::supplied_native_pointer_and_v3_argument_taxonomy_are_versioned ... ok
+test hillslope::supplied_native_runfile::tests::supplied_restart_option_allows_authenticated_resume_and_stop ... ok
+test hillslope::supplied_native::tests::executes_v2_ten_layer_occupied_hydraulic_bridge_with_edges has been running for over 60 seconds
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_process_loss_recovers_successor_without_a_replay ... ok
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_successor_late_publication_retry_never_replays_a has been running for over 60 seconds
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native_runfile::tests::day_two_manifest_publication_failure_rolls_back_only_day_two_and_retries_exactly has been running for over 60 seconds
+test hillslope::supplied_native_runfile::tests::final_manifest_rejects_unknown_duplicate_and_missing_fields has been running for over 60 seconds
+test hillslope::supplied_native_runfile::tests::final_manifest_retries_only_exact_regular_strict_provenance has been running for over 60 seconds
+test hillslope::supplied_native_runfile::tests::final_manifest_retry_rejects_non_utc_or_malformed_invoked_timestamp has been running for over 60 seconds
+test hillslope::supplied_native_runfile::tests::final_manifest_stage_or_install_failure_preserves_days_and_allows_exact_retry has been running for over 60 seconds
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native_runfile::tests::final_manifest_symlink_is_rejected_without_touching_referent_or_days has been running for over 60 seconds
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native_runfile::tests::frozen_d8_checkpoint_resume_completes_actual96_and_rejects_replay has been running for over 60 seconds
+test hillslope::supplied_native_runfile::tests::frozen_may_v2_direct_renderer_reader_and_retry_are_exact has been running for over 60 seconds
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native_runfile::tests::supplied_v2_canonical_checkpoint_semantic_mutations_reject_before_day_two_mutation ... ok
+test hillslope::supplied_native_runfile::tests::r3_v3_day_publication_faults_rollback_day_one_and_retry_exactly has been running for over 60 seconds
+{"checkpoint_sha256":"22929eca349a55e02f4d1183f753310887d23b627b7c54383a59faadc2f78466","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+test hillslope::supplied_native_runfile::tests::supplied_v2_foreign_checkpoint_digest_rejects_before_day_two_mutation ... ok
+test hillslope::supplied_native_runfile::tests::final_manifest_symlink_is_rejected_without_touching_referent_or_days ... ok
+test hillslope::supplied_native_runfile::tests::authentic_r8_v4_a_successor_late_publication_retry_never_replays_a ... ok
+test hillslope::supplied_native_runfile::tests::supplied_v2_future_input_and_markerless_poison_reject_before_day_two_mutation ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v2_marker_symlink_rejects_before_day_two_mutation ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v2_interruption_boundaries_recover_from_transaction_without_replay ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v2_subprocess_abort_child ... ok
+test hillslope::supplied_native_runfile::tests::supplied_v2_ordinary_final_process_loss_recovers_in_fresh_plain_process ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_checkpoint_final_manifest_retry_preserves_authenticated_days ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_completed_suffix_snapshot_mutation_rejects_final_visibility ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_day_publication_fault_uses_v3_sink_field ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_markerless_transaction_must_match_envelope_before_recovery ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_process_loss_child ... ok
+test hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_process_loss_recovers_in_fresh_plain_process ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_ordinary_final_retry_rejects_downgrade_and_replacement_without_entries ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_receipt_failure_leaves_no_restart_or_visible_day_and_retries ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_restart_custody_symlinks_reject_before_successor_mutation ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_snapshot_mutations_reject_before_recovery_or_final_visibility ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_standalone_transaction_schema_rejects ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_child ... ok
+test hillslope::supplied_native_runfile::tests::supplied_v3_subprocess_abort_recovers_successor_without_day_zero_replay ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_connected_runfile_publishes_only_authenticated_day_pairs ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_downstream_after_upper_fault_rolls_back_and_retries ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_final_only_retry_reuses_authenticated_pairs_without_solver ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_markerless_and_poisoned_context_restore_are_fail_closed ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_one_day_without_restart_option_remains_admissible ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_stop_after_commit_persists_v5_pair_checkpoint ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_stop_then_resume_matches_uninterrupted_pairs ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_stopped_resume_late_final_fault_then_ordinary_retry_is_zero_replay ... FAILED
+test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain ... FAILED
+test hillslope::supplied_native_runfile::tests::v2_parse_sink_and_final_manifest_failures_retain_v2_surface ... FAILED
+test hillslope::supplied_native_runfile::tests::v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly ... FAILED
+test hillslope::tests::baseline_idat_tlive_admission_matrix_rejects_all_non_identity_mutations ... FAILED
+test hillslope::tests::baseline_idat_tlive_commits_only_after_executor_frame_commit_and_retries ... FAILED
+test hillslope::tests::baseline_idat_tlive_fixed_release_builder_cost ... ignored, explicit frozen release builder cost measurement only
+test hillslope::tests::baseline_idat_tlive_fixe

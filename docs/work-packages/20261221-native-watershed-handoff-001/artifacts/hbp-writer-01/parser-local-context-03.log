@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
+────────────
+ Nextest run ID f143c37b-3296-4066-a563-fc0a24cf4ee4 with nextest profile: default
+    Starting 5 tests across 1 binary (33 tests skipped)
+        FAIL [   0.004s] (4/5) openwepp-input-contract parsers::hbp::native_context_tests::native_context_raw_number_decode_is_structural_not_string_scanning
+  stdout ───
+
+    running 1 test
+    test parsers::hbp::native_context_tests::native_context_raw_number_decode_is_structural_not_string_scanning ... FAILED
+
+    failures:
+
+    failures:
+        parsers::hbp::native_context_tests::native_context_raw_number_decode_is_structural_not_string_scanning
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'parsers::hbp::native_context_tests::native_context_raw_number_decode_is_structural_not_string_scanning' (1571282) panicked at crates/openwepp-input-contract/src/parsers/hbp/mod.rs:773:51:
+    quoted key-like text is not a number: FormatViolation { code: HbpE022, detail: "native expected identity binding" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 1 test still running
+────────────
+     Summary [   0.006s] 5 tests run: 4 passed, 1 failed, 33 skipped
+        FAIL [   0.004s] (4/5) openwepp-input-contract parsers::hbp::native_context_tests::native_context_raw_number_decode_is_structural_not_string_scanning
+  stdout ───
+
+    running 1 test
+    test parsers::hbp::native_context_tests::native_context_raw_number_decode_is_structural_not_string_scanning ... FAILED
+
+    failures:
+
+    failures:
+        parsers::hbp::native_context_tests::native_context_raw_number_decode_is_structural_not_string_scanning
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'parsers::hbp::native_context_tests::native_context_raw_number_decode_is_structural_not_string_scanning' (1571282) panicked at crates/openwepp-input-contract/src/parsers/hbp/mod.rs:773:51:
+    quoted key-like text is not a number: FormatViolation { code: HbpE022, detail: "native expected identity binding" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

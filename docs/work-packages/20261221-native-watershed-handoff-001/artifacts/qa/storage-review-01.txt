@@ -1,0 +1,46 @@
+Storage review 01 — read-only; no cleanup performed.
+
+Scope: four named old Cargo target roots only.  The retention decision in
+`docs/standards/storage-cleanup.md` binds this review: only regular,
+single-link, non-executable `.rlib`, `.rmeta`, and `.o` files were counted;
+executables, shared libraries, hardlinks, source, evidence, and receipt-bound
+paths were excluded.  No root was a symlink in the inspected metadata.  All
+roots are on `/dev/mapper/workdir_crypt` (device 64515), mounted at `/workdir`.
+
+Fresh capacity observation: 23,048,269,824 bytes available (99% used), versus
+the package's stated >=65 GB operational reserve.  No active cargo/rustc/
+nextest/openwepp process was observed other than this read-only review command.
+Target-lock/live-FD inspection and a fresh manifest are still mandatory
+immediately before any mutation; zero-byte lock files are not treated as proof
+of inactivity.
+
+Exact root / eligible-file summary (`size` is logical bytes, `allocated` is
+512-byte blocks times 512):
+
+* `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3`
+  root: dev=64515 ino=2911386 uid=1000 gid=1000 mode=755 nlink=5,
+  mtime=2026-12-08T11:21:47.836730635-0800.  Eligible: 37,254 files,
+  size=12,633,801,247, allocated=12,708,225,024.  Protected executable/shared
+  library inventory: 1,551 files, allocated=91,567,407,104.
+* `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-vegetated-delivery`
+  root: dev=64515 ino=3053435 uid=1000 gid=1000 mode=755 nlink=5,
+  mtime=2026-12-18T23:20:09.170680121-0800.  Eligible: 17,073 files,
+  size=8,040,392,300, allocated=8,074,375,168.  Protected: 660 files,
+  allocated=43,229,089,792.
+* `/workdir/.cache/openwepp/targets/bare-return-build-r2`
+  root: dev=64515 ino=8544205 uid=1000 gid=1000 mode=755 nlink=5,
+  mtime=2026-12-18T13:03:49.918421551-0800.  Eligible: 8,549 files,
+  size=5,154,828,945, allocated=5,171,736,576.  Protected: 416 files,
+  allocated=22,437,527,552.
+* `/workdir/.cache/openwepp/targets/openWEPP-vegetated-r2-validation`
+  root: dev=64515 ino=3053445 uid=1000 gid=1000 mode=755 nlink=5,
+  mtime=2026-12-18T23:20:09.170680121-0800.  Eligible: 19,803 files,
+  size=5,829,885,500, allocated=5,870,534,656.  Protected: 403 files,
+  allocated=22,006,677,504.
+
+Capacity finding: these four roots total 31,824,871,424 allocated candidate
+bytes (31.82 GB decimal), which is 13,175,128,576 bytes short of the requested
+45 GB minimum.  Therefore no candidate deletion manifest is recommended.
+Do not broaden selection to protected files or other target roots without a new
+retention/recovery decision, fresh scoped inventory, independent review, and
+live-user/lock check.

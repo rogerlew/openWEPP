@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.69s
+     Running unittests src/lib.rs (/tmp/nwh-target-20261221/debug/deps/openwepp_input_contract-dfb333f8ec1c82ea)
+
+running 9 tests
+test parsers::hbp::error::m04_tests::parse_error_ids_display_and_sources_are_exact ... ok
+test parsers::hbp::native_context_tests::native_calendar_day_requires_unsigned_four_digit_year ... ok
+test parsers::hbp::error::m04_tests::all_format_error_code_mappings_are_exact_and_unique ... ok
+test parsers::hbp::native_context_tests::native_context_local_f64_decode_preserves_shortest_roundtrip ... ok
+test parsers::hbp::native_context_tests::native_context_raw_number_decode_is_structural_not_string_scanning ... ok
+test parsers::hbp::native_context_tests::native_context_accepts_canonical_exponent_geometry_tokens ... ok
+test parsers::hbp::native_context_tests::native_context_rejects_noncontiguous_calendar_and_epoch_history ... ok
+test parsers::hbp::native_context_tests::native_context_rejects_invalid_timestamp_and_paired_day_identity ... ok
+test parsers::hbp::native_context_tests::native_context_rejects_overlong_strings_and_ordinal_overflow ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+

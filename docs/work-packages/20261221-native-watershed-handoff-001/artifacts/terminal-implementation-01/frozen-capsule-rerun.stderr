@@ -1,0 +1,31 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.48s
+────────────
+ Nextest run ID ce595538-622f-4869-beab-cc40f57e3e7d with nextest profile: default
+    Starting 1 test across 14 binaries (485 tests skipped)
+     SIGABRT [   1.270s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+  stdout ───
+
+    running 1 test
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay' (1736616) has overflowed its stack
+    fatal runtime error: stack overflow, aborting
+
+    (test aborted with signal 6: SIGABRT)
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   1.278s] 1 test run: 0 passed, 1 failed, 485 skipped
+     SIGABRT [   1.270s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+  stdout ───
+
+    running 1 test
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay' (1736616) has overflowed its stack
+    fatal runtime error: stack overflow, aborting
+
+    (test aborted with signal 6: SIGABRT)
+
+error: test run failed

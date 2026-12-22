@@ -67,6 +67,7 @@ fn clay_loam_seed() -> DirectWave1OperandSeed {
         hmax_m: 0.0,
         flivmx: 0.0,
         random_roughness_m: 0.006,
+        random_roughness_decay_coefficient: 0.0,
         initial_daydis: 30.0,
     }
 }

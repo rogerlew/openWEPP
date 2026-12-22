@@ -1,0 +1,15 @@
+{
+  "source": "/workdir/.cache/openwepp/native-watershed-20261221-target",
+  "destination": "/tmp/nwh-target-20261221",
+  "original_retained": true,
+  "purpose": "full regression capacity; disposable build cache only; durable frozen binaries retained separately",
+  "argv": [
+    "cp",
+    "-a",
+    "/workdir/.cache/openwepp/native-watershed-20261221-target",
+    "/tmp/nwh-target-20261221"
+  ],
+  "exit": 0,
+  "wall_seconds": 50.04686070600292,
+  "tmp_free_bytes": 134114553856
+}

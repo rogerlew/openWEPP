@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.67s
+────────────
+ Nextest run ID cbccc87e-c474-4907-ac56-def9101f32f6 with nextest profile: default
+    Starting 11 tests across 1 binary
+        FAIL [   0.138s] ( 7/11) openwepp-watershed-output writers::tests::native_loss_writer_reduces_two_days_to_one_annual_and_average_row
+  stdout ───
+
+    running 1 test
+    test writers::tests::native_loss_writer_reduces_two_days_to_one_annual_and_average_row ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::native_loss_writer_reduces_two_days_to_one_annual_and_average_row
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'writers::tests::native_loss_writer_reduces_two_days_to_one_annual_and_average_row' (1711301) panicked at crates/openwepp-watershed-output/src/writers.rs:2983:13:
+    Soil Loss[0] expected 7, observed 2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 4 tests still running
+────────────
+     Summary [   0.297s] 11 tests run: 10 passed, 1 failed, 0 skipped
+        FAIL [   0.138s] ( 7/11) openwepp-watershed-output writers::tests::native_loss_writer_reduces_two_days_to_one_annual_and_average_row
+  stdout ───
+
+    running 1 test
+    test writers::tests::native_loss_writer_reduces_two_days_to_one_annual_and_average_row ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::native_loss_writer_reduces_two_days_to_one_annual_and_average_row
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'writers::tests::native_loss_writer_reduces_two_days_to_one_annual_and_average_row' (1711301) panicked at crates/openwepp-watershed-output/src/writers.rs:2983:13:
+    Soil Loss[0] expected 7, observed 2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

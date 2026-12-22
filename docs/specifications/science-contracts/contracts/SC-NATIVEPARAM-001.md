@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 27
+contract_version: 28
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -1727,6 +1727,86 @@ retained.  Every named topology/receipt-custody violation and unequal V4
 biological-weather/PMET input rejects, while V1--V3 bytes and dry/snow controls
 remain retained.
 
+## Revision 28: opt-in native watershed erosion handoff
+
+The supplied-native V4 document remains a closed hydraulic/biology input: its
+root and all existing V1--V4 input, daily-output, and native-only checkpoint
+bytes are unchanged. A V4 run requesting a watershed PASS instead names a separate,
+versioned `native_watershed_erosion_handoff_v1` descriptor in its runfile.
+Absence is an explicit no-PASS selection; requesting PASS without the descriptor
+rejects before a native candidate is run. The descriptor binds the exact
+supplied-V4 SHA-256, watershed hillslope ID, both V4 bindings, and per-lane
+canonical source text plus SHA-256 for WEPP soil and slope profiles. Management
+authority remains the bound V4 `management_utf8`/SHA and cannot be duplicated.
+
+Admission is restricted to the fixed directed V4 pair, snow/ice-free days, no
+active disturbance, and the equal-width identity `W=A_i/L_i` for each lane
+with matching finite positive W. Parsed terminal slope length must equal native
+`L_i` in m; parsed field width must equal `A_i/L_i` in m; their product must
+equal `A_i` in m2, and both lanes must have the same width. Parsed soil supplies texture, rock/organic fractions, `Ki`, `Kr`,
+and `tau_c`; its canonical source parameters are an explicit
+ASSUMED_FOR_EXECUTION physical parameter provenance, not an observation claim
+about the generic native soil. The actual native hydraulic surface-layer
+`field_capacity_theta` supplies `thetfc` for consolidation/frost adjustments;
+it must be finite and in-domain but need not equal the unrelated parsed-soil
+theta. No alternative hydraulic evolution, tuning, or hydration model is
+introduced. The descriptor cannot carry derived particle classes, adjusted
+erodibility, cover, roots, roughness, or defaults.
+
+After the V4 hydraulic candidate succeeds, before composite commit, retained
+actual receipts and biology/material custody are the only daily erosion
+operands. Per hour, local
+surface volume is terminal `WB14+TopSaturation`, with `runoff_depth=V/A`,
+`peakro=runoff_depth/3600 s`, `efflen=slplen=L`, and `effdrn=3600 s`. Solve
+upper then lower. Only upper surface `qout=V/(W*3600 s)` and
+`qsout=S/(W*3600 s)`, with same-hour class fractions/final coefficients, enter
+lower sediment inflow. V4 Lateral remains in the existing WB14 water path and
+is neither sediment qin nor rainfall/interrill input. Random roughness is the
+daily `soil.for:513-541` `rrc`, computed before that day's later `rfcum`
+accumulation from parsed surface clay/organic-matter `scon.for:565-585` `rre`,
+the carried prior `rfcum`, and the actual committed TOTAL buried-residue mass;
+static `rrinit` is only its initial condition. Consolidation, frost, and
+rill-width carry persist per lane. Native-only V4 checkpoints remain byte-exact;
+the opt-in route uses the closed `openwepp.supplied-native-wave1-composite` v1
+composite: descriptor SHA-256; exact embedded `CheckpointV5` bytes and hash;
+committed `DayIdentity`; both binding-keyed `{rfcum_m,daydis,ifrost,rill_width_m}`
+carries; committed erosion-day bytes/hash; cumulative HBP-prefix bytes/hash;
+and ordered `{DayIdentity,native_pair_sha256,erosion_day_sha256}` prefix entries.
+The pending-transfer set is empty and `committed=true`. Candidate native frames,
+erosion carries, pair, erosion day and HBP prefix are rendered and revalidated
+before the marker is installed last; only then are both live owners replaced.
+Recovery revalidates an already-marked generation without replaying physics.
+No partial erosion carry, PASS, or V4 owner may become visible after a failure.
+The terminal day uses a distinct private capsule rather than a fabricated V5
+successor: it retains exact final pair, erosion-day, and complete HBP bytes and
+their digests with the current source/context identity.  Before repair every
+existing terminal target is preflighted; only missing exact targets may be
+created, and the terminal marker is create-only and last.  Corrupt, foreign,
+nonregular, or conflicting capsule/target material rejects without solver
+replay.  This terminal-recovery extension remains pending dual review.
+
+For this bounded snow-free erosion admission, phase eligibility is not selected
+from signed/gross transport `soil_melt`/`soil_freeze` diagnostic ledgers:
+those ledgers remain exact closure operands and may contain floating arithmetic
+associations despite zero physical ice. Each retained hour exposes an
+accepted-fine-stage warm/zero-ice witness. The thermal witness covers litter
+and every soil layer; the transport witness covers every soil layer. Every
+accepted fine Euler piece has start/end phase inversions with exactly zero ice
+and temperature at or above physical `Tf`; its affine `H-Lf*M` relation then
+certifies no hidden intermediate ice. Coarse proposals, rejected fine trials,
+and localization scratch do not contribute a witness; empty transport derives
+its witness from retained prestate. Snow forcing, retained endpoint phase-ice,
+and nonzero `ifrost` remain hard exclusions. A missing/false witness rejects;
+diagnostic melt/freeze values remain unchanged.
+
+`INV-NATIVEPARAM-026`: source digests/bindings, geometry, actual committed
+operands, hour-ordered handoff, lateral separation, restart carry, and terminal
+capsule recovery are one
+fail-closed obligation. Missing/changed source, unsupported snow/ice or
+disturbance, geometry mismatch, duplicated water routing, stale carry, or PASS
+requested without descriptor rejects. This is static interface authority only;
+it makes no calibration claim. `[DIRECT][Static] + [INFERENCE][Static]`
+
 ## Binding Exposure Index
 
 | Entry | Source | Status | Classification | Canonical IDs | Gate | Notes |
@@ -1756,6 +1836,7 @@ remain retained.
 | `ordinary-supplied-v3-vegetated` | Revision 24 parsed-management vegetated input | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-023` | `dual-independent-review-complete` | Bounded one-OFE annual modeled path; V1/V2 stay closed; static authority adopted, runtime qualification remains HOLD. |
 | `ordinary-supplied-v6-hydraulic-witness` | Revision 26 capture/readback schema | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-024` | `dual-independent-review-complete` | Bounded V6 capture/emission/readback, CheckpointV4 and ordinary final-only authority adopted for the existing vegetated V3 route only; implementation/runtime qualification HOLD pending the delivery gate. |
 | `ordinary-supplied-v4-connected-liquid` | Revision 27 two-OFE connected-liquid schema | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-025` | `dual-independent-review-required` | Default-off fixed two-OFE topology; separate component water/enthalpy custody, restart and public closure are required before implementation qualification. |
+| `native-watershed-erosion-handoff-v1` | Revision 28 V4-to-Wave-1 descriptor | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-026` | `dual-independent-review-required` | Separate descriptor preserves V4 bytes; canonical source and committed native custody are both required. |
 
 ## Change log
 
@@ -1790,3 +1871,4 @@ remain retained.
 | 2026-12-19 | 25 | Clarified native phase-based four-cell WCF, separate immutable R0 and liquid-projection residual, exact replay without water normalization; runtime/source qualification remains HOLD. |
 | 2026-12-20 | 26 | Closed V6 thermal/hydraulic witness and V4-wrapper grammar, initially prospective and then adopted after complementary independent authority review for the existing bounded vegetated V3 route; predicates and V1–V5 unchanged, implementation/runtime qualification HOLD pending the delivery gate. |
 | 2026-12-21 | 27 | Added static, default-off two-OFE supplied-V4 authority: closed directed topology, separated 24-hour surface/lateral transfer with actual liquid enthalpy, exact single area conversion, per-OFE/hillslope closure, and atomic restart/publication custody. |
+| 2026-12-21 | 28 | Added static opt-in V4 watershed-erosion authority: source soil/slope digest custody, native hydraulic `thetfc`, equal-width geometry, ordered Wave-1 chain, separate lateral treatment, and persistent restart carry. |

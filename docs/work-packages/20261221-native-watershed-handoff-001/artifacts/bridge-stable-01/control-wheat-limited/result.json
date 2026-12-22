@@ -1,0 +1,64 @@
+{
+  "status": "execution only; not scientific qualification",
+  "argv": [
+    "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/bridge-stable-01/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/control-wheat-limited/inputs",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/control-wheat-limited/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/workdir/openWEPP-native-watershed-20261221",
+  "source_bundle": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited",
+  "source_inputs_before": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+  },
+  "copied_inputs_before": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+  },
+  "executables": {
+    "entry": "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/bridge-stable-01/openwepp-cli-hill"
+  },
+  "executable_sha256_before": {
+    "entry": "68f6d69375b48f2fc66baef1070d4d9d8a94e58a1853f37116fc875fa3903e16"
+  },
+  "build_record": "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/bridge-stable-01/build-record.json",
+  "build_record_sha256": "70e6bce4ef66b5242312530c74b89d275acba1aa757bcfba57128270262334c7",
+  "driver_sha256": "097db4c0ef4051a60b9f35ce6d40f14c27d50b22a522fef6856166bec8c5471a",
+  "start_utc": "2026-12-21T18:27:45.368598+00:00",
+  "exit": 0,
+  "wall_seconds": 0.579990059020929,
+  "user_cpu_seconds": 0.48331999999999997,
+  "system_cpu_seconds": 0.08007699999999998,
+  "end_utc": "2026-12-21T18:27:45.948732+00:00",
+  "source_inputs_after": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+  },
+  "copied_original_inputs_after": {
+    "case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33"
+  },
+  "executable_sha256_after": {
+    "entry": "68f6d69375b48f2fc66baef1070d4d9d8a94e58a1853f37116fc875fa3903e16"
+  },
+  "files_after": {
+    "build-record": "70e6bce4ef66b5242312530c74b89d275acba1aa757bcfba57128270262334c7",
+    "inputs/case.run": "271c45d028da75e88449fe7fe8bfaad142b30d743e2175a9599b51db90801ef8",
+    "inputs/input.json": "49c3a06a5e9039b1588eba49a033819ef907fae002e3a7c112014cdca8784d33",
+    "inputs/native-days/2026121801/lane-000/day-1.json": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f",
+    "inputs/native-days/2026121801/lane-000/day-1.manifest.json": "fb31280677e25ba0cb4829bf3b38a730a283be1e771ab49b085d7f2ed0f25014",
+    "inputs/native-days/2026121801/lane-000/day-2.json": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3",
+    "inputs/native-days/2026121801/lane-000/day-2.manifest.json": "8b9a6bf44990a9878ed0bfbe1f42386ee136fcc1b4cf7798cd854a01c12022b4",
+    "output/openwepp_hillslope_run_manifest.json": "cf012df4b0afeaff7329e72a1450ea2f224324910df54fe936e2d0a752888aaa",
+    "started.json": "bec9e575a22965d4b63d708a66ff1d4d956e17b7cc1b3383634f658a313c0ae4",
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "execution_identity_unchanged": true
+}

@@ -1,0 +1,37 @@
+Reviewer: /root/correctness. Original response follows.
+
+Static review: frozen patch e3e70c79…f7203d3d, base a2a4bea2b. No commands were executed beyond read-only inspection.
+
+Findings
+
+1. HIGH — Native HBP inventory is unreachable.
+watershed_supervisor.rs:558 first calls parse_hbp_from_bytes; hbp/mod.rs:420 intentionally rejects HBP1.2 with HBP-E-021. The native-history dispatch at supervisor line587 can therefore never run. Parent's frozen positive execution reproduced this exact failure after successful worker HBP generation.
+
+2. HIGH — INV-ROUTE-023 has no runtime physical binding.
+The receiver profile is admitted in openwepp-cli-watershed.rs:1371, then discarded when the generic resolved runfile is built. No typed impermeable-receiver mode reaches the routing kernel. hourly.rs:156 still assigns channel_loss_m3:0.0 unconditionally. Thus xks/xsm/depr are admission-only data and the implementation still rebrands a constant zero rather than deriving the authorized zero-transmission branch.
+
+3. HIGH — Receiver authentication is not joined end-to-end.
+At openwepp-cli-watershed.rs:1395, the profile's descriptor, dates, area, geometry and source digests are locally checked, but the profile/hash is not retained. At finish_native_watershed_history:626, HBP run_id, descriptor hash, receiver-profile hash, receiver IDs, dates and lane-area sum are not compared with that admitted profile. Profile geometry is likewise not compared with parsed authenticated receiver-source semantics. A self-consistent altered profile/source set can therefore cross the seam without proving the frozen receiver identity.
+
+4. HIGH — Disabled groundwater/baseflow is not enforced.
+The native path enters generic sidecar resolution at openwepp-cli-watershed.rs:1705. resolve_configured_watershed_sidecars:1836 admits configured gwcoeff or silently discovers run_dir/gwcoeff.txt. Profile cbase=0 is not joined to parsed chan.inp. This contradicts INV-ROUTE-023's explicit disabled-groundwater/no-generated-baseflow boundary.
+
+5. HIGH — Two-day publication loses chronology.
+Native days are dispatched in order, but network_frame.rs:720 sets sim_day_index from dispatch-step count, which is1 for both one-channel days, and inherits default calendar fields. finish_native_watershed_history:669 never overwrites them from HBP expected-day identity. Both output rows consequently publish dummy/duplicate day identity.
+
+6. HIGH — Exact positive-zero admission accepts negative zero.
+Comparisons at openwepp-cli-watershed.rs:1403 and1412 use value !=0.0; IEEE -0.0 therefore passes despite INV-ROUTE-023 requiring exact positive zero.
+
+Cleared in this cut
+
+- The generated absolute receiver execution path is converted to a relative HBP context URI at supplied_native_runfile.rs:5121.
+- Parser overflow handling now compares Some(expected) against checked_add(1) at hbp/mod.rs:222. The supplied retained log parser-local-context-06.log reports seven passing focused tests, including ordinal overflow, exponent geometry, long strings and chronology. I did not rerun them.
+- Native dispatch keeps surface and lateral HBP vectors separate until channel intake, then includes each exactly once at hourly.rs:231.
+- Prior interval water/storage state is consumed across days at hourly.rs:283.
+- Committed native outputs are preserved rather than deleted during supervisor normalization.
+
+Residual risk and missing evidence
+
+INV-ROUTE-023 remains a draft invariant row without complete Guard Map, binding exposure, typed runtime surface or derived vectors. Required negatives remain absent for negative zero, groundwater discovery, profile/HBP identity mismatch, altered source semantics, and two-day publication identity. HBP receipt/manifest digest custody, terminal KW vector, composite checkpoint, control refusal, phase-witness negatives and full integration remain open as already recorded.
+
+Verdict: blocked; the current frozen receiver cut is not acceptable for native end-to-end execution.

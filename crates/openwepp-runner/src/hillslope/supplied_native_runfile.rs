@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use openwepp_hillslope_orchestrator::{
     DirectExecutorMode, DirectFrameExecutor, DirectSuppliedNativeV2RestartContext,
@@ -33,12 +33,42 @@ const NATIVE_KEY: &str = "supplied_native_ground_v1";
 const NATIVE_V2_KEY: &str = "supplied_native_ground_v2";
 const NATIVE_V3_KEY: &str = "supplied_native_ground_v3";
 const NATIVE_V4_KEY: &str = "supplied_native_ground_v4";
+const NATIVE_WATERSHED_EROSION_HANDOFF_KEY: &str = "native_watershed_erosion_handoff";
+const NATIVE_WATERSHED_RECEIVER_PROFILE_KEY: &str = "native_watershed_receiver_profile";
 
 struct NativeRunfile {
     run_name: String,
     supplied_pointer: String,
     supplied_path: PathBuf,
     native_daily: PathBuf,
+    watershed_erosion_handoff: Option<PathBuf>,
+    watershed_receiver_profile: Option<PathBuf>,
+    watershed_receiver_profile_uri: Option<String>,
+    native_hbp: Option<PathBuf>,
+}
+
+/// Opt-in source custody only; it deliberately does not widen the closed V4
+/// supplied-native wire document.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeWatershedErosionHandoffV1 {
+    schema: String,
+    version: u8,
+    supplied_v4_sha256: String,
+    hillslope_id: u32,
+    lanes: [NativeWatershedErosionLaneV1; 2],
+    #[serde(skip)]
+    descriptor_path: PathBuf,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeWatershedErosionLaneV1 {
+    binding: supplied_native::Binding,
+    soil_path: String,
+    soil_sha256: String,
+    slope_path: String,
+    slope_sha256: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -137,6 +167,100 @@ struct SuppliedNativeV5CheckpointLane {
     management_sha256: String,
     sidecar_sha256: String,
     native_midnight_bytes: Vec<u8>,
+}
+
+/// Lossless, checkpoint-only Wave-1 carry.  Scientific floats are persisted
+/// as their IEEE bits so the JSON boundary cannot round a committed carry.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeWave1CarryWire {
+    rfcum_bits: u64,
+    daydis_bits: u64,
+    ifrost: u8,
+    rill_width_bits: u64,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuppliedNativeWave1CompositeCheckpoint {
+    schema: String,
+    version: u8,
+    hydraulic_v5: Vec<u8>,
+    hydraulic_v5_sha256: String,
+    carries: [NativeWave1CarryWire; 2],
+    erosion_day: Vec<u8>,
+    erosion_day_sha256: String,
+    hbp_prefix: Vec<u8>,
+    hbp_prefix_sha256: String,
+    created_utc: String,
+    committed: bool,
+    pending_transfer: [(); 0],
+}
+
+/// Private, recoverable custody for the final native transaction.  This is
+/// deliberately not a V5 checkpoint: final publication has no successor
+/// hydraulic state to manufacture.  The bytes are retained exactly so a
+/// later repair can publish only authenticated objects without rerunning a
+/// solver.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuppliedNativeWave1TerminalCapsule {
+    schema: String,
+    version: u8,
+    runfile_sha256: String,
+    supplied_sha256: String,
+    created_utc: String,
+    final_pair: Vec<u8>,
+    final_pair_sha256: String,
+    final_erosion: Vec<u8>,
+    final_erosion_sha256: String,
+    native_hbp: Vec<u8>,
+    native_hbp_sha256: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuppliedNativeWave1TerminalMarker {
+    schema: String,
+    version: u8,
+    capsule_sha256: String,
+}
+
+fn native_wave1_carry_wire(
+    value: openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry,
+) -> NativeWave1CarryWire {
+    NativeWave1CarryWire {
+        rfcum_bits: value.consolidation.rfcum_m.to_bits(),
+        daydis_bits: value.consolidation.daydis.to_bits(),
+        ifrost: value.ifrost.0,
+        rill_width_bits: value.rill_width_m.to_bits(),
+    }
+}
+
+fn native_wave1_carry_from_wire(
+    value: &NativeWave1CarryWire,
+) -> Result<openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry, HillslopeCliError> {
+    let rfcum_m = f64::from_bits(value.rfcum_bits);
+    let daydis = f64::from_bits(value.daydis_bits);
+    let rill_width_m = f64::from_bits(value.rill_width_bits);
+    if !rfcum_m.is_finite()
+        || !daydis.is_finite()
+        || !rill_width_m.is_finite()
+        || rfcum_m < 0.0
+        || daydis < 0.0
+        || rill_width_m < 0.0
+        || value.ifrost > 2
+    {
+        return Err(admission("supplied_native_v4.composite.carry"));
+    }
+    Ok(openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry {
+        consolidation: openwepp_hillslope_orchestrator::DirectErosionConsolidationCarry {
+            rfcum_m,
+            daydis,
+        },
+        ifrost: openwepp_hillslope_orchestrator::ErosionIfrostCarry(value.ifrost),
+        rill_width_m,
+    })
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -285,6 +409,8 @@ enum PublicDaySet {
 #[derive(Default)]
 struct ValidatedPublicOutputsSnapshot {
     files: BTreeMap<PathBuf, ValidatedPublicOutput>,
+    external_files: BTreeMap<PathBuf, ValidatedPublicOutput>,
+    required_auxiliary_files: BTreeMap<PathBuf, ValidatedPublicOutput>,
     auxiliary_paths: BTreeSet<PathBuf>,
 }
 
@@ -363,6 +489,35 @@ fn recheck_validated_public_outputs(
             return Err(admission(field));
         }
     }
+    for (path, expected) in &outputs.external_files {
+        require_regular_public_output(path, field)?;
+        let bytes = read_regular(path).map_err(|_| admission(field))?;
+        require_regular_public_output(path, field)?;
+        if sha256_bytes_hex(&bytes) != expected.digest {
+            return Err(admission(field));
+        }
+    }
+    for (path, expected) in &outputs.required_auxiliary_files {
+        let parent = path.parent().ok_or_else(|| admission(field))?;
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .ok_or_else(|| admission(field))?;
+        // Required auxiliary objects are part of the exact retained public
+        // namespace.  Their digest alone is insufficient: omitting their
+        // names here would make the subsequent directory closure reject the
+        // very capsule/candidate/marker that was authenticated above.
+        expected_names
+            .entry(parent.to_path_buf())
+            .or_default()
+            .insert(name.to_owned());
+        require_regular_public_output(path, field)?;
+        let bytes = read_regular(path).map_err(|_| admission(field))?;
+        require_regular_public_output(path, field)?;
+        if sha256_bytes_hex(&bytes) != expected.digest {
+            return Err(admission(field));
+        }
+    }
     for path in &outputs.auxiliary_paths {
         let parent = path.parent().ok_or_else(|| admission(field))?;
         let name = path
@@ -411,6 +566,66 @@ fn retain_validated_public_output(
     digest: String,
 ) {
     outputs.files.insert(path, ValidatedPublicOutput { digest });
+}
+
+fn retain_validated_external_output(
+    outputs: &mut ValidatedPublicOutputsSnapshot,
+    path: PathBuf,
+    digest: String,
+) {
+    outputs
+        .external_files
+        .insert(path, ValidatedPublicOutput { digest });
+}
+
+fn retain_validated_auxiliary_output(
+    outputs: &mut ValidatedPublicOutputsSnapshot,
+    path: PathBuf,
+    field: &'static str,
+) -> Result<(), HillslopeCliError> {
+    let (_, snapshot) = capture_public_output(&path, field)?;
+    outputs.required_auxiliary_files.insert(path, snapshot);
+    Ok(())
+}
+
+/// A terminal repair may only fill an absent object.  Existing public names
+/// are authenticated before *any* repair write, including a marker name.
+fn preflight_exact_terminal_target(
+    path: &Path,
+    expected: &[u8],
+    field: &'static str,
+) -> Result<bool, HillslopeCliError> {
+    match fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.file_type().is_file() => {
+            let actual = read_regular(path).map_err(|_| admission(field))?;
+            if actual != expected {
+                return Err(admission(field));
+            }
+            Ok(true)
+        }
+        Ok(_) => Err(admission(field)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(_) => Err(admission(field)),
+    }
+}
+
+fn create_missing_terminal_target(
+    path: &Path,
+    expected: &[u8],
+    field: &'static str,
+) -> Result<(), HillslopeCliError> {
+    if !preflight_exact_terminal_target(path, expected, field)? {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|_| admission(field))?;
+        }
+        match atomic_create_only(path, expected).map_err(|_| admission(field))? {
+            AtomicCreateOnly::Created => {}
+            AtomicCreateOnly::AlreadyExists
+                if preflight_exact_terminal_target(path, expected, field)? => {}
+            AtomicCreateOnly::AlreadyExists => return Err(admission(field)),
+        }
+    }
+    Ok(())
 }
 
 fn retain_existing_auxiliary_path(
@@ -3175,6 +3390,53 @@ fn execute_v4_connected(
     }
     let run_digest = sha256_bytes_hex(runfile_bytes);
     let supplied_digest = sha256_bytes_hex(supplied_bytes);
+    let native_receiver_profile_sha256 = config
+        .watershed_receiver_profile
+        .as_ref()
+        .map(|path| {
+            sha256_file_hex(path)
+                .map_err(|_| admission("supplied_native_v4.native_hbp.receiver_profile"))
+        })
+        .transpose()?;
+    if let Some(path) = &config.native_hbp
+        && path.extension().and_then(|extension| extension.to_str()) != Some("hbp")
+    {
+        return Err(admission("supplied_native_v4.native_hbp.output"));
+    }
+    let _ = native_receiver_profile_sha256;
+    let watershed_erosion_handoff = config
+        .watershed_erosion_handoff
+        .as_deref()
+        .map(|path| admit_native_watershed_erosion_handoff(path, &supplied_digest, &input))
+        .transpose()?;
+    let watershed_wave1_lanes = watershed_erosion_handoff
+        .as_ref()
+        .map(|handoff| native_watershed_wave1_seeds(request, handoff, &input))
+        .transpose()?;
+    if let Some(lanes) = &watershed_wave1_lanes {
+        if lanes[0].seed.field_width_m != lanes[1].seed.field_width_m {
+            return Err(admission(
+                "supplied_native_v4.watershed_erosion_handoff.equal_width",
+            ));
+        }
+    }
+    let mut watershed_erosion_carries = match watershed_wave1_lanes.as_ref() {
+        Some(lanes) => Some([
+            openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry::seed_with_initial_state(
+                lanes[0].initial_rfcum_m,
+                lanes[0].initial_daydis,
+                lanes[0].initial_rill_width_m,
+            )
+            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?,
+            openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry::seed_with_initial_state(
+                lanes[1].initial_rfcum_m,
+                lanes[1].initial_daydis,
+                lanes[1].initial_rill_width_m,
+            )
+            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?,
+        ]),
+        None => None,
+    };
     let final_manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
         request
             .output_dir
@@ -3191,6 +3453,283 @@ fn execute_v4_connected(
         path: pair_dir.clone(),
         source,
     })?;
+    let erosion_dir = pair_dir
+        .parent()
+        .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.result"))?
+        .join("native-wave1-erosion");
+    // Composite custody never shares the public pair-discovery directory:
+    // only authenticated complete HBP reaches a watershed consumer.
+    let composite_dir = pair_dir
+        .parent()
+        .ok_or_else(|| admission("supplied_native_v4.composite.namespace"))?
+        .join("native-wave1-composite");
+    let capsule_path = composite_dir.join("final-native-capsule.json");
+    let capsule_present = match fs::symlink_metadata(&capsule_path) {
+        Ok(metadata) if metadata.file_type().is_file() => true,
+        Ok(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
+    };
+    if !capsule_present && resume.is_none() && watershed_wave1_lanes.is_some() {
+        let final_day = input.lanes[0]
+            .days
+            .last()
+            .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+        let mut terminal_artifacts = vec![
+            composite_dir.join("final-native-hbp.stage"),
+            composite_dir.join("final-native-capsule.marker.json"),
+            erosion_dir.join(format!("day-{}.json", final_day.identity.day_interval_id)),
+        ];
+        if let Some(hbp) = config.native_hbp.as_ref() {
+            terminal_artifacts.push(hbp.clone());
+        }
+        if terminal_artifacts.iter().any(|path| {
+            !matches!(
+                fs::symlink_metadata(path),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound
+            )
+        }) {
+            return Err(admission("supplied_native_v4.composite.final_retry"));
+        }
+    }
+    // The creation receipt is a committed provenance value, not a final-HBP
+    // decoration. Allocate it before any prefix checkpoint so a resume/retry
+    // cannot relabel the same generation with a fresh clock value.
+    let native_hbp_created_utc = if capsule_present {
+        let capsule: SuppliedNativeWave1TerminalCapsule = serde_json::from_slice(
+            &read_regular(&capsule_path)
+                .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?,
+        )
+        .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+        Some(capsule.created_utc)
+    } else if let Some(path) = &config.native_hbp {
+        let creation_path = path.with_extension("hbp.creation-utc");
+        if let Some(parent) = creation_path.parent() {
+            fs::create_dir_all(parent).map_err(|source| {
+                HillslopeCliError::OutputDirectoryCreate {
+                    path: parent.to_path_buf(),
+                    source,
+                }
+            })?;
+        }
+        let clock_utc =
+            utc_now_rfc3339().map_err(|_| admission("supplied_native_v4.native_hbp.creation"))?;
+        let created_once = clock_utc
+            .split_once('.')
+            .map_or(clock_utc.clone(), |(seconds, _)| format!("{seconds}Z"));
+        let bytes = match atomic_create_only(&creation_path, created_once.as_bytes())
+            .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+        {
+            AtomicCreateOnly::Created | AtomicCreateOnly::AlreadyExists => {
+                read_regular(&creation_path)
+                    .map_err(|_| admission("supplied_native_v4.native_hbp.creation"))?
+            }
+        };
+        Some(
+            String::from_utf8(bytes)
+                .map_err(|_| admission("supplied_native_v4.native_hbp.creation"))?,
+        )
+    } else {
+        None
+    };
+    if resume.is_none() && watershed_wave1_lanes.is_some() {
+        if capsule_present {
+            let capsule_bytes = read_regular(&capsule_path)
+                .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+            let capsule: SuppliedNativeWave1TerminalCapsule =
+                serde_json::from_slice(&capsule_bytes)
+                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+            let hbp = config
+                .native_hbp
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+            if capsule.schema != "openwepp.supplied-native-wave1-terminal-capsule"
+                || capsule.version != 1
+                || capsule.runfile_sha256 != run_digest
+                || capsule.supplied_sha256 != supplied_digest
+                || capsule.final_pair_sha256 != sha256_bytes_hex(&capsule.final_pair)
+                || capsule.final_erosion_sha256 != sha256_bytes_hex(&capsule.final_erosion)
+                || capsule.native_hbp_sha256 != sha256_bytes_hex(&capsule.native_hbp)
+            {
+                return Err(admission("supplied_native_v4.composite.final_retry"));
+            }
+            let history =
+                openwepp_input_contract::parsers::hbp::parse_native_hbp_history_from_bytes(
+                    &capsule.native_hbp,
+                    hbp,
+                    openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+                )
+                .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+            if history.days.len() != input.lanes[0].days.len() {
+                return Err(admission("supplied_native_v4.composite.final_retry"));
+            }
+            // Authenticate the live source and complete receiver context
+            // before even considering a create-only repair.
+            recheck_snapshot(
+                runfile_path,
+                &run_digest,
+                &config.supplied_path,
+                &supplied_digest,
+                "supplied_native_v4.binding_snapshot",
+            )?;
+            let handoff = watershed_erosion_handoff
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+            let receiver = config
+                .watershed_receiver_profile
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+            let receiver_sha = native_receiver_profile_sha256
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+            let created = native_hbp_created_utc
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+            if serde_json::to_string(&history.context).ok()
+                != native_hbp_context(
+                    &input,
+                    handoff,
+                    receiver,
+                    config
+                        .watershed_receiver_profile_uri
+                        .as_deref()
+                        .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?,
+                    receiver_sha,
+                    &run_digest,
+                    &supplied_digest,
+                    created,
+                )
+                .ok()
+            {
+                return Err(admission("supplied_native_v4.composite.final_retry"));
+            }
+            let final_day = input.lanes[0]
+                .days
+                .last()
+                .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+            let pair = pair_dir.join(format!("day-{}.json", final_day.identity.day_interval_id));
+            let erosion =
+                erosion_dir.join(format!("day-{}.json", final_day.identity.day_interval_id));
+            let marker = composite_dir.join("final-native-capsule.marker.json");
+            let candidate = composite_dir.join("final-native-hbp.stage");
+            let creation = hbp.with_extension("hbp.creation-utc");
+            let marker_bytes = serde_json::to_vec(&SuppliedNativeWave1TerminalMarker {
+                schema: "openwepp.supplied-native-wave1-terminal-marker".into(),
+                version: 1,
+                capsule_sha256: sha256_bytes_hex(&capsule_bytes),
+            })
+            .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+            let pair_exists = preflight_exact_terminal_target(
+                &pair,
+                &capsule.final_pair,
+                "supplied_native_v4.composite.final_retry",
+            )?;
+            let erosion_exists = preflight_exact_terminal_target(
+                &erosion,
+                &capsule.final_erosion,
+                "supplied_native_v4.composite.final_retry",
+            )?;
+            let hbp_exists = preflight_exact_terminal_target(
+                hbp,
+                &capsule.native_hbp,
+                "supplied_native_v4.composite.final_retry",
+            )?;
+            let candidate_exists = preflight_exact_terminal_target(
+                &candidate,
+                &capsule.native_hbp,
+                "supplied_native_v4.composite.final_retry",
+            )?;
+            let creation_exists = preflight_exact_terminal_target(
+                &creation,
+                created.as_bytes(),
+                "supplied_native_v4.composite.final_retry",
+            )?;
+            let marker_exists = preflight_exact_terminal_target(
+                &marker,
+                &marker_bytes,
+                "supplied_native_v4.composite.final_retry",
+            )?;
+            if marker_exists
+                && (!pair_exists
+                    || !erosion_exists
+                    || !hbp_exists
+                    || !candidate_exists
+                    || !creation_exists)
+            {
+                return Err(admission("supplied_native_v4.composite.final_marker"));
+            }
+            let mut prior = Vec::new();
+            for (index, day) in input.lanes[0].days.iter().enumerate() {
+                let pair_bytes = if index + 1 == input.lanes[0].days.len() {
+                    capsule.final_pair.clone()
+                } else {
+                    read_regular(
+                        &pair_dir.join(format!("day-{}.json", day.identity.day_interval_id)),
+                    )
+                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?
+                };
+                validate_v4_connected_pair_wire(&pair_bytes, &input, index, &prior)?;
+                let erosion_bytes = if index + 1 == input.lanes[0].days.len() {
+                    capsule.final_erosion.clone()
+                } else {
+                    read_regular(
+                        &erosion_dir.join(format!("day-{}.json", day.identity.day_interval_id)),
+                    )
+                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?
+                };
+                if history.days[index].native_pair_sha256
+                    != sha256_bytes_from_hex(&sha256_bytes_hex(&pair_bytes))?
+                    || history.days[index].erosion_day_sha256
+                        != sha256_bytes_from_hex(&sha256_bytes_hex(&erosion_bytes))?
+                {
+                    return Err(admission("supplied_native_v4.composite.final_retry"));
+                }
+                prior.push(pair_bytes);
+            }
+            if !creation_exists {
+                create_missing_terminal_target(
+                    &creation,
+                    created.as_bytes(),
+                    "supplied_native_v4.composite.final_retry",
+                )?;
+            }
+            if !candidate_exists {
+                create_missing_terminal_target(
+                    &candidate,
+                    &capsule.native_hbp,
+                    "supplied_native_v4.composite.final_retry",
+                )?;
+            }
+            if !pair_exists {
+                create_missing_terminal_target(
+                    &pair,
+                    &capsule.final_pair,
+                    "supplied_native_v4.composite.final_retry",
+                )?;
+            }
+            if !erosion_exists {
+                create_missing_terminal_target(
+                    &erosion,
+                    &capsule.final_erosion,
+                    "supplied_native_v4.composite.final_retry",
+                )?;
+            }
+            if !hbp_exists {
+                create_missing_terminal_target(
+                    hbp,
+                    &capsule.native_hbp,
+                    "supplied_native_v4.composite.final_retry",
+                )?;
+            }
+            if !marker_exists {
+                create_missing_terminal_target(
+                    &marker,
+                    &marker_bytes,
+                    "supplied_native_v4.composite.final_retry",
+                )?;
+            }
+        }
+    }
     // An ordinary retry after final-run-manifest failure consumes only the
     // public connected pairs.  It must not construct/restore a checkpoint or
     // dispatch either day's solver.
@@ -3278,6 +3817,167 @@ fn execute_v4_connected(
                 prior.push(bytes);
                 outputs.files.insert(path, snapshot);
             }
+            if watershed_wave1_lanes.is_some() {
+                let hbp_path = config
+                    .native_hbp
+                    .as_ref()
+                    .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+                let candidate = composite_dir.join("final-native-hbp.stage");
+                let candidate_bytes = read_regular(&candidate)
+                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+                let history =
+                    openwepp_input_contract::parsers::hbp::parse_native_hbp_history_from_bytes(
+                        &candidate_bytes,
+                        hbp_path,
+                        openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+                    )
+                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+                let handoff = watershed_erosion_handoff
+                    .as_ref()
+                    .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+                let receiver = config
+                    .watershed_receiver_profile
+                    .as_ref()
+                    .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+                let receiver_sha = native_receiver_profile_sha256
+                    .as_ref()
+                    .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+                let created = native_hbp_created_utc
+                    .as_ref()
+                    .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?;
+                if history.days.len() != prior.len()
+                    || serde_json::to_string(&history.context).ok()
+                        != native_hbp_context(
+                            &input,
+                            handoff,
+                            receiver,
+                            config
+                                .watershed_receiver_profile_uri
+                                .as_deref()
+                                .ok_or_else(|| {
+                                    admission("supplied_native_v4.composite.final_retry")
+                                })?,
+                            receiver_sha,
+                            &run_digest,
+                            &supplied_digest,
+                            created,
+                        )
+                        .ok()
+                {
+                    return Err(admission("supplied_native_v4.composite.final_retry"));
+                }
+                for (index, day) in history.days.iter().enumerate() {
+                    let erosion = erosion_dir.join(format!(
+                        "day-{}.json",
+                        input.lanes[0].days[index].identity.day_interval_id
+                    ));
+                    if day.native_pair_sha256
+                        != sha256_bytes_from_hex(&sha256_bytes_hex(&prior[index]))?
+                        || day.erosion_day_sha256
+                            != sha256_bytes_from_hex(&sha256_file_hex(&erosion).map_err(|_| {
+                                admission("supplied_native_v4.composite.final_retry")
+                            })?)?
+                    {
+                        return Err(admission("supplied_native_v4.composite.final_retry"));
+                    }
+                }
+                match atomic_create_only(hbp_path, &candidate_bytes)
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+                {
+                    AtomicCreateOnly::Created => {}
+                    AtomicCreateOnly::AlreadyExists
+                        if read_regular(hbp_path).map_err(|_| {
+                            admission("supplied_native_v4.composite.final_retry")
+                        })? == candidate_bytes => {}
+                    AtomicCreateOnly::AlreadyExists => {
+                        return Err(admission("supplied_native_v4.composite.final_retry"));
+                    }
+                }
+                retain_validated_external_output(
+                    &mut outputs,
+                    hbp_path.clone(),
+                    sha256_bytes_hex(&candidate_bytes),
+                );
+                retain_validated_auxiliary_output(
+                    &mut outputs,
+                    candidate,
+                    "supplied_native_v4.composite.final_retry",
+                )?;
+                let capsule_path = composite_dir.join("final-native-capsule.json");
+                let capsule_bytes = read_regular(&capsule_path)
+                    .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+                let capsule: SuppliedNativeWave1TerminalCapsule =
+                    serde_json::from_slice(&capsule_bytes)
+                        .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+                if capsule.schema != "openwepp.supplied-native-wave1-terminal-capsule"
+                    || capsule.version != 1
+                    || capsule.runfile_sha256 != run_digest
+                    || capsule.supplied_sha256 != supplied_digest
+                    || capsule.native_hbp != candidate_bytes
+                    || capsule.native_hbp_sha256 != sha256_bytes_hex(&candidate_bytes)
+                    || capsule.final_pair
+                        != *prior
+                            .last()
+                            .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?
+                    || capsule.final_erosion_sha256 != sha256_bytes_hex(&capsule.final_erosion)
+                {
+                    return Err(admission("supplied_native_v4.composite.final_retry"));
+                }
+                let marker_path = composite_dir.join("final-native-capsule.marker.json");
+                let marker_bytes = serde_json::to_vec(&SuppliedNativeWave1TerminalMarker {
+                    schema: "openwepp.supplied-native-wave1-terminal-marker".into(),
+                    version: 1,
+                    capsule_sha256: sha256_bytes_hex(&capsule_bytes),
+                })
+                .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
+                // This is deliberately last: every visible final target was
+                // preflighted and validated above, so a markerless capsule is
+                // recoverable without reconstructing a terminal V5 state.
+                match atomic_create_only(&marker_path, &marker_bytes)
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+                {
+                    AtomicCreateOnly::Created => {}
+                    AtomicCreateOnly::AlreadyExists
+                        if read_regular(&marker_path).map_err(|_| {
+                            admission("supplied_native_v4.composite.final_retry")
+                        })? == marker_bytes => {}
+                    AtomicCreateOnly::AlreadyExists => {
+                        return Err(admission("supplied_native_v4.composite.final_retry"));
+                    }
+                }
+                retain_validated_auxiliary_output(
+                    &mut outputs,
+                    capsule_path,
+                    "supplied_native_v4.composite.final_retry",
+                )?;
+                retain_validated_auxiliary_output(
+                    &mut outputs,
+                    marker_path,
+                    "supplied_native_v4.composite.final_retry",
+                )?;
+                let expected = input.lanes[0]
+                    .days
+                    .iter()
+                    .take(input.lanes[0].days.len().saturating_sub(1));
+                for day in expected {
+                    let checkpoint = composite_dir
+                        .join(format!("day-{}.restart.json", day.identity.day_interval_id));
+                    for path in [
+                        checkpoint.clone(),
+                        checkpoint.with_extension("envelope.json"),
+                        checkpoint.with_extension("sink.stage"),
+                        checkpoint.with_extension("manifest.stage"),
+                        checkpoint.with_extension("transaction.json"),
+                        checkpoint.with_extension("marker.json"),
+                    ] {
+                        retain_validated_auxiliary_output(
+                            &mut outputs,
+                            path,
+                            "supplied_native_v4.composite.final_retry",
+                        )?;
+                    }
+                }
+            }
             if names == names_with_restart {
                 let envelope: SuppliedNativeRestartEnvelope = serde_json::from_slice(
                     &read_regular(&restart_path.with_extension("envelope.json"))
@@ -3355,11 +4055,19 @@ fn execute_v4_connected(
                     restart_path.with_extension("transaction.json"),
                     restart_path.with_extension("marker.json"),
                 ] {
-                    retain_existing_auxiliary_path(
-                        &mut outputs,
-                        path,
-                        "supplied_native_v4.restart_auxiliary",
-                    )?;
+                    if watershed_wave1_lanes.is_some() {
+                        retain_validated_auxiliary_output(
+                            &mut outputs,
+                            path,
+                            "supplied_native_v4.restart_auxiliary",
+                        )?;
+                    } else {
+                        retain_existing_auxiliary_path(
+                            &mut outputs,
+                            path,
+                            "supplied_native_v4.restart_auxiliary",
+                        )?;
+                    }
                 }
             }
             recheck_snapshot(
@@ -3369,7 +4077,24 @@ fn execute_v4_connected(
                 &supplied_digest,
                 "supplied_native_v4.binding_snapshot",
             )?;
-            let output_checksums = final_manifest_outputs(Some(&outputs), "supplied_native_v4")?;
+            let mut output_checksums =
+                final_manifest_outputs(Some(&outputs), "supplied_native_v4")?;
+            if let Some(path) = config.native_hbp.as_ref() {
+                output_checksums.insert(
+                    "native_hbp".into(),
+                    sha256_file_hex(path)
+                        .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?,
+                );
+                for day in &input.lanes[0].days {
+                    let erosion =
+                        erosion_dir.join(format!("day-{}.json", day.identity.day_interval_id));
+                    output_checksums.insert(
+                        format!("native_erosion_day_{}", day.identity.day_interval_id),
+                        sha256_file_hex(&erosion)
+                            .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?,
+                    );
+                }
+            }
             write_final_manifest_common(
                 &final_manifest_path,
                 request,
@@ -3388,7 +4113,7 @@ fn execute_v4_connected(
                 .map(|day| pair_dir.join(format!("day-{}.json", day.identity.day_interval_id)))
                 .collect();
             return Ok(Some(HillslopeRunReport {
-                output_pass: PathBuf::new(),
+                output_pass: config.native_hbp.clone().unwrap_or_default(),
                 output_loss: PathBuf::new(),
                 optional_outputs,
                 manifest_path: final_manifest_path,
@@ -3407,6 +4132,7 @@ fn execute_v4_connected(
     let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
     let mut outputs = ValidatedPublicOutputsSnapshot::default();
     let mut start_index = 0;
+    let mut restored_hbp_prefix = Vec::new();
     if let Some((resume_path, digest)) = resume {
         let paths = RestartPaths {
             envelope: resume_path.with_extension("envelope.json"),
@@ -3450,8 +4176,166 @@ fn execute_v4_connected(
         {
             return Err(admission("supplied_native_v4.restart_digest"));
         }
-        let checkpoint: SuppliedNativeV5Checkpoint = serde_json::from_slice(&raw)
+        let composite = serde_json::from_slice::<SuppliedNativeWave1CompositeCheckpoint>(&raw).ok();
+        if watershed_wave1_lanes.is_some() && composite.is_none() {
+            // A native-Wave1 run may never silently fall through to the old
+            // hydraulic-only V5 wrapper: that would discard sediment carry.
+            return Err(admission("supplied_native_v4.composite.custody"));
+        }
+        if let Some(composite) = composite.as_ref() {
+            if composite.schema != "openwepp.supplied-native-wave1-composite"
+                || composite.version != 1
+                || !composite.committed
+                || !composite.pending_transfer.is_empty()
+                || sha256_bytes_hex(&composite.hydraulic_v5) != composite.hydraulic_v5_sha256
+                || sha256_bytes_hex(&composite.erosion_day) != composite.erosion_day_sha256
+                || sha256_bytes_hex(&composite.hbp_prefix) != composite.hbp_prefix_sha256
+                || native_hbp_created_utc.as_ref() != Some(&composite.created_utc)
+            {
+                return Err(admission("supplied_native_v4.composite.custody"));
+            }
+            let hbp_path = config
+                .native_hbp
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.custody"))?;
+            let prefix = openwepp_input_contract::parsers::hbp::parse_native_hbp_prefix_from_bytes(
+                &composite.hbp_prefix,
+                hbp_path,
+                openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+            )
+            .map_err(|_| admission("supplied_native_v4.composite.custody"))?;
+            let prefix_committed_index = input.lanes[0]
+                .days
+                .iter()
+                .position(|candidate| {
+                    prefix.days().last().is_some_and(|day| {
+                        let identity = &candidate.identity;
+                        day.expected_day.upper.day_ordinal == identity.day_ordinal
+                            && day.expected_day.upper.day_interval_id == identity.day_interval_id
+                            && day.expected_day.upper.utc_date == identity.utc_date
+                            && day.expected_day.upper.start_epoch_s == identity.start_epoch_s
+                            && day.expected_day.upper.end_epoch_s == identity.end_epoch_s
+                    })
+                })
+                .ok_or_else(|| admission("supplied_native_v4.composite.custody"))?;
+            if prefix.days().len() != prefix_committed_index + 1 {
+                return Err(admission("supplied_native_v4.composite.custody"));
+            }
+            let handoff = watershed_erosion_handoff
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.custody"))?;
+            let receiver = config
+                .watershed_receiver_profile
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.custody"))?;
+            let receiver_sha = native_receiver_profile_sha256
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.custody"))?;
+            if prefix.canonical_context()
+                != native_hbp_context(
+                    &input,
+                    handoff,
+                    receiver,
+                    config
+                        .watershed_receiver_profile_uri
+                        .as_deref()
+                        .ok_or_else(|| admission("supplied_native_v4.composite.custody"))?,
+                    receiver_sha,
+                    &run_digest,
+                    &supplied_digest,
+                    &composite.created_utc,
+                )?
+            {
+                return Err(admission("supplied_native_v4.composite.source"));
+            }
+            let last = prefix
+                .days()
+                .last()
+                .ok_or_else(|| admission("supplied_native_v4.composite.custody"))?;
+            if last.erosion_day_sha256 != sha256_bytes_from_hex(&composite.erosion_day_sha256)?
+                || read_regular(&erosion_dir.join(format!(
+                    "day-{}.json",
+                    last.expected_day.upper.day_interval_id
+                )))
+                .map_err(|_| admission("supplied_native_v4.composite.erosion"))?
+                    != composite.erosion_day
+            {
+                return Err(admission("supplied_native_v4.composite.erosion"));
+            }
+            for (index, carry) in composite.carries.iter().enumerate() {
+                if carry.rfcum_bits != last.state.rfcum_m[index].to_bits()
+                    || carry.daydis_bits != last.state.daydis_day[index].to_bits()
+                    || carry.rill_width_bits != last.state.rill_width_m[index].to_bits()
+                    || carry.ifrost != last.state.ifrost[index] as u8
+                {
+                    return Err(admission("supplied_native_v4.composite.carry"));
+                }
+            }
+            restored_hbp_prefix = prefix
+                .days()
+                .iter()
+                .map(native_hbp_day_from_validated)
+                .collect::<Result<Vec<_>, _>>()?;
+            let carries = composite
+                .carries
+                .each_ref()
+                .map(native_wave1_carry_from_wire)
+                .into_iter()
+                .collect::<Result<Vec<_>, _>>()?;
+            watershed_erosion_carries = Some(
+                carries
+                    .try_into()
+                    .map_err(|_| admission("supplied_native_v4.composite.carry"))?,
+            );
+        }
+        let hydraulic_raw = composite
+            .as_ref()
+            .map_or(raw.as_slice(), |value| value.hydraulic_v5.as_slice());
+        let checkpoint: SuppliedNativeV5Checkpoint = serde_json::from_slice(hydraulic_raw)
             .map_err(|_| admission("supplied_native_v4.restart_wrapper"))?;
+        let committed_index = input.lanes[0]
+            .days
+            .iter()
+            .position(|day| day.identity == checkpoint.committed_day)
+            .ok_or_else(|| admission("supplied_native_v4.restart_custody"))?;
+        if watershed_wave1_lanes.is_some() {
+            if restored_hbp_prefix.len() != committed_index + 1 {
+                return Err(admission("supplied_native_v4.composite.custody"));
+            }
+            let mut prior_pairs = Vec::new();
+            for (index, day) in restored_hbp_prefix.iter().enumerate() {
+                let interval = input.lanes[0].days[index].identity.day_interval_id;
+                let pair_path = pair_dir.join(format!("day-{interval}.json"));
+                let pair = read_regular(&pair_path)
+                    .map_err(|_| admission("supplied_native_v4.composite.custody"))?;
+                validate_v4_connected_pair_wire(&pair, &input, index, &prior_pairs)?;
+                let erosion = erosion_dir.join(format!("day-{interval}.json"));
+                if day.native_pair_sha256 != sha256_bytes_from_hex(&sha256_bytes_hex(&pair))?
+                    || day.erosion_day_sha256
+                        != sha256_bytes_from_hex(
+                            &sha256_file_hex(&erosion)
+                                .map_err(|_| admission("supplied_native_v4.composite.erosion"))?,
+                        )?
+                {
+                    return Err(admission("supplied_native_v4.composite.custody"));
+                }
+                retain_validated_public_output(&mut outputs, pair_path, sha256_bytes_hex(&pair));
+                retain_validated_external_output(
+                    &mut outputs,
+                    erosion.clone(),
+                    sha256_file_hex(&erosion)
+                        .map_err(|_| admission("supplied_native_v4.composite.erosion"))?,
+                );
+                prior_pairs.push(pair);
+            }
+            let committed_digest = sha256_bytes_from_hex(&checkpoint.committed_pair_sha256)?;
+            if restored_hbp_prefix
+                .last()
+                .is_none_or(|day| day.native_pair_sha256 != committed_digest)
+            {
+                return Err(admission("supplied_native_v4.composite.custody"));
+            }
+        }
         if checkpoint.schema != "openwepp.supplied-native-ground.checkpoint"
             || checkpoint.version != 5
             || !checkpoint.committed
@@ -3459,7 +4343,6 @@ fn execute_v4_connected(
             || checkpoint.runfile_sha256 != run_digest
             || checkpoint.supplied_json_sha256 != supplied_digest
             || checkpoint.topology != input.topology
-            || checkpoint.committed_day != input.lanes[0].days[0].identity
             || sha256_bytes_hex(&checkpoint.committed_pair) != checkpoint.committed_pair_sha256
         {
             return Err(admission("supplied_native_v4.restart_custody"));
@@ -3485,7 +4368,21 @@ fn execute_v4_connected(
         {
             return Err(admission("supplied_native_v4.restart_custody"));
         }
-        validate_v4_connected_pair_wire(&checkpoint.committed_pair, &input, 0, &[])?;
+        let authenticated_prior = (0..committed_index)
+            .map(|index| {
+                read_regular(&pair_dir.join(format!(
+                    "day-{}.json",
+                    input.lanes[0].days[index].identity.day_interval_id
+                )))
+                .map_err(|_| admission("supplied_native_v4.restart_custody"))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        validate_v4_connected_pair_wire(
+            &checkpoint.committed_pair,
+            &input,
+            committed_index,
+            &authenticated_prior,
+        )?;
         for lane in 0..2 {
             let saved = &checkpoint.lanes[lane];
             if serde_json::to_vec(&saved.binding)
@@ -3497,7 +4394,10 @@ fn execute_v4_connected(
                     != serde_json::to_vec(&input.lanes[lane].hydraulics)
                         .map_err(|_| admission("supplied_native_v4.restart_custody"))?
                 || saved.management_sha256 != input.lanes[lane].vegetated.management_sha256
-                || saved.sidecar_sha256 != input.lanes[lane].days[0].pmet_atmosphere.sidecar_sha256
+                || saved.sidecar_sha256
+                    != input.lanes[lane].days[committed_index]
+                        .pmet_atmosphere
+                        .sidecar_sha256
             {
                 return Err(admission("supplied_native_v4.restart_custody"));
             }
@@ -3529,12 +4429,14 @@ fn execute_v4_connected(
                 runfile_sha256: run_digest.clone(),
                 supplied_sha256: supplied_digest.clone(),
                 management_sha256: input.lanes[lane].vegetated.management_sha256.clone(),
-                sidecar_sha256: input.lanes[lane].days[0]
+                sidecar_sha256: input.lanes[lane].days[committed_index]
                     .pmet_atmosphere
                     .sidecar_sha256
                     .clone(),
-                committed_day_ordinal: 0,
-                committed_day_interval_id: input.lanes[lane].days[0].identity.day_interval_id,
+                committed_day_ordinal: checkpoint.committed_day.day_ordinal,
+                committed_day_interval_id: input.lanes[lane].days[committed_index]
+                    .identity
+                    .day_interval_id,
                 committed_sink_sha256: sha256_bytes_hex(&body),
                 committed_day_manifest_sha256: checkpoint.committed_pair_sha256.clone(),
             };
@@ -3548,12 +4450,12 @@ fn execute_v4_connected(
                 &sha256_bytes_hex(&body),
             )
             .map_err(|_| admission("supplied_native_v4.restart_custody"))?;
-            let expected_supplied_receipt_ids = input.lanes[lane].days[0]
+            let expected_supplied_receipt_ids = input.lanes[lane].days[committed_index]
                 .rain_receipts
                 .iter()
                 .map(|receipt| receipt.receipt_id.clone())
                 .collect::<BTreeSet<_>>();
-            let expected_precipitation_m = input.lanes[lane].days[0]
+            let expected_precipitation_m = input.lanes[lane].days[committed_index]
                 .rain_receipts
                 .iter()
                 .map(|receipt| receipt.mass_kg_m2)
@@ -3574,7 +4476,12 @@ fn execute_v4_connected(
                         expected_v5: &expected_v5,
                         expected_supplied_receipt_ids: &expected_supplied_receipt_ids,
                         expected_precipitation_m,
-                        next_day_date: &input.lanes[lane].days[1].identity.utc_date,
+                        next_day_date: &input.lanes[lane]
+                            .days
+                            .get(committed_index + 1)
+                            .ok_or_else(|| admission("supplied_native_v4.restart_custody"))?
+                            .identity
+                            .utc_date,
                         residue_seed,
                     },
                 )
@@ -3632,14 +4539,36 @@ fn execute_v4_connected(
             paths.transaction,
             paths.marker,
         ] {
-            retain_existing_auxiliary_path(
-                &mut outputs,
-                path,
-                "supplied_native_v4.restart_auxiliary",
-            )?;
+            if watershed_wave1_lanes.is_some() {
+                retain_validated_auxiliary_output(
+                    &mut outputs,
+                    path,
+                    "supplied_native_v4.restart_auxiliary",
+                )?;
+            } else {
+                retain_existing_auxiliary_path(
+                    &mut outputs,
+                    path,
+                    "supplied_native_v4.restart_auxiliary",
+                )?;
+            }
         }
-        start_index = 1;
+        start_index = committed_index
+            .checked_add(1)
+            .ok_or_else(|| admission("supplied_native_v4.restart_custody"))?;
     }
+    if watershed_wave1_lanes.is_some() {
+        fs::create_dir_all(&erosion_dir).map_err(|source| HillslopeCliError::Io {
+            path: erosion_dir.clone(),
+            source,
+        })?;
+    }
+    let mut native_hbp_days = restored_hbp_prefix;
+    // The terminal HBP is constructed and strictly read back while the final
+    // pair is still private.  Keep those exact staged bytes through the
+    // remainder of this invocation: rebuilding after publication would make
+    // the candidate and the public object two independently-derived claims.
+    let mut final_native_hbp_candidate = None;
     for day_index in start_index..input.lanes[0].days.len() {
         recheck_snapshot(
             runfile_path,
@@ -3652,6 +4581,29 @@ fn execute_v4_connected(
             &executor, &mut frame, &surfaces, &input, day_index,
         )
         .map_err(convert)?;
+        let erosion_day = if let (Some(lanes), Some(carries)) = (
+            watershed_wave1_lanes.as_ref(),
+            watershed_erosion_carries.as_mut(),
+        ) {
+            let erosion_day = execute_native_watershed_wave1_day(
+                lanes, carries, &upper, &lower, &input, day_index,
+            )?;
+            if erosion_day.upper.len() != 24
+                || erosion_day.lower.len() != 24
+                || !erosion_day.carries.iter().all(|carry| {
+                    carry.consolidation.rfcum_m.is_finite()
+                        && carry.consolidation.daydis.is_finite()
+                        && carry.rill_width_m.is_finite()
+                })
+            {
+                return Err(admission(
+                    "supplied_native_v4.watershed_erosion_handoff.result",
+                ));
+            }
+            Some(erosion_day)
+        } else {
+            None
+        };
         #[cfg(test)]
         test_observe_solver_invocation(day_index);
         let upper_body_bytes = openwepp_hillslope_output::native_daily_sink::render_native_connected_vegetated_lane_body(&upper)
@@ -3664,6 +4616,21 @@ fn execute_v4_connected(
         let lower_body: serde_json::Value =
             super::supplied_native_publication::duplicate_free_json(&lower_body_bytes)
                 .map_err(|_| admission("supplied_native_v4.lower_body"))?;
+        let erosion_bytes = erosion_day
+            .as_ref()
+            .map(|day| {
+                render_native_watershed_wave1_day(
+                    day,
+                    watershed_wave1_lanes
+                        .as_ref()
+                        .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?,
+                    &input,
+                    day_index,
+                    &run_digest,
+                    &supplied_digest,
+                )
+            })
+            .transpose()?;
         let identity = &input.lanes[0].days[day_index].identity;
         let wire = serde_json::json!({
             "schema": "openwepp-native-connected-day-pair-v1",
@@ -3692,6 +4659,22 @@ fn execute_v4_connected(
         validate_v4_pair_numeric_values(&wire)?;
         let bytes =
             serde_json::to_vec(&wire).map_err(|_| admission("supplied_native_v4.pair_wire"))?;
+        if let (Some(erosion_day), Some(erosion_bytes)) =
+            (erosion_day.as_ref(), erosion_bytes.as_ref())
+        {
+            native_hbp_days.push(native_hbp_day_from_actual(
+                &upper_body,
+                &lower_body,
+                erosion_day,
+                watershed_wave1_lanes
+                    .as_ref()
+                    .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?,
+                &input,
+                day_index,
+                sha256_bytes_from_hex(&sha256_bytes_hex(&bytes))?,
+                sha256_bytes_from_hex(&sha256_bytes_hex(erosion_bytes))?,
+            )?);
+        }
         let prior_pairs = (0..day_index)
             .map(|prior_index| {
                 let prior = &input.lanes[0].days[prior_index].identity;
@@ -3701,7 +4684,128 @@ fn execute_v4_connected(
             .collect::<Result<Vec<_>, _>>()?;
         validate_v4_connected_pair_wire(&bytes, &input, day_index, &prior_pairs)?;
         let path = pair_dir.join(format!("day-{}.json", identity.day_interval_id));
-        if stop_after_commit && day_index == 0 {
+        if day_index + 1 == input.lanes[0].days.len()
+            && let (Some(handoff), Some(lanes), Some(receiver_sha), Some(created_utc)) = (
+                watershed_erosion_handoff.as_ref(),
+                watershed_wave1_lanes.as_ref(),
+                native_receiver_profile_sha256.as_ref(),
+                native_hbp_created_utc.as_ref(),
+            )
+        {
+            let candidate_bytes = build_validated_native_hbp(
+                &input,
+                config,
+                handoff,
+                lanes,
+                receiver_sha,
+                &run_digest,
+                &supplied_digest,
+                created_utc,
+                native_hbp_days.clone(),
+            )?;
+            let candidate = composite_dir.join("final-native-hbp.stage");
+            let final_erosion = erosion_bytes
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.final_capsule"))?;
+            let capsule = SuppliedNativeWave1TerminalCapsule {
+                schema: "openwepp.supplied-native-wave1-terminal-capsule".into(),
+                version: 1,
+                runfile_sha256: run_digest.clone(),
+                supplied_sha256: supplied_digest.clone(),
+                created_utc: created_utc.clone(),
+                final_pair: bytes.clone(),
+                final_pair_sha256: sha256_bytes_hex(&bytes),
+                final_erosion: final_erosion.clone(),
+                final_erosion_sha256: sha256_bytes_hex(final_erosion),
+                native_hbp: candidate_bytes.clone(),
+                native_hbp_sha256: sha256_bytes_hex(&candidate_bytes),
+            };
+            let capsule_bytes = serde_json::to_vec(&capsule)
+                .map_err(|_| admission("supplied_native_v4.composite.final_capsule"))?;
+            let hbp_path = config
+                .native_hbp
+                .as_ref()
+                .ok_or_else(|| admission("supplied_native_v4.composite.final_capsule"))?;
+            let creation = hbp_path.with_extension("hbp.creation-utc");
+            let marker = composite_dir.join("final-native-capsule.marker.json");
+            let marker_bytes = serde_json::to_vec(&SuppliedNativeWave1TerminalMarker {
+                schema: "openwepp.supplied-native-wave1-terminal-marker".into(),
+                version: 1,
+                capsule_sha256: sha256_bytes_hex(&capsule_bytes),
+            })
+            .map_err(|_| admission("supplied_native_v4.composite.final_marker"))?;
+            let candidate_exists = preflight_exact_terminal_target(
+                &candidate,
+                &candidate_bytes,
+                "supplied_native_v4.composite.final_capsule",
+            )?;
+            let capsule_exists = preflight_exact_terminal_target(
+                &capsule_path,
+                &capsule_bytes,
+                "supplied_native_v4.composite.final_capsule",
+            )?;
+            let pair_exists = preflight_exact_terminal_target(
+                &path,
+                &bytes,
+                "supplied_native_v4.composite.final_capsule",
+            )?;
+            let erosion_path = erosion_dir.join(format!("day-{}.json", identity.day_interval_id));
+            let erosion_exists = preflight_exact_terminal_target(
+                &erosion_path,
+                final_erosion,
+                "supplied_native_v4.composite.final_capsule",
+            )?;
+            let hbp_exists = preflight_exact_terminal_target(
+                hbp_path,
+                &candidate_bytes,
+                "supplied_native_v4.composite.final_capsule",
+            )?;
+            let creation_exists = preflight_exact_terminal_target(
+                &creation,
+                created_utc.as_bytes(),
+                "supplied_native_v4.composite.final_capsule",
+            )?;
+            let marker_exists = preflight_exact_terminal_target(
+                &marker,
+                &marker_bytes,
+                "supplied_native_v4.composite.final_marker",
+            )?;
+            if marker_exists
+                && (!candidate_exists
+                    || !capsule_exists
+                    || !pair_exists
+                    || !erosion_exists
+                    || !hbp_exists
+                    || !creation_exists)
+            {
+                return Err(admission("supplied_native_v4.composite.final_marker"));
+            }
+            fs::create_dir_all(&composite_dir).map_err(|source| HillslopeCliError::Io {
+                path: composite_dir.clone(),
+                source,
+            })?;
+            create_missing_terminal_target(
+                &candidate,
+                &candidate_bytes,
+                "supplied_native_v4.native_hbp.final_candidate",
+            )?;
+            match atomic_create_only(&capsule_path, &capsule_bytes)
+                .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+            {
+                AtomicCreateOnly::Created => {}
+                AtomicCreateOnly::AlreadyExists
+                    if read_regular(&capsule_path)
+                        .map_err(|_| admission("supplied_native_v4.composite.final_capsule"))?
+                        == capsule_bytes => {}
+                AtomicCreateOnly::AlreadyExists => {
+                    return Err(admission("supplied_native_v4.composite.final_capsule"));
+                }
+            }
+            final_native_hbp_candidate = Some(candidate_bytes);
+        }
+        // Every nonfinal native midnight receives the same authenticated
+        // composite transaction; explicit stop merely returns after it.
+        if day_index + 1 < input.lanes[0].days.len() {
             let pair_sha256 = sha256_bytes_hex(&bytes);
             let lanes = [0_usize, 1_usize]
                 .map(|lane| {
@@ -3711,11 +4815,11 @@ fn execute_v4_connected(
                         runfile_sha256: run_digest.clone(),
                         supplied_sha256: supplied_digest.clone(),
                         management_sha256: input.lanes[lane].vegetated.management_sha256.clone(),
-                        sidecar_sha256: input.lanes[lane].days[0]
+                        sidecar_sha256: input.lanes[lane].days[day_index]
                             .pmet_atmosphere
                             .sidecar_sha256
                             .clone(),
-                        committed_day_ordinal: 0,
+                        committed_day_ordinal: identity.day_ordinal,
                         committed_day_interval_id: identity.day_interval_id,
                         committed_sink_sha256: sha256_bytes_hex(&lane_body),
                         committed_day_manifest_sha256: pair_sha256.clone(),
@@ -3738,7 +4842,7 @@ fn execute_v4_connected(
                 })
                 .into_iter()
                 .collect::<Result<Vec<_>, HillslopeCliError>>()?;
-            let checkpoint = serde_json::to_vec(&SuppliedNativeV5Checkpoint {
+            let hydraulic_checkpoint = serde_json::to_vec(&SuppliedNativeV5Checkpoint {
                 schema: "openwepp.supplied-native-ground.checkpoint".into(),
                 version: 5,
                 runfile_sha256: run_digest.clone(),
@@ -3754,8 +4858,109 @@ fn execute_v4_connected(
                 committed: true,
             })
             .map_err(|_| admission("supplied_native_v4.restart_wrapper"))?;
-            let checkpoint_path =
-                pair_dir.join(format!("day-{}.restart.json", identity.day_interval_id));
+            // The connected hydraulic checkpoint is nested byte-for-byte in
+            // the Wave-1 composite.  Do not deserialize/re-emit it while
+            // staging the companion sediment custody.
+            let checkpoint = if let (
+                Some(erosion_day),
+                Some(erosion_bytes),
+                Some(hbp_path),
+                Some(handoff),
+                Some(receiver_sha),
+                Some(created_utc),
+            ) = (
+                erosion_day.as_ref(),
+                erosion_bytes.as_ref(),
+                config.native_hbp.as_ref(),
+                watershed_erosion_handoff.as_ref(),
+                native_receiver_profile_sha256.as_ref(),
+                native_hbp_created_utc.as_ref(),
+            ) {
+                let native_context = native_hbp_context(
+                    &input,
+                    handoff,
+                    config
+                        .watershed_receiver_profile
+                        .as_ref()
+                        .ok_or_else(|| admission("supplied_native_v4.composite.receiver"))?,
+                    config
+                        .watershed_receiver_profile_uri
+                        .as_deref()
+                        .ok_or_else(|| admission("supplied_native_v4.composite.receiver"))?,
+                    receiver_sha,
+                    &run_digest,
+                    &supplied_digest,
+                    created_utc,
+                )?;
+                let prefix = super::build_native_watershed_hbp(&super::NativeHbpInput {
+                    hillslope_id: handoff.hillslope_id,
+                    calendar_year: native_hbp_days
+                        .first()
+                        .ok_or_else(|| admission("supplied_native_v4.composite.prefix"))?
+                        .calendar_year,
+                    descriptor_sha256: sha256_bytes_from_hex(
+                        &sha256_file_hex(&handoff.descriptor_path)
+                            .map_err(|_| admission("supplied_native_v4.composite.prefix"))?,
+                    )?,
+                    native_context,
+                    producer_binary_sha256: sha256_file_hex(
+                        &std::env::current_exe()
+                            .map_err(|_| admission("supplied_native_v4.composite.prefix"))?,
+                    )
+                    .map_err(|_| admission("supplied_native_v4.composite.prefix"))?,
+                    created_utc: created_utc.clone(),
+                    particle_diameter_m: watershed_wave1_lanes
+                        .as_ref()
+                        .ok_or_else(|| admission("supplied_native_v4.composite.prefix"))?[1]
+                        .seed
+                        .classes
+                        .map(|class| class.dia_m),
+                    days: native_hbp_days.clone(),
+                })?;
+                let validated =
+                    openwepp_input_contract::parsers::hbp::parse_native_hbp_prefix_from_bytes(
+                        &prefix,
+                        hbp_path,
+                        openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+                    )
+                    .map_err(|source| {
+                        HillslopeCliError::RuntimeSurfaceFailure {
+                            surface: "supplied_native_v4.composite.prefix",
+                            detail: source.to_string(),
+                        }
+                    })?;
+                if validated.packet() != prefix || validated.days().len() != day_index + 1 {
+                    return Err(admission("supplied_native_v4.composite.prefix"));
+                }
+                serde_json::to_vec(&SuppliedNativeWave1CompositeCheckpoint {
+                    schema: "openwepp.supplied-native-wave1-composite".into(),
+                    version: 1,
+                    hydraulic_v5_sha256: sha256_bytes_hex(&hydraulic_checkpoint),
+                    hydraulic_v5: hydraulic_checkpoint,
+                    carries: erosion_day.carries.map(native_wave1_carry_wire),
+                    erosion_day: erosion_bytes.clone(),
+                    erosion_day_sha256: sha256_bytes_hex(erosion_bytes),
+                    hbp_prefix_sha256: sha256_bytes_hex(&prefix),
+                    hbp_prefix: prefix,
+                    created_utc: created_utc.clone(),
+                    committed: true,
+                    pending_transfer: [],
+                })
+                .map_err(|_| admission("supplied_native_v4.composite.checkpoint"))?
+            } else {
+                hydraulic_checkpoint
+            };
+            if watershed_wave1_lanes.is_some() {
+                fs::create_dir_all(&composite_dir).map_err(|source| HillslopeCliError::Io {
+                    path: composite_dir.clone(),
+                    source,
+                })?;
+            }
+            let checkpoint_path = if watershed_wave1_lanes.is_some() {
+                composite_dir.join(format!("day-{}.restart.json", identity.day_interval_id))
+            } else {
+                pair_dir.join(format!("day-{}.restart.json", identity.day_interval_id))
+            };
             let context = RestartContextWire {
                 runfile_sha256: run_digest.clone(),
                 supplied_sha256: supplied_digest.clone(),
@@ -3804,23 +5009,43 @@ fn execute_v4_connected(
                 committed_day_interval_id: identity.day_interval_id,
                 receipt_field: "supplied_native_v4.restart_receipt",
             };
+            let stopped_erosion = erosion_bytes.clone();
+            let stopped_erosion_path =
+                erosion_dir.join(format!("day-{}.json", identity.day_interval_id));
             stage_then_publish_stopped_prefix(
                 SuppliedRestartProtocol::V4,
                 &paths,
                 &staged,
                 &receipt,
-                || match atomic_create_only(&path, &bytes)
-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
-                {
-                    AtomicCreateOnly::Created => Ok(()),
-                    AtomicCreateOnly::AlreadyExists => {
-                        let existing = read_regular(&path)
-                            .map_err(|_| admission("supplied_native_v4.restart_prefix"))?;
-                        if existing != bytes {
-                            return Err(admission("supplied_native_v4.pair_conflict"));
+                || {
+                    match atomic_create_only(&path, &bytes)
+                        .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+                    {
+                        AtomicCreateOnly::Created => Ok(()),
+                        AtomicCreateOnly::AlreadyExists => {
+                            let existing = read_regular(&path)
+                                .map_err(|_| admission("supplied_native_v4.restart_prefix"))?;
+                            if existing != bytes {
+                                return Err(admission("supplied_native_v4.pair_conflict"));
+                            }
+                            Ok(())
                         }
-                        Ok(())
+                    }?;
+                    if let Some(erosion) = &stopped_erosion {
+                        match atomic_create_only(&stopped_erosion_path, erosion)
+                            .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+                        {
+                            AtomicCreateOnly::Created => {}
+                            AtomicCreateOnly::AlreadyExists
+                                if read_regular(&stopped_erosion_path).map_err(|_| {
+                                    admission("supplied_native_v4.composite.erosion")
+                                })? == *erosion => {}
+                            AtomicCreateOnly::AlreadyExists => {
+                                return Err(admission("supplied_native_v4.composite.erosion"));
+                            }
+                        }
                     }
+                    Ok(())
                 },
                 || {
                     if read_regular(&path)
@@ -3828,6 +5053,14 @@ fn execute_v4_connected(
                         != bytes
                     {
                         return Err(admission("supplied_native_v4.restart_prefix"));
+                    }
+                    if let Some(erosion) = &stopped_erosion {
+                        if read_regular(&stopped_erosion_path)
+                            .map_err(|_| admission("supplied_native_v4.composite.erosion"))?
+                            != *erosion
+                        {
+                            return Err(admission("supplied_native_v4.composite.erosion"));
+                        }
                     }
                     Ok(())
                 },
@@ -3840,14 +5073,47 @@ fn execute_v4_connected(
                     .map_err(|_| admission("supplied_native_v4.restart_marker"))
                 },
             )?;
-            return Ok(Some(HillslopeRunReport {
-                output_pass: PathBuf::new(),
-                output_loss: PathBuf::new(),
-                optional_outputs: vec![checkpoint_path],
-                manifest_path: PathBuf::new(),
-                sidecar_warnings: Vec::new(),
-                native_daily_result: Some(path),
-            }));
+            if stop_after_commit {
+                return Ok(Some(HillslopeRunReport {
+                    output_pass: PathBuf::new(),
+                    output_loss: PathBuf::new(),
+                    optional_outputs: vec![checkpoint_path],
+                    manifest_path: PathBuf::new(),
+                    sidecar_warnings: Vec::new(),
+                    native_daily_result: Some(path),
+                }));
+            }
+            retain_validated_public_output(&mut outputs, path, pair_sha256);
+            if let Some(erosion) = stopped_erosion.as_ref() {
+                retain_validated_external_output(
+                    &mut outputs,
+                    stopped_erosion_path.clone(),
+                    sha256_bytes_hex(erosion),
+                );
+            }
+            for auxiliary in [
+                paths.checkpoint,
+                paths.envelope,
+                paths.sink_stage,
+                paths.manifest_stage,
+                paths.transaction,
+                paths.marker,
+            ] {
+                if watershed_wave1_lanes.is_some() {
+                    retain_validated_auxiliary_output(
+                        &mut outputs,
+                        auxiliary,
+                        "supplied_native_v4.restart_auxiliary",
+                    )?;
+                } else {
+                    retain_existing_auxiliary_path(
+                        &mut outputs,
+                        auxiliary,
+                        "supplied_native_v4.restart_auxiliary",
+                    )?;
+                }
+            }
+            continue;
         }
         match atomic_create_only(&path, &bytes)
             .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
@@ -3863,8 +5129,35 @@ fn execute_v4_connected(
             }
         }
         retain_validated_public_output(&mut outputs, path, sha256_bytes_hex(&bytes));
+        if let Some(erosion_bytes) = erosion_bytes.as_ref() {
+            let erosion_path = erosion_dir.join(format!("day-{}.json", identity.day_interval_id));
+            match atomic_create_only(&erosion_path, &erosion_bytes)
+                .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+            {
+                AtomicCreateOnly::Created => {}
+                AtomicCreateOnly::AlreadyExists => {
+                    if read_regular(&erosion_path)
+                        .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+                        != *erosion_bytes
+                    {
+                        return Err(admission(
+                            "supplied_native_v4.watershed_erosion_handoff.conflict",
+                        ));
+                    }
+                }
+            }
+            retain_validated_external_output(
+                &mut outputs,
+                erosion_path,
+                sha256_bytes_hex(erosion_bytes),
+            );
+        }
     }
-    if outputs.files.len() != input.lanes[0].days.len() {
+    if input.lanes[0].days.iter().any(|day| {
+        !outputs
+            .files
+            .contains_key(&pair_dir.join(format!("day-{}.json", day.identity.day_interval_id)))
+    }) {
         return Err(admission("supplied_native_v4.completed_set"));
     }
     recheck_snapshot(
@@ -3874,7 +5167,109 @@ fn execute_v4_connected(
         &supplied_digest,
         "supplied_native_v4.binding_snapshot",
     )?;
-    let output_checksums = final_manifest_outputs(Some(&outputs), "supplied_native_v4")?;
+    let native_hbp_path = if let Some(path) = &config.native_hbp {
+        let bytes = final_native_hbp_candidate
+            .take()
+            .ok_or_else(|| admission("supplied_native_v4.native_hbp.final_candidate"))?;
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|source| {
+                HillslopeCliError::OutputDirectoryCreate {
+                    path: parent.to_path_buf(),
+                    source,
+                }
+            })?;
+        }
+        let final_candidate = composite_dir.join("final-native-hbp.stage");
+        retain_validated_auxiliary_output(
+            &mut outputs,
+            final_candidate.clone(),
+            "supplied_native_v4.native_hbp.final_candidate",
+        )?;
+        match atomic_create_only(path, &bytes)
+            .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+        {
+            AtomicCreateOnly::Created => {}
+            AtomicCreateOnly::AlreadyExists
+                if read_regular(path)
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+                    == bytes => {}
+            AtomicCreateOnly::AlreadyExists => {
+                return Err(admission("supplied_native_v4.native_hbp.conflict"));
+            }
+        }
+        retain_validated_external_output(&mut outputs, path.clone(), sha256_bytes_hex(&bytes));
+        let capsule_path = composite_dir.join("final-native-capsule.json");
+        let capsule_bytes = read_regular(&capsule_path)
+            .map_err(|_| admission("supplied_native_v4.composite.final_capsule"))?;
+        let capsule: SuppliedNativeWave1TerminalCapsule = serde_json::from_slice(&capsule_bytes)
+            .map_err(|_| admission("supplied_native_v4.composite.final_capsule"))?;
+        if capsule.schema != "openwepp.supplied-native-wave1-terminal-capsule"
+            || capsule.version != 1
+            || capsule.runfile_sha256 != run_digest
+            || capsule.supplied_sha256 != supplied_digest
+            || capsule.native_hbp != bytes
+            || capsule.native_hbp_sha256 != sha256_bytes_hex(&bytes)
+            || capsule.final_pair_sha256 != sha256_bytes_hex(&capsule.final_pair)
+            || capsule.final_erosion_sha256 != sha256_bytes_hex(&capsule.final_erosion)
+        {
+            return Err(admission("supplied_native_v4.composite.final_capsule"));
+        }
+        let marker_path = composite_dir.join("final-native-capsule.marker.json");
+        let marker_bytes = serde_json::to_vec(&SuppliedNativeWave1TerminalMarker {
+            schema: "openwepp.supplied-native-wave1-terminal-marker".into(),
+            version: 1,
+            capsule_sha256: sha256_bytes_hex(&capsule_bytes),
+        })
+        .map_err(|_| admission("supplied_native_v4.composite.final_marker"))?;
+        match atomic_create_only(&marker_path, &marker_bytes)
+            .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
+        {
+            AtomicCreateOnly::Created => {}
+            AtomicCreateOnly::AlreadyExists
+                if read_regular(&marker_path)
+                    .map_err(|_| admission("supplied_native_v4.composite.final_marker"))?
+                    == marker_bytes => {}
+            AtomicCreateOnly::AlreadyExists => {
+                return Err(admission("supplied_native_v4.composite.final_marker"));
+            }
+        }
+        retain_validated_auxiliary_output(
+            &mut outputs,
+            capsule_path,
+            "supplied_native_v4.composite.final_capsule",
+        )?;
+        retain_validated_auxiliary_output(
+            &mut outputs,
+            marker_path,
+            "supplied_native_v4.composite.final_marker",
+        )?;
+        Some(path.clone())
+    } else {
+        None
+    };
+    let mut output_checksums = final_manifest_outputs(Some(&outputs), "supplied_native_v4")?;
+    if let Some(path) = native_hbp_path.as_ref() {
+        output_checksums.insert(
+            "native_hbp".into(),
+            sha256_file_hex(path).map_err(|source| HillslopeCliError::Io {
+                path: path.clone(),
+                source,
+            })?,
+        );
+    }
+    let erosion_dir = config
+        .native_daily
+        .join(input.lanes[0].binding.run_id.to_string())
+        .join("native-wave1-erosion");
+    if watershed_wave1_lanes.is_some() {
+        for day in &input.lanes[0].days {
+            let path = erosion_dir.join(format!("day-{}.json", day.identity.day_interval_id));
+            output_checksums.insert(
+                format!("native_erosion_day_{}", day.identity.day_interval_id),
+                sha256_file_hex(&path).map_err(|source| HillslopeCliError::Io { path, source })?,
+            );
+        }
+    }
     write_final_manifest_common(
         &final_manifest_path,
         request,
@@ -3893,7 +5288,7 @@ fn execute_v4_connected(
         .map(|day| pair_dir.join(format!("day-{}.json", day.identity.day_interval_id)))
         .collect::<Vec<_>>();
     Ok(Some(HillslopeRunReport {
-        output_pass: PathBuf::new(),
+        output_pass: native_hbp_path.unwrap_or_default(),
         output_loss: PathBuf::new(),
         optional_outputs,
         manifest_path: final_manifest_path,
@@ -3982,6 +5377,494 @@ fn connected_hydraulic_outlet(
     Ok(
         serde_json::json!({"wb14_runoff":{"mass_kg":wb14.0,"enthalpy_j":wb14.1},"top_saturation":{"mass_kg":top.0,"enthalpy_j":top.1},"lateral":{"mass_kg":lateral.0,"enthalpy_j":lateral.1},"total":{"mass_kg":total.0,"enthalpy_j":total.1}}),
     )
+}
+
+fn sha256_bytes_from_hex(value: &str) -> Result<[u8; 32], HillslopeCliError> {
+    if value.len() != 64 {
+        return Err(admission("supplied_native_v4.native_hbp.digest"));
+    }
+    let mut out = [0; 32];
+    for (index, byte) in out.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&value[index * 2..index * 2 + 2], 16)
+            .map_err(|_| admission("supplied_native_v4.native_hbp.digest"))?;
+    }
+    Ok(out)
+}
+
+fn native_hbp_day_from_actual(
+    upper: &serde_json::Value,
+    lower: &serde_json::Value,
+    erosion: &NativeWatershedWave1Day,
+    lanes: &[NativeWatershedWave1Lane; 2],
+    input: &supplied_native::SuppliedNativeGroundRunV4,
+    day_index: usize,
+    native_pair_sha256: [u8; 32],
+    erosion_day_sha256: [u8; 32],
+) -> Result<super::NativeHbpDayInput, HillslopeCliError> {
+    let bad = || admission("supplied_native_v4.native_hbp.operands");
+    let area = input.lanes[1].binding.area_m2;
+    let mut surface = [0.0; 24];
+    let mut lateral = [0.0; 24];
+    let parts = lower
+        .pointer("/diagnostics/wb14_partitions")
+        .and_then(serde_json::Value::as_array)
+        .filter(|v| v.len() == 24)
+        .ok_or_else(bad)?;
+    let hours = lower
+        .pointer("/diagnostics/hourly")
+        .and_then(serde_json::Value::as_array)
+        .filter(|v| v.len() == 24)
+        .ok_or_else(bad)?;
+    for hour in 0..24 {
+        surface[hour] = parts[hour]
+            .get("runoff_kg_m2")
+            .and_then(serde_json::Value::as_f64)
+            .filter(|v| v.is_finite() && *v >= 0.0)
+            .ok_or_else(bad)?
+            * area
+            / 1000.0;
+        for edge in hours[hour]
+            .get("edges")
+            .and_then(serde_json::Value::as_array)
+            .ok_or_else(bad)?
+        {
+            if edge.get("kind").and_then(serde_json::Value::as_str) == Some("external_egress") {
+                let value = edge
+                    .get("mass_kg_m2")
+                    .and_then(serde_json::Value::as_f64)
+                    .filter(|v| v.is_finite() && *v >= 0.0)
+                    .ok_or_else(bad)?
+                    * area
+                    / 1000.0;
+                match edge.get("sink").and_then(serde_json::Value::as_str) {
+                    Some("TopSaturation") => surface[hour] += value,
+                    Some("Lateral") => lateral[hour] += value,
+                    _ => {}
+                }
+            }
+        }
+    }
+    let refused_hours = erosion
+        .refusal_receipts
+        .iter()
+        .map(|receipt| usize::from(receipt.hour))
+        .collect::<std::collections::BTreeSet<_>>();
+    let sediment = erosion
+        .lower
+        .iter()
+        .map(|state| {
+            state.as_ref().map_or(0.0, |state| {
+                state.exported_sediment_kg_m * lanes[1].seed.field_width_m
+            })
+        })
+        .collect::<Vec<_>>();
+    let hourly_sediment: [f64; 24] = sediment.try_into().map_err(|_| bad())?;
+    let (total_detachment_kg, total_deposition_kg) =
+        native_wave1_accounted_totals(&erosion.upper, &erosion.lower, &refused_hours);
+    let sediment_total: f64 = hourly_sediment.iter().sum();
+    let width = lanes[1].seed.field_width_m;
+    let closure_residual = (sediment_total - (total_detachment_kg - total_deposition_kg)) / width;
+    let closure_scale = [
+        sediment_total / width,
+        total_detachment_kg / width,
+        total_deposition_kg / width,
+        1e-9_f64,
+    ]
+    .into_iter()
+    .fold(0.0_f64, f64::max);
+    if closure_residual.abs() > 1e-9 * closure_scale {
+        return Err(bad());
+    }
+    let volume: f64 = surface.iter().sum();
+    let peak = surface.iter().copied().fold(0.0_f64, f64::max) / 3600.0;
+    let duration = if peak > 0.0 { volume / peak } else { 0.0 };
+    let mut class_mass = [0.0; 5];
+    for state in erosion.lower.iter().flatten() {
+        if let Some(hour_fractions) = state.exit_class_fractions {
+            let hour_mass = state.exported_sediment_kg_m * width;
+            for (index, fraction) in hour_fractions.into_iter().enumerate() {
+                class_mass[index] += hour_mass * fraction;
+            }
+        }
+    }
+    let fractions = if sediment_total > 0.0 {
+        class_mass.map(|mass| mass / sediment_total)
+    } else {
+        [0.0; 5]
+    };
+    let concentration = if volume > 0.0 {
+        fractions.map(|fraction| fraction * sediment_total / volume)
+    } else {
+        [0.0; 5]
+    };
+    let state = |body: &serde_json::Value, path: &str| {
+        body.pointer(path)
+            .and_then(serde_json::Value::as_f64)
+            .filter(|v| v.is_finite())
+            .ok_or_else(bad)
+    };
+    let litter_water = [
+        state(upper, "/final_state/litter/total_water_kg_m2")?,
+        state(lower, "/final_state/litter/total_water_kg_m2")?,
+    ];
+    let litter_enthalpy = [
+        state(upper, "/final_state/litter/enthalpy_j_m2")?,
+        state(lower, "/final_state/litter/enthalpy_j_m2")?,
+    ];
+    let soil_values = |key: &str, nonnegative: bool| -> Result<Vec<f64>, HillslopeCliError> {
+        let mut out = Vec::new();
+        for body in [upper, lower] {
+            for layer in body
+                .pointer("/final_state/soil")
+                .and_then(serde_json::Value::as_array)
+                .ok_or_else(bad)?
+            {
+                out.push(
+                    layer
+                        .get(key)
+                        .and_then(serde_json::Value::as_f64)
+                        .filter(|v| v.is_finite() && (!nonnegative || *v >= 0.0))
+                        .ok_or_else(bad)?,
+                );
+            }
+        }
+        Ok(out)
+    };
+    let quoted = |value: &str| serde_json::to_string(value).map_err(|_| bad());
+    let identity = |lane: usize| -> Result<String, HillslopeCliError> {
+        let binding = &input.lanes[lane].binding;
+        let day = &input.lanes[lane].days[day_index].identity;
+        Ok(format!(
+            "{{\"source_id\":{},\"provider_id\":{},\"tile_id\":{},\"area_id\":{},\"day_ordinal\":{},\"utc_date\":{},\"start_epoch_s\":{},\"end_epoch_s\":{},\"day_interval_id\":{}}}",
+            quoted(&binding.source_id)?,
+            quoted(&binding.provider_id)?,
+            quoted(&binding.tile_id)?,
+            quoted(&binding.area_id)?,
+            day.day_ordinal,
+            quoted(&day.utc_date)?,
+            day.start_epoch_s,
+            day.end_epoch_s,
+            day.day_interval_id
+        ))
+    };
+    let expected_day_identity =
+        format!("{{\"upper\":{},\"lower\":{}}}", identity(0)?, identity(1)?);
+    let carries = &erosion.carries;
+    let date = supplied_native::calendar(&input.lanes[0].days[day_index].identity.utc_date)
+        .map_err(|_| bad())?;
+    Ok(super::NativeHbpDayInput {
+        sim_year_index: 1,
+        calendar_year: date.year,
+        julian_day: date.julian_day,
+        expected_day_identity,
+        native_pair_sha256,
+        erosion_day_sha256,
+        surface_volume_m3: volume,
+        lateral_volume_m3: lateral.iter().sum(),
+        duration_seconds: duration,
+        peak_surface_runoff_m3_s: peak,
+        total_detachment_kg,
+        total_deposition_kg,
+        concentration_kg_m3: concentration,
+        fractions,
+        hourly_surface_m3: surface,
+        hourly_sediment_kg: hourly_sediment,
+        hourly_lateral_m3: lateral,
+        refusal_receipts: erosion
+            .refusal_receipts
+            .iter()
+            .map(|receipt| super::NativeHbpRefusalReceipt {
+                hour: receipt.hour,
+                upper_active: receipt.upper_active,
+                widths_m: receipt.widths_m,
+                attempted_lower_inflow: [
+                    receipt.inflow.qin_m2_s,
+                    receipt.inflow.qsout_kg_m_s,
+                    receipt.inflow.prior_slpend,
+                    receipt.inflow.prior_cnslp,
+                    receipt.inflow.prior_end_shear.0,
+                    receipt.inflow.prior_end_shear.1,
+                    receipt.inflow.prior_end_shear.2,
+                    receipt.inflow.prior_end_transport.0,
+                    receipt.inflow.prior_end_transport.1,
+                    receipt.inflow.prior_end_transport.2,
+                    receipt.inflow.exit_fractions[0],
+                    receipt.inflow.exit_fractions[1],
+                    receipt.inflow.exit_fractions[2],
+                    receipt.inflow.exit_fractions[3],
+                    receipt.inflow.exit_fractions[4],
+                ],
+                upper_totals: receipt.upper_totals,
+            })
+            .collect(),
+        state_values: [
+            litter_water,
+            litter_enthalpy,
+            [
+                carries[0].consolidation.rfcum_m,
+                carries[1].consolidation.rfcum_m,
+            ],
+            [
+                carries[0].consolidation.daydis,
+                carries[1].consolidation.daydis,
+            ],
+            [carries[0].rill_width_m, carries[1].rill_width_m],
+            [
+                f64::from(carries[0].ifrost.0),
+                f64::from(carries[1].ifrost.0),
+            ],
+        ],
+        soil_water_kg_m2: soil_values("total_water_kg_m2", true)?,
+        soil_enthalpy_j_m2: soil_values("enthalpy_j_m2", false)?,
+    })
+}
+
+/// Checked, direct reconstruction of writer input from an authenticated HBP
+/// prefix. Every scientific scalar is copied by its f64 bit pattern; this is
+/// deliberately not a concentration/sediment reconstruction path.
+fn native_hbp_day_from_validated(
+    day: &openwepp_input_contract::parsers::hbp::HbpNativeDay,
+) -> Result<super::NativeHbpDayInput, HillslopeCliError> {
+    let bad = || admission("supplied_native_v4.composite.prefix");
+    let array5 = |values: &[f64]| values.try_into().map_err(|_| bad());
+    let array24 = |values: &[f64]| values.try_into().map_err(|_| bad());
+    Ok(super::NativeHbpDayInput {
+        sim_year_index: day.sim_year_index,
+        calendar_year: day.calendar_year,
+        julian_day: day.julian_day,
+        expected_day_identity: day.expected_day_identity.clone(),
+        native_pair_sha256: day.native_pair_sha256,
+        erosion_day_sha256: day.erosion_day_sha256,
+        surface_volume_m3: day.terminal_surface_volume_m3,
+        lateral_volume_m3: day.terminal_lateral_volume_m3,
+        duration_seconds: day.duration_seconds,
+        peak_surface_runoff_m3_s: day.peak_surface_runoff_m3_s,
+        total_detachment_kg: day.total_detachment_kg,
+        total_deposition_kg: day.total_deposition_kg,
+        concentration_kg_m3: array5(&day.sediment_concentration_kg_m3)?,
+        fractions: array5(&day.particle_flow_fraction)?,
+        hourly_surface_m3: array24(&day.hourly_surface_volume_m3)?,
+        hourly_sediment_kg: array24(&day.hourly_sediment_mass_kg)?,
+        hourly_lateral_m3: array24(&day.hourly_lateral_volume_m3)?,
+        refusal_receipts: day
+            .refusal_receipts
+            .iter()
+            .map(|receipt| super::NativeHbpRefusalReceipt {
+                hour: receipt.hour,
+                upper_active: receipt.upper_active,
+                widths_m: receipt.widths_m,
+                attempted_lower_inflow: receipt.attempted_lower_inflow,
+                upper_totals: receipt.upper_totals,
+            })
+            .collect(),
+        state_values: [
+            day.state.litter_water_kg_m2,
+            day.state.litter_enthalpy_j_m2,
+            day.state.rfcum_m,
+            day.state.daydis_day,
+            day.state.rill_width_m,
+            day.state.ifrost,
+        ],
+        soil_water_kg_m2: day.state.soil_water_kg_m2.clone(),
+        soil_enthalpy_j_m2: day.state.soil_enthalpy_j_m2.clone(),
+    })
+}
+
+fn native_wave1_accounted_totals(
+    upper: &[Option<openwepp_hillslope_orchestrator::DirectWave1ContinuityState>],
+    lower: &[Option<openwepp_hillslope_orchestrator::DirectWave1ContinuityState>],
+    refused_hours: &std::collections::BTreeSet<usize>,
+) -> (f64, f64) {
+    upper
+        .iter()
+        .chain(lower)
+        .enumerate()
+        .filter_map(|(index, state)| {
+            let hour = index % 24;
+            (!refused_hours.contains(&hour))
+                .then_some(state.as_ref())
+                .flatten()
+        })
+        .fold((0.0, 0.0), |(detachment, deposition), state| {
+            (
+                detachment + state.total_detachment_kg,
+                deposition + state.total_deposition_kg,
+            )
+        })
+}
+
+fn native_hbp_context(
+    input: &supplied_native::SuppliedNativeGroundRunV4,
+    handoff: &NativeWatershedErosionHandoffV1,
+    receiver: &Path,
+    receiver_uri: &str,
+    receiver_sha: &str,
+    run_sha: &str,
+    supplied_sha: &str,
+    created_utc: &str,
+) -> Result<String, HillslopeCliError> {
+    let bad = || admission("supplied_native_v4.native_hbp.context");
+    let binary_sha =
+        sha256_file_hex(&std::env::current_exe().map_err(|_| bad())?).map_err(|_| bad())?;
+    let receiver_value: serde_json::Value =
+        serde_json::from_slice(&fs::read(receiver).map_err(|_| bad())?).map_err(|_| bad())?;
+    let watershed_element_id = receiver_value
+        .get("structure_element_id")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|v| u32::try_from(v).ok())
+        .ok_or_else(bad)?;
+    let channel_id = receiver_value
+        .get("channel_id")
+        .and_then(serde_json::Value::as_u64)
+        .and_then(|v| u32::try_from(v).ok())
+        .ok_or_else(bad)?;
+    let binding = |index: usize| openwepp_input_contract::parsers::hbp::NativeBinding {
+        run_id: input.lanes[index].binding.run_id,
+        source_id: input.lanes[index].binding.source_id.clone(),
+        provider_id: input.lanes[index].binding.provider_id.clone(),
+        tile_id: input.lanes[index].binding.tile_id.clone(),
+        area_id: input.lanes[index].binding.area_id.clone(),
+        area_m2: input.lanes[index].binding.area_m2,
+        calendar: input.lanes[index].binding.calendar.clone(),
+        epoch_utc: input.lanes[index].binding.epoch_utc.clone(),
+    };
+    let source =
+        |uri: String, digest: String| openwepp_input_contract::parsers::hbp::NativeSource {
+            source_uri: uri,
+            sha256: digest,
+        };
+    let lane = |index: usize| -> Result<
+        openwepp_input_contract::parsers::hbp::NativeLaneContext,
+        HillslopeCliError,
+    > {
+        Ok(openwepp_input_contract::parsers::hbp::NativeLaneContext {
+            lane_id: u32::try_from(index).map_err(|_| bad())?,
+            binding: binding(index),
+            soil: source(
+                handoff.lanes[index].soil_path.clone(),
+                handoff.lanes[index].soil_sha256.clone(),
+            ),
+            slope: source(
+                handoff.lanes[index].slope_path.clone(),
+                handoff.lanes[index].slope_sha256.clone(),
+            ),
+            management: source(
+                format!("/lanes/{index}/vegetated/management_utf8"),
+                sha256_bytes_hex(input.lanes[index].vegetated.management_utf8.as_bytes()),
+            ),
+            length_m: input.lanes[index].hydraulics.subsurface.slope_length_m,
+            width_m: input.lanes[index].binding.area_m2
+                / input.lanes[index].hydraulics.subsurface.slope_length_m,
+            layer_count: u16::try_from(input.lanes[index].hydraulics.layers.len())
+                .map_err(|_| bad())?,
+        })
+    };
+    let descriptor_sha = sha256_file_hex(&handoff.descriptor_path).map_err(|_| bad())?;
+    // Context chronology is the full authenticated supplied run, never the
+    // currently committed HBP prefix.
+    let expected_days = input.lanes[0]
+        .days
+        .iter()
+        .zip(&input.lanes[1].days)
+        .map(|(upper, lower)| {
+            serde_json::from_value(serde_json::json!({
+                "upper": upper.identity,
+                "lower": lower.identity,
+            }))
+            .map_err(|_| bad())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let context = openwepp_input_contract::parsers::hbp::NativeContext {
+        schema: "openwepp.hbp.native-context".into(),
+        version: 1,
+        run_id: input.lanes[0].binding.run_id,
+        hillslope_id: handoff.hillslope_id,
+        descriptor_sha256: descriptor_sha,
+        supplied_v4_sha256: supplied_sha.into(),
+        runfile_sha256: run_sha.into(),
+        producer_binary_sha256: binary_sha,
+        created_utc: created_utc.into(),
+        lanes: [lane(0)?, lane(1)?],
+        terminal_lane_id: 1,
+        terminal_receiver: openwepp_input_contract::parsers::hbp::NativeReceiver {
+            runfile_key: "native_watershed_receiver_profile".into(),
+            source_uri: receiver_uri.to_string(),
+            receiver_profile_sha256: receiver_sha.into(),
+            watershed_element_id,
+            channel_id,
+        },
+        expected_days,
+        groundwater_reservoir: "disabled".into(),
+    };
+    serde_json::to_string(&context).map_err(|_| bad())
+}
+
+fn build_validated_native_hbp(
+    input: &supplied_native::SuppliedNativeGroundRunV4,
+    config: &NativeRunfile,
+    handoff: &NativeWatershedErosionHandoffV1,
+    lanes: &[NativeWatershedWave1Lane; 2],
+    receiver_sha: &str,
+    run_digest: &str,
+    supplied_digest: &str,
+    created_utc: &str,
+    days: Vec<super::NativeHbpDayInput>,
+) -> Result<Vec<u8>, HillslopeCliError> {
+    let path = config
+        .native_hbp
+        .as_ref()
+        .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?;
+    let context = native_hbp_context(
+        input,
+        handoff,
+        config
+            .watershed_receiver_profile
+            .as_ref()
+            .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?,
+        config
+            .watershed_receiver_profile_uri
+            .as_deref()
+            .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?,
+        receiver_sha,
+        run_digest,
+        supplied_digest,
+        created_utc,
+    )?;
+    let descriptor_sha256 = sha256_bytes_from_hex(
+        &sha256_file_hex(&handoff.descriptor_path)
+            .map_err(|_| admission("supplied_native_v4.native_hbp"))?,
+    )?;
+    let producer_binary_sha256 = sha256_file_hex(
+        &std::env::current_exe().map_err(|_| admission("supplied_native_v4.native_hbp.binary"))?,
+    )
+    .map_err(|_| admission("supplied_native_v4.native_hbp.binary"))?;
+    let calendar_year = days
+        .first()
+        .ok_or_else(|| admission("supplied_native_v4.native_hbp"))?
+        .calendar_year;
+    let bytes = super::build_native_watershed_hbp(&super::NativeHbpInput {
+        hillslope_id: handoff.hillslope_id,
+        calendar_year,
+        descriptor_sha256,
+        native_context: context,
+        producer_binary_sha256,
+        created_utc: created_utc.to_owned(),
+        particle_diameter_m: lanes[1].seed.classes.map(|class| class.dia_m),
+        days,
+    })?;
+    let history = openwepp_input_contract::parsers::hbp::parse_native_hbp_history_from_bytes(
+        &bytes,
+        path,
+        openwepp_input_contract::parsers::hbp::HbpParseOptions::strict(),
+    )
+    .map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
+        surface: "supplied_native_v4.native_hbp.readback",
+        detail: source.to_string(),
+    })?;
+    if history.days.len() != input.lanes[0].days.len() {
+        return Err(admission("supplied_native_v4.native_hbp.readback"));
+    }
+    Ok(bytes)
 }
 
 #[allow(
@@ -4523,9 +6406,59 @@ fn parse_native_runfile(
         ));
     }
     let inputs = table(top, "inputs")?;
-    exact_keys(inputs, &[native_key], "inputs")?;
+    let handoff = inputs
+        .get(NATIVE_WATERSHED_EROSION_HANDOFF_KEY)
+        .and_then(toml::Value::as_str)
+        .map(|value| resolve(runfile, value))
+        .transpose()?;
+    let receiver_uri = inputs
+        .get(NATIVE_WATERSHED_RECEIVER_PROFILE_KEY)
+        .and_then(toml::Value::as_str)
+        .map(ToString::to_string);
+    let receiver = receiver_uri
+        .as_deref()
+        .map(|value| resolve(runfile, value))
+        .transpose()?;
+    let receiver_uri = match (receiver_uri, receiver.as_deref()) {
+        (Some(uri), Some(path)) if Path::new(&uri).is_absolute() => {
+            Some(relative_native_uri(runfile, path)?)
+        }
+        (uri, _) => uri,
+    };
+    let expected_inputs: &[&str] = if handoff.is_some() && receiver.is_some() {
+        &[
+            native_key,
+            NATIVE_WATERSHED_EROSION_HANDOFF_KEY,
+            NATIVE_WATERSHED_RECEIVER_PROFILE_KEY,
+        ]
+    } else if handoff.is_some() {
+        &[native_key, NATIVE_WATERSHED_EROSION_HANDOFF_KEY]
+    } else {
+        &[native_key]
+    };
+    exact_keys(inputs, expected_inputs, "inputs")?;
+    if handoff.is_some() && native_key != NATIVE_V4_KEY {
+        return Err(parse(
+            "native watershed erosion handoff requires supplied_native_ground_v4",
+        ));
+    }
     let outputs = table(top, "outputs")?;
-    exact_keys(outputs, &["native_daily"], "outputs")?;
+    let native_hbp = outputs
+        .get("pass")
+        .and_then(toml::Value::as_str)
+        .map(|value| resolve(runfile, value))
+        .transpose()?;
+    let expected_outputs: &[&str] = if native_hbp.is_some() {
+        &["native_daily", "pass"]
+    } else {
+        &["native_daily"]
+    };
+    exact_keys(outputs, expected_outputs, "outputs")?;
+    if native_hbp.is_some() != receiver.is_some() || native_hbp.is_some() != handoff.is_some() {
+        return Err(parse(
+            "native HBP requires handoff, receiver profile, and outputs.pass together",
+        ));
+    }
     let supplied_pointer = string(inputs, native_key, "inputs")?.to_string();
     let supplied_path = resolve(runfile, &supplied_pointer)?;
     let native_daily = resolve(runfile, string(outputs, "native_daily", "outputs")?)?;
@@ -4534,7 +6467,757 @@ fn parse_native_runfile(
         supplied_pointer,
         supplied_path,
         native_daily,
+        watershed_erosion_handoff: handoff,
+        watershed_receiver_profile: receiver,
+        watershed_receiver_profile_uri: receiver_uri,
+        native_hbp,
     })
+}
+
+/// Generated supervisor runfiles use absolute execution paths.  HBP context
+/// keeps a portable URI, relative to that generated runfile, while the actual
+/// receiver path above remains the authenticated execution target.
+fn relative_native_uri(runfile: &Path, target: &Path) -> Result<String, HillslopeCliError> {
+    let base = runfile
+        .parent()
+        .ok_or_else(|| parse("native runfile parent"))?;
+    let base_components: Vec<_> = base.components().collect();
+    let target_components: Vec<_> = target.components().collect();
+    if base_components.first() != target_components.first()
+        || !matches!(base_components.first(), Some(Component::RootDir))
+    {
+        return Err(parse("native receiver path root"));
+    }
+    let mut shared = 0_usize;
+    while shared < base_components.len()
+        && shared < target_components.len()
+        && base_components[shared] == target_components[shared]
+    {
+        shared += 1;
+    }
+    let mut relative = PathBuf::new();
+    for component in &base_components[shared..] {
+        if matches!(component, Component::Normal(_)) {
+            relative.push("..");
+        }
+    }
+    for component in &target_components[shared..] {
+        if let Component::Normal(value) = component {
+            relative.push(value);
+        }
+    }
+    let rendered = relative.to_string_lossy().into_owned();
+    if rendered.is_empty() || Path::new(&rendered).is_absolute() {
+        return Err(parse("native receiver relative URI"));
+    }
+    Ok(rendered)
+}
+
+fn admit_native_watershed_erosion_handoff(
+    path: &Path,
+    supplied_sha256: &str,
+    input: &supplied_native::SuppliedNativeGroundRunV4,
+) -> Result<NativeWatershedErosionHandoffV1, HillslopeCliError> {
+    let bytes = fs::read(path).map_err(|source| HillslopeCliError::Io {
+        path: path.to_path_buf(),
+        source,
+    })?;
+    let mut handoff: NativeWatershedErosionHandoffV1 = serde_json::from_slice(&bytes)
+        .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff"))?;
+    handoff.descriptor_path = path.to_path_buf();
+    if handoff.schema != "openwepp.native-watershed-erosion-handoff"
+        || handoff.version != 1
+        || handoff.hillslope_id == 0
+        || handoff.supplied_v4_sha256 != supplied_sha256
+    {
+        return Err(admission("supplied_native_v4.watershed_erosion_handoff"));
+    }
+    for (index, lane) in handoff.lanes.iter().enumerate() {
+        if lane.binding != input.lanes[index].binding
+            || !is_canonical_sha256(&lane.soil_sha256)
+            || !is_canonical_sha256(&lane.slope_sha256)
+        {
+            return Err(admission("supplied_native_v4.watershed_erosion_handoff"));
+        }
+        for (candidate, expected) in [
+            (&lane.soil_path, &lane.soil_sha256),
+            (&lane.slope_path, &lane.slope_sha256),
+        ] {
+            let source = resolve(path, candidate)?;
+            if sha256_file_hex(&source)
+                .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff"))?
+                != *expected
+            {
+                return Err(admission("supplied_native_v4.watershed_erosion_handoff"));
+            }
+        }
+    }
+    Ok(handoff)
+}
+
+/// Admit the descriptor's canonical source operands and construct the exact
+/// production Wave-1 seed before a native candidate is allowed to run.  This
+/// is deliberately separate from V4 decoding: the closed hydraulic document
+/// never grows soil/slope payload fields.
+struct NativeWatershedWave1Lane {
+    seed: openwepp_hillslope_orchestrator::DirectWave1OperandSeed,
+    /// Parsed `rfcu1` converted once from the legacy management mm basis.
+    initial_rfcum_m: f64,
+    /// Parsed `daydi1` in days.
+    initial_daydis: f64,
+    initial_rill_width_m: f64,
+    /// Exact Julian dates with a selected positive-depth disturbance.
+    disturbance_days: BTreeSet<usize>,
+}
+
+fn native_watershed_wave1_seeds(
+    request: &HillslopeRunRequest,
+    handoff: &NativeWatershedErosionHandoffV1,
+    input: &supplied_native::SuppliedNativeGroundRunV4,
+) -> Result<[NativeWatershedWave1Lane; 2], HillslopeCliError> {
+    let build = |lane_index: usize| -> Result<NativeWatershedWave1Lane, HillslopeCliError> {
+        let source = &handoff.lanes[lane_index];
+        let lane = &input.lanes[lane_index];
+        let slope_path = resolve(&handoff.descriptor_path, &source.slope_path)?;
+        let soil_path = resolve(&handoff.descriptor_path, &source.soil_path)?;
+        let slope = super::parse_hillslope_slope_input(request, &slope_path)?;
+        let management = openwepp_input_contract::parsers::management::parse_management_from_str(
+            &lane.vegetated.management_utf8,
+            openwepp_input_contract::parsers::management::ParseMode::Strict,
+        )
+        .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.management"))?;
+        let management = openwepp_hillslope_orchestrator::runtime_inputs::select_management_ofe(
+            &management,
+            lane.vegetated.management_ofe_index,
+        )
+        .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.management_ofe"))?;
+        let (initial_rfcum_m, initial_daydis, initial_rill_width_m) =
+            native_watershed_initial_erosion_carry(&management)?;
+        let disturbance_days = native_watershed_disturbance_days(&management)?;
+        let soil = super::parse_hillslope_soil_input(request, &soil_path, &slope, &management)?;
+        let native_field_capacity_theta = lane
+            .hydraulics
+            .layers
+            .first()
+            .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.hydraulics"))?
+            .field_capacity_theta_1;
+        let seed = super::native_watershed_wave1_operand_seed(
+            &soil,
+            &slope,
+            &management,
+            native_field_capacity_theta,
+        )?;
+        let native_length_m = lane.hydraulics.subsurface.slope_length_m;
+        let expected_width_m = lane.binding.area_m2 / native_length_m;
+        if !seed.slplen_m.is_finite()
+            || !seed.field_width_m.is_finite()
+            || seed.slplen_m <= 0.0
+            || seed.field_width_m <= 0.0
+            || seed.slplen_m != native_length_m
+            || seed.slplen_m * seed.field_width_m != lane.binding.area_m2
+            || seed.field_width_m != expected_width_m
+        {
+            return Err(admission(
+                "supplied_native_v4.watershed_erosion_handoff.geometry",
+            ));
+        }
+        Ok(NativeWatershedWave1Lane {
+            seed,
+            initial_rfcum_m,
+            initial_daydis,
+            initial_rill_width_m,
+            disturbance_days,
+        })
+    };
+    Ok([build(0)?, build(1)?])
+}
+
+/// Extract the selected one-OFE cropland IC with the source units intact
+/// until the one documented mm-to-m conversion at this adapter boundary.
+fn native_watershed_initial_erosion_carry(
+    management: &openwepp_input_contract::parsers::management::ManagementParseOutput,
+) -> Result<(f64, f64, f64), HillslopeCliError> {
+    let initial_ref = *management
+        .schedule
+        .ofe_initial_refs
+        .first()
+        .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.initial"))?;
+    let initial = management
+        .registries
+        .initials
+        .get(
+            initial_ref
+                .checked_sub(1)
+                .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.initial"))?,
+        )
+        .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.initial"))?;
+    let openwepp_input_contract::parsers::management::InitialScenarioData::Cropland(data) =
+        &initial.data
+    else {
+        return Err(admission(
+            "supplied_native_v4.watershed_erosion_handoff.initial",
+        ));
+    };
+    let rfcum_m = data.residue_line[0] / 1000.0;
+    let daydis = data.base_line[2];
+    if !rfcum_m.is_finite() || !daydis.is_finite() || rfcum_m < 0.0 || daydis < 0.0 {
+        return Err(admission(
+            "supplied_native_v4.watershed_erosion_handoff.initial",
+        ));
+    }
+    let width =
+        native_watershed_initial_rill_width(data.thaw_line[4], data.rtyp, data.residue_line[4])?;
+    Ok((rfcum_m, daydis, width))
+}
+
+/// Pinned `infile.for` run-start normalization for a selected cropland IC.
+/// A later tillage event has separate authority to reset a temporary rill.
+fn native_watershed_initial_rill_width(
+    raw_width: f64,
+    rtyp: usize,
+    rspace: f64,
+) -> Result<f64, HillslopeCliError> {
+    if !raw_width.is_finite() || !rspace.is_finite() {
+        return Err(admission(
+            "supplied_native_v4.watershed_erosion_handoff.initial",
+        ));
+    }
+    let normalized_rspace = if rspace > 0.0 { rspace } else { 1.0 };
+    let width = if raw_width > 0.0 {
+        raw_width
+    } else if rtyp == 1 {
+        0.15
+    } else {
+        normalized_rspace
+    };
+    let width = width.min(normalized_rspace);
+    if !width.is_finite() || width <= 0.0 {
+        return Err(admission(
+            "supplied_native_v4.watershed_erosion_handoff.initial",
+        ));
+    }
+    Ok(width)
+}
+
+/// Resolve the actual selected schedule's positive-depth operation dates.
+/// The native bridge has no within-day management executor, so only a day
+/// proven operation-free is admissible; unrelated dates do not reject it.
+fn native_watershed_disturbance_days(
+    management: &openwepp_input_contract::parsers::management::ManagementParseOutput,
+) -> Result<BTreeSet<usize>, HillslopeCliError> {
+    let mut days = BTreeSet::new();
+    for yearly_ref in management
+        .schedule
+        .slots
+        .iter()
+        .flat_map(|slot| slot.yearly_refs.iter().copied())
+    {
+        let yearly = management
+            .registries
+            .yearlies
+            .get(yearly_ref.checked_sub(1).ok_or_else(|| {
+                admission("supplied_native_v4.watershed_erosion_handoff.management")
+            })?)
+            .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.management"))?;
+        let openwepp_input_contract::parsers::management::YearlyScenarioData::Cropland(crop) =
+            &yearly.data
+        else {
+            return Err(admission(
+                "supplied_native_v4.watershed_erosion_handoff.management",
+            ));
+        };
+        if crop.tilseq == 0 {
+            continue;
+        }
+        let surface = management
+            .registries
+            .surfaces
+            .get(crop.tilseq - 1)
+            .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.management"))?;
+        for operation in &surface.operations {
+            if operation.tildep > 0.0 {
+                days.insert(operation.mdate);
+            }
+        }
+    }
+    Ok(days)
+}
+
+/// The bounded bridge admits only the source-proven zero frost regime.  Check
+/// every retained hour rather than only a final endpoint: a transient freeze
+/// or melt would make `ifrost = 0` an invented regime selection.
+fn native_watershed_reject_snow_ice_or_frost_carry(
+    result: &openwepp_hillslope_orchestrator::DirectVegetatedNativeDailyResult,
+    carry: openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry,
+) -> Result<(), HillslopeCliError> {
+    if carry.ifrost.0 != 0 {
+        return Err(admission(
+            "supplied_native_v4.watershed_erosion_handoff.ifrost",
+        ));
+    }
+    for (hour, receipt) in result.receipt_snapshots().enumerate() {
+        if receipt.request().forcing.ground_snow_kg_m2 != 0.0 {
+            return Err(admission(
+                "supplied_native_v4.watershed_erosion_handoff.snow",
+            ));
+        }
+        if receipt.thermal_prestate().litter.ice.as_kg_m2() != 0.0
+            || receipt.thermal_poststate().litter.ice.as_kg_m2() != 0.0
+            || receipt.transport_poststate().litter.ice.as_kg_m2() != 0.0
+        {
+            return Err(admission(
+                "supplied_native_v4.watershed_erosion_handoff.litter_ice",
+            ));
+        }
+        if !receipt.thermal_warm_zero_ice_witness() || !receipt.transport_warm_zero_ice_witness() {
+            return Err(HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "supplied_native_v4.watershed_erosion_handoff.phase_witness",
+                detail: format!(
+                    "actual native lane {} hour {} lacks accepted warm zero-ice witness",
+                    result.lane_id(),
+                    hour,
+                ),
+            });
+        }
+        for phases in [
+            receipt
+                .thermal_pre_soil_phases()
+                .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.frost"))?,
+            receipt
+                .thermal_post_soil_phases()
+                .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.frost"))?,
+            receipt
+                .transport_post_soil_phases()
+                .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.frost"))?,
+        ] {
+            if phases.iter().any(|phase| phase.ice.as_kg_m2() != 0.0) {
+                return Err(admission(
+                    "supplied_native_v4.watershed_erosion_handoff.soil_ice",
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Execute the bounded native V4 sediment bridge for one committed hydraulic
+/// candidate day.  It intentionally publishes nothing: HBP minor-2 and the
+/// composite checkpoint remain the sole future publication boundary.
+struct NativeWatershedWave1Day {
+    upper: Vec<Option<openwepp_hillslope_orchestrator::DirectWave1ContinuityState>>,
+    lower: Vec<Option<openwepp_hillslope_orchestrator::DirectWave1ContinuityState>>,
+    carries: [openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry; 2],
+    carries_before_day: [openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry; 2],
+    lower_received_inflow: Vec<openwepp_hillslope_orchestrator::Wave1InflowOperands>,
+    refusal_receipts: Vec<NativeWave1RefusalReceipt>,
+    global_passby_routes_sediment: bool,
+    global_runoff_depth_m: f64,
+    global_peakro_m_s: f64,
+}
+
+#[derive(Clone)]
+struct NativeWave1RefusalReceipt {
+    hour: u8,
+    upper_active: bool,
+    widths_m: [f64; 4],
+    inflow: openwepp_hillslope_orchestrator::Wave1InflowOperands,
+    upper_totals: [f64; 5],
+}
+
+/// Render a closed, receipt-lineaged diagnostic artifact for the actual
+/// native erosion day.  This is intentionally separate from the V4 pair and
+/// HBP schemas: it preserves the full 24-hour Wave-1 custody without claiming
+/// that HBP framing/checkpoint integration is complete.
+fn render_native_watershed_wave1_day(
+    day: &NativeWatershedWave1Day,
+    lanes: &[NativeWatershedWave1Lane; 2],
+    input: &supplied_native::SuppliedNativeGroundRunV4,
+    day_index: usize,
+    runfile_sha256: &str,
+    supplied_sha256: &str,
+) -> Result<Vec<u8>, HillslopeCliError> {
+    let identity = &input.lanes[0].days[day_index].identity;
+    let state = |state: &openwepp_hillslope_orchestrator::DirectWave1ContinuityState| {
+        serde_json::json!({
+            "active": state.active,
+            "qout_m2_s": state.qout_m2_s,
+            "inflow_sediment_kg_m": state.inflow_sediment_kg_m,
+            "exported_sediment_kg_m": state.exported_sediment_kg_m,
+            "total_detachment_kg": state.total_detachment_kg,
+            "total_deposition_kg": state.total_deposition_kg,
+            "sediment_concentration_kg_m3": state.sediment_concentration_kg_m3,
+            "exit_class_fractions": state.exit_class_fractions,
+            "end_shear_coefficients": state.end_shear_coefficients,
+            "end_transport_coefficients": state.end_transport_coefficients,
+            "publication_closure_residual_kg_m": state.publication_closure_residual_kg_m,
+            "flux_closure_residual": state.flux_closure_residual,
+            "flux_closure_scale": state.flux_closure_scale,
+            "flux_refused_quanta": state.flux_refused_quanta,
+        })
+    };
+    let wire = serde_json::json!({
+        "schema": "openwepp-native-wave1-erosion-day-v1",
+        "version": 1,
+        "status": "candidate-diagnostic-not-hbp",
+        "runfile_sha256": runfile_sha256,
+        "supplied_v4_sha256": supplied_sha256,
+        "identity": {"day_ordinal": identity.day_ordinal, "day_interval_id": identity.day_interval_id, "utc_date": identity.utc_date},
+        "source_lineage": input.lanes.iter().map(|lane| serde_json::json!({
+            "lane_id": lane.lane.lane_id,
+            "source_id": lane.binding.source_id,
+            "provider_id": lane.binding.provider_id,
+            "tile_id": lane.binding.tile_id,
+            "area_id": lane.binding.area_id,
+            "area_m2": lane.binding.area_m2,
+        })).collect::<Vec<_>>(),
+        "per_ofe_particle_classes": lanes.iter().map(|lane| lane.seed.classes.iter().map(|class| serde_json::json!({
+            "diameter_m": class.dia_m,
+            "specific_gravity": class.spg,
+            "source_fraction": class.frac,
+            "fall_velocity_m_s": class.fall_m_s,
+        })).collect::<Vec<_>>()).collect::<Vec<_>>(),
+        "hours": {
+            "upper": day.upper.iter().map(|value| value.as_ref().map(state)).collect::<Vec<_>>(),
+            "lower": day.lower.iter().map(|value| value.as_ref().map(state)).collect::<Vec<_>>(),
+        },
+        "carries_after_day": day.carries.iter().map(|carry| serde_json::json!({
+            "rfcum_m": carry.consolidation.rfcum_m,
+            "daydis": carry.consolidation.daydis,
+            "ifrost": carry.ifrost.0,
+            "rill_width_m": carry.rill_width_m,
+        })).collect::<Vec<_>>(),
+        "carries_before_day": day.carries_before_day.iter().map(|carry| serde_json::json!({
+            "rfcum_m": carry.consolidation.rfcum_m,
+            "daydis": carry.consolidation.daydis,
+            "ifrost": carry.ifrost.0,
+            "rill_width_m": carry.rill_width_m,
+        })).collect::<Vec<_>>(),
+        "lower_received_inflow_operands": day.lower_received_inflow.iter().map(|inflow| serde_json::json!({
+            "qin_m2_s": inflow.qin_m2_s,
+            "qsout_kg_m_s": inflow.qsout_kg_m_s,
+            "prior_slpend": inflow.prior_slpend,
+            "prior_cnslp": inflow.prior_cnslp,
+            "prior_end_shear": inflow.prior_end_shear,
+            "prior_end_transport": inflow.prior_end_transport,
+            "exit_fractions": inflow.exit_fractions,
+        })).collect::<Vec<_>>(),
+        "refusals": day.refusal_receipts.iter().map(|receipt| serde_json::json!({
+            "hour": receipt.hour, "diagnostic": "erosion.wave1.flux_closure",
+            "upper_candidate_disposition": "discarded", "lower_result": serde_json::Value::Null,
+            "pair_accounting_disposition": "refused_zero_contribution",
+            "widths_m": receipt.widths_m,
+            "attempted_lower_inflow": {"qin_m2_s":receipt.inflow.qin_m2_s,"qsout_kg_m_s":receipt.inflow.qsout_kg_m_s,"prior_slpend":receipt.inflow.prior_slpend,"prior_cnslp":receipt.inflow.prior_cnslp,"prior_end_shear":receipt.inflow.prior_end_shear,"prior_end_transport":receipt.inflow.prior_end_transport,"exit_fractions":receipt.inflow.exit_fractions},
+            "upper_candidate_totals": receipt.upper_totals,
+        })).collect::<Vec<_>>(),
+        "global_passby_gate": {"authority":"wave1_day_routes_sediment (irs.for/contin.for global day gate)", "routes_sediment":day.global_passby_routes_sediment, "runoff_depth_m":day.global_runoff_depth_m, "peakro_m_s":day.global_peakro_m_s, "lower_dispatch_count":day.lower_received_inflow.len()},
+    });
+    validate_v4_pair_numeric_values(&wire)?;
+    serde_json::to_vec(&wire)
+        .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.result"))
+}
+
+fn execute_native_watershed_wave1_day(
+    lanes: &[NativeWatershedWave1Lane; 2],
+    carries: &mut [openwepp_hillslope_orchestrator::DirectErosionRuntimeCarry; 2],
+    upper: &openwepp_hillslope_orchestrator::DirectVegetatedNativeDailyResult,
+    lower: &openwepp_hillslope_orchestrator::DirectVegetatedNativeDailyResult,
+    input: &supplied_native::SuppliedNativeGroundRunV4,
+    day_index: usize,
+) -> Result<NativeWatershedWave1Day, HillslopeCliError> {
+    let carries_before_day = *carries;
+    let seeds = [&lanes[0].seed, &lanes[1].seed];
+    if input
+        .lanes
+        .iter()
+        .flat_map(|lane| &lane.hydraulics.layers)
+        .any(|layer| layer.frozen_depth_m != 0.0 || layer.frozen_water_m != 0.0)
+    {
+        return Err(admission(
+            "supplied_native_v4.watershed_erosion_handoff.frost",
+        ));
+    }
+    let results = [upper, lower];
+    for lane in 0..2 {
+        let date = &input.lanes[lane].days[day_index].identity.utc_date;
+        let julian_day = supplied_native::calendar(date)
+            .map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.date"))?
+            .julian_day;
+        if lanes[lane]
+            .disturbance_days
+            .contains(&usize::from(julian_day))
+        {
+            return Err(admission(
+                "supplied_native_v4.watershed_erosion_handoff.disturbance",
+            ));
+        }
+        native_watershed_reject_snow_ice_or_frost_carry(results[lane], carries[lane])?;
+    }
+    let mut rainfall = [[0.0_f64; 24]; 2];
+    let mut surface = [[0.0_f64; 24]; 2];
+    let roughness_rfcum_m = [
+        carries[0].consolidation.rfcum_m,
+        carries[1].consolidation.rfcum_m,
+    ];
+    let mut rill_width_prior_m = [carries[0].rill_width_m, carries[1].rill_width_m];
+    for lane in 0..2 {
+        for (hour, receipt) in results[lane].receipt_snapshots().enumerate() {
+            let wb14 = receipt.wb14_partition().runoff_depth_m.as_meters();
+            let top_saturation = receipt.gross_edges().fold(0.0, |sum, edge| {
+                match edge {
+                openwepp_hillslope_orchestrator::DirectNativeGrossEdgeSnapshot::ExternalEgress {
+                    amount_m,
+                    sink: "TopSaturation",
+                    ..
+                } => sum + amount_m,
+                _ => sum,
+            }
+            });
+            // WB14 runoff is the actual native `reid.for` excess-support
+            // surface.  TopSaturation is added only to the hydraulic volume.
+            rainfall[lane][hour] =
+                results[lane].packet().rain_receipts[hour].mass.as_kg_m2() / 1000.0;
+            surface[lane][hour] = wb14 + top_saturation;
+        }
+    }
+    if rainfall[1].iter().any(|value| *value != 0.0) {
+        return Err(admission(
+            "supplied_native_v4.watershed_erosion_handoff.receiver_local_rain",
+        ));
+    }
+
+    for lane in 0..2 {
+        let mean_temperature_c = (input.lanes[lane].days[day_index]
+            .growth_weather
+            .temperature_max_c
+            + input.lanes[lane].days[day_index]
+                .growth_weather
+                .temperature_min_c)
+            / 2.0;
+        carries[lane].consolidation =
+            openwepp_hillslope_orchestrator::advance_erosion_consolidation(
+                carries[lane].consolidation,
+                &openwepp_hillslope_orchestrator::ErosionRfcumInputs {
+                    precipitation_m: rainfall[lane].iter().sum(),
+                    irrigation_depth_m: 0.0,
+                    mean_temperature_c,
+                    irrigation_is_furrow: false,
+                    tillage_surface_disturbance: None,
+                },
+            )
+            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?;
+    }
+    let days_since_disturbance = [
+        carries[0].consolidation.daydis,
+        carries[1].consolidation.daydis,
+    ];
+
+    // `irs.for` computes one hillslope-global runmax/pkrmax before
+    // `contin.for` enters OFE/hour processing.  Do not apply passby anew
+    // per lane or per hour; positive upstream qin remains an explicit
+    // lower-hour activation after this gate.
+    let runoff_depth_m = surface
+        .iter()
+        .map(|hours| hours.iter().sum::<f64>())
+        .fold(0.0_f64, f64::max);
+    let peakro_m_s = surface
+        .iter()
+        .flat_map(|hours| hours.iter().copied())
+        .fold(0.0_f64, f64::max)
+        / 3600.0;
+    let chain_day_routes =
+        openwepp_hillslope_orchestrator::wave1_day_routes_sediment(runoff_depth_m, peakro_m_s);
+    if !chain_day_routes {
+        return Ok(NativeWatershedWave1Day {
+            upper: (0..24)
+                .map(|_| {
+                    Some(openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive())
+                })
+                .collect(),
+            lower: (0..24)
+                .map(|_| {
+                    Some(openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive())
+                })
+                .collect(),
+            carries: *carries,
+            carries_before_day,
+            lower_received_inflow: Vec::new(),
+            refusal_receipts: Vec::new(),
+            global_passby_routes_sediment: false,
+            global_runoff_depth_m: runoff_depth_m,
+            global_peakro_m_s: peakro_m_s,
+        });
+    }
+    let mut upper_hours = Vec::with_capacity(24);
+    let mut lower_hours = Vec::with_capacity(24);
+    let mut lower_received_inflow = Vec::with_capacity(24);
+    let mut refusal_receipts = Vec::new();
+    for hour in 0..24 {
+        let upper_prior_width_m = rill_width_prior_m[0];
+        let lower_prior_width_m = rill_width_prior_m[1];
+        let build_daily = |lane: usize,
+                           inflow: Option<openwepp_hillslope_orchestrator::Wave1InflowOperands>,
+                           qin_m2_s: f64,
+                           rill_width_prior_m: f64|
+         -> Result<
+            openwepp_hillslope_orchestrator::DirectWave1DailyState,
+            HillslopeCliError,
+        > {
+            let local_rain = rainfall[lane][hour];
+            let residue = results[lane].residue_partition();
+            let growth = results[lane].biology().state_after();
+            let random_roughness_m =
+                openwepp_hillslope_orchestrator::erosion_daily_random_roughness(
+                    seeds[lane].random_roughness_m,
+                    seeds[lane].random_roughness_decay_coefficient,
+                    roughness_rfcum_m[lane],
+                    residue.buried_residue_kg_m2,
+                )
+                .map_err(|source| {
+                    HillslopeCliError::SuppliedNativeGroundDirectRuntime { source }
+                })?;
+            let excess_m = results[lane]
+                .receipt_snapshots()
+                .nth(hour)
+                .ok_or_else(|| admission("supplied_native_v4.watershed_erosion_handoff.hour"))?
+                .wb14_partition()
+                .runoff_depth_m
+                .as_meters();
+            let runoff_depth_m = surface[lane][hour];
+            Ok(openwepp_hillslope_orchestrator::DirectWave1DailyState {
+                peakro_m_s: runoff_depth_m / 3600.0,
+                runoff_depth_m,
+                effdrn_s: 3600.0,
+                qin_m2_s,
+                inflow,
+                excess_intervals: vec![openwepp_hillslope_orchestrator::ErosionExcessInterval {
+                    duration_s: 3600.0,
+                    rainfall_intensity_m_s: local_rain / 3600.0,
+                    excess_m,
+                    snowmelt_active: false,
+                }],
+                canopy_cover_fraction: growth.canopy_cover_fraction,
+                canopy_height_m: growth.canopy_height_m,
+                interrill_cover_fraction: residue.interrill_cover_fraction,
+                rill_cover_fraction: residue.rill_cover_fraction,
+                live_root_mass_kg_m2: growth.root_mass_kg_m2,
+                dead_root_mass_kg_m2: residue.root_residue_kg_m2,
+                buried_residue_mass_kg_m2: residue.buried_residue_kg_m2,
+                random_roughness_m,
+                rill_width_prior_m,
+                days_since_disturbance: days_since_disturbance[lane],
+                frost_regime: openwepp_hillslope_orchestrator::ErosionFrostRegime::Unfrozen,
+                // The admitted receiver profile has no local rain.  It may
+                // still route/deposit incoming sediment but cannot create
+                // interrill detachment from runon/lateral water.
+                theta_suppressed: excess_m <= 0.0,
+                beta: if local_rain > 0.0 { 0.5 } else { 1.0 },
+                strldn: 0.0,
+            })
+        };
+        let upper_daily = build_daily(0, None, 0.0, rill_width_prior_m[0])?;
+        let upper_inputs =
+            openwepp_hillslope_orchestrator::assemble_wave1_continuity_inputs_quantum(
+                &seeds[0],
+                &upper_daily,
+                chain_day_routes,
+            )
+            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?;
+        let upper_state = openwepp_hillslope_orchestrator::compute_direct_wave1_continuity_quantum(
+            &upper_inputs,
+            chain_day_routes,
+        )
+        .map_err(
+            |source| HillslopeCliError::SuppliedNativeGroundDirectRuntime {
+                source:
+                    openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure {
+                        lane_index: 0,
+                        day_index,
+                        detail: format!("hour={hour}; original={source}"),
+                    },
+            },
+        )?;
+        carries[0].rill_width_m = upper_inputs.width_m;
+        rill_width_prior_m[0] = upper_inputs.width_m;
+        // INV-SED-016(b): lower intake is the committed upstream Wave-1
+        // erosion-lineage discharge, never a water-surface reconstruction.
+        let qin_m2_s = upper_state.qout_m2_s;
+        let qsout_kg_m_s = upper_state.exported_sediment_kg_m / 3600.0;
+        let exit_fractions = if qin_m2_s > 0.0 {
+            upper_state.exit_class_fractions.ok_or_else(|| {
+                admission("supplied_native_v4.watershed_erosion_handoff.exit_fractions")
+            })?
+        } else {
+            [0.0; 5]
+        };
+        let inflow = openwepp_hillslope_orchestrator::Wave1InflowOperands {
+            qin_m2_s,
+            qsout_kg_m_s,
+            prior_slpend: seeds[0].slpend,
+            prior_cnslp: seeds[0].avg_slope,
+            prior_end_shear: upper_state.end_shear_coefficients,
+            prior_end_transport: upper_state.end_transport_coefficients,
+            exit_fractions,
+        };
+        lower_received_inflow.push(inflow);
+        let lower_daily = build_daily(1, Some(inflow), 0.0, rill_width_prior_m[1])?;
+        let lower_inputs =
+            openwepp_hillslope_orchestrator::assemble_wave1_continuity_inputs_quantum(
+                &seeds[1],
+                &lower_daily,
+                true,
+            )
+            .map_err(|source| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source })?;
+        let lower_state = openwepp_hillslope_orchestrator::compute_direct_wave1_continuity_quantum(
+            &lower_inputs,
+            true,
+        );
+        let lower_state = match lower_state {
+            Ok(state) => state,
+            Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectClosureToleranceExceeded { field: "erosion.wave1.flux_closure" }) => {
+                carries[1].rill_width_m = lower_inputs.width_m;
+                rill_width_prior_m[1] = lower_inputs.width_m;
+                refusal_receipts.push(NativeWave1RefusalReceipt { hour: u8::try_from(hour).map_err(|_| admission("supplied_native_v4.watershed_erosion_handoff.hour"))?, upper_active: upper_state.active,
+                    widths_m: [upper_prior_width_m, lower_prior_width_m, upper_inputs.width_m, lower_inputs.width_m], inflow,
+                    upper_totals: [upper_state.qout_m2_s, upper_state.exported_sediment_kg_m, upper_state.inflow_sediment_kg_m, upper_state.total_detachment_kg, upper_state.total_deposition_kg] });
+                upper_hours.push(Some(upper_state)); lower_hours.push(None); continue;
+            }
+            Err(source) => return Err(HillslopeCliError::SuppliedNativeGroundDirectRuntime { source: openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure { lane_index: 1, day_index, detail: format!("hour={hour}; original={source}") } }),
+        };
+        carries[1].rill_width_m = lower_inputs.width_m;
+        rill_width_prior_m[1] = lower_inputs.width_m;
+        upper_hours.push(Some(upper_state));
+        lower_hours.push(Some(lower_state));
+    }
+    Ok(NativeWatershedWave1Day {
+        upper: upper_hours,
+        lower: lower_hours,
+        carries: *carries,
+        carries_before_day,
+        lower_received_inflow,
+        refusal_receipts,
+        global_passby_routes_sediment: true,
+        global_runoff_depth_m: runoff_depth_m,
+        global_peakro_m_s: peakro_m_s,
+    })
+}
+
+/// Convert an actual local surface depth to the per-width Wave-1 inflow
+/// discharge. `V=A·depth` and `A=W·L`, hence `qin=depth·L/3600`.
+#[cfg(test)]
+fn native_surface_qin_m2_s(
+    surface_depth_m: f64,
+    slope_length_m: f64,
+) -> Result<f64, HillslopeCliError> {
+    if !surface_depth_m.is_finite()
+        || !slope_length_m.is_finite()
+        || surface_depth_m < 0.0
+        || slope_length_m <= 0.0
+    {
+        return Err(admission(
+            "supplied_native_v4.watershed_erosion_handoff.qin",
+        ));
+    }
+    Ok(surface_depth_m * slope_length_m / 3600.0)
 }
 fn exact_keys(
     table: &toml::map::Map<String, toml::Value>,
@@ -4979,6 +7662,73 @@ mod tests {
     use std::collections::BTreeMap;
 
     #[test]
+    fn refused_pair_hour_excludes_discarded_upper_from_accounted_totals() {
+        let mut discarded = openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive();
+        discarded.total_detachment_kg = 7.0;
+        discarded.total_deposition_kg = 2.0;
+        let mut upper = openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive();
+        upper.total_detachment_kg = 3.0;
+        upper.total_deposition_kg = 1.0;
+        let mut lower = openwepp_hillslope_orchestrator::DirectWave1ContinuityState::inactive();
+        lower.total_detachment_kg = 5.0;
+        lower.total_deposition_kg = 1.0;
+        assert_eq!(
+            super::native_wave1_accounted_totals(
+                &[Some(discarded), Some(upper)],
+                &[None, Some(lower)],
+                &std::collections::BTreeSet::from([0_usize]),
+            ),
+            (8.0, 2.0)
+        );
+    }
+
+    #[test]
+    fn native_wave1_qin_uses_depth_times_length_not_width_division() {
+        // A=100 m2, L=10 m, W=10 m: V=depth*A and
+        // V/(W*3600)=depth*L/3600.
+        let qin = super::native_surface_qin_m2_s(0.02, 10.0).expect("valid geometry");
+        assert!((qin - (0.02 * 10.0 / 3600.0)).abs() < 1.0e-15);
+        assert!(super::native_surface_qin_m2_s(0.02, 0.0).is_err());
+        assert!(super::native_surface_qin_m2_s(-0.02, 10.0).is_err());
+    }
+
+    #[test]
+    fn native_wave1_initial_rill_width_uses_selected_ic_normalization() {
+        // `infile.for`: temporary raw-zero rills start at 0.15 m, whereas
+        // permanent raw-zero rills start at their normalized spacing.
+        assert_eq!(
+            super::native_watershed_initial_rill_width(0.0, 1, 0.8).expect("temporary IC width"),
+            0.15
+        );
+        assert_eq!(
+            super::native_watershed_initial_rill_width(0.0, 2, 0.8).expect("permanent IC width"),
+            0.8
+        );
+        assert_eq!(
+            super::native_watershed_initial_rill_width(0.0, 2, 0.0)
+                .expect("nonpositive spacing normalizes"),
+            1.0
+        );
+        assert_eq!(
+            super::native_watershed_initial_rill_width(0.35, 1, 0.8)
+                .expect("positive raw width retained"),
+            0.35
+        );
+        assert_eq!(
+            super::native_watershed_initial_rill_width(0.9, 1, 0.8)
+                .expect("positive width is capped at spacing"),
+            0.8
+        );
+        assert_eq!(
+            super::native_watershed_initial_rill_width(0.0, 1, 0.1)
+                .expect("temporary default is capped at spacing"),
+            0.1
+        );
+        assert!(super::native_watershed_initial_rill_width(f64::NAN, 1, 0.8).is_err());
+        assert!(super::native_watershed_initial_rill_width(0.1, 1, f64::NAN).is_err());
+    }
+
+    #[test]
     fn supplied_restart_option_allows_authenticated_resume_and_stop() {
         let digest = "a".repeat(64);
         let argv = vec![
@@ -5416,6 +8166,142 @@ mod tests {
             &argv,
             HillslopeRuntimeSelectionPolicy::default(),
         )
+    }
+
+    #[test]
+    fn frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay() {
+        std::thread::Builder::new()
+            .name("frozen-native-hbp-terminal".into())
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| frozen_native_hbp_terminal_capsule_recovery_body())
+            .expect("fixture worker starts")
+            .join()
+            .expect("fixture worker does not panic");
+    }
+
+    fn frozen_native_hbp_terminal_capsule_recovery_body() {
+        const INPUTS: &str = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261221-native-watershed-handoff-001/inputs"
+        );
+        let root = test_dir("frozen-native-hbp-terminal-capsule");
+        copy_fixture_tree(Path::new(INPUTS), &root);
+        let run = root.join("hbp-comparison");
+        fs::copy(run.join("case.run"), run.join("native.run.toml")).expect("public runfile alias");
+        // The package retains these six old products beside immutable inputs;
+        // a genuine run starts without them, exactly like its CLI driver.
+        for name in ["H1.hbp", "H1.hbp.creation-utc"] {
+            let _ = fs::remove_file(run.join(name));
+        }
+        let daily = run.join("native-days/2026122101");
+        let _ = fs::remove_dir_all(&daily);
+        let manifest = root.join("output/final.json");
+        reset_actual_solver_entry_counts();
+        execute_native(&run, manifest.clone()).expect("frozen native HBP first run");
+        let pair = daily.join("connected-pair/day-2.json");
+        let erosion = daily.join("native-wave1-erosion/day-2.json");
+        let hbp = run.join("H1.hbp");
+        let creation = run.join("H1.hbp.creation-utc");
+        let capsule = daily.join("native-wave1-composite/final-native-capsule.json");
+        let marker = daily.join("native-wave1-composite/final-native-capsule.marker.json");
+        let expected = [
+            fs::read(&pair).expect("pair"),
+            fs::read(&erosion).expect("erosion"),
+            fs::read(&hbp).expect("hbp"),
+            fs::read(&marker).expect("marker"),
+        ];
+        for path in [&pair, &erosion, &hbp, &marker, &manifest] {
+            fs::remove_file(path).expect("simulate retained partial publication");
+        }
+        reset_actual_solver_entry_counts();
+        execute_native(&run, manifest.clone()).expect("capsule repair");
+        assert_no_actual_entries("terminal capsule repair");
+        assert_eq!(fs::read(&pair).expect("repaired pair"), expected[0]);
+        assert_eq!(fs::read(erosion).expect("repaired erosion"), expected[1]);
+        assert_eq!(fs::read(&hbp).expect("repaired hbp"), expected[2]);
+        assert_eq!(fs::read(&marker).expect("repaired marker"), expected[3]);
+
+        // A visible marker is a completed-generation receipt, not a license
+        // to recreate a missing public target.
+        fs::remove_file(&manifest).expect("remove manifest for marker negative");
+        fs::remove_file(&pair).expect("remove target beneath marker");
+        reset_actual_solver_entry_counts();
+        assert!(execute_native(&run, manifest.clone()).is_err());
+        assert!(
+            !pair.exists(),
+            "marker failure must not repair an earlier target"
+        );
+        assert_no_actual_entries("marker-present terminal refusal");
+
+        // A malformed or dangling private capsule is rejected before a fresh
+        // creation receipt can be minted or a public target can be touched.
+        let creation_bytes = fs::read(&creation).expect("creation receipt");
+        let capsule_bytes = fs::read(&capsule).expect("capsule");
+        fs::remove_file(&marker).expect("remove marker for malformed capsule");
+        fs::write(&capsule, b"{").expect("corrupt private capsule");
+        reset_actual_solver_entry_counts();
+        assert!(execute_native(&run, manifest.clone()).is_err());
+        assert_eq!(
+            fs::read(&creation).expect("creation unchanged"),
+            creation_bytes
+        );
+        assert!(!pair.exists(), "malformed capsule must not write target");
+        assert_no_actual_entries("malformed terminal capsule refusal");
+        fs::write(&capsule, &capsule_bytes).expect("restore capsule");
+        execute_native(&run, manifest.clone()).expect("repair after malformed capsule restore");
+
+        fs::remove_file(&manifest).expect("remove manifest for dangling capsule");
+        fs::remove_file(&marker).expect("remove marker for dangling capsule");
+        fs::remove_file(&capsule).expect("remove capsule for dangling capsule");
+        std::os::unix::fs::symlink("missing-terminal-capsule", &capsule)
+            .expect("create dangling capsule link");
+        reset_actual_solver_entry_counts();
+        assert!(execute_native(&run, manifest.clone()).is_err());
+        assert_eq!(
+            fs::read(&creation).expect("creation unchanged"),
+            creation_bytes
+        );
+        assert_no_actual_entries("dangling terminal capsule refusal");
+        fs::remove_file(&capsule).expect("remove dangling capsule link");
+        fs::write(&capsule, &capsule_bytes).expect("restore capsule after dangling link");
+        execute_native(&run, manifest.clone()).expect("repair after dangling capsule restore");
+
+        // A missing receipt is a markerless exact-byte repair, whereas a
+        // conflicting later target prevents repair of an earlier missing one.
+        fs::remove_file(&manifest).expect("remove manifest for receipt repair");
+        fs::remove_file(&marker).expect("remove marker for receipt repair");
+        fs::remove_file(&creation).expect("remove creation receipt");
+        reset_actual_solver_entry_counts();
+        execute_native(&run, manifest.clone()).expect("repair missing creation receipt");
+        assert_eq!(
+            fs::read(&creation).expect("restored creation"),
+            creation_bytes
+        );
+        assert_no_actual_entries("creation-receipt repair");
+
+        fs::remove_file(&manifest).expect("remove manifest for conflict refusal");
+        fs::remove_file(&marker).expect("remove marker for conflict refusal");
+        fs::remove_file(&pair).expect("remove earlier pair for conflict refusal");
+        fs::write(&hbp, b"foreign final HBP").expect("install conflicting later target");
+        reset_actual_solver_entry_counts();
+        assert!(execute_native(&run, manifest.clone()).is_err());
+        assert!(
+            !pair.exists(),
+            "later target conflict must precede pair repair"
+        );
+        assert_no_actual_entries("conflicting later target refusal");
+        fs::write(&hbp, &expected[2]).expect("restore HBP after conflict");
+
+        let source_path = run.join("native.run.toml");
+        let mut stale_source = fs::read(&source_path).expect("source bytes");
+        stale_source.extend_from_slice(b"\n# stale source\n");
+        fs::write(&source_path, stale_source).expect("mutate source");
+        reset_actual_solver_entry_counts();
+        assert!(execute_native(&run, manifest.clone()).is_err());
+        assert!(!pair.exists(), "stale source must not repair target");
+        assert_no_actual_entries("stale source terminal refusal");
+        fs::copy(run.join("case.run"), &source_path).expect("restore source");
+        execute_native(&run, manifest).expect("repair after source restore");
     }
 
     #[test]

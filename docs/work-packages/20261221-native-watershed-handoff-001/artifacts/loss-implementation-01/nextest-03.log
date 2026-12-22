@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.76s
+────────────
+ Nextest run ID 047dbc8b-7da1-464a-9fb9-63714bc1cbb8 with nextest profile: default
+    Starting 2 tests across 1 binary (8 tests skipped)
+        FAIL [   0.005s] (1/2) openwepp-watershed-output writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates
+  stdout ───
+
+    running 1 test
+    test writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates' (1661909) panicked at crates/openwepp-watershed-output/src/writers.rs:3215:10:
+    unequal day counts must retain annual totals: NativeLossMetadata { detail: "routed class egress sum differs from channel sediment yield" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 1 test still running
+────────────
+     Summary [   0.105s] 2 tests run: 1 passed, 1 failed, 8 skipped
+        FAIL [   0.005s] (1/2) openwepp-watershed-output writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates
+  stdout ───
+
+    running 1 test
+    test writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates ... FAILED
+
+    failures:
+
+    failures:
+        writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'writers::tests::native_loss_reducer_uses_declared_years_not_observed_days_and_rejects_duplicates' (1661909) panicked at crates/openwepp-watershed-output/src/writers.rs:3215:10:
+    unequal day counts must retain annual totals: NativeLossMetadata { detail: "routed class egress sum differs from channel sediment yield" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

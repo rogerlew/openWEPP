@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/qa-refusal-20261221
+  scratch: /tmp/openwepp-roger-qa-refusal-20261221
+  cache:   /workdir/.cache/openwepp

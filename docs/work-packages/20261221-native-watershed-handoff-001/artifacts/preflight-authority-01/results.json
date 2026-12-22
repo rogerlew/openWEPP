@@ -1,0 +1,120 @@
+{
+  "scope": "working-source diagnostic preflight; not terminal qualification",
+  "results": [
+    {
+      "contract": "SC-INFILE-HBP-001",
+      "check": "binding",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"
+      ],
+      "exit": 0,
+      "contract_sha256": "0782f401c598baccb86968280d4926299c3f666bf5baf029c8e91b649bb7f1d6",
+      "unchanged": true
+    },
+    {
+      "contract": "SC-INFILE-HBP-001",
+      "check": "units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"
+      ],
+      "exit": 0,
+      "contract_sha256": "0782f401c598baccb86968280d4926299c3f666bf5baf029c8e91b649bb7f1d6",
+      "unchanged": true
+    },
+    {
+      "contract": "SC-NATIVEPARAM-001",
+      "check": "binding",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "exit": 0,
+      "contract_sha256": "ad5775b8f30055b8f80a9a10586e9bb8219f206ccb4848164bbd8f88c49051ac",
+      "unchanged": true
+    },
+    {
+      "contract": "SC-NATIVEPARAM-001",
+      "check": "units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ],
+      "exit": 0,
+      "contract_sha256": "ad5775b8f30055b8f80a9a10586e9bb8219f206ccb4848164bbd8f88c49051ac",
+      "unchanged": true
+    },
+    {
+      "contract": "SC-ROUTE-001",
+      "check": "binding",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"
+      ],
+      "exit": 0,
+      "contract_sha256": "f7dcba3410ec06336d672ac5634f61c9706b1591bb820c902c870cae55169b70",
+      "unchanged": true
+    },
+    {
+      "contract": "SC-ROUTE-001",
+      "check": "units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"
+      ],
+      "exit": 0,
+      "contract_sha256": "f7dcba3410ec06336d672ac5634f61c9706b1591bb820c902c870cae55169b70",
+      "unchanged": true
+    },
+    {
+      "contract": "SC-SED-001",
+      "check": "binding",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SED-001.md"
+      ],
+      "exit": 1,
+      "contract_sha256": "4ffada8ea4e8f0537b140f0c5243bb7485fdcac4cd8fff872a99d7c5b41c6977",
+      "unchanged": true
+    },
+    {
+      "contract": "SC-SED-001",
+      "check": "units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SED-001.md"
+      ],
+      "exit": 0,
+      "contract_sha256": "4ffada8ea4e8f0537b140f0c5243bb7485fdcac4cd8fff872a99d7c5b41c6977",
+      "unchanged": true
+    },
+    {
+      "check": "admission",
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "a2a4bea2b7953099ca5ee251a5d5237d70862a4e",
+        "--worktree"
+      ],
+      "exit": 1
+    }
+  ]
+}

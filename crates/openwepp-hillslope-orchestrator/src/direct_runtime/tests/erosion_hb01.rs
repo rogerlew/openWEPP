@@ -323,6 +323,7 @@ fn hb01_continuity_seed() -> DirectWave1OperandSeed {
         hmax_m: 0.0,
         flivmx: 0.0,
         random_roughness_m: 0.01,
+        random_roughness_decay_coefficient: 0.0,
         initial_daydis: 100.0,
     }
 }

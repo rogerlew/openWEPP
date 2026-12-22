@@ -1,0 +1,47 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.06s
+────────────
+ Nextest run ID 3982b663-6438-45d8-bbce-0c3c106eb24f with nextest profile: default
+    Starting 1 test across 14 binaries (485 tests skipped)
+        FAIL [   0.075s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 0.07s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay' (1733106) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7809:48:
+    frozen native HBP first run: RunFileMissing { path: "/tmp/nwh-terminal-01/openwepp-supplied-native-runfile-frozen-native-hbp-terminal-capsule-1733105-0/hbp-comparison/native.run.toml" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.077s] 1 test run: 0 passed, 1 failed, 485 skipped
+        FAIL [   0.075s] (1/1) openwepp-runner hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 0.07s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay' (1733106) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:7809:48:
+    frozen native HBP first run: RunFileMissing { path: "/tmp/nwh-terminal-01/openwepp-supplied-native-runfile-frozen-native-hbp-terminal-capsule-1733105-0/hbp-comparison/native.run.toml" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
