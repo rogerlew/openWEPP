@@ -1,0 +1,608 @@
+{
+  "audit": "native-hbp-independent-oracle-v2",
+  "status": "PASS",
+  "hbp_sha256": "f84e19e25559a41d9639cb6b0c1368cb445a0bea0f1eefe270a7f920ca816420",
+  "header_strings": [
+    "openwepp-native-watershed-hbp/1",
+    "sha256:638f972f56e9c52eb1eaa75e36b566924b0de94dae0d7f2015e06bf2d66eea23",
+    "2026-12-22T05:03:27Z",
+    "SI-native-v1"
+  ],
+  "context": {
+    "schema": "openwepp.hbp.native-context",
+    "version": 1,
+    "run_id": 2026122101,
+    "hillslope_id": 1,
+    "descriptor_sha256": "63af855ed8d62a20a9a17b74f6767ff5938ff714b14636301400ac5de4efa77a",
+    "supplied_v4_sha256": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8",
+    "runfile_sha256": "645f718eb0ec9fe3ae41dad756ffcc04dc8a39c1326e869a5a4725adcdd7b1d3",
+    "producer_binary_sha256": "638f972f56e9c52eb1eaa75e36b566924b0de94dae0d7f2015e06bf2d66eea23",
+    "created_utc": "2026-12-22T05:03:27Z",
+    "lanes": [
+      {
+        "lane_id": 0,
+        "binding": {
+          "run_id": 2026122101,
+          "source_id": "preston-mn-p4-cli-1990-connected",
+          "provider_id": "v4-modeled-weather-0",
+          "tile_id": "ofe-1",
+          "area_id": "ofe-1",
+          "area_m2": 100.0,
+          "calendar": "proleptic_gregorian_utc",
+          "epoch_utc": "1990-05-09T00:00:00Z"
+        },
+        "soil": {
+          "source_uri": "../erosion-sources/soil.sol",
+          "sha256": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be"
+        },
+        "slope": {
+          "source_uri": "../erosion-sources/lane-0.slp",
+          "sha256": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85"
+        },
+        "management": {
+          "source_uri": "/lanes/0/vegetated/management_utf8",
+          "sha256": "45b9d4e249c8371344c396ec05a9ca24ede4d59d0631e3b1c56907d2a011fd1d"
+        },
+        "length_m": 10.0,
+        "width_m": 10.0,
+        "layer_count": 4
+      },
+      {
+        "lane_id": 1,
+        "binding": {
+          "run_id": 2026122101,
+          "source_id": "preston-mn-p4-cli-1990-connected",
+          "provider_id": "v4-modeled-weather-1",
+          "tile_id": "ofe-2",
+          "area_id": "ofe-2",
+          "area_m2": 250.0,
+          "calendar": "proleptic_gregorian_utc",
+          "epoch_utc": "1990-05-09T00:00:00Z"
+        },
+        "soil": {
+          "source_uri": "../erosion-sources/soil.sol",
+          "sha256": "33195e33b2f0691adc3902aea1879683071ab275401347ebb5c2a8974b5573be"
+        },
+        "slope": {
+          "source_uri": "../erosion-sources/lane-1.slp",
+          "sha256": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394"
+        },
+        "management": {
+          "source_uri": "/lanes/1/vegetated/management_utf8",
+          "sha256": "45b9d4e249c8371344c396ec05a9ca24ede4d59d0631e3b1c56907d2a011fd1d"
+        },
+        "length_m": 25.0,
+        "width_m": 10.0,
+        "layer_count": 4
+      }
+    ],
+    "terminal_lane_id": 1,
+    "terminal_receiver": {
+      "runfile_key": "native_watershed_receiver_profile",
+      "source_uri": "../receiver/receiver.json",
+      "receiver_profile_sha256": "8aa51dd478c932c6d371887762fe8dd97835cd7c50b9988965764d20ebdad64a",
+      "watershed_element_id": 2,
+      "channel_id": 1
+    },
+    "expected_days": [
+      {
+        "upper": {
+          "source_id": "preston-mn-p4-cli-1990-connected",
+          "provider_id": "v4-modeled-weather-0",
+          "tile_id": "ofe-1",
+          "area_id": "ofe-1",
+          "day_ordinal": 0,
+          "utc_date": "1990-05-09",
+          "start_epoch_s": 0,
+          "end_epoch_s": 86400,
+          "day_interval_id": 1
+        },
+        "lower": {
+          "source_id": "preston-mn-p4-cli-1990-connected",
+          "provider_id": "v4-modeled-weather-1",
+          "tile_id": "ofe-2",
+          "area_id": "ofe-2",
+          "day_ordinal": 0,
+          "utc_date": "1990-05-09",
+          "start_epoch_s": 0,
+          "end_epoch_s": 86400,
+          "day_interval_id": 1
+        }
+      },
+      {
+        "upper": {
+          "source_id": "preston-mn-p4-cli-1990-connected",
+          "provider_id": "v4-modeled-weather-0",
+          "tile_id": "ofe-1",
+          "area_id": "ofe-1",
+          "day_ordinal": 1,
+          "utc_date": "1990-05-10",
+          "start_epoch_s": 86400,
+          "end_epoch_s": 172800,
+          "day_interval_id": 2
+        },
+        "lower": {
+          "source_id": "preston-mn-p4-cli-1990-connected",
+          "provider_id": "v4-modeled-weather-1",
+          "tile_id": "ofe-2",
+          "area_id": "ofe-2",
+          "day_ordinal": 1,
+          "utc_date": "1990-05-10",
+          "start_epoch_s": 86400,
+          "end_epoch_s": 172800,
+          "day_interval_id": 2
+        }
+      }
+    ],
+    "groundwater_reservoir": "disabled"
+  },
+  "dimensions": {
+    "hillslope_id": 1,
+    "nyear": 1,
+    "begin_year": 1990,
+    "npart": 5,
+    "nofe": 2,
+    "max_layers": 4
+  },
+  "particle_diameter_m": [
+    2e-06,
+    1e-05,
+    2.9999999999999997e-05,
+    0.00045,
+    0.0002
+  ],
+  "year_entries": 1,
+  "registry": [
+    [
+      1000,
+      [
+        1,
+        2,
+        1000,
+        1,
+        1
+      ],
+      "native_state_1000"
+    ],
+    [
+      1001,
+      [
+        1,
+        2,
+        1001,
+        1,
+        1
+      ],
+      "native_state_1001"
+    ],
+    [
+      1002,
+      [
+        1,
+        2,
+        1000,
+        2,
+        2
+      ],
+      "native_state_1002"
+    ],
+    [
+      1003,
+      [
+        1,
+        2,
+        1001,
+        2,
+        2
+      ],
+      "native_state_1003"
+    ],
+    [
+      1004,
+      [
+        1,
+        2,
+        1002,
+        1,
+        1
+      ],
+      "native_state_1004"
+    ],
+    [
+      1005,
+      [
+        1,
+        2,
+        1003,
+        1,
+        1
+      ],
+      "native_state_1005"
+    ],
+    [
+      1006,
+      [
+        1,
+        2,
+        1002,
+        1,
+        1
+      ],
+      "native_state_1006"
+    ],
+    [
+      1007,
+      [
+        1,
+        2,
+        1004,
+        1,
+        1
+      ],
+      "native_state_1007"
+    ]
+  ],
+  "days": [
+    {
+      "identity": "{\"upper\":{\"source_id\":\"preston-mn-p4-cli-1990-connected\",\"provider_id\":\"v4-modeled-weather-0\",\"tile_id\":\"ofe-1\",\"area_id\":\"ofe-1\",\"day_ordinal\":0,\"utc_date\":\"1990-05-09\",\"start_epoch_s\":0,\"end_epoch_s\":86400,\"day_interval_id\":1},\"lower\":{\"source_id\":\"preston-mn-p4-cli-1990-connected\",\"provider_id\":\"v4-modeled-weather-1\",\"tile_id\":\"ofe-2\",\"area_id\":\"ofe-2\",\"day_ordinal\":0,\"utc_date\":\"1990-05-09\",\"start_epoch_s\":0,\"end_epoch_s\":86400,\"day_interval_id\":1}}",
+      "native_pair_sha256": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+      "erosion_day_sha256": "24bc434cea75d73aba5cabc3e03649f6307926fb46203e1285d608c9f91e6920",
+      "surface": 0.23568901979124832,
+      "lateral": 8.510040917363788e-08,
+      "duration": 3600.0000031484783,
+      "peak": 6.546917210697779e-05,
+      "detachment": 11.471931082820369,
+      "deposition": 5.2372691468754695,
+      "conc": [
+        1.547495609154039,
+        3.2272558002870557,
+        10.713431140297194,
+        9.130588480865548,
+        1.8341453651917035
+      ],
+      "frac": [
+        0.05850000000000006,
+        0.12200000000000011,
+        0.4050000000000004,
+        0.3451637749218753,
+        0.06933622507812509
+      ],
+      "hourly_surface": [
+        0.0,
+        0.23568901958512006,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.061269411577394e-10,
+        2.0838738160849675e-16,
+        1.5772358559685361e-16,
+        1.5707273904982286e-16,
+        0.0,
+        0.0,
+        1.491058485405755e-17,
+        1.0871776396996728e-16,
+        1.5384209570435947e-17,
+        1.0074800720719601e-16,
+        1.5485305581574132e-16,
+        0.0,
+        0.0,
+        2.907208657761444e-17,
+        1.3533444163960692e-16,
+        0.0,
+        1.3005043450483806e-16
+      ],
+      "hourly_sed": [
+        0.0,
+        6.234661935944886,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hourly_lateral": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        3.687444198233957e-10,
+        6.308449487827522e-10,
+        1.03295874835092e-09,
+        1.6085434509730359e-09,
+        2.3116340408969744e-09,
+        3.1479538293744177e-09,
+        4.126544124328973e-09,
+        5.259950428720142e-09,
+        6.5644506007365644e-09,
+        8.060324200838832e-09,
+        9.772160705383415e-09,
+        1.172920240686021e-08,
+        1.3965715652023152e-08,
+        1.6521381616545087e-08
+      ],
+      "refusal_receipts": [],
+      "states": [
+        {
+          "id": 1000,
+          "values": [
+            0.10853273198190998,
+            0.0
+          ]
+        },
+        {
+          "id": 1001,
+          "values": [
+            40746.38897244111,
+            375.69877870593837
+          ]
+        },
+        {
+          "id": 1002,
+          "values": [
+            17.937733242356575,
+            16.55620734152266,
+            13.818077583475587,
+            12.628716049311262,
+            17.803476254498925,
+            16.225448145698433,
+            13.415727664501013,
+            12.596043343900138
+          ]
+        },
+        {
+          "id": 1003,
+          "values": [
+            7151222.398554766,
+            6624849.305638995,
+            5600288.4619002845,
+            5154799.360063377,
+            7109032.559413874,
+            6513124.532114553,
+            5463547.254782772,
+            5155945.653413841
+          ]
+        },
+        {
+          "id": 1004,
+          "values": [
+            0.21539999999999998,
+            0.175
+          ]
+        },
+        {
+          "id": 1005,
+          "values": [
+            91.0,
+            91.0
+          ]
+        },
+        {
+          "id": 1006,
+          "values": [
+            0.15,
+            0.15
+          ]
+        },
+        {
+          "id": 1007,
+          "values": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "identity": "{\"upper\":{\"source_id\":\"preston-mn-p4-cli-1990-connected\",\"provider_id\":\"v4-modeled-weather-0\",\"tile_id\":\"ofe-1\",\"area_id\":\"ofe-1\",\"day_ordinal\":1,\"utc_date\":\"1990-05-10\",\"start_epoch_s\":86400,\"end_epoch_s\":172800,\"day_interval_id\":2},\"lower\":{\"source_id\":\"preston-mn-p4-cli-1990-connected\",\"provider_id\":\"v4-modeled-weather-1\",\"tile_id\":\"ofe-2\",\"area_id\":\"ofe-2\",\"day_ordinal\":1,\"utc_date\":\"1990-05-10\",\"start_epoch_s\":86400,\"end_epoch_s\":172800,\"day_interval_id\":2}}",
+      "native_pair_sha256": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+      "erosion_day_sha256": "f4a9b5821c413a33601661c40a048c8dd843ec9fa243358a34670495f5c97042",
+      "surface": 5.880737167369181e-22,
+      "lateral": 3.1459045862001697e-06,
+      "duration": 6825.0,
+      "peak": 8.616464714094039e-26,
+      "detachment": 0.0,
+      "deposition": 0.0,
+      "conc": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frac": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hourly_surface": [
+        0.0,
+        0.0,
+        6.462348535570529e-24,
+        1.2924697071141057e-23,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.5849394142282115e-23,
+        2.5849394142282115e-23,
+        0.0,
+        2.5849394142282115e-23,
+        7.754818242684634e-23,
+        0.0,
+        5.169878828456423e-23,
+        5.169878828456423e-23,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        3.101927297073854e-22,
+        0.0
+      ],
+      "hourly_sed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hourly_lateral": [
+        1.9441695131001346e-08,
+        2.276795347800963e-08,
+        2.6553608540256104e-08,
+        3.085793954754581e-08,
+        3.5746186504262226e-08,
+        4.1289599609092766e-08,
+        4.756538579994415e-08,
+        5.4656534141153066e-08,
+        6.265150325078555e-08,
+        7.164375641214247e-08,
+        8.173113344391465e-08,
+        9.301505277745547e-08,
+        1.0559947669437114e-07,
+        1.1958620745163337e-07,
+        1.3507302732683894e-07,
+        1.5215178446148953e-07,
+        1.7090647824343155e-07,
+        1.9141140113196553e-07,
+        2.1372939380949503e-07,
+        2.37910267511795e-07,
+        2.639894416824853e-07,
+        2.9198683719166426e-07,
+        3.219060558271385e-07,
+        3.537338662322981e-07
+      ],
+      "refusal_receipts": [],
+      "states": [
+        {
+          "id": 1000,
+          "values": [
+            0.09741488883836474,
+            0.0
+          ]
+        },
+        {
+          "id": 1001,
+          "values": [
+            36502.85121347057,
+            365.84819184432126
+          ]
+        },
+        {
+          "id": 1002,
+          "values": [
+            15.866287427823693,
+            16.63985818317843,
+            15.593854134911059,
+            13.149088997517405,
+            15.174473407669614,
+            16.109135849798903,
+            14.991269831221357,
+            12.944408555686522
+          ]
+        },
+        {
+          "id": 1003,
+          "values": [
+            6362339.0534936115,
+            6641704.622614452,
+            6249258.563053126,
+            5341809.4267411325,
+            6119751.184567704,
+            6466556.108302388,
+            6051713.433238707,
+            5292150.192544079
+          ]
+        },
+        {
+          "id": 1004,
+          "values": [
+            0.21739999999999998,
+            0.175
+          ]
+        },
+        {
+          "id": 1005,
+          "values": [
+            92.0,
+            92.0
+          ]
+        },
+        {
+          "id": 1006,
+          "values": [
+            0.15,
+            0.15
+          ]
+        },
+        {
+          "id": 1007,
+          "values": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  ],
+  "raw_day_comparisons": [
+    {
+      "day": 1,
+      "interval": 1,
+      "raw_digests": "matched"
+    },
+    {
+      "day": 2,
+      "interval": 2,
+      "raw_digests": "matched"
+    }
+  ],
+  "note": "Independent byte decoder; validates SC-INFILE-HBP-001 refusal records as 202-byte bodies plus u16 wire prefix. External supplied-V4/runfile/receiver custody comparisons require their dedicated files and are intentionally not inferred."
+}

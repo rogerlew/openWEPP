@@ -1,0 +1,12 @@
+run_name = "native-watershed-protected-control"
+schema = "openwepp-hillslope-runfile-v1"
+unit_system = "metric"
+
+[inputs]
+native_watershed_erosion_handoff = "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/supervisor/control/inputs/handoff-control/handoff.json"
+native_watershed_receiver_profile = "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/supervisor/control/inputs/control-receiver/receiver.json"
+supplied_native_ground_v4 = "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/supervisor/control/inputs/handoff-control/input.json"
+
+[outputs]
+native_daily = "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/supervisor/control/output/hillslope-jobs/H1/native-days"
+pass = "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/supervisor/control/output/hillslope-jobs/H1/H1.hbp"

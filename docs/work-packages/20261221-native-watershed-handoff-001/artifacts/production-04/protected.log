@@ -1,0 +1,1 @@
+PASS: connected CLI, worker, fresh-process restart, reconstruction and protected controls

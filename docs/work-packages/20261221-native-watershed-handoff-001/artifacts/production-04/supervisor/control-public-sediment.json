@@ -1,0 +1,38 @@
+{
+  "audit": "public-sediment-readback-v2",
+  "status": "PASS",
+  "scope": "aggregate numeric readback only; no table chronology/cardinality qualification",
+  "receipt_sha256": "b9754a0b096c082c75925ab5833e18ec4251b577da9c0328ebae6f9bd8a46148",
+  "receiver_audit_sha256": "560514f4c4cc4791c43d7b5d81849788342c63dfeace18aa85b3ffcc482f1157",
+  "loss_chn_sha256": "45a9df85bd49b0ba9fef848fd3279446980a9c3141ffeda43f6b5c979389c94e",
+  "driver_sha256": "203b20de4ff62f3635c25c12b9ac16bbc22d7c103e2db37e30ba5c7ec1fa17ed",
+  "public_rows": 1,
+  "metadata_units": "tonne",
+  "public_sediment_kg": 0.0,
+  "receipt_interval_egress_kg": 0.0,
+  "days_from_receipt_only": [
+    {
+      "date": "1990-05-09",
+      "egress_kg": 0.0,
+      "classes_kg": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "date": "1990-05-10",
+      "egress_kg": 0.0,
+      "classes_kg": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "limitation": "Public loss table has no day columns or per-day class masses; no row-order identity claim."
+}

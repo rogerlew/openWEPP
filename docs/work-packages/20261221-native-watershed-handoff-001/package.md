@@ -1,5 +1,14 @@
 # Route native hillslope runoff through the watershed runner
 
+## Source delivery decision, 2026-12-22 05:10 UTC
+
+**Qualified for source delivery. Fresh production reproduction pending.**
+[Qualification and daily results](#qualification-of-8984c3567) show
+0.235685981 m³ of additional outlet flow in the supplied liquid experiment.
+All 3,223 selected tests passed. Legacy defaults and exclusions remain.
+All ten inherited dependency findings still block adoption and release.
+The earlier decisions below record their original status at the time.
+
 ## Principal decision, 2026-12-22 00:52 UTC
 
 **Execution resumed under owner rebudget. Production remains on HOLD.** The prior
@@ -2672,3 +2681,125 @@ strict workspace lint. Only the test changed outside this package since
 44164ae. Freeze again for all [selected checks](artifacts/reviews-13/commands.txt).
 No waivers or shortened full command. Reuse static verdicts for unaffected
 production code. Both reviewers verify changed claims and executed results.
+
+## Qualification of 8984c3567
+
+At [the fourth hour](artifacts/reviews-14/midpoint-04.txt), the earlier
+release build had already completed the real transfer. Continue under the
+renewed plan. The qualifying commit is
+`8984c3567d3ebdc9df89f9b3d2dd94095cbc0d1e`. Its [full workspace result](artifacts/qualification-04/full.log)
+is 3,223 passed, zero failures, 42 skipped in 1,588.074 s. The unchanged
+full profile omits 28 offline snow/population cases in five binaries. The
+remaining 14 are ignored by the repository tests. The prior failed run
+stands. Among 9,841 source files, the only change since 44164ae was the
+authority test. All 123 additional and 63 workflow files matched. The
+three release binaries matched the earlier release hashes.
+
+The [53 paths outside the package](artifacts/reviews-14/source-delta.txt)
+comprise the native execution, phase witness, state, erosion, output and
+management changes, HBP parser and validation, CLI and worker, watershed
+kernel and loss tables, corresponding tests, four contracts with index
+and file specification, two direct admission registries, the input crate
+manifest and lock, frozen soil attributes and two status documents. The
+package adds only the retained inputs, review, execution and reproduction
+evidence and this record. The lock change binds existing serde, serde_json
+and sha2 packages to the parser. No package version changed. No planner
+code or default cutover. The qualified profile
+retains exactly two crop elements, liquid forcing, supplied canopy, no
+groundwater, a single impermeable channel, and the declared network inputs.
+All wider cover, C3 and adoption exclusions remain.
+
+Executed [the selected commands](artifacts/reviews-13/commands.txt).
+33 checks passed including format, strict all-target lint, doctests,
+[admission](artifacts/qualification-04/admission.log) of 48 contracts
+and 38 science surfaces, exposure and units on four contracts, anti-evasion,
+three auth11 tests, 18 [phase witnesses](artifacts/qualification-04/phase-witness.log),
+17 constitutive tests, 78 consumer tests and assurance generation verification.
+The full workspace includes the touched A1 packages. The unchanged A3 and
+applicable broader suite evidence stays scoped to the tested processes.
+No uncommitted build inputs or source, staging, driver or HEAD drift.
+Default [release build](artifacts/qualification-04/final-build-record.json)
+used the lock and no hillslope test features. The qualification driver
+returned 1 because cargo deny failed. [All ten diagnostics](artifacts/qualification-04/hold-comparison.json)
+agree by kind, title, package version and advisory with the protected
+delivery. Retain all adoption and release holds. No exception to the
+dependency checks or promotion to a default or distributable release.
+
+### Two-day results from the actual supervisor
+
+The event uses [watershed/case.run](inputs/watershed/case.run) with
+[handoff-comparison](inputs/handoff-comparison/handoff.json) and the
+[receiver](inputs/receiver/receiver.json). The control uses
+[watershed-control/case.run](inputs/watershed-control/case.run) with
+[handoff-control](inputs/handoff-control/handoff.json) and its
+[receiver](inputs/control-receiver/receiver.json). Stage 31 files and
+exclude all six old products from the 37-file input inventory. For each
+arm the real hillslope child writes `output/hillslope-jobs/H1/H1.hbp`.
+The routed public table is `output/interchange/chanwb.parquet`.
+Read the [event transfer](artifacts/production-04/supervisor/event/output/hillslope-jobs/H1/H1.hbp),
+[control transfer](artifacts/production-04/supervisor/control/output/hillslope-jobs/H1/H1.hbp)
+and [signed public comparison](artifacts/production-04/supervisor/signed-comparison.json).
+Reported water volumes are m³. Peak is the HBP surface peak in m³/s,
+duration is in seconds. Values below are rounded. Loss and baseflow are
+zero on this explicitly admitted channel.
+
+| Case and date | Surface | Lateral | Peak | Duration | Start storage | End storage | Outlet |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Event 1990-05-09 | 0.235689020 | 8.510041e-8 | 6.546917e-5 | 3600.000003 | 0 | 3.124006e-6 | 0.235685981 |
+| Event 1990-05-10 | 5.880737e-22 | 3.145905e-6 | 8.616465e-26 | 6825 | 3.124006e-6 | 6.269910e-6 | 0 |
+| Control 1990-05-09 | 2.061284e-10 | 0 | 5.725748e-14 | 3600.024959 | 0 | 2.061284e-10 | 0 |
+| Control 1990-05-10 | 5.880737e-22 | 0 | 8.616465e-26 | 6825 | 2.061284e-10 | 2.061284e-10 | 0 |
+
+The independent [event budget](artifacts/production-04/supervisor/event-water-heat.json)
+attributes 2,851.952723 kg to internal transfer, 103.206562 kg to deep
+loss and 235.692251 kg to hydraulic export. Water residual magnitude
+6.83e-11 kg is within 0.00107359 kg. Heat residual magnitude 1.094e-4 J
+is within 554.17 J. [Control](artifacts/production-04/supervisor/control-water-heat.json)
+water and heat residual magnitudes are 6.87e-11 kg and 1.112e-4 J.
+Heat closure ends at the hillslope. The HBP supplies no downstream
+energy ledger. Event HBP sediment sums to 6.234662 kg on day one.
+The control's day-one zero-based hour 1 carries one explicit diagnostic
+refusal. The event has none. Both second days bypass erosion for 24 hours.
+No general erosion calibration follows from this test.
+
+Measured whole-job [event](artifacts/production-04/supervisor/event/result.json)
+wall/user/system seconds are 8.464/8.017/0.339 and
+[control](artifacts/production-04/supervisor/control/result.json)
+8.323/7.930/0.287. These two-day supervisor costs include child execution
+and publication. They establish no per-proposal or wider deployment budget.
+Runtime is non-blocking in this package.
+
+### 05:10 UTC — independent decision before production publication
+
+The [correctness reviewer](artifacts/reviews-14/correctness.txt) and
+[QA reviewer](artifacts/reviews-14/qa.txt) independently cleared this source
+for the authorized fast-forward after verifying fixes. The named
+[protected comparison](artifacts/reviews-14/protected-04.json) is retained,
+byte-checked against the original in reviews-14 under the execution root.
+Its single-build invocation tests 20 earlier files, whole-run reconstruction
+and lower response. Cross-build input equality awaits the fresh run.
+The [skip inventory](artifacts/reviews-14/skips.json) records all 42 reasons.
+
+Release verification returned 0. [Originals and six scientific challenges](artifacts/production-04/scientific-mutations/report.json)
+passed. [Restart](artifacts/production-04/restart/comparison.json) preserves
+raw scientific bytes, HBP scientific bits, creation and prefix through
+midnight, missing final manifest and partial terminal repair. The separate
+instrumented four-day and terminal tests in the full suite observe solver
+entry. [Late failure](artifacts/production-04/late/result.json) refused
+routing after real child success and rejected retry without relaunch.
+[39 receiver refusals](artifacts/production-04/receiver/results.json),
+[16 inventory cases](artifacts/production-04/inventory/summary.json) and
+[25 parser cases](artifacts/production-04/parser/results.json) passed.
+Full [execution inventory](artifacts/production-04/inventory-of-execution.json)
+records 3,952 files and points to the durable root, with 368 retained here.
+Principal retains the release archives and complete run trees for independent
+replay. Verify preservation before any later disposal.
+
+After workflows ended, applied [the second scoped cleanup](artifacts/storage-recovery-04)
+under [reviewed conditions](artifacts/reviews-14/storage.txt), using the
+same commands with recovery-04, qualification-04 and /tmp/owc.Nukt0A.
+All nonselected files matched. Removed 138 redundant test binaries only,
+49,985,921,024 allocated bytes, journal SHA-256
+bbcede1c3f23d7444126c81d35e4fa9b19db83ad1c79a588444d5a990b9d614a.
+Retain durable copies as in recovery-03. 4.30 h since renewal. Proceed
+to scoped source delivery with the ten existing release holds intact.

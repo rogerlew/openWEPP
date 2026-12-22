@@ -1,0 +1,1 @@
+cmp /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualification-04/final-build-record.json /home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/build-record.json 

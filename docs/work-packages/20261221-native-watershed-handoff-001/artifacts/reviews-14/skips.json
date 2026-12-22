@@ -1,0 +1,219 @@
+{
+  "source": "8984c3567",
+  "command": "OPENWEPP_TASK_ID=nwh-inventory-04 tools/dev/develop env CARGO_TARGET_DIR=/tmp/nwh-target-20261221 tools/dev/heavy cargo nextest list --workspace --profile full --message-format json",
+  "inventory_file": "/home/roger/.cache/openwepp/nwh-20261221-execution/list-full-04.json",
+  "sha256": "c63278ddfc11213646b24afc61c47b95ec8e7ba114114b78340470760285d96d",
+  "total": 3265,
+  "skipped": [
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "generate_current_performance_fixture_when_requested",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "generate_scaled_performance_fixture_when_requested",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp::hparity01_hillslope_wat_lineage_contract",
+      "test": "hparity01_closure_target_requires_zero_fail_counts",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp::laned_shadow_h2637",
+      "test": "h2637_native_active_owner_routes_and_closes",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp::laned_shadow_h2637",
+      "test": "h2637_native_shadow_preserves_source_complete_shape_after_d12",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp::snowdensity06_density_compaction",
+      "test": "density_compaction_snowbench_runs_offline_with_closure",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp::snowdensity10_3_18_cross_snotel_mechanism_rubric",
+      "test": "cross_snotel_rubric_tool_is_diagnostic_and_contract_bound",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp::snowdensity10_3_5c_phase_partition_snowdepth_impact",
+      "test": "diagnostic_tool_uses_direct_wat_path_not_snowbench_replay",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp::snowdensity10_3_7_winter_thaw_melt_response_correction",
+      "test": "snowbench_selector_parses_candidate",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp::snowdensity10_3_8_liquid_holding_capacity",
+      "test": "snowbench_selector_and_diagnostic_columns_are_bound",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-hillslope-orchestrator",
+      "test": "direct_runtime::cqr_executor_tests::native_pre_growth_integrated_release_observation",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp-hillslope-orchestrator",
+      "test": "direct_runtime::hourly_coupling_tests::hphys0321_fixed_release_cost",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp-hillslope-orchestrator",
+      "test": "direct_runtime::no_irs_cap::tests::no_irs_fixed_release_proof_cost",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp-hillslope-orchestrator",
+      "test": "native_ground::resolved::solver::tests::original_clock_ten_to_fifteen_three_arm_rk4_temporal_support_diagnostic",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp-hillslope-orchestrator",
+      "test": "native_ground::tests::sc46_physical::sc46_physical_r1_original_tie_premise_expected_failure",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench::tests::date_continuity_accepts_leap_day_sequence",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench::tests::date_continuity_rejects_invalid_calendar_day",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench::tests::date_continuity_rejects_non_uniform_daily_step",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench::tests::openwepp_snow_projection_uses_climate_date_for_sim_day_index",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_coe_density::tests::boundary_requires_finite_nonnegative_authoritative_source_columns",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_coe_density::tests::replay_uses_generated_melt_and_contact_rain_once",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_coe_melt::tests::canopy_series_accepts_ordered_finite_unit_interval_rows",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_coe_melt::tests::canopy_series_rejects_io_header_shape_sequence_and_domain_failures",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_coe_melt::tests::coe_melt_consumer_fails_closed_on_material_daily_swe_residual",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_coe_melt::tests::forcing_line_accepts_and_converts_complete_physical_row",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_coe_melt::tests::forcing_line_rejects_column_and_timestamp_failures",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_coe_melt::tests::forcing_line_rejects_numeric_and_physical_domain_failures",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_coe_melt::tests::noncanonical_new_snow_density_fails_closed_at_consumer_storage_boundary",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_physics_bulk::tests::dry_compaction_increases_density_without_mass_drift",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_physics_bulk::tests::excess_liquid_release_ignores_bare_ground_rain",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_physics_bulk::tests::fresh_snow_density_is_bounded_and_warmer_snow_is_denser",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_physics_bulk::tests::named_variants_are_global_and_distinct_from_candidate_v1",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_physics_bulk::tests::sample_sequence_closes_mass_and_emits_daily_rows",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_physics_bulk::tests::subfreezing_pack_refreezes_retained_liquid_using_cold_content",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::snowbench_physics_bulk::tests::wet_compaction_releases_excess_liquid_and_preserves_mass_balance",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::supplied_native::tests::write_ng40_late_arrival_control",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::tests::baseline_idat_tlive_fixed_release_builder_cost",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::tests::baseline_idat_tlive_fixed_release_p313_prefix_cost",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::tests::baseline_idat_tlive_fixed_release_p313_trajectory_cost",
+      "reason": "ignored"
+    },
+    {
+      "binary": "openwepp-runner::snowbench_error_contract",
+      "test": "snowbench_error_display_preserves_all_contract_identities",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner::bin/openwepp-snowbench",
+      "test": "tests::common_snowbench_args_parse_all_options",
+      "reason": "default-filter"
+    },
+    {
+      "binary": "openwepp-runner::bin/openwepp-snowbench",
+      "test": "tests::common_snowbench_args_preserve_error_and_help_precedence",
+      "reason": "default-filter"
+    }
+  ]
+}

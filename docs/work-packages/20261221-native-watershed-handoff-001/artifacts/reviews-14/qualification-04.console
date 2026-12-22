@@ -1,0 +1,80 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-qualification-04
+  scratch: /tmp/openwepp-roger-nwh-qualification-04
+  cache:   /workdir/.cache/openwepp
+source-identity-before exit=0
+full exit=0
+    Starting 3223 tests across 224 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [1588.074s] 3223 tests run: 3223 passed (26 slow), 42 skipped
+whitespace exit=0
+driver-whitespace exit=0
+python-imports exit=0
+2.5.2 3.0.5 22.0.0
+admission exit=0
+A0_ADMITTED contracts=48 science_surfaces=38 base=a2a4bea2b7953099ca5ee251a5d5237d70862a4e head=WORKTREE authority_sha256=b78c8d9829b9ee0cad24aca67a1346d3217b22114086753e53c06fe2054feb59
+binding-SC-INFILE-HBP-001 exit=0
+PASS docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md: 6 binding exposure row(s) fully consolidated
+units-SC-INFILE-HBP-001 exit=0
+PASS: SC unit compliance lint found no findings
+binding-SC-NATIVEPARAM-001 exit=0
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md: 26 binding exposure row(s) fully consolidated
+units-SC-NATIVEPARAM-001 exit=0
+PASS: SC unit compliance lint found no findings
+binding-SC-ROUTE-001 exit=0
+PASS docs/specifications/science-contracts/contracts/SC-ROUTE-001.md: 10 binding exposure row(s) fully consolidated
+units-SC-ROUTE-001 exit=0
+PASS: SC unit compliance lint found no findings
+binding-SC-SED-001 exit=0
+PASS docs/specifications/science-contracts/contracts/SC-SED-001.md: 8 binding exposure row(s) fully consolidated
+units-SC-SED-001 exit=0
+PASS: SC unit compliance lint found no findings
+anti exit=0
+PASS: authority suite anti-evasion checks passed.
+format exit=0
+lint exit=0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+docs exit=0
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+auth11 exit=0
+    Starting 3 tests across 1 binary
+────────────
+     Summary [   0.005s] 3 tests run: 3 passed, 0 skipped
+phase-witness exit=0
+        PASS [   0.005s] (18/18) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm
+────────────
+     Summary [   0.110s] 18 tests run: 18 passed, 990 skipped
+constitutive exit=0
+    Starting 17 tests across 3 binaries
+────────────
+     Summary [   0.496s] 17 tests run: 17 passed, 0 skipped
+consumers exit=0
+    Starting 78 tests across 5 binaries
+────────────
+     Summary [  26.002s] 78 tests run: 78 passed, 0 skipped
+dependencies exit=1
+              └── iana-time-zone v0.1.65 (*)
+
+advisories FAILED, bans ok, licenses ok, sources ok
+assurance exit=0
+base_ref: 15763d7f6d5d4125333d9b7583424c714f5f5ea4
+current_generation: 9f7a6cd17fae8c396f1b55be0d87cd81559147e5f1b1ce11114762eecaea1b11
+transitions: 109
+placeholders exit=0
+release exit=0
+{"reason":"compiler-artifact","package_id":"path+file:///workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner#0.1.0","manifest_path":"/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/Cargo.toml","target":{"kind":["bin"],"crate_types":["bin"],"name":"openwepp-cli-hill","src_path":"/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner/src/bin/openwepp-cli-hill.rs","edition":"2024","doc":true,"doctest":false,"test":true},"profile":{"opt_level":"3","debuginfo":0,"debug_assertions":false,"overflow_checks":false,"test":false},"features":[],"filenames":["/tmp/nwh-target-20261221/release/openwepp-cli-hill"],"executable":"/tmp/nwh-target-20261221/release/openwepp-cli-hill","fresh":true}
+{"reason":"build-finished","success":true}
+    Finished `release` profile [optimized] target(s) in 0.07s
+release-features exit=0
+    []
+  ]
+}
+untracked-freeze exit=0
+driver-freeze exit=0
+head-freeze exit=0
+source-freeze exit=0
+index-freeze exit=0
+source-identity-after exit=0
+build-record exit=0

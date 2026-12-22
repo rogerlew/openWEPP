@@ -1,0 +1,4 @@
+04:51 UTC Dec 22, 3.98 h charged since 00:52, 4.02 h of renewed allowance remain.
+Confirmed remote a2a4bea2, frozen 8984c3567 full run into runner cases with no reported failure yet.
+The four-hour feasibility check is met by the actual release-built 44164ae transfer after earlier cut08. No rule change.
+All 20 earlier protected files are equal there. Continue unchanged full qualification and repeat the same verification on the corrected source, then require independent review, production fast-forward and a fresh checkout plus separate build.

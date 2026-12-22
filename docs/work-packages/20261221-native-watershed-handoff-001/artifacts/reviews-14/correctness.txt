@@ -1,0 +1,63 @@
+/root/correctness
+Static + executed-evidence review at `8984c3567d3ebdc9df89f9b3d2dd94095cbc0d1e`.
+
+## Findings
+
+- **HIGH — retained release HOLD, not a regression:** `qualification-04/dependencies.exit=1`. The prior and candidate dependency diagnostics are identical, retaining ten findings across `chrono`, `pin-project-lite`, `pulldown-cmark`, `thrift`, `unsafe-libyaml`, `zstd`, `zstd-safe`, and `zstd-sys` (RUSTSEC-2024-0449, 2026-0391/0398/0403/0410/0414/0433/0435/0543, plus the yanked package). This prevents release/adoption disposition but is not a native-watershed science defect introduced by `8984c3567`.
+
+- **No new HIGH/MEDIUM science, arithmetic, serialization, or authority-custody defect found.**
+
+## Closed findings and evidence
+
+- **Authority-catalog mismatch closed.** The only source delta from `44164aecc` is [advisory_linter_authority_contract.rs](/workdir/openWEPP-native-watershed-20261221/tests/integration/advisory_linter_authority_contract.rs:199). It correctly requires `SC-SED-001` alongside the four existing authorities for both direct erosion runtime paths and retains the native-watershed handoff gate in the exact catalog at line 301. This corrects the stale qualification-03 expected list; it does not relax policy or change production behavior. Focused authority tests passed 7/7, anti-evasion passed, AUTH11 passed 3/3, and A0 admission reported 48 contracts/38 science surfaces.
+
+- **No production binary drift.** Qualification-03 and qualification-04 have identical release hashes:
+
+  - hill CLI `638f972f56e9c52eb1eaa75e36b566924b0de94dae0d7f2015e06bf2d66eea23`
+  - worker `9b041e32e4d681c6b49407120ffc6ecc0d49eaa05dcf513a6877aacb8c7afe2c`
+  - watershed CLI `d98b370345feb4176fe3bcf4a42dd5a3da40411d5cd1707ac240bdc01d067a02`
+
+- **Full and focused regression evidence passed.** Full profile: 3,223/3,223 passed in 1,588.074 s, with 42 declared skips. Phase-witness 18/18, consumers 78/78, constitutive 17/17, lint/docs/release/source-freeze checks all passed.
+
+- **Receiver water closure is correct to floating-point roundoff.** Event day 1 carried:
+
+  - surface `0.23568901979124832 m³`
+  - lateral `8.510040917363788e-8 m³`
+  - final storage `3.124005882123239e-6 m³`
+  - outlet `0.23568598088577514 m³`
+
+  The balance residual is about `2.2e-16 m³`. Day 2 preserved storage continuity and closed at about `3e-21 m³`. Signed event-minus-control outlet was `+0.23568598088577514 m³`.
+
+- **Water/heat transfer and closure passed.** Day-1 donor/receiver transfer differed by `-9.094947017729282e-13 kg` and `1.1920928955078125e-7 J`. Hillslope residuals remained within recorded conservative bounds; final public fields and both cross-day lane states were verified.
+
+- **Sediment/refusal custody passed.** Event hill export was `6.234661935944886 kg`, with detachment `11.471931082820369 kg` and deposition `5.2372691468754695 kg`, closing to roundoff. Channel class egress summed to `5.866873420214889 kg`; public output was `5.866873420214888 kg`. The control retained exactly one named day-1/hour-1 refusal, discarded both provisional sediment passes, published zero export, and preserved widths/carries. Event had no refusals.
+
+- **Fresh release scientific mutations closed the earlier preliminary-evidence caveat.** All six mutations were detected: wrong area, duplicated upper transfer, surface/lateral swap, aggregate-preserving lateral-hour swap, CRC-repaired duration change, and CRC-repaired peak change. Originals remained unchanged and the authentic HBP SHA was `e8215f31c020c447089644c5ec16fc45f2546d352cf6e6ed8f01325324e17fdf`.
+
+- **Restart/terminal custody passed.** Fresh-process uninterrupted versus midnight-stop/resume had identical raw scientific bytes and decoded HBP scientific bits, preserved committed prefix and creation custody, and successfully exercised missing-manifest and partial-terminal-publication repair.
+
+- **Late worker failure behavior passed.** The real child completed before injected exit failure; the supervisor refused routing, preserved committed outputs, and rejected retry without relaunch.
+
+## Residual conditions and limits
+
+- The still-running release-negative campaign and protected-control comparison remain mandatory package-acceptance conditions. Their incompleteness is not treated as a failure of this bounded science review.
+- The actual restart workflow does not itself observe solver no-replay; that property remains supported by the instrumented/focused tests included in the passing suite.
+- Malformed supervisor inventory remains within the pending release-negative campaign.
+- This is not performance-budget approval.
+
+## Verdict
+
+**Executed-evidence science verdict: PASS at `8984c3567`, with no new science blocker.** The test-only authority correction is sound, production binaries are unchanged, and the fresh supervisor, mutation, restart, and late-failure workflows close the prior static evidence caveats. Overall release/adoption remains **HOLD** for the retained dependency findings and pending required negative/protected-control evidence.
+
+Executed-evidence addendum at `8984c3567`:
+
+- No new correctness finding. The two prior evidence conditions are closed.
+- Receiver admission negatives: 39/39 passed with source inputs unchanged.
+- Production supervisor inventory campaign: 16/16 passed, including corrupt/truncated/stale/duplicate/foreign/partial/missing-marker/timing/manifest/checksum/digest cases.
+- Production HBP parser campaign: 25/25 passed—one authentic positive and 24 typed refusals covering structure, refusal grammar, domains, chronology/order, truncation, corruption, and private-prefix misuse.
+- Protected controls completed with exit 0. CLI/worker connected outputs matched byte-for-byte; connected reconstruction closed with mass residual `6.871725410917406e-11 kg` and energy residual `1.1122470421898178e-4 J`, within recorded bounds. Wheat limited/sufficient, dry, snow, restart, and completed-replay refusal behaved as expected.
+- I independently compared all 20 protected scientific files from qualified-04 against the retained qualified-03 hashes: 20/20 exact, zero mismatches.
+
+The requested `reviews-14/protected-04.json` was not present at the inspected path. The underlying qualified-04 evidence is complete and independently matches, but retaining that named comparison artifact remains an evidence-custody action if the package requires it.
+
+Verdict: **no science/correctness objection to the scoped production-source fast-forward**, provided the destination preserves the reviewed production identities. Any materially different integrated tree requires fresh reproduction. Overall release remains HOLD on the previously retained dependency findings; no other prior science-evidence condition remains open.
