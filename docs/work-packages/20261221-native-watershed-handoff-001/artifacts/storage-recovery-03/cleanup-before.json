@@ -1,0 +1,10 @@
+{
+  "free_bytes": {
+    "/workdir": 10182340608,
+    "/tmp": 17283985408,
+    "/home/roger": 129621630976
+  },
+  "manifest_sha256": "51af1db17cd88917d6d38f98504df65968be85e867fa805820fe55dab17785ea",
+  "live_users": [],
+  "process_scope": "all readable processes with privileged proc inspection; host-heavy lock held"
+}

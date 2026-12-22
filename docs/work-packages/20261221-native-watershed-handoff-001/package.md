@@ -2610,3 +2610,65 @@ and /root/qa_refusal own complementary final review and rechecks. Review
 read-only during execution. Keep the 42 historical profile exclusions
 under their original snow/population scope and compare the actual count.
 No new exclusion, tolerance, retry or budget exception is selected.
+
+### 04:34 UTC — first resumed workspace result and correction
+
+At 44164aecca7f04c6004df0c17a637a0d76d99f51 the [full run](artifacts/qualification-03/full.log)
+passed 3,221, failed two and skipped 42. All 14 former failures resolved.
+The two new failures are precise catalog assertions in
+tests/integration/advisory_linter_authority_contract.rs, lines 233 and 280.
+[Source review](artifacts/reviews-13/correctness-44164ae.txt) found no
+production or authority defect. [QA](artifacts/reviews-13/qa-44164ae.txt)
+retracted the scratch path finding after inspection of tools/dev/openwepp-env
+and the clean-shell test. Code, index, helper identities and source stayed
+fixed through qualification. Remaining checks passed except for
+[the same ten dependency findings](artifacts/reviews-13/dependencies-03.json).
+
+Decision after these two failures. Keep every admission and exact set
+assertion. Apply only the [reviewed test correction](artifacts/reviews-13/authority-13-v2.patch)
+prepared by /root/strict_lint outside the frozen checkout. The initial
+proposal would have changed the unrelated runner expectation too. Reject
+that draft. Keep separate five-entry Direct and four-entry runner sets.
+Require SED on Direct frames and executor and the new handoff ID in the
+exact catalog. Move existing README checks intact to a helper. Frozen
+planner machinery remains untouched. Rerun this target, anti-evasion,
+auth11, A0, lint, formatting and full qualification. No source change
+until both candidate qualification and release verification ended.
+
+Ran the [declared commands](artifacts/reviews-12/principal-checks.txt).
+Qualification exit 1. Exploratory release verification exit 0 including
+the [supervised outlet response](artifacts/reviews-13/preliminary/signed-comparison.json)
+and [six scientific negatives](artifacts/reviews-13/preliminary/report.json).
+Full preliminary outputs live under
+/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-03, with
+sibling qualified-03-inventory.json (3,952 hashes, SHA-256
+d08ce45091ce52153461645f01a3691677267951e1a50f8a44be09ffc112150a).
+Ran compare-protected.py there against the previous delivery. [All 20
+daily files](artifacts/reviews-13/protected-03.json) and the reconstructed
+balance and downstream response agree. Repeat on the corrected freeze.
+
+### 04:35 UTC — storage, fourth effort review and corrected freeze
+
+Charged 3.72 h since the renewal. The principal has 4.28 h of the
+additional allocation left, with all waiting included and overlaps counted
+once. Continue to final review and delivery. Remote main still a2a4bea2
+at the last inspection. No release approval or default switch.
+
+[Reviewer conditions](artifacts/reviews-13/storage-qa.txt) met.
+Ran .venv/bin/python prepare.py /tmp/owc.Qq5Pfp against qualification-03
+and verified SHA-256 of the fresh manifest, reviewed script, retained
+canonical executable and independent restored copy. After qualification
+and release jobs ended, ran sudo -n /usr/bin/python3 -I retire-duplicates.py
+under both locks, exit 0. [Inventory and journal](artifacts/storage-recovery-03)
+cover exactly 138 duplicate executables and 49,985,925,120 bytes. Journal
+SHA-256 c5c45c39aaefac64ce66a6da87048a3c5c628a070eaa23b54a070d10638f8cc8.
+Protected files match. Keep the live target and two retained copies under
+/home/roger/.cache/openwepp/native-watershed-20261221-recovery-03 until
+qualification closure. No other removal.
+
+The v2 test patch passed [focused checks](artifacts/reviews-13/focused.log)
+including 7 authority and 3 auth11 tests, A0, anti-evasion, formatting and
+strict workspace lint. Only the test changed outside this package since
+44164ae. Freeze again for all [selected checks](artifacts/reviews-13/commands.txt).
+No waivers or shortened full command. Reuse static verdicts for unaffected
+production code. Both reviewers verify changed claims and executed results.

@@ -1,0 +1,10 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.53s
+────────────
+ Nextest run ID fb036209-2e26-4300-8bd4-9417e39ad574 with nextest profile: default
+    Starting 3 tests across 1 binary
+────────────
+     Summary [   0.005s] 3 tests run: 3 passed, 0 skipped

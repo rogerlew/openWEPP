@@ -1,0 +1,7 @@
+{
+  "source_commit": "44164aecca7f04c6004df0c17a637a0d76d99f51",
+  "logical_cpus": 16,
+  "OPENWEPP_HEAVY_TEST_THREADS": "16",
+  "CARGO_TARGET_DIR": "/tmp/nwh-target-20261221",
+  "source_edits_prohibited_while_running": true
+}

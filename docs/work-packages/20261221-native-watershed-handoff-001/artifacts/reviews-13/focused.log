@@ -1,0 +1,31 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-qualification-04
+  scratch: /tmp/openwepp-roger-nwh-qualification-04
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.04s
+────────────
+ Nextest run ID 55d902d5-ab4d-4e04-bebc-37e96c97a808 with nextest profile: default
+    Starting 7 tests across 1 binary
+        PASS [   0.005s] (1/7) openwepp::advisory_linter_authority_contract worktree_admission_fingerprint_includes_every_registry_input
+        PASS [   0.005s] (2/7) openwepp::advisory_linter_authority_contract adr0043_records_deleted_advisory_experiment_and_manual_authority
+        PASS [   0.007s] (3/7) openwepp::advisory_linter_authority_contract canonical_strategy_requires_direct_execution_without_planner_admission
+        PASS [   0.007s] (4/7) openwepp::advisory_linter_authority_contract frozen_planner_packages_cannot_resume_from_local_status
+        PASS [   0.012s] (5/7) openwepp::advisory_linter_authority_contract historical_policy_identity_resolves_the_frozen_object
+        PASS [   0.024s] (6/7) openwepp::advisory_linter_authority_contract live_impact_map_has_no_planner_admission_rows
+        PASS [   0.025s] (7/7) openwepp::advisory_linter_authority_contract direct_authority_definitions_are_compact_and_schema_valid
+────────────
+     Summary [   0.025s] 7 tests run: 7 passed, 0 skipped
+PASS: authority suite anti-evasion checks passed.
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+────────────
+ Nextest run ID dd63eb30-53f4-44fe-8ff7-371a68869383 with nextest profile: default
+    Starting 3 tests across 1 binary
+        PASS [   0.004s] (1/3) openwepp::auth11_required_suite_obligation_guards_contract auth11_obligations_schema_and_anchor_bindings_are_enforced
+        PASS [   0.005s] (2/3) openwepp::auth11_required_suite_obligation_guards_contract auth11_registry_posture_and_protocol_guard_paths_exist
+        PASS [   0.005s] (3/3) openwepp::auth11_required_suite_obligation_guards_contract auth11_all_active_required_suite_targets_exist_and_are_registered
+────────────
+     Summary [   0.005s] 3 tests run: 3 passed, 0 skipped
+A0_ADMITTED contracts=48 science_surfaces=38 base=a2a4bea2b7953099ca5ee251a5d5237d70862a4e head=WORKTREE authority_sha256=b78c8d9829b9ee0cad24aca67a1346d3217b22114086753e53c06fe2054feb59
+    Checking openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s

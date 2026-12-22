@@ -1,0 +1,1 @@
+cmp /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualification-03/index.before.diff /workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualification-03/index.after.diff 

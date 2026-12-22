@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-release03
+  scratch: /tmp/openwepp-roger-nwh-release03
+  cache:   /workdir/.cache/openwepp
+TMPDIR=/tmp/openwepp-roger-nwh-release03
+PASS absolute existing directory

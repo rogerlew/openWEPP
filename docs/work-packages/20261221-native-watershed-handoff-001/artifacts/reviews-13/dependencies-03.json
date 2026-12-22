@@ -1,0 +1,194 @@
+{
+  "scope": "Retain original dependency findings as adoption and release holds. No exemption.",
+  "source_logs": {
+    "docs/work-packages/20261220-native-connected-hillslope-001/artifacts/qualification-02/dependencies.log": "1ae629413f00a3b24b9ab775d423d21eb87b5a5e3650308f8d0eacb682168cb9",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualification-03/dependencies.log": "b742879daab198db753afe95da8741facec885529e48535d5cc67f33b7da82c4"
+  },
+  "diagnostics": {
+    "prior": [
+      {
+        "kind": "unmaintained",
+        "title": "chrono is unmaintained",
+        "dependency": [
+          "chrono",
+          "0.4.44"
+        ],
+        "advisory": "RUSTSEC-2026-0543"
+      },
+      {
+        "kind": "yanked",
+        "title": "detected yanked crate (try `cargo update -p pin-project-lite`)",
+        "dependency": [
+          "pin-project-lite",
+          "0.2.17"
+        ],
+        "advisory": null
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Exponential event growth with `ENABLE_WIKILINKS`",
+        "dependency": [
+          "pulldown-cmark",
+          "0.13.4"
+        ],
+        "advisory": "RUSTSEC-2026-0414"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Quadratic parsing of nested image wikilinks with `ENABLE_WIKILINKS`",
+        "dependency": [
+          "pulldown-cmark",
+          "0.13.4"
+        ],
+        "advisory": "RUSTSEC-2026-0433"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Unbounded memory allocation in `thrift` binary protocol `read_bytes`",
+        "dependency": [
+          "thrift",
+          "0.17.0"
+        ],
+        "advisory": "RUSTSEC-2026-0435"
+      },
+      {
+        "kind": "unmaintained",
+        "title": "unsafe-libyaml is unmaintained",
+        "dependency": [
+          "unsafe-libyaml",
+          "0.2.11"
+        ],
+        "advisory": "RUSTSEC-2024-0449"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Data from an abandoned stream leaks into the next stream on a reused context",
+        "dependency": [
+          "zstd",
+          "0.13.3"
+        ],
+        "advisory": "RUSTSEC-2026-0391"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Uninitialized memory exposed when streaming decompression of a legacy frame fails",
+        "dependency": [
+          "zstd-safe",
+          "7.2.4"
+        ],
+        "advisory": "RUSTSEC-2026-0403"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "`Seekable::decompress` sets a `Vec` length beyond its capacity for offsets past the end",
+        "dependency": [
+          "zstd-safe",
+          "7.2.4"
+        ],
+        "advisory": "RUSTSEC-2026-0398"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "WebAssembly allocator shim corrupts memory on allocation failure",
+        "dependency": [
+          "zstd-sys",
+          "2.0.16+zstd.1.5.7"
+        ],
+        "advisory": "RUSTSEC-2026-0410"
+      }
+    ],
+    "candidate": [
+      {
+        "kind": "unmaintained",
+        "title": "chrono is unmaintained",
+        "dependency": [
+          "chrono",
+          "0.4.44"
+        ],
+        "advisory": "RUSTSEC-2026-0543"
+      },
+      {
+        "kind": "yanked",
+        "title": "detected yanked crate (try `cargo update -p pin-project-lite`)",
+        "dependency": [
+          "pin-project-lite",
+          "0.2.17"
+        ],
+        "advisory": null
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Exponential event growth with `ENABLE_WIKILINKS`",
+        "dependency": [
+          "pulldown-cmark",
+          "0.13.4"
+        ],
+        "advisory": "RUSTSEC-2026-0414"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Quadratic parsing of nested image wikilinks with `ENABLE_WIKILINKS`",
+        "dependency": [
+          "pulldown-cmark",
+          "0.13.4"
+        ],
+        "advisory": "RUSTSEC-2026-0433"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Unbounded memory allocation in `thrift` binary protocol `read_bytes`",
+        "dependency": [
+          "thrift",
+          "0.17.0"
+        ],
+        "advisory": "RUSTSEC-2026-0435"
+      },
+      {
+        "kind": "unmaintained",
+        "title": "unsafe-libyaml is unmaintained",
+        "dependency": [
+          "unsafe-libyaml",
+          "0.2.11"
+        ],
+        "advisory": "RUSTSEC-2024-0449"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Data from an abandoned stream leaks into the next stream on a reused context",
+        "dependency": [
+          "zstd",
+          "0.13.3"
+        ],
+        "advisory": "RUSTSEC-2026-0391"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "Uninitialized memory exposed when streaming decompression of a legacy frame fails",
+        "dependency": [
+          "zstd-safe",
+          "7.2.4"
+        ],
+        "advisory": "RUSTSEC-2026-0403"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "`Seekable::decompress` sets a `Vec` length beyond its capacity for offsets past the end",
+        "dependency": [
+          "zstd-safe",
+          "7.2.4"
+        ],
+        "advisory": "RUSTSEC-2026-0398"
+      },
+      {
+        "kind": "vulnerability",
+        "title": "WebAssembly allocator shim corrupts memory on allocation failure",
+        "dependency": [
+          "zstd-sys",
+          "2.0.16+zstd.1.5.7"
+        ],
+        "advisory": "RUSTSEC-2026-0410"
+      }
+    ]
+  },
+  "identical": true
+}

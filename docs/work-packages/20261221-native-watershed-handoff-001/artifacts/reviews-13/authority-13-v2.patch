@@ -1,0 +1,47 @@
+--- a/tests/integration/advisory_linter_authority_contract.rs
++++ b/tests/integration/advisory_linter_authority_contract.rs
+@@ -196,16 +196,23 @@
+         "SC-OUTPUT-WAT5-001",
+         "SC-PLANT-001",
+     ];
++    let direct_runtime_authorities = [
++        "SC-NATIVEGROUND-001",
++        "SC-NATIVEPARAM-001",
++        "SC-OUTPUT-WAT5-001",
++        "SC-PLANT-001",
++        "SC-SED-001",
++    ];
+     let runner_authorities = ["SC-OUTPUT-WAT5-001", "SC-PLANT-001"];
+     let plant_free_authorities = ["SC-NATIVEGROUND-001", "SC-NATIVEPARAM-001", "SC-PLANT-001"];
+     for (shared_path, expected_contracts) in [
+         (
+             "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs",
+-            native_authorities.as_slice(),
++            direct_runtime_authorities.as_slice(),
+         ),
+         (
+             "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs",
+-            native_authorities.as_slice(),
++            direct_runtime_authorities.as_slice(),
+         ),
+         (
+             "crates/openwepp-runner/src/hillslope/03_tests.rs",
+@@ -236,6 +243,10 @@
+         );
+     }
+ 
++    assert_frozen_policy_readme_boundary();
++}
++
++fn assert_frozen_policy_readme_boundary() {
+     let policy_readme = text("tools/release/authority-policy/README.md")
+         .split_whitespace()
+         .collect::<Vec<_>>()
+@@ -287,6 +298,7 @@
+             "hard-invariant-native-ground-contract-v1",
+             "hard-invariant-native-ground-runtime-v1",
+             "hard-invariant-native-ground-units-v1",
++            "hard-invariant-native-watershed-handoff-v1",
+             "hard-invariant-snow-phase-v1",
+             "hard-invariant-wat5-runtime-v1",
+         ],

@@ -1,0 +1,100 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-landuse-migrate)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 30s
+────────────
+ Nextest run ID e986b47f-756c-4751-a6b5-f347c3a6a0e7 with nextest profile: full
+    Starting 3223 tests across 224 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.030s] (  36/3223) openwepp::advisory_linter_authority_contract direct_authority_definitions_are_compact_and_schema_valid
+  stdout ───
+
+    running 1 test
+    test direct_authority_definitions_are_compact_and_schema_valid ... FAILED
+
+    failures:
+
+    failures:
+        direct_authority_definitions_are_compact_and_schema_valid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'direct_authority_definitions_are_compact_and_schema_valid' (2206108) panicked at tests/integration/advisory_linter_authority_contract.rs:280:5:
+    assertion `left == right` failed: direct authority catalog must retain every admitted obligation exactly once
+      left: ["hard-invariant-groundwater-v1", "hard-invariant-native-canopy-management-v1", "hard-invariant-native-canopy-plant-v1", "hard-invariant-native-canopy-runtime-v1", "hard-invariant-native-ground-contract-v1", "hard-invariant-native-ground-runtime-v1", "hard-invariant-native-ground-units-v1", "hard-invariant-native-watershed-handoff-v1", "hard-invariant-snow-phase-v1", "hard-invariant-wat5-runtime-v1"]
+     right: ["hard-invariant-groundwater-v1", "hard-invariant-native-canopy-management-v1", "hard-invariant-native-canopy-plant-v1", "hard-invariant-native-canopy-runtime-v1", "hard-invariant-native-ground-contract-v1", "hard-invariant-native-ground-runtime-v1", "hard-invariant-native-ground-units-v1", "hard-invariant-snow-phase-v1", "hard-invariant-wat5-runtime-v1"]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.069s] (  37/3223) openwepp::advisory_linter_authority_contract live_impact_map_has_no_planner_admission_rows
+  stdout ───
+
+    running 1 test
+    test live_impact_map_has_no_planner_admission_rows ... FAILED
+
+    failures:
+
+    failures:
+        live_impact_map_has_no_planner_admission_rows
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.06s
+
+  stderr ───
+
+    thread 'live_impact_map_has_no_planner_admission_rows' (2206110) panicked at tests/integration/advisory_linter_authority_contract.rs:233:9:
+    assertion `left == right` failed: shared runtime path must retain all independent authorities: crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+      left: ["SC-NATIVEGROUND-001", "SC-NATIVEPARAM-001", "SC-OUTPUT-WAT5-001", "SC-PLANT-001", "SC-SED-001"]
+     right: ["SC-NATIVEGROUND-001", "SC-NATIVEPARAM-001", "SC-OUTPUT-WAT5-001", "SC-PLANT-001"]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [1619.491s] 3223 tests run: 3221 passed (29 slow), 2 failed, 42 skipped
+        FAIL [   0.030s] (  36/3223) openwepp::advisory_linter_authority_contract direct_authority_definitions_are_compact_and_schema_valid
+  stdout ───
+
+    running 1 test
+    test direct_authority_definitions_are_compact_and_schema_valid ... FAILED
+
+    failures:
+
+    failures:
+        direct_authority_definitions_are_compact_and_schema_valid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'direct_authority_definitions_are_compact_and_schema_valid' (2206108) panicked at tests/integration/advisory_linter_authority_contract.rs:280:5:
+    assertion `left == right` failed: direct authority catalog must retain every admitted obligation exactly once
+      left: ["hard-invariant-groundwater-v1", "hard-invariant-native-canopy-management-v1", "hard-invariant-native-canopy-plant-v1", "hard-invariant-native-canopy-runtime-v1", "hard-invariant-native-ground-contract-v1", "hard-invariant-native-ground-runtime-v1", "hard-invariant-native-ground-units-v1", "hard-invariant-native-watershed-handoff-v1", "hard-invariant-snow-phase-v1", "hard-invariant-wat5-runtime-v1"]
+     right: ["hard-invariant-groundwater-v1", "hard-invariant-native-canopy-management-v1", "hard-invariant-native-canopy-plant-v1", "hard-invariant-native-canopy-runtime-v1", "hard-invariant-native-ground-contract-v1", "hard-invariant-native-ground-runtime-v1", "hard-invariant-native-ground-units-v1", "hard-invariant-snow-phase-v1", "hard-invariant-wat5-runtime-v1"]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.069s] (  37/3223) openwepp::advisory_linter_authority_contract live_impact_map_has_no_planner_admission_rows
+  stdout ───
+
+    running 1 test
+    test live_impact_map_has_no_planner_admission_rows ... FAILED
+
+    failures:
+
+    failures:
+        live_impact_map_has_no_planner_admission_rows
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.06s
+
+  stderr ───
+
+    thread 'live_impact_map_has_no_planner_admission_rows' (2206110) panicked at tests/integration/advisory_linter_authority_contract.rs:233:9:
+    assertion `left == right` failed: shared runtime path must retain all independent authorities: crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs
+      left: ["SC-NATIVEGROUND-001", "SC-NATIVEPARAM-001", "SC-OUTPUT-WAT5-001", "SC-PLANT-001", "SC-SED-001"]
+     right: ["SC-NATIVEGROUND-001", "SC-NATIVEPARAM-001", "SC-OUTPUT-WAT5-001", "SC-PLANT-001"]
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

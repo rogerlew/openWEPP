@@ -1,0 +1,16 @@
+set -eu
+a=docs/work-packages/20261221-native-watershed-handoff-001/artifacts; d="$a/reviews-13"
+OPENWEPP_TASK_ID=nwh-qualification-04 tools/dev/develop env CARGO_TARGET_DIR=/tmp/nwh-target-20261221 bash -euc '
+tools/dev/heavy cargo nextest run --test advisory_linter_authority_contract --status-level pass
+bash tools/release/check_authority_suite_antievasion.sh
+tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract --status-level pass
+bash tools/release/check_science_contract_admission.sh --base-ref a2a4bea2b7953099ca5ee251a5d5237d70862a4e --worktree
+cargo fmt --all -- --check
+tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings
+' > "$d/focused.log" 2>&1
+grep -E '^ +Summary|A0_ADMITTED|Finished .dev' "$d/focused.log" |tail -6
+git diff --check -- tests
+date -u
+
+OPENWEPP_TASK_ID=nwh-qualification-04 tools/dev/develop env CARGO_TARGET_DIR=/tmp/nwh-target-20261221 bash docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualify.sh docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualification-04
+OPENWEPP_TASK_ID=nwh-release04 tools/dev/develop env CARGO_TARGET_DIR=/tmp/nwh-target-20261221 bash docs/work-packages/20261221-native-watershed-handoff-001/artifacts/verify-release.sh docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qualification-04/final-build-record.json /home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04

@@ -1,0 +1,7 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.41s
+────────────
+ Nextest run ID 695711cc-6d0e-4341-ae1d-5706f4bfc9fe with nextest profile: default
+    Starting 78 tests across 5 binaries
+────────────
+     Summary [  34.718s] 78 tests run: 78 passed, 0 skipped

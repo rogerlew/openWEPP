@@ -1,0 +1,15 @@
+{
+  "observed_utc": "2026-12-22T03:57:44.684813+00:00",
+  "filesystems": {
+    "/workdir": {
+      "device": 64515,
+      "available_bytes": 10187284480,
+      "reserve_bytes": 10000000000
+    },
+    "/tmp": {
+      "device": 64514,
+      "available_bytes": 70425702400,
+      "reserve_bytes": 65000000000
+    }
+  }
+}

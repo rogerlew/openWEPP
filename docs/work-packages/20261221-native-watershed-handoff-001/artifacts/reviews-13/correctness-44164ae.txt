@@ -1,0 +1,24 @@
+/root/correctness
+Static final correctness review — exact 44164aecca7f04c6004df0c17a637a0d76d99f51 vs a2a4bea2; no commands executed beyond read-only inspection.
+
+FINDINGS
+1. No remaining production/authority correctness blocker found in my assigned scope. Previously cleared four-contract text, HBP parser/prefix, and authority-policy bindings are byte-unchanged from cf8064471 (all three `git diff --quiet` checks exit 0), so those prior dispositions remain valid.
+2. ACCEPTANCE HOLD (evidence, not source defect): full exact-head qualification is still in progress. Static review cannot approve package/release.
+3. ACCEPTANCE HOLD (evidence): `qa/science-mutations-12/replay-02` is sound preliminary sensitivity evidence on retained cut08 event bytes, not evidence from newly built 44164ae release outputs. The scheduled `verify-release.sh` invocation must PASS `scientific-mutations` on the frozen release-produced event, with build/source/input custody unchanged, before this criterion closes.
+
+FIX VERIFICATION / LINT DELTA
+- Signed text gap is closed at `runtime_inputs/01_management.rs:2748-2788`: the actual management UTF-8 rows are modified before strict parsing, raw -0.8/-0.1 bits are retained, generic aliases are rspace=1/width=0, and continuous native seed width=.15. Retained exact-source focused log PASS; final module SHA bbbbbebe…36e85.
+- `ifrost` custody is strengthened, not relaxed: `supplied_native_runfile.rs:4306` and test :8944 widen the byte and compare binary64 bits, eliminating the former saturating/truncating `as u8` acceptance. The bridge still rejects nonzero carry and every hourly snow/ice/non-warm accepted witness at :6808-6862.
+- Checked timing conversion `00_core_frames.rs:5094-5100,5124-5135,5202-5203` reconstructs u64→binary64 from two u32 halves and is used identically on serialize/restore. It removes the unchecked cast without changing supported K-day chronology.
+- Watershed `hourly.rs:95-240` still computes peak once from q1 and passes the same value through the extracted output helper. Impermeable receipt remains the exact symbolic profile: pre-routing V=external V, loss=V−V, residual=V−V−loss. `ws11_small_count_as_f64` (:828-839) only adds fail-closed behavior outside supported 24/<=101 counts.
+- Runner `f64::midpoint` at :7088-7095 preserves `(Tmax+Tmin)/2` for the admitted actual climate magnitude while avoiding overflow; the actual frozen operands are in that ordinary branch. I found no changed threshold or temperature gate. This is comparator-sensitive and therefore remains covered only once exact-head workflow evidence returns.
+- CLI borrow/timing edits retain all `Instant` boundaries and publication order; output writer’s usize→i16 checked declared-year conversion (`writers.rs:779-815`) is consistent with i16 authenticated simulation-year identities, and annual/average arithmetic is unchanged.
+- No substantial duplicate production arithmetic was added; extracted helpers centralize receipt/output and count conversion.
+
+INDEPENDENT MUTATION ARTIFACT REVIEW
+- Driver SHA a14211fe…ffb328 matches `final-driver.sha256`; raw oracle SHA 82b86c…bfd and decoder SHA 4ddfa9…b0e are bound in report.
+- Authentic source PASS precedes six isolated cases. Pair mutations occur only in temp copies; HBP peak/duration mutations repair body, directory and whole-file CRCs. Named scientific failures—not digest failures—are required: wrong area, duplicate 1.1327180897520346 m3 upper transfer, aggregate-preserving surface/lateral exchange, aggregate-preserving unequal lateral-hour exchange, and CRC-valid wrong peak/duration. `originals_unchanged=true`; all six PASS.
+- Reconstruction follows actual lower-lane chronology selected from each HBP ExpectedDay interval, converts WB14/TopSaturation/Lateral by authenticated lower area, applies common width once to exported sediment, excludes both lane D/P quanta on named refusal hours, reconstructs classes left-to-right, and checks state/carry/refusal operands. This adequately demonstrates sensitivity of the independent oracle. It deliberately does not fail embedded-vs-file digest mismatch so mutations reach science checks; digest custody remains a separate production/parser obligation already reviewed.
+
+LIMITS
+Static only; I did not run builds/tests. Retained lint/fmt/signed logs are exact-source and exit 0, but full workflow, release workflow, release-produced mutation replay, protected controls, and source/binary post-hashes must be reviewed separately after completion. Verdict: STATIC NO-BLOCKER; PACKAGE/RELEASE HOLD pending those executions.

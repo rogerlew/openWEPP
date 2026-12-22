@@ -1,0 +1,7 @@
+/root/qa_refusal
+Static review found one release blocker: `verify-release.sh` invokes the new science-mutation helper without creating/exporting the helper-required absolute `TMPDIR`; a clean release environment can fail before mutations run.
+
+Retained lint is clean, the signed strict-text test passes and matches `44164ae`, and the helper is provenance-bound. Qualification remained in progress, so no final execution clearance is claimed.
+
+Recheck by /root/qa_refusal
+Correction after exact-environment review: RETRACT TMPDIR HIGH; severity NONE. `reviews-12/principal-checks.txt:47-48` mandates both qualification and release under `OPENWEPP_TASK_ID=... tools/dev/develop`; `tools/dev/openwepp-env:30-34` exports an absolute TMPDIR, creates it, chmod 0700. Clean `env -u TMPDIR ... tools/dev/develop` evidence confirms `/tmp/openwepp-roger-nwh-release03` exists/absolute. Helper additionally validates absolute and `mkdir`s it before `TemporaryDirectory`. No remaining static release invocation blocker found: helper is compiler-bound in qualification source identity, verify-release invokes it after supervisor, and helper custody checks real originals. Earlier concern applies only to an unsupported direct bare-shell invocation, which is outside the declared release command. Full qualification remains in progress; no execution disposition.
