@@ -1,0 +1,7 @@
+Ran on source HEAD 247d06850d1b300753742849c2516c31f582059e after the scoped native-ground witness/test changes. The focused rerun passed: 18 tests passed, 989 skipped.
+
+Capacity witness: the first committed false piece is index 2, starts at 4.47872841749336885e2 s, and has duration 1.65640671764176346e2 s. Its litter prestate is T=273.149999999999977 K (0x4071126666666666), ice=0; poststate is the same T bit pattern and ice=2.22044604925031308e-16 kg m^-2 (0x3cb0000000000000). The sole soil layer is T=273.15 K, ice=0 at both endpoints. Thus the false certificate is caused by real nonzero post-piece litter ice, not report aggregation.
+
+Frozen hourly search: the first ascending candidate is k=41. Its accepted controller pairs are [[true,false],[false,false],[false,false],[false,false],[false,false]] and accepted_lambda_steps=5. The existing cold first-half fixture and rejected/localized second-half fixture also passed in this rerun.
+
+First correction-cycle failure was `sc46_physical_rounding_witnesses_preserve_candidate_and_receipt`: raw helper observer placeholder=true versus production exact observer=false. The second rerun recomputed only that observer in the expected raw receipt and retained whole state/receipt equality; it passed.

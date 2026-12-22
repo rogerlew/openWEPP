@@ -10868,7 +10868,7 @@ mod tests {
 
     #[test]
     fn capacity_event_enters_active_state_and_drains_remaining_hour() {
-        // SC-NATIVEGROUND-001 v10 required all-liquid Tf witness.  The
+        // SC-NATIVEGROUND-001 v10 required an accepted-fine-path witness. The
         // deliberately below-capacity start must be split at the physical hit,
         // rather than rejected as an overfull endpoint Euler proposal.
         let mut p = parameters();
@@ -10906,8 +10906,126 @@ mod tests {
         assert!((receipt.ledger.rain_mass_in - 1.332).abs() < 1e-12);
         assert!((receipt.ledger.drain_mass_out - 1.105).abs() < 1e-9);
         assert!((receipt.ledger.drain_energy_out - LF * 1.105).abs() < 1e-3);
-        assert!(receipt.warm_zero_ice_witness);
         assert!((column.litter.enthalpy.as_j_m2() - LF * 1.2).abs() < 1e-3);
+        let first_false = trace
+            .iter()
+            .position(|piece| !piece.receipt.warm_zero_ice_witness)
+            .expect("accepted capacity run retains a cold/icy fine piece");
+        assert!(
+            trace[..first_false]
+                .iter()
+                .all(|piece| piece.receipt.warm_zero_ice_witness),
+            "this is the first accepted false witness"
+        );
+        let piece = &trace[first_false];
+        eprintln!(
+            "phase-witness capacity first_false index={first_false} start_s={:.17e} dt_s={:.17e} litter_pre=(T={:.17e},Tbits={:016x},ice={:.17e},icebits={:016x}) litter_post=(T={:.17e},Tbits={:016x},ice={:.17e},icebits={:016x}) soil_pre={:?} soil_post={:?}",
+            piece.start_time_s,
+            piece.dt_s,
+            piece.pre.litter.temperature.as_kelvin(),
+            piece.pre.litter.temperature.as_kelvin().to_bits(),
+            piece.pre.litter.ice.as_kg_m2(),
+            piece.pre.litter.ice.as_kg_m2().to_bits(),
+            piece.post.litter.temperature.as_kelvin(),
+            piece.post.litter.temperature.as_kelvin().to_bits(),
+            piece.post.litter.ice.as_kg_m2(),
+            piece.post.litter.ice.as_kg_m2().to_bits(),
+            piece
+                .pre
+                .soil
+                .iter()
+                .enumerate()
+                .map(|(index, layer)| (
+                    layer.temperature.as_kelvin(),
+                    layer.temperature.as_kelvin().to_bits(),
+                    soil_phase(
+                        layer.temperature.as_kelvin(),
+                        layer.total_water.as_kg_m2(),
+                        &p,
+                        index
+                    )
+                    .expect("accepted soil phase")
+                    .1
+                ))
+                .collect::<Vec<_>>(),
+            piece
+                .post
+                .soil
+                .iter()
+                .enumerate()
+                .map(|(index, layer)| (
+                    layer.temperature.as_kelvin(),
+                    layer.temperature.as_kelvin().to_bits(),
+                    soil_phase(
+                        layer.temperature.as_kelvin(),
+                        layer.total_water.as_kg_m2(),
+                        &p,
+                        index
+                    )
+                    .expect("accepted soil phase")
+                    .1
+                ))
+                .collect::<Vec<_>>(),
+        );
+        let independently_warm = |state: &NativeGroundState| {
+            state.litter.ice.as_kg_m2() == 0.0
+                && state.litter.temperature.as_kelvin() >= TF
+                && state.soil.iter().enumerate().all(|(index, layer)| {
+                    let (_, ice, _) = soil_phase(
+                        layer.temperature.as_kelvin(),
+                        layer.total_water.as_kg_m2(),
+                        &p,
+                        index,
+                    )
+                    .expect("accepted soil phase");
+                    ice == 0.0 && layer.temperature.as_kelvin() >= TF
+                })
+        };
+        let independently_warm_piece =
+            independently_warm(&piece.pre) && independently_warm(&piece.post);
+        assert_eq!(
+            piece.receipt.warm_zero_ice_witness,
+            independently_warm_piece
+        );
+        assert!(
+            !independently_warm_piece,
+            "first false accepted piece must have exact start/end phase evidence"
+        );
+        assert!(
+            piece.pre.litter.ice.as_kg_m2() > 0.0
+                || piece.post.litter.ice.as_kg_m2() > 0.0
+                || piece.pre.litter.temperature.as_kelvin() < TF
+                || piece.post.litter.temperature.as_kelvin() < TF
+                || piece.pre.soil.iter().enumerate().any(|(index, layer)| {
+                    let (_, ice, _) = soil_phase(
+                        layer.temperature.as_kelvin(),
+                        layer.total_water.as_kg_m2(),
+                        &p,
+                        index,
+                    )
+                    .expect("accepted soil phase");
+                    ice > 0.0 || layer.temperature.as_kelvin() < TF
+                })
+                || piece.post.soil.iter().enumerate().any(|(index, layer)| {
+                    let (_, ice, _) = soil_phase(
+                        layer.temperature.as_kelvin(),
+                        layer.total_water.as_kg_m2(),
+                        &p,
+                        index,
+                    )
+                    .expect("accepted soil phase");
+                    ice > 0.0 || layer.temperature.as_kelvin() < TF
+                }),
+            "false witness must not arise from aggregation without phase evidence"
+        );
+        assert!(!receipt.warm_zero_ice_witness);
+        assert_eq!(
+            receipt.warm_zero_ice_witness,
+            trace
+                .iter()
+                .all(|piece| piece.receipt.warm_zero_ice_witness),
+            "public witness is the conjunction of accepted pieces only"
+        );
         let capacity_piece = trace
             .iter()
             .find(|piece| {
@@ -10937,7 +11055,7 @@ mod tests {
             None,
         )
         .expect("untraced capacity stage");
-        assert!(untraced_receipt.warm_zero_ice_witness);
+        assert!(!untraced_receipt.warm_zero_ice_witness);
         assert_eq!(untraced_column, column);
         assert_eq!(untraced_receipt, receipt);
     }
@@ -12410,7 +12528,13 @@ mod tests {
                 actual,
                 elementary(s, p, &boundary(), f, Some(&zero), h).unwrap()
             );
-            assert_eq!(actual, raw);
+            // The raw helper retains its construction placeholder for this
+            // observer.  Recompute only the accepted-piece predicate, then
+            // retain byte-for-byte equality of state and every arithmetic
+            // receipt field.
+            let mut expected = raw;
+            expected.1.warm_zero_ice_witness = warm_zero_ice_piece(s, &expected.0, p).unwrap();
+            assert_eq!(actual, expected);
             no_material(s, &actual.0, p, &actual.1);
             actual
         }
@@ -12573,7 +12697,10 @@ mod tests {
                     rounded - boundary,
                     (rounded - boundary) / capacity
                 );
-                assert_eq!(checked_step(&s, &p, &f, h), raw);
+                let mut expected = raw;
+                expected.1.warm_zero_ice_witness =
+                    warm_zero_ice_piece(&s, &expected.0, &p).unwrap();
+                assert_eq!(checked_step(&s, &p, &f, h), expected);
                 fine(&s, &p, &f, h);
                 localized(
                     &s,

@@ -2319,3 +2319,25 @@ prefix, corrupt prefix, changed terminal erosion, carry, V5 committed
 identity and digest, real day-one precipitation and earlier erosion.
 Exact typed guards and no-replay counters precede positive continuation,
 ordinary manifest retry and daily file and HBP equivalence.
+
+### 02:47 UTC — accepted fine-stage evidence and HBP implementation
+
+The first run found a second direct raw-observer equality in the rounding
+test. Preserve the complete receipt and state comparison, recompute only
+the raw helper placeholder observer. [Rerun](artifacts/phase-witness-06/focused-nextest-rerun.log)
+passed 18 tests including the ten earlier failures. Accepted piece 2 at
+447.872841749336885 s for 165.640671764176346 s began ice free and ended
+with litter ice 2.22044604925031308e-16 kg/m² (bits 3cb0000000000000).
+Both endpoint temperatures were 273.15 K, soil ice zero. Strict zero
+correctly rejects that transient. No threshold or solver change. First
+second-half witness transition at k=41 is true to false, five accepted
+steps. Retain test-only traces and [evidence](artifacts/phase-witness-06/evidence.txt).
+
+Next sole writer /root/parser_matrix owns HBP parser taxonomy tests,
+private prefix roundtrip and f64 bitwise matrix with actual refusal bytes,
+strict HBP lint corrections and their focused reruns. No further changes
+to validated four-day tests. Preserve exact comparisons and error codes.
+Use artifacts/parser-matrix-07. At 1.92 h added elapsed, stay with the
+adopted corrections and the remaining 6.08 h planning allowance. The two
+parser tests are the last known failures from the prior broad run. Other
+coverage, lint, qualification and publication obligations remain open.

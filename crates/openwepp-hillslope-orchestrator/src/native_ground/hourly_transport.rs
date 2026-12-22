@@ -84,6 +84,10 @@ struct EulerResult {
     melt: Vec<f64>,
     freeze: Vec<f64>,
     warm_zero_ice_witness: bool,
+    /// Test-only custody for the two chronological fine halves.  Production
+    /// retains only their conjunction in the report.
+    #[cfg(test)]
+    fine_piece_witnesses: Option<[bool; 2]>,
 }
 
 /// v11 keeps finite candidate excursions separate from hard arithmetic and
@@ -306,6 +310,11 @@ pub(crate) fn advance_hourly_soil_transport(
         {
             return Err(NativeGroundError::Unsupported("hourly transport boundary"));
         }
+        #[cfg(test)]
+        let fine_piece_witnesses = match &fine {
+            TransportStageOutcome::Complete(result) => result.fine_piece_witnesses,
+            _ => None,
+        };
         let (end, fine_energy, step_melt, step_freeze, step_warm_zero_ice_witness) =
             match (coarse, fine) {
                 (
@@ -430,6 +439,10 @@ pub(crate) fn advance_hourly_soil_transport(
             *total += increment;
         }
         warm_zero_ice_witness &= step_warm_zero_ice_witness;
+        #[cfg(test)]
+        if let Some(pair) = fine_piece_witnesses {
+            tests::ACCEPTED_FINE_PAIRS.with(|pairs| pairs.borrow_mut().push(pair));
+        }
         state = end;
         lambda += support;
         support = (support * 2.0).min(profile.proposal_cap_s / NATIVE_HOURLY_SUPPORT_S);
@@ -631,6 +644,11 @@ fn replay_fine(
                                 .collect(),
                             warm_zero_ice_witness: first.warm_zero_ice_witness
                                 && second.warm_zero_ice_witness,
+                            #[cfg(test)]
+                            fine_piece_witnesses: Some([
+                                first.warm_zero_ice_witness,
+                                second.warm_zero_ice_witness,
+                            ]),
                         })
                     }
                     other => attach_fine_prefix(other, &first, half),
@@ -1736,6 +1754,8 @@ fn euler_stage(
         melt,
         freeze,
         warm_zero_ice_witness,
+        #[cfg(test)]
+        fine_piece_witnesses: None,
     })
 }
 
@@ -2036,6 +2056,32 @@ mod tests {
     use super::*;
     thread_local! {
         pub(super) static LOCALIZATION_CALLS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+        pub(super) static ACCEPTED_FINE_PAIRS: std::cell::RefCell<Vec<[bool; 2]>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+
+    /// Test-local observer scope.  The observer is deliberately restored on
+    /// drop so nested tests cannot retain a prior controller's accepted pairs.
+    struct AcceptedFinePairScope {
+        previous: Vec<[bool; 2]>,
+    }
+
+    impl AcceptedFinePairScope {
+        fn new() -> Self {
+            let previous =
+                ACCEPTED_FINE_PAIRS.with(|pairs| std::mem::take(&mut *pairs.borrow_mut()));
+            Self { previous }
+        }
+
+        fn take(&self) -> Vec<[bool; 2]> {
+            ACCEPTED_FINE_PAIRS.with(|pairs| std::mem::take(&mut *pairs.borrow_mut()))
+        }
+    }
+
+    impl Drop for AcceptedFinePairScope {
+        fn drop(&mut self) {
+            ACCEPTED_FINE_PAIRS
+                .with(|pairs| *pairs.borrow_mut() = std::mem::take(&mut self.previous));
+        }
     }
 
     fn rates(edges: &[Edge], n: usize) -> Vec<LayerRates> {
@@ -2448,6 +2494,20 @@ mod tests {
                 },
             ],
         };
+        let scope = AcceptedFinePairScope::new();
+        assert!(matches!(
+            advance_hourly_soil_transport(
+                &pre,
+                &p,
+                NativeGroundNumericalProfile::practical(),
+                &plan,
+            ),
+            Err(NativeGroundError::Unsupported("hourly transport boundary"))
+        ));
+        assert!(
+            scope.take().is_empty(),
+            "localized/rejected work cannot publish pairs"
+        );
         let edges = checked_edges(&plan, pre.soil.len()).expect("edges");
         let first = euler_stage(
             &pre,
@@ -3728,6 +3788,7 @@ mod tests {
             melt: vec![0.0; 2],
             freeze: vec![0.0; 2],
             warm_zero_ice_witness: true,
+            fine_piece_witnesses: None,
         };
         let profile = NativeGroundNumericalProfile::practical();
         assert!(!lte_ok(&coarse, &fine, &[110.0], &[0.0], &p, profile).expect("fresh receipt"));
@@ -3776,6 +3837,89 @@ mod tests {
         )
         .expect("cold empty transport remains physically valid");
         assert!(!cold_empty.warm_zero_ice_witness);
+    }
+
+    #[test]
+    fn accepted_fine_pairs_retain_first_half_false_only_after_controller_commit() {
+        let p = parameters();
+        let pre = state([260.0, 280.0], [20.0, 20.0]);
+        let plan = HourlySoilTransportPlan {
+            edges: vec![
+                ingress(0, 20.0, 320.0),
+                NativeGroundLiquidTransfer::ExternalEgress {
+                    donor_layer: 0,
+                    donor_lineage: "soil".into(),
+                    receiver_lineage: "out".into(),
+                    mass: mass(20.0).expect("mass"),
+                },
+            ],
+        };
+        let scope = AcceptedFinePairScope::new();
+        let report = advance_hourly_soil_transport(
+            &pre,
+            &p,
+            NativeGroundNumericalProfile::practical(),
+            &plan,
+        )
+        .expect("accepted public transport");
+        let pairs = scope.take();
+        assert_eq!(pairs.len(), report.accepted_lambda_steps);
+        assert!(pairs.iter().any(|pair| !pair[0]));
+        assert!(!report.warm_zero_ice_witness);
+
+        // The observer is not an input to acceptance or aggregation.
+        let unobserved = advance_hourly_soil_transport(
+            &pre,
+            &p,
+            NativeGroundNumericalProfile::practical(),
+            &plan,
+        )
+        .expect("unobserved public transport");
+        assert_eq!(unobserved, report);
+        assert_eq!(scope.take().len(), unobserved.accepted_lambda_steps);
+    }
+
+    #[test]
+    fn accepted_fine_pairs_find_the_first_frozen_second_half_false_case() {
+        let p = parameters();
+        let mut selected = None;
+        for k in 1..=200 {
+            let pre = state([TF + 0.01 * f64::from(k), 280.0], [20.0, 20.0]);
+            let plan = HourlySoilTransportPlan {
+                edges: vec![
+                    ingress(0, 20.0, 250.0),
+                    NativeGroundLiquidTransfer::ExternalEgress {
+                        donor_layer: 0,
+                        donor_lineage: "soil".into(),
+                        receiver_lineage: "out".into(),
+                        mass: mass(20.0).expect("mass"),
+                    },
+                ],
+            };
+            let scope = AcceptedFinePairScope::new();
+            let result = advance_hourly_soil_transport(
+                &pre,
+                &p,
+                NativeGroundNumericalProfile::practical(),
+                &plan,
+            );
+            let pairs = scope.take();
+            if let Ok(report) = result {
+                if pairs.contains(&[true, false]) {
+                    selected = Some((k, report, pairs));
+                    break;
+                }
+            }
+        }
+        let (k, report, pairs) = selected.expect("frozen ascending [true, false] candidate");
+        eprintln!(
+            "phase-witness hourly second_half_false k={k} accepted_steps={} pairs={pairs:?}",
+            report.accepted_lambda_steps,
+        );
+        assert!((1..=200).contains(&k));
+        assert_eq!(pairs.len(), report.accepted_lambda_steps);
+        assert!(pairs.contains(&[true, false]));
+        assert!(!report.warm_zero_ice_witness);
     }
 
     #[test]
