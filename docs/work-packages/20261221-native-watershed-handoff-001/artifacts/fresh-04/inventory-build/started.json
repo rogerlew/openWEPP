@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "tools/dev/heavy",
+    "rustc",
+    "--edition=2024",
+    "-C",
+    "lto=thin",
+    "-C",
+    "opt-level=3",
+    "--crate-name",
+    "native_production_probe",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-probe.rs",
+    "-L",
+    "dependency=/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-04/release/deps",
+    "--extern",
+    "openwepp_runner=/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-04/release/deps/libopenwepp_runner-e2b931dfdbfc6c1f.rlib",
+    "-o",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/inventory-build/probe"
+  ],
+  "inputs_before": {
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-probe.rs": "01f347a4dedaac76c962cd4cf25277c0b8d02c750b62d58768e66aa76d0de4e7",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/execution-record.json": "7fff5bd0c180f449be75a5bc04ba4ec6de32279169bd39b8fe7c0b9ed57c4d7d",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-04/release/deps/libopenwepp_runner-e2b931dfdbfc6c1f.rlib": "a187da281ee28ef7343e3141c21fa54005c21c06d1e2ae5ce5157ccdb090bd65",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/build-production-probe.py": "6db7542b85d405a8dd47bca3224c158d7ba5b40d7e2dd5da5e6c8273bd62c3dc"
+  },
+  "source_sha256": "01f347a4dedaac76c962cd4cf25277c0b8d02c750b62d58768e66aa76d0de4e7",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 21.1.8\n",
+  "start_utc": "2026-12-22T05:18:10.281436+00:00"
+}

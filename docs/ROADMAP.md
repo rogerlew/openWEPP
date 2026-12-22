@@ -47,9 +47,11 @@ bounded delivery are independently closed in the same package.
 Legacy defaults, wider-domain exclusions and all ten inherited dependency
 adoption/release holds remain unchanged.
 
-**Principal disposition, 2026-12-21 UTC.** The connected hillslope milestone
-is delivered within its eight-hour ceiling. The closure acceptance checkpoint
-records81.5681 cumulative active hours plus unobserved older publication time.
+**Principal disposition, 2026-12-22 UTC.** The connected hillslope and
+bounded liquid watershed milestones are delivered. The watershed work
+used additional time authorized after the first eight-hour allocation.
+Legacy Direct remains the default. All ten dependency findings still block
+adoption and release.
 
 1. Completed the [connected hillslope ExecPlan](work-packages/20261220-native-connected-hillslope-001/package.md)
    under the commissioned eight-active-hour ceiling ending December 21 at
@@ -57,12 +59,14 @@ records81.5681 cumulative active hours plus unobserved older publication time.
    downstream response and independently reconstructed water/heat closure.
    Public balances, connected restart, fault recovery and full regression pass.
    Source f52da890e was delivered via e3aad2baf and reproduced in a fresh checkout;
-   all20 compared daily files match exactly. The bounded functional increment is complete.
-2. Execute the [native watershed handoff ExecPlan](work-packages/20261221-native-watershed-handoff-001/package.md)
-   under the renewed owner budget. The bounded event reached the outlet and
-   the four-day restart and mutation tests passed. Hold production pending
-   terminal review and validation. Preserve the connected control, legacy
-   defaults and all ten dependency holds.
+   all 20 compared daily files match exactly. The bounded functional increment is complete.
+2. Delivered the [native watershed handoff](work-packages/20261221-native-watershed-handoff-001/package.md#production-merge-and-fresh-checkout).
+   Source 8984c3567 passed 3,223 tests with 42 documented skips. A fresh
+   checkout of 9c6351d9c reproduced the two-day event and control through
+   the supervised hillslope, binary PASS and public outlet. The event
+   added 0.235685981 m³ at the outlet. Restart, failure recovery and all
+   20 protected daily files passed. Scope is two crop elements, liquid
+   forcing, no groundwater and one impermeable channel.
 3. Retain refreeze, exact-boundary, wider forcing and cover qualification
    for affected domains. Reopen snow work on a demonstrated required gap.
    Resolve admission and the ten dependency findings before adoption.

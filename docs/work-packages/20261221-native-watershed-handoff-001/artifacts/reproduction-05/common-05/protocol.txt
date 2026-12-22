@@ -1,0 +1,18 @@
+Candidate 8984c3567 vs production 9c6351d9c. Initial fresh runs failed
+strict cross-build comparison due to absolute generated path bytes, producer
+binary SHA-256 and the v1 footer-offset defect. Retain all of those results.
+No change to production or scientific acceptance. Build inside the same
+pinned Nix environment as qualification from the clean fetched worktree
+with an empty second target. Require all three original binary SHA-256s.
+Keep both matched-executable runs under the same path serially. Check live
+manifest paths, source and binaries before and after, then rename each
+complete directory on the same filesystem with a verified inventory.
+Require exact runfiles, inputs, daily bytes, equal producer fields, public
+schemas/values/nulls, authentic receipts and matching complete HBP bytes
+except the two UTC fields and derived integrity. Verify both original CRC
+sets and source digests. The 20-byte HBP footer stores the whole file CRC
+at [-16:-12]. The v1 code masked the record count at [-12:-8] instead.
+Preserve the record count. Do not change v1 or v2. Verify archived manifest
+correspondence with original path+suffix and archived bytes. Reject hostile
+or missing evidence and the mismatched-producer case. Original failed
+results remain failures. Use the stricter comparison on new untouched data.

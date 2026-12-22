@@ -1,0 +1,41 @@
+{
+  "argv": [
+    "tools/dev/heavy",
+    "rustc",
+    "--edition=2024",
+    "-C",
+    "lto=thin",
+    "-C",
+    "opt-level=3",
+    "--crate-name",
+    "native_production_probe",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-parser-probe.rs",
+    "-L",
+    "dependency=/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-05/release/deps",
+    "--extern",
+    "openwepp_input_contract=/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-05/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rlib",
+    "-o",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/parser-build/probe"
+  ],
+  "inputs_before": {
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-parser-probe.rs": "d65bcfef41fc18cc7ee97b0bf9d5b606edb78ee885b162c840e03774dc623be5",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/execution-record.json": "49568f6668889c3668058e8d00d4c06265ecfb174f8dd0599adc9cc5a807d3b7",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-05/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rlib": "6b1642ff21cb6105238299c7c333e45a0455ee58c563b79068b6dccb5a58d8bc",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/build-production-probe.py": "6db7542b85d405a8dd47bca3224c158d7ba5b40d7e2dd5da5e6c8273bd62c3dc"
+  },
+  "source_sha256": "d65bcfef41fc18cc7ee97b0bf9d5b606edb78ee885b162c840e03774dc623be5",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 21.1.8\n",
+  "start_utc": "2026-12-22T05:27:44.840443+00:00",
+  "exit": 0,
+  "wall_seconds": 2.566630100016482,
+  "end_utc": "2026-12-22T05:27:47.407291+00:00",
+  "inputs_after": {
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-parser-probe.rs": "d65bcfef41fc18cc7ee97b0bf9d5b606edb78ee885b162c840e03774dc623be5",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/execution-record.json": "49568f6668889c3668058e8d00d4c06265ecfb174f8dd0599adc9cc5a807d3b7",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-05/release/deps/libopenwepp_input_contract-b35e7d4480683efa.rlib": "6b1642ff21cb6105238299c7c333e45a0455ee58c563b79068b6dccb5a58d8bc",
+    "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/build-production-probe.py": "6db7542b85d405a8dd47bca3224c158d7ba5b40d7e2dd5da5e6c8273bd62c3dc"
+  },
+  "inputs_unchanged": true,
+  "output_sha256": "13484289aac35663926c153156f913acbb40d3e212cc224283b5318fc9d2d9aa",
+  "output_path": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/parser-build/probe"
+}

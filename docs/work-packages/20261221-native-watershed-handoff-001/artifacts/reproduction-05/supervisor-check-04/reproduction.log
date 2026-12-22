@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-compare04
+  scratch: /tmp/openwepp-roger-nwh-compare04
+  cache:   /workdir/.cache/openwepp
+{
+  "status": "FAIL",
+  "errors": [
+    "event: scientific native-wave1-erosion/day-1.json differs",
+    "event: scientific native-wave1-erosion/day-2.json differs",
+    "event: HBP scientific bytes differ",
+    "control: scientific native-wave1-erosion/day-1.json differs",
+    "control: scientific native-wave1-erosion/day-2.json differs",
+    "control: HBP scientific bytes differ"
+  ]
+}

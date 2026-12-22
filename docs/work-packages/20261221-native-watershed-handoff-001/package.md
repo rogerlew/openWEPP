@@ -1,5 +1,19 @@
 # Route native hillslope runoff through the watershed runner
 
+## Delivered and reproduced, 2026-12-22 UTC
+
+**Complete for the opt-in liquid watershed case.** Qualified 8984c3567
+was merged on main via 9c6351d9c. Both original independent reviewers
+cleared the [fresh reproduction](#production-merge-and-fresh-checkout).
+The supervised event added 0.235685981 m³ at the public outlet relative
+to the control. The qualified two-day jobs took 8.464 and 8.323 seconds
+wall time. Runtime is non-blocking here. See the [daily results and cost
+limits](#two-day-results-from-the-actual-supervisor) and
+[final disposition](#final-disposition). All ten inherited dependency
+findings still block adoption and release. Legacy Direct remains the default.
+
+The dated decisions below retain their historical status.
+
 ## Source delivery decision, 2026-12-22 05:10 UTC
 
 **Qualified for source delivery. Fresh production reproduction pending.**
@@ -2803,3 +2817,146 @@ All nonselected files matched. Removed 138 redundant test binaries only,
 bbcede1c3f23d7444126c81d35e4fa9b19db83ad1c79a588444d5a990b9d614a.
 Retain durable copies as in recovery-03. 4.30 h since renewal. Proceed
 to scoped source delivery with the ten existing release holds intact.
+
+## Production merge and fresh checkout
+
+[Published](artifacts/reproduction-05/publication-04.log) by normal
+fast-forward from a2a4bea2b to
+`9c6351d9c030ad6a5eb524038cc747a8bc007b86`. The 582 paths since
+8984c3567 are confined to this record and its qualification, production,
+review and recovery evidence. Fetched main, created a separate detached
+[worktree](artifacts/reproduction-05/fresh-checkout-04.log) and checked
+[HEAD](artifacts/reproduction-05/fresh-head-04) and
+[clean status](artifacts/reproduction-05/fresh-status-04). Used the same
+untracked Python environment copied locally. No target or binary copied
+into either fresh build. Read the [command sequence](artifacts/reproduction-05/commands.txt)
+together with [qualification commands](artifacts/reviews-13/commands.txt).
+
+### Two failed comparisons and the correction
+
+The [first fresh build](artifacts/reproduction-05/fresh-build-04/final-build-record.json)
+took 157 seconds. All 14 [verification steps](artifacts/reproduction-05/fresh-04.console)
+passed. At independent execution paths the original v2 comparator
+[failed](artifacts/reproduction-05/supervisor-check-04/reproduction.log)
+on four erosion files and both binary transfers. The actual generated
+runfiles contain absolute paths. The [diagnosis](artifacts/reproduction-05/supervisor-check-04/diagnostic.json)
+confirmed that each erosion result binds its own runfile SHA-256 and
+only those digest bytes differ. Keep that binding exact.
+
+After this failure, repeated both runs serially at the same physical path.
+Runfiles and daily scientific bytes agreed. [The second comparison](artifacts/reproduction-05/common-04/same-path-check.log)
+still failed for both HBP files. The [table diagnostic](artifacts/reproduction-05/comparison-04/red-recheck.log)
+also stopped at HBP equality. The old normalizer left
+[different producer digests and CRCs](artifacts/reproduction-05/common-04/offset.log).
+The Nix shell contributes an absolute output library directory to
+[ELF RUNPATH](artifacts/reproduction-05/common-04/linker-paths.log).
+The first fresh build used its own shell path. Its genuine hill digest
+differs from the original. In addition the v1 helper underlying v2 clears
+the footer count, leaving the whole-file CRC, which depends on creation time.
+These results remain failures.
+
+At the second failure the principal froze the [reproduction protocol](artifacts/reproduction-05/common-05/protocol.txt).
+The supplemental [archive check](artifacts/reproduction-05/same-path-check.py)
+and [structural comparison](artifacts/reproduction-05/same-path-check-v3.py)
+were prepared separately by /root/common_path_verification. The original
+reviewers checked the results. No change to Rust, v1, v2, the production
+reader, the independent decoder, any scientific test or acceptance limit.
+
+### Matched builds and scientific comparison
+
+Opened the [pinned shell](artifacts/reproduction-05/toolchain-path-05.log)
+in the original working directory, then changed to the clean worktree
+of fetched main before building with a second empty target. The output
+library directory was absent before and after. The [128-second rebuild](artifacts/reproduction-05/fresh-build-05/final-build-record.json)
+matched the hill, runner and watershed executables by
+[SHA-256](artifacts/reproduction-05/fresh-build-05.console) and direct byte
+comparison. The [complete verification](artifacts/reproduction-05/fresh-05.console)
+passed again. The fresh supervisor event took 6.895 wall, 6.551 user and
+0.250 system seconds. The control took 6.734, 6.414 and 0.228 seconds
+respectively. Both jobs cover two days. [Checkout status](artifacts/reproduction-05/fresh-status-after-05)
+remained clean.
+
+For direct replay, keep the qualified-04 verification tree from 8984c3567.
+Use a new experiment directory and the recorded production commit. Copy
+the supplemental scripts there from [reproduction-05](artifacts/reproduction-05).
+Use the same shell launch directory for both builds and separate empty
+targets. Follow the recorded commands with the new experiment path
+through fresh-05. The [serial wrapper](artifacts/reproduction-05/run-common-05.sh)
+runs from 9c6351d9c for each build. It checks the 31 original inputs,
+build record, actual binaries and source before and after execution,
+verifies live manifest paths using v2, then renames the complete job
+directory on the same filesystem. Both full inventories contain 203
+files. Only absolute output checksum keys under the exact original
+H1 job directory are resolved against their own archive, with matching
+relative paths and hashes. No evidence file was rewritten.
+
+- [Cross-build PASS](artifacts/reproduction-05/common-05/comparison.json)
+  covers both original runfiles, copied inputs, eight daily scientific
+  files and four raw HBP files. Each HBP was independently decoded before
+  comparison. Both producer fields match the actual executable. After
+  checking the original integrity fields, exclude only the two matching
+  creation UTC values and their dependent context SHA, header CRC and
+  file CRC. The 20-byte footer places the latter at `[-16:-12]`.
+  Keep the count at `[-12:-8]`. All other bytes match per arm.
+- [Nine negative checks](artifacts/reproduction-05/common-05/challenges.json)
+  rejected the real alternate producer, changed count, checksum, payload
+  and header, and missing, mismatched, escaping or foreign archive paths.
+  On the matched builds only the four whole-file CRC bytes remained
+  different after the old mask in each arm.
+- [All seven execution pairs](artifacts/reproduction-05/common-05/tables.json)
+  agree in all 13 public tables per arm, including schemas, metadata,
+  row order, values and nulls. The Parquet encodings differ. Every pair
+  gives the same signed event minus control outlet volume,
+  [0.23568598088577514 m³](artifacts/reproduction-05/common-05/fresh/signed-comparison.json).
+- [Protected comparison](artifacts/reproduction-05/common-05/protected.json)
+  matches all 20 daily files, whole-run reconstruction and lower response
+  against the earlier accepted control for all three builds. The 9,841
+  source, 123 additional and 63 workflow inputs and capture driver agree.
+
+Full [first](artifacts/fresh-04/inventory-of-execution.json) and
+[second](artifacts/fresh-05/inventory-of-execution.json) fresh verification
+inventories each cover 3,952 files, of which 368 are included per run.
+The [qualified](artifacts/reproduction-05/common-05/qualified.sha256.json)
+and [fresh](artifacts/reproduction-05/common-05/fresh.sha256.json) matched
+archives retain original hashes. Principal retains complete execution
+trees, binaries and receipts in
+`/home/roger/.cache/openwepp/nwh-20261221-execution` for independent
+replay until verified replacement or explicit retirement. No cleanup of
+these archives or prior recovery copies during disposition.
+
+## Final disposition
+
+At 05:33 UTC the original [science and correctness reviewer](artifacts/reproduction-05/review-correctness.txt)
+and [QA reviewer](artifacts/reproduction-05/review-qa.txt) independently
+confirmed the fresh production evidence and the corrected comparison.
+Their read-only checks used primary files and receipts. The principal
+ran both builds and workflows. The independent reviewers authored neither
+the production changes nor the supplemental comparison. No open
+correctness or QA finding for this bounded delivery. Retain both original
+failed comparisons, the corrected proof and the reviewers' conditions.
+
+The terminal evidence update adds the two fresh verification records and
+comparison evidence, updates this package, the roadmap and active locator.
+The [outside-package path inventory](artifacts/reviews-14/source-delta.txt)
+still matches the full change from a2a4bea2b. No executable, authority,
+test or qualification input changed since 8984c3567. Reuse unchanged
+[qualification evidence](#qualification-of-8984c3567) under
+[testing strategy §10](../../standards/testing-and-gate-strategy.md#10-evidence-and-reuse).
+Rehashed the 368 retained files in each of three verification inventories
+and 67 selected files per matched archive. Checked local document links
+and authored diffs. The 28 raw fresh command records retain the driver's
+trailing spaces to preserve their recorded hashes. Released the package's
+[environment pin](artifacts/reproduction-05/pin-release.txt) only. The
+shared environment remains pinned separately. No garbage collection.
+
+At this acceptance checkpoint the additional charge is 4 h 41 min from
+00:52 UTC, counting all elapsed time once, including concurrent checks and
+waits. That leaves 3 h 19 min of the principal's renewed planning allowance.
+Including 7.982636 h before the owner's rebudget gives 12.6660 h for this
+package and 94.2341 h shared recovery work plus unobserved older
+publication time. Final evidence publication follows this checkpoint.
+
+Source delivery is complete within the named domain. Keep the ten
+dependency findings with the adoption and release work, retain the
+documented exclusions and require separate qualification before any
+default change. No broader calibration or deployment claim.

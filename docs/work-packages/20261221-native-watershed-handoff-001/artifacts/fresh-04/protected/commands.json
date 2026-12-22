@@ -1,0 +1,159 @@
+[
+  {
+    "label": "connected-cli",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/execution-record.json",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/inputs/connected",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/connected-cli"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:18:20.125267+00:00",
+    "end_utc": "2026-12-22T05:18:26.518772+00:00",
+    "exit": 0
+  },
+  {
+    "label": "connected-worker",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "--worker-binary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/open_wepp_runner",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/execution-record.json",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/inputs/connected",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/connected-worker"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:18:26.518924+00:00",
+    "end_utc": "2026-12-22T05:18:32.889564+00:00",
+    "exit": 0
+  },
+  {
+    "label": "upper-control",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/execution-record.json",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/inputs/upstream-control",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/upper-control"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:18:32.889741+00:00",
+    "end_utc": "2026-12-22T05:18:38.639313+00:00",
+    "exit": 0
+  },
+  {
+    "label": "isolated-lower",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/execution-record.json",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/inputs/isolated-lower",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/isolated-lower"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:18:38.639492+00:00",
+    "end_utc": "2026-12-22T05:18:39.400133+00:00",
+    "exit": 0
+  },
+  {
+    "label": "restart",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/compare-connected-restart.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/connected-cli",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/restart"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:18:39.400337+00:00",
+    "end_utc": "2026-12-22T05:18:46.140823+00:00",
+    "exit": 0
+  },
+  {
+    "label": "reconstruction",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/independent-correctness/connected-final-reconstruction-v2.py",
+      "--candidate-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/connected-cli",
+      "--output",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/reconstruction.json",
+      "--expected-run-id",
+      "2026122001",
+      "--expected-days",
+      "2",
+      "--expected-upper-area-m2",
+      "100",
+      "--expected-lower-area-m2",
+      "250",
+      "--upper-control-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/upper-control",
+      "--isolated-lower-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/isolated-lower"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:18:46.141014+00:00",
+    "end_utc": "2026-12-22T05:18:46.217034+00:00",
+    "exit": 0
+  },
+  {
+    "label": "wheat-limited",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/execution-record.json",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/wheat-limited"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:18:46.218104+00:00",
+    "end_utc": "2026-12-22T05:18:46.848576+00:00",
+    "exit": 0
+  },
+  {
+    "label": "wheat-sufficient",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/execution-record.json",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/wheat-sufficient"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:18:46.849129+00:00",
+    "end_utc": "2026-12-22T05:18:47.811775+00:00",
+    "exit": 0
+  },
+  {
+    "label": "dry-snow",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/cli_compare.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/dry-snow"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:18:47.812278+00:00",
+    "end_utc": "2026-12-22T05:19:32.091441+00:00",
+    "exit": 0
+  },
+  {
+    "label": "dry-snow-protected",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/.venv/bin/python",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/compare_protected_bytes.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/dry-snow"
+    ],
+    "cwd": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04",
+    "start_utc": "2026-12-22T05:19:32.091668+00:00",
+    "end_utc": "2026-12-22T05:19:32.113402+00:00",
+    "exit": 0
+  }
+]

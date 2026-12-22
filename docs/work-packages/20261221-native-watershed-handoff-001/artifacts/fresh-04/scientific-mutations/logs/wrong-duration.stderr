@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py", line 93, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py", line 82, in main
+    m=oracle(a.oracle); days,context=decode(m,a.hbp); report={'audit':'hbp-raw-field-reconstruction-v2','status':'PASS','hbp_sha256':hashlib.sha256(a.hbp.read_bytes()).hexdigest(),'days':[],'failures':[]}
+                                     ^^^^^^^^^^^^^^^
+  File "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py", line 23, in decode
+    return [(entry,m.parse_payload(data[entry[4]:entry[4]+entry[5]],entry,layers,context['lanes'][1]['width_m'])) for entry in entries],context
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py", line 177, in parse_payload
+    elif not close(peak, max(hourly_surface)/3600.0, 0.0) or not close(duration, surface/peak, 1.001e-9): raise OracleError("peak/duration")
+                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+independent_oracle.OracleError: peak/duration

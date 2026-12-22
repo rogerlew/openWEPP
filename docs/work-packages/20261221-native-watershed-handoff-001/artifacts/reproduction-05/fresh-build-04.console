@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-fresh04
+  scratch: /tmp/openwepp-roger-nwh-fresh04
+  cache:   /workdir/.cache/openwepp

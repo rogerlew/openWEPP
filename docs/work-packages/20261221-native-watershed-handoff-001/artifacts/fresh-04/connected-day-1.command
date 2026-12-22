@@ -1,0 +1,1 @@
+cmp docs/work-packages/20261220-native-connected-hillslope-001/artifacts/fresh-reproduction-01/connected-cli/native-days/2026122001/connected-pair/day-1.json /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/connected-cli/native-days/2026122001/connected-pair/day-1.json 

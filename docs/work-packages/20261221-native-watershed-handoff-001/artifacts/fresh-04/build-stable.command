@@ -1,0 +1,1 @@
+cmp /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-build-04/final-build-record.json /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/build-record.json 

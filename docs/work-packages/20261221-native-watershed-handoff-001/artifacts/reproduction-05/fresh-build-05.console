@@ -1,0 +1,10 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-fresh05
+  scratch: /tmp/openwepp-roger-nwh-fresh05
+  cache:   /workdir/.cache/openwepp
+638f972f56e9c52eb1eaa75e36b566924b0de94dae0d7f2015e06bf2d66eea23  /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-05/release/openwepp-cli-hill
+638f972f56e9c52eb1eaa75e36b566924b0de94dae0d7f2015e06bf2d66eea23  /home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/bin/openwepp-cli-hill
+9b041e32e4d681c6b49407120ffc6ecc0d49eaa05dcf513a6877aacb8c7afe2c  /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-05/release/open_wepp_runner
+9b041e32e4d681c6b49407120ffc6ecc0d49eaa05dcf513a6877aacb8c7afe2c  /home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/bin/open_wepp_runner
+d98b370345feb4176fe3bcf4a42dd5a3da40411d5cd1707ac240bdc01d067a02  /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-target-05/release/openwepp-cli-watershed
+d98b370345feb4176fe3bcf4a42dd5a3da40411d5cd1707ac240bdc01d067a02  /home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/bin/openwepp-cli-watershed

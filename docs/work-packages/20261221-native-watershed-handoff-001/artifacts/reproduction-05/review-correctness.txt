@@ -1,0 +1,32 @@
+/root/correctness — original independent correctness reviewer
+No concrete science or custody blocker found.
+
+Static:
+
+- `8984c3567..9c6351d9c` changes only package evidence; no production/test/authority file changed.
+- The fresh checkout is pristine at `9c6351d9c`, equal to `origin/main`.
+- The corrected HBP comparator validates framing, context, footer, both producer fields, exactly two matching UTC receipts, preserved record count, and masks only UTC-derived integrity fields. The whole-file CRC is correctly located at `[-16:-12]`.
+- Nine hostile challenges were rejected, including foreign producer, record-count alteration, payload/header/file CRC corruption, and missing/digest-mismatched/escaping/unexpected manifest paths.
+- Earlier `supervisor-check-04` and `common-04` failures remain explicitly red and retained; they were not rewritten as passes.
+
+Ran—read-only reviewer checks only, no builds/model execution:
+
+- Verified fresh-05 recorded 134 compiler artifacts, all `fresh:false`.
+- All three fresh-05 binaries exactly match qualified-04:
+
+  - hill `638f972f…eea23`
+  - worker `9b041e32…fe2c`
+  - watershed `d98b3703…67a02`
+
+- `common-05/comparison.json`: PASS, zero errors. Both event HBP files normalize to `1c236a…8d89`; both control files normalize to `3948df…f6a8`. All four header/context producer digests equal the actual hill binary, each contains two days, and header/context UTC values agree.
+- Daily connected-pair and erosion bytes, runfiles, receipts, and 13 public tables per arm matched with identical schemas, values, and nulls.
+- Fresh-05 supervisor, six scientific mutations, restart/terminal repair, late-worker refusal, receiver negatives 39/39, inventory negatives 16/16, parser matrix 25/25, and protected controls all passed.
+- `protected.json`: 20 protected files retained exact hashes; build-input maps were equal across qualified-04, fresh-04, and fresh-05.
+- Source and binary before/after inventories were unchanged.
+
+Verdict: **fresh production reproduction and scientific custody PASS for delivered `9c6351d9c`; no remaining fresh-reproduction science condition.**
+
+Remaining non-science conditions:
+
+- Commit/retain the currently staged `reproduction-05` evidence so closure does not depend on cache storage.
+- The previously retained dependency-security findings still prevent an unconditional release GO.

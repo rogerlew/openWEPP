@@ -1,0 +1,1 @@
+cmp /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/source-before.json /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/source-after.json 

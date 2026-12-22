@@ -1,0 +1,9 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-repeat04
+  scratch: /tmp/openwepp-roger-nwh-repeat04
+  cache:   /workdir/.cache/openwepp
+{
+  "status": "PASS",
+  "errors": []
+}
+Immutable files checked before/after relocation 203

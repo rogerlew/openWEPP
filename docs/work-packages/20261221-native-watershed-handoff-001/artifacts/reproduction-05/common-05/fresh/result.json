@@ -1,0 +1,7 @@
+{
+  "scope": "event/control execution and independent reconstruction only",
+  "status": "PASS",
+  "package_acceptance": "requires separate qualification and review",
+  "signed_comparison": "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/signed-comparison.json",
+  "helpers_unchanged": true
+}

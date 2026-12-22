@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-cross04
+  scratch: /tmp/openwepp-roger-nwh-cross04
+  cache:   /workdir/.cache/openwepp
+{
+  "status": "FAIL",
+  "errors": [
+    "event: HBP scientific bytes differ",
+    "control: HBP scientific bytes differ"
+  ]
+}

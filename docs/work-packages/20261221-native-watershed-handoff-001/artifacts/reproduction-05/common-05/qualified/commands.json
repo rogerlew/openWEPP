@@ -1,0 +1,378 @@
+[
+  {
+    "label": "event-execute",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/run-bundle.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/bin/openwepp-cli-watershed",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/execution-record.json",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/inputs",
+      "watershed/case.run",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event",
+      "--hill-binary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/bin/openwepp-cli-hill",
+      "--argument=--policy",
+      "--argument=compat"
+    ],
+    "start_utc": "2026-12-22T05:23:02.434984+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:09.918948+00:00"
+  },
+  {
+    "label": "event-hbp",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/H1.hbp",
+      "--descriptor",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/inputs/handoff-comparison/handoff.json",
+      "--supplied-v4",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/inputs/handoff-comparison/input.json",
+      "--runfile",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/H1.run.toml",
+      "--receiver-profile",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/inputs/receiver/receiver.json",
+      "--native-days",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-hbp.json"
+    ],
+    "start_utc": "2026-12-22T05:23:09.919167+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:09.971108+00:00"
+  },
+  {
+    "label": "event-raw",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py",
+      "--oracle",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/H1.hbp",
+      "--native-root",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-raw.json"
+    ],
+    "start_utc": "2026-12-22T05:23:09.971366+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:10.020118+00:00"
+  },
+  {
+    "label": "event-water-heat",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/connected-water-reconstruction-v3.py",
+      "--candidate-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1",
+      "--output",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-water-heat.json",
+      "--manifest",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/H1.manifest.json",
+      "--expected-run-id",
+      "2026122101",
+      "--expected-days",
+      "2",
+      "--expected-upper-area-m2",
+      "100",
+      "--expected-lower-area-m2",
+      "250"
+    ],
+    "start_utc": "2026-12-22T05:23:10.020543+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:10.079014+00:00"
+  },
+  {
+    "label": "event-carry-continuity",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-carry-continuity.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-carry-continuity.json"
+    ],
+    "start_utc": "2026-12-22T05:23:10.079295+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:10.106516+00:00"
+  },
+  {
+    "label": "event-raw-receipts",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/raw-receipt-audit-v2.py",
+      "--native-days",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "--slope",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/inputs/erosion-sources/lane-0.slp",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-raw-receipts.json"
+    ],
+    "start_utc": "2026-12-22T05:23:10.106741+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:10.136368+00:00"
+  },
+  {
+    "label": "event-receiver",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v7.py",
+      "--profile",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/inputs/receiver/receiver.json",
+      "--receiver-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/inputs/receiver",
+      "--receipt",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--hbp-oracle-report",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-hbp.json",
+      "--public-chanwb",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/interchange/chanwb.parquet",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-receiver.json"
+    ],
+    "start_utc": "2026-12-22T05:23:10.136663+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:10.477912+00:00"
+  },
+  {
+    "label": "event-public-sediment",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+      "--receipt",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--receiver-audit",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-receiver.json",
+      "--loss-chn",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/interchange/loss_pw0.chn.parquet",
+      "--expected-rows",
+      "1",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-public-sediment.json"
+    ],
+    "start_utc": "2026-12-22T05:23:10.478290+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:10.804357+00:00"
+  },
+  {
+    "label": "event-all-loss-tables",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v3.py",
+      "--interchange",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/interchange",
+      "--hbp-report",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-hbp.json",
+      "--receiver-audit",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-receiver.json",
+      "--receiver-receipt",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-all-loss-tables.json"
+    ],
+    "start_utc": "2026-12-22T05:23:10.804644+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:11.146665+00:00"
+  },
+  {
+    "label": "control-execute",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/run-bundle.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/bin/openwepp-cli-watershed",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/execution-record.json",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/inputs",
+      "watershed-control/case.run",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control",
+      "--hill-binary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/bin/openwepp-cli-hill",
+      "--argument=--policy",
+      "--argument=compat"
+    ],
+    "start_utc": "2026-12-22T05:23:11.146948+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:18.261320+00:00"
+  },
+  {
+    "label": "control-hbp",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/H1.hbp",
+      "--descriptor",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/inputs/handoff-control/handoff.json",
+      "--supplied-v4",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/inputs/handoff-control/input.json",
+      "--runfile",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/H1.run.toml",
+      "--receiver-profile",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/inputs/control-receiver/receiver.json",
+      "--native-days",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-hbp.json"
+    ],
+    "start_utc": "2026-12-22T05:23:18.261633+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:18.312658+00:00"
+  },
+  {
+    "label": "control-raw",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py",
+      "--oracle",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/H1.hbp",
+      "--native-root",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-raw.json"
+    ],
+    "start_utc": "2026-12-22T05:23:18.312922+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:18.358735+00:00"
+  },
+  {
+    "label": "control-water-heat",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/connected-water-reconstruction-v3.py",
+      "--candidate-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1",
+      "--output",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-water-heat.json",
+      "--manifest",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/H1.manifest.json",
+      "--expected-run-id",
+      "2026122001",
+      "--expected-days",
+      "2",
+      "--expected-upper-area-m2",
+      "100",
+      "--expected-lower-area-m2",
+      "250"
+    ],
+    "start_utc": "2026-12-22T05:23:18.359173+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:18.415285+00:00"
+  },
+  {
+    "label": "control-carry-continuity",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-carry-continuity.py",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-carry-continuity.json"
+    ],
+    "start_utc": "2026-12-22T05:23:18.415557+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:18.445010+00:00"
+  },
+  {
+    "label": "control-raw-receipts",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/raw-receipt-audit-v2.py",
+      "--native-days",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "--slope",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/inputs/erosion-sources/lane-0.slp",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-raw-receipts.json"
+    ],
+    "start_utc": "2026-12-22T05:23:18.445309+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:18.474957+00:00"
+  },
+  {
+    "label": "control-receiver",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v7.py",
+      "--profile",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/inputs/control-receiver/receiver.json",
+      "--receiver-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/inputs/control-receiver",
+      "--receipt",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--hbp-oracle-report",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-hbp.json",
+      "--public-chanwb",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/interchange/chanwb.parquet",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-receiver.json"
+    ],
+    "start_utc": "2026-12-22T05:23:18.475486+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:18.803941+00:00"
+  },
+  {
+    "label": "control-public-sediment",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+      "--receipt",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--receiver-audit",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-receiver.json",
+      "--loss-chn",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/interchange/loss_pw0.chn.parquet",
+      "--expected-rows",
+      "1",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-public-sediment.json"
+    ],
+    "start_utc": "2026-12-22T05:23:18.804387+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:19.125575+00:00"
+  },
+  {
+    "label": "control-all-loss-tables",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v3.py",
+      "--interchange",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/interchange",
+      "--hbp-report",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-hbp.json",
+      "--receiver-audit",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-receiver.json",
+      "--receiver-receipt",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-all-loss-tables.json"
+    ],
+    "start_utc": "2026-12-22T05:23:19.125905+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:19.461422+00:00"
+  },
+  {
+    "label": "signed-comparison",
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v7.py",
+      "--profile",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/inputs/receiver/receiver.json",
+      "--receiver-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/inputs/receiver",
+      "--receipt",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--hbp-oracle-report",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event-hbp.json",
+      "--public-chanwb",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/event/output/interchange/chanwb.parquet",
+      "--control-chanwb",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control/output/interchange/chanwb.parquet",
+      "--control-audit-report",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/control-receiver.json",
+      "--out",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/common-05/run/signed-comparison.json"
+    ],
+    "start_utc": "2026-12-22T05:23:19.461736+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-22T05:23:19.801255+00:00"
+  }
+]

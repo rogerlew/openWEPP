@@ -1,0 +1,210 @@
+[
+  {
+    "case": "valid",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "ordinary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/valid"
+    ],
+    "exit": 0,
+    "stdout": "ACCEPT days=2\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "valid-generated",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "generated",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/valid-generated"
+    ],
+    "exit": 0,
+    "stdout": "ACCEPT days=2\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "corrupt",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "ordinary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/corrupt"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 failed parsing required native pass history /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/corrupt/H1.hbp for hillslope 1: HBP-E-020: native state registry schema\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "truncated",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "ordinary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/truncated"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 failed parsing required native pass history /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/truncated/H1.hbp for hillslope 1: HBP-E-013: truncated payload\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "stale",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "generated",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/stale"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 generated pass inventory pass file for hillslope 1 is stale relative to freshness marker: /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/stale/H1.hbp\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "duplicate",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "duplicate",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/duplicate"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-042 duplicate hillslope id 1 in pass inventory expectations\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "foreign",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "foreign",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/foreign"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 failed parsing required native pass history /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/foreign/H1.hbp for hillslope 2: HBP-E-014: hillslope id mismatch (expected 2, found 1)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "partial-foreign",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "partial",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/partial-foreign"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 failed parsing required native pass history /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/partial-foreign/H1.hbp for hillslope 2: HBP-E-014: hillslope id mismatch (expected 2, found 1)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "partial-missing",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "partial-missing",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/partial-missing"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 pass inventory missing hillslope 2 pass file /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/partial-missing/H2.hbp: No such file or directory (os error 2)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "missing-marker",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "generated",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/missing-marker"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 generated pass inventory for hillslope 1 missing freshness marker /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/missing-marker/freshness.marker: No such file or directory (os error 2)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "missing-timing",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "generated",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/missing-timing"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 generated pass inventory for hillslope 1 missing timing record /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/missing-timing/timing.json: No such file or directory (os error 2)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "missing-manifest",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "generated",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/missing-manifest"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 generated pass inventory for hillslope 1 missing manifest /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/missing-manifest/H1.manifest.json: No such file or directory (os error 2)\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "invalid-manifest",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "ordinary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/invalid-manifest"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 invalid native worker manifest /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/invalid-manifest/H1.manifest.json: EOF while parsing an object at line 1 column 1\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "missing-checksum",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "ordinary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/missing-checksum"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 native worker manifest /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/missing-checksum/H1.manifest.json lacks output_checksums.native_hbp\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "nonstring-checksum",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "ordinary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/nonstring-checksum"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 native worker manifest /home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/nonstring-checksum/H1.manifest.json lacks output_checksums.native_hbp\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  },
+  {
+    "case": "digest-mismatch",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/bin/probe",
+      "ordinary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-05/inventory/digest-mismatch"
+    ],
+    "exit": 2,
+    "stdout": "REJECT CLIWAT-E-045 native HBP digest differs from worker manifest for hillslope 1\n",
+    "stderr": "",
+    "file_bytes_unchanged": true,
+    "passed": true
+  }
+]

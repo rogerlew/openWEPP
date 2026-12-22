@@ -1,0 +1,42 @@
+[
+  {
+    "label": "late-failure",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/openwepp-cli-watershed",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/late/inputs/watershed",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/late/output",
+      "--hillslope-binary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/late/late-failure-worker.sh",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-22T05:15:35.445267+00:00",
+    "exit": 1,
+    "wall_seconds": 6.760873463994358,
+    "end_utc": "2026-12-22T05:15:42.206190+00:00"
+  },
+  {
+    "label": "supervisor-retry",
+    "argv": [
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/bin/openwepp-cli-watershed",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/late/inputs/watershed",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/late/output",
+      "--hillslope-binary",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/late/late-failure-worker.sh",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-22T05:15:42.317813+00:00",
+    "exit": 1,
+    "wall_seconds": 0.001884526980575174,
+    "end_utc": "2026-12-22T05:15:42.319795+00:00"
+  }
+]

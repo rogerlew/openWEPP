@@ -8,7 +8,7 @@ and [roadmap](../ROADMAP.md#functional-model-recovery).
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Native watershed handoff | [active ExecPlan](20261221-native-watershed-handoff-001/package.md) | Execution resumed under the renewed owner budget. Native PASS transfer and four-day restart demonstrated. Hold production pending terminal review and validation. |
+| Native watershed handoff | [qualified delivery](20261221-native-watershed-handoff-001/package.md#production-merge-and-fresh-checkout) | COMPLETE under the renewed owner budget. Source 8984c3567 merged via 9c6351d9c and reproduced from a fresh checkout. The two-day liquid event reached the public outlet. Legacy defaults and ten dependency holds remain. |
 | Connected native hillslope | [qualified delivery](20261220-native-connected-hillslope-001/package.md) | COMPLETE within the commissioned eight-hour ceiling. Source f52da890e merged via e3aad2baf and reproduced from a fresh checkout. Dependency/default adoption holds remain open. |
 | Vegetated native hillslope | [qualified delivery](20261218-native-vegetated-hillslope-001/package.md) | COMPLETE. All four findings closed. Source f254e8134 merged and reproduced. Dependency and default adoption remain open. |
 | Cold snow depletion and continuation | [qualified delivery](20261218-native-snow-bare-return-001/package.md) | PASS for the modeled 96-clock job through bare return and V4 restart. Source and evidence published. |

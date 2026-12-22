@@ -1,0 +1,21 @@
+{
+  "scope": "Diagnostic only, original separate-root comparison remains FAIL",
+  "arms": {
+    "event": {
+      "qualified_path": "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/supervisor/event",
+      "fresh_path": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/supervisor/event",
+      "qualified_runfile_sha256": "1a4aad779c5ccc6a8d74192d483c65a0e52c35d588f77bede8bcc0c09a387542",
+      "fresh_runfile_sha256": "6091abf9d80bee1ecd7c479ad87dcf43bf9d4dce4366336c53858d7a1edcc1ce",
+      "changed_field": "runfile_sha256",
+      "both_days_other_bytes_equal": true
+    },
+    "control": {
+      "qualified_path": "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04/supervisor/control",
+      "fresh_path": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/supervisor/control",
+      "qualified_runfile_sha256": "400c119f3347002ab96f45a8496fd32b599e3351b658433663562fdd296d6240",
+      "fresh_runfile_sha256": "10189deaa396a251f72b74f96ce9c7d68df6a8e8e5568af51ad1182db790938a",
+      "changed_field": "runfile_sha256",
+      "both_days_other_bytes_equal": true
+    }
+  }
+}

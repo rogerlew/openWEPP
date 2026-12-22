@@ -1,0 +1,40 @@
+{
+  "protected_daily_bytes": [
+    {
+      "kind": "dry",
+      "day": 1,
+      "baseline": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/baseline-dry/native-days/2026121701/lane-000/day-1.json",
+      "candidate": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/dry-snow/dry-uninterrupted/native-days/2026121701/lane-000/day-1.json",
+      "baseline_sha256": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215",
+      "candidate_sha256": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215",
+      "exact_bytes_equal": true
+    },
+    {
+      "kind": "dry",
+      "day": 2,
+      "baseline": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261218-native-vegetated-hillslope-001/runs/baseline-dry/native-days/2026121701/lane-000/day-2.json",
+      "candidate": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/dry-snow/dry-uninterrupted/native-days/2026121701/lane-000/day-2.json",
+      "baseline_sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9",
+      "candidate_sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9",
+      "exact_bytes_equal": true
+    },
+    {
+      "kind": "snow",
+      "day": 1,
+      "baseline": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-cli-r9/snow-uninterrupted/native-days/20240501/lane-000/day-1.json",
+      "candidate": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/dry-snow/snow-uninterrupted/native-days/20240501/lane-000/day-1.json",
+      "baseline_sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+      "candidate_sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+      "exact_bytes_equal": true
+    },
+    {
+      "kind": "snow",
+      "day": 2,
+      "baseline": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-checkout-04/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-cli-r9/snow-uninterrupted/native-days/20240501/lane-000/day-2.json",
+      "candidate": "/home/roger/.cache/openwepp/nwh-20261221-execution/fresh-04/protected/dry-snow/snow-uninterrupted/native-days/20240501/lane-000/day-2.json",
+      "baseline_sha256": "3a3e255fb6f12d6849ff2811b495091e5fa2d4fad2e3951571a2dfc3cb49090c",
+      "candidate_sha256": "3a3e255fb6f12d6849ff2811b495091e5fa2d4fad2e3951571a2dfc3cb49090c",
+      "exact_bytes_equal": true
+    }
+  ]
+}
