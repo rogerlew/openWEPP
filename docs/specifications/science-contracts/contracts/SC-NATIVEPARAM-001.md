@@ -14,7 +14,7 @@ consumer_scope:
   - explicit native-ground configuration assembly and authenticated RME native daily results
   - default-off ordinary supplied-native admission, including the bounded two-OFE V4 liquid-transfer route; no legacy publication or activation
 evidence_level: static
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 supersedes: []
 superseded_by: []
 ---
@@ -1783,7 +1783,7 @@ their digests with the current source/context identity.  Before repair every
 existing terminal target is preflighted; only missing exact targets may be
 created, and the terminal marker is create-only and last.  Corrupt, foreign,
 nonregular, or conflicting capsule/target material rejects without solver
-replay.  This terminal-recovery extension remains pending dual review.
+replay.  Dual review covers this terminal-recovery extension.
 
 For this opt-in composite only, the two embedded vegetated midnight records
 in CheckpointV5 represent the same committed prefix of K complete days,
@@ -1806,7 +1806,7 @@ The standalone V3 first-midnight restriction, plant-free RME limit and
 ordinary V4 publication behavior remain in force. Require four-day tests
 through the second and third midnights with unchanged prefix files and
 bit-identical scientific continuation, plus rejection of earlier-day and
-terminal custody mutations. This clarification awaits dual review.
+terminal custody mutations.
 
 For this bounded snow-free erosion admission, phase eligibility is not selected
 from signed/gross transport `soil_melt`/`soil_freeze` diagnostic ledgers:
@@ -1895,4 +1895,4 @@ it makes no calibration claim. `[DIRECT][Static] + [INFERENCE][Static]`
 | 2026-12-20 | 26 | Closed V6 thermal/hydraulic witness and V4-wrapper grammar, initially prospective and then adopted after complementary independent authority review for the existing bounded vegetated V3 route; predicates and V1–V5 unchanged, implementation/runtime qualification HOLD pending the delivery gate. |
 | 2026-12-21 | 27 | Added static, default-off two-OFE supplied-V4 authority: closed directed topology, separated 24-hour surface/lateral transfer with actual liquid enthalpy, exact single area conversion, per-OFE/hillslope closure, and atomic restart/publication custody. |
 | 2026-12-21 | 28 | Added static opt-in V4 watershed-erosion authority: source soil/slope digest custody, native hydraulic `thetfc`, equal-width geometry, ordered Wave-1 chain, separate lateral treatment, and persistent restart carry. |
-| 2026-12-22 | 28 (draft clarification) | Specify K-day vegetated clock, cumulative receipt and source joins inside the opt-in composite. Standalone V3 remains first-midnight only. |
+| 2026-12-22 | 28 (clarification) | Adopted after dual static review. Specify K-day vegetated clock, cumulative receipt and source joins inside the opt-in composite. Standalone V3 remains first-midnight only. |

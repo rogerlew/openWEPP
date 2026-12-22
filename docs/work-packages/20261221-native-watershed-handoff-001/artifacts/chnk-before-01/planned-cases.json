@@ -1,0 +1,12 @@
+[
+  {
+    "name": "negative_zero_chnk",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 12,
+    "token": 1,
+    "original": "0.0",
+    "value": "-0.0",
+    "error": "CLIWAT-E-051"
+  }
+]

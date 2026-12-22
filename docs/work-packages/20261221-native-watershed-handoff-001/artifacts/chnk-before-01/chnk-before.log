@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-chnk-before
+  scratch: /tmp/openwepp-roger-nwh-chnk-before
+  cache:   /workdir/.cache/openwepp
+negative_zero_chnk FAIL

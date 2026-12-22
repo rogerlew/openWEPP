@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/nwh-admission-resume02
+  scratch: /tmp/openwepp-roger-nwh-admission-resume02
+  cache:   /workdir/.cache/openwepp
+SC-INFILE-HBP-001 binding 0
+SC-INFILE-HBP-001 unit 0
+SC-SED-001 binding 0
+SC-SED-001 unit 0
+SC-ROUTE-001 binding 0
+SC-ROUTE-001 unit 0
+SC-NATIVEPARAM-001 binding 0
+SC-NATIVEPARAM-001 unit 0
+A0 0
+A0_ADMITTED contracts=48 science_surfaces=36 base=a2a4bea2b7953099ca5ee251a5d5237d70862a4e head=WORKTREE authority_sha256=8fe65c89b573eeca3fbf3526a92db176094bf6f62d32dc90147bcfbbb1df7094
+anti 0

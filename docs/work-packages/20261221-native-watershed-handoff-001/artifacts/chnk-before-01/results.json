@@ -1,0 +1,31 @@
+[
+  {
+    "case": {
+      "name": "negative_zero_chnk",
+      "kind": "source",
+      "file": "receiver.chn",
+      "line": 12,
+      "token": 1,
+      "original": "0.0",
+      "value": "-0.0",
+      "error": "CLIWAT-E-051"
+    },
+    "argv": [
+      "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+      "/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/run-bundle.py",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-watershed",
+      "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/build-record.json",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/chnk-before/negative_zero_chnk/fixture",
+      "watershed/case.run",
+      "/home/roger/.cache/openwepp/nwh-20261221-execution/chnk-before/negative_zero_chnk/execution",
+      "--hill-binary",
+      "/workdir/.cache/openwepp/native-watershed-20261221-baseline-binaries/receiver-stable-08/openwepp-cli-hill",
+      "--argument=--policy",
+      "--argument=compat"
+    ],
+    "status": "FAIL",
+    "execution_exit": 0,
+    "stderr": "",
+    "wall_seconds": 6.94696330698207
+  }
+]

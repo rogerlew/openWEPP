@@ -1,8 +1,8 @@
 ---
 contract_id: SC-SED-001
 title: Hillslope Erosion Process Contract
-status: in_review
-maturity: draft
+status: approved
+maturity: active
 owner: openWEPP maintainers + hydrology reviewer
 contract_version: 65
 producer_scope:
@@ -14,15 +14,15 @@ consumer_scope:
   - Comparator and replay consumers using erosion closure and sign-consistency surfaces
   - Adjacent soil/runoff/hydraulics domains providing required coupling inputs
 evidence_level: Static
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-22
 supersedes: []
 superseded_by: []
 ---
 
 # SC-SED-001 Hillslope Erosion Process Contract
 
-Status: `in_review`
-Maturity: `draft`
+Status: `approved`
+Maturity: `active`
 Evidence mode: `Static`
 
 ## Purpose
@@ -854,7 +854,7 @@ and non-equal-width pairs are out of this profile and reject.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
-| `2026-12-21` | `65` | `Codex` | Static native V4 Wave-1 handoff authority: digest-bound soil/slope/management seed, actual committed native daily operands, equal-width hour equations, upper-to-lower surface-only sediment handoff, and chain closure. |
+| `2026-12-21` | `65` | `Codex` | Static native V4 Wave-1 handoff authority: digest-bound soil/slope/management seed, actual committed native daily operands, equal-width hour equations, upper-to-lower surface-only sediment handoff, and chain closure. Adopted after dual static review on 2026-12-22. |
 | `2026-12-08` | `64` | `Codex` | Bounded native nonlinear class-wise WEPP canopy-response CK authority; no activation. |
 | `2026-08-09` | `63` | `Codex` | QA correction: made `TOL-SED-009` the dimensionally valid absolute `1.001e-9 s` threshold enforced by the active erosion guard, replacing the prior seconds-squared relative expression. |
 | `2026-08-09` | `62` | `Codex` | Review correction: added the seconds-dimensional `TOL-SED-009` custody check for rectangular-equivalent duration and removed the erroneous reuse of sediment mass-flux tolerance `TOL-SED-001`. |

@@ -2101,3 +2101,65 @@ Capture the authentic four-day pre-fix failure before extending the codec.
 Remaining work includes scientific witness, classification, canonical width,
 HBP parser expectations, public loss positive, formatting, strict lint and
 terminal qualification. Conservative additional elapsed 0.37 hours.
+
+### 01:18 UTC — direct custody boundaries
+
+Original /root/correctness verifies c31bedee digest retention and ordinary V4
+gating statically. Accept both newly identified terminal bypasses. A final
+connected pair without a capsule is also an orphan. A superseded explicit
+nonfinal checkpoint must reject when any terminal capsule exists, even if
+well-formed. The ordinary retry path alone validates/repairs an existing
+terminal generation. Neither case may enter a solver or change files. Test
+both using the same real stop and counters. The focused four-day driver has
+now [reproduced](artifacts/composite-days-04/pre-fix-four-day-rerun.log)
+the pre-fix first-midnight custody failure in actual execution.
+
+Original reviewer clears AR09 and static authority wording. After an initial
+policy gap, the direct admission map now includes the native handoff gate
+on the affected public roughness exports, material owners and accepted-stage
+witness paths, retaining prior obligations. Correctness verified these new
+bindings, 176 atomic entries and ten definitions pass schema checks. QA
+verified contract text and the earlier admission rows. Production remains held.
+
+### 01:24 UTC — static authority adopted
+
+After both independent verifications, adopt HBP 0.2.8, NATIVEPARAM 28,
+ROUTE 58 and SED 65 as static authority. /root/correctness returned GO on
+the text and admission fixes. /root/qa_refusal returned PASS including
+AR09, the four amendments and policy. The identity clarification was a
+file hash, SHA-256 b93747bd0641750fb4b291a157c91f60b96aca8f20537584abbc06e935132ae6.
+The [disposition](artifacts/disposition.md) closes the static findings only.
+Binding promotion, runtime acceptance and source approval remain separate.
+[Admission](artifacts/admission-resume-02/result.log) passes with 48 contracts
+and 36 science surfaces, four strict binding checks, four unit checks and
+the anti-evasion guard. Rerun all on frozen source.
+
+Plan both terminal builds against the same 37-file protected package inventory,
+omitting the six earlier products when staging clean inputs. Capture the
+original identities. Run both supervisor arms, real restart, recovery, late
+worker refusal and linked parser and inventory probes. Include the previous
+connected campaign with wheat, dry and snow on both binaries where applicable,
+and explicitly compare connected day bytes to the prior fresh baseline.
+Add a parsed negative-zero chnk case with refreshed receiver digest. QA owns
+independent comparison of fresh and qualified output. Keep large generated
+runs in durable home storage with indexed raw evidence and preserve source,
+receipts and scientific results in package custody. Additional elapsed 0.54 h.
+
+### 01:26 UTC — negative-zero regression and build custody
+
+[Receiver mutation](artifacts/chnk-before-01/results.json) on release cut08
+demonstrates erroneous successful execution for parsed chnk = −0.0 with
+rebound source digest, exit 0 in 6.947 s. Require CLIWAT-E-051 after exact
+positive-zero enforcement with no comparison tolerance. Preserve the other
+parsed receiver controls. Retain the complete failed workflow at
+/home/roger/.cache/openwepp/nwh-20261221-execution/chnk-before.
+
+The codec edit first failed compilation from arguments left in a struct
+initializer. The writer removed those expressions, repeated pinned checking
+successfully and now runs the four-day test. The bare formatting attempt
+lacked Cargo. Use only tools/dev/develop for Rust checks. Continue on the
+same scientific scope after those integration failures. The [release workflow](artifacts/verify-release.sh)
+now dispatches the declared release checks, authenticates all 37 input files,
+retains a durable executable copy and runs the former protected campaign
+using its required original binary paths. Its shell and embedded Python
+parse. Verify execution after source review. No old release metadata reused.

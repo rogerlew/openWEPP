@@ -1,8 +1,8 @@
 ---
 contract_id: SC-INFILE-HBP-001
 title: Hillslope Binary Pass Input Parser Contract (H<hillslope_id>.hbp)
-status: in_review
-maturity: draft
+status: approved
+maturity: active
 owner: openWEPP
 contract_version: 0.2.8
 evidence_mode: Static
@@ -11,8 +11,8 @@ last_updated_utc: 2026-12-22T00:00:00Z
 
 # SC-INFILE-HBP-001 Hillslope Binary Pass Input Parser Contract
 
-Status: `in_review`
-Maturity: `draft`
+Status: `approved`
+Maturity: `active`
 Evidence mode: `Static`
 
 ## Evidence Anchors
@@ -440,7 +440,7 @@ No silent fallback to legacy text pass family is permitted.
 
 ## 11. Guard Map and Invariant Linkage
 
-### Native composite checkpoint custody (draft, pending dual review)
+### Native composite checkpoint custody
 
 The runner may retain a nonempty leading HBP1.2 prefix only in a private
 checkpoint capsule; ordinary HBP parsing and watershed dispatch require the
@@ -532,7 +532,7 @@ openWEPP boundary names are aliases only (Section 3).
 | --- | --- | --- |
 | `2026-12-21` | `0.2.6` | Native watershed HBP1.2 amendment: adds the closed `(1,2,profile=1)` layout, canonical context/provenance custody, actual terminal water/sediment and eight-state registry semantics, disabled-groundwater history, and parser/run-level failure allocation. Legacy minor-0/1 behavior remains unchanged. |
 | `2026-12-21` | `0.2.7` | Native HBP1.2 exact lower Wave-1 diagnostic-refusal receipt before snapshots: actual operands, explicit unavailable lower result, and zero pair-hour accounting; residual/scale remain private. |
-| `2026-12-22` | `0.2.8` | Explicit private prefix guard and error allocation under INV-NATIVEPARAM-026. Private native composite prefix/final-capsule custody and marker-last repair obligations; pending dual review and runtime qualification. |
+| `2026-12-22` | `0.2.8` | Explicit private prefix guard and error allocation under INV-NATIVEPARAM-026. Private native composite prefix/final-capsule custody and marker-last repair obligations adopted after dual review. Runtime qualification pending. |
 | `2026-08-09` | `0.2.5` | PEAK-HOURLY consumer-key closure: required HBP EVENT calendar identity to come from the selected producer row and required real consumers to join HBP and pass-Parquet events by year plus Julian day, eliminating the fixed fixture-year and Julian-only ambiguity on multi-year runs. |
 | `2026-08-09` | `0.2.4` | PEAK-HOURLY producer amendment: defined minor-1 peak as maximum hourly mean flow reconstructed from hourly runoff volumes, relabeled duration as rectangular-equivalent, and bound peak/duration to the event-volume basis. |
 | `2026-07-09` | `0.2.3` | WSHED-W9 amendment: added typed latest-day no-event/non-runoff parser state, source event-kind preservation, no stale prior-`EVENT` reuse after later `NO_EVENT`/`SUBEVENT`, and `G-HBP-013` watershed inventory handoff authority. |

@@ -169,6 +169,7 @@ def main():
     for payload, digest in [('hydraulic_v5', 'hydraulic_v5_sha256'), ('erosion_day', 'erosion_day_sha256'),
                             ('hbp_prefix', 'hbp_prefix_sha256')]:
         require(hashlib.sha256(bytes(wrapper[payload])).hexdigest() == wrapper[digest], f'Composite digest: {payload}')
+    (out / 'trusted-private-prefix.hbp').write_bytes(bytes(wrapper['hbp_prefix']))
     require(not (roots['resumed'] / 'hbp-comparison/H1.hbp').exists(), 'Incomplete public PASS exposed')
     require(not (out / 'resumed/output/openwepp_hillslope_run_manifest.json').exists(), 'Premature final manifest')
     creation = roots['resumed'] / 'hbp-comparison/H1.hbp.creation-utc'

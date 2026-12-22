@@ -1,8 +1,8 @@
 ---
 contract_id: SC-ROUTE-001
 title: Watershed Routing and Channel Process Contract
-status: in_review
-maturity: draft
+status: approved
+maturity: active
 owner: openWEPP maintainers + hydrology reviewer
 contract_version: 58
 producer_scope:
@@ -14,15 +14,15 @@ consumer_scope:
   - Impoundment and watershed-node consumers requiring channel flux/state payloads
   - Comparator/replay surfaces using watershed confidence-tier signals
 evidence_level: static
-last_reviewed: 2026-07-11
+last_reviewed: 2026-12-22
 supersedes: []
 superseded_by: []
 ---
 
 # SC-ROUTE-001 Watershed Routing and Channel Process Contract
 
-Status: `in_review`
-Maturity: `draft`
+Status: `approved`
+Maturity: `active`
 Evidence mode: `Static`
 
 ## Purpose
@@ -910,7 +910,7 @@ acceptance gates.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
-| `2026-12-22` | `58` | `Codex` | State INV-ROUTE-023 transmission equations and INV-ROUTE-024 native loss aggregation, bindings and public vectors. Pending dual verification. |
+| `2026-12-22` | `58` | `Codex` | State INV-ROUTE-023 transmission equations and INV-ROUTE-024 native loss aggregation, bindings and public vectors. Adopted after dual static review. Runtime qualification pending. |
 | `2026-12-21` | `57` | `Codex` | Native receiver custody amendment: completed `INV-ROUTE-023` guard, binding, receipt-retention and vector obligations for the authenticated impermeable specialization. Lifecycle remains `in_review`; this amendment neither approves activation nor disposition. |
 | `2026-07-11` | `56` | `Codex` | WSHED-W11D review correction: made the pinned `it=1..ntchr` recurrence count and separate time-zero state explicit; corrected KW terminal storage to average all `nseg+1` terminal spatial areas while retaining the MC boundary mean; bound the pinned zero-peak storage-retention disposition; and added anti-alias recurrence, spatial-storage, and dry-carry vectors. |
 | `2026-07-11` | `55` | `Codex` | WSHED-W11D contract-first defect closure: added pinned `sinit/sfnl/chvol` wave storage and daily-volume authority (`INV-ROUTE-021`), made the unrestricted interval flux integral diagnostic-only, and added contract-authorized MC numerical admissibility/maximum-principle rejection (`INV-ROUTE-022`) backed by local HEC-HMS/NEH authority. Updated guards, tolerances, invalid states, obligations, vectors, Binding Exposure Index, and the prior signed-coefficient language; no clamp, damping, or peak clipping is authorized. |

@@ -24,9 +24,10 @@ def main():
     parser.add_argument('build_record', type=Path)
     parser.add_argument('destination', type=Path)
     parser.add_argument('--case', action='append', dest='selected_cases')
+    parser.add_argument('--bundle', type=Path)
     args = parser.parse_args()
     here = Path(__file__).resolve().parent
-    source = here.parent / 'inputs'
+    source = args.bundle or here.parent / 'inputs'
     out = args.destination.resolve()
     out.mkdir(parents=True, exist_ok=False)
     before = inventory(source)
@@ -56,6 +57,7 @@ def main():
         ('ienslp', 9, 0, '1', '2'), ('flgout', 10, 0, '0', '1'),
         ('chnz', 11, 0, '1.0', '1.1'), ('chnnbr', 11, 1, '0.04', '0.03'),
         ('chnn', 12, 0, '0.04', '0.05'), ('chnk', 12, 1, '0.0', '0.001'),
+        ('negative_zero_chnk', 12, 1, '0.0', '-0.0'),
         ('chntcr', 12, 2, '19.0', '20.0'), ('chnedm', 12, 3, '0.0', '0.01'),
         ('chneds', 12, 4, '0.0', '0.01'), ('ctlslp', 13, 0, '0.02', '0.03'),
         ('ctlz', 13, 1, '1.0', '1.1'), ('ctln', 13, 2, '0.04', '0.05'),

@@ -24,6 +24,7 @@ def main():
     parser.add_argument('hill', type=Path)
     parser.add_argument('build_record', type=Path)
     parser.add_argument('destination', type=Path)
+    parser.add_argument('--bundle', type=Path)
     args = parser.parse_args()
     watershed, hill, build = (p.resolve(strict=True) for p in
                               (args.watershed, args.hill, args.build_record))
@@ -65,7 +66,7 @@ def main():
     ]:
         destination = out / label
         run(label + '-execute', [sys.executable, here / 'run-bundle.py',
-            watershed, build, package / 'inputs', runfile, destination,
+            watershed, build, args.bundle or package / 'inputs', runfile, destination,
             '--hill-binary', hill, '--argument=--policy', '--argument=compat'])
         job = destination / 'output/hillslope-jobs/H1'
         copied = destination / 'inputs'
