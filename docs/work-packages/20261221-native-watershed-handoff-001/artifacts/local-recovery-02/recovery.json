@@ -1,0 +1,20 @@
+{
+  "base": "a2a4bea2b7953099ca5ee251a5d5237d70862a4e",
+  "source_commit": "5b17e8990f23e2131f7551cd85106d989aa2bdbf",
+  "argv": [
+    "git",
+    "bundle",
+    "create",
+    "/home/roger/.cache/openwepp/native-watershed-20261221-hold-5b17e899/candidate.bundle",
+    "a2a4bea2b7953099ca5ee251a5d5237d70862a4e..HEAD"
+  ],
+  "exit": 0,
+  "scope": "Local unqualified source recovery only",
+  "retention_owner": "principal",
+  "release_condition": "superseding verified recovery and explicit package disposition",
+  "verify_exit": 0,
+  "bundle_sha256": "9622083371849ac623d8eb0339fa11f198c9601e3a1905f69d906a0eebe08aad",
+  "bundle_size_bytes": 3864575,
+  "wall_seconds": 6.276779252977576,
+  "end_utc": "2026-12-22T00:14:26.785051+00:00"
+}

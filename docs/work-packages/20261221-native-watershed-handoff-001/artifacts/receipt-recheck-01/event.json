@@ -1,0 +1,68 @@
+{
+  "audit": "r12-native-erosion-bridge-v2-exact-receipt-custody",
+  "days": [
+    {
+      "carries_after_day": [
+        {
+          "daydis": 91.0,
+          "ifrost": 0,
+          "rfcum_m": 0.21539999999999998,
+          "rill_width_m": 0.15
+        },
+        {
+          "daydis": 91.0,
+          "ifrost": 0,
+          "rfcum_m": 0.175,
+          "rill_width_m": 0.15
+        }
+      ],
+      "carries_before_day": [
+        {
+          "daydis": 90.0,
+          "ifrost": 0,
+          "rfcum_m": 0.175,
+          "rill_width_m": 0.15
+        },
+        {
+          "daydis": 90.0,
+          "ifrost": 0,
+          "rfcum_m": 0.175,
+          "rill_width_m": 0.15
+        }
+      ],
+      "day": 1,
+      "identity": {
+        "day_interval_id": 1,
+        "day_ordinal": 0,
+        "utc_date": "1990-05-09"
+      },
+      "receipt_checks": {
+        "coefficients_exact": 24,
+        "fractions_exact": 24,
+        "lower_mass_exact": 24,
+        "qin_exact": 24,
+        "qsout_exact": 24,
+        "slopes_exact": 24
+      }
+    }
+  ],
+  "failures": [
+    "day 2: expected 24 upper, lower, and receipt entries"
+  ],
+  "input_sha256": "d9f7e97a31f997df2cd0b5fca4dd2679e0f02f7f368958c8bae856fe034222d8",
+  "limitations": [
+    "This does not establish HBP framing, HBP provenance, receiver acceptance, or frozen-build custody.",
+    "Per-class incoming mass is not emitted, so full per-class hill-chain mass closure remains unproved.",
+    "The supplied V4 JSON contains management text but no decoded erosion-IC object; run-start IC values below are checked against the documented selected raw management tokens and the emitted first-day carry."
+  ],
+  "scope": "intermediate raw native/erosion JSON only; HBP explicitly excluded",
+  "source_hashes": {
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/erosion-sources/lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/erosion-sources/lane-1.slp": "cf54aff3be55704c60ca7acb54f6b3089dbf5f68063935d5ec23cfa3b348a394",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101/connected-pair/day-1.json": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101/connected-pair/day-2.json": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101/native-wave1-erosion/day-1.json": "468d5bb01aa4c9148e1d965bf2c16267ecf9177576c3a4d198f689683a28038e",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days/2026122101/native-wave1-erosion/day-2.json": "5ae160e37c69ee7043cc048f72a89e401d77f5456b77e1460f1a2402c3724027"
+  },
+  "status": "FAIL"
+}

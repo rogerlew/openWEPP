@@ -1,0 +1,6 @@
+{
+  "python_environment": "/workdir/openWEPP-native-watershed-20261221/.venv",
+  "status_after_environment": "?? .venv\n",
+  "tracked_source_clean": true,
+  "scope": "Untracked local Python environment, permitted by root AGENTS; no build or reproduction yet"
+}

@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/r12-native-erosion-bridge-audit-v2.py",
+    "--native-days",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/output/hillslope-jobs/H1/native-days",
+    "--input",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/handoff-comparison/input.json",
+    "--slope-dir",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/event/inputs/erosion-sources",
+    "--out",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receipt-recheck-01/event.json"
+  ],
+  "exit": 0,
+  "stderr": ""
+}

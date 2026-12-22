@@ -1,0 +1,12 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.74s
+────────────
+ Nextest run ID a77793fa-dce6-481a-a893-b4f504da77b5 with nextest profile: default
+    Starting 1 test across 14 binaries (487 tests skipped)
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest
+────────────
+     Summary [  84.822s] 1 test run: 1 passed (1 slow), 487 skipped

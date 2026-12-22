@@ -68,7 +68,6 @@ def main():
     commands = []
 
     def invoke(label, expected):
-        require(datetime.now(timezone.utc) < datetime(2026, 12, 22, 0, 37, tzinfo=timezone.utc), 'Owner ceiling')
         row = dict(label=label, argv=argv, start_utc=datetime.now(timezone.utc).isoformat())
         commands.append(row)
         (out / 'commands.json').write_text(json.dumps(commands, indent=2) + '\n')

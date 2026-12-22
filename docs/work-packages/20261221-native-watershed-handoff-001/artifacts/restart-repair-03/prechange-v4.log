@@ -1,0 +1,100 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.59s
+────────────
+ Nextest run ID 144f7fe1-5ab6-4560-8124-b1d10b6e1e23 with nextest profile: default
+    Starting 2 tests across 14 binaries (484 tests skipped)
+        FAIL [  17.300s] (1/2) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 17.29s
+
+  stderr ───
+    {"checkpoint_sha256":"e14bbb2c84fd4858f28fb15e85ce082460b5ba9b7eadd4369687ab0e8304b193","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (1918307) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8956:56:
+    retry: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.completed_set" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries' (1918305) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8967:14:
+    worker join: Any { .. }
+
+  Cancelling due to test failure: 1 test still running
+        FAIL [  34.281s] (2/2) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 34.27s
+
+  stderr ───
+    {"checkpoint_sha256":"c7e32611096c0cba039ddb0aedc44789731a3e30fee2648a6e8e2428803c8c42","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain' (1918306) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8564:14:
+    three-day engineering fixture runs: SuppliedNativeGroundDirectRuntime { source: DirectDomainViolation { field: "supplied_native_v3.checkpoint.custody" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  34.284s] 2 tests run: 0 passed, 2 failed, 484 skipped
+        FAIL [  17.300s] (1/2) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 17.29s
+
+  stderr ───
+    {"checkpoint_sha256":"e14bbb2c84fd4858f28fb15e85ce082460b5ba9b7eadd4369687ab0e8304b193","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (1918307) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8956:56:
+    retry: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.completed_set" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries' (1918305) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8967:14:
+    worker join: Any { .. }
+
+        FAIL [  34.281s] (2/2) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 34.27s
+
+  stderr ───
+    {"checkpoint_sha256":"c7e32611096c0cba039ddb0aedc44789731a3e30fee2648a6e8e2428803c8c42","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain' (1918306) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8564:14:
+    three-day engineering fixture runs: SuppliedNativeGroundDirectRuntime { source: DirectDomainViolation { field: "supplied_native_v3.checkpoint.custody" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,147 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-native-watershed-20261221-a1104beb16fc
+  scratch: /tmp/openwepp-roger-openWEPP-native-watershed-20261221-a1104beb16fc
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.74s
+────────────
+ Nextest run ID 48387e50-e84e-48fa-8e55-67703d225269 with nextest profile: default
+    Starting 4 tests across 14 binaries (484 tests skipped)
+        FAIL [  38.924s] (2/4) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 401 filtered out; finished in 38.92s
+
+  stderr ───
+    {"checkpoint_sha256":"e1a67aecde2029b7d5ce5c1911947b51a24d4925323a43abfa72c6ed164fb8d1","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (1939902) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8274:17:
+    assertion failed: error.to_string().contains("supplied_native_v4.completed_set")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest' (1939899) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8279:14:
+    worker join: Any { .. }
+
+  Cancelling due to test failure: 2 tests still running
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+        SLOW [> 60.000s] (───) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+        FAIL [  63.480s] (3/4) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 401 filtered out; finished in 63.48s
+
+  stderr ───
+
+    thread '<unnamed>' (1939901) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:9067:56:
+    retry: Io { path: "", source: Os { code: 2, kind: NotFound, message: "No such file or directory" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries' (1939898) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:9078:14:
+    worker join: Any { .. }
+
+        FAIL [  64.373s] (4/4) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 401 filtered out; finished in 64.37s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain' (1939903) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8675:14:
+    three-day engineering fixture runs: Io { path: "", source: Os { code: 2, kind: NotFound, message: "No such file or directory" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  64.375s] 4 tests run: 1 passed, 3 failed, 484 skipped
+        FAIL [  38.924s] (2/4) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 401 filtered out; finished in 38.92s
+
+  stderr ───
+    {"checkpoint_sha256":"e1a67aecde2029b7d5ce5c1911947b51a24d4925323a43abfa72c6ed164fb8d1","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (1939902) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8274:17:
+    assertion failed: error.to_string().contains("supplied_native_v4.completed_set")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest' (1939899) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8279:14:
+    worker join: Any { .. }
+
+        FAIL [  63.480s] (3/4) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 401 filtered out; finished in 63.48s
+
+  stderr ───
+
+    thread '<unnamed>' (1939901) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:9067:56:
+    retry: Io { path: "", source: Os { code: 2, kind: NotFound, message: "No such file or directory" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries' (1939898) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:9078:14:
+    worker join: Any { .. }
+
+        FAIL [  64.373s] (4/4) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 401 filtered out; finished in 64.37s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain' (1939903) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8675:14:
+    three-day engineering fixture runs: Io { path: "", source: Os { code: 2, kind: NotFound, message: "No such file or directory" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

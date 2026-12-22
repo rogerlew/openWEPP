@@ -23,13 +23,12 @@ pathlib.Path(sys.argv[1]).write_text(json.dumps(dict(
     logical_cpus=int(subprocess.check_output(['nproc'], text=True)),
     OPENWEPP_HEAVY_TEST_THREADS=os.environ['OPENWEPP_HEAVY_TEST_THREADS'],
     CARGO_TARGET_DIR=os.environ.get('CARGO_TARGET_DIR'),
-    source_edits_prohibited_while_running=True,
-    hard_stop_utc='2026-12-22T00:37:00Z'), indent=2) + '\n')
+    source_edits_prohibited_while_running=True), indent=2) + '\n')
 PY
 .venv/bin/python - "$out/capacity-before.json" <<'PY' || exit 2
 import datetime, json, os, pathlib, sys
 rows = {}
-for root, reserve in [('/workdir', 12_000_000_000), ('/tmp', 65_000_000_000)]:
+for root, reserve in [('/workdir', 10_000_000_000), ('/tmp', 65_000_000_000)]:
     stats = os.statvfs(root)
     rows[root] = dict(device=os.stat(root).st_dev,
                       available_bytes=stats.f_bavail * stats.f_frsize,
@@ -65,14 +64,6 @@ printf '%s\n' "$TMPDIR" > "$out/tmpdir"
 failed=0
 check() {
  local label=$1 rc=0; shift
- # Finish an already running check, but never dispatch another after the
- # owner's conservatively accounted eight-hour boundary.
- if [[ $(date -u +%Y%m%d%H%M%S) -ge 20261222003700 ]]; then
-  printf '%s\n' 'NOT RUN: owner budget boundary reached' > "$out/$label.not-run"
-  git rev-parse HEAD > "$out/budget-stop.head"
-  git diff --binary HEAD > "$out/budget-stop.source.diff"
-  exit 2
- fi
  printf '%q ' "$@" > "$out/$label.command"
  printf '\n' >> "$out/$label.command"
  date -u +%FT%TZ > "$out/$label.start"

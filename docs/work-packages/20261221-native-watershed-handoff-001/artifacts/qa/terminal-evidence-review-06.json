@@ -1,0 +1,32 @@
+{
+  "review": "secondary QA bounded terminal-evidence readback",
+  "evidence_class": "Static source/readback of retained focused-nextest log; no rerun",
+  "frozen_head": "d0d65580c2468d1c696ba73e3d436931d0aae298",
+  "focused_terminal_test": {
+    "source": "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs::frozen_native_hbp_terminal_capsule_recovers_missing_final_targets_without_solver_replay",
+    "log": "artifacts/terminal-implementation-02/focused-nextest-review05.log",
+    "log_sha256": "ccff77e8ee6ca8f3c7ec76a53abee6ec0346c6763a11141fd6e604fc165ea48e",
+    "final_outcome": "PASS: 1 passed, 485 filtered out, 158.055 seconds",
+    "covered": [
+      "exact-byte repair of missing final pair, erosion, HBP, marker, and manifest without actual solver entry",
+      "visible marker with a missing public target refuses before repair",
+      "malformed capsule refusal preserves creation receipt and does not write a public target",
+      "dangling capsule refusal preserves creation receipt and has zero actual solver entries",
+      "missing creation receipt is restored by markerless exact-byte repair without actual solver entry",
+      "conflicting later HBP target prevents earlier pair repair and has zero actual solver entries",
+      "stale source refusal prevents repair and has zero actual solver entries"
+    ],
+    "counter_basis": "source resets actual entry counts before each repair/refusal and asserts native_ground=0, generic_cold_clock=0, hourly_soil_transport=0 through assert_no_actual_entries"
+  },
+  "history": "The same retained review05 log preserves earlier failures: a moved-PathBuf compile failure and a later stale-source assertion failure. These are not a PASS claim. The final appended run is the only passing outcome. ordinary-v4-retry.log is interrupted after starting two tests and is not PASS evidence.",
+  "not_proven": [
+    "full workspace qualification currently running under qualification-hold-01",
+    "scientific accepted-fine transport/native witness",
+    "producer fatal classification",
+    "canonical initial width normalization or parity",
+    "general-K/full prefix matrix and solver no-replay campaign beyond this terminal repair test",
+    "same-calendar loss aggregation positive",
+    "authority promotion, production publication, fresh-checkout reproduction"
+  ],
+  "disposition": "Focused terminal capsule behavior is supported by this test only. No blanket package acceptance follows."
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "source": "crates/openwepp-runner/openwepp-supplied-native-runfile-v4-paired-publication-fault-1939893-0",
+    "destination": "/workdir/.cache/openwepp/native-watershed-20261221-failed-fixtures-03/openwepp-supplied-native-runfile-v4-paired-publication-fault-1939893-0",
+    "inode": 74335831
+  },
+  {
+    "source": "crates/openwepp-runner/openwepp-supplied-native-runfile-native-wave1-explicit-orphan-1939894-0",
+    "destination": "/workdir/.cache/openwepp/native-watershed-20261221-failed-fixtures-03/openwepp-supplied-native-runfile-native-wave1-explicit-orphan-1939894-0",
+    "inode": 74335829
+  },
+  {
+    "source": "crates/openwepp-runner/openwepp-supplied-native-runfile-native-wave1-erosion-retry-1939895-0",
+    "destination": "/workdir/.cache/openwepp/native-watershed-20261221-failed-fixtures-03/openwepp-supplied-native-runfile-native-wave1-erosion-retry-1939895-0",
+    "inode": 74335833
+  },
+  {
+    "source": "crates/openwepp-runner/openwepp-supplied-native-runfile-v4-three-day-reader-1939896-0",
+    "destination": "/workdir/.cache/openwepp/native-watershed-20261221-failed-fixtures-03/openwepp-supplied-native-runfile-v4-three-day-reader-1939896-0",
+    "inode": 74335843
+  }
+]

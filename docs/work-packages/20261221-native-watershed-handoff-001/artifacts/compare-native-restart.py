@@ -102,8 +102,6 @@ def main():
     commands = []
 
     def invoke(label, argv):
-        require(datetime.now(timezone.utc) < datetime(2026, 12, 22, 0, 37, tzinfo=timezone.utc),
-                'Owner execution ceiling reached')
         entry = {'label': label, 'argv': list(map(str, argv)),
                  'start_utc': datetime.now(timezone.utc).isoformat()}
         commands.append(entry)

@@ -178,6 +178,34 @@
         "--package",
         "openwepp-sim-contract"
       ]
+    },
+    {
+      "gate_definition_id": "hard-invariant-native-watershed-handoff-v1",
+      "authority_class": "A1",
+      "executor": {
+        "kind": "NEXTEST_V1"
+      },
+      "outcome_policy": "BLOCKING",
+      "failure_classification": "HARD_FAIL",
+      "inventory_mode": "EXACT",
+      "inventory_source": "NEXTEST_PACKAGES",
+      "arguments_template": [
+        "cargo",
+        "nextest",
+        "run",
+        "--package",
+        "openwepp",
+        "--package",
+        "openwepp-input-contract",
+        "--package",
+        "openwepp-hillslope-orchestrator",
+        "--package",
+        "openwepp-runner",
+        "--package",
+        "openwepp-watershed-orchestrator",
+        "--package",
+        "openwepp-watershed-output"
+      ]
     }
   ]
 }

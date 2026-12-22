@@ -4,7 +4,7 @@ title: Watershed Routing and Channel Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 57
+contract_version: 58
 producer_scope:
   - Channel runon/runoff volume routing and transmission-loss accounting surfaces
   - Channel peak-discharge and duration routing surfaces at inlet/outlet boundaries
@@ -157,6 +157,7 @@ Out of scope:
 | INV-ROUTE-020 | Channel-interval degenerate-state invariant (W11A): (a) zero-flow interval — when the routed interval discharge is at or below the routed-closure constant of INV-ROUTE-007 (the `qpo` floor, `1e-12 m^3 s^-1`, applied here per interval), no detachment/transport solve executes and any interval-projected incoming sediment mass deposits in the reach (zero inlet transport capacity rule); geometry is unchanged; (b) the zero-flow floor is that existing routed-closure constant — introducing a separate sediment-specific flow threshold is invalid; (c) end-of-grid storage disposition — on the quasi-steady interval lane each interval closes without a suspended-storage term, so the sediment mass attributable to end-of-grid routed water storage is **zero by construction** and day closure is unaffected by nonzero water storage; should the recorded unsteady fallback lane (INV-ROUTE-016) ever activate, its grid-end suspended concentration state deposits in the reach at grid end (deposit-at-grid-end; GAP-ROUTE-013 records the labeled decision); carrying a suspended pool across midnight is invalid on both lanes; (d) cross-midnight — the `dtchr` grid covers exactly 86400 s (water-routing normalization lineage; a non-covering grid handed to the sediment lane is a typed hard failure) and the only cross-day channel sediment state is geometry (INV-ROUTE-017). | hard-fail | REF-ROUTE-ARS77-SAMEGRID, REF-ROUTE-JIMF2023-CARRY, REF-ROUTE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-ROUTE-021 | WSHED-W11D wave-recurrence, storage, and daily-volume invariant: for an `ntchr`-interval projected input, the route executes the pinned recurrence exactly `it = 1..ntchr`; the time-zero boundary state is separate from the `ntchr` published interval terminals, and `q1(it)` has exactly one routed terminal for every projected interval. On first execution, time-zero `qin(0)`/`qlat(0)` use the first projected boundary rate and steady `q1(0) = qin(0) + qlat(0)`; on later days they carry the prior terminal boundary state. For `ipeak >= 3`, `q1(it)` is peak/timing and downstream hydrograph authority but `Σ q1(it) * dtchr` is not daily outlet-volume or storage authority. The route must carry `sinit`; compute KW `sfnl` as reach length times the mean terminal Manning area over all `nseg + 1` spatial nodes; compute MC `sfnl` as reach length times the mean terminal inlet/outlet Manning areas; and publish `chvol = volint + sinit - sfnl`. Fresh zero-flow initialization has `sinit = 0`; cross-day execution carries the prior `sfnl`. When every routed `q1(it)` is zero, pinned no-peak disposition requires `chvol = 0` and `sfnl = volint + sinit`, so stored water is retained rather than converted to an outlet event without discharge authority. `sinit`, `sfnl`, and `chvol` must be finite and nonnegative within TOL-ROUTE-009. In the existing four-term `chanwb` projection, available `Inflow := volint + sinit` and final `Storage := sfnl`, preserving the same equation without hiding initial storage. A materially negative `chvol` or storage on a positive-peak route is a typed domain failure; it must not be clamped, replaced by the unrestricted flux residual, or hidden at publication. | hard-fail | REF-ROUTE-WSHCHR-STORAGE, REF-ROUTE-WSHCHR-WAVE, REF-ROUTE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-ROUTE-022 | WSHED-W11D Muskingum-Cunge numerical-admissibility invariant: before an `ipeak >= 4` segment update executes on the production hourly lane, the pinned `K`, `X`, and `c1..c3` recurrence must be finite, sum to one within TOL-ROUTE-010, and be monotone (`c1,c2,c3 >= -TOL-ROUTE-010`). The computed passive-route update, including its explicit lateral source, must not exceed `max(I_t, I_{t-1}, O_{t-1}) + qL*dx` beyond TOL-ROUTE-010. A configured `dtchr`/`dx` or dynamic refresh that violates this stability/maximum-principle envelope is rejected with `WKERNEL-WS10-CHANNEL-E-003`; signed coefficients may remain diagnostic provenance but may not drive production routing. No coefficient clamp, peak clip, empirical damping, or static/dynamic fallback is authorized. | hard-fail | REF-ROUTE-WSHCHR-WAVE, REF-ROUTE-HECHMS-MC-STABILITY, REF-ROUTE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+| INV-ROUTE-023 | Only the explicitly selected, authenticated impermeable receiver may use the Chapter 13 specialization below. Requalify profile, day, contributing area, channel geometry, weather, disabled groundwater and source identities before entering routing. Retain the daily physical transmission receipt. No natural-channel calibration or general zero-loss rule follows. | hard-fail | pinned `trnlos.for:93-133` and INV-ROUTE-021 | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-ROUTE-024 | Native loss publication reduces chronological entity-days by entity/id/calendar year: annual extensive fields sum daily actuals; average annual fields divide annual totals by declared simulation years, never observed-day count. Coverage rejects duplicate/missing dates. Daily outputs stay chronological. Native `Type = watershed` remains the existing run-mode label; dataset/entity IDs identify hill/channel rows. Five class rows retain actual routed egress masses/diameters; annual fractions are class-mass/total-mass, with undefined zero-export fractions null. Missing gravity/mineralogy is null, never placeholder metadata. | hard-fail | `annchn.for`, `endchn.for`, [ADR-0019](../../../decisions/0019-openwepp-owns-its-output-surface-wepppyo3-legacy-only.md) | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## Invariant Guard Map
@@ -188,6 +189,50 @@ Out of scope:
 | `INV-ROUTE-023` | runtime | authenticated receiver-profile admission, sealed daily capsule, and hourly transmission-receipt retention | Typed refusal on missing/mutated chronology, primitive, geometry, material/groundwater control, identity, or receipt; no legacy zero-loss fallback | native receiver custody gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-ROUTE-024` | runtime | native loss reducer (`write_native_typed_publication_parquet_outputs`) and focused writer tests | Typed refusal on missing/duplicate authenticated chronology, metadata drift, unavailable required operands, invalid class closure, or non-finite values; five fixed class rows preserve actual diameters and null undefined zero-export fractions/optional metadata | native loss publication gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 
+### Native receiver and publication vectors
+
+For INV-ROUTE-023 require finite positive length, bottom width, slope and
+bed area (length times width within 1e−12 m²), finite positive xsm (m),
+and exact positive zeros for xks (m/s), depression storage (m), cbase
+(m³/s/m²), and each local daily depth (m) of precipitation, plant and
+residue interception, snowmelt, irrigation, evaporation and condensation.
+Require disabled groundwater. Equal net atmospheric input is insufficient.
+The prescribed v1 profile uses one rectangular channel, kinematic wave
+ipeak=3 with ntchr=144 and dtchr=600 s, ishape=2, icntrl=1, ienslp=1,
+flgout=0 and chnz=1. Require rigid lining erodibility chnk=+0 s/m,
+independently of xks, and chnedm=chneds=0. Prescribe chnn=chnnbr=ctln=0.04,
+ctlz=1, chntcr=19 and ctlslp=0.02. The xsm value is a positive domain input, with no prescribed
+magnitude. Only for chnn, chnnbr, ctln, ctlz, chntcr, ctlslp and
+the parsed length (m), terminal width (m), slope and bed area (m²) joins,
+allow only absolute conversion roundoff up to 1e−12 in the stated or native
+field unit. Recover width in m from parsed feet using the pinned 3.281 ft/m.
+These are fixed experimental controls. A matching digest cannot authorize a
+different control. Exercise independently changed lining, conductivity, shape,
+routing and material fields with rebound source digests.
+For finite nonnegative contributing duration t (s) and external volume V
+(m³), excluding initial storage, the pinned transmission equations reduce to
+tstar = t xks / xsm = 0, potential infiltration including depression storage
+= 0 m³, avwat = p − plaint − resint = 0 m and fhat = V. The strict
+fhat < potinf branch is false even for V = 0. Retain pre-routing runoff
+volume V and transmission loss V − V = 0 m³ with TOL-ROUTE-002 closure.
+Keep the profile digest, channel, date, V, intermediate values, loss and
+residual together. Supply terminal surface and separate lateral water once
+through local lateral inflow. Preserve upstream and storage accounting
+under INV-ROUTE-021. Test zero and positive V, each invalid primitive,
+compensating atmospheric changes, wrong profile/date, geometry and missing
+receipt. Reject outside this domain before publication.
+
+For INV-ROUTE-024 the divisor N must be positive and equal the distinct
+simulation-year count in the authenticated expected chronology. Join each
+date to its simulation-year identity. Require the ordered identities to start
+at 1, advance by zero or one and end at N. Reject missing, repeated out of
+order, skipped or foreign year identities. Calendar-year grouping alone does
+not establish this divisor. Exercise the public writer on two dates within one year
+and across a year boundary. Reconstruct each entity's extensive totals,
+declared-year averages, five-class mass fractions and zero-export nulls.
+Reject duplicate, missing or unordered dates, invalid class mass, nonfinite
+daily or aggregate values and invalid declared spans before output.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Gate | Notes |
@@ -199,8 +244,8 @@ Out of scope:
 | `BEI-ROUTE-005` | Comparator confidence and Chapter-13 applicability declarations. | `active` | `maps-to-existing-INV` | `INV-ROUTE-012, INV-ROUTE-013` | `governance-runtime-guard` | Runtime admission and Tier-B promotion posture are both binding surfaces. |
 | `BEI-ROUTE-006` | MOFE hourly carry routing-continuity metadata. | `active` | `maps-to-existing-INV` | `INV-ROUTE-014` | `runtime-guard` | Admission remains fail-closed before HBP routing dispatch. |
 | `BEI-ROUTE-008` | WSHED-W11D wave storage/volume and MC numerical admissibility. | `active` | `maps-to-existing-INV` | `INV-ROUTE-021, INV-ROUTE-022` | `runtime-guard` | Pinned storage closure and contract-authorized MC stability reject generated volume and amplified passive recurrence without repair clamps. |
-| `BEI-ROUTE-009` | Authenticated native impermeable receiver and symbolic Chapter-13 transmission specialization. | `active` | `maps-to-existing-INV` | `INV-ROUTE-023` | `runtime-guard` | Capsule, receipt custody, exact-zero primitive/groundwater controls, chronology, and `V-loss` closure wiring are required; implementation/review remains pending and this metadata does not approve activation or package disposition. |
-| `BEI-ROUTE-010` | Native annual/average loss publication (`annchn.for`, `endchn.for`) projected from authenticated chronological native frames. | `active` | `maps-to-existing-INV` | `INV-ROUTE-024` | `runtime-guard` | Annual totals and declared-year averages are direct legacy aggregation intent; the fixed five-row Parquet presentation, null unavailable metadata, and null undefined zero-export fractions are native presentation inferences. |
+| `BEI-ROUTE-009` | Authenticated native impermeable receiver and symbolic Chapter-13 transmission specialization. | `active` | `unpromoted-binding` | `INV-ROUTE-023` | `dual-independent-review-required` | Capsule, receipt custody, exact-zero primitive/groundwater controls, chronology, and `V-loss` closure wiring are required; implementation/review remains pending and this metadata does not approve activation or package disposition. |
+| `BEI-ROUTE-010` | Native annual/average loss publication (`annchn.for`, `endchn.for`) projected from authenticated chronological native frames. | `active` | `unpromoted-binding` | `INV-ROUTE-024` | `dual-independent-review-required` | Annual totals and declared-year averages are direct legacy aggregation intent; the fixed five-row Parquet presentation, null unavailable metadata, and null undefined zero-export fractions are native presentation inferences. |
 | `BEI-ROUTE-007` | W11A channel-interval sediment sequencing addendum (quantum, solve form, geometry carry, widening clock, closure, degenerate states). | `active` | `maps-to-existing-INV` | `INV-ROUTE-015, INV-ROUTE-016, INV-ROUTE-017, INV-ROUTE-018, INV-ROUTE-019, INV-ROUTE-020` | `runtime-guard` | Addendum narrative binds only through these invariant rows; INV-ROUTE-015 defines the biconditional activation predicate and INV-ROUTE-005(e) states which authority governs each side of it. |
 
 ## Symbol Alias Map
@@ -865,6 +910,7 @@ acceptance gates.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-22` | `58` | `Codex` | State INV-ROUTE-023 transmission equations and INV-ROUTE-024 native loss aggregation, bindings and public vectors. Pending dual verification. |
 | `2026-12-21` | `57` | `Codex` | Native receiver custody amendment: completed `INV-ROUTE-023` guard, binding, receipt-retention and vector obligations for the authenticated impermeable specialization. Lifecycle remains `in_review`; this amendment neither approves activation nor disposition. |
 | `2026-07-11` | `56` | `Codex` | WSHED-W11D review correction: made the pinned `it=1..ntchr` recurrence count and separate time-zero state explicit; corrected KW terminal storage to average all `nseg+1` terminal spatial areas while retaining the MC boundary mean; bound the pinned zero-peak storage-retention disposition; and added anti-alias recurrence, spatial-storage, and dry-carry vectors. |
 | `2026-07-11` | `55` | `Codex` | WSHED-W11D contract-first defect closure: added pinned `sinit/sfnl/chvol` wave storage and daily-volume authority (`INV-ROUTE-021`), made the unrestricted interval flux integral diagnostic-only, and added contract-authorized MC numerical admissibility/maximum-principle rejection (`INV-ROUTE-022`) backed by local HEC-HMS/NEH authority. Updated guards, tolerances, invalid states, obligations, vectors, Binding Exposure Index, and the prior signed-coefficient language; no clamp, damping, or peak clipping is authorized. |

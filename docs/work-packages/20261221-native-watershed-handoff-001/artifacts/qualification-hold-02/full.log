@@ -1,0 +1,601 @@
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-output)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-native-watershed-20261221)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 59.66s
+────────────
+ Nextest run ID f3a2e7f4-1348-49f3-9707-0591d9107ff0 with nextest profile: full
+    Starting 3215 tests across 224 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.007s] ( 482/3215) openwepp::infile_hbp_parser_contract layout_header_control_fields_fail_closed_with_specific_codes
+  stdout ───
+
+    running 1 test
+    test layout_header_control_fields_fail_closed_with_specific_codes ... FAILED
+
+    failures:
+
+    failures:
+        layout_header_control_fields_fail_closed_with_specific_codes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'layout_header_control_fields_fail_closed_with_specific_codes' (1899908) panicked at tests/integration/infile_hbp_parser_contract.rs:711:13:
+    assertion `left == right` failed
+      left: HbpE007
+     right: HbpE004
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] ( 489/3215) openwepp::infile_hbp_parser_contract payload_validator_header_guards_are_typed
+  stdout ───
+
+    running 1 test
+    test payload_validator_header_guards_are_typed ... FAILED
+
+    failures:
+
+    failures:
+        payload_validator_header_guards_are_typed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'payload_validator_header_guards_are_typed' (1899922) panicked at tests/integration/infile_hbp_parser_contract.rs:711:13:
+    assertion `left == right` failed
+      left: HbpE004
+     right: HbpE013
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (1795/3215) openwepp-hillslope-orchestrator native_ground::tests::capacity_event_enters_active_state_and_drains_remaining_hour
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::capacity_event_enters_active_state_and_drains_remaining_hour ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::capacity_event_enters_active_state_and_drains_remaining_hour
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::capacity_event_enters_active_state_and_drains_remaining_hour' (1902653) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10909:9:
+    assertion failed: receipt.warm_zero_ice_witness
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1854/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion' (1902770) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.0884607125968), temperature: TemperatureKelvin(272.00008521550546) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6671999.90282), temperature: TemperatureKelvin(273.1499995000327) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0000007115), temperature: TemperatureKelvin(273.1500000000036) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0), temperature: TemperatureKelvin(273.15) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.29153928732511364, internal_conduction: [7.113999430189163e-7, 0.0], top_litter_debit: -0.29153928732511364, top_soil_credit: 0.29153928732511364, internal_owner_debits: [7.113999430189163e-7, 0.0], internal_receiver_credits: [-7.113999430189163e-7, -0.0], soil_melt: [0.0, 0.0, 0.0], soil_freeze: [0.0, 0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.0884607125968), temperature: TemperatureKelvin(272.00008521550546) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6671999.90282), temperature: TemperatureKelvin(273.1499995000327) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0000007115), temperature: TemperatureKelvin(273.1500000000036) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0), temperature: TemperatureKelvin(273.15) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.29153928732511364, internal_conduction: [7.113999430189163e-7, 0.0], top_litter_debit: -0.29153928732511364, top_soil_credit: 0.29153928732511364, internal_owner_debits: [7.113999430189163e-7, 0.0], internal_receiver_credits: [-7.113999430189163e-7, -0.0], soil_melt: [0.0, 0.0, 0.0], soil_freeze: [0.0, 0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1855/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start' (1902771) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-0.010839134095321501), temperature: TemperatureKelvin(273.14999683177416) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0), temperature: TemperatureKelvin(273.15) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: -0.00044132743655150446, sensible: 0.010397806658769996, top_conduction: 0.0, internal_conduction: [], top_litter_debit: 0.0, top_soil_credit: -0.0, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-0.010839134095321501), temperature: TemperatureKelvin(273.14999683177416) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0), temperature: TemperatureKelvin(273.15) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: -0.00044132743655150446, sensible: 0.010397806658769996, top_conduction: 0.0, internal_conduction: [], top_litter_debit: 0.0, top_soil_credit: -0.0, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1857/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event' (1902776) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.00020510791366887827), ice: AreaMass(0.19979489208633114), enthalpy: AreaEnergy(68.42399999993779), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6671999.999028199), temperature: TemperatureKelvin(273.14999999498895) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 102.63308459796365, sensible: 0.0, top_conduction: -0.0029154019430279736, internal_conduction: [], top_litter_debit: -0.0029154019430279736, top_soil_credit: 0.0029154019430279736, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.00020510791366887827, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.00020510791366887827), ice: AreaMass(0.19979489208633114), enthalpy: AreaEnergy(68.42399999993779), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6671999.999028199), temperature: TemperatureKelvin(273.14999999498895) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 102.63308459796365, sensible: 0.0, top_conduction: -0.0029154019430279736, internal_conduction: [], top_litter_debit: -0.0029154019430279736, top_soil_credit: 0.0029154019430279736, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.00020510791366887827, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1858/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil' (1902777) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-16.965789238072578), temperature: TemperatureKelvin(273.14504098291883) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.007979662), temperature: TemperatureKelvin(273.15000004105605) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 17.23011948245329, sensible: 0.0, top_conduction: -0.01609127944301438, internal_conduction: [], top_litter_debit: -0.01609127944301438, top_soil_credit: 0.01609127944301438, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-16.965789238072578), temperature: TemperatureKelvin(273.14504098291883) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.007979662), temperature: TemperatureKelvin(273.15000004105605) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 17.23011948245329, sensible: 0.0, top_conduction: -0.01609127944301438, internal_conduction: [], top_litter_debit: -0.01609127944301438, top_soil_credit: 0.01609127944301438, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1859/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic' (1902778) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-17.10599999998444), temperature: TemperatureKelvin(273.145) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.000971801), temperature: TemperatureKelvin(273.150000005) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 17.105028199336765, sensible: 0.0, top_conduction: -0.0009718006476759911, internal_conduction: [], top_litter_debit: -0.0009718006476759911, top_soil_credit: 0.0009718006476759911, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-17.10599999998444), temperature: TemperatureKelvin(273.145) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.000971801), temperature: TemperatureKelvin(273.150000005) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 17.105028199336765, sensible: 0.0, top_conduction: -0.0009718006476759911, internal_conduction: [], top_litter_debit: -0.0009718006476759911, top_soil_credit: 0.0009718006476759911, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1860/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+    SC46 physical roundoff: h=1.00433909055298964e0, negative=false, Hdeficit=5.63785129692462306e-18, C=1.10000000042180021e5, quotient=5.12531935887523853e-23, inverse_T=2.73149999999999977e2
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt' (1902782) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3932.730000003455), temperature: TemperatureKelvin(272.0004822869158) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(1e-8), enthalpy: AreaEnergy(-0.5466639988222837), temperature: TemperatureKelvin(273.14999500000016) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -1.6499999964668508, internal_conduction: [], top_litter_debit: -1.6499999964668508, top_soil_credit: 1.6499999964668508, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3932.730000003455), temperature: TemperatureKelvin(272.0004822869158) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(1e-8), enthalpy: AreaEnergy(-0.5466639988222837), temperature: TemperatureKelvin(273.14999500000016) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -1.6499999964668508, internal_conduction: [], top_litter_debit: -1.6499999964668508, top_soil_credit: 1.6499999964668508, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1862/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route' (1902785) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.3551537256785), temperature: TemperatureKelvin(272.0000072624442) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.097177034), temperature: TemperatureKelvin(273.15000049998474) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(2702848.662395104), temperature: TemperatureKelvin(272.00000018113366) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.072332256), temperature: TemperatureKelvin(273.15000037215606) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.02484627424333966, internal_conduction: [0.07233669102990843, -0.0723366749482117], top_litter_debit: -0.02484627424333966, top_soil_credit: 0.02484627424333966, internal_owner_debits: [0.07233669102990843, -0.0723366749482117], internal_receiver_credits: [-0.07233669102990843, 0.0723366749482117], soil_melt: [0.0, 3.4362098766393956e-7, 0.0], soil_freeze: [0.0, 0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.3551537256785), temperature: TemperatureKelvin(272.0000072624442) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.097177034), temperature: TemperatureKelvin(273.15000049998474) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(2702848.662395104), temperature: TemperatureKelvin(272.00000018113366) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.072332256), temperature: TemperatureKelvin(273.15000037215606) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.02484627424333966, internal_conduction: [0.07233669102990843, -0.0723366749482117], top_litter_debit: -0.02484627424333966, top_soil_credit: 0.02484627424333966, internal_owner_debits: [0.07233669102990843, -0.0723366749482117], internal_receiver_credits: [-0.07233669102990843, 0.0723366749482117], soil_melt: [0.0, 3.4362098766393956e-7, 0.0], soil_freeze: [0.0, 0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1863/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route' (1902788) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.2342303562596), temperature: TemperatureKelvin(272.00004260775273) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.04859), temperature: TemperatureKelvin(273.15000024999995) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.000000356), temperature: TemperatureKelvin(273.1500000000018) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.14576964366255682, internal_conduction: [3.5569997150945817e-7], top_litter_debit: -0.14576964366255682, top_soil_credit: 0.14576964366255682, internal_owner_debits: [3.5569997150945817e-7], internal_receiver_credits: [-3.5569997150945817e-7], soil_melt: [0.0, 0.0], soil_freeze: [0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.2342303562596), temperature: TemperatureKelvin(272.00004260775273) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.04859), temperature: TemperatureKelvin(273.15000024999995) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.000000356), temperature: TemperatureKelvin(273.1500000000018) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.14576964366255682, internal_conduction: [3.5569997150945817e-7], top_litter_debit: -0.14576964366255682, top_soil_credit: 0.14576964366255682, internal_owner_debits: [3.5569997150945817e-7], internal_receiver_credits: [-3.5569997150945817e-7], soil_melt: [0.0, 0.0], soil_freeze: [0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1864/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm' (1902789) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3931.165191213588), temperature: TemperatureKelvin(272.0009396728593) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(8003362.781783571), temperature: TemperatureKelvin(279.9999834419817) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(8003366.000000005), temperature: TemperatureKelvin(280.0) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 5.477213562699035e-7, sensible: -1.3004425896322562e-5, top_conduction: -3.218216434178049, internal_conduction: [0.0], top_litter_debit: -3.218216434178049, top_soil_credit: 3.218216434178049, internal_owner_debits: [0.0], internal_receiver_credits: [-0.0], soil_melt: [0.0, 0.0], soil_freeze: [0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3931.165191213588), temperature: TemperatureKelvin(272.0009396728593) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(8003362.781783571), temperature: TemperatureKelvin(279.9999834419817) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(8003366.000000005), temperature: TemperatureKelvin(280.0) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 5.477213562699035e-7, sensible: -1.3004425896322562e-5, top_conduction: -3.218216434178049, internal_conduction: [0.0], top_litter_debit: -3.218216434178049, top_soil_credit: 3.218216434178049, internal_owner_debits: [0.0], internal_receiver_credits: [-0.0], soil_melt: [0.0, 0.0], soil_freeze: [0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  47.499s] (2768/3215) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 47.49s
+
+  stderr ───
+    {"checkpoint_sha256":"e14bbb2c84fd4858f28fb15e85ce082460b5ba9b7eadd4369687ab0e8304b193","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (1905942) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8956:56:
+    retry: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.completed_set" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries' (1905941) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8967:14:
+    worker join: Any { .. }
+
+        FAIL [  85.547s] (2886/3215) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 85.54s
+
+  stderr ───
+    {"checkpoint_sha256":"c7e32611096c0cba039ddb0aedc44789731a3e30fee2648a6e8e2428803c8c42","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain' (1906012) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8564:14:
+    three-day engineering fixture runs: SuppliedNativeGroundDirectRuntime { source: DirectDomainViolation { field: "supplied_native_v3.checkpoint.custody" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [1320.379s] 3215 tests run: 3201 passed (28 slow), 14 failed, 42 skipped
+        FAIL [   0.007s] ( 482/3215) openwepp::infile_hbp_parser_contract layout_header_control_fields_fail_closed_with_specific_codes
+  stdout ───
+
+    running 1 test
+    test layout_header_control_fields_fail_closed_with_specific_codes ... FAILED
+
+    failures:
+
+    failures:
+        layout_header_control_fields_fail_closed_with_specific_codes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'layout_header_control_fields_fail_closed_with_specific_codes' (1899908) panicked at tests/integration/infile_hbp_parser_contract.rs:711:13:
+    assertion `left == right` failed
+      left: HbpE007
+     right: HbpE004
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] ( 489/3215) openwepp::infile_hbp_parser_contract payload_validator_header_guards_are_typed
+  stdout ───
+
+    running 1 test
+    test payload_validator_header_guards_are_typed ... FAILED
+
+    failures:
+
+    failures:
+        payload_validator_header_guards_are_typed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'payload_validator_header_guards_are_typed' (1899922) panicked at tests/integration/infile_hbp_parser_contract.rs:711:13:
+    assertion `left == right` failed
+      left: HbpE004
+     right: HbpE013
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (1795/3215) openwepp-hillslope-orchestrator native_ground::tests::capacity_event_enters_active_state_and_drains_remaining_hour
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::capacity_event_enters_active_state_and_drains_remaining_hour ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::capacity_event_enters_active_state_and_drains_remaining_hour
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::capacity_event_enters_active_state_and_drains_remaining_hour' (1902653) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:10909:9:
+    assertion failed: receipt.warm_zero_ice_witness
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1854/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_deeper_existing_route_and_boundary_row_exclusion' (1902770) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.0884607125968), temperature: TemperatureKelvin(272.00008521550546) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6671999.90282), temperature: TemperatureKelvin(273.1499995000327) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0000007115), temperature: TemperatureKelvin(273.1500000000036) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0), temperature: TemperatureKelvin(273.15) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.29153928732511364, internal_conduction: [7.113999430189163e-7, 0.0], top_litter_debit: -0.29153928732511364, top_soil_credit: 0.29153928732511364, internal_owner_debits: [7.113999430189163e-7, 0.0], internal_receiver_credits: [-7.113999430189163e-7, -0.0], soil_melt: [0.0, 0.0, 0.0], soil_freeze: [0.0, 0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.0884607125968), temperature: TemperatureKelvin(272.00008521550546) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6671999.90282), temperature: TemperatureKelvin(273.1499995000327) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0000007115), temperature: TemperatureKelvin(273.1500000000036) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0), temperature: TemperatureKelvin(273.15) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.29153928732511364, internal_conduction: [7.113999430189163e-7, 0.0], top_litter_debit: -0.29153928732511364, top_soil_credit: 0.29153928732511364, internal_owner_debits: [7.113999430189163e-7, 0.0], internal_receiver_credits: [-7.113999430189163e-7, -0.0], soil_melt: [0.0, 0.0, 0.0], soil_freeze: [0.0, 0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1855/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_exact_tf_direction_matrix_and_fresh_start' (1902771) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-0.010839134095321501), temperature: TemperatureKelvin(273.14999683177416) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0), temperature: TemperatureKelvin(273.15) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: -0.00044132743655150446, sensible: 0.010397806658769996, top_conduction: 0.0, internal_conduction: [], top_litter_debit: 0.0, top_soil_credit: -0.0, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-0.010839134095321501), temperature: TemperatureKelvin(273.14999683177416) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.0), temperature: TemperatureKelvin(273.15) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: -0.00044132743655150446, sensible: 0.010397806658769996, top_conduction: 0.0, internal_conduction: [], top_litter_debit: 0.0, top_soil_credit: -0.0, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1857/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_litter_first_refreshes_remainder_without_false_soil_event' (1902776) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.00020510791366887827), ice: AreaMass(0.19979489208633114), enthalpy: AreaEnergy(68.42399999993779), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6671999.999028199), temperature: TemperatureKelvin(273.14999999498895) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 102.63308459796365, sensible: 0.0, top_conduction: -0.0029154019430279736, internal_conduction: [], top_litter_debit: -0.0029154019430279736, top_soil_credit: 0.0029154019430279736, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.00020510791366887827, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.00020510791366887827), ice: AreaMass(0.19979489208633114), enthalpy: AreaEnergy(68.42399999993779), temperature: TemperatureKelvin(273.15) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6671999.999028199), temperature: TemperatureKelvin(273.14999999498895) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 102.63308459796365, sensible: 0.0, top_conduction: -0.0029154019430279736, internal_conduction: [], top_litter_debit: -0.0029154019430279736, top_soil_credit: 0.0029154019430279736, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.00020510791366887827, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1858/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_r2_fine_and_localizer_simultaneous_litter_soil' (1902777) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-16.965789238072578), temperature: TemperatureKelvin(273.14504098291883) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.007979662), temperature: TemperatureKelvin(273.15000004105605) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 17.23011948245329, sensible: 0.0, top_conduction: -0.01609127944301438, internal_conduction: [], top_litter_debit: -0.01609127944301438, top_soil_credit: 0.01609127944301438, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-16.965789238072578), temperature: TemperatureKelvin(273.14504098291883) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.007979662), temperature: TemperatureKelvin(273.15000004105605) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 17.23011948245329, sensible: 0.0, top_conduction: -0.01609127944301438, internal_conduction: [], top_litter_debit: -0.01609127944301438, top_soil_credit: 0.01609127944301438, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1859/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_r1_coarse_tie_is_not_a_fine_tie_diagnostic' (1902778) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-17.10599999998444), temperature: TemperatureKelvin(273.145) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.000971801), temperature: TemperatureKelvin(273.150000005) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 17.105028199336765, sensible: 0.0, top_conduction: -0.0009718006476759911, internal_conduction: [], top_litter_debit: -0.0009718006476759911, top_soil_credit: 0.0009718006476759911, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-17.10599999998444), temperature: TemperatureKelvin(273.145) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.000971801), temperature: TemperatureKelvin(273.150000005) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 17.105028199336765, sensible: 0.0, top_conduction: -0.0009718006476759911, internal_conduction: [], top_litter_debit: -0.0009718006476759911, top_soil_credit: 0.0009718006476759911, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1860/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+    SC46 physical roundoff: h=1.00433909055298964e0, negative=false, Hdeficit=5.63785129692462306e-18, C=1.10000000042180021e5, quotient=5.12531935887523853e-23, inverse_T=2.73149999999999977e2
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_rounding_witnesses_preserve_candidate_and_receipt' (1902782) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3932.730000003455), temperature: TemperatureKelvin(272.0004822869158) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(1e-8), enthalpy: AreaEnergy(-0.5466639988222837), temperature: TemperatureKelvin(273.14999500000016) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -1.6499999964668508, internal_conduction: [], top_litter_debit: -1.6499999964668508, top_soil_credit: 1.6499999964668508, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3932.730000003455), temperature: TemperatureKelvin(272.0004822869158) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(1e-8), enthalpy: AreaEnergy(-0.5466639988222837), temperature: TemperatureKelvin(273.14999500000016) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -1.6499999964668508, internal_conduction: [], top_litter_debit: -1.6499999964668508, top_soil_credit: 1.6499999964668508, internal_owner_debits: [], internal_receiver_credits: [], soil_melt: [0.0], soil_freeze: [0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1862/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_soil_soil_grouped_tie_existing_route' (1902785) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.3551537256785), temperature: TemperatureKelvin(272.0000072624442) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.097177034), temperature: TemperatureKelvin(273.15000049998474) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(2702848.662395104), temperature: TemperatureKelvin(272.00000018113366) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.072332256), temperature: TemperatureKelvin(273.15000037215606) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.02484627424333966, internal_conduction: [0.07233669102990843, -0.0723366749482117], top_litter_debit: -0.02484627424333966, top_soil_credit: 0.02484627424333966, internal_owner_debits: [0.07233669102990843, -0.0723366749482117], internal_receiver_credits: [-0.07233669102990843, 0.0723366749482117], soil_melt: [0.0, 3.4362098766393956e-7, 0.0], soil_freeze: [0.0, 0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.3551537256785), temperature: TemperatureKelvin(272.0000072624442) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.097177034), temperature: TemperatureKelvin(273.15000049998474) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(2702848.662395104), temperature: TemperatureKelvin(272.00000018113366) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.072332256), temperature: TemperatureKelvin(273.15000037215606) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.02484627424333966, internal_conduction: [0.07233669102990843, -0.0723366749482117], top_litter_debit: -0.02484627424333966, top_soil_credit: 0.02484627424333966, internal_owner_debits: [0.07233669102990843, -0.0723366749482117], internal_receiver_credits: [-0.07233669102990843, 0.0723366749482117], soil_melt: [0.0, 3.4362098766393956e-7, 0.0], soil_freeze: [0.0, 0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1863/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_top_crossing_both_halves_and_next_cold_route' (1902788) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.2342303562596), temperature: TemperatureKelvin(272.00004260775273) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.04859), temperature: TemperatureKelvin(273.15000024999995) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.000000356), temperature: TemperatureKelvin(273.1500000000018) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.14576964366255682, internal_conduction: [3.5569997150945817e-7], top_litter_debit: -0.14576964366255682, top_soil_credit: 0.14576964366255682, internal_owner_debits: [3.5569997150945817e-7], internal_receiver_credits: [-3.5569997150945817e-7], soil_melt: [0.0, 0.0], soil_freeze: [0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3934.2342303562596), temperature: TemperatureKelvin(272.00004260775273) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.04859), temperature: TemperatureKelvin(273.15000024999995) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(6672000.000000356), temperature: TemperatureKelvin(273.1500000000018) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 0.0, sensible: 0.0, top_conduction: -0.14576964366255682, internal_conduction: [3.5569997150945817e-7], top_litter_debit: -0.14576964366255682, top_soil_credit: 0.14576964366255682, internal_owner_debits: [3.5569997150945817e-7], internal_receiver_credits: [-3.5569997150945817e-7], soil_melt: [0.0, 0.0], soil_freeze: [0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1864/3215) openwepp-hillslope-orchestrator native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm
+  stdout ───
+
+    running 1 test
+    test native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 977 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::tests::sc46_physical::sc46_physical_two_fresh_halves_both_sign_maxnorm' (1902789) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground.rs:12413:13:
+    assertion `left == right` failed
+      left: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3931.165191213588), temperature: TemperatureKelvin(272.0009396728593) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(8003362.781783571), temperature: TemperatureKelvin(279.9999834419817) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(8003366.000000005), temperature: TemperatureKelvin(280.0) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 5.477213562699035e-7, sensible: -1.3004425896322562e-5, top_conduction: -3.218216434178049, internal_conduction: [0.0], top_litter_debit: -3.218216434178049, top_soil_credit: 3.218216434178049, internal_owner_debits: [0.0], internal_receiver_credits: [-0.0], soil_melt: [0.0, 0.0], soil_freeze: [0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: false })
+     right: (NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.2), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.2), enthalpy: AreaEnergy(-3931.165191213588), temperature: TemperatureKelvin(272.0009396728593) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(8003362.781783571), temperature: TemperatureKelvin(279.9999834419817) }, NativeGroundSoilLayer { total_water: AreaMass(20.0), enthalpy: AreaEnergy(8003366.000000005), temperature: TemperatureKelvin(280.0) }] }, NativeGroundReceipt { energy_ownership: SeparateLitter, snow_contact_out: 0.0, q_sw: 0.0, q_lw: 5.477213562699035e-7, sensible: -1.3004425896322562e-5, top_conduction: -3.218216434178049, internal_conduction: [0.0], top_litter_debit: -3.218216434178049, top_soil_credit: 3.218216434178049, internal_owner_debits: [0.0], internal_receiver_credits: [-0.0], soil_melt: [0.0, 0.0], soil_freeze: [0.0, 0.0], ledger: NativeGroundLedger { liquid_in: -0.0, liquid_out: 0.0, rain_mass_in: 0.0, ice_in: -0.0, ice_out: 0.0, melt: 0.0, freeze: 0.0, vapor_energy_in: -0.0, vapor_energy_out: 0.0, liquid_energy_in: -0.0, liquid_energy_out: 0.0, rain_energy_in: 0.0, ice_energy_in: -0.0, ice_energy_out: 0.0, drain_mass_out: 0.0, drain_energy_out: 0.0, inward_snow_drain_mass: 0.0, inward_snow_drain_energy: 0.0 }, capacity_contacts: [], accepted_steps: 1, warm_zero_ice_witness: true })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  47.499s] (2768/3215) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 47.49s
+
+  stderr ───
+    {"checkpoint_sha256":"e14bbb2c84fd4858f28fb15e85ce082460b5ba9b7eadd4369687ab0e8304b193","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread '<unnamed>' (1905942) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8956:56:
+    retry: SuppliedNativeGroundAdmission { source: Schema { field: "supplied_native_v4.completed_set" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_paired_publication_fault_leaves_no_pair_and_retries' (1905941) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8967:14:
+    worker join: Any { .. }
+
+        FAIL [  85.547s] (2886/3215) openwepp-runner hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain has been running for over 60 seconds
+    test hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 85.54s
+
+  stderr ───
+    {"checkpoint_sha256":"c7e32611096c0cba039ddb0aedc44789731a3e30fee2648a6e8e2428803c8c42","committed_day_interval_id":1,"committed_day_ordinal":0,"schema":"openwepp.supplied-native-checkpoint-ready-v1"}
+
+    thread 'hillslope::supplied_native_runfile::tests::supplied_v4_three_day_reader_requires_the_full_predecessor_chain' (1906012) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:8564:14:
+    three-day engineering fixture runs: SuppliedNativeGroundDirectRuntime { source: DirectDomainViolation { field: "supplied_native_v3.checkpoint.custody" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

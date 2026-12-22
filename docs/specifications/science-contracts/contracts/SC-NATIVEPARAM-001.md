@@ -1760,8 +1760,8 @@ surface volume is terminal `WB14+TopSaturation`, with `runoff_depth=V/A`,
 `peakro=runoff_depth/3600 s`, `efflen=slplen=L`, and `effdrn=3600 s`. Solve
 upper then lower. Only upper surface `qout=V/(W*3600 s)` and
 `qsout=S/(W*3600 s)`, with same-hour class fractions/final coefficients, enter
-lower sediment inflow. V4 Lateral remains in the existing WB14 water path and
-is neither sediment qin nor rainfall/interrill input. Random roughness is the
+lower sediment inflow. V4 Lateral has its own hydraulic receipt. It remains
+separate from WB14 surface, sediment qin and rainfall/interrill input. Random roughness is the
 daily `soil.for:513-541` `rrc`, computed before that day's later `rfcum`
 accumulation from parsed surface clay/organic-matter `scon.for:565-585` `rre`,
 the carried prior `rfcum`, and the actual committed TOTAL buried-residue mass;
@@ -1784,6 +1784,29 @@ existing terminal target is preflighted; only missing exact targets may be
 created, and the terminal marker is create-only and last.  Corrupt, foreign,
 nonregular, or conflicting capsule/target material rejects without solver
 replay.  This terminal-recovery extension remains pending dual review.
+
+For this opt-in composite only, the two embedded vegetated midnight records
+in CheckpointV5 represent the same committed prefix of K complete days,
+1 ≤ K < the supplied day count. K is the count, so the last ordinal is K−1.
+The embedded codec retains its field layout. Validate each lane against
+its supplied prefix and the authenticated sequence of public pairs. Require
+the exact committed day identity, material cursor and history of K days,
+the 24 K ordered hourly identities per lane and final epoch boundary, all consumed
+rain and material receipt identities, source genesis, per-day weather and
+precipitation, and the committed terminal parameters, state, biological
+seed and stress. The next date is the supplied successor. Use checked
+cursor arithmetic. Requalify the ordered pair and erosion objects and the
+HBP prefix through K under SC-INFILE-HBP-001 §11 before installing either
+lane. Any mismatch gives a typed custody failure without solver replay.
+An explicit resume with stop advances exactly one further nonfinal day
+when K+1 is less than the supplied day count. If only the terminal day
+remains, reject resume with stop before advancement. Resume without stop
+uses the terminal capsule protocol for that final day.
+The standalone V3 first-midnight restriction, plant-free RME limit and
+ordinary V4 publication behavior remain in force. Require four-day tests
+through the second and third midnights with unchanged prefix files and
+bit-identical scientific continuation, plus rejection of earlier-day and
+terminal custody mutations. This clarification awaits dual review.
 
 For this bounded snow-free erosion admission, phase eligibility is not selected
 from signed/gross transport `soil_melt`/`soil_freeze` diagnostic ledgers:
@@ -1872,3 +1895,4 @@ it makes no calibration claim. `[DIRECT][Static] + [INFERENCE][Static]`
 | 2026-12-20 | 26 | Closed V6 thermal/hydraulic witness and V4-wrapper grammar, initially prospective and then adopted after complementary independent authority review for the existing bounded vegetated V3 route; predicates and V1–V5 unchanged, implementation/runtime qualification HOLD pending the delivery gate. |
 | 2026-12-21 | 27 | Added static, default-off two-OFE supplied-V4 authority: closed directed topology, separated 24-hour surface/lateral transfer with actual liquid enthalpy, exact single area conversion, per-OFE/hillslope closure, and atomic restart/publication custody. |
 | 2026-12-21 | 28 | Added static opt-in V4 watershed-erosion authority: source soil/slope digest custody, native hydraulic `thetfc`, equal-width geometry, ordered Wave-1 chain, separate lateral treatment, and persistent restart carry. |
+| 2026-12-22 | 28 (draft clarification) | Specify K-day vegetated clock, cumulative receipt and source joins inside the opt-in composite. Standalone V3 remains first-midnight only. |

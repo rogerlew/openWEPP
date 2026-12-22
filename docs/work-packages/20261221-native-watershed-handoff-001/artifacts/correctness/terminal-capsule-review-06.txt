@@ -1,0 +1,30 @@
+Static: same-reviewer final terminal-capsule fix verification on the frozen local WIP/HOLD cut. I did not execute tests or builds because exact-commit full-workspace validation was already running.
+
+Inspected identities:
+- repository HEAD: d0d65580c2468d1c696ba73e3d436931d0aae298
+- crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs: 053afd7294f8767793ad51f2f9636209015f76a18a5ce9a1023c4327a9cd66a6
+- docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md: f7810356b7cc7f7a537836bc0a02fa078bb2185360cea419ae3184d261089fc8
+- docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md: ca971bd07df360801e3fb94e297c12b3c53e1ddc84636fdd9e3c48dea1411c36
+- prior review terminal-capsule-review-05.txt: 1afd0881c4ca8eb52bd575e82af279b61c2fe432230f038e8692790c4b212793
+
+Findings:
+
+- HIGH — Explicit resume bypasses capsule-absent orphan-terminal triage. At supplied_native_runfile.rs:3473 the early terminal-target check is guarded by `resume.is_none()`. Therefore an explicit `--supplied-native-resume` with no capsule can carry an orphan final candidate, marker, terminal erosion, or HBP past admission, restore state, and enter later work before conflict detection. G-HBP-019/SC-NATIVEPARAM require foreign or corrupt terminal material to reject without solver replay. Terminal orphan triage must apply regardless of explicit resume, or an exact authenticated relationship must be established before restore or solver entry.
+
+- HIGH — Ordinary completed-set retry still does not retain the erosion digests it validates. At supplied_native_runfile.rs:3869-3883 each erosion file is hashed and compared with its HBP day, but only HBP and auxiliary artifacts are retained afterward. At lines 4088-4095 the manifest checksum is freshly computed from each erosion path; because those paths are absent from `outputs.external_files`, the final recheck cannot detect a mutation between the earlier HBP comparison and manifest assembly. Capture and retain each validated erosion digest during the history loop, and build the manifest from that retained value. This is the remaining part of review-05 finding 1; uninterrupted and explicit-resume erosion custody are fixed.
+
+Review-05 fix verification:
+
+- Finding 1 is partially fixed. The uninterrupted nonfinal branch retains `stopped_erosion_path` at lines 5088-5092. Ordinary continued publication retains each erosion at lines 5149-5153, and restored prefix custody retains each erosion at lines 4323-4328. The completed-set retry defect above remains.
+- Finding 2 is fixed statically for native Wave1. Nonterminal and restored checkpoint auxiliary artifacts use required digest custody when `watershed_wave1_lanes.is_some()` (lines 4050-4070, 4534-4554, and 5094-5114); the final candidate, capsule, and marker are also required auxiliary artifacts. The remaining optional branch is the deliberately restored ordinary-V4 compatibility path, not a native-Wave1 fallback.
+- Finding 3 is fixed statically. Initial candidate publication uses `create_missing_terminal_target` at lines 4787-4791; its `AlreadyExists` path rereads and compares exact expected bytes.
+- Finding 4 is only partially fixed. Capsule-absent native admission now rejects orphan terminal targets at lines 3473-3493, but the `resume.is_none()` condition creates the explicit-resume bypass described above.
+
+Residual risk and missing execution evidence:
+
+- The retained `focused-nextest-review05.log` (sha256 ccff77e8ee6ca8f3c7ec76a53abee6ec0346c6763a11141fd6e604fc165ea48e) ends with a 158.055-second focused PASS after preserving an earlier failed attempt. Per the frozen-cut handoff, that PASS predates the branch-only restoration of legacy optional auxiliary behavior, so it is not exact-commit execution evidence.
+- `ordinary-v4-retry.log` (sha256 680d4d54ac954338bd75123443cfd2685cca3a06e1ff7e547d6d5f5d041f247d) starts two tests but records no terminal result; it is not PASS evidence.
+- Exact-commit full-workspace validation was still running during this review. Missing nonterminal scientific witness/fatal/width, general-K/prefix, and exact-cut terminal/ordinary-V4 evidence remain package HOLD items.
+- Required new negative coverage: explicit resume with capsule absent plus each orphan terminal target must reject before actual native-ground/generic-clock/hourly-transport entry; completed-set retry must reject erosion replacement after HBP comparison and before final manifest installation.
+
+Disposition: HOLD. Two HIGH terminal-transaction blockers remain. The other review-05 corrections are statically cleared only; no authority promotion or full-package acceptance follows.

@@ -35,6 +35,7 @@ def main():
     commands = []
     scripts = [here / 'run-bundle.py', here / 'native-carry-continuity.py',
                qa / 'native-hbp-independent-oracle.py',
+               qa / 'raw-receipt-audit-v1.py', qa / 'raw-receipt-audit-v2.py',
                qa / 'hbp-raw-field-reconstruction.py',
                qa / 'connected-water-reconstruction-v3.py',
                qa / 'public-sediment-readback-v2.py',
@@ -44,8 +45,6 @@ def main():
     (out / 'helpers.before.json').write_text(json.dumps(before, indent=2) + '\n')
 
     def run(label, argv):
-        if datetime.now(timezone.utc) >= datetime(2026, 12, 22, 0, 37, tzinfo=timezone.utc):
-            raise RuntimeError('NOT RUN: owner execution ceiling reached before ' + label)
         argv = [str(x) for x in argv]
         row = dict(label=label, argv=argv,
                    start_utc=datetime.now(timezone.utc).isoformat())
@@ -93,6 +92,19 @@ def main():
             '--expected-upper-area-m2', 100, '--expected-lower-area-m2', 250])
         run(label + '-carry-continuity', [sys.executable,
             here / 'native-carry-continuity.py', native, out / (label + '-carry-continuity.json')])
+        receipts = out / (label + '-raw-receipts.json')
+        run(label + '-raw-receipts', [sys.executable, qa / 'raw-receipt-audit-v2.py',
+            '--native-days', native, '--slope', copied / 'erosion-sources/lane-0.slp',
+            '--out', receipts])
+        checked = json.loads(receipts.read_text())
+        refused = 1 if label == 'control' else 0
+        expected = [
+            dict(ordinary_hours=24 - refused, refused_hours=refused, passby_hours=0),
+            dict(ordinary_hours=0, refused_hours=0, passby_hours=24)]
+        if (checked['status'] != 'PASS'
+                or [day['checks'] for day in checked['days']] != expected
+                or [day['refusal_hours'] for day in checked['days']] != [[1] if refused else [], []]):
+            raise RuntimeError(f'{label} receipt chronology differs from frozen control')
         public = destination / 'output/interchange/chanwb.parquet'
         audit_argv = [sys.executable, qa / 'receiver-reconstruction-v7.py',
             '--profile', profile, '--receiver-dir', copied / receiver,

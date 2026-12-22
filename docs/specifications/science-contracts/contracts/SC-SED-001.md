@@ -270,6 +270,7 @@ calibration coefficient.
 | `INV-SED-016(f)` | runtime + consumer | Wave-1 numerical-sub-march provenance, matched-order diagnostic, and hourly refusal fold | Only `erosion.wave1.flux_closure` may become an explicit zero-sediment refused quantum with incremented `flux_refused_quanta`; every other error remains hard-fail | Tier-A gate | `[INFERENCE][Static] + [Ran]` |
 | `TOL-SED-007` | runtime | `wave1_totals` publication closure before flux diagnosis | Typed `erosion.wave1.publication_closure` hard failure; consumer may not swallow it | Tier-A conservation gate | `[INFERENCE][Static] + [Ran]` |
 | `TOL-SED-008` | runtime | `wave1_flux_closure` over same-zone eligible blocks | Typed `erosion.wave1.flux_closure` refusal; explicit counter and zero sediment for that quantum | Tier-A diagnostic/coverage gate | `[INFERENCE][Static] + [Ran]` |
+| `INV-SED-019` | runtime | native Wave-1 producer, terminal HBP writer and strict physical readback | typed rejection of source, geometry, chronology, phase, width or closure mismatch. Only the authorized lower diagnostic refusal can omit the pair-hour | native hourly handoff, width and public mass reconstruction | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## Symbol Alias Map
 
@@ -787,6 +788,7 @@ Current legacy erosion inputs are unchanged and no activation is authorized.
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
+| `SED-NATIVE-V65` | native Wave-1 hourly handoff and lower exit mass | `active` | `unpromoted-binding` | `INV-SED-019` | `dual-independent-review-required` | Require nonunit-width reconstruction, lateral isolation, same-hour coefficient and class custody, fatal/refusal discrimination and restart carry parity. |
 | `SED-NATIVE-V64` | joint authority package | `active` | `maps-to-existing-INV` | `INV-SED-018` | dual review | `c_j` fraction, `h_j m`, `CK` fraction; caller supplies supported WEPP height meaning. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -829,13 +831,20 @@ required equal width `W=A_i/L_i`, `qout_i,h=V_i,h/(W*3600 s)`. The solver's
 exported hourly mass `S_i,h` gives `qsout_i,h=S_i,h/(W*3600 s)`. Upper is
 solved before lower for every h; lower receives only the upper surface qout,
 qsout, exit fractions, and that quantum's final coefficient sets. The existing
-V4 Lateral water receipt remains in the receiver's WB14 hydraulic supply and
-is excluded from sediment qin and rainfall-excess/interrill intensity. This is
+V4 Lateral water receipt remains a separate hydraulic transfer. Exclude
+it from WB14 surface, sediment qin and rainfall-excess/interrill intensity. This is
 the baseline `watbal.for`/`xinflo.for` separation, not a new mixing model.
 
 `INV-SED-019`: native handoff validates nonnegative finite V/S, each geometry
 identity, upper-to-lower hour identity, and `sum_h S_exit = tdet - tdep` on the
-chain aggregate. It serializes the lower exit `V_h`/`S_h`, never an upper or
+chain aggregate in kg. Wave-1 first enforces TOL-SED-007 on the internal
+boundary loads and cell changes in kg/m. Multiply each accepted per-width
+export, detachment and deposition by the common field width W in metres
+exactly once to obtain kg. Sum detachment and deposition over both lanes
+and all admitted hours. The upper export is the lower inflow and cancels
+internally. Preserve the exact paired diagnostic refusal rules. For HBP
+readback only, divide the public mass residual and its operands by W to
+apply TOL-SED-007 in kg/m (SC-INFILE-HBP-001 §3c). It serializes the lower exit `V_h`/`S_h`, never an upper or
 internal flow. Missing upstream coefficients/fractions on a positive qin,
 material mismatch, or carry loss is typed failure. Snow/ice, active disturbance,
 and non-equal-width pairs are out of this profile and reject.

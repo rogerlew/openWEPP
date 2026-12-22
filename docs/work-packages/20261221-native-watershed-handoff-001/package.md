@@ -1,18 +1,34 @@
 # Route native hillslope runoff through the watershed runner
 
-## Principal decision, 2026-12-21
+## Principal decision, 2026-12-22 00:52 UTC
 
-**Commissioned; production HOLD, execution continues within ceiling (00:01 UTC).**
-Cut08 real watershed event/control and independent balances pass. Actual terminal
-recovery plus bounded negative cases pass, but same-reviewer verification identifies
-four remaining custody findings now being fixed. Required scientific witness,
-fatal-error, width-normalization, general-K/prefix and final loss-positive tests
-remain incomplete. Strict upstream lint fails. Full critical qualification and
-fresh-source reproduction are NOT RUN; production is not published. Remaining
-scientific test work is estimated beyond the allowance, so root prioritizes coherent
-custody fixes, broad regression and recoverable source rather than treating partial
-evidence as acceptance. Conservative effort7.40/8 hours,0.60 remaining, no waits
-excluded. Hard boundary00:37 UTC Dec22. No incomplete acceptance is waived.
+**Execution resumed under owner rebudget. Production remains on HOLD.** The prior
+7.9826 active hours remain charged. The principal allocates eight additional
+active hours for corrections, verification and delivery. This is a planning
+estimate with reassessment every hour or two failed cycles. Count concurrent
+work once, initially count all elapsed time from 00:52 UTC. No earlier unused
+time rolls over. Runtime remains non-blocking. Retain every acceptance item,
+the protected control, defaults, exclusions and ten inherited holds.
+
+Resume at local 5b17e899 on unchanged remote a2a4bea2. The completed
+[full regression](artifacts/qualification-hold-02/full.log) ran 3,215 tests,
+3,201 passed, 14 failed and 42 skipped. The previous budget guard stopped
+later checks after doctests. [Correctness](artifacts/correctness/terminal-capsule-review-06.txt)
+and [triage](artifacts/correctness/full-regression-triage-07.txt) remain open.
+Preserve the prior [stop record](artifacts/terminal-disposition-01/active-stop.json).
+
+Allocate roughly two hours to V4 and terminal transaction integrity, three
+to witness, classification, normalization and missing restart/publication
+coverage, then three to independent review, correction, qualification and
+source delivery. First sole Rust writer is /root/restart_repair for both
+V4 failures and two retry findings. Principal owns integration, storage,
+evidence and validation coordination. Require focused failure and recovery
+runs, existing frozen predicates and controls, all original checks below,
+including critical full workspace, an authentic event/control pair and restart
+on final source, and one fresh merged-source build and reproduction. Retain
+failures, rerun affected checks after corrections and recheck the terminal diff.
+Use the original independent reviewers for fixes. Stop publication on any unmet
+acceptance. Only the obsolete dispatcher deadline is superseded.
 
 Deliver a reproducible snow-free
 two-day native hillslope job whose actual PASS file is accepted by the
@@ -1944,3 +1960,144 @@ drift. The rerun uses the exact genesis15763d7f6d5d4125333d9b7583424c714f5f5ea4
 from assurance/v2/identity.lock.json. No validator or locked authority was changed.
 The initial attempted durable bundle used a raw commit endpoint and was refused
 as empty; that failure is retained and recovery will use the named HEAD endpoint.
+
+### 00:54 UTC — resumed qualification preparation
+
+The completed run left 134 isolated test executable copies in scratch. Retain
+the frozen qualification and fixture files pending file-level recovery review.
+The expired one-time owner deadline has been removed from the seven package
+drivers so the authorized continuation and later reproductions can run.
+No assertion or test selection is changed. Same independent QA reviewer
+/root/qa_refusal will check current contract promotion gaps against earlier
+findings, followed by /root/correctness. Both own subsequent fix verification.
+
+### 00:55 UTC — leading prefix and storage decisions
+
+Accepted /root/qa_refusal's remaining HBP guard finding. §11 now assigns
+G-HBP-020 and a separate private-prefix BEI row under INV-NATIVEPARAM-026.
+The terminal and leading-prefix rules have distinct validation paths. No layout,
+promotion or physical change. Also identified a second read of a restored
+erosion digest during retention, assigned to the restart writer.
+
+The target still needs 65 GB available for the next full run. On the /tmp
+device only 38.2 GB remained. The completed qualification left 133 top-level
+isolated native-test-binary copies matching the durable canonical copy and
+restore proof under /home/roger/.cache/openwepp/native-watershed-20261221-recovery-02.
+Propose retiring only these exact 48,082,231,296 allocated bytes under lock,
+with fresh user, identity and protected-file checks. Preserve the one nested
+copy and all scientific/fixture files. Same QA reviewer checks the proposal.
+
+### 00:57 UTC — storage recovered and independent authority follow-up
+
+/root/qa_refusal verified G-HBP-020 and the separate private-prefix binding
+PASS for text only. Strict HBP binding (six rows) and unit checks pass.
+The previous deadline checks alone were removed, with Python syntax and
+both shell syntax checks passing. Current /root/correctness checks authority
+alignment independently. Existing findings remain open until verified.
+
+QA reviewed [duplicate retirement](artifacts/storage-recovery-02). Accepted
+quiescence, process identity and protected-file scope conditions. With all
+qualification processes ended and the writer paused from heavy work, held
+both the original task and host-heavy locks, checked recorded PID/start time
+and live users. Ran sudo -n /usr/bin/python3 -I against the retained
+retire-duplicates.py, exit 0. Script SHA-256
+079a7360cc9df491983ffd76ce1330fe0cb8600f6e0d026e5a57935393ba6453,
+manifest 4e0d23967e503882084d1da814775ad3af6acd53ef096d0a581584d67facc858,
+journal ecf3384f130533b45bfcefbdd4d98112a726256f9fb89456b9ca2c3ccc0e6c4d.
+Retired only the 133 selected duplicate executables. Protected regular-file
+bytes match. Free /tmp bytes rose from 38,269,263,872 to 86,351,495,168.
+Retain both durable recovery copies under the principal until superseded or
+qualification closure. No other files released. The full workspace uses /tmp
+for fixtures and build products with 65 GB reserved. The measured package
+artifacts including earlier cuts total 1,022 MiB, so reserve 10 GB for evidence
+on /workdir (11.69 GB free), with additional binary custody on /home/roger.
+Scratch remains assigned to /tmp separately from this evidence reserve.
+
+### 01:01 UTC — authority corrections before further implementation
+
+Accept all four HIGHs and the chronology ambiguity from /root/correctness
+on the previous static cut. HBP §3c, §11 and the error table distinguish
+public kg from per-width TOL-SED-007 and ExpectedDay chronology from ordinary
+history completeness. SC-SED rev65 and SC-NATIVEPARAM rev28 now keep lateral
+receipts separate from surface. SC-SED adds the missing native guard and
+exposure row. SC-ROUTE rev58 adds the omitted INV-ROUTE-023 rule and bounded
+transmission equations from pinned trnlos.for:93–133, plus receiver and
+INV-ROUTE-024 publication vectors. Native binding rows require dual review.
+Four binding and unit checks passed before the final E022 clarification.
+Both original independent reviewers will verify these changes.
+
+The V4 three-day failure exposed a first-midnight restriction in the Direct
+vegetated codec. Clarified the opt-in K-day boundary under INV-NATIVEPARAM-026
+before extending that codec. Preserve standalone V3, ordinary V4 and plant-free
+limits. Prospective four-day engineering control repeats day-two weather
+with consecutive identities and re-bound descriptor/profile, never changing
+the two-day event/control. Require exact full versus chained restart after
+days two and three, real no-replay counters and refusal of prefix, identity
+and carry mutations. Also require parser conversion and retained-metadata
+byte reconstruction for the actual event and diagnostic refusal.
+
+### 01:03 UTC — receipt and independent review
+
+[Authority disposition](artifacts/disposition.md) records accepted findings
+and fixes. Same reviewer cleared the units, HBP chronology and binding
+corrections. Accepted subsequent AR06–08 and specified fixed receiver controls,
+authenticated simulation-year divisor, per-lane clocks and last-day stop rejection.
+Independent authority verification remains pending.
+
+Ran the original QA intermediate r12 receipt helper unchanged against both
+retained cut08 arms. [Recheck](artifacts/receipt-recheck-01) failed on event
+day two (no dispatch) and control day one (typed unavailable lower result).
+Those are distinct authorized branches. Assign /root/qa_refusal an independent
+current receipt audit including them. Require both active days' actual upper
+fractions, coefficients, slope, qin, qsout and accepted mass joins, zero
+dispatch only on authenticated passby and no omitted failed quantum, one
+known exact control refusal with discarded upper and unavailable lower,
+and mutations. Retain v2 and failed runs. No new physics measurements.
+
+### 01:05 UTC — direct admission coverage
+
+The existing direct A0 input lacks bindings for the native HBP parser,
+Wave-1 sources, receiver/kernel and loss writer. Add explicit atomic entries
+for affected surfaces to tools/release/authority-policy/impact-map.json
+and an exact blocking nextest package definition in gate-definitions.json.
+This is direct science admission under that directory's README, independent
+of retired planner tooling. Preserve every prior entry, require both JSON
+schemas, A0, anti-evasion, auth11, touched A1/A3 and full workspace execution.
+Include caller, parser and receiver packages. No external suite posture
+changes. Both reviewers will inspect these validation bindings. Local venv
+now includes jsonschema 4.26.0 for the two schema checks.
+
+### 01:11 UTC — retry reassessment
+
+At 5b17e899 plus the resumed working delta, the first focused run had empty
+TMPDIR, producing relative fixture paths and empty-parent I/O failures. Four
+scratch trees were relocated by same-device rename outside the checkout.
+[Absolute TMPDIR rerun](artifacts/restart-repair-03/focused-v4-review06-rerun.log)
+ran four tests, three passed including both ordinary V4 regressions and the
+explicit-resume orphan refusal. The replacement test never reached its intended
+mutation. Only day one existed after its broadly injected failure. Continue
+the same writer with proven successful resume followed by manifest removal
+only, or a path-specific injection with verified stage, then actual ordinary
+retry and exact mutation/no-replay checks. Keep the failed runs.
+
+Independent [raw receipt v2](artifacts/qa/raw-receipt-audit-v2.py) matches both
+earlier cut08 arms, 24 ordinary transfers for the event versus 23 plus the
+hour-index 1 control refusal, then 24 inactive slots each. Bind both audit
+versions to reproduction and enforce counts. Direct admission schema checks
+pass for all 166 map entries and ten gate definitions with prior rows intact.
+
+### 01:14 UTC — correction evidence and general midnight implementation
+
+[Replacement regression](artifacts/restart-repair-03/focused-replacement-01.log)
+passed in 84.822 s. It first proves actual stop/resume success, removes only
+the final manifest and checks replacement detection before installation.
+The two ordinary cases and four orphan variants passed in the previous run.
+Review06 fix verification remains with /root/correctness. Next sole writer
+/root/composite_days owns the four-day native integration test, private prefix
+roundtrip and mutation coverage, Direct vegetated midnight codec and V4
+composite application. Bind SC-NATIVEPARAM rev28, HBP G-HBP-019/020 and
+existing native ground custody, preserving ordinary first-midnight limits.
+Capture the authentic four-day pre-fix failure before extending the codec.
+Remaining work includes scientific witness, classification, canonical width,
+HBP parser expectations, public loss positive, formatting, strict lint and
+terminal qualification. Conservative additional elapsed 0.37 hours.

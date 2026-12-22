@@ -1,0 +1,133 @@
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-input-contract)
+    Checking zstd-sys v2.0.16+zstd.1.5.7
+   Compiling zstd-safe v7.2.4
+    Checking openwepp-assurance v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-assurance)
+    Checking openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-summary-accumulator)
+    Checking openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-legacy-bridge)
+    Checking openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-plant-phenology)
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-kernel-contract)
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-topology)
+    Checking openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-unit-boundary)
+    Checking zstd v0.13.3
+error: long literal lacking separators
+   --> crates/openwepp-input-contract/src/parsers/hbp/mod.rs:793:21
+    |
+793 |         let value = 51.248178375505404_f64;
+    |                     ^^^^^^^^^^^^^^^^^^^^^^ help: consider: `51.248_178_375_505_404_f64`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+    = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+   --> crates/openwepp-input-contract/src/parsers/hbp/mod.rs:805:21
+    |
+805 |         let value = 51.248178375505404_f64;
+    |                     ^^^^^^^^^^^^^^^^^^^^^^ help: consider: `51.248_178_375_505_404_f64`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-sim-contract)
+    Checking openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-native-watershed-20261221/crates/openwepp-comparator-metadata)
+    Checking parquet v54.3.1
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-input-contract/src/parsers/hbp/layout_parser.rs:396:44
+    |
+396 | fn validate_native_required_state_ids(ids: Vec<u16>) -> Result<(), HbpParseError> {
+    |                                            ^^^^^^^^ help: consider changing the type to: `&[u16]`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+
+error: this function has too many arguments (12/7)
+   --> crates/openwepp-input-contract/src/parsers/hbp/payload_validator.rs:329:1
+    |
+329 | / fn validate_native_physical_closure(
+330 | |     layout: &Layout,
+331 | |     surface: f64,
+332 | |     lateral: f64,
+...   |
+341 | |     hourly_lateral: &[f64],
+342 | | ) -> Result<(), HbpParseError> {
+    | |______________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-input-contract/src/parsers/hbp/payload_validator.rs:347:8
+    |
+347 |     if sum_surface != surface || sum_lateral != lateral {
+    |        ^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(sum_surface - surface).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+    = note: `-D clippy::float-cmp` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-input-contract/src/parsers/hbp/payload_validator.rs:347:34
+    |
+347 |     if sum_surface != surface || sum_lateral != lateral {
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(sum_lateral - lateral).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-input-contract/src/parsers/hbp/payload_validator.rs:351:8
+    |
+351 |     if expected_peak != peak
+    |        ^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(expected_peak - peak).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: large size difference between variants
+   --> crates/openwepp-input-contract/src/parsers/hbp/types.rs:367:1
+    |
+367 | / pub enum HbpDayRecord {
+368 | |     Legacy(HbpLatestEventState),
+    | |     --------------------------- the second-largest variant contains at least 184 bytes
+369 | |     Native(HbpNativeDay),
+    | |     -------------------- the largest variant contains at least 744 bytes
+370 | | }
+    | |_^ the entire enum is at least 744 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+    = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+369 -     Native(HbpNativeDay),
+369 +     Native(Box<HbpNativeDay>),
+    |
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-input-contract/src/parsers/hbp/mod.rs:184:20
+    |
+184 |                 || lane.length_m * lane.width_m != lane.binding.area_m2
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(lane.length_m * lane.width_m - lane.binding.area_m2).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-input-contract/src/parsers/hbp/mod.rs:186:12
+    |
+186 |         || context.lanes[0].width_m != context.lanes[1].width_m
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(context.lanes[0].width_m - context.lanes[1].width_m).abs() > error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: useless conversion to the same type: `std::string::String`
+   --> crates/openwepp-input-contract/src/parsers/hbp/mod.rs:740:25
+    |
+740 |             source_uri: uri.into(),
+    |                         ^^^^^^^^^^ help: consider removing `.into()`: `uri`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#useless_conversion
+    = note: `-D clippy::useless-conversion` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::useless_conversion)]`
+
+error: could not compile `openwepp-input-contract` (lib) due to 8 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-input-contract` (lib test) due to 11 previous errors

@@ -4,9 +4,9 @@ title: Hillslope Binary Pass Input Parser Contract (H<hillslope_id>.hbp)
 status: in_review
 maturity: draft
 owner: openWEPP
-contract_version: 0.2.7
+contract_version: 0.2.8
 evidence_mode: Static
-last_updated_utc: 2026-12-21T00:00:00Z
+last_updated_utc: 2026-12-22T00:00:00Z
 ---
 
 # SC-INFILE-HBP-001 Hillslope Binary Pass Input Parser Contract
@@ -245,8 +245,12 @@ receiver. Internal upper-to-lower handoff, deep loss, and groundwater are not
 aliases. Daily totals use the prescribed left-to-right 24-hour sum, peak is
 `max(surface_hour)/3600`, and duration is `surface/peak` under TOL-SED-009
 when positive; zero surface requires positive-zero peak and duration. Let
-`S=sum(hourly sediment)`: it closes to chain `D-P` under TOL-SED-007 in its
-actual kg/m basis. With positive surface, `C_i*V` closes to `fraction_i*S`
+`S=sum(hourly sediment)`, with S, chain detachment D and deposition P
+all in kg. Each per-width export, detachment and deposition from Wave-1
+is multiplied by the authenticated common width W (m) exactly once before
+publication under SC-SED-001#INV-SED-019. For the TOL-SED-007 check only,
+compare abs((S−(D−P))/W) to 1e−9 times max(S/W,D/W,P/W,1e−9 kg/m).
+The conversion for this check never rescales the stored masses. With positive surface, `C_i*V` closes to `fraction_i*S`
 under TOL-ROUTE-007 (1e-9 kg) and fractions sum under TOL-SED-005. With zero
 surface, all concentrations are positive-zero while actual `S`, `D`, `P`, and
 fractions remain retained (SC-SED-001 INV-SED-016(g)); no concentration
@@ -365,7 +369,7 @@ Closure hooks:
 | `HBP-E-019` | semantic | native water/sediment physical closure violation |
 | `HBP-E-020` | semantic | native registry or snapshot mismatch |
 | `HBP-E-021` | semantic | legacy latest-only API refused native profile |
-| `HBP-E-022` | semantic | incomplete native history where complete expected chronology is required |
+| `HBP-E-022` | semantic | invalid native ExpectedDay chronology or cardinality, including incomplete public history. For private prefixes a shorter nonempty leading history is valid |
 No silent fallback to legacy text pass family is permitted.
 
 ## 8. Cross-File Consistency Constraints
@@ -450,10 +454,13 @@ preflight rejects conflicts before repair, and the final capsule marker is
 create-only and written last. Derived tests cover empty/nonleading/extra
 prefix refusal, exact f64/state/refusal reconstruction, ordered mutation
 rejection, publication-stage failures and zero solver replay on repair.
-This native terminal-capsule custody is the HBP-side enforcement of the
-cross-boundary fail-closed obligation `SC-NATIVEPARAM-001#INV-NATIVEPARAM-026`;
-`G-HBP-019` allocates its local parser/publication guard and does not create a
-second physical or checkpoint-schema authority.
+This private prefix and terminal-capsule custody is the HBP-side enforcement of the
+cross-boundary fail-closed obligation `SC-NATIVEPARAM-001#INV-NATIVEPARAM-026`.
+The terminal guard `G-HBP-019` and prefix guard `G-HBP-020` enforce that
+obligation locally. SC-NATIVEPARAM-001 retains checkpoint-schema authority.
+The profile binds ordered water and sediment to `SC-SED-001#INV-SED-019`,
+receiver identity to `SC-ROUTE-001#INV-ROUTE-023` and lane/day identity
+and state custody to `SC-NATIVEPARAM-001#INV-NATIVEPARAM-026`.
 
 | Guard ID | Invariant / rule | Enforcement path | Failure behavior |
 | --- | --- | --- | --- |
@@ -476,6 +483,7 @@ second physical or checkpoint-schema authority.
 | `G-HBP-017` | eight native registry entries, dimensions, units, phase/carry domains | native registry and payload validator | `HBP-E-020` |
 | `G-HBP-018` | native history retains terminal lateral and typed disabled groundwater; legacy latest-only consumer refuses it | history API and watershed/latest-event consumer boundary | `HBP-E-021` |
 | `G-HBP-019` | private terminal capsule binds exact final pair, erosion and complete HBP bytes/digests to current source/context; all targets are preflighted before create-only repair and the capsule marker is installed last | native runner terminal publication/repair boundary | typed `supplied_native_v4.composite.final_capsule`, `.final_marker`, or `.final_retry` admission failure; no solver replay |
+| `G-HBP-020` | nonempty leading ExpectedDay sequence through exactly the committed day, with original context and creation receipt, exact pair and erosion digests for every day and bit-identical terminal carries | strict private prefix parser and native composite checkpoint construction and admission, before restoring either owner | reject empty, nonleading, extra or altered days with the applicable structural or identity error. Use `HBP-E-022` for invalid ExpectedDay chronology or cardinality. A valid leading prefix shorter than the declared history triggers this code only in the complete API. At the runner join use typed `supplied_native_v4.composite.prefix`, `.custody`, `.source`, `.erosion` or `.carry` as applicable. No solver entry or publication on refusal. |
 
 ## 12. Legacy Symbol Continuity and Alias Map
 
@@ -499,10 +507,11 @@ second physical or checkpoint-schema authority.
 
 | Entry | Source | Status | Class | IDs | Gate | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `Binding-DayIdentity` | canonical context and ExpectedDay payload string | `active` | `maps-to-existing-INV` | `INV-SED-016` | `none` | both lanes; history reader/run-level custody |
-| `receiver-profile` | independent runfile key plus context digest | `active` | `maps-to-existing-INV` | `INV-SED-016` | `none` | terminal receiver identity |
-| `terminal-water-sediment` | native body ordered hourly vectors | `active` | `maps-to-existing-INV` | `INV-SED-016` | `none` | lower terminal m³/kg lineage |
-| `native-state-carry` | registry IDs 1000–1007 | `active` | `maps-to-existing-INV` | `INV-SED-016` | `none` | both-lane M/H and erosion carry custody |
+| `Binding-DayIdentity` | canonical context and ExpectedDay payload string | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-026` | `dual-independent-review-required` | both lanes; history reader/run-level custody |
+| `receiver-profile` | independent runfile key plus context digest | `active` | `unpromoted-binding` | `INV-ROUTE-023` | `dual-independent-review-required` | terminal receiver identity |
+| `terminal-water-sediment` | native body ordered hourly vectors | `active` | `unpromoted-binding` | `INV-SED-019` | `dual-independent-review-required` | lower terminal m³/kg lineage |
+| `native-state-carry` | registry IDs 1000–1007 | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-026` | `dual-independent-review-required` | both-lane M/H and erosion carry custody |
+| `native-leading-prefix` | private ordered HBP days, canonical context, per-day object identities and terminal carries | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-026` | `dual-independent-review-required` | Guard `G-HBP-020` enforces §11. Require exact reconstruction, ordered corruption and cardinality tests and public rejection of incomplete histories. |
 | `native-terminal-capsule` | exact final pair/erosion/HBP bytes and source digests | `active` | `unpromoted-binding` | `INV-NATIVEPARAM-026` | `dual-independent-review-required` | HBP local enforcement is `G-HBP-019`; core §11 binds this row to external `SC-NATIVEPARAM-001#INV-NATIVEPARAM-026`. Derived tests must cover target-stage fault, conflict, corruption, and zero-replay repair. |
 
 Canonical symbols remain authoritative and unchanged:
@@ -523,7 +532,7 @@ openWEPP boundary names are aliases only (Section 3).
 | --- | --- | --- |
 | `2026-12-21` | `0.2.6` | Native watershed HBP1.2 amendment: adds the closed `(1,2,profile=1)` layout, canonical context/provenance custody, actual terminal water/sediment and eight-state registry semantics, disabled-groundwater history, and parser/run-level failure allocation. Legacy minor-0/1 behavior remains unchanged. |
 | `2026-12-21` | `0.2.7` | Native HBP1.2 exact lower Wave-1 diagnostic-refusal receipt before snapshots: actual operands, explicit unavailable lower result, and zero pair-hour accounting; residual/scale remain private. |
-| `2026-12-21` | `0.2.8-draft` | Private native composite prefix/final-capsule custody and marker-last repair obligations; pending dual review and runtime qualification. |
+| `2026-12-22` | `0.2.8` | Explicit private prefix guard and error allocation under INV-NATIVEPARAM-026. Private native composite prefix/final-capsule custody and marker-last repair obligations; pending dual review and runtime qualification. |
 | `2026-08-09` | `0.2.5` | PEAK-HOURLY consumer-key closure: required HBP EVENT calendar identity to come from the selected producer row and required real consumers to join HBP and pass-Parquet events by year plus Julian day, eliminating the fixed fixture-year and Julian-only ambiguity on multi-year runs. |
 | `2026-08-09` | `0.2.4` | PEAK-HOURLY producer amendment: defined minor-1 peak as maximum hourly mean flow reconstructed from hourly runoff volumes, relabeled duration as rectangular-equivalent, and bound peak/duration to the event-volume basis. |
 | `2026-07-09` | `0.2.3` | WSHED-W9 amendment: added typed latest-day no-event/non-runoff parser state, source event-kind preservation, no stale prior-`EVENT` reuse after later `NO_EVENT`/`SUBEVENT`, and `G-HBP-013` watershed inventory handoff authority. |

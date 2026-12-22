@@ -2701,6 +2701,266 @@
       ]
     },
     {"entry_id":"native-cold-radiation-preparation-ground","matcher":{"kind":"exact_path","value":"crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs"},"owner":"openwepp-native-ground-owner","semantic_surface":"ordinary-cold-utc-site-radiation-preparation","risk_floor":"CRITICAL","reason_codes":["SCIENCE_CONTRACT_IMPACT"],"affected_packages":["openwepp-hillslope-orchestrator"],"test_targets":["openwepp-hillslope-orchestrator"],"covering_test_targets":["openwepp-hillslope-orchestrator"],"contracts":["SC-NATIVEGROUND-001"],"authority_suites":[],"assurance_watches":[],"gate_definition_ids":["hard-invariant-native-ground-runtime-v1"],"documentation_paths":["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]},
-    {"entry_id":"native-cold-radiation-preparation-parameters","matcher":{"kind":"exact_path","value":"crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs"},"owner":"openwepp-native-parameter-owner","semantic_surface":"ordinary-cold-utc-site-radiation-preparation","risk_floor":"CRITICAL","reason_codes":["SCIENCE_CONTRACT_IMPACT"],"affected_packages":["openwepp-hillslope-orchestrator"],"test_targets":["openwepp-hillslope-orchestrator"],"covering_test_targets":["openwepp-hillslope-orchestrator"],"contracts":["SC-NATIVEPARAM-001"],"authority_suites":[],"assurance_watches":[],"gate_definition_ids":["hard-invariant-native-ground-runtime-v1"],"documentation_paths":["docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"]}
+    {"entry_id":"native-cold-radiation-preparation-parameters","matcher":{"kind":"exact_path","value":"crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs"},"owner":"openwepp-native-parameter-owner","semantic_surface":"ordinary-cold-utc-site-radiation-preparation","risk_floor":"CRITICAL","reason_codes":["SCIENCE_CONTRACT_IMPACT"],"affected_packages":["openwepp-hillslope-orchestrator"],"test_targets":["openwepp-hillslope-orchestrator"],"covering_test_targets":["openwepp-hillslope-orchestrator"],"contracts":["SC-NATIVEPARAM-001"],"authority_suites":[],"assurance_watches":[],"gate_definition_ids":["hard-invariant-native-ground-runtime-v1"],"documentation_paths":["docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"]},
+    {
+      "entry_id": "native-watershed-hbp-parser-Cargo",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-input-contract/Cargo.toml" },
+      "owner": "openwepp-hbp-parser-owner", "semantic_surface": "native-watershed-hbp-parser", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-input-contract"],
+      "test_targets": ["openwepp-input-contract"], "covering_test_targets": ["openwepp-input-contract"],
+      "contracts": ["SC-INFILE-HBP-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-hbp-parser-hbp",
+      "matcher": { "kind": "path_prefix", "value": "crates/openwepp-input-contract/src/parsers/hbp/" },
+      "owner": "openwepp-hbp-parser-owner", "semantic_surface": "native-watershed-hbp-parser", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-input-contract"],
+      "test_targets": ["openwepp-input-contract"], "covering_test_targets": ["openwepp-input-contract"],
+      "contracts": ["SC-INFILE-HBP-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-erosion-erosion-adjustments",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_adjustments.rs" },
+      "owner": "openwepp-erosion-owner", "semantic_surface": "native-watershed-erosion", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-erosion-erosion-seed",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/erosion_seed.rs" },
+      "owner": "openwepp-erosion-owner", "semantic_surface": "native-watershed-erosion", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-erosion-erosion-hb01",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/tests/erosion_hb01.rs" },
+      "owner": "openwepp-erosion-owner", "semantic_surface": "native-watershed-erosion", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-erosion-cqr-laned-active-executor",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs" },
+      "owner": "openwepp-erosion-owner", "semantic_surface": "native-watershed-erosion", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-erosion-direct-runtime-erosion-adjustments",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_adjustments.rs" },
+      "owner": "openwepp-erosion-owner", "semantic_surface": "native-watershed-erosion", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-erosion-direct-runtime-erosion-seed",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_erosion_seed.rs" },
+      "owner": "openwepp-erosion-owner", "semantic_surface": "native-watershed-erosion", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-erosion-direct-runtime-wave1-continuity",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_wave1_continuity.rs" },
+      "owner": "openwepp-erosion-owner", "semantic_surface": "native-watershed-erosion", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"], "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-hbp-custody-02-output-and-climate-helpers",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs" },
+      "owner": "openwepp-hbp-custody-owner", "semantic_surface": "native-watershed-hbp-custody", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-INFILE-HBP-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-hbp-custody-supplied-native-runfile",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs" },
+      "owner": "openwepp-hbp-custody-owner", "semantic_surface": "native-watershed-hbp-custody", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-INFILE-HBP-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-hbp-custody-watershed-supervisor",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/watershed_supervisor.rs" },
+      "owner": "openwepp-hbp-custody-owner", "semantic_surface": "native-watershed-hbp-custody", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-INFILE-HBP-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-hbp-custody-openwepp-cli-watershed",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs" },
+      "owner": "openwepp-hbp-custody-owner", "semantic_surface": "native-watershed-hbp-custody", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-INFILE-HBP-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-hbp-custody-hb10-tests",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/bin/openwepp-cli-watershed/hb10_tests.rs" },
+      "owner": "openwepp-hbp-custody-owner", "semantic_surface": "native-watershed-hbp-custody", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-INFILE-HBP-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-wave1-supplied-native-runfile",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs" },
+      "owner": "openwepp-wave1-owner", "semantic_surface": "native-watershed-wave1", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-wave1-00-builders-and-authority",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs" },
+      "owner": "openwepp-wave1-owner", "semantic_surface": "native-watershed-wave1", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-SED-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SED-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-receiver-openwepp-cli-watershed",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs" },
+      "owner": "openwepp-receiver-owner", "semantic_surface": "native-watershed-receiver", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-receiver-watershed-supervisor",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/watershed_supervisor.rs" },
+      "owner": "openwepp-receiver-owner", "semantic_surface": "native-watershed-receiver", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-routing-lib",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-orchestrator/src/lib.rs" },
+      "owner": "openwepp-routing-owner", "semantic_surface": "native-watershed-routing", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-orchestrator"],
+      "test_targets": ["openwepp-watershed-orchestrator"], "covering_test_targets": ["openwepp-watershed-orchestrator"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-routing-mod",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-orchestrator/src/lib_mod/mod.rs" },
+      "owner": "openwepp-routing-owner", "semantic_surface": "native-watershed-routing", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-orchestrator"],
+      "test_targets": ["openwepp-watershed-orchestrator"], "covering_test_targets": ["openwepp-watershed-orchestrator"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-routing-network-frame",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-orchestrator/src/lib_mod/network_frame.rs" },
+      "owner": "openwepp-routing-owner", "semantic_surface": "native-watershed-routing", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-orchestrator"],
+      "test_targets": ["openwepp-watershed-orchestrator"], "covering_test_targets": ["openwepp-watershed-orchestrator"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-routing-direct-tests",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/direct_tests.rs" },
+      "owner": "openwepp-routing-owner", "semantic_surface": "native-watershed-routing", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-orchestrator"],
+      "test_targets": ["openwepp-watershed-orchestrator"], "covering_test_targets": ["openwepp-watershed-orchestrator"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-routing-hourly",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly.rs" },
+      "owner": "openwepp-routing-owner", "semantic_surface": "native-watershed-routing", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-orchestrator"],
+      "test_targets": ["openwepp-watershed-orchestrator"], "covering_test_targets": ["openwepp-watershed-orchestrator"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-routing-hourly-tests",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/hourly_tests.rs" },
+      "owner": "openwepp-routing-owner", "semantic_surface": "native-watershed-routing", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-orchestrator"],
+      "test_targets": ["openwepp-watershed-orchestrator"], "covering_test_targets": ["openwepp-watershed-orchestrator"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-routing-types",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-orchestrator/src/lib_mod/kernel/types.rs" },
+      "owner": "openwepp-routing-owner", "semantic_surface": "native-watershed-routing", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-orchestrator"],
+      "test_targets": ["openwepp-watershed-orchestrator"], "covering_test_targets": ["openwepp-watershed-orchestrator"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-loss-writers",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-output/src/writers.rs" },
+      "owner": "openwepp-loss-owner", "semantic_surface": "native-watershed-loss", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-output"],
+      "test_targets": ["openwepp-watershed-output"], "covering_test_targets": ["openwepp-watershed-output"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    }
   ]
 }

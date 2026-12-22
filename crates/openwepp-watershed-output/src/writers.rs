@@ -795,9 +795,9 @@ pub fn write_native_typed_publication_parquet_outputs(
         .collect::<BTreeSet<_>>();
     let ordered_years = expected_simulation_years.first() == Some(&1)
         && expected_simulation_years.last() == Some(&declared_last)
-        && expected_simulation_years.windows(2).all(|pair| {
-            matches!(pair[1].checked_sub(pair[0]), Some(0 | 1))
-        });
+        && expected_simulation_years
+            .windows(2)
+            .all(|pair| matches!(pair[1].checked_sub(pair[0]), Some(0 | 1)));
     if declared_simulation_years == 0 || expected_years != declared_years || !ordered_years {
         return Err(WatershedWriterError::NativeLossCoverage { detail: "authenticated simulation years must be positive, contiguous, and equal declared years".into() });
     }
@@ -3378,7 +3378,10 @@ mod tests {
             particle_diameter_m: [0.0001; 5],
         };
         for (declared, years) in [
-            (0, vec![1]), (2, vec![1]), (2, vec![2, 1]), (2, vec![1, 2, 1]),
+            (0, vec![1]),
+            (2, vec![1]),
+            (2, vec![2, 1]),
+            (2, vec![1, 2, 1]),
         ] {
             assert!(
                 write_native_typed_publication_parquet_outputs(

@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "git",
+    "-C",
+    "/tmp/openwepp-native-watershed-fresh-20261221",
+    "checkout",
+    "--detach",
+    "5b17e8990f23e2131f7551cd85106d989aa2bdbf"
+  ],
+  "exit": 0,
+  "utc": "2026-12-22T00:15:16.119288+00:00",
+  "scope": "Fresh local UNQUALIFIED candidate checkout; not production merge or reproduction",
+  "source_commit": "5b17e8990f23e2131f7551cd85106d989aa2bdbf",
+  "status": ""
+}

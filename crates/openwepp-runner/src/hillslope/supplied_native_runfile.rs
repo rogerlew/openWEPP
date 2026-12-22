@@ -3123,6 +3123,7 @@ thread_local! {
     static SOLVER_INVOCATIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static TEST_RECEIPT_FAILURE: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
     static REPLACE_VALIDATED_OUTPUT_BEFORE_FINAL_INSTALL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static REPLACE_VALIDATED_EXTERNAL_OUTPUT_BEFORE_FINAL_INSTALL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 #[cfg(test)]
 struct FailingReceiptWriter {
@@ -3204,17 +3205,27 @@ fn set_test_replace_validated_output_before_final_install(enabled: bool) {
     REPLACE_VALIDATED_OUTPUT_BEFORE_FINAL_INSTALL.with(|value| value.set(enabled));
 }
 #[cfg(test)]
+fn set_test_replace_validated_external_output_before_final_install(enabled: bool) {
+    REPLACE_VALIDATED_EXTERNAL_OUTPUT_BEFORE_FINAL_INSTALL.with(|value| value.set(enabled));
+}
+#[cfg(test)]
 fn test_replace_validated_output_before_final_install(
     outputs: &ValidatedPublicOutputsSnapshot,
 ) -> Result<(), HillslopeCliError> {
-    if !REPLACE_VALIDATED_OUTPUT_BEFORE_FINAL_INSTALL.with(std::cell::Cell::get) {
+    let external =
+        REPLACE_VALIDATED_EXTERNAL_OUTPUT_BEFORE_FINAL_INSTALL.with(std::cell::Cell::get);
+    if !external && !REPLACE_VALIDATED_OUTPUT_BEFORE_FINAL_INSTALL.with(std::cell::Cell::get) {
         return Ok(());
     }
-    let (path, _) = outputs
-        .files
-        .iter()
-        .next()
-        .ok_or_else(|| native("missing validated output for test replacement"))?;
+    let (path, _) = if external {
+        outputs.external_files.iter().find(|(path, _)| {
+            path.file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with("day-"))
+        })
+    } else {
+        outputs.files.iter().next()
+    }
+    .ok_or_else(|| native("missing validated output for test replacement"))?;
     let mut bytes = fs::read(path).map_err(|source| HillslopeCliError::Io {
         path: path.clone(),
         source,
@@ -3470,7 +3481,11 @@ fn execute_v4_connected(
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
         Err(_) => return Err(admission("supplied_native_v4.composite.final_retry")),
     };
-    if !capsule_present && resume.is_none() && watershed_wave1_lanes.is_some() {
+    // An authenticated explicit restart only proves the committed prefix.  It
+    // cannot authenticate a terminal candidate, marker, erosion object, or
+    // HBP without the terminal capsule, so orphan-terminal triage must happen
+    // before either fresh execution or restore.
+    if !capsule_present && watershed_wave1_lanes.is_some() {
         let final_day = input.lanes[0]
             .days
             .last()
@@ -3871,15 +3886,18 @@ fn execute_v4_connected(
                         "day-{}.json",
                         input.lanes[0].days[index].identity.day_interval_id
                     ));
+                    let erosion_digest = sha256_file_hex(&erosion)
+                        .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?;
                     if day.native_pair_sha256
                         != sha256_bytes_from_hex(&sha256_bytes_hex(&prior[index]))?
-                        || day.erosion_day_sha256
-                            != sha256_bytes_from_hex(&sha256_file_hex(&erosion).map_err(|_| {
-                                admission("supplied_native_v4.composite.final_retry")
-                            })?)?
+                        || day.erosion_day_sha256 != sha256_bytes_from_hex(&erosion_digest)?
                     {
                         return Err(admission("supplied_native_v4.composite.final_retry"));
                     }
+                    // The final manifest must use the exact erosion digest
+                    // that was compared to the authenticated HBP history;
+                    // never reread this path after admission.
+                    retain_validated_external_output(&mut outputs, erosion, erosion_digest);
                 }
                 match atomic_create_only(hbp_path, &candidate_bytes)
                     .map_err(|error| sink_commit_wire(error, "supplied_native_v4"))?
@@ -4082,16 +4100,22 @@ fn execute_v4_connected(
             if let Some(path) = config.native_hbp.as_ref() {
                 output_checksums.insert(
                     "native_hbp".into(),
-                    sha256_file_hex(path)
-                        .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?,
+                    outputs
+                        .external_files
+                        .get(path)
+                        .map(|output| output.digest.clone())
+                        .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?,
                 );
                 for day in &input.lanes[0].days {
                     let erosion =
                         erosion_dir.join(format!("day-{}.json", day.identity.day_interval_id));
                     output_checksums.insert(
                         format!("native_erosion_day_{}", day.identity.day_interval_id),
-                        sha256_file_hex(&erosion)
-                            .map_err(|_| admission("supplied_native_v4.composite.final_retry"))?,
+                        outputs
+                            .external_files
+                            .get(&erosion)
+                            .map(|output| output.digest.clone())
+                            .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?,
                     );
                 }
             }
@@ -4310,22 +4334,15 @@ fn execute_v4_connected(
                     .map_err(|_| admission("supplied_native_v4.composite.custody"))?;
                 validate_v4_connected_pair_wire(&pair, &input, index, &prior_pairs)?;
                 let erosion = erosion_dir.join(format!("day-{interval}.json"));
+                let erosion_digest = sha256_file_hex(&erosion)
+                    .map_err(|_| admission("supplied_native_v4.composite.erosion"))?;
                 if day.native_pair_sha256 != sha256_bytes_from_hex(&sha256_bytes_hex(&pair))?
-                    || day.erosion_day_sha256
-                        != sha256_bytes_from_hex(
-                            &sha256_file_hex(&erosion)
-                                .map_err(|_| admission("supplied_native_v4.composite.erosion"))?,
-                        )?
+                    || day.erosion_day_sha256 != sha256_bytes_from_hex(&erosion_digest)?
                 {
                     return Err(admission("supplied_native_v4.composite.custody"));
                 }
                 retain_validated_public_output(&mut outputs, pair_path, sha256_bytes_hex(&pair));
-                retain_validated_external_output(
-                    &mut outputs,
-                    erosion.clone(),
-                    sha256_file_hex(&erosion)
-                        .map_err(|_| admission("supplied_native_v4.composite.erosion"))?,
-                );
+                retain_validated_external_output(&mut outputs, erosion, erosion_digest);
                 prior_pairs.push(pair);
             }
             let committed_digest = sha256_bytes_from_hex(&checkpoint.committed_pair_sha256)?;
@@ -4805,7 +4822,13 @@ fn execute_v4_connected(
         }
         // Every nonfinal native midnight receives the same authenticated
         // composite transaction; explicit stop merely returns after it.
-        if day_index + 1 < input.lanes[0].days.len() {
+        // Ordinary uninterrupted V4 publication has no restart transaction.
+        // Wave1 retains its composite nonfinal custody; ordinary V4 remains
+        // limited to the authenticated first-midnight stop protocol until a
+        // separately-qualified K-day codec owns later-prefix custody.
+        if (watershed_wave1_lanes.is_some() && day_index + 1 < input.lanes[0].days.len())
+            || (stop_after_commit && day_index == 0)
+        {
             let pair_sha256 = sha256_bytes_hex(&bytes);
             let lanes = [0_usize, 1_usize]
                 .map(|lane| {
@@ -5251,10 +5274,11 @@ fn execute_v4_connected(
     if let Some(path) = native_hbp_path.as_ref() {
         output_checksums.insert(
             "native_hbp".into(),
-            sha256_file_hex(path).map_err(|source| HillslopeCliError::Io {
-                path: path.clone(),
-                source,
-            })?,
+            outputs
+                .external_files
+                .get(path)
+                .map(|output| output.digest.clone())
+                .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?,
         );
     }
     let erosion_dir = config
@@ -5266,7 +5290,11 @@ fn execute_v4_connected(
             let path = erosion_dir.join(format!("day-{}.json", day.identity.day_interval_id));
             output_checksums.insert(
                 format!("native_erosion_day_{}", day.identity.day_interval_id),
-                sha256_file_hex(&path).map_err(|source| HillslopeCliError::Io { path, source })?,
+                outputs
+                    .external_files
+                    .get(&path)
+                    .map(|output| output.digest.clone())
+                    .ok_or_else(|| admission("supplied_native_v4.composite.final_retry"))?,
             );
         }
     }
@@ -7778,6 +7806,7 @@ mod tests {
         TEST_RESTART_INTERRUPT_AFTER_SINK_LINK, TEST_RESTART_INTERRUPT_AFTER_SINK_STAGE,
         TEST_RESTART_INTERRUPT_AFTER_STAGE, TEST_RESTART_INTERRUPT_BEFORE_MARKER,
         replace_consumer_checkpoint_token, reset_test_solver_invocations, set_test_receipt_failure,
+        set_test_replace_validated_external_output_before_final_install,
         set_test_replace_validated_output_before_final_install, set_test_restart_interrupt,
         set_test_snapshot_mutation, test_solver_invocations,
     };
@@ -8166,6 +8195,114 @@ mod tests {
             &argv,
             HillslopeRuntimeSelectionPolicy::default(),
         )
+    }
+
+    fn prepared_native_wave1_stop(label: &str) -> (PathBuf, PathBuf, PathBuf) {
+        const INPUTS: &str = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261221-native-watershed-handoff-001/inputs"
+        );
+        let root = test_dir(label);
+        copy_fixture_tree(Path::new(INPUTS), &root);
+        let run = root.join("hbp-comparison");
+        fs::copy(run.join("case.run"), run.join("native.run.toml")).expect("runfile alias");
+        for name in ["H1.hbp", "H1.hbp.creation-utc"] {
+            let _ = fs::remove_file(run.join(name));
+        }
+        let daily = run.join("native-days/2026122101");
+        let _ = fs::remove_dir_all(&daily);
+        let manifest = root.join("output/final.json");
+        let mut argv = native_argv(&run);
+        argv.push("--supplied-native-stop-after-commit".into());
+        let stopped = execute_native_with_argv(&run, manifest.clone(), argv).expect("native stop");
+        let checkpoint = stopped
+            .optional_outputs
+            .into_iter()
+            .next()
+            .expect("checkpoint");
+        (run, manifest, checkpoint)
+    }
+
+    #[test]
+    fn supplied_v4_explicit_resume_rejects_capsule_absent_terminal_orphans_before_solver() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let (run, manifest, checkpoint) =
+                    prepared_native_wave1_stop("native-wave1-explicit-orphan");
+                let daily = run.join("native-days/2026122101");
+                let orphans = [
+                    daily.join("native-wave1-composite/final-native-hbp.stage"),
+                    daily.join("native-wave1-composite/final-native-capsule.marker.json"),
+                    daily.join("native-wave1-erosion/day-2.json"),
+                    run.join("H1.hbp"),
+                ];
+                let mut resume = native_argv(&run);
+                resume.extend([
+                    "--supplied-native-resume".into(),
+                    checkpoint.display().to_string(),
+                    "--supplied-native-checkpoint-sha256".into(),
+                    super::sha256_file_hex(&checkpoint).expect("checkpoint digest"),
+                ]);
+                for (index, orphan) in orphans.iter().enumerate() {
+                    fs::write(orphan, format!("foreign terminal {index}")).expect("orphan");
+                    reset_actual_solver_entry_counts();
+                    let error = execute_native_with_argv(&run, manifest.clone(), resume.clone())
+                        .expect_err("orphan terminal rejects");
+                    assert!(
+                        error
+                            .to_string()
+                            .contains("supplied_native_v4.composite.final_retry")
+                    );
+                    assert_no_actual_entries("explicit-resume orphan refusal");
+                    fs::remove_file(orphan).expect("remove orphan");
+                }
+            })
+            .expect("worker")
+            .join()
+            .expect("worker join");
+    }
+
+    #[test]
+    fn supplied_v4_completed_retry_rechecks_retained_erosion_digest_before_manifest() {
+        std::thread::Builder::new()
+            .stack_size(32 * 1024 * 1024)
+            .spawn(|| {
+                let (run, manifest, checkpoint) =
+                    prepared_native_wave1_stop("native-wave1-erosion-retry");
+                let mut resume = native_argv(&run);
+                resume.extend([
+                    "--supplied-native-resume".into(),
+                    checkpoint.display().to_string(),
+                    "--supplied-native-checkpoint-sha256".into(),
+                    super::sha256_file_hex(&checkpoint).expect("checkpoint digest"),
+                ]);
+                execute_native_with_argv(&run, manifest.clone(), resume.clone())
+                    .expect("authenticated explicit resume completes");
+                assert!(manifest.is_file(), "resume installs final manifest");
+                fs::remove_file(&manifest).expect("remove only final manifest");
+                let erosion = run.join("native-days/2026122101/native-wave1-erosion/day-1.json");
+                let original_erosion = fs::read(&erosion).expect("retained erosion");
+                reset_actual_solver_entry_counts();
+                set_test_replace_validated_external_output_before_final_install(true);
+                let error = execute_native(&run, manifest.clone())
+                    .expect_err("post-validation erosion replacement rejects");
+                set_test_replace_validated_external_output_before_final_install(false);
+                assert!(
+                    error
+                        .to_string()
+                        .contains("supplied_native_v4.completed_set")
+                );
+                assert_ne!(
+                    fs::read(&erosion).expect("mutated erosion"),
+                    original_erosion
+                );
+                assert_no_actual_entries("ordinary completed-set erosion retry");
+                assert!(!manifest.exists(), "rejected retry installs no manifest");
+            })
+            .expect("worker")
+            .join()
+            .expect("worker join");
     }
 
     #[test]

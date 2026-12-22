@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "/workdir/openWEPP-native-watershed-20261221/.venv/bin/python",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/r12-native-erosion-bridge-audit-v2.py",
+    "--native-days",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/output/hillslope-jobs/H1/native-days",
+    "--input",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/inputs/handoff-control/input.json",
+    "--slope-dir",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receiver-stable-08/reproduction-01/control/inputs/erosion-sources",
+    "--out",
+    "docs/work-packages/20261221-native-watershed-handoff-001/artifacts/receipt-recheck-01/control.json"
+  ],
+  "exit": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/r12-native-erosion-bridge-audit-v2.py\", line 164, in <module>\n    main()\n  File \"/workdir/openWEPP-native-watershed-20261221/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/r12-native-erosion-bridge-audit-v2.py\", line 152, in main\n    if down[\"inflow_sediment_kg_m\"] != up[\"exported_sediment_kg_m\"]:\n       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+}
