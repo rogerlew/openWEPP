@@ -4,6 +4,7 @@ use openwepp_runner::{
     BinaryRole, RunnerError, RunnerLaunchRequest, SidecarPolicy, launch_hillslope,
     lint_release_directory, write_release_sidecar_for_binary,
 };
+use openwepp_runner::{SuppliedNativeRestart, SuppliedNativeResume};
 
 fn main() {
     if let Err(error) = run() {
@@ -50,6 +51,7 @@ struct HillslopeCommandOptions {
     sidecar_policy: SidecarPolicy,
     legacy_sidecar_discovery: bool,
     manifest_path: Option<PathBuf>,
+    supplied_native_restart: SuppliedNativeRestart,
 }
 
 struct HillslopeParseState {
@@ -60,6 +62,9 @@ struct HillslopeParseState {
     sidecar_policy: SidecarPolicy,
     legacy_sidecar_discovery: bool,
     manifest_path: Option<PathBuf>,
+    supplied_native_stop_after_commit: bool,
+    supplied_native_resume: Option<PathBuf>,
+    supplied_native_checkpoint_sha256: Option<String>,
 }
 
 impl Default for HillslopeParseState {
@@ -72,6 +77,9 @@ impl Default for HillslopeParseState {
             sidecar_policy: SidecarPolicy::Compat,
             legacy_sidecar_discovery: false,
             manifest_path: None,
+            supplied_native_stop_after_commit: false,
+            supplied_native_resume: None,
+            supplied_native_checkpoint_sha256: None,
         }
     }
 }
@@ -123,6 +131,40 @@ fn parse_hillslope_args(args: &[String]) -> Result<HillslopeCommandOptions, Runn
                 )?));
             }
             "--legacy-sidecar-discovery" => state.legacy_sidecar_discovery = true,
+            "--supplied-native-stop-after-commit" => state.supplied_native_stop_after_commit = true,
+            "--supplied-native-resume" => {
+                let checkpoint_path = PathBuf::from(next_hillslope_value(
+                    args,
+                    &mut cursor,
+                    "--supplied-native-resume <path>",
+                )?);
+                if state
+                    .supplied_native_resume
+                    .replace(checkpoint_path)
+                    .is_some()
+                {
+                    return Err(missing_hillslope_argument(
+                        "--supplied-native-resume may be specified once",
+                    ));
+                }
+            }
+            "--supplied-native-checkpoint-sha256" => {
+                let checkpoint_sha256 = next_hillslope_value(
+                    args,
+                    &mut cursor,
+                    "--supplied-native-checkpoint-sha256 <sha256>",
+                )?
+                .to_string();
+                if state
+                    .supplied_native_checkpoint_sha256
+                    .replace(checkpoint_sha256)
+                    .is_some()
+                {
+                    return Err(missing_hillslope_argument(
+                        "--supplied-native-checkpoint-sha256 may be specified once",
+                    ));
+                }
+            }
             flag => {
                 return Err(missing_hillslope_argument(&format!(
                     "unrecognized argument {flag}"
@@ -156,6 +198,21 @@ fn next_hillslope_value<'a>(
 fn finalize_hillslope_options(
     state: HillslopeParseState,
 ) -> Result<HillslopeCommandOptions, RunnerError> {
+    let resume = match (
+        state.supplied_native_resume,
+        state.supplied_native_checkpoint_sha256,
+    ) {
+        (Some(checkpoint_path), Some(checkpoint_sha256)) => Some(SuppliedNativeResume {
+            checkpoint_path,
+            checkpoint_sha256,
+        }),
+        (None, None) => None,
+        _ => {
+            return Err(missing_hillslope_argument(
+                "--supplied-native-resume and --supplied-native-checkpoint-sha256 together",
+            ));
+        }
+    };
     Ok(HillslopeCommandOptions {
         hillslope_binary: state
             .hillslope_binary
@@ -172,6 +229,10 @@ fn finalize_hillslope_options(
         sidecar_policy: state.sidecar_policy,
         legacy_sidecar_discovery: state.legacy_sidecar_discovery,
         manifest_path: state.manifest_path,
+        supplied_native_restart: SuppliedNativeRestart {
+            stop_after_commit: state.supplied_native_stop_after_commit,
+            resume,
+        },
     })
 }
 
@@ -184,6 +245,7 @@ fn launch_hillslope_options(options: HillslopeCommandOptions) -> Result<(), Runn
         sidecar_policy: options.sidecar_policy,
         legacy_sidecar_discovery: options.legacy_sidecar_discovery,
         manifest_path: options.manifest_path,
+        supplied_native_restart: options.supplied_native_restart,
     })
 }
 
@@ -301,10 +363,10 @@ fn parse_binary_role(value: &str) -> Option<BinaryRole> {
     }
 }
 
+const HILLSLOPE_USAGE: &str = "open_wepp_runner run-hillslope --hillslope-binary <path> --run-dir <path> --run-file <path> --output-dir <path> [--policy compat] [--legacy-sidecar-discovery] [--manifest-path <path>] [--supplied-native-stop-after-commit] [--supplied-native-resume <path> --supplied-native-checkpoint-sha256 <sha256>]";
+
 fn print_help() {
-    println!(
-        "open_wepp_runner run-hillslope --hillslope-binary <path> --run-dir <path> --run-file <path> --output-dir <path> [--policy compat] [--legacy-sidecar-discovery] [--manifest-path <path>]"
-    );
+    println!("{HILLSLOPE_USAGE}");
     println!("open_wepp_runner release lint --release-dir <path>");
     println!(
         "open_wepp_runner release sidecar --binary <path> --role <watershed|hillslope|replay>"
@@ -399,6 +461,11 @@ mod tests {
             "--legacy-sidecar-discovery",
             "--manifest-path",
             "/tmp/out/manifest.json",
+            "--supplied-native-stop-after-commit",
+            "--supplied-native-resume",
+            "/tmp/out/day-1.restart.json",
+            "--supplied-native-checkpoint-sha256",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         ]))
         .expect("complete hillslope request");
         assert_eq!(options.hillslope_binary, PathBuf::from("/tmp/hill"));
@@ -411,6 +478,21 @@ mod tests {
             options.manifest_path,
             Some(PathBuf::from("/tmp/out/manifest.json"))
         );
+        assert!(options.supplied_native_restart.stop_after_commit);
+        assert_eq!(
+            options.supplied_native_restart.resume,
+            Some(SuppliedNativeResume {
+                checkpoint_path: PathBuf::from("/tmp/out/day-1.restart.json"),
+                checkpoint_sha256: "a".repeat(64),
+            })
+        );
+    }
+
+    #[test]
+    fn hillslope_usage_documents_forwarded_restart_controls() {
+        assert!(HILLSLOPE_USAGE.contains("--supplied-native-stop-after-commit"));
+        assert!(HILLSLOPE_USAGE.contains("--supplied-native-resume <path>"));
+        assert!(HILLSLOPE_USAGE.contains("--supplied-native-checkpoint-sha256 <sha256>"));
     }
 
     #[test]
@@ -441,6 +523,35 @@ mod tests {
                 .to_string(),
             "RUNNER-E-001 missing required argument unrecognized argument --unknown"
         );
+        for (argv, required) in [
+            (
+                args(&["--supplied-native-resume", "/tmp/checkpoint.json"]),
+                "--supplied-native-resume and --supplied-native-checkpoint-sha256 together",
+            ),
+            (
+                args(&[
+                    "--supplied-native-checkpoint-sha256",
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ]),
+                "--supplied-native-resume and --supplied-native-checkpoint-sha256 together",
+            ),
+            (
+                args(&[
+                    "--supplied-native-resume",
+                    "one.json",
+                    "--supplied-native-resume",
+                    "two.json",
+                ]),
+                "--supplied-native-resume may be specified once",
+            ),
+        ] {
+            assert_eq!(
+                parse_hillslope_args(&argv)
+                    .expect_err("malformed restart arguments")
+                    .to_string(),
+                format!("RUNNER-E-001 missing required argument {required}")
+            );
+        }
         for (argv, missing) in [
             (Vec::new(), "--hillslope-binary"),
             (args(&["--hillslope-binary", "/tmp/hill"]), "--run-dir"),
@@ -512,6 +623,11 @@ mod tests {
             "--legacy-sidecar-discovery",
             "--manifest-path",
             "/tmp/out/manifest.json",
+            "--supplied-native-stop-after-commit",
+            "--supplied-native-resume",
+            "/tmp/out/day-1.restart.json",
+            "--supplied-native-checkpoint-sha256",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         ]))
         .expect("launch consumer");
         let captured = fs::read_to_string(capture).expect("captured argv");
@@ -529,6 +645,11 @@ mod tests {
                 "--legacy-sidecar-discovery",
                 "--manifest-path",
                 "/tmp/out/manifest.json",
+                "--supplied-native-stop-after-commit",
+                "--supplied-native-resume",
+                "/tmp/out/day-1.restart.json",
+                "--supplied-native-checkpoint-sha256",
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             ]
         );
         fs::remove_dir_all(dir).expect("temp directory cleanup");

@@ -1,0 +1,43 @@
+{
+  "status": "execution only; scientific acceptance requires independent audit",
+  "argv": [
+    "/home/roger/.cache/openwepp/release-domain-20261223/protected-01/bin/openwepp-cli-hill",
+    "--run-dir",
+    "/home/roger/.cache/openwepp/release-domain-20261223/refreeze-v1-base819",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/home/roger/.cache/openwepp/release-domain-20261223/refreeze-v1-base819/output",
+    "--policy",
+    "compat"
+  ],
+  "cwd": "/home/roger/openWEPP-release-domain-20261223",
+  "inputs": {
+    "case.run": "0a0dc0fe106ffe33b785de82db66ae937f3c02d1ae387707667de2593a3b764c",
+    "input.json": "685663645a80f6441a2d3c3b5422ef0da32109d1d3d4eea24bb192b6814d6959"
+  },
+  "binary": "/home/roger/.cache/openwepp/release-domain-20261223/protected-01/bin/openwepp-cli-hill",
+  "binary_sha256_before": "c763b793376fd3710863336c0d9e51576bb5a7cf0b6177864874b0717cf4ede5",
+  "worker": null,
+  "worker_sha256_before": null,
+  "build_record": "/home/roger/.cache/openwepp/release-domain-20261223/protected-01/execution-record.json",
+  "build_record_sha256": "d812273671bba2d655690cbf2bc64b4da654494c2f9b591f9ae0684f5db5ebcb",
+  "driver_sha256": "a9f1d5845f24732b93bb6fdf613b712ebe3e6dbcebfdc02b09a25e945ae1260f",
+  "start_utc": "2026-12-23T22:10:20.936897+00:00",
+  "exit": 1,
+  "wall_seconds": 19.442255688947625,
+  "user_cpu_seconds": 19.418264,
+  "system_cpu_seconds": 0.002999,
+  "end_utc": "2026-12-23T22:10:40.379301+00:00",
+  "binary_sha256_after": "c763b793376fd3710863336c0d9e51576bb5a7cf0b6177864874b0717cf4ede5",
+  "worker_sha256_after": null,
+  "input_sha256_after": {
+    "case.run": "0a0dc0fe106ffe33b785de82db66ae937f3c02d1ae387707667de2593a3b764c",
+    "input.json": "685663645a80f6441a2d3c3b5422ef0da32109d1d3d4eea24bb192b6814d6959"
+  },
+  "public_output_sha256": {
+    "native-days/20240501/lane-000/day-1.json": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc",
+    "native-days/20240501/lane-000/day-1.manifest.json": "ff29080e114bd5fd14fbb39c8ed653b0776b7dad564da47bc6eb65563798d08e"
+  },
+  "execution_identity_unchanged": true
+}

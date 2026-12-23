@@ -1,0 +1,88 @@
+{
+  "binding": {
+    "common_node_clock_ordinal": 52,
+    "common_node_clock_start_epoch_s": 93600,
+    "day_index": 1,
+    "duration_s": 3600,
+    "interval_id": 27,
+    "start_epoch_s": 93600
+  },
+  "case_id": "ordinary-v2-refreeze-v1",
+  "derived_input": {
+    "path": "docs/work-packages/20261223-native-release-domain-qualification-001/inputs/refreeze-v1/input.json",
+    "sha256": "685663645a80f6441a2d3c3b5422ef0da32109d1d3d4eea24bb192b6814d6959"
+  },
+  "derived_provenance": {
+    "assumptions": [
+      "Not an observation or calibration input.",
+      "Original modeled V2 source is retained by SHA-256.",
+      "Only interval 27 temperature, longwave, and four shortwave components differ."
+    ],
+    "method": "source-bound modeled cooling perturbation v1",
+    "producer_id": "native-release-domain-qualification-001",
+    "source_uri": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-cli-r9/snow-uninterrupted/two-day-modeled-v2.json#days[1].requests[interval_id=27]"
+  },
+  "forcing_delta": {
+    "boundary_temperature_k": {
+      "from": 274.7,
+      "to": 269.0
+    },
+    "lw_down_w_m2": {
+      "from": 221.7,
+      "to": 200.0
+    },
+    "sw_diffuse_nir_w_m2": {
+      "from": 10.563415417794177,
+      "to": 0.0
+    },
+    "sw_diffuse_vis_w_m2": {
+      "from": 9.782596855197568,
+      "to": 0.0
+    },
+    "sw_direct_nir_w_m2": {
+      "from": 2.3040056535145697,
+      "to": 0.0
+    },
+    "sw_direct_vis_w_m2": {
+      "from": 0.3236670438703209,
+      "to": 0.0
+    }
+  },
+  "frozen_predicate": {
+    "failure_posture": "retain the first typed failure; do not retune this forcing after a result",
+    "requires": [
+      "common_node_v4 publication",
+      "positive common-node litter freeze",
+      "surviving snow ice after common-node integration",
+      "no fabricated snow receipt",
+      "existing per-ledger mass and energy closure limits"
+    ]
+  },
+  "original_day_forcing_source": {
+    "assumptions": [
+      "ASSUMED_FOR_EXECUTION; weather source remains distinct"
+    ],
+    "method": "all 24 authenticated May rows copied exactly; dry timing/phase prescribed separately",
+    "producer_id": "native-b-full-may-input-preparation-r1",
+    "source_uri": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt"
+  },
+  "original_request_provenance": {
+    "assumptions": [
+      "ASSUMED_FOR_EXECUTION; modeled plant-free cold continuation, not observation"
+    ],
+    "method": "ASSUMED_FOR_EXECUTION modeled cold continuation: validated May-1 forcing carried under regenerated May-2 UTC identities; not observed May-2 weather",
+    "producer_id": "native-b-full-may-input-preparation-r1",
+    "source_uri": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt:row:2"
+  },
+  "role": "source-bound modeled forcing probe; not observational evidence",
+  "source": {
+    "path": "docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-cli-r9/snow-uninterrupted/two-day-modeled-v2.json",
+    "sha256": "d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012"
+  },
+  "unchanged_forcing": {
+    "ground_snow_kg_m2": 0.0,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.002079919771728516,
+    "terminal_packet": false
+  }
+}

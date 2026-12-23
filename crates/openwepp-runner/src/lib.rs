@@ -20,6 +20,7 @@ pub use api::{
     HillslopeDefaultRuntimeActivation, HillslopeRunReport, HillslopeRunRequest,
     HillslopeRuntimeSelection, HillslopeRuntimeSelectionPolicy,
     HillslopeRuntimeSelectionResolution, ReleaseLintReport, RunnerLaunchRequest,
+    SuppliedNativeRestart, SuppliedNativeResume,
 };
 pub use constants::*;
 pub use errors::{

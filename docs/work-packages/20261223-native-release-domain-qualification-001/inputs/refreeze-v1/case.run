@@ -1,0 +1,9 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "ordinary-v2-refreeze-v1"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v2 = "input.json"
+
+[outputs]
+native_daily = "native-days"

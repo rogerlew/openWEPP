@@ -1,0 +1,51 @@
+[
+  {
+    "label": "dry-uninterrupted",
+    "argv": [
+      "/home/roger/.cache/openwepp/release-domain-20261223/protected-01/bin/open_wepp_runner",
+      "run-hillslope",
+      "--hillslope-binary",
+      "/home/roger/.cache/openwepp/release-domain-20261223/protected-01/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/release-domain-20261223/runner-pairs-01/dry-uninterrupted",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/release-domain-20261223/runner-pairs-01/dry-uninterrupted/output",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-23T22:09:36.670239+00:00",
+    "exit": 0,
+    "expected_exit": 0,
+    "wall_seconds": 0.5623131589964032,
+    "user_cpu_seconds": 0.491815,
+    "system_cpu_seconds": 0.039145999999999986,
+    "end_utc": "2026-12-23T22:09:37.232554+00:00"
+  },
+  {
+    "label": "dry-stop",
+    "argv": [
+      "/home/roger/.cache/openwepp/release-domain-20261223/protected-01/bin/open_wepp_runner",
+      "run-hillslope",
+      "--hillslope-binary",
+      "/home/roger/.cache/openwepp/release-domain-20261223/protected-01/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/release-domain-20261223/runner-pairs-01/dry-restart",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/release-domain-20261223/runner-pairs-01/dry-restart/output",
+      "--policy",
+      "compat",
+      "--supplied-native-stop-after-commit"
+    ],
+    "start_utc": "2026-12-23T22:09:37.233506+00:00",
+    "exit": 1,
+    "expected_exit": 0,
+    "wall_seconds": 0.0011550959898158908,
+    "user_cpu_seconds": 0.0008780000000000454,
+    "system_cpu_seconds": 0.0,
+    "end_utc": "2026-12-23T22:09:37.234661+00:00"
+  }
+]

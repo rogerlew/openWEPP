@@ -1,0 +1,9 @@
+{
+  "head": "819d90cea291a38659eff50022deb0d0ca3eed24",
+  "driver_sha256": "0cf61e520cd03d26b18796f107bf1752b3c57aa448f73a13e9cce2b09123dd42",
+  "build_record_sha256": "d812273671bba2d655690cbf2bc64b4da654494c2f9b591f9ae0684f5db5ebcb",
+  "binaries": {
+    "openwepp-cli-hill": "c763b793376fd3710863336c0d9e51576bb5a7cf0b6177864874b0717cf4ede5",
+    "open_wepp_runner": "2bfeb420ec626078dc3f5109daa27e9af9c86d275bbdc6daf3c1461aef1ca969"
+  }
+}

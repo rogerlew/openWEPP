@@ -3,13 +3,14 @@
 Status authority for new or resumed work is the named package record. This
 reset-era locator overrides older queue text in the historical catalog; it does
 not rewrite historical outcomes. Start with the
-[dependency delivery](20261221-dependency-release-001/package.md)
+[native release-domain qualification](20261223-native-release-domain-qualification-001/package.md)
 and [roadmap](../ROADMAP.md#functional-model-recovery). Dependency holds in older
-delivery rows describe their historical delivery; the first row gives the current
-dependency disposition.
+delivery rows describe their historical delivery; the dependency-clearance row
+gives the current dependency disposition.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
+| Native release domain | [execution record](20261223-native-release-domain-qualification-001/package.md) | ACTIVE under a new eight-active-hour ceiling. Qualify both runners and retained A–F obligations; worker restart and resolved-litter refreeze gaps exposed. Legacy Direct stays default; no release claim yet. |
 | Dependency clearance | [published delivery](20261221-dependency-release-001/package.md) | COMPLETE within eight hours. Nine findings resolved; owner waived only chrono RUSTSEC-2026-0543. Source b0e7cb817 published and independently remote-reproduced. Legacy Direct remains default. |
 | Native watershed handoff | [qualified delivery](20261221-native-watershed-handoff-001/package.md#production-merge-and-fresh-checkout) | COMPLETE under the renewed owner budget. Source 8984c3567 merged via 9c6351d9c and reproduced from a fresh checkout. The two-day liquid event reached the public outlet. Legacy defaults and ten dependency holds remain. |
 | Connected native hillslope | [qualified delivery](20261220-native-connected-hillslope-001/package.md) | COMPLETE within the commissioned eight-hour ceiling. Source f52da890e merged via e3aad2baf and reproduced from a fresh checkout. Dependency/default adoption holds remain open. |

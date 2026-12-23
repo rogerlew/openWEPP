@@ -3686,21 +3686,36 @@ phase-event ownership, unchanged closure, and frozen wet upper/connected arms.
 | `NATIVEGROUND-ORDINARY-DAYLIGHT-HANDOFF` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/radiation.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/fixed256.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solar_slab.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Revision 39 requires positive-SW per-clock custody and four explicit radiation operands; optical preparation and qualification remain HOLD. |
 | `NATIVEGROUND-COLD-CONTROL-V2` | Revisions 36–37 prescribed cold-control and custody authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-038, INV-NATIVEGROUND-039` | `dual-review-complete` | Exact endpoint/P chronology and independently reconstructable V2 only; static authority adopted; numerical/implementation qualification, full B and default remain open. |
 | `NATIVEGROUND-ORDINARY-PHASE-CONTINUATION` | Revision 40 warming-to-isothermal-drain/V3-sink authority | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-040` | `dual-review-complete` | Static authority adopted after dual review; production and numerical qualification remain required. |
-| `NATIVEGROUND-ORDINARY-UNRESOLVED-COMMON-NODE` | `crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs`; `crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs`; `crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-output/src/native_daily_sink.rs`; `crates/openwepp-runner/src/hillslope/supplied_native_publication.rs`; revisions45--49 | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-045, INV-NATIVEGROUND-046, INV-NATIVEGROUND-047, INV-NATIVEGROUND-048, INV-NATIVEGROUND-049, INV-SNOWENERGY-026` | `prospective-review-required` | Bounded common-node physics plus revision47 owner-epoch V4 accounting; implementation, trajectory, V4/restart and publication qualification remain HOLD. |
-| `NATIVEGROUND-ORDINARY-SUPPLIED-RESTART` | `direct_runtime/00_core_frames.rs`; `03_executor.rs`; supplied-native runner/publication | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-044, INV-NATIVEGROUND-049` | `prospective-review-required` | Verified committed-day restart; version2 binds retired V4 event metadata separately from current state, with secure next-nonfinal-day resume+stop chaining. No legacy/default promotion. |
+| `NATIVEGROUND-ORDINARY-UNRESOLVED-COMMON-NODE` | `crates/openwepp-hillslope-orchestrator/src/native_ground/common_node.rs`; `crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs`; `crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-output/src/native_daily_sink.rs`; `crates/openwepp-runner/src/hillslope/supplied_native_publication.rs`; revisions45--49 | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-045, INV-NATIVEGROUND-046, INV-NATIVEGROUND-047, INV-NATIVEGROUND-048, INV-NATIVEGROUND-049, INV-SNOWENERGY-026` | `dual-review-complete` | Bounded common-node physics and revision47 owner-epoch V4 accounting were implemented and qualified for the published 96-clock modeled bare-return cohort; see the evidence reconciliation below. General refreeze, wider-domain release and default promotion remain unqualified. |
+| `NATIVEGROUND-ORDINARY-SUPPLIED-RESTART` | `direct_runtime/00_core_frames.rs`; `03_executor.rs`; supplied-native runner/publication | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-044, INV-NATIVEGROUND-049` | `dual-review-complete` | Published bounded committed-day restart qualification includes version2 retired V4 event metadata, current state and next-nonfinal-day resume+stop chaining. See evidence reconciliation below; no legacy/default promotion. |
 
 ## Gap register and promotability labels
 
 Thin-snow optics/vapor-history/geometry outside the bounded revision-45
 ordinary `0<m<=1` common-node regime is `AUTHORITY_MISSING, NON_PROMOTABLE`.
-Revision 45's method is `IMPLEMENTATION_AND_QUALIFICATION_MISSING,
-NON_PROMOTABLE` until its finite-slab asset, trajectory, V4/restart and
-publication evidence are accepted.
-Full C3/ET, whole-OFE, calibration, release cost and activation are
-`IMPLEMENTATION_MISSING, NON_PROMOTABLE`.
-Revision 35 supplied-model admission and native sink are also
-`IMPLEMENTATION_MISSING, NON_PROMOTABLE`; native WAT/PASS/routing output is
-reserved to later authority.
+[DIRECT][Static evidence reconciliation, 2026-12-23] Revisions 45--49 are
+implemented and have bounded trajectory, V4 publication and restart
+qualification for the modeled 96-clock snow/bare-return cohort, recorded in
+[the snow delivery](../../../work-packages/20261218-native-snow-bare-return-001/package.md)
+on source `2814d1370`. This updates the former implementation-missing status;
+it does not extend physical support or qualify general refreeze, cold
+spatial two-volume remapping, wider forcing/cover, or default activation.
+Those unresolved release obligations remain `QUALIFICATION_MISSING,
+NON_PROMOTABLE` until separately satisfied.
+
+Revision 35 ordinary supplied-model admission and native sinks are implemented.
+Bounded annual-crop V3 and connected-liquid V4 delivery are recorded in the
+[vegetated](../../../work-packages/20261218-native-vegetated-hillslope-001/package.md)
+and [connected](../../../work-packages/20261220-native-connected-hillslope-001/package.md)
+packages. Bounded warm/zero-ice native PASS and watershed output are governed by
+SC-NATIVEPARAM-001 revision 28 and the
+[watershed delivery](../../../work-packages/20261221-native-watershed-handoff-001/package.md),
+not a general native WAT/PASS/routing admission. Unsupported snow/frozen
+watershed transport, C3 woody physiology, empirical calibration and default
+activation remain outside those qualified deliveries. Runtime is non-blocking
+for the owner-directed cutover; measured cost is not scalable deployment proof.
+This lifecycle reconciliation changes no equation, guard, numerical tolerance,
+receipt grammar, admitted physical domain or default selection.
 
 ## Historical binding exposure and change log
 

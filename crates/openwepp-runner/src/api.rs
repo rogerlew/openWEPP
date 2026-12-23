@@ -2,6 +2,23 @@ use std::path::PathBuf;
 
 use crate::policy::SidecarPolicy;
 
+/// A previously committed supplied-native checkpoint and its caller-provided
+/// digest. Authentication and state restoration remain owned by the
+/// hillslope CLI; the worker only preserves this typed argument pair.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SuppliedNativeResume {
+    pub checkpoint_path: PathBuf,
+    pub checkpoint_sha256: String,
+}
+
+/// Existing supplied-native restart controls that a supervised worker may
+/// forward to the hillslope CLI.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SuppliedNativeRestart {
+    pub stop_after_commit: bool,
+    pub resume: Option<SuppliedNativeResume>,
+}
+
 #[derive(Debug, Clone)]
 pub struct RunnerLaunchRequest {
     pub hillslope_binary: PathBuf,
@@ -11,6 +28,7 @@ pub struct RunnerLaunchRequest {
     pub sidecar_policy: SidecarPolicy,
     pub legacy_sidecar_discovery: bool,
     pub manifest_path: Option<PathBuf>,
+    pub supplied_native_restart: SuppliedNativeRestart,
 }
 
 #[derive(Debug, Clone)]

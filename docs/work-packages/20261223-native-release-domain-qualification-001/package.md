@@ -1,0 +1,449 @@
+# Native release domain qualification
+
+## Commissioned execution and source
+
+IN PROGRESS; no release or default-activation claim. Owner kickoff
+`/tmp/openwepp-release-domain-qualification.md` is incorporated here as the
+execution contract. Qualify the supported native domain across standalone CLI
+and supervised worker, through bounded corrections, two independent reviews,
+validation, publication to main and fresh remote reproduction. Legacy Direct
+remains default. Runtime is non-blocking for this cutover; report measured
+whole-run CPU/wall costs and evidence limits, without a performance campaign.
+
+Started 2026-12-23T21:57Z (initial brief/instruction reading included).
+Eight active hours maximum; overlapping delegation counts once in wall time,
+with delegated work separately recorded. Subtract only recorded pure waits.
+Reassess at 60 active minutes or two unsuccessful correction cycles. At four
+active hours without a functional milestone record feasibility, gaps and next
+action. Hard ceiling requires recoverable incomplete disposition, never relaxed
+acceptance, narrowed domain or renewed historical allowance.
+
+Fetched origin/main at 21:57Z: `819d90cea291a38659eff50022deb0d0ca3eed24`,
+unchanged from last published closure. Clean isolated detached checkout:
+`/home/roger/openWEPP-release-domain-20261223`. Initial worktree under /workdir
+failed during evidence hydration for lack of space and Git removed it; no
+existing worktree was changed. This checkout initially retains LFS pointers.
+Existing dirty `/workdir/openWEPP` is preserved. Isolated checkout creation,
+local commits and accepted publication to main are explicitly authorized;
+never force-push or discard unrelated work.
+
+## Scope, acceptance and checkpoints
+
+Original adoption A–F obligations remain binding, except default activation
+is expressly reserved for a successor. Authority: roadmap Functional model
+recovery 4 and Delivery order 4–5; original adoption Implementation and exit
+tests; canonical affected SC contracts and pinned legacy baseline
+`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`. Prior package evidence is reusable
+only after matching source, inputs, predicates and consumer coverage.
+
+1. Establish the obligation/evidence matrix before result-bearing runs.
+   Separate qualified prior coverage, missing evidence and demonstrated defects.
+   Recover refreeze, exact-boundary, wider forcing, cover, vegetation and
+   hydraulic obligations; singleton plant-free and two-day liquid watershed
+   evidence do not qualify the entire domain.
+2. Freeze data roles, scientific predicates and authentic case/comparison pairs.
+   Cover dry/rainy/frozen/snow-covered conditions; accumulation, persistence,
+   refreeze, melt and bare return; applicable zero/small-positive, area and
+   remapping boundaries; supported vegetation/management, prior stress driving
+   next-day growth, roots/soil water; connected OFE transfers; actual PASS
+   production/consumption and public watershed output. Require independent
+   water/energy and applicable material/outlet reconstruction, donor/receiver
+   ownership and public readback.
+3. Execute uninterrupted/fresh-process restart pairs, late failure and atomic
+   rollback/retry, malformed/stale/foreign/unsupported rejection, protected
+   controls and both runners. One planned authentic run per frozen case plus
+   declared comparison/restart/failure pairs; affected reproductions after
+   bounded corrections retain first failures. No result-bearing run yet.
+4. Reopen physics only for a demonstrated required gap. Preserve canonical
+   solver ownership, tolerances, typed guards, serialization and conservation.
+   No fixture/date selectors, surrogate math, fallback chains, new optics
+   research absent a demonstrated gap, C3 expansion or optimization campaign.
+5. Run selected current-source checks, independent correctness and QA/evidence
+   review, same-reviewer fix verification, terminal diff reconciliation.
+6. Only if acceptance passes, publish reviewed source and reproduce required
+   workflows from independent remote checkout with source/input/environment
+   custody and unchanged predicates. Bind evidence-only commits to qualified
+   source. Update roadmap and locator truthfully; activation remains separate.
+
+Intended edits initially: this record, package-local qualification inputs and
+scripts, active locator and roadmap. Production/tests/authority changes require
+a documented demonstrated gap and nearest instructions before edits; they are
+within the commissioned bounded correction scope, not pre-authorized scientific
+acceptance. All new science predicates must be frozen before measurements.
+
+Selected validation: focused affected contract/consumer tests before authentic
+runs; fmt, warnings-denied workspace Clippy, full doctests, dependency policy,
+A0 admission, applicable A1/A3, authority anti-evasion/auth11, assurance and
+placeholder checks; exact-head clean full-workspace correctness for release.
+Use tools/dev/develop and host-heavy admission. No TESTGATE/planner. Reuse the
+prior qualification command inventory as commands, never as new evidence.
+Immediate full regression applies to any critical production correction.
+
+Dependency policy: nine findings repaired; only chrono unmaintained advisory
+RUSTSEC-2026-0543 is owner-waived. Preserve exact exception. Principal revisits
+when a qualified maintained replacement appears or dependency graph changes.
+Verify current locked graph/policy without speculative migration or new waiver.
+
+## Evidence and execution ledger
+
+Durable source/record: checkout above. Required inputs, raw results, binaries and
+Nix pins will be retained in package evidence or named durable home execution
+storage; package executor owns retention until release/recovery obligations end.
+/tmp may hold regenerable build scratch, never sole required artifact custody.
+
+21:57–21:59Z: onboarding, fetch, isolated checkout and original obligation reading.
+No pure waits deducted; no scientific runs, production edits, commits or pushes.
+Delegation: domain_inventory (Luna explorer) extracts obligation/evidence paths;
+qualification_implementation (Terra implementer) investigates missing ordinary
+cases and current guards read-only. Neither can count as independent review.
+Two later independent reviewers will cover correctness and QA/evidence.
+
+Next action: finish evidence matrix and freeze concrete authentic cases before
+execution. Supported domain remains intended, not yet newly qualified.
+
+## Obligation-to-evidence matrix (initial, before measurements)
+
+All rows retain original adoption sections A–F and the kickoff. Prior PASS is
+bounded historical evidence, not current release acceptance. C3 and default
+activation are explicit exclusions; missing refreeze/cover evidence is not.
+
+| Obligation | Qualified prior evidence | Current gap / selected evidence |
+| --- | --- | --- |
+| Ordinary input/forcing A | Supplied V2 snow, V3 wheat, V4 connected without diagnostic selectors | Wider forcing and positive altered-source inputs; stale/foreign/units/radiation/chronology negatives; both CLI and worker |
+| Accumulation/persistence/melt/bare return B | Snow package qualified 96-clock modeled trajectory, independent two-arm water/energy reference | Reproduce protected trajectory; add supervised worker pair; no empirical calibration claim |
+| Refreeze B | Common-node finite projector and component freeze tests; general trajectory not qualified | New source-bound cooling-after-liquid ordinary case; independent litter-first phase/mass/energy proof; older unresolved prose must be reconciled against adopted NG45+ before claiming absence of implementation |
+| Zero/small-positive, cover, remapping B | Bounded suspension/exhaustion event vectors and unequal caloric laws | Map current component tests to ordinary consumer; full-cover/general remapping remain open until applicable support established; no new optics without demonstrated required gap |
+| Snow-covered hydraulics B | Snow coupled soil/litter and phase receipts in qualified trajectory | Audit actual nonzero transfer, ownership and independent operands; do not infer from snow storage alone |
+| Restart/rollback C | V4 snow checkpoints; V6 crop; connected and watershed restart/failure | Current CLI/worker uninterrupted/restart, late failure/retry, stale/corrupt/foreign/replay guards; extend to added positive cases |
+| Vegetation/management D | Limited/sufficient wheat, source-bound material reconstruction, prior-stress-to-day2 growth and root uptake | Current two-arm science reconstruction and worker comparison; retain C3 exclusion and distinguish unsupported snowy vegetation from established crop scope |
+| Connected OFEs E | Unequal 100/250 m² snow-free two-OFE pair; independent water/heat and 20 protected daily outputs | Current CLI/worker, upstream/isolated controls, connected restart and negative area/receiver checks |
+| PASS and public watershed F | Actual two-day liquid event/control, independent PASS/raw receipt/material/outlet reconstruction | Current supervisor, restart/failure/malformed/stale/foreign inventory, outlet/public readback. Code statically rejects snow/ice/frost; determine required broader scope and correction envelope without relabeling rejection as qualification |
+| Release checks | Dependency package current published full 3,226/42 skipped under one waiver | Current exact-head full workspace, strict lint/fmt/docs, authority/consumer/security, two independent reviews, remote reproduction |
+
+Prospective protected runs: the unchanged `verify-release.sh` workflow at
+`20261221-native-watershed-handoff-001/artifacts/` (event/control watershed,
+independent audits, restart, late-worker failure, receiver/inventory/parser
+negatives, connected CLI/worker, isolated controls, wheat limited/sufficient,
+dry/snow uninterrupted/restart and all 20 protected daily bytes). Retain its
+existing fixed scientific predicates, source-bound inputs and comparison
+exclusions. These modeled inputs are DIAGNOSTIC_ONLY for empirical purposes;
+independently implemented reconstruction validates deterministic conservation,
+not field calibration. Required fresh-remote reproduction repeats these pairs.
+Additional positive case input identities and predicates will be frozen below
+before running them. No blanket Cartesian combination is assumed to be supported,
+but every original obligation needs a supported outcome or honest open defect.
+
+Initial scientific operand map: water stores/fluxes tile kg m^-2, heat J m^-2;
+covered snow mass S/f uses actual dimensionless carried cover, never tile S.
+OFE totals use each declared area, with donor export and receiver input checked
+separately before cancellation. Connected control areas remain 100 and250 m².
+PASS volumes/outlet m³ and sediment mass retain the prior independent raw-field
+and public-Parquet readback protocol. Snow per-ledger closure remains1e-9 kg m^-2
+and1e-6 J m^-2 on specified supports; event refinement1e-6 s. No trajectory
+comparison may silently substitute these for its existing scale-aware predicate.
+
+22:01–22:04Z preparation: 83 test/reference LFS objects materialized (1.5 GB),
+pinned existing Python3.12 environment copied. Current locked feature graph
+and cargo-deny check retained at
+`/home/roger/.cache/openwepp/release-domain-20261223/{dependency-tree,dependency-policy}.log`.
+Ran cargo-deny PASS: advisories/bans/licenses/sources all OK with exact chrono
+exception unchanged. Release build of unchanged819d90cea is underway with
+caller-owned `/tmp/openwepp-release-domain-20261223-target`; build record/raw log
+are durable under `.../release-domain-20261223/build-01`. Compilation is not
+workflow execution. No pure waits deducted or historical budget resumed.
+
+Supplemental runner protocol frozen before execution: `artifacts/runner-pairs.py`
+will run the identical current-source protected dry, 96-clock snow and two wheat
+inputs through the actual supervised worker, then stop after day1 and resume
+in a fresh worker process. Four cases each have one uninterrupted run and a
+stop/resume/completed-replay sequence. Compare exactly two public daily JSONs
+and two day manifests per case to the current-source CLI outputs; require
+committed prefix preservation, no completed-replay mutation, actual final public
+manifest and unchanged inputs/binaries. Input bytes are copied from the already
+frozen protected run and recorded before execution. This supplies missing runner
+coverage only, not independent physical truth or new forcing qualification.
+Syntax compilation PASS; workflow NOT RUN yet.
+
+Environment pin: `release-domain-20261223`, toolchain
+`8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49`,
+GC-rooted at `/home/roger/.local/state/openwepp/nix/pins/release-domain-20261223`.
+Retain until package reproduction/recovery obligations end. Initial pin request
+for a historical HOME-only stage failed harmlessly; actual current staged
+identity was then pinned successfully. Release build-01 PASS (22:01:49–22:04:16Z,
+147s wall). Protected workflows are running against unchanged819d90cea.
+
+### Independent correctness review, initial (Static)
+
+Reviewer `/root/release_correctness` (Sol, independent of authors/design advisers)
+inspected base819d90cea and the initial matrix. Accepted findings:
+- HIGH: NG45–49 lifecycle/BEI/gap text still says implementation/V4/restart
+  missing despite published bounded96-clock evidence. Reconcile lifecycle only;
+  retain open refreeze/broader-domain obligations. Do not invent missing physics
+  from stale status. Pending correction and same-reviewer verification.
+- HIGH: distinguish current warm/zero-ice watershed PASS support from condition
+  coverage across both hillslope runners. Original F does not demand every
+  Cartesian watershed/snow combination. Snow/frozen PASS remains explicitly
+  unsupported, never a positive qualification from its rejection.
+- MEDIUM: bind V2 to lane0/plant-free/10 layers; V3 to parsed annual singleton
+  and externally supplied canopy (no caller-owned plant/root/LAI); V4 to exactly
+  two lanes, one0→1edge and matched biological weather/PMET chronology.
+  C3, snowy vegetation, arbitrary topology/unequal lane weather are unsupported.
+- MEDIUM: original B requires concrete one/two-volume remapping, zero/small-
+  positive, changing cover, unequal caloric laws, nonzero unallocated heat at
+  zero liquid and actual covered hydraulic transfer. Component mappings alone
+  cannot replace missing ordinary-consumer proof. Keep each open until proven.
+
+Reviewer confirmed current protected snow case has zero common-node freeze;
+later bare-litter freezing does not qualify surviving-snow refreeze. NG45
+already defines the required litter-first branch and the proposed269K/200Wm^-2/
+zeroSW forcing lies within its ordinary input domain. Changed forcing may alter
+the resolved prefix and must actually enter common node before its predicate
+can pass. Separate snow/litter owners and cut transfers must be audited, not
+only combined residual. Historical December8 *proposed* C3/1-10-19/branching
+matrix is superseded by later owner recovery/crop/C3-exclusion direction.
+
+### New refreeze case frozen before measurement
+
+`inputs/refreeze-v1/input.json` SHA256
+`685663645a80f6441a2d3c3b5422ef0da32109d1d3d4eea24bb192b6814d6959`
+is derived by `artifacts/prepare-refreeze-v1.py` from exact protected source
+`d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012`.
+Day2 interval27 alone changes boundary T to269K, LW to200Wm^-2 and all four
+SW groups tozero. Humidity/rain/geometry/receipt bindings remain unchanged.
+Request/day provenance declares the modeled non-observational perturbation and
+records original lineage and exact delta. No observed/calibrated claim.
+
+Prospective first run is one ordinary CLI invocation using exact build-01 bytes
+and this input. Require actual V4 common-node positive litter freezing with
+surviving snow, litter-liquid debit/ice credit and no snow fabrication; separate
+owner mass/heat and clock/soil joins use unchanged specified tolerances and
+scale-aware day predicates. A positive run then requires worker and fresh-
+process restart/failure pairs, independent reconstruction and review. First
+failure or failure to enter branch remains FAIL/UNESTABLISHED; no post-result
+retuning of this case to obtain PASS. Any new case needs a separately justified
+prospective protocol. Initial generator syntax error was corrected before input
+generation; no production/model execution occurred during that correction.
+
+22:09Z Ran: protected-01 completed PASS, including all retained workflow checks,
+31 materialized watershed input files, exact archived binary custody and unchanged
+source/build records. Event outlet remains0.23568598088577514m³; public control
+comparison passes. Raw results retained under durable execution root.
+
+Ran supplemental runner-pairs-01: dry uninterrupted worker PASS (0.5623s wall,
+0.4918s user CPU,0.0391s system CPU), matching all four CLI public daily files.
+The first required worker stop fails exit1 with
+`RUNNER-E-001 missing required argument unrecognized argument --supplied-native-stop-after-commit`.
+Raw argv, stderr and timings remain in `runner-pairs-01`; no later pairs ran.
+This is a demonstrated required consumer gap, not a scientific failure or
+permission to waive worker restart. Implementer now owns bounded forwarding of
+existing CLI stop/trusted-resume options through the supervised worker, typed
+validation and derived regression tests. No new restart format or physics.
+Applicable checks include worker argument/consumer tests, actual positive and
+negative restart workflow, critical full workspace regression and dual review.
+
+Next refreeze invocation uses immutable archived build-01 binaries at base819,
+not a claim against the concurrently corrected candidate. Exact committed base,
+build record and binary digests retain recoverable source custody. Refreeze
+input/predicate remain frozen above. Candidate will be rebuilt and requalified
+on its own exact source before release.
+
+Refreeze-v1 baseline diagnostic FAIL (22:10Z): immutable input/binary identity
+checks passed; ordinary CLI exited1 after19.4423s wall,19.4183s user CPU,
+0.0030s system CPU, with `NG-E-003 resolved litter phase` on day2. No positive
+refreeze qualification follows. Preserve raw started/result/stderr/output under
+`.../refreeze-v1-base819`. The forcing is not retuned. Investigate the existing
+resolved-litter phase boundary after the worker correction.
+
+Protocol disclosure: the initial independent review's request for exact
+field-level reconstruction formulas arrived after dispatch. This first run is
+retained as diagnostic/nonqualifying rather than retroactively labeled a full
+science experiment. Before unchanged-input candidate qualification, freeze the
+complete resolved-owner → joint-owner → bare-owner formulas and independent
+transfer signs. NG47 owns joint.H once in the common epoch; inventing separate
+litter/snow heat there is prohibited. Cold spatial two-volume remapping is a
+separate obligation and must retain its own distinct-volume balances.
+
+Lifecycle correction intent: update only stale NG45–49/ordinary-supplied gap and
+BEI readiness prose against already published bounded snow/V3/V4 delivery;
+retain unsupported general refreeze, cover/remapping breadth, C3 and activation
+holds. No physical equation, tolerance, domain, solver, state or binding-surface
+change. Selected checks: A0 admission, strict binding exposure, scoped units,
+contract-derived lifecycle checks, dual static review and terminal diff.
+
+### Frozen refreeze reconstruction for unchanged-input candidate reproduction
+
+This protocol is frozen before any corrected-candidate run. The first baseline
+failure remains nonqualifying. It applies NG47 owner epochs exactly; it does not
+impose separate snow/litter energy owners inside a joint epoch. Each raw V4
+`cold_snow.clocks[*].common_node` is denoted C; input requests and identity must
+match the frozen JSON. Every scalar is finite; each mass nonnegative and every
+array has the canonical cardinality. No serialized residual is an oracle input.
+
+- Resolved prefix: use C.pre.snow and C.contact_snow for snow stores and
+  C.prefix_snow gross fluxes. Snow mass residual is
+  `contact.mass-pre.mass-frost+sublimation`; snow energy residual is
+  `contact.H-pre.H-sw-lw-sensible_in-contact_in-vapor_in+vapor_out`.
+  Independently use C.prefix_ground pre/post litter and soil stores and raw
+  ground ledger/paired contact/face operands for litter and each soil balance.
+  Require snow contact_in equals litter snow_contact_out with opposite owner
+  signs; each internal face debit/credit pair cancels only after independent
+  operand and adjacent-owner checks.
+- Zero-duration projection: P=C.contact_projection. Projected snow mass equals
+  contact.mass-P.snow_to_litter_melt; projected litter total equals prefix litter
+  total+P.snow_to_litter_melt. Projected liquid equals prefix liquid+melt-freeze;
+  projected ice equals prefix ice+freeze. Require nonnegative donor-funded
+  melt/freeze, no snow mass credit from litter freezing, unchanged soil and
+  `P.meltwater_enthalpy_to_litter =333600*P.snow_to_litter_melt` Jm^-2.
+  Snow projected heat is contact.H+P.litter_to_snow_heat-P.meltwater_enthalpy;
+  litter projected heat is prefix litter.H-P.litter_to_snow_heat+P.meltwater_enthalpy.
+  Merge these into C.event.enthalpy_j_m2 exactly once; projected material labels
+  equal C.event. The merge occurs at C.prefix_elapsed_s and adds no elapsed time.
+- Joint material: G=C.integrals, e=C.event, p=C.post. Independently reconstruct
+  `p.S-e.S-G.snow_ice_vapor_in+G.snow_ice_vapor_out+G.melt=0`;
+  `p.W-e.W-G.litter_liquid_vapor_in+G.litter_liquid_vapor_out-G.melt+G.freeze=0`;
+  `p.I-e.I-G.litter_ice_vapor_in+G.litter_ice_vapor_out-G.freeze=0`;
+  `B=W+I`. Positive refreeze requires G.freeze>0 and p.I>0 with p.S>0 on at least
+  one actual common-node clock. Snow history may receive only canonical external
+  snow/condensation inputs; internal litter freeze cannot create snow/history.
+  G.drainage equals G.melt as the snow-to-litter internal transfer; it is not
+  a second external litter export or another energy debit.
+- Joint energy: reconstruct exactly NG47
+  `p.H-e.H-G.snow_SW-G.snow_LW-G.litter_SW-G.litter_LW-G.sensible+
+  G.soil_top_debit-G.ice_vapor_in_H+G.ice_vapor_out_H-
+  G.liquid_vapor_in_H+G.liquid_vapor_out_H-G.litter_ice_vapor_in_H+
+  G.litter_ice_vapor_out_H=0`. Require sensible equals its snow+litter gross
+  components. Count joint.H once. No melt/freeze/contact/latent correction term.
+  Reconstruct every soil layer with actual incoming/outgoing faces and material
+  receipts; verify top-face donor/receiver equality separately.
+- Retirement occurs only at exact S=0, with material/soil unchanged and
+  `common_ground.post_state.litter.H=p.H`. Its time is prefix+common elapsed;
+  bare_remainder starts from this exact state and uses ordinary litter/soil
+  equations. Surviving snow forbids bare remainder. Prefix+common+bare durations
+  equal the clock duration; endpoint receipt is applied once at its right end.
+- Across clocks/days, match authoritative end/start stores, cover/history,
+  receipt identities and chronology. Recompute day and whole-run balances from
+  initial/final stores and original gross external terms, never sums of reported
+  residuals. Separate owner balances pass before system aggregation.
+
+Limits: per-segment mass1e-9kgm^-2, energy1e-6Jm^-2, elapsed/event1e-6s on the
+canonical supports; existing scale-aware daily/trajectory rules remain unchanged.
+The audit must challenge dropped/duplicated transfer, swapped donor/receiver,
+wrong covered/tile area, frozen-water credited to snow, and common latent heat
+counted externally. Cold spatial two-volume remapping remains a separate B row:
+this joint-material audit cannot substitute for its two spatial energy balances.
+
+Additional correctness finding (Static,22:14Z): current V4 publication requires
+merge then retirement within each common-node clock; NG47 explicitly admits no
+joint owner surviving a clock/day. The proposed positive `post.S>0` serialized
+predicate is therefore incompatible with current V4, independently of the actual
+resolved-litter-phase failure. It remains an invalid qualification protocol,
+not a relaxed PASS. Original raw first failures are copied under
+`artifacts/baseline-failures/`; full output remains durable externally. Resolve
+required refreeze observation/persistence scope under canonical authority before
+any claimed positive reproduction. Worker option forwarding is independent of
+this issue and changes no V4 grammar. No wider physical support is inferred from
+NG45's internal finite projector or from stale lifecycle wording.
+
+22:15–22:17Z scientific reassessment (Static; named adviser
+`/root/refreeze_science`, independent of acceptance reviewers): ordinary resolved
+litter freezing is intentionally excluded by NG40 and lacks phase-aware vapor
+and report custody. Removing the guard alone is prohibited. A bounded extension
+must be contract-first and reuse canonical phase inverse/controller while adding
+required owner/material evidence. NG47's same-clock joint retirement is binding;
+a positive in-clock freeze observation must not be confused with unsupported
+joint persistence. Detailed direction is pending; no kernel edits authorized
+from an incomplete advisor report.
+
+Cold spatial two-volume coverage is a demonstrated mandatory gap: ordinary
+snow density100kgm^-3 and the0.25m active cut imply upper covered mass25kgm^-2;
+a retained lower volume of at least1kgm^-2 needs total>=26kgm^-2. Current ordinary
+response support ends at11kgm^-2 and GenericCold rejects any lower volume.
+The historical density25 isothermal0.125kgm^-2 example has zero individual heat
+and cannot supply cold distinct-volume radiation/enthalpy proof. This remains
+an open original-B obligation, not a new exclusion or a reason to claim PASS
+for a smaller domain. Full release feasibility within eight hours is currently
+unestablished; continue bounded worker correction and authority-backed science
+assessment without relaxing acceptance.
+
+### Principal science decision, 22:18Z
+
+Adopt the named adviser's bounded receiver-phase design direction for a
+contract-first draft, not production activation or a success forecast. The first
+ordinary case exposes an intentional NG40 composition exclusion: the existing
+inverse computes phase, then resolved code rejects ice and retains liquid-only
+vapor/report operands. Preserve original input and failure; a guard deletion is
+not a correction.
+
+Next design checkpoint (within the same allowance, first overall reassessment
+still22:57Z): draft actual resolved litter M/W/I/H/T, both directional liquid/ice
+vapor mass and donor enthalpy, donor/capacity bounds and accepted gross melt/freeze.
+Use existing caloric/constitutive laws and one canonical RK4. Localize H_l=0 and
+H_l−Lf*M_l=0 from immutable prefixes, with snow phase/suspension/clock competition
+and exact-end/tie handling defined before code. Do not apply NG46's snow-free
+Euler certificate as an unproved RK4 license. Carry every newly nonzero operand
+through typed receipts/publication; liquid-only aliases cannot hide ice vapor.
+Derived red vectors must include forward/reverse phase, vapor directions/donor
+exhaustion, signed contact, interior/exact/tied boundaries, suspension competition,
+capacity/soil rejection, independent owner closure and late rollback.
+
+Supersede the impossible serialized post.S>0 *proposal* for a documented
+contract contradiction, never to turn the failed run green. Original refreeze
+acceptance still requires positive accepted common-epoch freezing while snow is
+present, donor-funded liquid debit/ice credit, no fabricated snow/history and
+actual signed reverse-transfer evidence. A time-local accepted-state/operand
+witness or independently refined trajectory must distinguish refreezing from
+subsequent melt/vapor; aggregate endpoint ice is insufficient. Retain NG47
+resolved→projection→joint→retirement owner balances and all original limits.
+If unchanged forcing leaves snow at a clock end, existing V4 cannot publish;
+new live-owner lifetime/state/versioned-restart authority would be required.
+Do not install historical NG49 retired metadata as current state or force
+premature melt/retirement. That additional decision is not yet adopted.
+
+Cold2volume remains mandatory. Existing response-domain gap requires upper/lower
+radiative receivers, separate temperatures/conduction, conservative enthalpy and
+mass across the0.25m cut, exact lower-volume threshold/remap and ordinary custody.
+Unequal temperatures must expose erased gradients. Feasibility of deriving the
+needed response from retained transport primitives is unestablished; historical
+zero-H plateau evidence cannot substitute. Whole release remains HOLD.
+
+Assignments: implementer finishes worker forwarding/focused checks, then drafts
+receiver-phase authority without mutating the frozen worker qualification cut.
+Original correctness reviewer verified lifecycle-only H1 fixed. Independent QA
+`/root/release_qa` now reviews worker/security/evidence and will verify its fixes.
+Science adviser wrote no source and cannot serve as either independent reviewer.
+No pure waits deducted so far; overlapping reading/design/review charged once.
+
+### Worker correction checkpoint, 22:20Z
+
+Implementation: five runner files add typed stop/resume forwarding, enforce the
+existing paired path/digest argument structure, pass digest/trust/replay decisions
+to the canonical hillslope child, and keep watershed-supervisor default options
+empty. No kernel, state format, solver or default selection changed. Public
+usage now documents the flags; original QA verified its accepted MEDIUM finding
+fixed. Actual baseline unknown-flag rejection is retained. The initial focused
+red was observed but its raw command transcript was not separately retained;
+that evidence limit does not erase the retained real-workflow failure.
+
+Ran focused5 runner-bin tests,2 library argv tests, fmt and diff checks PASS.
+Raw logs: `.../worker-forwarding-01/focused-green-usage-03.log`,
+`launch-green-02.log`, `fmt-green-02.log`. Earlier launch-green.log is an
+assertion-index failure, not PASS; original target placement was corrected to
+`tools/dev/develop env CARGO_TARGET_DIR=...`. No full/candidate workflow result
+yet. Both reviewers remain HOLD pending execution and original science gaps.
+QA's original report was moved byte-for-byte from its accidentally chosen
+`reviews/qa.md` to assigned `artifacts/reviews/qa.md` before source freeze.
+
+Before corrected runner measurements, supplemental pairs now also try an invalid
+checkpoint digest after each stop, require canonical child CLIHILL-E-020 refusal
+and unchanged stopped files, then perform the single valid resume. Original
+failing helper bytes are retained in baseline-failures/runner-pairs-01. This
+extends negative coverage, not acceptance relaxation.
+
+Freeze this worker increment as a local clean commit; run immediate critical
+full correctness and fixed selected checks through artifacts/qualify.sh, then
+actual protected/current-source workflows and runner pairs. No claim of overall
+release qualification: refreeze/cold2volume remain open and publication is
+conditional on complete acceptance. Sole author may draft untracked science
+proposals only during the source freeze; production and tracked evidence stay
+immutable. Required retained binaries remain in protected-01/bin, owned by this
+package until baseline/candidate comparison and recovery obligations end.

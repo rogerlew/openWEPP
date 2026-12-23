@@ -74,7 +74,8 @@ adoption and release.
    tests; independent remote reproduction yields identical executables, all 20
    protected daily files and the unchanged outlet response. Legacy Direct remains
    the default; release qualification and activation remain separate.
-4. Qualify the supported release domain across both runners. Retain
+4. Qualify the supported release domain across both runners in the active
+   [release-domain package](work-packages/20261223-native-release-domain-qualification-001/package.md). Retain
    refreeze, exact-boundary, wider forcing and cover obligations where
    applicable. Reopen physics only for a demonstrated gap. Require independent
    release validation before switching the proven domain. Retain the

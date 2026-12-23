@@ -15,7 +15,7 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use toml::Value;
 
-use crate::api::RunnerLaunchRequest;
+use crate::api::{RunnerLaunchRequest, SuppliedNativeRestart};
 use crate::constants::HILLSLOPE_RUNFILE_SCHEMA_ID;
 use crate::launch::build_hillslope_argv;
 use crate::policy::SidecarPolicy;
@@ -420,6 +420,7 @@ impl HillslopeJob {
             sidecar_policy,
             legacy_sidecar_discovery,
             manifest_path: Some(self.expected_manifest_file.clone()),
+            supplied_native_restart: SuppliedNativeRestart::default(),
         };
         let argv = build_hillslope_argv(&request);
 
