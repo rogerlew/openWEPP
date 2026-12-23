@@ -1,0 +1,98 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/owdep-old54-be9d8ef57301
+  scratch: /tmp/openwepp-roger-owdep-old54-be9d8ef57301
+  cache:   /workdir/.cache/openwepp
+    Updating crates.io index
+     Locking 104 packages to latest compatible versions
+      Adding arrow-array v54.3.1 (available: v60.2.0)
+      Adding arrow-ipc v54.3.1 (available: v60.2.0)
+      Adding arrow-schema v54.3.1 (available: v60.2.0)
+      Adding parquet v54.3.1 (available: v60.2.0)
+ Downloading crates ...
+  Downloaded find-msvc-tools v0.1.18
+  Downloaded autocfg v1.5.2
+  Downloaded jobserver v0.1.36
+  Downloaded pkg-config v0.3.34
+  Downloaded twox-hash v2.1.5
+  Downloaded lz4_flex v0.11.7
+  Downloaded cc v1.15.0
+  Downloaded libc v0.2.192
+   Compiling autocfg v1.5.2
+   Compiling libm v0.2.16
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.192
+   Compiling zerocopy v0.8.66
+   Compiling shlex v2.0.1
+   Compiling getrandom v0.4.4
+   Compiling num-traits v0.2.19
+   Compiling find-msvc-tools v0.1.18
+   Compiling version_check v0.9.5
+   Compiling lexical-util v1.0.7
+   Compiling bytes v1.12.2
+   Compiling pkg-config v0.3.34
+   Compiling ahash v0.8.17
+   Compiling semver v1.0.28
+   Compiling iana-time-zone v0.1.65
+   Compiling arrow-schema v54.3.1
+   Compiling syn v2.0.119
+   Compiling once_cell v1.21.4
+   Compiling jobserver v0.1.36
+   Compiling rustc_version v0.4.1
+   Compiling hashbrown v0.15.5
+   Compiling cc v1.15.0
+   Compiling lexical-parse-integer v1.0.6
+   Compiling lexical-write-integer v1.0.6
+   Compiling crc32fast v1.5.6
+   Compiling flatbuffers v24.12.23
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling chrono v0.4.46
+   Compiling alloc-no-stdlib v2.0.4
+   Compiling num-bigint v0.4.8
+   Compiling num-iter v0.1.46
+   Compiling zstd-safe v7.4.2
+   Compiling alloc-stdlib v0.2.4
+   Compiling lexical-write-float v1.0.6
+   Compiling lexical-parse-float v1.0.6
+   Compiling snap v1.1.2
+   Compiling bitflags v1.3.2
+   Compiling adler2 v2.0.1
+   Compiling simd-adler32 v0.3.10
+   Compiling paste v1.0.15
+   Compiling lexical-core v1.0.6
+   Compiling miniz_oxide v0.9.1
+   Compiling brotli-decompressor v4.0.3
+   Compiling atoi v2.0.0
+   Compiling ordered-float v2.10.1
+   Compiling base64 v0.22.1
+   Compiling ryu v1.0.23
+   Compiling twox-hash v2.1.5
+   Compiling byteorder v1.5.1
+   Compiling integer-encoding v3.0.4
+   Compiling static_assertions v1.1.0
+   Compiling twox-hash v1.6.3
+   Compiling lz4_flex v0.11.7
+   Compiling thrift v0.17.0
+   Compiling zstd-sys v2.2.1+zstd.1.6.0
+   Compiling flate2 v1.1.11
+   Compiling num-rational v0.4.2
+   Compiling brotli v7.0.0
+   Compiling num v0.4.3
+   Compiling seq-macro v0.3.6
+   Compiling simdutf8 v0.1.5
+   Compiling zerocopy-derive v0.8.66
+   Compiling zstd v0.13.6
+   Compiling half v2.7.1
+   Compiling arrow-buffer v54.3.1
+   Compiling arrow-data v54.3.1
+   Compiling arrow-array v54.3.1
+   Compiling arrow-select v54.3.1
+   Compiling arrow-ipc v54.3.1
+   Compiling arrow-cast v54.3.1
+   Compiling parquet v54.3.1
+   Compiling owdep-old54-fixture-generator v0.1.0 (/tmp/owdep-old54)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.54s
+     Running `/tmp/owdep-old54-target/debug/owdep-old54-fixture-generator`

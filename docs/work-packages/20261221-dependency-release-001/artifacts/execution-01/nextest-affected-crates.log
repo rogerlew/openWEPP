@@ -1,0 +1,311 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+   Compiling serde v1.0.228
+   Compiling num-traits v0.2.19
+   Compiling flate2 v1.1.9
+   Compiling zerocopy v0.8.48
+   Compiling twox-hash v2.1.2
+   Compiling yaml_serde v0.10.7
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling openwepp-meteorology v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-meteorology)
+   Compiling num-integer v0.1.46
+   Compiling chrono v0.4.44
+   Compiling num-complex v0.4.6
+   Compiling toml_edit v0.22.27
+   Compiling num-bigint v0.5.1
+   Compiling openwepp-management-schema v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-management-schema)
+   Compiling openwepp-assurance v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-assurance)
+   Compiling toml v0.8.23
+   Compiling half v2.7.1
+   Compiling ahash v0.8.12
+   Compiling arrow-buffer v59.3.3
+   Compiling openwepp-input-contract v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-input-contract)
+   Compiling arrow-data v59.3.3
+   Compiling arrow-array v59.3.3
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-landuse-migrate v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-landuse-migrate)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-orchestrator)
+   Compiling arrow-select v59.3.3
+   Compiling arrow-ipc v59.3.3
+   Compiling parquet v59.3.3
+   Compiling openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 28.13s
+────────────
+ Nextest run ID 818ea65b-9339-4112-b531-f2e65410a2de with nextest profile: default
+    Starting 124 tests across 8 binaries
+        FAIL [   0.108s] ( 33/124) openwepp-assurance cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+  stdout ───
+
+    running 1 test
+    test cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths' (2496119) panicked at crates/openwepp-assurance/src/cli.rs:1413:14:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 7 tests still running
+        FAIL [   0.111s] ( 34/124) openwepp-assurance v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+  stdout ───
+
+    running 1 test
+    test v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing ... FAILED
+
+    failures:
+
+    failures:
+        v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing' (2496130) panicked at crates/openwepp-assurance/src/v2/assembly.rs:2065:60:
+    copy exact v2 fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.114s] ( 35/124) openwepp-assurance cli::tests::amendment_recovery_command_reaches_typed_backend
+  stdout ───
+
+    running 1 test
+    test cli::tests::amendment_recovery_command_reaches_typed_backend ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::amendment_recovery_command_reaches_typed_backend
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'cli::tests::amendment_recovery_command_reaches_typed_backend' (2496118) panicked at crates/openwepp-assurance/src/cli.rs:1271:18:
+    calculate implementation rebind: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.106s] ( 37/124) openwepp-assurance v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state' (2496169) panicked at crates/openwepp-assurance/src/v2/transaction.rs:742:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.105s] ( 38/124) openwepp-assurance v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::every_precommit_fault_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::every_precommit_fault_preserves_the_active_generation' (2496171) panicked at crates/openwepp-assurance/src/v2/transaction.rs:690:69:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.106s] ( 39/124) openwepp-assurance v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members' (2496168) panicked at crates/openwepp-assurance/src/v2/transaction.rs:771:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.134s] ( 40/124) openwepp-assurance v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation' (2496170) panicked at crates/openwepp-assurance/src/v2/transaction.rs:710:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.157s] 40/124 tests run: 33 passed, 7 failed, 0 skipped
+        FAIL [   0.108s] ( 33/124) openwepp-assurance cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+  stdout ───
+
+    running 1 test
+    test cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths' (2496119) panicked at crates/openwepp-assurance/src/cli.rs:1413:14:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.111s] ( 34/124) openwepp-assurance v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+  stdout ───
+
+    running 1 test
+    test v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing ... FAILED
+
+    failures:
+
+    failures:
+        v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing' (2496130) panicked at crates/openwepp-assurance/src/v2/assembly.rs:2065:60:
+    copy exact v2 fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.114s] ( 35/124) openwepp-assurance cli::tests::amendment_recovery_command_reaches_typed_backend
+  stdout ───
+
+    running 1 test
+    test cli::tests::amendment_recovery_command_reaches_typed_backend ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::amendment_recovery_command_reaches_typed_backend
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'cli::tests::amendment_recovery_command_reaches_typed_backend' (2496118) panicked at crates/openwepp-assurance/src/cli.rs:1271:18:
+    calculate implementation rebind: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.106s] ( 37/124) openwepp-assurance v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state' (2496169) panicked at crates/openwepp-assurance/src/v2/transaction.rs:742:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.105s] ( 38/124) openwepp-assurance v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::every_precommit_fault_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::every_precommit_fault_preserves_the_active_generation' (2496171) panicked at crates/openwepp-assurance/src/v2/transaction.rs:690:69:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.106s] ( 39/124) openwepp-assurance v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members' (2496168) panicked at crates/openwepp-assurance/src/v2/transaction.rs:771:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.134s] ( 40/124) openwepp-assurance v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation' (2496170) panicked at crates/openwepp-assurance/src/v2/transaction.rs:710:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 84/124 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

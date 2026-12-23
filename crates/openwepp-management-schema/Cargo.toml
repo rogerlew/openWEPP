@@ -13,5 +13,5 @@ workspace = true
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_yaml = "0.9"
+serde_yaml = { package = "yaml_serde", version = "0.10.7" }
 sha2 = "0.10"

@@ -1,0 +1,18 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+2026-12-23T17:28:43Z
+7e59ce7d4b24d8911acd7490fbdf3e148e129166
+## HEAD (no branch)
+ M docs/work-packages/20261221-dependency-release-001/package.md
+?? docs/work-packages/20261221-dependency-release-001/artifacts/
+rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 21.1.8
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cargo-deny 0.19.6

@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+   Compiling flatbuffers v25.12.19
+    Checking arrow-ipc v59.3.3
+    Checking parquet v59.3.3
+    Checking openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+    Checking openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+    Checking openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.78s

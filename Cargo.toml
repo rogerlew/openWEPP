@@ -81,12 +81,13 @@ openwepp-runner = { path = "crates/openwepp-runner", version = "0.1.0" }
 [dev-dependencies]
 flate2 = "1.1.0"
 jsonschema = { version = "0.42.0", default-features = false }
-arrow-array = "54.2.1"
-arrow-schema = "54.2.1"
-parquet = "54.2.1"
+arrow-array = "59.3.3"
+arrow-ipc = "59.3.3"
+arrow-schema = "59.3.3"
+parquet = "59.3.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-serde_yaml = "0.9"
+serde_yaml = { package = "yaml_serde", version = "0.10.7" }
 sha2 = "0.10"
 openwepp-hillslope-output = { path = "crates/openwepp-hillslope-output", version = "0.1.0" }
 openwepp-landuse-migrate = { path = "crates/openwepp-landuse-migrate", version = "0.1.0" }
@@ -119,6 +120,10 @@ path = "tests/integration/infile_management_parser_contract.rs"
 [[test]]
 name = "infile_management_yaml_contract"
 path = "tests/integration/infile_management_yaml_contract.rs"
+
+[[test]]
+name = "dependency_parquet_codec_contract"
+path = "tests/integration/dependency_parquet_codec_contract.rs"
 
 [[test]]
 name = "canopy_litter_external_boundary_contract"

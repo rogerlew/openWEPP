@@ -1,0 +1,594 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+    Updating crates.io index
+     Locking 2 packages to latest compatible versions
+      Adding libyaml-rs v0.3.0
+      Adding yaml_serde v0.10.7
+ Downloading crates ...
+  Downloaded libyaml-rs v0.3.0
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling serde_core v1.0.228
+   Compiling serde v1.0.228
+   Compiling libm v0.2.16
+   Compiling generic-array v0.14.7
+    Checking typenum v1.20.0
+   Compiling num-traits v0.2.19
+    Checking equivalent v1.0.2
+    Checking indexmap v2.14.0
+    Checking itoa v1.0.18
+   Compiling zmij v1.0.21
+    Checking memchr v2.8.0
+   Compiling zerocopy v0.8.48
+    Checking ryu v1.0.23
+   Compiling libc v0.2.186
+    Checking libyaml-rs v0.3.0
+    Checking cpufeatures v0.2.17
+   Compiling serde_json v1.0.157
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+   Compiling crc32fast v1.5.0
+    Checking digest v0.10.7
+   Compiling semver v1.0.28
+    Checking sha2 v0.10.9
+   Compiling rustc_version v0.4.1
+   Compiling syn v2.0.117
+    Checking simd-adler32 v0.3.9
+    Checking adler2 v2.0.1
+   Compiling getrandom v0.3.4
+   Compiling ahash v0.8.12
+    Checking miniz_oxide v0.8.9
+    Checking bytes v1.11.1
+    Checking num-integer v0.1.46
+    Checking bitflags v2.13.0
+    Checking num-bigint v0.5.1
+    Checking arrow-schema v59.3.3
+    Checking flate2 v1.1.9
+    Checking openwepp-sim-contract v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-sim-contract)
+    Checking iana-time-zone v0.1.65
+    Checking once_cell v1.21.4
+    Checking num-complex v0.4.6
+    Checking chrono v0.4.44
+   Compiling flatbuffers v25.12.19
+    Checking openwepp-unit-boundary v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-unit-boundary)
+   Compiling snap v1.1.1
+    Checking either v1.19.0
+    Checking openwepp-topology v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-topology)
+    Checking openwepp-kernel-contract v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-kernel-contract)
+    Checking toml_write v0.1.2
+    Checking winnow v0.7.15
+    Checking powerfmt v0.2.0
+    Checking itertools v0.10.5
+    Checking deranged v0.5.8
+   Compiling flatbuffers v24.12.23
+    Checking lazy_static v1.5.0
+    Checking base64 v0.23.1
+    Checking tinyvec v1.13.3
+    Checking num-conv v0.2.2
+    Checking time-core v0.1.8
+   Compiling seq-macro v0.3.6
+    Checking twox-hash v2.1.2
+    Checking unicode-normalization v0.1.26
+    Checking bitflags v1.3.2
+    Checking base64 v0.22.1
+    Checking astro-float-num v0.3.7
+    Checking openwepp-comparator-metadata v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-comparator-metadata)
+    Checking openwepp-legacy-bridge v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-legacy-bridge)
+    Checking openwepp-plant-phenology v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-plant-phenology)
+    Checking openwepp-summary-accumulator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-summary-accumulator)
+   Compiling pulldown-cmark v0.13.6
+    Checking time v0.3.47
+    Checking unicase v2.9.0
+    Checking quick-xml v0.41.0
+   Compiling serde_derive v1.0.228
+   Compiling zerocopy-derive v0.8.48
+    Checking yaml_serde v0.10.7
+    Checking toml_datetime v0.6.11
+    Checking serde_spanned v0.6.9
+    Checking openwepp-meteorology v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-meteorology)
+    Checking toml_edit v0.22.27
+    Checking openwepp-management-schema v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-management-schema)
+    Checking openwepp-assurance v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-assurance)
+    Checking toml v0.8.23
+    Checking half v2.7.1
+    Checking arrow-buffer v59.3.3
+    Checking openwepp-input-contract v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-input-contract)
+    Checking arrow-data v59.3.3
+    Checking arrow-array v59.3.3
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-landuse-migrate v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-landuse-migrate)
+    Checking arrow-select v59.3.3
+    Checking openwepp-watershed-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-orchestrator)
+    Checking arrow-ipc v59.3.3
+    Checking parquet v59.3.3
+    Checking openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:73:63
+     |
+  73 |             let mut builder = arrow_ipc::KeyValueBuilder::new(fbb);
+     |                               ------------------------------- ^^^ expected `&mut FlatBufferBuilder<'_, _>`, found `&mut FlatBufferBuilder<'_>`
+     |                               |
+     |                               arguments to this function are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ------------------------------------------------------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: associated function defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:4056:12
+     |
+4056 |     pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> KeyValueBuilder<'a, 'b, A> {
+     |            ^^^
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:74:29
+     |
+  74 |             builder.add_key(fb_key);
+     |                     ------- ^^^^^^ expected `flatbuffers::primitives::WIPOffset<&str>`, found `WIPOffset<&str>`
+     |                     |
+     |                     arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ----------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:4046:12
+     |
+4046 |     pub fn add_key(&mut self, key: flatbuffers::WIPOffset<&'b str>) {
+     |            ^^^^^^^
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:75:31
+     |
+  75 |             builder.add_value(fb_value);
+     |                     --------- ^^^^^^^^ expected `flatbuffers::primitives::WIPOffset<&str>`, found `WIPOffset<&str>`
+     |                     |
+     |                     arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ----------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:4051:12
+     |
+4051 |     pub fn add_value(&mut self, value: flatbuffers::WIPOffset<&'b str>) {
+     |            ^^^^^^^^^
+
+error[E0277]: the trait bound `flatbuffers::primitives::WIPOffset<arrow_ipc::KeyValue<'_>>: Push` is not satisfied
+   --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:79:23
+    |
+ 79 |     fbb.create_vector(&custom_metadata)
+    |         ------------- ^^^^^^^^^^^^^^^^ the trait `Push` is not implemented for `flatbuffers::primitives::WIPOffset<arrow_ipc::KeyValue<'_>>`
+    |         |
+    |         required by a bound introduced by this call
+    |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+   --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/push.rs:25:1
+    |
+ 25 | pub trait Push: Sized {
+    | ^^^^^^^^^^^^^^^^^^^^^ this is the expected trait
+    |
+   ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/push.rs:25:1
+    |
+ 25 | pub trait Push: Sized {
+    | --------------------- this is the found trait
+    = help: you can use `cargo tree` to explore your dependency tree
+help: item with same name found
+   --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+    |
+ 82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+    | ^^^^^^^^^^^^^^^^^^^^^^^
+    = note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    = help: the following other types implement trait `Push`:
+              &'a T
+              BackwardsSOffset<T>
+              ForwardsUOffset<T>
+              ForwardsVOffset<T>
+              WIPOffset<T>
+              bool
+              f32
+              f64
+            and 8 others
+    = note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    = help: you can use `cargo tree` to explore your dependency tree
+note: required by a bound in `FlatBufferBuilder::<'fbb, A>::create_vector`
+   --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/builder.rs:414:41
+    |
+414 |     pub fn create_vector<'a: 'b, 'b, T: Push + 'b>(
+    |                                         ^^^^ required by this bound in `FlatBufferBuilder::<'fbb, A>::create_vector`
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:90:58
+     |
+  90 |             let mut builder = arrow_ipc::IntBuilder::new(fbb);
+     |                               -------------------------- ^^^ expected `&mut FlatBufferBuilder<'_, _>`, found `&mut FlatBufferBuilder<'_>`
+     |                               |
+     |                               arguments to this function are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ------------------------------------------------------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: associated function defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:2217:12
+     |
+2217 |     pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> IntBuilder<'a, 'b, A> {
+     |            ^^^
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:100:24
+    |
+100 |                 type_: builder.finish().as_union_value(),
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `WIPOffset<UnionWIPOffset>`, found a different `WIPOffset<UnionWIPOffset>`
+    |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+   --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+    |
+ 82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+    | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+    |
+   ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+    |
+ 82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+    | ----------------------- this is the found type
+    = help: you can use `cargo tree` to explore your dependency tree
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:105:68
+     |
+ 105 |             let mut builder = arrow_ipc::FloatingPointBuilder::new(fbb);
+     |                               ------------------------------------ ^^^ expected `&mut FlatBufferBuilder<'_, _>`, found `&mut FlatBufferBuilder<'_>`
+     |                               |
+     |                               arguments to this function are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ------------------------------------------------------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: associated function defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:2322:12
+     |
+2322 |     pub fn new(
+     |            ^^^
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:109:24
+    |
+109 |                 type_: builder.finish().as_union_value(),
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `WIPOffset<UnionWIPOffset>`, found a different `WIPOffset<UnionWIPOffset>`
+    |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+   --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+    |
+ 82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+    | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+    |
+   ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+    |
+ 82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+    | ----------------------- this is the found type
+    = help: you can use `cargo tree` to explore your dependency tree
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:128:52
+     |
+ 128 |     let mut builder = arrow_ipc::FieldBuilder::new(fbb);
+     |                       ---------------------------- ^^^ expected `&mut FlatBufferBuilder<'_, _>`, found `&mut FlatBufferBuilder<'_>`
+     |                       |
+     |                       arguments to this function are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ------------------------------------------------------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: associated function defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:5048:12
+     |
+5048 |     pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> FieldBuilder<'a, 'b, A> {
+     |            ^^^
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:129:22
+     |
+ 129 |     builder.add_name(fb_field_name);
+     |             -------- ^^^^^^^^^^^^^ expected `flatbuffers::primitives::WIPOffset<&str>`, found `WIPOffset<&str>`
+     |             |
+     |             arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ----------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:4998:12
+     |
+4998 |     pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b str>) {
+     |            ^^^^^^^^
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:132:26
+     |
+ 132 |     builder.add_children(field_type.children);
+     |             ------------ ^^^^^^^^^^^^^^^^^^^ expected `WIPOffset<Vector<'_, ...>>`, found a different `WIPOffset<Vector<'_, ...>>`
+     |             |
+     |             arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ----------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:5026:12
+     |
+5026 |     pub fn add_children(
+     |            ^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:133:23
+     |
+ 133 |     builder.add_type_(field_type.type_);
+     |             --------- ^^^^^^^^^^^^^^^^ expected `WIPOffset<UnionWIPOffset>`, found a different `WIPOffset<UnionWIPOffset>`
+     |             |
+     |             arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ----------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:5013:12
+     |
+5013 |     pub fn add_type_(&mut self, type_: flatbuffers::WIPOffset<flatbuffers::UnionWIPOffset>) {
+     |            ^^^^^^^^^
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:136:37
+     |
+ 136 |         builder.add_custom_metadata(fb_metadata);
+     |                 ------------------- ^^^^^^^^^^^ expected `WIPOffset<Vector<'_, ...>>`, found a different `WIPOffset<Vector<'_, ...>>`
+     |                 |
+     |                 arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ----------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:5036:12
+     |
+5036 |     pub fn add_custom_metadata(
+     |            ^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:139:8
+    |
+139 |     Ok(builder.finish())
+    |     -- ^^^^^^^^^^^^^^^^ expected `WIPOffset<arrow_ipc::Field<'_>>`, found `WIPOffset<Field<'_>>`
+    |     |
+    |     arguments to this enum variant are incorrect
+    |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+   --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+    |
+ 82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+    | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+    |
+   ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+    |
+ 82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+    | ----------------------- this is the found type
+    = help: you can use `cargo tree` to explore your dependency tree
+help: the type constructed contains `flatbuffers::primitives::WIPOffset<arrow_ipc::Field<'_>>` due to the type of the argument passed
+   --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:139:5
+    |
+139 |     Ok(builder.finish())
+    |     ^^^----------------^
+    |        |
+    |        this argument influences the type of `Ok`
+note: tuple variant defined here
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/result.rs:561:4
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:154:57
+     |
+ 154 |         let mut builder = arrow_ipc::SchemaBuilder::new(&mut fbb);
+     |                           ----------------------------- ^^^^^^^^ expected `&mut FlatBufferBuilder<'_, _>`, found `&mut FlatBufferBuilder<'_>`
+     |                           |
+     |                           arguments to this function are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ------------------------------------------------------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: associated function defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:5531:12
+     |
+5531 |     pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> SchemaBuilder<'a, 'b, A> {
+     |            ^^^
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:155:28
+     |
+ 155 |         builder.add_fields(fb_field_list);
+     |                 ---------- ^^^^^^^^^^^^^ expected `WIPOffset<Vector<'_, ...>>`, found a different `WIPOffset<Vector<'_, ...>>`
+     |                 |
+     |                 arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ----------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:5501:12
+     |
+5501 |     pub fn add_fields(
+     |            ^^^^^^^^^^
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:157:41
+     |
+ 157 |             builder.add_custom_metadata(fb_metadata_list);
+     |                     ------------------- ^^^^^^^^^^^^^^^^ expected `WIPOffset<Vector<'_, ...>>`, found a different `WIPOffset<Vector<'_, ...>>`
+     |                     |
+     |                     arguments to this method are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+     |
+  82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+     | ----------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Schema.rs:5511:12
+     |
+5511 |     pub fn add_custom_metadata(
+     |            ^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+    --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:162:54
+     |
+ 162 |     let mut message = arrow_ipc::MessageBuilder::new(&mut fbb);
+     |                       ------------------------------ ^^^^^^^^ expected `&mut FlatBufferBuilder<'_, _>`, found `&mut FlatBufferBuilder<'_>`
+     |                       |
+     |                       arguments to this function are incorrect
+     |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+     |
+    ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/builder.rs:130:1
+     |
+ 130 | pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
+     | ------------------------------------------------------------------- this is the found type
+     = help: you can use `cargo tree` to explore your dependency tree
+note: associated function defined here
+    --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/arrow-ipc-59.3.3/src/gen/Message.rs:1354:12
+     |
+1354 |     pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> MessageBuilder<'a, 'b, A> {
+     |            ^^^
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:168:16
+    |
+168 |     fbb.finish(root, None);
+    |         ------ ^^^^ expected `WIPOffset<_>`, found `WIPOffset<Message<'_>>`
+    |         |
+    |         arguments to this method are incorrect
+    |
+note: there are multiple different versions of crate `flatbuffers` in the dependency graph
+   --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/primitives.rs:82:1
+    |
+ 82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+    | ^^^^^^^^^^^^^^^^^^^^^^^ this is the expected type
+    |
+   ::: /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-25.12.19/src/primitives.rs:82:1
+    |
+ 82 | pub struct WIPOffset<T>(UOffsetT, PhantomData<T>);
+    | ----------------------- this is the found type
+    = help: you can use `cargo tree` to explore your dependency tree
+note: method defined here
+   --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/flatbuffers-24.12.23/src/builder.rs:531:12
+    |
+531 |     pub fn finish<T>(&mut self, root: WIPOffset<T>, file_identifier: Option<&str>) {
+    |            ^^^^^^
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `openwepp-hillslope-output` (lib) due to 19 previous errors

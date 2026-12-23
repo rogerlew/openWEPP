@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+    Updating crates.io index
+ Downgrading alloc-no-stdlib v3.0.0 -> v2.0.4
+ Downgrading alloc-stdlib v0.3.0 -> v0.2.4
+ Downgrading arrow-array v60.2.0 -> v59.3.3 (available: v60.2.0)
+ Downgrading arrow-buffer v60.2.0 -> v59.3.3
+    Removing arrow-cmp v60.2.0
+ Downgrading arrow-data v60.2.0 -> v59.3.3
+ Downgrading arrow-ipc v60.2.0 -> v59.3.3 (available: v60.2.0)
+ Downgrading arrow-schema v60.2.0 -> v59.3.3 (available: v60.2.0)
+ Downgrading arrow-select v60.2.0 -> v59.3.3
+ Downgrading brotli v9.1.6 -> v8.0.4
+ Downgrading brotli-decompressor v6.4.2 -> v5.0.3
+ Downgrading parquet v60.2.0 -> v59.3.3
+ Downgrading zstd v0.14.6 -> v0.13.6
+ Downgrading zstd-safe v8.5.0 -> v7.4.2
+note: pass `--verbose` to see 93 unchanged dependencies behind latest

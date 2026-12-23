@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+────────────
+ Nextest run ID c2e52ea9-b210-48df-96ba-2f129f4bf735 with nextest profile: default
+    Starting 1 test across 1 binary
+────────────
+     Summary [   0.015s] 1 test run: 1 passed, 0 skipped

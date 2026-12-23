@@ -1,0 +1,42 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+    Updating crates.io index
+    Updating alloc-no-stdlib v2.0.4 -> v3.0.0
+    Updating alloc-stdlib v0.2.2 -> v0.3.0
+    Updating arrow-array v54.3.1 -> v60.2.0
+    Updating arrow-buffer v54.3.1 -> v60.2.0
+    Removing arrow-cast v54.3.1
+      Adding arrow-cmp v60.2.0
+    Updating arrow-data v54.3.1 -> v60.2.0
+    Updating arrow-ipc v54.3.1 -> v60.2.0
+    Updating arrow-schema v54.3.1 -> v60.2.0
+    Updating arrow-select v54.3.1 -> v60.2.0
+    Removing atoi v2.0.0
+      Adding base64 v0.23.1
+    Updating brotli v7.0.0 -> v9.1.6
+    Updating brotli-decompressor v4.0.3 -> v6.4.2
+    Removing byteorder v1.5.0
+      Adding flatbuffers v25.12.19
+    Removing hashbrown v0.15.5
+    Removing integer-encoding v3.0.4
+    Removing lexical-core v1.0.6
+    Removing lexical-parse-float v1.0.6
+    Removing lexical-parse-integer v1.0.6
+    Removing lexical-util v1.0.7
+    Removing lexical-write-float v1.0.6
+    Removing lexical-write-integer v1.0.6
+    Updating lz4_flex v0.11.6 -> v0.14.2
+      Adding num-bigint v0.5.1
+    Removing ordered-float v2.10.1
+    Updating parquet v54.3.1 -> v60.2.0
+    Removing paste v1.0.15
+    Removing static_assertions v1.1.0
+    Removing thrift v0.17.0
+    Removing twox-hash v1.6.3
+      Adding zlib-rs v0.6.10
+    Updating zstd v0.13.3 -> v0.14.6
+    Updating zstd-safe v7.2.4 -> v8.5.0
+    Updating zstd-sys v2.0.16+zstd.1.5.7 -> v2.2.1+zstd.1.6.0
+note: pass `--verbose` to see 93 unchanged dependencies behind latest

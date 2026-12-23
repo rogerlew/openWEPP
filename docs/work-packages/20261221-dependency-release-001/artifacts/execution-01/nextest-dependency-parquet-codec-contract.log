@@ -1,0 +1,85 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+    Updating crates.io index
+     Locking 6 packages to latest compatible versions
+      Adding errno v0.3.15
+      Adding fastrand v2.5.0
+      Adding linux-raw-sys v0.12.1
+      Adding rustix v1.1.6 (available: v1.1.7)
+      Adding tempfile v3.27.0
+      Adding windows-sys v0.61.2
+ Downloading crates ...
+  Downloaded errno v0.3.15
+  Downloaded rustix v1.1.6
+   Compiling once_cell v1.21.4
+   Compiling bitflags v2.13.0
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling fastrand v2.5.0
+   Compiling flatbuffers v25.12.19
+   Compiling pulldown-cmark v0.13.6
+   Compiling ahash v0.8.12
+   Compiling arrow-array v59.3.3
+   Compiling referencing v0.42.2
+   Compiling jsonschema v0.42.2
+   Compiling openwepp-assurance v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-assurance)
+   Compiling tempfile v3.27.0
+   Compiling arrow-select v59.3.3
+   Compiling arrow-ipc v59.3.3
+   Compiling parquet v59.3.3
+   Compiling openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.20s
+────────────
+ Nextest run ID 0482eeeb-3867-42b6-b63e-bf6029b4d863 with nextest profile: default
+    Starting 1 test across 1 binary
+        FAIL [   0.007s] (1/1) openwepp::dependency_parquet_codec_contract parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs
+  stdout ───
+
+    running 1 test
+    test parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs ... FAILED
+
+    failures:
+
+    failures:
+        parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs' (2510845) panicked at tests/integration/dependency_parquet_codec_contract.rs:48:5:
+    assertion `left == right` failed
+      left: None
+     right: Some("1.4")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.009s] 1 test run: 0 passed, 1 failed, 0 skipped
+        FAIL [   0.007s] (1/1) openwepp::dependency_parquet_codec_contract parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs
+  stdout ───
+
+    running 1 test
+    test parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs ... FAILED
+
+    failures:
+
+    failures:
+        parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs' (2510845) panicked at tests/integration/dependency_parquet_codec_contract.rs:48:5:
+    assertion `left == right` failed
+      left: None
+     right: Some("1.4")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,6 +1,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use serde::{Deserialize, Serialize};
+
 use openwepp_hillslope_orchestrator::runtime_inputs::build_hillslope_pl_runtime_surfaces_from_management;
 use openwepp_input_contract::parsers::management::{
     ParseMode, PlantScenarioData, YearlyAnnualExtension, YearlyCroplandBranch, YearlyScenarioData,
@@ -200,6 +202,48 @@ fn native_cropland_yaml_preserves_annual_residue_extensions() {
     assert_eq!(management.registries.surfaces.len(), 1);
     assert_eq!(management.registries.contours.len(), 1);
     assert_eq!(management.registries.drains.len(), 1);
+}
+
+#[derive(Debug, Deserialize, Serialize, PartialEq)]
+enum YamlCompatibilityMode {
+    Strict,
+    Compat,
+}
+
+#[derive(Debug, Deserialize, Serialize, PartialEq)]
+struct YamlCompatibilityDocument {
+    mode: YamlCompatibilityMode,
+    scalar: f64,
+    label: String,
+}
+
+#[test]
+fn replacement_yaml_preserves_typed_scalars_enums_roundtrip_and_duplicate_rejection() {
+    let parsed: YamlCompatibilityDocument =
+        serde_yaml::from_str("mode: Strict\nscalar: 1.25\nlabel: '0012'\n")
+            .expect("replacement YAML reader should preserve typed scalar and enum values");
+    assert_eq!(
+        parsed,
+        YamlCompatibilityDocument {
+            mode: YamlCompatibilityMode::Strict,
+            scalar: 1.25,
+            label: "0012".to_owned(),
+        }
+    );
+
+    let serialized = serde_yaml::to_string(&parsed)
+        .expect("replacement YAML writer should serialize the typed document");
+    let reparsed: YamlCompatibilityDocument = serde_yaml::from_str(&serialized)
+        .expect("replacement YAML output should round-trip through its reader");
+    assert_eq!(reparsed, parsed);
+
+    let duplicate = serde_yaml::from_str::<YamlCompatibilityDocument>(
+        "mode: Strict\nmode: Compat\nscalar: 1.25\nlabel: '0012'\n",
+    );
+    assert!(
+        duplicate.is_err(),
+        "replacement YAML reader must reject duplicate mapping keys"
+    );
 }
 
 const NATIVE_CROPLAND_ANNUAL_EXTENSIONS_YAML: &str = r"

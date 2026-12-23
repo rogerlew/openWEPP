@@ -1,0 +1,520 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+### chrono
+chrono v0.4.44
+├── chrono feature "alloc"
+│   └── chrono feature "std"
+│       └── chrono feature "now"
+│           └── chrono feature "clock"
+│               ├── arrow-array v54.3.1
+│               │   └── arrow-array feature "default"
+│               │       ├── arrow-cast v54.3.1
+│               │       │   └── arrow-cast feature "default"
+│               │       │       └── parquet v54.3.1
+│               │       │           ├── parquet feature "arrow"
+│               │       │           │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+│               │       │           │   │   └── openwepp-hillslope-output feature "default" (command-line)
+│               │       │           │   │       └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+│               │       │           │   │           └── openwepp-runner feature "default" (command-line)
+│               │       │           │   │               └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+│               │       │           │   │                   └── openwepp feature "default" (command-line)
+│               │       │           │   │       [dev-dependencies]
+│               │       │           │   │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+│               │       │           │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+│               │       │           │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+│               │       │           │       └── openwepp-watershed-output feature "default" (command-line)
+│               │       │           │           ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+│               │       │           │           └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+│               │       │           │   └── parquet feature "default"
+│               │       │           │       [dev-dependencies]
+│               │       │           │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+│               │       │           ├── parquet feature "arrow-array"
+│               │       │           │   └── parquet feature "arrow" (*)
+│               │       │           ├── parquet feature "arrow-buffer"
+│               │       │           │   └── parquet feature "arrow" (*)
+│               │       │           ├── parquet feature "arrow-cast"
+│               │       │           │   └── parquet feature "arrow" (*)
+│               │       │           ├── parquet feature "arrow-data"
+│               │       │           │   └── parquet feature "arrow" (*)
+│               │       │           ├── parquet feature "arrow-ipc"
+│               │       │           │   └── parquet feature "arrow" (*)
+│               │       │           ├── parquet feature "arrow-schema"
+│               │       │           │   └── parquet feature "arrow" (*)
+│               │       │           ├── parquet feature "arrow-select"
+│               │       │           │   └── parquet feature "arrow" (*)
+│               │       │           ├── parquet feature "base64"
+│               │       │           │   ├── parquet feature "arrow" (*)
+│               │       │           │   └── parquet feature "default" (*)
+│               │       │           ├── parquet feature "brotli"
+│               │       │           │   └── parquet feature "default" (*)
+│               │       │           ├── parquet feature "default" (*)
+│               │       │           ├── parquet feature "flate2"
+│               │       │           │   └── parquet feature "default" (*)
+│               │       │           ├── parquet feature "lz4"
+│               │       │           │   └── parquet feature "default" (*)
+│               │       │           ├── parquet feature "lz4_flex"
+│               │       │           │   └── parquet feature "lz4" (*)
+│               │       │           ├── parquet feature "simdutf8"
+│               │       │           │   └── parquet feature "default" (*)
+│               │       │           ├── parquet feature "snap"
+│               │       │           │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+│               │       │           │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+│               │       │           │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output) (*)
+│               │       │           │   └── parquet feature "default" (*)
+│               │       │           └── parquet feature "zstd"
+│               │       │               └── parquet feature "default" (*)
+│               │       ├── arrow-ipc v54.3.1
+│               │       │   └── arrow-ipc feature "default"
+│               │       │       ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+│               │       │       └── parquet v54.3.1 (*)
+│               │       ├── arrow-select v54.3.1
+│               │       │   └── arrow-select feature "default"
+│               │       │       ├── arrow-cast v54.3.1 (*)
+│               │       │       └── parquet v54.3.1 (*)
+│               │       ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+│               │       ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+│               │       ├── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output) (*)
+│               │       └── parquet v54.3.1 (*)
+│               │       [dev-dependencies]
+│               │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+│               ├── arrow-cast v54.3.1 (*)
+│               └── parquet v54.3.1 (*)
+├── chrono feature "clock" (*)
+├── chrono feature "iana-time-zone"
+│   └── chrono feature "clock" (*)
+├── chrono feature "now" (*)
+├── chrono feature "std" (*)
+├── chrono feature "winapi"
+│   └── chrono feature "clock" (*)
+└── chrono feature "windows-link"
+    └── chrono feature "winapi" (*)
+### thrift
+thrift v0.17.0
+└── parquet v54.3.1
+    ├── parquet feature "arrow"
+    │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+    │   │   └── openwepp-hillslope-output feature "default" (command-line)
+    │   │       └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+    │   │           └── openwepp-runner feature "default" (command-line)
+    │   │               └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+    │   │                   └── openwepp feature "default" (command-line)
+    │   │       [dev-dependencies]
+    │   │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+    │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+    │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+    │       └── openwepp-watershed-output feature "default" (command-line)
+    │           ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+    │           └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+    │   └── parquet feature "default"
+    │       [dev-dependencies]
+    │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+    ├── parquet feature "arrow-array"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-buffer"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-cast"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-data"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-ipc"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-schema"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-select"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "base64"
+    │   ├── parquet feature "arrow" (*)
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "brotli"
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "default" (*)
+    ├── parquet feature "flate2"
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "lz4"
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "lz4_flex"
+    │   └── parquet feature "lz4" (*)
+    ├── parquet feature "simdutf8"
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "snap"
+    │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+    │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+    │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output) (*)
+    │   └── parquet feature "default" (*)
+    └── parquet feature "zstd"
+        └── parquet feature "default" (*)
+### zstd
+zstd v0.13.3
+└── parquet v54.3.1
+    ├── parquet feature "arrow"
+    │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+    │   │   └── openwepp-hillslope-output feature "default" (command-line)
+    │   │       └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+    │   │           └── openwepp-runner feature "default" (command-line)
+    │   │               └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+    │   │                   └── openwepp feature "default" (command-line)
+    │   │       [dev-dependencies]
+    │   │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+    │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+    │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+    │       └── openwepp-watershed-output feature "default" (command-line)
+    │           ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+    │           └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+    │   └── parquet feature "default"
+    │       [dev-dependencies]
+    │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+    ├── parquet feature "arrow-array"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-buffer"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-cast"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-data"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-ipc"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-schema"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "arrow-select"
+    │   └── parquet feature "arrow" (*)
+    ├── parquet feature "base64"
+    │   ├── parquet feature "arrow" (*)
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "brotli"
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "default" (*)
+    ├── parquet feature "flate2"
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "lz4"
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "lz4_flex"
+    │   └── parquet feature "lz4" (*)
+    ├── parquet feature "simdutf8"
+    │   └── parquet feature "default" (*)
+    ├── parquet feature "snap"
+    │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+    │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+    │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output) (*)
+    │   └── parquet feature "default" (*)
+    └── parquet feature "zstd"
+        └── parquet feature "default" (*)
+### zstd-safe
+zstd-safe v7.2.4
+└── zstd-safe feature "std"
+    └── zstd v0.13.3
+        └── parquet v54.3.1
+            ├── parquet feature "arrow"
+            │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+            │   │   └── openwepp-hillslope-output feature "default" (command-line)
+            │   │       └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+            │   │           └── openwepp-runner feature "default" (command-line)
+            │   │               └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+            │   │                   └── openwepp feature "default" (command-line)
+            │   │       [dev-dependencies]
+            │   │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+            │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+            │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+            │       └── openwepp-watershed-output feature "default" (command-line)
+            │           ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+            │           └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+            │   └── parquet feature "default"
+            │       [dev-dependencies]
+            │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+            ├── parquet feature "arrow-array"
+            │   └── parquet feature "arrow" (*)
+            ├── parquet feature "arrow-buffer"
+            │   └── parquet feature "arrow" (*)
+            ├── parquet feature "arrow-cast"
+            │   └── parquet feature "arrow" (*)
+            ├── parquet feature "arrow-data"
+            │   └── parquet feature "arrow" (*)
+            ├── parquet feature "arrow-ipc"
+            │   └── parquet feature "arrow" (*)
+            ├── parquet feature "arrow-schema"
+            │   └── parquet feature "arrow" (*)
+            ├── parquet feature "arrow-select"
+            │   └── parquet feature "arrow" (*)
+            ├── parquet feature "base64"
+            │   ├── parquet feature "arrow" (*)
+            │   └── parquet feature "default" (*)
+            ├── parquet feature "brotli"
+            │   └── parquet feature "default" (*)
+            ├── parquet feature "default" (*)
+            ├── parquet feature "flate2"
+            │   └── parquet feature "default" (*)
+            ├── parquet feature "lz4"
+            │   └── parquet feature "default" (*)
+            ├── parquet feature "lz4_flex"
+            │   └── parquet feature "lz4" (*)
+            ├── parquet feature "simdutf8"
+            │   └── parquet feature "default" (*)
+            ├── parquet feature "snap"
+            │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+            │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+            │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output) (*)
+            │   └── parquet feature "default" (*)
+            └── parquet feature "zstd"
+                └── parquet feature "default" (*)
+### zstd-sys
+zstd-sys v2.0.16+zstd.1.5.7
+└── zstd-safe v7.2.4
+    └── zstd-safe feature "std"
+        └── zstd v0.13.3
+            └── parquet v54.3.1
+                ├── parquet feature "arrow"
+                │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+                │   │   └── openwepp-hillslope-output feature "default" (command-line)
+                │   │       └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+                │   │           └── openwepp-runner feature "default" (command-line)
+                │   │               └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+                │   │                   └── openwepp feature "default" (command-line)
+                │   │       [dev-dependencies]
+                │   │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+                │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+                │       └── openwepp-watershed-output feature "default" (command-line)
+                │           ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                │           └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+                │   └── parquet feature "default"
+                │       [dev-dependencies]
+                │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                ├── parquet feature "arrow-array"
+                │   └── parquet feature "arrow" (*)
+                ├── parquet feature "arrow-buffer"
+                │   └── parquet feature "arrow" (*)
+                ├── parquet feature "arrow-cast"
+                │   └── parquet feature "arrow" (*)
+                ├── parquet feature "arrow-data"
+                │   └── parquet feature "arrow" (*)
+                ├── parquet feature "arrow-ipc"
+                │   └── parquet feature "arrow" (*)
+                ├── parquet feature "arrow-schema"
+                │   └── parquet feature "arrow" (*)
+                ├── parquet feature "arrow-select"
+                │   └── parquet feature "arrow" (*)
+                ├── parquet feature "base64"
+                │   ├── parquet feature "arrow" (*)
+                │   └── parquet feature "default" (*)
+                ├── parquet feature "brotli"
+                │   └── parquet feature "default" (*)
+                ├── parquet feature "default" (*)
+                ├── parquet feature "flate2"
+                │   └── parquet feature "default" (*)
+                ├── parquet feature "lz4"
+                │   └── parquet feature "default" (*)
+                ├── parquet feature "lz4_flex"
+                │   └── parquet feature "lz4" (*)
+                ├── parquet feature "simdutf8"
+                │   └── parquet feature "default" (*)
+                ├── parquet feature "snap"
+                │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+                │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+                │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output) (*)
+                │   └── parquet feature "default" (*)
+                └── parquet feature "zstd"
+                    └── parquet feature "default" (*)
+└── zstd-sys feature "std"
+    └── zstd-safe feature "std" (*)
+### unsafe-libyaml
+unsafe-libyaml v0.2.11
+└── unsafe-libyaml feature "default"
+    └── serde_yaml v0.9.34+deprecated
+        └── serde_yaml feature "default"
+            ├── openwepp-assurance v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-assurance)
+            │   └── openwepp-assurance feature "default" (command-line)
+            │       [dev-dependencies]
+            │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+            │           └── openwepp feature "default" (command-line)
+            ├── openwepp-landuse-migrate v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-landuse-migrate)
+            │   └── openwepp-landuse-migrate feature "default" (command-line)
+            │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+            │       [dev-dependencies]
+            │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+            └── openwepp-management-schema v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-management-schema)
+                └── openwepp-management-schema feature "default" (command-line)
+                    ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                    ├── openwepp-input-contract v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-input-contract)
+                    │   └── openwepp-input-contract feature "default" (command-line)
+                    │       ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                    │       ├── openwepp-climate-runtime-adapter v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-climate-runtime-adapter)
+                    │       │   └── openwepp-climate-runtime-adapter feature "default" (command-line)
+                    │       │       ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                    │       │       ├── openwepp-hillslope-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-orchestrator)
+                    │       │       │   ├── openwepp-hillslope-orchestrator feature "default" (command-line)
+                    │       │       │   │   ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                    │       │       │   │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+                    │       │       │   │   │   └── openwepp-hillslope-output feature "default" (command-line)
+                    │       │       │   │   │       └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+                    │       │       │   │   │           └── openwepp-runner feature "default" (command-line)
+                    │       │       │   │   │               └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                    │       │       │   │   │       [dev-dependencies]
+                    │       │       │   │   │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                    │       │       │   │   └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+                    │       │       │   │   [dev-dependencies]
+                    │       │       │   │   └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+                    │       │       │   └── openwepp-hillslope-orchestrator feature "test-instrumentation"
+                    │       │       │       [dev-dependencies]
+                    │       │       │       └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+                    │       │       └── openwepp-watershed-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-orchestrator)
+                    │       │           └── openwepp-watershed-orchestrator feature "default" (command-line)
+                    │       │               ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                    │       │               ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+                    │       │               └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+                    │       │                   └── openwepp-watershed-output feature "default" (command-line)
+                    │       │                       ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+                    │       │                       └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+                    │       ├── openwepp-hillslope-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-orchestrator) (*)
+                    │       ├── openwepp-landuse-migrate v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-landuse-migrate) (*)
+                    │       ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+                    │       └── openwepp-watershed-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-orchestrator) (*)
+                    └── openwepp-landuse-migrate v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-landuse-migrate) (*)
+            [dev-dependencies]
+            └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+### pulldown-cmark
+pulldown-cmark v0.13.4
+└── openwepp-assurance v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-assurance)
+    └── openwepp-assurance feature "default" (command-line)
+        [dev-dependencies]
+        └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+            └── openwepp feature "default" (command-line)
+### pin-project-lite
+pin-project-lite v0.2.17
+└── pin-project-lite feature "default"
+    └── futures-util v0.3.32
+        ├── futures-util feature "alloc"
+        │   └── futures-util feature "std"
+        │       └── js-sys v0.3.99
+        │           └── getrandom v0.3.4
+        │               ├── getrandom feature "default"
+        │               │   ├── ahash v0.8.12
+        │               │   │   └── arrow-select v54.3.1
+        │               │   │       └── arrow-select feature "default"
+        │               │   │           ├── arrow-cast v54.3.1
+        │               │   │           │   └── arrow-cast feature "default"
+        │               │   │           │       └── parquet v54.3.1
+        │               │   │           │           ├── parquet feature "arrow"
+        │               │   │           │           │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+        │               │   │           │           │   │   └── openwepp-hillslope-output feature "default" (command-line)
+        │               │   │           │           │   │       └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+        │               │   │           │           │   │           └── openwepp-runner feature "default" (command-line)
+        │               │   │           │           │   │               └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+        │               │   │           │           │   │                   └── openwepp feature "default" (command-line)
+        │               │   │           │           │   │       [dev-dependencies]
+        │               │   │           │           │   │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+        │               │   │           │           │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+        │               │   │           │           │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+        │               │   │           │           │       └── openwepp-watershed-output feature "default" (command-line)
+        │               │   │           │           │           ├── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+        │               │   │           │           │           └── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+        │               │   │           │           │   └── parquet feature "default"
+        │               │   │           │           │       [dev-dependencies]
+        │               │   │           │           │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+        │               │   │           │           ├── parquet feature "arrow-array"
+        │               │   │           │           │   └── parquet feature "arrow" (*)
+        │               │   │           │           ├── parquet feature "arrow-buffer"
+        │               │   │           │           │   └── parquet feature "arrow" (*)
+        │               │   │           │           ├── parquet feature "arrow-cast"
+        │               │   │           │           │   └── parquet feature "arrow" (*)
+        │               │   │           │           ├── parquet feature "arrow-data"
+        │               │   │           │           │   └── parquet feature "arrow" (*)
+        │               │   │           │           ├── parquet feature "arrow-ipc"
+        │               │   │           │           │   └── parquet feature "arrow" (*)
+        │               │   │           │           ├── parquet feature "arrow-schema"
+        │               │   │           │           │   └── parquet feature "arrow" (*)
+        │               │   │           │           ├── parquet feature "arrow-select"
+        │               │   │           │           │   └── parquet feature "arrow" (*)
+        │               │   │           │           ├── parquet feature "base64"
+        │               │   │           │           │   ├── parquet feature "arrow" (*)
+        │               │   │           │           │   └── parquet feature "default" (*)
+        │               │   │           │           ├── parquet feature "brotli"
+        │               │   │           │           │   └── parquet feature "default" (*)
+        │               │   │           │           ├── parquet feature "default" (*)
+        │               │   │           │           ├── parquet feature "flate2"
+        │               │   │           │           │   └── parquet feature "default" (*)
+        │               │   │           │           ├── parquet feature "lz4"
+        │               │   │           │           │   └── parquet feature "default" (*)
+        │               │   │           │           ├── parquet feature "lz4_flex"
+        │               │   │           │           │   └── parquet feature "lz4" (*)
+        │               │   │           │           ├── parquet feature "simdutf8"
+        │               │   │           │           │   └── parquet feature "default" (*)
+        │               │   │           │           ├── parquet feature "snap"
+        │               │   │           │           │   ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+        │               │   │           │           │   ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+        │               │   │           │           │   └── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output) (*)
+        │               │   │           │           │   └── parquet feature "default" (*)
+        │               │   │           │           └── parquet feature "zstd"
+        │               │   │           │               └── parquet feature "default" (*)
+        │               │   │           └── parquet v54.3.1 (*)
+        │               │   │   ├── ahash feature "compile-time-rng"
+        │               │   │   │   ├── arrow-array v54.3.1
+        │               │   │   │   │   └── arrow-array feature "default"
+        │               │   │   │   │       ├── arrow-cast v54.3.1 (*)
+        │               │   │   │   │       ├── arrow-ipc v54.3.1
+        │               │   │   │   │       │   └── arrow-ipc feature "default"
+        │               │   │   │   │       │       ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+        │               │   │   │   │       │       └── parquet v54.3.1 (*)
+        │               │   │   │   │       ├── arrow-select v54.3.1 (*)
+        │               │   │   │   │       ├── openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output) (*)
+        │               │   │   │   │       ├── openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner) (*)
+        │               │   │   │   │       ├── openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output) (*)
+        │               │   │   │   │       └── parquet v54.3.1 (*)
+        │               │   │   │   │       [dev-dependencies]
+        │               │   │   │   │       └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+        │               │   │   │   └── parquet v54.3.1 (*)
+        │               │   │   ├── ahash feature "const-random"
+        │               │   │   │   └── ahash feature "compile-time-rng" (*)
+        │               │   │   ├── ahash feature "default"
+        │               │   │   │   ├── jsonschema v0.42.2
+        │               │   │   │   │   [dev-dependencies]
+        │               │   │   │   │   └── openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223) (*)
+        │               │   │   │   └── referencing v0.42.2
+        │               │   │   │       └── referencing feature "default"
+        │               │   │   │           └── jsonschema v0.42.2 (*)
+        │               │   │   ├── ahash feature "getrandom"
+        │               │   │   │   └── ahash feature "runtime-rng"
+        │               │   │   │       ├── arrow-array v54.3.1 (*)
+        │               │   │   │       └── parquet v54.3.1 (*)
+        │               │   │   │       └── ahash feature "default" (*)
+        │               │   │   ├── ahash feature "runtime-rng" (*)
+        │               │   │   ├── ahash feature "serde"
+        │               │   │   │   ├── jsonschema v0.42.2 (*)
+        │               │   │   │   └── referencing v0.42.2 (*)
+        │               │   │   └── ahash feature "std"
+        │               │   │       └── ahash feature "default" (*)
+        │               │   ├── jsonschema v0.42.2 (*)
+        │               │   └── referencing v0.42.2 (*)
+        │               └── getrandom feature "wasm_js"
+        │                   ├── jsonschema v0.42.2 (*)
+        │                   └── referencing v0.42.2 (*)
+        │           ├── js-sys feature "default"
+        │           │   └── iana-time-zone v0.1.65
+        │           │       ├── iana-time-zone feature "default"
+        │           │       │   └── chrono v0.4.44
+        │           │       │       ├── chrono feature "alloc"
+        │           │       │       │   └── chrono feature "std"
+        │           │       │       │       └── chrono feature "now"
+        │           │       │       │           └── chrono feature "clock"
+        │           │       │       │               ├── arrow-array v54.3.1 (*)
+        │           │       │       │               ├── arrow-cast v54.3.1 (*)
+        │           │       │       │               └── parquet v54.3.1 (*)
+        │           │       │       ├── chrono feature "clock" (*)
+        │           │       │       ├── chrono feature "iana-time-zone"
+        │           │       │       │   └── chrono feature "clock" (*)
+        │           │       │       ├── chrono feature "now" (*)
+        │           │       │       ├── chrono feature "std" (*)
+        │           │       │       ├── chrono feature "winapi"
+        │           │       │       │   └── chrono feature "clock" (*)
+        │           │       │       └── chrono feature "windows-link"
+        │           │       │           └── chrono feature "winapi" (*)
+        │           │       └── iana-time-zone feature "fallback"
+        │           │           └── chrono v0.4.44 (*)
+        │           ├── js-sys feature "std"
+        │           │   └── js-sys feature "default" (*)
+        │           └── js-sys feature "unsafe-eval"
+        │               └── js-sys feature "default" (*)
+        ├── futures-util feature "slab"
+        │   ├── futures-util feature "alloc" (*)
+        │   └── futures-util feature "std" (*)
+        └── futures-util feature "std" (*)

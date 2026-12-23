@@ -1,0 +1,7 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+    Updating crates.io index
+    Updating pin-project-lite v0.2.17 -> v0.2.19
+note: pass `--verbose` to see 103 unchanged dependencies behind latest

@@ -2,7 +2,12 @@
 
 ## Principal decision, 2026-12-21 Pacific
 
-**Proposed. Implementation NOT RUN.** Deliver a locked workspace that passes
+**Execution in progress; dependency clearance BLOCKED.** The candidate resolves
+nine original findings; chrono remains an independently confirmed external
+blocker. Full qualification and clean reproduction are pending. No merge, release
+or default activation is authorized by these partial results.
+
+Deliver a locked workspace that passes
 the existing dependency checks and preserves the qualified hillslope and
 watershed workflows. Close every inherited finding with evidence from the
 resolved graph, the current advisory database and the real consumers.
@@ -121,3 +126,193 @@ reviewers and disposition. Reuse unchanged evidence by identity. Commit and
 push qualified changes, verify from a clean checkout and update the
 [roadmap](../../ROADMAP.md#functional-model-recovery). Report dependency
 clearance separately from release readiness and default activation.
+
+## Commissioned execution — 2026-12-23
+
+Owner authorized execution, independent review, validation, merge and clean
+reproduction with an eight-active-hour hard ceiling. Started approximately
+2026-12-23T17:24Z; initial onboarding and checkout recovery count toward the
+ceiling. No prior package time is charged again. Runtime remains non-blocking
+for this functional recovery package; release/default activation remain separate.
+
+Clean base: `7e59ce7d4b24d8911acd7490fbdf3e148e129166`, fetched origin/main;
+ancestry from e67a23aa7 verified. Mutable source is
+`/home/roger/openWEPP-dependency-release-20261223`. Initial status was clean.
+The first checkout under /workdir failed for space and Git removed that failed
+checkout; existing unrelated worktrees and dirty source are preserved. This
+checkout initially retains LFS pointers; hydrate required fixtures explicitly.
+
+Intent: narrow dependency resolution and necessary consumer compatibility edits
+in root/member Cargo manifests, Cargo.lock, affected assurance/YAML/output/runner
+consumers and focused tests; remove the old paste exception only if justified by
+the resolved graph. No physics, tolerances, calibration, default, codec removal,
+policy weakening, blanket dependency refresh or waivers. Risk is critical.
+Before source changes retain baseline cargo-deny, reverse feature graph and
+representative old outputs. Follow the existing package checks above, including
+full correctness, strict Clippy, doctests, authority and assurance checks, two
+independent reviews, real workflow controls and separate clean reproduction.
+One planned candidate qualification and fresh reproduction are authorized;
+failures retain evidence and receive bounded correction under the same ceiling.
+Reassess at 60 active minutes or two unsuccessful corrections and at four hours.
+Stop source edits at eight active hours; incomplete checks cannot imply clearance.
+
+### Baseline preparation, 17:30 UTC
+
+Ran: clean worktree creation succeeded with LFS smudge deferred; `git lfs
+checkout 'tests/fixtures/**' 'references/**'` then materialized 83 objects
+(1.5 GB). Copied the existing pinned Python 3.12.14 validation environment;
+no Python dependency change. [Baseline controls](artifacts/baseline-workflow-controls.json)
+verify all 20 protected daily hashes and bind 26 old qualified Parquet outputs
+at `/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04` before
+implementation. This is retained-byte verification, not a new workflow run.
+
+Assignments: `/root/dependency_implementation` is sole implementation writer;
+`/root/workflow_inventory` performs read-only extraction of reusable execution
+commands. Neither is an independent acceptance reviewer. Parent owns package
+record, package-local qualification driver and environment preparation.
+[Qualification driver](artifacts/qualify.sh) copies the prior fixed checks with
+current base, home/tmp capacity checks and the explicitly required dependency
+consumer/root targets. Full profile and other acceptance remain unchanged.
+Candidate build scratch is `/tmp/openwepp-dependency-release-20261223-target`;
+required binary archives and raw results remain under durable home storage.
+
+### Upstream feasibility and first resolution, 17:32 UTC
+
+Ran: refreshed cargo-deny baseline failed on the ten recorded findings; licenses,
+bans and sources passed. The baseline and resolved feature graph are retained in
+[execution-01](artifacts/execution-01). Direct leaf updates remove the two
+pulldown-cmark findings and yanked pin-project-lite finding. Exploratory
+Arrow/Parquet 60.2 resolution removes thrift, vulnerable zstd packages and paste;
+its cargo-deny result retains chrono and unsafe-libyaml. Compilation and consumer
+qualification are pending, so these are graph results only.
+
+Static/primary upstream: [RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543.html)
+affects all chrono releases with no patched version. Both latest published
+Arrow-array and Parquet require chrono unconditionally. Independent read-only
+extraction by `/root/workflow_inventory` confirmed the upstream maintenance
+announcement and current Arrow dependency. This is a concrete zero-findings
+blocker, not a waiver. Continue every independent fix; no dependency-clearance,
+merge, release or activation claim while required acceptance remains unmet.
+
+The exploratory 60.2 graph requires Rust 1.88, exceeding declared workspace 1.85
+although the pinned compiler is 1.95. Preserve the MSRV claim: investigate
+maintained 59.3.3 (Rust 1.85, no thrift) and patched zstd 0.13 before adoption.
+A first routine check stopped before compilation on managed-cache identity/schema
+validation (exit 125); use the caller-owned /tmp target through the heavy wrapper.
+No fallback solver, codec, source or policy relaxation is authorized.
+
+### Bounded correction reassessment, 17:34 UTC
+
+The 59.3.3 graph retains only chrono and unsafe-libyaml findings while preserving
+Rust 1.85 and zstd support (patched 0.13.4). The first explicit-target check
+failed because its TMPDIR did not exist, after the earlier managed-cache refusal.
+Preserve both failures. Decision: continue with the explicit heavy wrapper,
+caller-owned target and a created short external scratch directory; do not repair
+or bypass managed-cache validation. Maintained `yaml_serde` 0.10.7 reports Rust
+1.82 and libyaml-rs instead of unsafe-libyaml, offering a narrower compatible API
+candidate than serde-saphyr. Verify upstream maintenance and all consumers.
+
+### Candidate compatibility integration, 17:35 UTC
+
+Adopt 59.3.3 for the coupled Arrow/Parquet set, retaining root codec defaults and
+member arrow/snap features. YAML candidate is yaml_serde 0.10.7 (YAML Organization,
+libyaml-rs parser), with the established serde_yaml import alias; this is an
+explicit maintained dependency replacement subject to interoperability checks.
+Pinned compiler and declared workspace Rust 1.85 remain unchanged. Arrow IPC's
+FlatBuffers 25 dependency exposed an incompatible direct FlatBuffers 24 type in
+the hillslope metadata writer; align that direct dependency to 25.12.19 and rerun.
+The original paste exception is removed because paste leaves the graph.
+
+Independent `/root/correctness_review` begins read-only manifest/graph, supply-chain,
+MSRV, codec and remaining-blocker review. It has no design or implementation role.
+Full source/terminal evidence and any accepted fixes return to this same reviewer.
+
+### Focused validation and independent initial review
+
+Ran: named root YAML/Parquet targets pass 5/5. First affected-crate run retains
+33 passes and seven failures before fail-fast cancellation (84 not run): assurance
+reported daily-climatology.csv identity drift. The file was an unhydrated LFS
+pointer. Parent then ran full `git lfs checkout`, materializing all 111 objects
+(7.6 GB), exit 0 with no tracked fixture modifications. Rerun is required; no
+assertion or expected identity changed.
+
+Initial independent correctness review accepts the chrono finding as an external
+acceptance blocker and finds no additional manifest/graph correctness defect in
+patch `cfbc3605bb07ab934afa2a96bc7477790cdd27d54587ce1db9404eb4be17751f`.
+Compatibility, full correctness and real workflow evidence remain pending.
+The review identifies an inherited MSRV inconsistency: baseline time 0.3.47 and
+ICU/idna packages declare Rust >1.85. Selecting Arrow 59 and YAML 0.10.7 avoids
+adding that conflict; it does not establish a workspace-wide Rust 1.85 build.
+Actual validation continues with the unchanged pinned Rust 1.95 toolchain.
+
+### Consumer checks and reproduction preparation
+
+Ran: affected six-crate check passes; affected-crate Nextest rerun passes 124/124;
+new YAML compatibility target passes 4/4; formatting passes. Refreshed advisory DB
+is `6c06395c4661f1b5e775137d274fe4a5b7bab578` (fetch exit 0). Final candidate deny
+at this cut exits 1 solely for chrono; bans, licenses and sources pass. Required
+old/new IPC and codec fixture checks are still being implemented before freeze.
+Independent `/root/qa_review` owns complementary QA/coverage and execution-driver
+review; correctness and QA reviewers are distinct from all source authors.
+
+Reproduction root is `/home/roger/.cache/openwepp/dependency-release-20261223`.
+Use the existing verified watershed build/workflow scripts with new output roots;
+retain `qualified-04`, `fresh-05` and `common-05` subdirectory names only to reuse
+the original v3 structural comparator unchanged. The package wrapper parameterizes
+execution root and expected HEAD; the original source/binary/input checks remain.
+The comparison challenge parameterizes the genuine old foreign producer root.
+[Public comparison](artifacts/compare-public.py) additionally checks every one of
+26 tables against old qualification: schema/metadata, physical schema, row order,
+values/nulls, codecs and signed outlet delta. Its [self-check](artifacts/comparator-self-check.json)
+passes against the old baseline itself; it establishes no candidate result.
+
+Pinned environment identity is
+`8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49` under package pin
+`dependency-release-20261223`. Keep it while frozen build/reproduction recovery is
+required; principal releases it after verified replacement or completed custody.
+Candidate/fresh builds launch the pinned shell from the candidate checkout so
+Nix's output library path remains `/home/roger/openWEPP-dependency-release-20261223/outputs/out`;
+use separate targets and change directory only inside the shell for the fresh build.
+
+### QA correction accepted
+
+QA identified missing explicit hash custody for package-local comparison drivers
+and imported checkers. Added `compare-workflows.sh` to record a fixed batch of
+comparisons, exact commands/results, before/after driver hashes, old-output hashes
+and source freeze; `run-common.sh` additionally hashes itself around execution.
+Removed only generated Python bytecode from this session and disabled future
+bytecode writes in workflow scripts. The same independent QA reviewer accepted
+this correction in [qa-driver-fix.md](artifacts/reviews/qa-driver-fix.md) after
+syntax, parse and diff checks. Actual final execution evidence is still pending.
+
+### Freeze for full qualification, 17:55 UTC
+
+Ran: final focused YAML/interoperability selection passes 5/5, strict focused
+Clippy and formatting pass. The delivered workspace Arrow59 reads four frozen
+Arrow54 IPC/Parquet fixtures from `tests/fixtures/dependency_compatibility`.
+The same regression covers seven writer/reader codecs, schema/type/nullability,
+dates, precision, row order, units metadata and malformed-input refusals.
+Exact executed isolated generator sources, locks and outputs are retained in
+[interop-evidence](artifacts/interop-evidence/SHA256SUMS), with verified copies.
+Independent PyArrow inspection of those isolated generator outputs is supplementary;
+the workspace regression binds the delivered lock, and authentic public-table
+comparison will independently inspect actual production outputs.
+
+Terminal intended write set: root/member manifests and lock, removal of obsolete
+paste exception, root YAML/interoperability tests and four old fixtures, this
+package's evidence/command scripts. No production Rust, physical math, default,
+contract, tolerance or calibration changes. No new tempfile dependency retained.
+Freeze the next local commit for the declared campaign-strength full profile,
+strict workspace Clippy, doctests, authority/anti-evasion/auth11, assurance,
+affected six crates, named root targets and default release build. The driver now
+uses --locked for Cargo execution and includes the new compatibility target.
+No source/HEAD/index edits during these runs. Exact commit and before/after source
+identities are recorded by the driver. The expected cargo-deny failure remains a
+real failed requirement; run the other checks and genuine workflows independently.
+Run one separate clean local-source reproduction under matched Nix paths even if
+merge remains blocked, labeling it unmerged candidate reproduction.
+
+Effort: approximately 31 minutes elapsed since 17:24 UTC, conservatively charged
+in full, including concurrent work and waits (overlaps counted once). More than
+seven active hours remain; no allowance extension or waiver. Required binary and
+run-tree custody is the package-owned home execution root noted above.

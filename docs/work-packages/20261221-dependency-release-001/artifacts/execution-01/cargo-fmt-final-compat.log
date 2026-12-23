@@ -1,0 +1,17 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+Diff in /home/roger/openWEPP-dependency-release-20261223/tests/integration/dependency_parquet_codec_contract.rs:166:
+         .write_all(b"not arrow ipc")
+         .expect("malformed IPC bytes");
+     assert!(
+-        FileReader::try_new(File::open(malformed_ipc).expect("malformed IPC input"), None).is_err()
++        FileReader::try_new(
++            File::open(malformed_ipc).expect("malformed IPC input"),
++            None
++        )
++        .is_err()
+     );
+ }
+ 

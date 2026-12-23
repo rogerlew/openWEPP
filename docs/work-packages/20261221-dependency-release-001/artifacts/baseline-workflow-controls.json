@@ -1,0 +1,115 @@
+{
+  "observed_utc": "2026-12-23T17:29:01.312876+00:00",
+  "protected_daily_files": [
+    {
+      "path": "connected-cli/native-days/2026122001/connected-pair/day-1.json",
+      "sha256": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c"
+    },
+    {
+      "path": "connected-cli/native-days/2026122001/connected-pair/day-2.json",
+      "sha256": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112"
+    },
+    {
+      "path": "connected-worker/native-days/2026122001/connected-pair/day-1.json",
+      "sha256": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c"
+    },
+    {
+      "path": "connected-worker/native-days/2026122001/connected-pair/day-2.json",
+      "sha256": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112"
+    },
+    {
+      "path": "upper-control/native-days/2026122001/lane-000/day-1.json",
+      "sha256": "2fbae82522a556c4da0bc7453e4c7d955b277deb792c066d0e42fa44932556af"
+    },
+    {
+      "path": "upper-control/native-days/2026122001/lane-000/day-2.json",
+      "sha256": "39e71218276bfd695898c6761f123d7e92446fffbc33bfb5ae03850a17436fdd"
+    },
+    {
+      "path": "isolated-lower/native-days/2026122001/lane-000/day-1.json",
+      "sha256": "1e3a8a7af0dab8ec8eed11fe6b273838b79140b9272430e5065893f568098f18"
+    },
+    {
+      "path": "isolated-lower/native-days/2026122001/lane-000/day-2.json",
+      "sha256": "598c656b334f3226154b21ed5d03f102fc78abf7218230b482921f0f3acbe346"
+    },
+    {
+      "path": "wheat-limited/native-days/2026121801/lane-000/day-1.json",
+      "sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f"
+    },
+    {
+      "path": "wheat-limited/native-days/2026121801/lane-000/day-2.json",
+      "sha256": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3"
+    },
+    {
+      "path": "wheat-sufficient/native-days/2026121801/lane-000/day-1.json",
+      "sha256": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a"
+    },
+    {
+      "path": "wheat-sufficient/native-days/2026121801/lane-000/day-2.json",
+      "sha256": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7"
+    },
+    {
+      "path": "dry-snow/dry-restart/native-days/2026121701/lane-000/day-1.json",
+      "sha256": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215"
+    },
+    {
+      "path": "dry-snow/dry-restart/native-days/2026121701/lane-000/day-2.json",
+      "sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9"
+    },
+    {
+      "path": "dry-snow/dry-uninterrupted/native-days/2026121701/lane-000/day-1.json",
+      "sha256": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215"
+    },
+    {
+      "path": "dry-snow/dry-uninterrupted/native-days/2026121701/lane-000/day-2.json",
+      "sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9"
+    },
+    {
+      "path": "dry-snow/snow-restart/native-days/20240501/lane-000/day-1.json",
+      "sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc"
+    },
+    {
+      "path": "dry-snow/snow-restart/native-days/20240501/lane-000/day-2.json",
+      "sha256": "3a3e255fb6f12d6849ff2811b495091e5fa2d4fad2e3951571a2dfc3cb49090c"
+    },
+    {
+      "path": "dry-snow/snow-uninterrupted/native-days/20240501/lane-000/day-1.json",
+      "sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc"
+    },
+    {
+      "path": "dry-snow/snow-uninterrupted/native-days/20240501/lane-000/day-2.json",
+      "sha256": "3a3e255fb6f12d6849ff2811b495091e5fa2d4fad2e3951571a2dfc3cb49090c"
+    }
+  ],
+  "old_qualified_execution_root": "/home/roger/.cache/openwepp/nwh-20261221-execution/qualified-04",
+  "old_parquet_files": {
+    "supervisor/control/output/interchange/chan.out.parquet": "12be0cc6fab05bfb66d665ae4c000fe1307a36ce3cb3daa3d31c532e9d4ac5a7",
+    "supervisor/control/output/interchange/chanwb.parquet": "c5ef3c35ee01ff8bd4c365d599e8a24f35c7b721b1e67acc78d5ca1093613089",
+    "supervisor/control/output/interchange/chnwb.parquet": "e72ae787d77f55e40092bbd16e9be542a36ffed226334d1c9d32833102872fc5",
+    "supervisor/control/output/interchange/ebe_pw0.parquet": "f87c2a8685903b187fdb80cb5a4c2b01fee8837bff4d83dc5aa0704c8265a944",
+    "supervisor/control/output/interchange/loss_pw0.all_years.chn.parquet": "4989a36db1fc9c94f86e0551debe806dd7a5b7d281e423a7824c540b0ff0f2b5",
+    "supervisor/control/output/interchange/loss_pw0.all_years.class_data.parquet": "8e958e4fa63b51594fe60d3f1d35afcbb1baa25d5d3263ddeeb7dc5be055150d",
+    "supervisor/control/output/interchange/loss_pw0.all_years.hill.parquet": "ad8646734d72fde3bb7db7d5984a6bc512f0cbc301ef34517464c7b43b01a5a2",
+    "supervisor/control/output/interchange/loss_pw0.all_years.out.parquet": "f0a9b8d36e359325fb8a74fa305071e8a8e178925708d0224ec73d4ba74f0206",
+    "supervisor/control/output/interchange/loss_pw0.chn.parquet": "45a9df85bd49b0ba9fef848fd3279446980a9c3141ffeda43f6b5c979389c94e",
+    "supervisor/control/output/interchange/loss_pw0.class_data.parquet": "b7e28a104f459dfd436a973a32b528789a1f536b1b17dce712b4e7f748fef3c8",
+    "supervisor/control/output/interchange/loss_pw0.hill.parquet": "a22b7de8ce115211c98d4ef59b3293a67dd17f6779eb2958e530de578a541473",
+    "supervisor/control/output/interchange/loss_pw0.out.parquet": "0d129c289d7760a882a0659b9df17a14b5a6fb70ffb0250a4a0c4b4fd5a58571",
+    "supervisor/control/output/interchange/soil_pw0.parquet": "d4e47f44d4d4d56ce11dbb011cfe955cafaf793586935606f0350e67c92d4985",
+    "supervisor/event/output/interchange/chan.out.parquet": "312a7ca2faf420c3e98da453b5b564b93cb4d9b430b70ad75f0b94f5fcaf0d1e",
+    "supervisor/event/output/interchange/chanwb.parquet": "72c8861db013f149756d32c300795675ee3d390f68669256ba8d6300e1f1db6d",
+    "supervisor/event/output/interchange/chnwb.parquet": "c920dfbc40a105c9dbb934603c54d247ad1603f3e5a8fe149e6660f705bd0333",
+    "supervisor/event/output/interchange/ebe_pw0.parquet": "bbd52f986812ae0805e8407a838ac0c06f378289d7de332161f0f6243431b185",
+    "supervisor/event/output/interchange/loss_pw0.all_years.chn.parquet": "86060344940f24b66a315b10425cdddda19ae1419430a757641770ade31b1bf8",
+    "supervisor/event/output/interchange/loss_pw0.all_years.class_data.parquet": "5e41ba0895e0c2028598597fd87b818e86b92438b18e0b74e964702d598e9e74",
+    "supervisor/event/output/interchange/loss_pw0.all_years.hill.parquet": "ca7b93f4b20cb620be3f75ca2559ccfb5ab89808827d3340512cd8c0c0c8bc27",
+    "supervisor/event/output/interchange/loss_pw0.all_years.out.parquet": "634c612bb4fc5b19a6f26920b036d73ef6396fc5d89f7a8ea57b247a0e646fc4",
+    "supervisor/event/output/interchange/loss_pw0.chn.parquet": "1f18109161d8f7085713fa5e46872e53b929b9b76341f633a150bd28f2965fa5",
+    "supervisor/event/output/interchange/loss_pw0.class_data.parquet": "8db2f6015c131185946c10b3f96a6178d6552c7386d7061e476e14c2e15c2ad9",
+    "supervisor/event/output/interchange/loss_pw0.hill.parquet": "897a1e744c1667c5535054cd16e8b57dbbeb335ca2c0b800ebb5d0b4e0bcaa76",
+    "supervisor/event/output/interchange/loss_pw0.out.parquet": "66bbe96f6ce75e111410978590091649637014f88486bc42ee03595105229646",
+    "supervisor/event/output/interchange/soil_pw0.parquet": "a627443ad6477612b4ea63c4b5b2923cba132ff55fbb434fa756bf84334d662c"
+  },
+  "note": "Verified retained bytes before implementation; not a new workflow execution."
+}

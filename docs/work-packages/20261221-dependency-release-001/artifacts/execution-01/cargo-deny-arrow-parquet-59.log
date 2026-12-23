@@ -1,0 +1,107 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/roger/openWEPP-dependency-release-20261223/deny.toml:14:4
+   │
+14 │   "MIT-0",
+   │    ━━━━━ unmatched license allowance
+
+error[unmaintained]: chrono is unmaintained
+   ┌─ /home/roger/openWEPP-dependency-release-20261223/Cargo.lock:31:1
+   │
+31 │ chrono 0.4.44 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmaintained advisory detected
+   │
+   ├ ID: RUSTSEC-2026-0543
+   ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0543
+   ├ The chrono crate is unmaintained; all versions are affected.
+     
+     Recommended alternatives:
+     
+     - [jiff](https://crates.io/crates/jiff)
+     - [time](https://crates.io/crates/time)
+   ├ Announcement: https://github.com/chronotope/chrono/issues/1768
+   ├ Solution: No safe upgrade is available!
+   ├ chrono v0.4.44
+     ├── arrow-array v59.3.3
+     │   ├── arrow-ipc v59.3.3
+     │   │   ├── openwepp-hillslope-output v0.1.0
+     │   │   │   ├── (dev) openwepp v0.1.0
+     │   │   │   └── openwepp-runner v0.1.0
+     │   │   │       └── openwepp v0.1.0 (*)
+     │   │   └── parquet v59.3.3
+     │   │       ├── (dev) openwepp v0.1.0 (*)
+     │   │       ├── openwepp-hillslope-output v0.1.0 (*)
+     │   │       ├── openwepp-runner v0.1.0 (*)
+     │   │       └── openwepp-watershed-output v0.1.0
+     │   │           ├── openwepp v0.1.0 (*)
+     │   │           └── openwepp-runner v0.1.0 (*)
+     │   ├── arrow-select v59.3.3
+     │   │   ├── arrow-ipc v59.3.3 (*)
+     │   │   └── parquet v59.3.3 (*)
+     │   ├── (dev) openwepp v0.1.0 (*)
+     │   ├── openwepp-hillslope-output v0.1.0 (*)
+     │   ├── openwepp-runner v0.1.0 (*)
+     │   ├── openwepp-watershed-output v0.1.0 (*)
+     │   └── parquet v59.3.3 (*)
+     └── parquet v59.3.3 (*)
+
+error[unmaintained]: unsafe-libyaml is unmaintained
+    ┌─ /home/roger/openWEPP-dependency-release-20261223/Cargo.lock:178:1
+    │
+178 │ unsafe-libyaml 0.2.11 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmaintained advisory detected
+    │
+    ├ ID: RUSTSEC-2024-0449
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2024-0449
+    ├ The [repository](https://github.com/dtolnay/unsafe-libyaml) was archived by
+      its owner on 2024-03-25 and is read-only. The last release is 0.2.11
+      (March 2024).
+      
+      `unsafe-libyaml` is a machine translation of libyaml's C code into unsafe
+      Rust (c2rust). Bugs found in it will not be fixed upstream. It is used by
+      `serde_yaml` (itself deprecated) and by forks such as `serde_yaml_ng`.
+      
+      ## Alternatives
+      
+      Consider a YAML parser written in safe Rust, for example:
+      
+      - [saphyr](https://crates.io/crates/saphyr) ([serde-saphyr](https://crates.io/crates/serde-saphyr) for serde users)
+      - [noyalib](https://crates.io/crates/noyalib)
+    ├ Announcement: https://github.com/dtolnay/unsafe-libyaml
+    ├ Solution: No safe upgrade is available!
+    ├ unsafe-libyaml v0.2.11
+      └── serde_yaml v0.9.34+deprecated
+          ├── (dev) openwepp v0.1.0
+          ├── openwepp-assurance v0.1.0
+          │   └── (dev) openwepp v0.1.0 (*)
+          ├── openwepp-landuse-migrate v0.1.0
+          │   └── (dev) openwepp v0.1.0 (*)
+          └── openwepp-management-schema v0.1.0
+              ├── openwepp v0.1.0 (*)
+              ├── openwepp-input-contract v0.1.0
+              │   ├── openwepp v0.1.0 (*)
+              │   ├── openwepp-climate-runtime-adapter v0.1.0
+              │   │   ├── openwepp v0.1.0 (*)
+              │   │   ├── openwepp-hillslope-orchestrator v0.1.0
+              │   │   │   ├── openwepp v0.1.0 (*)
+              │   │   │   ├── openwepp-hillslope-output v0.1.0
+              │   │   │   │   ├── (dev) openwepp v0.1.0 (*)
+              │   │   │   │   └── openwepp-runner v0.1.0
+              │   │   │   │       └── openwepp v0.1.0 (*)
+              │   │   │   └── openwepp-runner v0.1.0 (*)
+              │   │   └── openwepp-watershed-orchestrator v0.1.0
+              │   │       ├── openwepp v0.1.0 (*)
+              │   │       ├── openwepp-runner v0.1.0 (*)
+              │   │       └── openwepp-watershed-output v0.1.0
+              │   │           ├── openwepp v0.1.0 (*)
+              │   │           └── openwepp-runner v0.1.0 (*)
+              │   ├── openwepp-hillslope-orchestrator v0.1.0 (*)
+              │   ├── openwepp-landuse-migrate v0.1.0 (*)
+              │   ├── openwepp-runner v0.1.0 (*)
+              │   └── openwepp-watershed-orchestrator v0.1.0 (*)
+              └── openwepp-landuse-migrate v0.1.0 (*)
+
+advisories FAILED, bans ok, licenses ok, sources ok

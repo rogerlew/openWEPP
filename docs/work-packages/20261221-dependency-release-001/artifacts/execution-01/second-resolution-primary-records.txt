@@ -1,0 +1,169 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+ Downloading crates ...
+  Downloaded parquet v59.3.3
+parquet #arrow #parquet #hadoop
+Apache Parquet implementation in Rust
+version: 59.3.3 (latest 60.2.0)
+license: Apache-2.0
+rust-version: 1.85
+documentation: https://docs.rs/parquet/59.3.3
+repository: https://github.com/apache/arrow-rs
+crates.io: https://crates.io/crates/parquet/59.3.3
+features:
+ +default                         = [arrow, snap, brotli, flate2-zlib-rs, lz4, zstd, base64, simdutf8]
+  arrow                           = [base64, arrow-array, arrow-buffer, arrow-data, arrow-schema, arrow-select, arrow-ipc]
+  arrow-array                     = [dep:arrow-array]
+  arrow-buffer                    = [dep:arrow-buffer]
+  arrow-data                      = [dep:arrow-data]
+  arrow-ipc                       = [dep:arrow-ipc]
+  arrow-schema                    = [dep:arrow-schema]
+  arrow-select                    = [dep:arrow-select]
+  base64                          = [dep:base64]
+  brotli                          = [dep:brotli]
+  flate2-zlib-rs                  = [flate2/zlib-rs]
+  lz4                             = [lz4_flex]
+  lz4_flex                        = [dep:lz4_flex]
+  simdutf8                        = [dep:simdutf8]
+  snap                            = [dep:snap]
+  zstd                            = [dep:zstd]
+  arrow-csv                       = [dep:arrow-csv]
+  arrow_canonical_extension_types = [arrow-schema?/canonical_extension_types]
+  async                           = [futures, tokio]
+  clap                            = [dep:clap]
+  cli                             = [json, base64, clap, arrow-csv, serde]
+  crc                             = [dep:crc32fast]
+  encryption                      = [dep:ring]
+  experimental                    = [variant_experimental]
+  flate2                          = [dep:flate2]
+  flate2-rust_backend             = [flate2/rust_backend]
+  flate2-rust_backened            = [flate2-rust_backend]
+  futures                         = [dep:futures]
+  geospatial                      = [parquet-geospatial]
+  json                            = [serde_json, base64]
+  object_store                    = [dep:object_store, async]
+  parquet-geospatial              = [dep:parquet-geospatial]
+  parquet-variant                 = [dep:parquet-variant]
+  parquet-variant-compute         = [dep:parquet-variant-compute]
+  parquet-variant-json            = [dep:parquet-variant-json]
+  serde                           = [dep:serde]
+  serde_json                      = [dep:serde_json]
+  test_common                     = [arrow/test_utils]
+  tokio                           = [dep:tokio]
+  variant_experimental            = [arrow, parquet-variant, parquet-variant-json, parquet-variant-compute]
+dependencies:
+ +ahash@0.8
+ +ahash@0.8
+ +bytes@1.1
+ +chrono@0.4.40
+ +half@2.1
+ +hashbrown@0.17
+ +num-bigint@0.5
+ +num-integer@0.1.46
+ +num-traits@0.2.19
+ +seq-macro@0.3
+ +twox-hash@2.0
+  arrow-array@59.3.3
+  arrow-buffer@59.3.3
+  arrow-data@59.3.3
+  arrow-ipc@59.3.3
+  arrow-schema@59.3.3
+  arrow-select@59.3.3
+  base64@0.23
+  brotli@8.0
+  lz4_flex@0.14
+  simdutf8@0.1.5
+  snap@1.0
+  zstd@0.13
+  arrow-csv@59.3.3
+  clap@4.1
+  crc32fast@1.4.2
+  flate2@1.1
+  futures@0.3
+  object_store@0.13.2
+  parquet-geospatial@59.3.3
+  parquet-variant@59.3.3
+  parquet-variant-compute@59.3.3
+  parquet-variant-json@59.3.3
+  ring@0.17
+  ring@0.17
+  serde@1.0
+  serde_json@1.0
+  tokio@1.0
+note: to see how you depend on parquet, run `cargo tree --invert parquet@59.3.3`
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded zstd v0.13.4
+zstd #zstd #zstandard #compression
+Binding for the zstd compression library.
+version: 0.13.4 (latest 0.14.6)
+license: BSD-3-Clause
+rust-version: 1.64
+documentation: https://docs.rs/zstd
+repository: https://github.com/gyscos/zstd-rs
+crates.io: https://crates.io/crates/zstd/0.13.4
+features:
+ +default       = [legacy, arrays, zdict_builder]
+  arrays        = [zstd-safe/arrays]
+  legacy        = [zstd-safe/legacy]
+  zdict_builder = [zstd-safe/zdict_builder]
+  bindgen       = [zstd-safe/bindgen]
+  debug         = [zstd-safe/debug]
+  doc-cfg       = []
+  experimental  = [zstd-safe/experimental]
+  fat-lto       = [zstd-safe/fat-lto]
+  no_asm        = [zstd-safe/no_asm]
+  pkg-config    = [zstd-safe/pkg-config]
+  thin          = [zstd-safe/thin]
+  thin-lto      = [zstd-safe/thin-lto]
+  wasm          = []
+  zstdmt        = [zstd-safe/zstdmt]
+dependencies:
+ +zstd-safe@7.4.0
+yaml_serde = "0.10.7"            # serde_yaml maintained by The YAML Organization
+noyalib-serde-yaml = "0.0.65"    # serde_yaml migration facade backed by noyalib with a captured behavioral contract
+serde_yaml_neo = "0.11.0"        # YAML data format for Serde
+... and 2557 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded yaml_serde v0.10.7
+yaml_serde #yaml #serde #data #serialization
+serde_yaml maintained by The YAML Organization
+version: 0.10.7
+license: MIT OR Apache-2.0
+rust-version: 1.82
+documentation: https://docs.rs/yaml_serde/
+repository: https://github.com/yaml/yaml-serde
+crates.io: https://crates.io/crates/yaml_serde/0.10.7
+features:
+ +default = [std]
+  std     = [serde/std, indexmap/std]
+dependencies:
+ +indexmap@2.2.1
+ +itoa@1.0
+ +libyaml-rs@0.3
+ +ryu@1.0
+ +serde@1.0.195
+serde_norway = "0.9.42"         # YAML data format for Serde
+conform-model-dbmv = "0.1.0"    # Typed Rust model of the Databricks Metric Views (DBMV) document format, with lossless round-tri…
+conform-model-odcs = "0.1.0"    # Typed Rust model of the Open Data Contract Standard (ODCS) v3.1.0, with lossless round-trip of …
+... and 53 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+    Updating crates.io index
+serde_norway #yaml #serde #serialization
+YAML data format for Serde
+version: 0.9.42
+license: MIT OR Apache-2.0
+rust-version: 1.71.1
+documentation: https://docs.rs/serde_norway/0.9.42
+repository: https://github.com/cafkafk/serde-yaml
+crates.io: https://crates.io/crates/serde_norway/0.9.42
+dependencies:
+ +indexmap@2.2.1
+ +itoa@1.0
+ +ryu@1.0
+ +serde@1.0.203
+ +unsafe-libyaml-norway@0.2.13

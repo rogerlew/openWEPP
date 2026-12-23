@@ -1,0 +1,60 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+### arrow-array
+arrow-array = "60.2.0"    # Array abstractions for Apache Arrow
+... and 31 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### arrow-ipc
+arrow-ipc = "60.2.0"    # Support for the Arrow IPC format
+... and 60 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### arrow-schema
+arrow-schema = "60.2.0"    # Defines the logical types for arrow arrays
+... and 27 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### parquet
+parquet = "60.2.0"    # Apache Parquet implementation in Rust
+... and 2069 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### pulldown-cmark
+pulldown-cmark = "0.13.6"    # A pull parser for CommonMark
+... and 395 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### serde_yaml
+serde_yaml = "0.9.34+deprecated"    # YAML data format for Serde
+... and 2559 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### serde_yml
+serde_yml = "0.0.13"    # DEPRECATED — `serde_yml` is unmaintained. This release is a thin compatibility shim that forwards every…
+... and 330 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### serde-saphyr
+serde-saphyr = "3.1.0"    # YAML (de)serializer for Serde, emphasizing panic-free parsing, fast builds and good error reporting. …
+... and 55 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### pin-project-lite
+pin-project-lite = "0.2.19"    # A lightweight version of pin-project written with declarative macros. 
+... and 47 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### zstd
+zstd = "0.14.6"    # Binding for the zstd compression library.
+... and 2972 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### zstd-safe
+zstd-safe = "8.5.0"    # Safe low-level bindings for the zstd compression library.
+... and 14 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### zstd-sys
+zstd-sys = "2.2.1+zstd.1.6.0"    # Low-level bindings for the zstd compression library.
+... and 74 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### thrift
+thrift = "0.25.0"    # Rust bindings for the Apache Thrift RPC system
+... and 209 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`
+### chrono
+chrono = "0.4.46"    # Date and time library for Rust
+... and 3653 crates more (use --limit N to see more)
+note: to learn more about a package, run `cargo info <name>`

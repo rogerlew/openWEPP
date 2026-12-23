@@ -1,0 +1,195 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded parquet v60.2.0
+parquet #arrow #parquet #hadoop
+Apache Parquet implementation in Rust
+version: 60.2.0
+license: Apache-2.0
+rust-version: 1.88
+documentation: https://docs.rs/parquet/60.2.0
+repository: https://github.com/apache/arrow-rs
+crates.io: https://crates.io/crates/parquet/60.2.0
+features:
+ +default                         = [arrow, snap, brotli, flate2-zlib-rs, lz4, zstd, base64, simdutf8]
+  arrow                           = [base64, arrow-array, arrow-buffer, arrow-data, arrow-schema, arrow-select, arrow-ipc]
+  arrow-array                     = [dep:arrow-array]
+  arrow-buffer                    = [dep:arrow-buffer]
+  arrow-data                      = [dep:arrow-data]
+  arrow-ipc                       = [dep:arrow-ipc]
+  arrow-schema                    = [dep:arrow-schema]
+  arrow-select                    = [dep:arrow-select]
+  base64                          = [dep:base64]
+  brotli                          = [dep:brotli]
+  flate2-zlib-rs                  = [flate2/zlib-rs]
+  lz4                             = [lz4_flex]
+  lz4_flex                        = [dep:lz4_flex]
+  simdutf8                        = [dep:simdutf8]
+  snap                            = [dep:snap]
+  zstd                            = [dep:zstd]
+  arrow-csv                       = [dep:arrow-csv]
+  arrow_canonical_extension_types = [arrow-schema?/canonical_extension_types]
+  async                           = [futures, tokio]
+  clap                            = [dep:clap]
+  cli                             = [json, base64, clap, arrow-csv, serde]
+  crc                             = [dep:crc32fast]
+  encryption                      = [dep:ring]
+  experimental                    = [variant_experimental, file_experimental]
+  file_experimental               = [arrow]
+  flate2                          = [dep:flate2]
+  flate2-rust_backend             = [flate2/rust_backend]
+  flate2-rust_backened            = [flate2-rust_backend]
+  futures                         = [dep:futures]
+  geospatial                      = [parquet-geospatial]
+  json                            = [serde_json, base64]
+  object_store                    = [dep:object_store, async]
+  parquet-geospatial              = [dep:parquet-geospatial]
+  parquet-variant                 = [dep:parquet-variant]
+  parquet-variant-compute         = [dep:parquet-variant-compute]
+  serde                           = [dep:serde]
+  serde_json                      = [dep:serde_json]
+  test_common                     = [arrow/test_utils]
+  tokio                           = [dep:tokio]
+  variant_experimental            = [arrow, parquet-variant, parquet-variant-compute]
+dependencies:
+ +ahash@0.8
+ +ahash@0.8
+ +bytes@1.1
+ +chrono@0.4.40
+ +half@2.1
+ +hashbrown@0.17
+ +num-bigint@0.5
+ +num-integer@0.1.46
+ +num-traits@0.2.19
+ +seq-macro@0.3
+ +twox-hash@2.0
+  arrow-array@60.2.0
+  arrow-buffer@60.2.0
+  arrow-data@60.2.0
+  arrow-ipc@60.2.0
+  arrow-schema@60.2.0
+  arrow-select@60.2.0
+  base64@0.23
+  brotli@9.0
+  lz4_flex@0.14
+  simdutf8@0.1.5
+  snap@1.0
+  zstd@0.14
+  arrow-csv@60.2.0
+  clap@4.1
+  crc32fast@1.4.2
+  flate2@1.1
+  futures@0.3
+  object_store@0.14.1
+  parquet-geospatial@60.2.0
+  parquet-variant@60.2.0
+  parquet-variant-compute@60.2.0
+  ring@0.17
+  ring@0.17
+  serde@1.0
+  serde_json@1.0
+  tokio@1.0
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded arrow-array v60.2.0
+arrow-array #arrow
+Array abstractions for Apache Arrow
+version: 60.2.0
+license: Apache-2.0 AND MIT
+rust-version: 1.88
+documentation: https://docs.rs/arrow-array/60.2.0
+repository: https://github.com/apache/arrow-rs
+crates.io: https://crates.io/crates/arrow-array/60.2.0
+features:
+  async          = [dep:futures]
+  chrono-tz      = [dep:chrono-tz]
+  ffi            = [arrow-schema/ffi, arrow-data/ffi, dep:libc]
+  force_validate = [arrow-data/force_validate]
+  pool           = [arrow-buffer/pool, arrow-data/pool]
+dependencies:
+ +ahash@0.8
+ +ahash@0.8
+ +arrow-buffer@60.2.0
+ +arrow-data@60.2.0
+ +arrow-schema@60.2.0
+ +chrono@0.4.40
+ +half@2.1
+ +hashbrown@0.17.0
+ +num-complex@0.4.6
+ +num-integer@0.1.46
+ +num-traits@0.2.19
+  chrono-tz@0.10.3
+  futures@0.3
+  libc@0.2
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded serde-saphyr v3.1.0
+serde-saphyr #yaml #serde #config #ros #wasm
+YAML (de)serializer for Serde, emphasizing panic-free parsing, fast builds and good error reporting. Supports properties, include, tag and comment capture
+version: 3.1.0
+license: MIT OR Apache-2.0
+rust-version: 1.89
+documentation: https://docs.rs/serde-saphyr/latest/serde-saphyr/
+repository: https://github.com/bourumir-wyngs/serde-saphyr
+crates.io: https://crates.io/crates/serde-saphyr/3.1.0
+features:
+ +default             = [serialize, deserialize, comments]
+  comments            = [granit-parser?/comments]
+  deserialize         = [dep:num-traits, dep:annotate-snippets, dep:granit-parser, dep:smallvec, dep:encoding_rs_io]
+  serialize           = [dep:base64, dep:num-traits, dep:zmij, dep:nohash-hasher]
+  figment             = [dep:figment, deserialize]
+  figment2            = [dep:figment2, deserialize]
+  garde               = [dep:garde, deserialize]
+  huge_documents      = [deserialize]
+  include             = [deserialize]
+  include_fs          = [include]
+  miette              = [dep:miette, deserialize]
+  properties          = [deserialize]
+  robotics            = [deserialize]
+  serde_derived_types = [dep:serde, deserialize]
+  validator           = [dep:validator, deserialize]
+dependencies:
+ +serde_core@1
+  annotate-snippets@0.12
+  base64@>=0.21, <0.24
+  encoding_rs_io@0.1
+  granit-parser@3.1.0
+  nohash-hasher@0.2
+  num-traits@>=0.2, <0.3
+  smallvec@>=1.6.1, <2
+  zmij@1.0
+  figment@0.10
+  figment2@0.11
+  garde@>=0.19.0, <0.24
+  miette@7
+  serde@1
+  validator@>=0.11, <0.22
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded pulldown-cmark v0.13.6
+pulldown-cmark #markdown #commonmark
+A pull parser for CommonMark
+version: 0.13.6
+license: MIT
+rust-version: 1.71.1
+documentation: https://docs.rs/pulldown-cmark/0.13.6
+repository: https://github.com/raphlinus/pulldown-cmark
+crates.io: https://crates.io/crates/pulldown-cmark/0.13.6
+features:
+ +default               = [getopts, html]
+  getopts               = [dep:getopts]
+  html                  = [pulldown-cmark-escape]
+  pulldown-cmark-escape = [dep:pulldown-cmark-escape]
+  gen-tests             = []
+  serde                 = [dep:serde]
+  simd                  = [pulldown-cmark-escape?/simd]
+dependencies:
+ +bitflags@2
+ +memchr@2.5
+ +unicase@2.6
+  getopts@0.2
+  pulldown-cmark-escape@0.11
+  serde@1.0

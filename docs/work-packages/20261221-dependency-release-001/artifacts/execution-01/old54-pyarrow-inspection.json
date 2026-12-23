@@ -1,0 +1,257 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+{
+  "arrow54-snappy.parquet": {
+    "compression": [
+      "SNAPPY",
+      "SNAPPY",
+      "SNAPPY",
+      "SNAPPY"
+    ],
+    "table": {
+      "columns": {
+        "date": [
+          "2024-01-01",
+          null,
+          "2024-01-03"
+        ],
+        "depth_mm": [
+          0.123456789012345,
+          null,
+          -17.25
+        ],
+        "label": [
+          "first",
+          null,
+          "third"
+        ],
+        "sequence": [
+          10,
+          20,
+          30
+        ]
+      },
+      "schema": {
+        "fields": [
+          {
+            "metadata": {},
+            "name": "sequence",
+            "nullable": false,
+            "type": "int32"
+          },
+          {
+            "metadata": {},
+            "name": "date",
+            "nullable": true,
+            "type": "date32[day]"
+          },
+          {
+            "metadata": {
+              "precision": "f64",
+              "units": "mm"
+            },
+            "name": "depth_mm",
+            "nullable": true,
+            "type": "double"
+          },
+          {
+            "metadata": {},
+            "name": "label",
+            "nullable": true,
+            "type": "string"
+          }
+        ],
+        "metadata": {}
+      }
+    }
+  },
+  "arrow54-uncompressed.parquet": {
+    "compression": [
+      "UNCOMPRESSED",
+      "UNCOMPRESSED",
+      "UNCOMPRESSED",
+      "UNCOMPRESSED"
+    ],
+    "table": {
+      "columns": {
+        "date": [
+          "2024-01-01",
+          null,
+          "2024-01-03"
+        ],
+        "depth_mm": [
+          0.123456789012345,
+          null,
+          -17.25
+        ],
+        "label": [
+          "first",
+          null,
+          "third"
+        ],
+        "sequence": [
+          10,
+          20,
+          30
+        ]
+      },
+      "schema": {
+        "fields": [
+          {
+            "metadata": {},
+            "name": "sequence",
+            "nullable": false,
+            "type": "int32"
+          },
+          {
+            "metadata": {},
+            "name": "date",
+            "nullable": true,
+            "type": "date32[day]"
+          },
+          {
+            "metadata": {
+              "precision": "f64",
+              "units": "mm"
+            },
+            "name": "depth_mm",
+            "nullable": true,
+            "type": "double"
+          },
+          {
+            "metadata": {},
+            "name": "label",
+            "nullable": true,
+            "type": "string"
+          }
+        ],
+        "metadata": {}
+      }
+    }
+  },
+  "arrow54-zstd.parquet": {
+    "compression": [
+      "ZSTD",
+      "ZSTD",
+      "ZSTD",
+      "ZSTD"
+    ],
+    "table": {
+      "columns": {
+        "date": [
+          "2024-01-01",
+          null,
+          "2024-01-03"
+        ],
+        "depth_mm": [
+          0.123456789012345,
+          null,
+          -17.25
+        ],
+        "label": [
+          "first",
+          null,
+          "third"
+        ],
+        "sequence": [
+          10,
+          20,
+          30
+        ]
+      },
+      "schema": {
+        "fields": [
+          {
+            "metadata": {},
+            "name": "sequence",
+            "nullable": false,
+            "type": "int32"
+          },
+          {
+            "metadata": {},
+            "name": "date",
+            "nullable": true,
+            "type": "date32[day]"
+          },
+          {
+            "metadata": {
+              "precision": "f64",
+              "units": "mm"
+            },
+            "name": "depth_mm",
+            "nullable": true,
+            "type": "double"
+          },
+          {
+            "metadata": {},
+            "name": "label",
+            "nullable": true,
+            "type": "string"
+          }
+        ],
+        "metadata": {}
+      }
+    }
+  },
+  "ipc": {
+    "columns": {
+      "date": [
+        "2024-01-01",
+        null,
+        "2024-01-03"
+      ],
+      "depth_mm": [
+        0.123456789012345,
+        null,
+        -17.25
+      ],
+      "label": [
+        "first",
+        null,
+        "third"
+      ],
+      "sequence": [
+        10,
+        20,
+        30
+      ]
+    },
+    "schema": {
+      "fields": [
+        {
+          "metadata": {},
+          "name": "sequence",
+          "nullable": false,
+          "type": "int32"
+        },
+        {
+          "metadata": {},
+          "name": "date",
+          "nullable": true,
+          "type": "date32[day]"
+        },
+        {
+          "metadata": {
+            "precision": "f64",
+            "units": "mm"
+          },
+          "name": "depth_mm",
+          "nullable": true,
+          "type": "double"
+        },
+        {
+          "metadata": {},
+          "name": "label",
+          "nullable": true,
+          "type": "string"
+        }
+      ],
+      "metadata": {
+        "dataset_version": "1.4",
+        "producer": "arrow54-fixture"
+      }
+    }
+  }
+}

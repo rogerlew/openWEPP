@@ -1,0 +1,10 @@
+[package]
+name = "owdep-candidate59-compatibility"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+arrow-array = "59.3.3"
+arrow-ipc = "59.3.3"
+arrow-schema = "59.3.3"
+parquet = { version = "59.3.3", features = ["arrow", "snap"] }
