@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 54
+contract_version: 55
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state, bounded connected-native liquid-transfer receipt, warm-vapor support certificate]
 evidence_level: static
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-23
 supersedes: []
 superseded_by: []
 ---
@@ -34,6 +34,10 @@ until the delivery obligations below are independently satisfied.
 Revision 54 adopts the bounded ordinary warm/free/all-liquid active-vapor
 support below. It changes no physical rate, receipt, tolerance, event owner,
 controller, forcing, or common-node RK4; qualification remains HOLD.
+
+Revision 55-A authorizes a test-only resolved-litter caloric-chart witness.
+It has no production call-path reachability and adopts no runtime solver,
+admission, guard, receipt, restart, or publication behavior.
 
 ## Authority anchors
 
@@ -3646,16 +3650,43 @@ phase-event ownership, unchanged closure, and frozen wet upper/connected arms.
 |---|---|---|---|
 | `INV-NATIVEGROUND-054` | Active-vapor warm support uses variable-M prefix and analytic full-box Jacobian resolution only in the stated ordinary regime. | REF-NG-002; archived warm-vapor advice; independent static review | Finite support failure halves/replays; hard physical/domain failures unchanged. |
 
+## Revision 55-A. Test-only resolved litter caloric chart
+
+[DIRECT][Static] This revision authorizes only a `cfg(test)` witness using the
+existing resolved RK4 tableau. It changes no production admission, phase
+guard, sink, restart, forcing, common-node, V5/V6, or input behavior.
+
+The witness integrates its own total litter mass `M` and independent physical
+energy `H`. At each stage it reconstructs `H=Lf*M+g` on the warm chart and
+`H=g` on the plateau/cold chart, then calls the canonical `litter_inverse`.
+It retains `q_l=-(1-f)E_l`, `q_i=-(1-f)E_i`, `a=q_l+q_i+D`, and
+`P=R_l+S_l-Qcontact-G0+q_l*hvl+q_i*hvi+LfD`, with no added latent source.
+The chart coordinates are `g_c=H, dot_g=P` and
+`g_w=H-Lf*M, dot_g=P-Lf*a`; every RK stage requires a finite positive
+`dt/dx=-g0/dot_g` for `g(x)=g0(1-x)`. The witness separately records gross
+`max(r,0)` melt and `max(-r,0)` freeze for `r=-b` cold,
+`r=P/Lf-b` plateau, `r=q_i` warm, where `b=q_l+D`.
+
+Rejected tangent, outgoing, cap, or boundary proposals leave the immutable
+prefix and result ledger unchanged. This test authority selects no production
+event priority, localization, admission, or publication behavior.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-055` | A test-only witness shares the resolved classical RK4 tableau, calls the canonical litter inverse at each stage, retains independent physical energy, and closes total/litter-liquid/litter-ice phase inventories. | Revision 55-A `[DIRECT][Static]` | Reject nonfinite, tangent, outgoing, cap, boundary, or custody-invalid proposal without witness mutation. |
+
 ## Change log
 
 | Date | Version | Change |
 |---|---:|---|
 | 2026-12-21 | 54 | Narrowly superseded revision-45/46 warm fixed-mass/active-vapor support with variable-mass prefix and analytic scaled-Jacobian certificate; all other regimes and controller authority retained. |
+| 2026-12-23 | 55-A | Added test-only resolved-litter caloric-chart witness authority and mechanical shared-tableau exposure; no production reachability or runtime behavior adopted. |
 
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
+| `NATIVEGROUND-RESOLVED-LITTER-CHART-TEST` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-055` | `dual-independent-review-complete` | Active contract binding for private provider-parametric tableau exposure and cfg(test) chart witness only; no production call path, solver activation, or runtime qualification. |
 | `NATIVEGROUND-WARM-VAPOR-SUPPORT` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-054` | `dual-independent-review-required` | Narrow snow-free FREE all-liquid variable-mass warm-vapor support and formula regressions only; runtime qualification remains pending. |
 | `NATIVEGROUND-V3-MATERIAL-RECEIVER` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-050` | `dual-independent-review-complete` | Native-only T/P/N split, matched external mass/enthalpy receiver, wet/geometry custody and V3 restart namespace; Dual-reviewed static authority; runtime qualification and default activation remain HOLD. |
 | `NATIVEGROUND-ARRIVAL` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-022` | `hard-invariant-native-ground-runtime-v1` | Timed dry deposition and occupied-clock exclusion. |

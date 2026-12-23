@@ -672,6 +672,31 @@ impl Ledger {
     }
 }
 
+/// A quantity advanced by the resolved controller's classical RK4 tableau.
+///
+/// The time component is deliberately part of the increment: the existing
+/// per-stage support cap is evaluated against the same unscaled stage time as
+/// before the tableau was factored.
+trait Rk4Increment: Copy {
+    fn zero() -> Self;
+    fn add_scaled(self, other: Self, factor: f64) -> Self;
+    fn seconds(self) -> f64;
+}
+
+impl Rk4Increment for Ledger {
+    fn zero() -> Self {
+        Self::default()
+    }
+
+    fn add_scaled(self, other: Self, factor: f64) -> Self {
+        self.add(other, factor)
+    }
+
+    fn seconds(self) -> f64 {
+        self.seconds
+    }
+}
+
 struct Clock<'a> {
     owner: &'a NativeGroundConsumer,
     interval: &'a NativeGroundRunRequest,
@@ -1188,6 +1213,65 @@ impl Clock<'_> {
         )
     }
 
+    fn rk4_tableau<T, F>(
+        start: &T,
+        x: f64,
+        dx: f64,
+        result: &mut T,
+        mut stage: F,
+    ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error>
+    where
+        T: Rk4Increment,
+        F: FnMut(&T, f64, &mut T) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error>,
+    {
+        let mut a = T::zero();
+        let cap = match stage(start, x, &mut a)? {
+            std::ops::ControlFlow::Continue(cap) => cap,
+            std::ops::ControlFlow::Break(boundary) => {
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
+            }
+        };
+        if a.seconds() * dx > cap {
+            return Ok(None);
+        }
+        let mut b = T::zero();
+        let cap = match stage(&start.add_scaled(a, dx / 2.), x + dx / 2., &mut b)? {
+            std::ops::ControlFlow::Continue(cap) => cap,
+            std::ops::ControlFlow::Break(boundary) => {
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
+            }
+        };
+        if b.seconds() * dx > cap {
+            return Ok(None);
+        }
+        let mut c = T::zero();
+        let cap = match stage(&start.add_scaled(b, dx / 2.), x + dx / 2., &mut c)? {
+            std::ops::ControlFlow::Continue(cap) => cap,
+            std::ops::ControlFlow::Break(boundary) => {
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
+            }
+        };
+        if c.seconds() * dx > cap {
+            return Ok(None);
+        }
+        let mut d = T::zero();
+        let cap = match stage(&start.add_scaled(c, dx), x + dx, &mut d)? {
+            std::ops::ControlFlow::Continue(cap) => cap,
+            std::ops::ControlFlow::Break(boundary) => {
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
+            }
+        };
+        if d.seconds() * dx > cap {
+            return Ok(None);
+        }
+        *result = T::zero()
+            .add_scaled(a, dx / 6.)
+            .add_scaled(b, dx / 3.)
+            .add_scaled(c, dx / 3.)
+            .add_scaled(d, dx / 6.);
+        Ok(Some(std::ops::ControlFlow::Continue(())))
+    }
+
     // Return an increment, so the error estimate never subtracts two
     // nearly equal large stored soil energies. None is a time-cap retry.
     fn rk4(
@@ -1198,52 +1282,9 @@ impl Clock<'_> {
         dx: f64,
         result: &mut Ledger,
     ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
-        let mut a = Ledger::default();
-        let cap = match self.stage(start, segment, x, &mut a)? {
-            std::ops::ControlFlow::Continue(cap) => cap,
-            std::ops::ControlFlow::Break(boundary) => {
-                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
-            }
-        };
-        if a.seconds * dx > cap {
-            return Ok(None);
-        }
-        let mut b = Ledger::default();
-        let cap = match self.stage(&start.add(a, dx / 2.), segment, x + dx / 2., &mut b)? {
-            std::ops::ControlFlow::Continue(cap) => cap,
-            std::ops::ControlFlow::Break(boundary) => {
-                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
-            }
-        };
-        if b.seconds * dx > cap {
-            return Ok(None);
-        }
-        let mut c = Ledger::default();
-        let cap = match self.stage(&start.add(b, dx / 2.), segment, x + dx / 2., &mut c)? {
-            std::ops::ControlFlow::Continue(cap) => cap,
-            std::ops::ControlFlow::Break(boundary) => {
-                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
-            }
-        };
-        if c.seconds * dx > cap {
-            return Ok(None);
-        }
-        let mut d = Ledger::default();
-        let cap = match self.stage(&start.add(c, dx), segment, x + dx, &mut d)? {
-            std::ops::ControlFlow::Continue(cap) => cap,
-            std::ops::ControlFlow::Break(boundary) => {
-                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
-            }
-        };
-        if d.seconds * dx > cap {
-            return Ok(None);
-        }
-        *result = Ledger::default()
-            .add(a, dx / 6.)
-            .add(b, dx / 3.)
-            .add(c, dx / 3.)
-            .add(d, dx / 6.);
-        Ok(Some(std::ops::ControlFlow::Continue(())))
+        Self::rk4_tableau(start, x, dx, result, |state, coordinate, rates| {
+            self.stage(state, segment, coordinate, rates)
+        })
     }
 
     #[allow(clippy::too_many_arguments)] // The mass-coordinate stage explicitly names every canonical tableau operand.
@@ -2543,6 +2584,473 @@ mod tests {
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-original-cli-r1"
     );
+
+    #[derive(Clone, Copy, Debug, Default, PartialEq)]
+    struct PhaseChartIncrement {
+        seconds: f64,
+        mass: f64,
+        energy: f64,
+        liquid_vapor: f64,
+        ice_vapor: f64,
+        drainage: f64,
+        melt: f64,
+        freeze: f64,
+    }
+
+    impl PhaseChartIncrement {
+        fn add_scaled(mut self, other: Self, factor: f64) -> Self {
+            self.seconds += factor * other.seconds;
+            self.mass += factor * other.mass;
+            self.energy += factor * other.energy;
+            self.liquid_vapor += factor * other.liquid_vapor;
+            self.ice_vapor += factor * other.ice_vapor;
+            self.drainage += factor * other.drainage;
+            self.melt += factor * other.melt;
+            self.freeze += factor * other.freeze;
+            self
+        }
+    }
+
+    impl super::Rk4Increment for PhaseChartIncrement {
+        fn zero() -> Self {
+            Self::default()
+        }
+
+        fn add_scaled(self, other: Self, factor: f64) -> Self {
+            self.add_scaled(other, factor)
+        }
+
+        fn seconds(self) -> f64 {
+            self.seconds
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    enum PhaseChart {
+        Warm,
+        Plateau,
+        Cold,
+    }
+
+    #[derive(Clone, Copy)]
+    struct PhaseChartProvider<'a> {
+        parameters: &'a NativeGroundParameters,
+        chart: PhaseChart,
+        mass0: f64,
+        enthalpy0: f64,
+        g0: f64,
+        power: f64,
+        power_slope: f64,
+        cap_s: f64,
+        energy_poison: f64,
+        boundary: bool,
+    }
+
+    impl PhaseChartProvider<'_> {
+        fn stage(
+            self,
+            accumulated: &PhaseChartIncrement,
+            coordinate: f64,
+            rate: &mut PhaseChartIncrement,
+        ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+            if self.boundary {
+                return Ok(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing));
+            }
+            let mass = self.mass0 + accumulated.mass;
+            let g = self.g0 * (1. - coordinate);
+            let h = match self.chart {
+                PhaseChart::Warm => LF * mass + g,
+                PhaseChart::Plateau | PhaseChart::Cold => g,
+            };
+            let (temperature, liquid, ice) = super::litter_inverse(h, mass, 0., self.parameters)?;
+            if !temperature.is_finite() || !liquid.is_finite() || !ice.is_finite() {
+                return Err(Error::Numerical("phase-chart canonical inverse"));
+            }
+            let q_l = 0.;
+            let q_i = 0.;
+            let drainage = 0.;
+            let a = q_l + q_i + drainage;
+            let b = q_l + drainage;
+            let power = self.power * (1. + self.power_slope * coordinate);
+            let dot_g = match self.chart {
+                PhaseChart::Warm => power - LF * a,
+                PhaseChart::Plateau | PhaseChart::Cold => power,
+            };
+            let dt_dx = -self.g0 / dot_g;
+            if !self.g0.is_finite()
+                || self.g0 == 0.
+                || !dot_g.is_finite()
+                || dot_g == 0.
+                || !dt_dx.is_finite()
+                || dt_dx <= 0.
+            {
+                return Err(Error::Numerical("phase-chart directed root"));
+            }
+            let physical_h = self.enthalpy0 + accumulated.energy;
+            if (physical_h - h).abs() > 1e-9 {
+                return Err(Error::Conservation("phase-chart physical energy custody"));
+            }
+            let r = match self.chart {
+                PhaseChart::Cold => -b,
+                PhaseChart::Plateau => power / LF - b,
+                PhaseChart::Warm => q_i,
+            };
+            *rate = PhaseChartIncrement {
+                seconds: dt_dx,
+                mass: a * dt_dx,
+                energy: (power + self.energy_poison) * dt_dx,
+                liquid_vapor: q_l * dt_dx,
+                ice_vapor: q_i * dt_dx,
+                drainage: drainage * dt_dx,
+                melt: r.max(0.) * dt_dx,
+                freeze: (-r).max(0.) * dt_dx,
+            };
+            Ok(std::ops::ControlFlow::Continue(self.cap_s))
+        }
+
+        fn state(self, increment: PhaseChartIncrement, coordinate: f64) -> (f64, f64, f64, f64) {
+            let mass = self.mass0 + increment.mass;
+            let g = self.g0 * (1. - coordinate);
+            let h = match self.chart {
+                PhaseChart::Warm => LF * mass + g,
+                PhaseChart::Plateau | PhaseChart::Cold => g,
+            };
+            let (temperature, liquid, ice) =
+                super::litter_inverse(h, mass, 0., self.parameters).expect("chart state");
+            (h, temperature, liquid, ice)
+        }
+    }
+
+    fn chart_step(
+        provider: PhaseChartProvider<'_>,
+        start: &PhaseChartIncrement,
+        x: f64,
+        dx: f64,
+        result: &mut PhaseChartIncrement,
+    ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
+        super::Clock::rk4_tableau(start, x, dx, result, |accumulated, coordinate, rate| {
+            provider.stage(accumulated, coordinate, rate)
+        })
+    }
+
+    fn assert_close(left: f64, right: f64) {
+        assert!((left - right).abs() <= 1e-9, "{left} != {right}");
+    }
+
+    fn assert_exact(left: f64, right: f64) {
+        assert_eq!(left.to_bits(), right.to_bits());
+    }
+
+    fn assert_phase_closure(
+        provider: PhaseChartProvider<'_>,
+        increment: PhaseChartIncrement,
+        coordinate: f64,
+    ) {
+        let (h0, _, w0, i0) = provider.state(PhaseChartIncrement::default(), 0.);
+        let (h, _, w, i) = provider.state(increment, coordinate);
+        assert_close(h - h0, increment.energy);
+        assert_close(
+            w - w0 - increment.liquid_vapor - increment.drainage - increment.melt
+                + increment.freeze,
+            0.,
+        );
+        assert_close(
+            i - i0 - increment.ice_vapor + increment.melt - increment.freeze,
+            0.,
+        );
+    }
+
+    #[test]
+    fn resolved_litter_phase_chart_cooling_shares_rk4_and_canonical_inverse() {
+        let (owner, _, _) = original_clock_ten_seed();
+        let mass = 1e-6;
+        let epsilon = 0.1;
+        let power = -1.;
+        let warm = PhaseChartProvider {
+            parameters: &owner.parameters,
+            chart: PhaseChart::Warm,
+            mass0: mass,
+            enthalpy0: LF * mass + epsilon,
+            g0: epsilon,
+            power,
+            power_slope: 0.,
+            cap_s: 225. / 256.,
+            energy_poison: 0.,
+            boundary: false,
+        };
+        let (_, initial_t, initial_w, initial_i) = warm.state(PhaseChartIncrement::default(), 0.);
+        assert!(initial_t > TF);
+        assert_exact(initial_w, mass);
+        assert_exact(initial_i, 0.);
+        let mut full = PhaseChartIncrement::default();
+        assert!(matches!(
+            chart_step(warm, &PhaseChartIncrement::default(), 0., 1., &mut full)
+                .expect("warm chart"),
+            Some(std::ops::ControlFlow::Continue(()))
+        ));
+        assert_close(full.seconds, epsilon / -power);
+        let (_, warm_t, warm_w, warm_i) = warm.state(full, 1.);
+        assert_exact(warm_t, TF);
+        assert_exact(warm_w, mass);
+        assert_exact(warm_i, 0.);
+        assert_phase_closure(warm, full, 1.);
+
+        let plateau = PhaseChartProvider {
+            chart: PhaseChart::Plateau,
+            enthalpy0: LF * mass,
+            g0: LF * mass,
+            ..warm
+        };
+        let mut plateau_full = PhaseChartIncrement::default();
+        assert!(matches!(
+            chart_step(
+                plateau,
+                &PhaseChartIncrement::default(),
+                0.,
+                1.,
+                &mut plateau_full
+            )
+            .expect("plateau chart"),
+            Some(std::ops::ControlFlow::Continue(()))
+        ));
+        assert_close(plateau_full.seconds, LF * mass / -power);
+        assert_close(
+            full.seconds + plateau_full.seconds,
+            (epsilon + LF * mass) / -power,
+        );
+        let (_, plateau_t, plateau_w, plateau_i) = plateau.state(plateau_full, 1.);
+        assert_exact(plateau_t, TF);
+        assert_exact(plateau_w, 0.);
+        assert_exact(plateau_i, mass);
+        assert_close(plateau_full.freeze, mass);
+        assert_phase_closure(plateau, plateau_full, 1.);
+
+        let mut first = PhaseChartIncrement::default();
+        let mut last = PhaseChartIncrement::default();
+        let _ = chart_step(warm, &PhaseChartIncrement::default(), 0., 0.5, &mut first)
+            .expect("first half")
+            .expect("first cap");
+        let _ = chart_step(warm, &first, 0.5, 0.5, &mut last)
+            .expect("second half")
+            .expect("second cap");
+        let two_half = first.add_scaled(last, 1.);
+        for (left, right) in [
+            (full.seconds, two_half.seconds),
+            (full.mass, two_half.mass),
+            (full.energy, two_half.energy),
+            (full.liquid_vapor, two_half.liquid_vapor),
+            (full.ice_vapor, two_half.ice_vapor),
+            (full.drainage, two_half.drainage),
+            (full.melt, two_half.melt),
+            (full.freeze, two_half.freeze),
+        ] {
+            assert_close(left, right);
+        }
+        let (_, full_t, full_w, full_i) = warm.state(full, 1.);
+        let (_, half_t, half_w, half_i) = warm.state(two_half, 1.);
+        assert_close(full_t, half_t);
+        assert_close(full_w, half_w);
+        assert_close(full_i, half_i);
+    }
+
+    #[test]
+    fn resolved_litter_phase_chart_nonconstant_rate_observes_rk4_stages_and_weights() {
+        let (owner, _, _) = original_clock_ten_seed();
+        let provider = PhaseChartProvider {
+            parameters: &owner.parameters,
+            chart: PhaseChart::Warm,
+            mass0: 1e-6,
+            enthalpy0: LF * 1e-6 + 0.1,
+            g0: 0.1,
+            power: -1.,
+            power_slope: 1.,
+            cap_s: 225. / 256.,
+            energy_poison: 0.,
+            boundary: false,
+        };
+        let mut stages = Vec::new();
+        let mut full = PhaseChartIncrement::default();
+        assert!(matches!(
+            super::Clock::rk4_tableau(
+                &PhaseChartIncrement::default(),
+                0.,
+                1.,
+                &mut full,
+                |accumulated, coordinate, rate| {
+                    stages.push(coordinate);
+                    provider.stage(accumulated, coordinate, rate)
+                },
+            )
+            .expect("nonconstant chart"),
+            Some(std::ops::ControlFlow::Continue(()))
+        ));
+        assert_eq!(stages, vec![0., 0.5, 0.5, 1.]);
+        // This is an independent direct evaluation of the four classical RK4
+        // abscissae and weights, not the provider's accumulated result.
+        let f = |x: f64| provider.g0 / (1. + x);
+        let explicit_rk4 = |x: f64, dx: f64| {
+            dx * (f(x) / 6. + f(x + dx / 2.) / 3. + f(x + dx / 2.) / 3. + f(x + dx) / 6.)
+        };
+        assert_close(full.seconds, explicit_rk4(0., 1.));
+        assert_close(full.seconds, 5. / 72.);
+        assert_close(full.energy, -provider.g0);
+        assert_phase_closure(provider, full, 1.);
+        let (_, endpoint_t, endpoint_w, endpoint_i) = provider.state(full, 1.);
+        assert_exact(endpoint_t, TF);
+        assert_exact(endpoint_w, provider.mass0);
+        assert_exact(endpoint_i, 0.);
+
+        let mut first = PhaseChartIncrement::default();
+        let mut second = PhaseChartIncrement::default();
+        let _ = chart_step(
+            provider,
+            &PhaseChartIncrement::default(),
+            0.,
+            0.5,
+            &mut first,
+        )
+        .expect("first nonconstant half")
+        .expect("first cap");
+        let _ = chart_step(provider, &first, 0.5, 0.5, &mut second)
+            .expect("second nonconstant half")
+            .expect("second cap");
+        let two_half = first.add_scaled(second, 1.);
+        assert_close(
+            two_half.seconds,
+            explicit_rk4(0., 0.5) + explicit_rk4(0.5, 0.5),
+        );
+        let exact = provider.g0 * 2_f64.ln();
+        assert!((two_half.seconds - exact).abs() < (full.seconds - exact).abs());
+    }
+
+    #[test]
+    fn resolved_litter_phase_chart_nonconstant_plateau_uses_stage_local_phase_rate() {
+        let (owner, _, _) = original_clock_ten_seed();
+        let mass = 1e-6;
+        let provider = PhaseChartProvider {
+            parameters: &owner.parameters,
+            chart: PhaseChart::Plateau,
+            mass0: mass,
+            enthalpy0: LF * mass,
+            g0: LF * mass,
+            power: -1.,
+            power_slope: 1.,
+            cap_s: 225. / 256.,
+            energy_poison: 0.,
+            boundary: false,
+        };
+        let mut result = PhaseChartIncrement::default();
+        assert!(matches!(
+            chart_step(
+                provider,
+                &PhaseChartIncrement::default(),
+                0.,
+                1.,
+                &mut result
+            )
+            .expect("nonconstant plateau"),
+            Some(std::ops::ControlFlow::Continue(()))
+        ));
+        // With the stage-local P(x), r*dt/dx=-g0/Lf at all four stages.
+        // A stale constant self.power here would undercount this gross freeze.
+        assert_close(result.freeze, mass);
+        assert_close(result.melt, 0.);
+        assert_close(result.energy, -LF * mass);
+        assert_phase_closure(provider, result, 1.);
+        let (_, endpoint_t, endpoint_w, endpoint_i) = provider.state(result, 1.);
+        assert_exact(endpoint_t, TF);
+        assert_exact(endpoint_w, 0.);
+        assert_exact(endpoint_i, mass);
+    }
+
+    #[test]
+    fn resolved_litter_phase_chart_rejections_are_typed_and_atomic() {
+        let (owner, _, _) = original_clock_ten_seed();
+        let base = PhaseChartProvider {
+            parameters: &owner.parameters,
+            chart: PhaseChart::Cold,
+            mass0: 1e-6,
+            enthalpy0: -0.1,
+            g0: -0.1,
+            power: 1.,
+            power_slope: 0.,
+            cap_s: 0.1,
+            energy_poison: 0.,
+            boundary: false,
+        };
+        let mut exact = PhaseChartIncrement::default();
+        assert!(matches!(
+            chart_step(base, &PhaseChartIncrement::default(), 0., 1., &mut exact)
+                .expect("exact cap"),
+            Some(std::ops::ControlFlow::Continue(()))
+        ));
+        assert_close(exact.seconds, 0.1);
+        let (_, cold_t, _, cold_i) = base.state(PhaseChartIncrement::default(), 0.);
+        assert!(cold_t < TF);
+        assert_exact(cold_i, base.mass0);
+
+        let sentinel = PhaseChartIncrement {
+            energy: 7.,
+            ..PhaseChartIncrement::default()
+        };
+        let reverse = PhaseChartProvider { power: -1., ..base };
+        let mut result = sentinel;
+        assert!(
+            chart_step(
+                reverse,
+                &PhaseChartIncrement::default(),
+                0.,
+                1.,
+                &mut result
+            )
+            .is_err()
+        );
+        assert_eq!(result, sentinel);
+        let tangent = PhaseChartProvider { power: 0., ..base };
+        assert!(
+            chart_step(
+                tangent,
+                &PhaseChartIncrement::default(),
+                0.,
+                1.,
+                &mut result
+            )
+            .is_err()
+        );
+        assert_eq!(result, sentinel);
+        let cap = PhaseChartProvider {
+            cap_s: 0.09,
+            ..base
+        };
+        assert!(
+            chart_step(cap, &PhaseChartIncrement::default(), 0., 1., &mut result)
+                .expect("cap rejection")
+                .is_none()
+        );
+        assert_eq!(result, sentinel);
+        let boundary = PhaseChartProvider {
+            boundary: true,
+            ..base
+        };
+        assert!(matches!(
+            chart_step(
+                boundary,
+                &PhaseChartIncrement::default(),
+                0.,
+                1.,
+                &mut result
+            )
+            .expect("boundary"),
+            Some(std::ops::ControlFlow::Break(StageBoundary::ColdCrossing))
+        ));
+        assert_eq!(result, sentinel);
+        let poison = PhaseChartProvider {
+            energy_poison: 1.,
+            ..base
+        };
+        assert!(chart_step(poison, &PhaseChartIncrement::default(), 0., 1., &mut result).is_err());
+        assert_eq!(result, sentinel);
+    }
 
     #[derive(serde::Serialize)]
     struct Rk4RawClockReport {

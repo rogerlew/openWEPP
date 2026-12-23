@@ -2030,6 +2030,46 @@
       "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]
     },
     {
+      "entry_id": "supplied-native-worker-restart-wrapper",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/bin/open_wepp_runner.rs" },
+      "owner": "openwepp-native-ground-owner", "semantic_surface": "supplied-native-worker-launch-and-restart", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-NATIVEGROUND-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]
+    },
+    {
+      "entry_id": "supplied-native-worker-input-requalification",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/bin/open_wepp_runner.rs" },
+      "owner": "openwepp-native-ground-owner", "semantic_surface": "supplied-native-worker-input-requalification", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-NATIVEPARAM-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"]
+    },
+    {
+      "entry_id": "supplied-native-worker-restart-launch",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/launch.rs" },
+      "owner": "openwepp-native-ground-owner", "semantic_surface": "supplied-native-worker-launch-and-restart", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-NATIVEGROUND-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]
+    },
+    {
+      "entry_id": "supplied-native-worker-launch-input-requalification",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-runner/src/launch.rs" },
+      "owner": "openwepp-native-ground-owner", "semantic_surface": "supplied-native-worker-input-requalification", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-runner"],
+      "test_targets": ["openwepp-runner"], "covering_test_targets": ["openwepp-runner"],
+      "contracts": ["SC-NATIVEPARAM-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"]
+    },
+    {
       "entry_id": "precipcaloric-psychrometrics",
       "matcher": { "kind": "exact_path", "value": "crates/openwepp-meteorology/src/psychrometrics.rs" },
       "owner": "openwepp-climate-process-owner", "semantic_surface": "external-hp-caloric-psychrometrics", "risk_floor": "BOUNDED_COMPONENT",

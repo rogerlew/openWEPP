@@ -447,3 +447,199 @@ conditional on complete acceptance. Sole author may draft untracked science
 proposals only during the source freeze; production and tracked evidence stay
 immutable. Required retained binaries remain in protected-01/bin, owned by this
 package until baseline/candidate comparison and recovery obligations end.
+
+### Worker execution and first reassessment, 22:56Z
+
+Ran: source `ba54d6a82586a71a38669df3e5ef191e87ac67fc`, frozen throughout
+qualification-worker-01 (22:20:52–22:47:50Z), protected-worker-02 and
+runner-pairs-02. All paths below are under the durable execution root
+`/home/roger/.cache/openwepp/release-domain-20261223`.
+
+First full regression remains FAIL: 3,228 tests ran, 3,147 passed, 81 failed,
+42 skipped; test execution 1,196.196 s, command wall 1,312 s including build.
+Assurance failures identify the unhydrated historical daily-climatology.csv
+LFS pointer. The six-crate consumer selection stopped after 62/613 tests:
+55 passed, 7 failed, 4 skipped, 551 not run. Assurance generation likewise
+failed fixture custody. The separate A0 failure identifies a missing current
+SC binding for the newly touched worker CLI file. Of 30 recorded commands,
+26 passed and these four failed. Strict workspace Clippy, fmt, doctests,
+anti-evasion/auth11, 18 phase witnesses, 17 constitutive checks, 78 direct
+consumers, 8 dependency-root tests, current cargo-deny, release build and all
+source/HEAD/index/driver identity comparisons passed. No failed result is
+relabeled PASS. Raw commands, outputs, dates and exits remain in
+`qualification-worker-01/`.
+
+After the entire frozen batch ended, full `git lfs checkout` materialized all
+111 objects; no LFS pointers remain. The prior dependency package had recorded
+the same hydration requirement; partial initial hydration was executor error,
+not evidence against the worker change. Retain `lfs-checkout-all.log`. Current
+source has no test/fixture assertion changes. Before the next qualification,
+add the exact worker-wrapper impact-map binding to SC-NATIVEGROUND-001
+INV-044/049 and SC-NATIVEPARAM-001 INV-022, retaining the existing CRITICAL
+classification and A1 runtime gate. QA independently verified this minimal
+binding fits; it adds no prospective gate machinery or weakened obligation.
+
+Ran: `protected-worker-02` PASS, using the recorded default release binaries
+from ba54 and all unchanged protected inputs. Actual watershed event/control,
+independent outlet/water/heat/material audits, scientific mutation negatives,
+restart and late failure/retry, receiver/inventory/parser negatives, connected
+CLI/worker/isolated controls, wheat arms and dry/snow controls all pass. The
+31 copied input identities and archived binaries are bound by
+`execution-verified.json`. Its probe compilations use the existing inner
+tools/dev/heavy admission; an outer lock would conflict with those nested
+admissions. No concurrent heavy job ran.
+
+Ran: `runner-pairs-02/summary.json` PASS for all four unchanged dry, snow,
+wheat-limited and wheat-sufficient cases. Each actual worker uninterrupted run
+matches the CLI's four daily/manifest files; stop plus fresh worker resume
+preserves the committed prefix and reproduces those bytes. Each malformed
+digest is rejected by the canonical child without stopped-tree mutation, and
+completed replay rejects without mutation. The actual baseline unknown-option
+failure remains retained in runner-pairs-01. This is a functional worker/restart
+milestone, not new physical-domain or release acceptance. Source is unfrozen
+only after all these workflows completed.
+
+Measured two-day worker uninterrupted costs (whole subprocess trees, including
+runner/startup/publication; not kernel-only timings):
+
+| Case | Wall s | User CPU s | System CPU s |
+|---|---:|---:|---:|
+| dry | 0.560987 | 0.485859 | 0.038382 |
+| snow | 21.078394 | 20.993444 | 0.039905 |
+| wheat limited | 0.441456 | 0.363098 | 0.040131 |
+| wheat sufficient | 0.769864 | 0.701527 | 0.034971 |
+
+Recovered adopted targets from original adoption record line 8910 remain
+500/750/1500/2500 microseconds per representative/frozen/mixed/transition
+completed OFE-day, including ET share. These whole-run observations neither
+establish model-only feasibility nor justify a new target. Runtime remains
+explicitly nonblocking for this assignment; no performance campaign is opened.
+
+Static science/design reassessment: adviser refreeze_science supplied a
+phase-aware resolved-litter design and a retained-operator two-volume design.
+Existing shortwave slabs retain per-layer maps; longwave needs angular interface
+operators with equilibrium emission, separate upper/lower receivers, expanded
+mass support through the covered-mass26 collapse, conservative donor cut
+transport, assets and public/restart custody. No new material dataset was shown
+missing, but none of those new receiver outputs has been implemented or
+qualified. Original B remains mandatory; full release feasibility is doubtful,
+not resolved by excluding the difficult cases.
+
+The initial Phase55 full-production proposal was rejected by both independent
+reviewers: it incorrectly reserved live V5/V6, capped segments at48, lost signed
+vapor-energy custody, and left competing events and restart grammar unspecified.
+Preserved drafts under artifacts/baseline-failures are failed proposals, not
+authority. The first numerical test patch also violated its time cap, bypassed
+the canonical inverse and left an unused historical duplicate. Preserve those
+unapplied patches in `phase55-draft/`; none entered production. After repeated
+incomplete corrections, principal reassigned detailed work from
+qualification_implementation to phase_chart_implementation. The former's worker
+correction remains valid independently of these science-draft failures.
+
+Principal adopts only the narrowed Phase55-A mathematical test direction:
+share the existing RK4 tableau through mechanical factoring and exercise a
+test-only caloric chart with separately integrated physical energy, canonical
+inverse, directed time scale, phase closure and rejection immutability. No
+runtime phase guard, event priority, V7/restart grammar or common persistence is
+adopted. The replacement actual patch stack in `phase55-draft-v2/` passed
+external rustfmt and sequential apply checks. Both reviewers found its prior
+math/mechanical blockers fixed; authority placement/version/BEI still need
+correction, and QA requests a nonconstant analytic vector. Nothing from the
+stack has been applied or compiled yet. Same reviewers will verify fixes.
+
+At this near-hour reassessment, about59 minutes are conservatively charged
+since21:57Z, with no pure waits excluded; overlapping author, adviser, extraction
+and independent-review work counted once. Per-agent token/CPU usage is not
+observed. Continue within the same eight-hour allowance: finish narrow reviewed
+authority/tests/factoring, record the red gate then focused green, run corrected
+full qualification, and assess the first real phase-composition implementation.
+No allowance renewal, original-obligation reduction, publication or default
+activation is authorized by this internal checkpoint. Overall release HOLD;
+refreeze/common-node observation, cold two-volume/remapping, wider qualification
+and fresh remote reproduction remain open. Required source, inputs, outputs,
+archived binaries and package Nix pin remain in durable custody under the
+package executor until recovery and release obligations end.
+
+Binding correction follow-through: the first proposed two-contract entry failed
+the existing atomic-entry rule (`worker-binding-admission.log`); splitting it
+exposed the next missing touched surface, `launch.rs`
+(`worker-binding-admission-02.log`). Root inspected all five changed runner
+files, retained their existing bindings and added exact single-contract entries
+for both wrapper and launch forwarding. Reassessment after those two failed
+corrections selected this complete touched-surface fix, not a policy exception.
+Ran A0 against origin/main with the terminal worktree: PASS
+(`worker-binding-admission-03.log`). Same QA fix verification is pending.
+
+23:03Z: same QA verified the worker evidence and all four atomic map entries;
+binding anti-evasion and auth11 (3/3) pass. Both original independent reviewers
+verified the final Phase55-A draft fixes and cleared static implementation
+readiness. Additional retained findings corrected before application were the
+nonconstant plateau's stale power operand, invalid BEI status and invalid
+alphanumeric invariant suffix (the actual strict validator requires055, not055A).
+The section label remains55-A; its canonical invariant is INV-NATIVEGROUND-055.
+The accepted updated patch identities are authority9cf29ef7..., testfe223b1b...,
+factor1a47e8a9..., all under `phase55-draft-v2/patches/`; prior patch versions
+remain preserved. These approvals are test-only/math/mechanical, not release.
+
+Author phase_chart_implementation has now applied the canonical contract first.
+Strict binding (33 rows), unit compliance and A0 pre-gates pass, retained in
+`phase55-increment-01/raw/`. Root updated the lifecycle registry to version55's
+test-only scope. The next steps remain actual red build, mechanical factor,
+focused green and strict lint, then immediate frozen full correctness. No
+runtime phase guard or public sink/restart grammar has changed.
+
+### Phase55-A executed increment and second full cut, 23:10Z
+
+Ran: final author-owned diff against ba54 is retained at
+`phase55-increment-01/raw/final-owned.diff`, SHA256
+`94ab55a662a7689e8b12ee673ecb01f7de3a2a0aafadcb979023ec47e24d5eb9`.
+It changes only the resolved solver (shared exact RK4 tableau and cfg(test)
+phase witnesses) and canonical SC-NATIVEGROUND revision55. Root's additional
+changes are the lifecycle registry, four atomic worker bindings and this record.
+No runtime phase admission, default, numerical tolerance, sink/restart format,
+dependency, forcing or optics change is included. Terminal source intent is
+critical shared-primitive factoring plus test-only proof; immediate full
+correctness and all declared release checks remain required.
+
+Contract-first red is `red-nextest-develop.log`: missing Rk4Increment, compile
+exit101, zero tests executed. `red-nextest.log` is an earlier out-of-Nix setup
+failure and is not the scientific red gate. After factoring, four phase-chart
+tests and nine selected existing RK4 tests pass. Final fmt and warnings-denied
+orchestrator test-target Clippy pass. Initial unused ControlFlow warnings are
+retained in `green-phase-nextest.log`; six float-comparison lint errors are
+retained in `green-clippy.log`. Final `green-clippy-final.log` and
+`green-clippy-exact-predicate.log` pass. Test-only fixes bind intentionally
+ignored ControlFlow and compare promised exact caloric endpoints by bits;
+they do not relax the frozen predicates. Author's first handoff mixed these
+log names; root inspected the actual raw files for this classification.
+The new tests are constant cooling, nonconstant warm-chart quadrature,
+nonconstant plateau conversion, and typed atomic rejection. They are a
+numerical-method milestone, not ordinary refreeze or whole-domain evidence.
+
+Next cut will commit the current source and retained proposal history locally,
+freeze HEAD/index/source/driver, and run qualification-worker-phase-02 using
+all hydrated fixtures. Re-run current-source protected controls and worker pairs
+after the shared numerical refactor. First failed full/binding/lint results
+remain available; no assertion or suite has been weakened. Required exact
+release binaries remain in protected-01/bin and protected-worker-02/bin.
+
+Next science checkpoint is preparation of a bounded cold/time resolved-litter
+component, not its adoption or an excuse to exclude other B obligations. The
+adviser identifies separate physical snow regime and numerical coordinate,
+immutable accepted-prefix rebasing, directional ice-vapor/phase ledgers, one
+physical RHS, nonrenewable original-clock error allocation and a typed hold
+before any unsupported phase history reaches existing public outcomes.
+The current NG-E-003 diagnostic combines several guard arms, including
+`cold && total != 0`: it does not establish that physical freezing occurred.
+
+A separately reviewed independent reference adapter is a prerequisite: existing
+resolved DOP853 and raw thermal references can supply optics/soil/snow operands,
+but their warm-liquid receiver is not a phase-capable oracle. Preparation may
+reuse the canonical litter inverse/vapor laws with independently evaluated
+physical-time integration and owner reconstruction. No result-bearing reference
+or production run is authorized until its complete numeric input, data role,
+refinement pairs and predicates are frozen. A derived component witness remains
+distinct from the unchanged ordinary refreeze input and cannot replace it.
+Whole-domain qualification, common-epoch accepted refreezing and cold two-volume
+remapping remain HOLD. About73 active minutes have been conservatively charged;
+the eight-hour ceiling and original acceptance remain unchanged.
