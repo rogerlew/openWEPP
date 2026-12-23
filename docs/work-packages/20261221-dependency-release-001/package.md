@@ -2,12 +2,13 @@
 
 ## Principal decision, 2026-12-21 Pacific
 
-**Dependency clearance BLOCKED; nine of ten findings resolved locally.**
-The reviewed candidate passes full correctness and authentic workflow reproduction
-from a separate clean checkout. Chrono remains an independently confirmed
-no-waiver blocker. No merge, push, release or default activation occurred.
-Both independent terminal reviewers accept the bounded maintenance and local
-reproduction; overall package acceptance remains BLOCKED as recorded below. Legacy Direct remains the default.
+**Owner waiver granted for RUSTSEC-2026-0543; publication work resumed.**
+Nine findings are resolved; chrono's unmaintained status is accepted by the owner,
+not technically fixed. Apply only this named advisory exception, revalidate on
+clean committed source, independently review, integrate into origin/main and
+reproduce from the remote checkout. Legacy Direct remains the default; wider
+release qualification and activation remain separate. Historical blocked results
+below retain their original meaning.
 
 Deliver a locked workspace that passes
 the existing dependency checks and preserves the qualified hillslope and
@@ -515,3 +516,59 @@ hours** of the eight-hour ceiling remain unused. No prior watershed hours are
 charged. Stop at the evidenced external dependency blocker, not budget exhaustion.
 The precise final clock ledger is retained beside the terminal source comparison.
 All changes remain local and recoverable; no merge or push was attempted.
+
+
+### Owner-approved advisory waiver and resumed delivery
+
+On 2026-12-23, after the advisory and maintenance risk were explained, the owner
+stated **"waiver granted"**. This explicitly supersedes the original no-waiver
+requirement only for **RUSTSEC-2026-0543 (chrono unmaintained)**. It does not
+waive other advisories, yanked versions, licenses, sources, scientific correctness,
+review, qualified workflows or reproduction. Chrono remains unmaintained; nine
+findings are resolved and this one is owner-accepted. Preserve the old failure
+logs and prior blocked reviews without rewriting them as passes.
+
+Intent before edits: add a single documented advisory-ID exception to deny.toml,
+update package/roadmap status and evidence, and retain every other policy setting.
+Principal owns revisiting/removing the exception when a qualified maintained
+replacement becomes available or the dependency graph changes. No manifest,
+lockfile, solver, physics, feature, production-code, fixture or tolerance change.
+The previous paste exception remains removed. Refresh/check cargo-deny, obtain
+the same two independent reviewers' assessment of the scoped policy and updated
+acceptance, and freeze a clean commit for exact-head full qualification. This
+new policy boundary justifies requalification; previous scientific evidence
+remains valid for its exact source, not relabeled as the new policy result.
+Then fast-forward the authorized origin/main integration if still based on
+7e59ce7d, verify remote source/LFS, and build/repeat the actual workflows from a
+new clean remote checkout with an empty separate target under matched Nix paths.
+Reuse the unchanged scientific predicates and byte comparisons. No new branch
+or modification of another worktree's main is needed.
+
+Resume clock: 2026-12-23T19:49:28Z. Carry the already charged **2.5 hours**;
+there are **5.5 hours remaining**, not a renewed allowance. Charge continuation
+wall time including waits and overlapping delegation once. Stop at the original
+cumulative eight-hour ceiling. Current recovery HEAD is c7903a692; origin/main
+was fetched and remains 7e59ce7d. The clean mutable checkout and existing evidence
+remain at their recorded durable paths.
+
+
+Focused waiver validation: fresh advisory fetch and cargo-deny both exit zero;
+advisories, bans, licenses and sources pass under the single owner-authorized
+exception. Database remains 6c06395c4661f1b5e775137d274fe4a5b7bab578 and cargo-deny
+0.19.6 under pinned Rust/Cargo 1.95.0. Only deny.toml and package evidence changed.
+The two original independent reviewers now assess the exact exception and
+amended acceptance. The full qualification and subsequent candidate/remote
+workflow pair will use a new execution root beneath
+`/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03`, retaining
+all previous results unchanged. The existing fixed qualification and scientific
+workflow/comparison drivers are reused without predicate changes.
+
+Both original reviewers accept the exact scoped waiver for a new clean freeze:
+[correctness](artifacts/reviews/correctness-waiver-03.md) and
+[QA](artifacts/reviews/qa-waiver-03.md). Parsed-policy comparison proves the one
+advisory ID is the only semantic policy change. Freeze the next commit and run
+the unchanged qualification driver with all checks required to exit zero. Then
+repeat candidate workflows and return that evidence for pre-publication review.
+Authorized fast-forward/push precedes remote-checkout reproduction by necessity;
+package closure remains pending until the remote reproduction and comparisons
+are independently reviewed. No new branch or temporary remote ref is planned.

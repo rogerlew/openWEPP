@@ -35,6 +35,10 @@ wildcards = "deny"
 [advisories]
 version = 2
 yanked = "deny"
+# Owner-approved 2026-12-23: chrono is unmaintained and retained by Arrow/Parquet.
+# Revisit on a qualified replacement or graph change; rationale and authority:
+# docs/work-packages/20261221-dependency-release-001/package.md
+ignore = ["RUSTSEC-2026-0543"]
 
 [sources]
 unknown-registry = "deny"

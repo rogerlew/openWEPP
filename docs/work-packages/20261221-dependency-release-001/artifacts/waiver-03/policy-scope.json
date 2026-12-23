@@ -1,0 +1,11 @@
+{
+  "base_commit": "c7903a692bcd4f1d1c2b19a61fde853ae3d9634e",
+  "before_sha256": "4d1832df0c7744d86d2eced4ba198b07282c5ad71efca103eb8743a42b610462",
+  "after_sha256": "80c783a36ad8fbdaf9041d4c0dc7927e2dc9cfa064eb463a4a7d5216dd39a539",
+  "only_semantic_change": {
+    "advisories.ignore": [
+      "RUSTSEC-2026-0543"
+    ]
+  },
+  "all_other_policy_settings_identical": true
+}
