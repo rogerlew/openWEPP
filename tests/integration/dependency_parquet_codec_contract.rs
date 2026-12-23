@@ -11,6 +11,7 @@ use arrow_schema::{DataType, Field, Schema};
 use parquet::arrow::{ArrowWriter, arrow_reader::ParquetRecordBatchReaderBuilder};
 use parquet::basic::{BrotliLevel, Compression, GzipLevel, ZstdLevel};
 use parquet::file::properties::WriterProperties;
+use parquet::file::reader::{FileReader as ParquetFileReader, SerializedFileReader};
 
 fn schema_and_batch() -> (Arc<Schema>, RecordBatch) {
     let mut dataset_metadata = HashMap::new();
@@ -70,12 +71,17 @@ fn assert_batch(batch: &RecordBatch) {
         batch.schema_ref().field(2).metadata().get("units"),
         Some(&"mm".to_owned())
     );
+    assert_eq!(
+        batch.schema_ref().field(2).metadata().get("precision"),
+        Some(&"f64".to_owned())
+    );
     let sequence = batch
         .column(0)
         .as_any()
         .downcast_ref::<Int32Array>()
         .expect("sequence type");
     assert_eq!(sequence.values(), &[10, 20, 30]);
+    assert_eq!(sequence.null_count(), 0);
     let date = batch
         .column(1)
         .as_any()
@@ -84,6 +90,9 @@ fn assert_batch(batch: &RecordBatch) {
     assert_eq!(date.value(0), 19_723);
     assert!(date.is_null(1));
     assert_eq!(date.value(2), 19_725);
+    assert_eq!(date.null_count(), 1);
+    assert!(!date.is_null(0));
+    assert!(!date.is_null(2));
     let depth = batch
         .column(2)
         .as_any()
@@ -95,6 +104,9 @@ fn assert_batch(batch: &RecordBatch) {
     );
     assert!(depth.is_null(1));
     assert_eq!(depth.value(2).to_bits(), (-17.25_f64).to_bits());
+    assert_eq!(depth.null_count(), 1);
+    assert!(!depth.is_null(0));
+    assert!(!depth.is_null(2));
     let label = batch
         .column(3)
         .as_any()
@@ -103,6 +115,22 @@ fn assert_batch(batch: &RecordBatch) {
     assert_eq!(label.value(0), "first");
     assert!(label.is_null(1));
     assert_eq!(label.value(2), "third");
+    assert_eq!(label.null_count(), 1);
+    assert!(!label.is_null(0));
+    assert!(!label.is_null(2));
+}
+
+fn assert_parquet_compression(path: &std::path::Path, expected: Compression) {
+    let reader = SerializedFileReader::new(File::open(path).expect("Parquet metadata input"))
+        .expect("Parquet metadata reader");
+    assert!(reader.metadata().num_row_groups() > 0);
+    for row_group_index in 0..reader.metadata().num_row_groups() {
+        let row_group = reader.metadata().row_group(row_group_index);
+        assert!(row_group.num_columns() > 0);
+        for column_index in 0..row_group.num_columns() {
+            assert_eq!(row_group.column(column_index).compression(), expected);
+        }
+    }
 }
 
 fn legacy_fixture_path(name: &str) -> std::path::PathBuf {
@@ -123,15 +151,25 @@ fn arrow54_ipc_and_parquet_fixtures_remain_readable() {
             .expect("legacy IPC batch")
             .expect("valid legacy IPC batch"),
     );
+    assert_eq!(
+        ipc.schema().metadata().get("dataset_version"),
+        Some(&"1.4".to_owned()),
+        "legacy IPC dataset metadata"
+    );
     assert!(ipc.next().is_none());
 
-    for name in [
-        "arrow54-snappy.parquet",
-        "arrow54-zstd.parquet",
-        "arrow54-uncompressed.parquet",
+    for (name, compression) in [
+        ("arrow54-snappy.parquet", Compression::SNAPPY),
+        (
+            "arrow54-zstd.parquet",
+            Compression::ZSTD(ZstdLevel::default()),
+        ),
+        ("arrow54-uncompressed.parquet", Compression::UNCOMPRESSED),
     ] {
+        let fixture = legacy_fixture_path(name);
+        assert_parquet_compression(&fixture, compression);
         let reader = ParquetRecordBatchReaderBuilder::try_new(
-            File::open(legacy_fixture_path(name)).expect("legacy Parquet fixture"),
+            File::open(fixture).expect("legacy Parquet fixture"),
         )
         .expect("Arrow 59 should read the frozen Arrow 54 Parquet fixture");
         assert_eq!(
@@ -170,6 +208,11 @@ fn parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs() {
             .expect("IPC batch")
             .expect("valid IPC batch"),
     );
+    assert_eq!(
+        ipc_reader.schema().metadata().get("dataset_version"),
+        Some(&"1.4".to_owned()),
+        "candidate IPC dataset metadata"
+    );
     assert!(ipc_reader.next().is_none());
 
     for (name, compression) in [
@@ -193,6 +236,7 @@ fn parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs() {
         .expect("Parquet writer");
         writer.write(&batch).expect("Parquet write");
         writer.close().expect("Parquet finish");
+        assert_parquet_compression(&path, compression);
         let reader =
             ParquetRecordBatchReaderBuilder::try_new(File::open(&path).expect("Parquet input"))
                 .expect("Parquet reader");

@@ -1628,8 +1628,28 @@
       "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md"]
     },
     {
+      "entry_id": "canopy-phenology-landuse-migration-manifest",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-landuse-migrate/Cargo.toml" },
+      "owner": "openwepp-plant-process-owner", "semantic_surface": "native-forest-management-migration", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-landuse-migrate"],
+      "test_targets": ["openwepp-landuse-migrate"], "covering_test_targets": ["openwepp-landuse-migrate"],
+      "contracts": ["SC-INFILE-MANAGEMENT-YAML-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-canopy-management-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md"]
+    },
+    {
       "entry_id": "canopy-phenology-management-schema",
       "matcher": { "kind": "exact_path", "value": "crates/openwepp-management-schema/src/lib.rs" },
+      "owner": "openwepp-plant-process-owner", "semantic_surface": "native-forest-management-schema", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-management-schema"],
+      "test_targets": ["openwepp-management-schema"], "covering_test_targets": ["openwepp-management-schema"],
+      "contracts": ["SC-INFILE-MANAGEMENT-YAML-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-canopy-management-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md"]
+    },
+    {
+      "entry_id": "canopy-phenology-management-schema-manifest",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-management-schema/Cargo.toml" },
       "owner": "openwepp-plant-process-owner", "semantic_surface": "native-forest-management-schema", "risk_floor": "CRITICAL",
       "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-management-schema"],
       "test_targets": ["openwepp-management-schema"], "covering_test_targets": ["openwepp-management-schema"],
@@ -2948,6 +2968,16 @@
     {
       "entry_id": "native-watershed-loss-writers",
       "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-output/src/writers.rs" },
+      "owner": "openwepp-loss-owner", "semantic_surface": "native-watershed-loss", "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-output"],
+      "test_targets": ["openwepp-watershed-output"], "covering_test_targets": ["openwepp-watershed-output"],
+      "contracts": ["SC-ROUTE-001"], "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-watershed-handoff-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-ROUTE-001.md"]
+    },
+    {
+      "entry_id": "native-watershed-loss-writers-manifest",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-watershed-output/Cargo.toml" },
       "owner": "openwepp-loss-owner", "semantic_surface": "native-watershed-loss", "risk_floor": "CRITICAL",
       "reason_codes": ["SCIENCE_CONTRACT_IMPACT"], "affected_packages": ["openwepp-watershed-output"],
       "test_targets": ["openwepp-watershed-output"], "covering_test_targets": ["openwepp-watershed-output"],

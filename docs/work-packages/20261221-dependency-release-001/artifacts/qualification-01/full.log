@@ -1,0 +1,26 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-assurance v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-assurance)
+   Compiling openwepp-landuse-migrate v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-landuse-migrate)
+   Compiling openwepp-watershed-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-output)
+   Compiling openwepp-plant-phenology v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-plant-phenology)
+   Compiling openwepp-summary-accumulator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-summary-accumulator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-legacy-bridge v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-legacy-bridge)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-input-contract v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-input-contract)
+   Compiling openwepp-meteorology v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-meteorology)
+   Compiling openwepp-management-schema v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-management-schema)
+   Compiling openwepp-kernel-contract v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-topology)
+   Compiling openwepp-unit-boundary v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-unit-boundary)
+   Compiling openwepp-comparator-metadata v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-comparator-metadata)
+   Compiling openwepp-sim-contract v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-sim-contract)
+   Compiling openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 36s
+────────────
+ Nextest run ID 65107314-c522-4a46-b1d6-fb553eb9f021 with nextest profile: full
+    Starting 3226 tests across 225 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [1645.894s] 3226 tests run: 3226 passed (29 slow), 42 skipped

@@ -316,3 +316,67 @@ Effort: approximately 31 minutes elapsed since 17:24 UTC, conservatively charged
 in full, including concurrent work and waits (overlaps counted once). More than
 seven active hours remain; no allowance extension or waiver. Required binary and
 run-tree custody is the package-owned home execution root noted above.
+
+### First frozen qualification and bounded corrections, 18:44 UTC
+
+Ran: `fd37205e9ea425a9915d8a71e201f0239ce14aba` full regression passes
+3,226/3,226, with 42 unchanged skips; raw log and JUnit are retained at
+`/home/roger/.cache/openwepp/dependency-release-20261223/qualification-01`.
+Strict workspace Clippy, fmt, doctests, anti-evasion, auth11 (3), phase witnesses
+(18), constitutive (17), consumers (78), dependency consumers (611), root
+compatibility (8), assurance generation, three release builds and all source,
+HEAD, index and driver stability checks pass. Overall batch exits 1: admission
+finds missing manifest bindings, and cargo-deny retains the chrono advisory.
+No waiver. The first batch is complete; its source freeze is released.
+
+Accepted independent correctness/QA finding: requested codec round trips did not
+assert actual footer compression. Apply the retained codec-assertions.patch and
+format it; assert every row-group/column codec for all seven newly written
+formats and all three historical Parquet fixtures. Retain exact null/metadata
+checks. Both original reviewers verify the correction and executed evidence.
+
+Expand the intended write set minimally to the live direct-admission map
+`tools/release/authority-policy/impact-map.json`: add exact manifest bindings for
+landuse-migrate and management-schema to SC-INFILE-MANAGEMENT-YAML-001, and
+watershed-output to SC-ROUTE-001, copying the corresponding existing source
+bindings and executable A1 witnesses. No change to guard logic, gate definitions,
+science contracts, physical behavior or frozen TESTGATE/planner tooling.
+Read the science instruction chain, management YAML contract sections 1–8 and
+SC-ROUTE-001 scope, INV-ROUTE-024, native publication/guards and BEI-ROUTE-010.
+These bind strict typed management inputs and chronological native publication;
+manifest dependency changes affect those consumers. Run cheap admission,
+anti-evasion, auth11, focused codec/YAML, relevant authority-map tests and strict
+Clippy before a new clean committed full qualification. This rerun is justified
+by the corrected test and authority binding diff, not an attempt to erase failures.
+
+Effort checkpoint: about 80 minutes conservatively charged since 17:24 UTC,
+including waits and overlapping delegation once; about 6 h 40 min remain.
+The 18:24 reassessment is retained in the external effort-checkpoint-01.json.
+Nine graph findings resolved, full regression passed and bounded corrections
+are concrete: continue qualification and local unmerged reproduction. Chrono
+still prevents merge/publication. All previous failure logs remain intact.
+
+### Focused correction evidence, 18:47 UTC
+
+Ran: direct admission now passes (`A0_ADMITTED`, five science surfaces),
+anti-evasion and auth11 pass, YAML/codec tests pass 6/6, live authority-map guards
+pass 7/7, formatting and strict focused Clippy pass. The codec correction asserts
+nonempty row groups and every column's encoded compression. Two unsuccessful
+metadata assertion experiments remain in correction-02: IPC dataset metadata is
+available on FileReader::schema(), not the emitted RecordBatch schema. Final
+assertions check dataset_version on both old/new IPC reader schemas and on
+Parquet reader schemas; batch assertions retain precision, units, exact values,
+field nullability and null counts. No production or fixture values changed.
+Original correctness and QA reviewers are verifying the actual correction and
+these primary logs before the next committed-source freeze.
+
+Both original independent reviewers accept correction-02 for the second freeze:
+[correctness](artifacts/reviews/correctness-correction-02.md) and
+[QA](artifacts/reviews/qa-correction-02.md). They inspected actual source and
+primary focused evidence, verified their accepted codec finding closed, and
+accepted the minimal contract bindings. No additional source defect identified.
+The unresolved chrono requirement and terminal execution remain outstanding.
+Freeze the next local commit for qualification-02, then authentic candidate and
+separate clean-checkout workflows, same-path reproduction and independent public
+comparisons. Reuse the unchanged qualified workflow drivers. No source/HEAD/index
+changes during execution. About 84 minutes used; about 6 h 36 min remain.

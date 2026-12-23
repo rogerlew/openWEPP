@@ -1,0 +1,97 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.41s
+────────────
+ Nextest run ID 4159247e-282d-452e-bcfa-78674ca51210 with nextest profile: default
+    Starting 6 tests across 2 binaries
+        FAIL [   0.005s] (2/6) openwepp::dependency_parquet_codec_contract arrow54_ipc_and_parquet_fixtures_remain_readable
+  stdout ───
+
+    running 1 test
+    test arrow54_ipc_and_parquet_fixtures_remain_readable ... FAILED
+
+    failures:
+
+    failures:
+        arrow54_ipc_and_parquet_fixtures_remain_readable
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'arrow54_ipc_and_parquet_fixtures_remain_readable' (2657972) panicked at tests/integration/dependency_parquet_codec_contract.rs:49:5:
+    assertion `left == right` failed
+      left: None
+     right: Some("1.4")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 4 tests still running
+        FAIL [   0.006s] (4/6) openwepp::dependency_parquet_codec_contract parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs
+  stdout ───
+
+    running 1 test
+    test parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs ... FAILED
+
+    failures:
+
+    failures:
+        parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs' (2657971) panicked at tests/integration/dependency_parquet_codec_contract.rs:49:5:
+    assertion `left == right` failed
+      left: None
+     right: Some("1.4")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 6 tests run: 4 passed, 2 failed, 0 skipped
+        FAIL [   0.005s] (2/6) openwepp::dependency_parquet_codec_contract arrow54_ipc_and_parquet_fixtures_remain_readable
+  stdout ───
+
+    running 1 test
+    test arrow54_ipc_and_parquet_fixtures_remain_readable ... FAILED
+
+    failures:
+
+    failures:
+        arrow54_ipc_and_parquet_fixtures_remain_readable
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'arrow54_ipc_and_parquet_fixtures_remain_readable' (2657972) panicked at tests/integration/dependency_parquet_codec_contract.rs:49:5:
+    assertion `left == right` failed
+      left: None
+     right: Some("1.4")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (4/6) openwepp::dependency_parquet_codec_contract parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs
+  stdout ───
+
+    running 1 test
+    test parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs ... FAILED
+
+    failures:
+
+    failures:
+        parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'parquet_and_ipc_roundtrip_retained_codecs_and_refuse_malformed_inputs' (2657971) panicked at tests/integration/dependency_parquet_codec_contract.rs:49:5:
+    assertion `left == right` failed
+      left: None
+     right: Some("1.4")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

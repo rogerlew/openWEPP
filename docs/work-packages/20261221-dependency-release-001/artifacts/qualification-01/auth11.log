@@ -1,0 +1,7 @@
+   Compiling openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.67s
+────────────
+ Nextest run ID 3b9f3e96-83cd-499b-8a71-0eaff7039277 with nextest profile: default
+    Starting 3 tests across 1 binary
+────────────
+     Summary [   0.014s] 3 tests run: 3 passed, 0 skipped

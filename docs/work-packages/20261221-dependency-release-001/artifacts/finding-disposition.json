@@ -1,0 +1,138 @@
+{
+  "base": "7e59ce7d4b24d8911acd7490fbdf3e148e129166",
+  "source_commit": "fd37205e9ea425a9915d8a71e201f0239ce14aba",
+  "lock_sha256": "1e02d8a0b40228c7cd1badf2a53658fd8ed83c3fb07d46c3ceb0a85d475983b9",
+  "advisory_db": "6c06395c4661f1b5e775137d274fe4a5b7bab578",
+  "cargo_deny_version": "0.19.6",
+  "findings": [
+    {
+      "package": "chrono",
+      "finding": "RUSTSEC-2026-0543",
+      "before": [
+        "0.4.44"
+      ],
+      "after": [
+        "0.4.44"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "package": "pulldown-cmark",
+      "finding": "RUSTSEC-2026-0414",
+      "before": [
+        "0.13.4"
+      ],
+      "after": [
+        "0.13.6"
+      ],
+      "status": "resolved-in-candidate-graph"
+    },
+    {
+      "package": "pulldown-cmark",
+      "finding": "RUSTSEC-2026-0433",
+      "before": [
+        "0.13.4"
+      ],
+      "after": [
+        "0.13.6"
+      ],
+      "status": "resolved-in-candidate-graph"
+    },
+    {
+      "package": "thrift",
+      "finding": "RUSTSEC-2026-0435",
+      "before": [
+        "0.17.0"
+      ],
+      "after": [],
+      "status": "resolved-in-candidate-graph"
+    },
+    {
+      "package": "zstd",
+      "finding": "RUSTSEC-2026-0391",
+      "before": [
+        "0.13.3"
+      ],
+      "after": [
+        "0.13.6"
+      ],
+      "status": "resolved-in-candidate-graph"
+    },
+    {
+      "package": "zstd-safe",
+      "finding": "RUSTSEC-2026-0398",
+      "before": [
+        "7.2.4"
+      ],
+      "after": [
+        "7.4.2"
+      ],
+      "status": "resolved-in-candidate-graph"
+    },
+    {
+      "package": "zstd-safe",
+      "finding": "RUSTSEC-2026-0403",
+      "before": [
+        "7.2.4"
+      ],
+      "after": [
+        "7.4.2"
+      ],
+      "status": "resolved-in-candidate-graph"
+    },
+    {
+      "package": "zstd-sys",
+      "finding": "RUSTSEC-2026-0410",
+      "before": [
+        "2.0.16+zstd.1.5.7"
+      ],
+      "after": [
+        "2.2.1+zstd.1.6.0"
+      ],
+      "status": "resolved-in-candidate-graph"
+    },
+    {
+      "package": "unsafe-libyaml",
+      "finding": "RUSTSEC-2024-0449",
+      "before": [
+        "0.2.11"
+      ],
+      "after": [],
+      "status": "resolved-in-candidate-graph"
+    },
+    {
+      "package": "pin-project-lite",
+      "finding": "yanked-0.2.17",
+      "before": [
+        "0.2.17"
+      ],
+      "after": [
+        "0.2.19"
+      ],
+      "status": "resolved-in-candidate-graph"
+    }
+  ],
+  "replacements": {
+    "yaml_serde": [
+      "0.10.7"
+    ],
+    "libyaml-rs": [
+      "0.3.0"
+    ],
+    "arrow-array": [
+      "59.3.3"
+    ],
+    "arrow-ipc": [
+      "59.3.3"
+    ],
+    "parquet": [
+      "59.3.3"
+    ],
+    "flatbuffers": [
+      "25.12.19"
+    ],
+    "paste": []
+  },
+  "evidence": "execution-01/cargo-deny-final-freeze-candidate.log",
+  "claim_scope": "Dependency graph only. Mandatory cargo-deny remains FAIL; no merge, release or activation clearance."
+}

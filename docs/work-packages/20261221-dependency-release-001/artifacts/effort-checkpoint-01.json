@@ -1,0 +1,8 @@
+{
+  "observed_utc": "2026-12-23T18:24:27.792127+00:00",
+  "conservative_active_hours": 1.0077200352777778,
+  "excluded_wait_hours": 0,
+  "remaining_hours": 6.992279964722222,
+  "source_commit": "fd37205e9ea425a9915d8a71e201f0239ce14aba",
+  "decision": "Continue: nine findings resolved in graph; external chrono blocker retained; focused consumers pass; full qualification active on frozen source, accepted test-only assertion correction queued. No waiver or merge."
+}

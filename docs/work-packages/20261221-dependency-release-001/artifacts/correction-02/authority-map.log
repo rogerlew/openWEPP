@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/dependency-authority-correction
+  scratch: /tmp/openwepp-roger-dependency-authority-correction
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp v0.1.0 (/home/roger/openWEPP-dependency-release-20261223)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.08s
+────────────
+ Nextest run ID 0a63cce9-0114-4f6f-b26f-5250d7f3ff8f with nextest profile: default
+    Starting 7 tests across 1 binary
+────────────
+     Summary [   0.024s] 7 tests run: 7 passed, 0 skipped

@@ -1,0 +1,9 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/home/roger/openWEPP-dependency-release-20261223/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 45.34s
+────────────
+ Nextest run ID fe69b458-8b75-4236-8305-05929a807932 with nextest profile: default
+    Starting 611 tests across 22 binaries (4 tests skipped)
+────────────
+     Summary [ 787.116s] 611 tests run: 611 passed (34 slow), 4 skipped

@@ -1,0 +1,38 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-dependency-release-20261223-b2fc4112e5cd
+  scratch: /tmp/openwepp-roger-openWEPP-dependency-release-20261223-b2fc4112e5cd
+  cache:   /workdir/.cache/openwepp
+Diff in /home/roger/openWEPP-dependency-release-20261223/tests/integration/dependency_parquet_codec_contract.rs:10:
+ use arrow_schema::{DataType, Field, Schema};
+ use parquet::arrow::{ArrowWriter, arrow_reader::ParquetRecordBatchReaderBuilder};
+ use parquet::basic::{BrotliLevel, Compression, GzipLevel, ZstdLevel};
+-use parquet::file::reader::{FileReader as ParquetFileReader, SerializedFileReader};
+ use parquet::file::properties::WriterProperties;
++use parquet::file::reader::{FileReader as ParquetFileReader, SerializedFileReader};
+ 
+ fn schema_and_batch() -> (Arc<Schema>, RecordBatch) {
+     let mut dataset_metadata = HashMap::new();
+Diff in /home/roger/openWEPP-dependency-release-20261223/tests/integration/dependency_parquet_codec_contract.rs:75:
+         batch.schema_ref().field(2).metadata().get("units"),
+         Some(&"mm".to_owned())
+     );
+-    assert_eq!(batch.schema_ref().field(2).metadata().get("precision"), Some(&"f64".to_owned()));
++    assert_eq!(
++        batch.schema_ref().field(2).metadata().get("precision"),
++        Some(&"f64".to_owned())
++    );
+     let sequence = batch
+         .column(0)
+         .as_any()
+Diff in /home/roger/openWEPP-dependency-release-20261223/tests/integration/dependency_parquet_codec_contract.rs:156:
+ 
+     for (name, compression) in [
+         ("arrow54-snappy.parquet", Compression::SNAPPY),
+-        ("arrow54-zstd.parquet", Compression::ZSTD(ZstdLevel::default())),
++        (
++            "arrow54-zstd.parquet",
++            Compression::ZSTD(ZstdLevel::default()),
++        ),
+         ("arrow54-uncompressed.parquet", Compression::UNCOMPRESSED),
+     ] {
+         let fixture = legacy_fixture_path(name);
