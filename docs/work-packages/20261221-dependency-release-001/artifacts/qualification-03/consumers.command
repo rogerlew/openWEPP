@@ -1,0 +1,1 @@
+tools/dev/heavy cargo nextest run --locked --test cli01_runner_hillslope_integration --test cli03_runner_contract_derived_tests --test infile_hbp_parser_contract --test wshedw5_typed_watershed_runtime_contract --test mofe01_inter_ofe_route_contract --status-level fail 

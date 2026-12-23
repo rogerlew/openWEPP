@@ -1,0 +1,6 @@
+{
+  "source_root": "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03",
+  "report_files_copied_and_byte_verified": 624,
+  "report_bytes": 90046428,
+  "retained_external": "Complete binaries/run trees, remote clone, and host process preflight remain in durable source_root; raw source paths and historical reports unchanged."
+}

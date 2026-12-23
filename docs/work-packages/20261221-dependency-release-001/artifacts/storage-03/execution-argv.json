@@ -1,0 +1,15 @@
+{
+  "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+  "argv": [
+    "bash",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/storage/delete-approved.sh",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/storage/selection-manifest.json",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/storage/deletion-journal.jsonl",
+    "--execute-after-independent-approval"
+  ],
+  "environment_change": {
+    "PATH_prepend": "/home/roger/openWEPP-dependency-release-20261223/.venv/bin"
+  },
+  "python3_resolves_to": "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/bin/python3.12",
+  "record_basis": "Exact arguments from executed tool invocation; execution.command retains its original shorthand."
+}

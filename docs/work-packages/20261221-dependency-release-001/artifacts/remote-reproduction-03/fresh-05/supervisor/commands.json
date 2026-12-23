@@ -1,0 +1,378 @@
+[
+  {
+    "label": "event-execute",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/run-bundle.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/bin/openwepp-cli-watershed",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/execution-record.json",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/inputs",
+      "watershed/case.run",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event",
+      "--hill-binary",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/bin/openwepp-cli-hill",
+      "--argument=--policy",
+      "--argument=compat"
+    ],
+    "start_utc": "2026-12-23T20:53:52.885848+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:53:59.975173+00:00"
+  },
+  {
+    "label": "event-hbp",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/H1.hbp",
+      "--descriptor",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/inputs/handoff-comparison/handoff.json",
+      "--supplied-v4",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/inputs/handoff-comparison/input.json",
+      "--runfile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/H1.run.toml",
+      "--receiver-profile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/inputs/receiver/receiver.json",
+      "--native-days",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-hbp.json"
+    ],
+    "start_utc": "2026-12-23T20:53:59.975394+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:00.020742+00:00"
+  },
+  {
+    "label": "event-raw",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py",
+      "--oracle",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/H1.hbp",
+      "--native-root",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-raw.json"
+    ],
+    "start_utc": "2026-12-23T20:54:00.020938+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:00.071391+00:00"
+  },
+  {
+    "label": "event-water-heat",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/connected-water-reconstruction-v3.py",
+      "--candidate-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1",
+      "--output",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-water-heat.json",
+      "--manifest",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/H1.manifest.json",
+      "--expected-run-id",
+      "2026122101",
+      "--expected-days",
+      "2",
+      "--expected-upper-area-m2",
+      "100",
+      "--expected-lower-area-m2",
+      "250"
+    ],
+    "start_utc": "2026-12-23T20:54:00.071737+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:00.134079+00:00"
+  },
+  {
+    "label": "event-carry-continuity",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-carry-continuity.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-carry-continuity.json"
+    ],
+    "start_utc": "2026-12-23T20:54:00.134274+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:00.160605+00:00"
+  },
+  {
+    "label": "event-raw-receipts",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/raw-receipt-audit-v2.py",
+      "--native-days",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/native-days/2026122101",
+      "--slope",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/inputs/erosion-sources/lane-0.slp",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-raw-receipts.json"
+    ],
+    "start_utc": "2026-12-23T20:54:00.160852+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:00.192311+00:00"
+  },
+  {
+    "label": "event-receiver",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v7.py",
+      "--profile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/inputs/receiver/receiver.json",
+      "--receiver-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/inputs/receiver",
+      "--receipt",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--hbp-oracle-report",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-hbp.json",
+      "--public-chanwb",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/interchange/chanwb.parquet",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-receiver.json"
+    ],
+    "start_utc": "2026-12-23T20:54:00.192583+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:00.487457+00:00"
+  },
+  {
+    "label": "event-public-sediment",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+      "--receipt",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--receiver-audit",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-receiver.json",
+      "--loss-chn",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/interchange/loss_pw0.chn.parquet",
+      "--expected-rows",
+      "1",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-public-sediment.json"
+    ],
+    "start_utc": "2026-12-23T20:54:00.487812+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:00.770335+00:00"
+  },
+  {
+    "label": "event-all-loss-tables",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v3.py",
+      "--interchange",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/interchange",
+      "--hbp-report",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-hbp.json",
+      "--receiver-audit",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-receiver.json",
+      "--receiver-receipt",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-all-loss-tables.json"
+    ],
+    "start_utc": "2026-12-23T20:54:00.770639+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:01.065224+00:00"
+  },
+  {
+    "label": "control-execute",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/run-bundle.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/bin/openwepp-cli-watershed",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/execution-record.json",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/inputs",
+      "watershed-control/case.run",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control",
+      "--hill-binary",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/bin/openwepp-cli-hill",
+      "--argument=--policy",
+      "--argument=compat"
+    ],
+    "start_utc": "2026-12-23T20:54:01.065540+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:07.991860+00:00"
+  },
+  {
+    "label": "control-hbp",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/H1.hbp",
+      "--descriptor",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/inputs/handoff-control/handoff.json",
+      "--supplied-v4",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/inputs/handoff-control/input.json",
+      "--runfile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/H1.run.toml",
+      "--receiver-profile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/inputs/control-receiver/receiver.json",
+      "--native-days",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-hbp.json"
+    ],
+    "start_utc": "2026-12-23T20:54:07.992154+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:08.035641+00:00"
+  },
+  {
+    "label": "control-raw",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/hbp-raw-field-reconstruction.py",
+      "--oracle",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/H1.hbp",
+      "--native-root",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-raw.json"
+    ],
+    "start_utc": "2026-12-23T20:54:08.035893+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:08.082454+00:00"
+  },
+  {
+    "label": "control-water-heat",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/connected-water-reconstruction-v3.py",
+      "--candidate-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1",
+      "--output",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-water-heat.json",
+      "--manifest",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/H1.manifest.json",
+      "--expected-run-id",
+      "2026122001",
+      "--expected-days",
+      "2",
+      "--expected-upper-area-m2",
+      "100",
+      "--expected-lower-area-m2",
+      "250"
+    ],
+    "start_utc": "2026-12-23T20:54:08.082845+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:08.143340+00:00"
+  },
+  {
+    "label": "control-carry-continuity",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-carry-continuity.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-carry-continuity.json"
+    ],
+    "start_utc": "2026-12-23T20:54:08.143586+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:08.167720+00:00"
+  },
+  {
+    "label": "control-raw-receipts",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/raw-receipt-audit-v2.py",
+      "--native-days",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/native-days/2026122001",
+      "--slope",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/inputs/erosion-sources/lane-0.slp",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-raw-receipts.json"
+    ],
+    "start_utc": "2026-12-23T20:54:08.167970+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:08.204267+00:00"
+  },
+  {
+    "label": "control-receiver",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v7.py",
+      "--profile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/inputs/control-receiver/receiver.json",
+      "--receiver-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/inputs/control-receiver",
+      "--receipt",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--hbp-oracle-report",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-hbp.json",
+      "--public-chanwb",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/interchange/chanwb.parquet",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-receiver.json"
+    ],
+    "start_utc": "2026-12-23T20:54:08.204695+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:08.495475+00:00"
+  },
+  {
+    "label": "control-public-sediment",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/public-sediment-readback-v2.py",
+      "--receipt",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--receiver-audit",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-receiver.json",
+      "--loss-chn",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/interchange/loss_pw0.chn.parquet",
+      "--expected-rows",
+      "1",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-public-sediment.json"
+    ],
+    "start_utc": "2026-12-23T20:54:08.495878+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:08.781392+00:00"
+  },
+  {
+    "label": "control-all-loss-tables",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-loss-table-readback-v3.py",
+      "--interchange",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/interchange",
+      "--hbp-report",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-hbp.json",
+      "--receiver-audit",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-receiver.json",
+      "--receiver-receipt",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-all-loss-tables.json"
+    ],
+    "start_utc": "2026-12-23T20:54:08.781743+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:09.079928+00:00"
+  },
+  {
+    "label": "signed-comparison",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/receiver-reconstruction-v7.py",
+      "--profile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/inputs/receiver/receiver.json",
+      "--receiver-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/inputs/receiver",
+      "--receipt",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/receiver-receipt.json",
+      "--hbp-oracle-report",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event-hbp.json",
+      "--public-chanwb",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/interchange/chanwb.parquet",
+      "--control-chanwb",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control/output/interchange/chanwb.parquet",
+      "--control-audit-report",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/control-receiver.json",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/signed-comparison.json"
+    ],
+    "start_utc": "2026-12-23T20:54:09.080272+00:00",
+    "exit": 0,
+    "end_utc": "2026-12-23T20:54:09.406214+00:00"
+  }
+]

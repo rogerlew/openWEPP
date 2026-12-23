@@ -1,0 +1,25 @@
+{
+  "observed_utc": "2026-12-23T20:48:17.417209+00:00",
+  "prior_charged_hours": 2.5,
+  "resume_utc": "2026-12-23T19:49:28+00:00",
+  "cumulative_charged_hours": 3.480393669166667,
+  "remaining_hours": 4.519606330833334,
+  "ceiling_hours": 8,
+  "excluded_wait_hours": 0,
+  "overlaps_counted_once": true,
+  "decision": "continue authorized remote reproduction and independent closure",
+  "source_commit": "b0e7cb817ac53b8274fb5b4dd6a9114f4fcad4a9",
+  "evidence": [
+    "single owner-approved chrono waiver, nine technical findings resolved",
+    "all 28 frozen qualification checks passed",
+    "candidate workflow 14/14 passed",
+    "both independent reviewers approved publication",
+    "origin/main fast-forward and remote ref verified",
+    "independent remote clone/LFS retrieval progressing"
+  ],
+  "remaining": [
+    "fresh empty-target build",
+    "remote workflows and comparisons",
+    "same-reviewer closure and evidence publication"
+  ]
+}

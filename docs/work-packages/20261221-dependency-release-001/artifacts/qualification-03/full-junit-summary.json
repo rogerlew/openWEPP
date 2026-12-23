@@ -1,0 +1,15 @@
+{
+  "junit_sha256": "6dfba0b893bf79e68d831523eb0f48ef4293e353a5fa657ab68aa6f736d3fe93",
+  "root_attributes": {
+    "name": "openwepp-nextest-full",
+    "tests": "3226",
+    "failures": "0",
+    "errors": "0",
+    "uuid": "6b0771ca-0b4e-4808-9d63-fce5e0e4b1b5",
+    "timestamp": "2026-12-23T11:54:02.480-08:00",
+    "time": "1602.415"
+  },
+  "total_cases": 3226,
+  "failures": 0,
+  "errors": 0
+}

@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "scope": "Run the real native CLI, then inject a worker exit failure before routing.\n\nThe wrapper changes only process exit status after successful native execution.\nIt does not fabricate model output. This proves supervisor refusal/preservation,\nnot successful final publication repair or solver-counter no-replay.\n",
+  "real_child_success_before_fault": true,
+  "supervisor_rejected_before_routing": true,
+  "committed_outputs_preserved": true,
+  "retry_rejected_without_child_relaunch": true,
+  "identities_unchanged": true
+}

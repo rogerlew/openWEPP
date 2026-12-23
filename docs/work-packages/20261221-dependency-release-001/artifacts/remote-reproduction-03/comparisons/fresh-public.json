@@ -1,0 +1,689 @@
+{
+  "baseline": "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/qualified-04",
+  "candidate": "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05",
+  "inventory_sha256": "48b266d018ca4951948e69b5523d9fc2212ff854ce9fbe87cd1d40c2f52b8f8d",
+  "tables": [
+    {
+      "arm": "event",
+      "name": "chanwb.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "83c7ea8558674bf8e8f60e83478b90edf36b56eb1b7e714c18a6448e86c0359d",
+        "83c7ea8558674bf8e8f60e83478b90edf36b56eb1b7e714c18a6448e86c0359d"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "chnwb.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "b9cf85dc039947ba7e5ea13c572e1bd2bfdd7e717e7ef82f7fcc918d65b1b864",
+        "b9cf85dc039947ba7e5ea13c572e1bd2bfdd7e717e7ef82f7fcc918d65b1b864"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "chan.out.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "468fdd573b8dc22362286401ad390480d2ba813225cc60b3e4bfb3fb8458f79a",
+        "468fdd573b8dc22362286401ad390480d2ba813225cc60b3e4bfb3fb8458f79a"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "ebe_pw0.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "aa21ffed7b449d479a10c0616e8dac4a351a5650f62b5cbc2f1fd798c4a7b559",
+        "aa21ffed7b449d479a10c0616e8dac4a351a5650f62b5cbc2f1fd798c4a7b559"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "soil_pw0.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "180eb81374d92130185d352016ba05f3ac653cdcb0a697476ac27ce6e7592081",
+        "180eb81374d92130185d352016ba05f3ac653cdcb0a697476ac27ce6e7592081"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "loss_pw0.hill.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "aa8610f3ad26ae155ebd026a38b2401414097b3c46c53b37803944efefc78a1f",
+        "aa8610f3ad26ae155ebd026a38b2401414097b3c46c53b37803944efefc78a1f"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "loss_pw0.chn.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "152a2f0316a10591ebfc95a3f073d7fb322ceaae0a77051e38b31b72d57ab78d",
+        "152a2f0316a10591ebfc95a3f073d7fb322ceaae0a77051e38b31b72d57ab78d"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "loss_pw0.out.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "7d07d95da5ccfe3fc18b8d47c79302019eda02375b507278967e0d9d6c2a1499",
+        "7d07d95da5ccfe3fc18b8d47c79302019eda02375b507278967e0d9d6c2a1499"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "loss_pw0.class_data.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        5,
+        5
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "25a2c2e5beeb5b154eabbcd635268cb8df542a9e9bae0be6e5cad982dc7e5ca8",
+        "25a2c2e5beeb5b154eabbcd635268cb8df542a9e9bae0be6e5cad982dc7e5ca8"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "loss_pw0.all_years.hill.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "f420de0255a8f648b820117cf3e11e32d3a5d04e7c7235bb3799e922f2699e3d",
+        "f420de0255a8f648b820117cf3e11e32d3a5d04e7c7235bb3799e922f2699e3d"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "loss_pw0.all_years.chn.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "bba2f74d289c94d54eec5a23d697fc0832d389102a40c6f84a2da4693d38ebb0",
+        "bba2f74d289c94d54eec5a23d697fc0832d389102a40c6f84a2da4693d38ebb0"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "loss_pw0.all_years.out.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "a319aa5cf91224457230a1fec2cfbc2c6768023a0056a3c8e8ad97911a41c4da",
+        "a319aa5cf91224457230a1fec2cfbc2c6768023a0056a3c8e8ad97911a41c4da"
+      ]
+    },
+    {
+      "arm": "event",
+      "name": "loss_pw0.all_years.class_data.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        5,
+        5
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "d19689ca2a431c51727210092da3257992971049ac33f11def3782b877da4386",
+        "d19689ca2a431c51727210092da3257992971049ac33f11def3782b877da4386"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "chanwb.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "23ddf8f96df96027f0e521d26f71e2fa9f51dffa2caed6c8be3f3a0b1a141b3e",
+        "23ddf8f96df96027f0e521d26f71e2fa9f51dffa2caed6c8be3f3a0b1a141b3e"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "chnwb.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "9d18f8080d3c5f07f6e98b7dc2fc04bece5fcd0c788fcda17406dc9902aa4221",
+        "9d18f8080d3c5f07f6e98b7dc2fc04bece5fcd0c788fcda17406dc9902aa4221"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "chan.out.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "53bff3a6a3e78268a59c4dddb474e0fff2c6115084b365a7f1247f65f03e5378",
+        "53bff3a6a3e78268a59c4dddb474e0fff2c6115084b365a7f1247f65f03e5378"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "ebe_pw0.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "53b0a071b342f561b6ef4ea253046c6bd300bec744ec13933e3834c6b0b62338",
+        "53b0a071b342f561b6ef4ea253046c6bd300bec744ec13933e3834c6b0b62338"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "soil_pw0.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        2,
+        2
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "180eb81374d92130185d352016ba05f3ac653cdcb0a697476ac27ce6e7592081",
+        "180eb81374d92130185d352016ba05f3ac653cdcb0a697476ac27ce6e7592081"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "loss_pw0.hill.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "afc03ef5732744ba04c567bea49ed20d09064e86de14a321f6f020cd9fa9473e",
+        "afc03ef5732744ba04c567bea49ed20d09064e86de14a321f6f020cd9fa9473e"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "loss_pw0.chn.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "e587fa2d9955d5bd1188840cf29f60f7ff6bbc57bf3ba413191550b1125d2db7",
+        "e587fa2d9955d5bd1188840cf29f60f7ff6bbc57bf3ba413191550b1125d2db7"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "loss_pw0.out.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "7499431ee2352e515ff212e4f1c226c35cd49b554cf7a9143bbb286bca276479",
+        "7499431ee2352e515ff212e4f1c226c35cd49b554cf7a9143bbb286bca276479"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "loss_pw0.class_data.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        5,
+        5
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "5a3e4eabafad7cf19f4c1d941b2ed0a1da44b463423d8b75eb168a7639d59dde",
+        "5a3e4eabafad7cf19f4c1d941b2ed0a1da44b463423d8b75eb168a7639d59dde"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "loss_pw0.all_years.hill.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "9d4159c8ff236097d14e7a5e47d35df6a790eb3954d9060080d0d86e2facacc3",
+        "9d4159c8ff236097d14e7a5e47d35df6a790eb3954d9060080d0d86e2facacc3"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "loss_pw0.all_years.chn.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "d547e4035f095486447e6c99eb9ec1e18a59587e7e54f872ad61dc9101a18aa0",
+        "d547e4035f095486447e6c99eb9ec1e18a59587e7e54f872ad61dc9101a18aa0"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "loss_pw0.all_years.out.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        1,
+        1
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "dff0c7d8a3baa45237a114cc03403d46a77bb795aa4ae77fcaa8bf7dc91bf92a",
+        "dff0c7d8a3baa45237a114cc03403d46a77bb795aa4ae77fcaa8bf7dc91bf92a"
+      ]
+    },
+    {
+      "arm": "control",
+      "name": "loss_pw0.all_years.class_data.parquet",
+      "checks": {
+        "schema_and_metadata": true,
+        "ordered_values_and_nulls": true,
+        "physical_schema": true,
+        "compression": true
+      },
+      "rows": [
+        5,
+        5
+      ],
+      "codecs": [
+        [
+          "SNAPPY"
+        ],
+        [
+          "SNAPPY"
+        ]
+      ],
+      "sha256": [
+        "b077d6730750b6da5bd756e4245e685c55a89bd9e10dafcda96b96c0c3550b8e",
+        "b077d6730750b6da5bd756e4245e685c55a89bd9e10dafcda96b96c0c3550b8e"
+      ]
+    }
+  ],
+  "errors": [],
+  "signed_outlet_delta_m3": [
+    0.23568598088577514,
+    0.23568598088577514
+  ],
+  "status": "PASS"
+}

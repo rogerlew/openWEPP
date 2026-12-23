@@ -67,15 +67,13 @@ adoption and release.
    added 0.235685981 m³ at the outlet. Restart, failure recovery and all
    20 protected daily files passed. Scope is two crop elements, liquid
    forcing, no groundwater and one impermeable channel.
-3. The [dependency clearance package](work-packages/20261221-dependency-release-001/package.md)
-   resolves nine of ten findings in local candidate `880924111` (2026-12-23).
-   Full regression passes 3,226 tests; clean local reproduction yields identical
-   release binaries, all 20 protected daily files and the unchanged outlet
-   response. The owner subsequently waived only chrono's unmaintained advisory
-   RUSTSEC-2026-0543; the scoped dependency check now passes. Nine findings are
-   fixed and one maintenance risk is accepted. Exact-head qualification,
-   publication and remote-checkout reproduction are in progress. Legacy Direct
-   remains the default; release qualification and activation remain separate.
+3. Completed the [dependency clearance package](work-packages/20261221-dependency-release-001/package.md)
+   on 2026-12-23 within the eight-hour ceiling. Nine findings are fixed; the owner
+   waived only chrono's unmaintained advisory RUSTSEC-2026-0543. Source b0e7cb817
+   is published on main. All checks pass under that waiver, including 3,226 full
+   tests; independent remote reproduction yields identical executables, all 20
+   protected daily files and the unchanged outlet response. Legacy Direct remains
+   the default; release qualification and activation remain separate.
 4. Qualify the supported release domain across both runners. Retain
    refreeze, exact-boundary, wider forcing and cover obligations where
    applicable. Reopen physics only for a demonstrated gap. Require independent

@@ -1,0 +1,1 @@
+OPENWEPP_TASK_ID=dependency-qualification-03 tools/dev/develop env CARGO_TARGET_DIR=/tmp/openwepp-dependency-release-20261223-target bash docs/work-packages/20261221-dependency-release-001/artifacts/qualify.sh /home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/qualification-03

@@ -1,0 +1,94 @@
+{
+  "cases": [
+    [
+      "valid",
+      "ordinary",
+      null
+    ],
+    [
+      "valid-generated",
+      "generated",
+      null
+    ],
+    [
+      "corrupt",
+      "ordinary",
+      "failed parsing required native"
+    ],
+    [
+      "truncated",
+      "ordinary",
+      "failed parsing required native"
+    ],
+    [
+      "stale",
+      "generated",
+      "stale relative to freshness marker"
+    ],
+    [
+      "duplicate",
+      "duplicate",
+      "duplicate hillslope id"
+    ],
+    [
+      "foreign",
+      "foreign",
+      "failed parsing required native"
+    ],
+    [
+      "partial-foreign",
+      "partial",
+      "failed parsing required native"
+    ],
+    [
+      "partial-missing",
+      "partial-missing",
+      "pass inventory missing hillslope 2"
+    ],
+    [
+      "missing-marker",
+      "generated",
+      "missing freshness marker"
+    ],
+    [
+      "missing-timing",
+      "generated",
+      "missing timing record"
+    ],
+    [
+      "missing-manifest",
+      "generated",
+      "missing manifest"
+    ],
+    [
+      "invalid-manifest",
+      "ordinary",
+      "invalid native worker manifest"
+    ],
+    [
+      "missing-checksum",
+      "ordinary",
+      "lacks output_checksums.native_hbp"
+    ],
+    [
+      "nonstring-checksum",
+      "ordinary",
+      "lacks output_checksums.native_hbp"
+    ],
+    [
+      "digest-mismatch",
+      "ordinary",
+      "digest differs from worker manifest"
+    ]
+  ],
+  "inputs": {
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/H1.hbp": "5f817e2534b83d3111d8be69971ee7fe05777e7c454715cbb98f16fb7b2dda45",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/supervisor/event/output/hillslope-jobs/H1/H1.manifest.json": "340d0820f28aa0a6241958bc921929b7f4daf251dc44346e1a4f50b740d459df",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/inventory-build/probe": "b5be2d27565f84da846e475933159c3b0c1a8868796b69602740a4df0b84e3e0",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/inventory-build/result.json": "20c8eb6ff58175f6eaa24ac2e11c270a3d5bfce19b107ca2a0de38f96a89a47d",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-mutations.py": "54dd31189c5b801f06ee20f0deffb5a7130860a16b1febfada79e8214222e120",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-probe.rs": "01f347a4dedaac76c962cd4cf25277c0b8d02c750b62d58768e66aa76d0de4e7",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/inventory/bin/probe": "b5be2d27565f84da846e475933159c3b0c1a8868796b69602740a4df0b84e3e0"
+  },
+  "scope": "Production supervisor inventory negatives; no routing/worker execution claim."
+}

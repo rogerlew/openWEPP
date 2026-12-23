@@ -1,0 +1,1 @@
+tools/dev/heavy cargo nextest run --locked -p openwepp-assurance -p openwepp-management-schema -p openwepp-landuse-migrate -p openwepp-runner -p openwepp-hillslope-output -p openwepp-watershed-output --status-level fail 

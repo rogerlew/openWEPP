@@ -1,6 +1,6 @@
 {
   "base": "7e59ce7d4b24d8911acd7490fbdf3e148e129166",
-  "source_commit": "880924111ad84d9f1d748a78218245fe02d51e61",
+  "source_commit": "b0e7cb817ac53b8274fb5b4dd6a9114f4fcad4a9",
   "lock_sha256": "1e02d8a0b40228c7cd1badf2a53658fd8ed83c3fb07d46c3ceb0a85d475983b9",
   "advisory_db": "6c06395c4661f1b5e775137d274fe4a5b7bab578",
   "cargo_deny_version": "0.19.6",
@@ -14,7 +14,9 @@
       "after": [
         "0.4.44"
       ],
-      "status": "BLOCKED"
+      "status": "owner-waived-unmaintained",
+      "authority": "Owner explicitly stated waiver granted on 2026-12-23 after advisory/risk explanation",
+      "technically_resolved": false
     },
     {
       "package": "pulldown-cmark",
@@ -25,7 +27,7 @@
       "after": [
         "0.13.6"
       ],
-      "status": "resolved-in-candidate-graph"
+      "status": "resolved-in-published-graph"
     },
     {
       "package": "pulldown-cmark",
@@ -36,7 +38,7 @@
       "after": [
         "0.13.6"
       ],
-      "status": "resolved-in-candidate-graph"
+      "status": "resolved-in-published-graph"
     },
     {
       "package": "thrift",
@@ -45,7 +47,7 @@
         "0.17.0"
       ],
       "after": [],
-      "status": "resolved-in-candidate-graph"
+      "status": "resolved-in-published-graph"
     },
     {
       "package": "zstd",
@@ -56,7 +58,7 @@
       "after": [
         "0.13.6"
       ],
-      "status": "resolved-in-candidate-graph"
+      "status": "resolved-in-published-graph"
     },
     {
       "package": "zstd-safe",
@@ -67,7 +69,7 @@
       "after": [
         "7.4.2"
       ],
-      "status": "resolved-in-candidate-graph"
+      "status": "resolved-in-published-graph"
     },
     {
       "package": "zstd-safe",
@@ -78,7 +80,7 @@
       "after": [
         "7.4.2"
       ],
-      "status": "resolved-in-candidate-graph"
+      "status": "resolved-in-published-graph"
     },
     {
       "package": "zstd-sys",
@@ -89,7 +91,7 @@
       "after": [
         "2.2.1+zstd.1.6.0"
       ],
-      "status": "resolved-in-candidate-graph"
+      "status": "resolved-in-published-graph"
     },
     {
       "package": "unsafe-libyaml",
@@ -98,7 +100,7 @@
         "0.2.11"
       ],
       "after": [],
-      "status": "resolved-in-candidate-graph"
+      "status": "resolved-in-published-graph"
     },
     {
       "package": "pin-project-lite",
@@ -109,7 +111,7 @@
       "after": [
         "0.2.19"
       ],
-      "status": "resolved-in-candidate-graph"
+      "status": "resolved-in-published-graph"
     }
   ],
   "replacements": {
@@ -135,7 +137,12 @@
   },
   "evidence": "execution-01/cargo-deny-final-freeze-candidate.log",
   "claim_scope": "Dependency graph only. Mandatory cargo-deny remains FAIL; no merge, release or activation clearance.",
-  "qualification_evidence": "qualification-02/dependencies.log",
+  "qualification_evidence": "qualification-03/dependencies.log",
   "local_reproduction": "reproduction-02/reproduction.console",
-  "overall_disposition": "BLOCKED; no merge, push, release or activation"
+  "overall_disposition": "COMPLETE under explicit owner waiver; published and independently remote-reproduced",
+  "remote_reproduction": "remote-reproduction-03/fresh-workflows.console",
+  "independent_terminal_reviews": [
+    "remote-reproduction-03/reviews/correctness-complete.md",
+    "remote-reproduction-03/reviews/qa-complete.md"
+  ]
 }

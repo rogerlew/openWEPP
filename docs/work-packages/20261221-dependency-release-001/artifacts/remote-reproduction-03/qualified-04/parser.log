@@ -1,0 +1,182 @@
+{
+  "scope": "production parser bound to supplied immutable probe/library/build record",
+  "status": "PASS",
+  "inputs_unchanged": true,
+  "cases": [
+    {
+      "case": "positive",
+      "exit": 0,
+      "expected_detail": null,
+      "pass": true,
+      "input_sha256": "cbc9258f17cc132ac496845766434bcee7eda74ef9228cb48f507d750f929420"
+    },
+    {
+      "case": "body-length",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "b3739ed1b186dd9205fc26f3a2feca3fb1a1471fa8a14f051ffe970071c0ad2a"
+    },
+    {
+      "case": "version",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "cc37aaed589c51eb428e533881272341dd33be0511b2ae3267e2422c1ca45843"
+    },
+    {
+      "case": "hour",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "53537c48a7eff7bd332560c4327d236f80f17daa890faa6e107033ad7013ecf1"
+    },
+    {
+      "case": "upper-lane",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "6426e69f1da692a5cf821aace656b8782fcb9da58fa1efffa9dcdaef15a2469e"
+    },
+    {
+      "case": "refusing-lane",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "fde43471cfaa436552668c5cdb761b44fdf72b06bd4e95dae0f0e2a4fca52322"
+    },
+    {
+      "case": "diagnostic",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "872610d6e5a6d8636fdddc216f764474f36bf809db3d62539ac2e9e6f0681718"
+    },
+    {
+      "case": "refusal-count-tag",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "9bf89780678b441c97aea34b61e8606c5d457f2872b49350f1d1c6518182e6e4"
+    },
+    {
+      "case": "discarded-count",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "eff2fa2d4b00679b3009586c5a70c92f22e9e4c608f9fdf80c8b528b8f0f97ec"
+    },
+    {
+      "case": "disposition",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "dc073c23c20edb0b7c330e4726e1a5ce6540fd034de1035b85ecfda7438d829c"
+    },
+    {
+      "case": "upper-active",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "567bb029bc96036ac368628056eb4fb1ba0854a11e6ed0ea603b53e9058a1e25"
+    },
+    {
+      "case": "lower-result",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "fe44c5f8ca89f1438bf0d512aead47aa87518a63bf2e0e12c285da7cc7740521"
+    },
+    {
+      "case": "receipt-count-range",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "4b7f4890840b8539d67d84dac63b6fdd473815757ef00023b38fdd9a7146090b"
+    },
+    {
+      "case": "negative-width",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "3e9270dcb63cb228e9a1509ad8dc45faeed4add5b7743d5a7bd1e09796c2ac43"
+    },
+    {
+      "case": "nonfinite-coefficient",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "9b18963e8001d5920808d6f8a2c9953224f3c22dfb3af28a28c608138ca362e5"
+    },
+    {
+      "case": "negative-qin",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "91c6995bf8019bb6d7a8c4ce5c7e3be2aa089b078684156ff563f178839a6c10"
+    },
+    {
+      "case": "fraction-domain",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "988b19460465ac6a24df78ba2b59fed7714b900f2b179906ef9f23391f5d66af"
+    },
+    {
+      "case": "fraction-sum",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "cb10841e2adadafc9686289cb52296f7d4de910f1aebb456feb325466d7287b4"
+    },
+    {
+      "case": "zero-qin-nonzero-fractions",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "7808cec7880ac33578f3080f15166d6104737de60092900364a7c9b7ca821319"
+    },
+    {
+      "case": "refused-hour-nonzero-sediment",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "bd02d5da3660535edcbe6ecd38ff754e7c0bc6f5d92f76b8dfca2db38bcf0628"
+    },
+    {
+      "case": "duplicate-hour",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "b0dee60e8284a07730fed2d7c40502ecf3b35c7062f09080c84da127346cd369"
+    },
+    {
+      "case": "unsorted-hours",
+      "exit": 1,
+      "expected_detail": "native refusal",
+      "pass": true,
+      "input_sha256": "f2a89c8ce6eed16fe5133f0712652e598c8931ca653a31de8479b67e5793ee04"
+    },
+    {
+      "case": "truncated",
+      "exit": 1,
+      "expected_detail": null,
+      "pass": true,
+      "input_sha256": "0719e6315afaf08215a2e418c385abef101970e49192677e75ed3da6351949d3"
+    },
+    {
+      "case": "payload-corruption",
+      "exit": 1,
+      "expected_detail": null,
+      "pass": true,
+      "input_sha256": "282f99235748510bae4c12dc00e506e76640f3b9b39367efa56eccfde9841080"
+    },
+    {
+      "case": "private-prefix-not-complete",
+      "exit": 1,
+      "expected_detail": null,
+      "pass": true,
+      "input_sha256": "5b769385383e6a4acf7db19ce9c020fb7fa54d302d79dc26376c99578ecd881a"
+    }
+  ]
+}

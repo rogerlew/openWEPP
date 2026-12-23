@@ -1,0 +1,6 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+────────────
+ Nextest run ID 6b0771ca-0b4e-4808-9d63-fce5e0e4b1b5 with nextest profile: full
+    Starting 3226 tests across 225 binaries (42 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [1602.415s] 3226 tests run: 3226 passed (28 slow), 42 skipped

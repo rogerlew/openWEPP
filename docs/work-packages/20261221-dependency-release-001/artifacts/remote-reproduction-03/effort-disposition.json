@@ -1,0 +1,10 @@
+{
+  "observed_utc": "2026-12-23T21:03:35.256428+00:00",
+  "prior_charged_hours": 2.5,
+  "observed_cumulative_hours": 3.735349007777778,
+  "conservative_total_charge_hours": 4,
+  "owner_ceiling_hours": 8,
+  "remaining_hours": 4,
+  "excluded_wait_hours": 0,
+  "overlaps_counted_once": true
+}

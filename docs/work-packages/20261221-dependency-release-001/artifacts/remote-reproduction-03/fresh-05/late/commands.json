@@ -1,0 +1,42 @@
+[
+  {
+    "label": "late-failure",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/bin/openwepp-cli-watershed",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/late/inputs/watershed",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/late/output",
+      "--hillslope-binary",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/late/late-failure-worker.sh",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-23T20:54:27.583018+00:00",
+    "exit": 1,
+    "wall_seconds": 6.744736277032644,
+    "end_utc": "2026-12-23T20:54:34.327806+00:00"
+  },
+  {
+    "label": "supervisor-retry",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/bin/openwepp-cli-watershed",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/late/inputs/watershed",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/late/output",
+      "--hillslope-binary",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/fresh-05/late/late-failure-worker.sh",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-23T20:54:34.435328+00:00",
+    "exit": 1,
+    "wall_seconds": 0.0016500409692525864,
+    "end_utc": "2026-12-23T20:54:34.437076+00:00"
+  }
+]

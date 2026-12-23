@@ -1,0 +1,22 @@
+{
+  "source_commit": "b0e7cb817ac53b8274fb5b4dd6a9114f4fcad4a9",
+  "build_input_maps_identical": true,
+  "dependency_policy_sha256": "80c783a36ad8fbdaf9041d4c0dc7927e2dc9cfa064eb463a4a7d5216dd39a539",
+  "binaries": {
+    "openwepp-cli-hill": {
+      "candidate_sha256": "1fa9f56c141c4e6ab19848637eadc65c37ac3cbd4d0049d5a8409610c59f04bc",
+      "remote_sha256": "1fa9f56c141c4e6ab19848637eadc65c37ac3cbd4d0049d5a8409610c59f04bc",
+      "byte_identical": true
+    },
+    "open_wepp_runner": {
+      "candidate_sha256": "3ae1186cc052aaa03cafbcb796f465cf13307d55c5c7927703db9e43ea988a25",
+      "remote_sha256": "3ae1186cc052aaa03cafbcb796f465cf13307d55c5c7927703db9e43ea988a25",
+      "byte_identical": true
+    },
+    "openwepp-cli-watershed": {
+      "candidate_sha256": "a6ae6575f58c3f1b97c7b0db80258eb16ef15037cac592ab4bd91fd677caa935",
+      "remote_sha256": "a6ae6575f58c3f1b97c7b0db80258eb16ef15037cac592ab4bd91fd677caa935",
+      "byte_identical": true
+    }
+  }
+}

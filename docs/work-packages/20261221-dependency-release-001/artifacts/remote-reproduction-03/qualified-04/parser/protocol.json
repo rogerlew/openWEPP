@@ -1,0 +1,41 @@
+{
+  "scope": "production parser functional negatives; no restart/supervisor or physics acceptance",
+  "inputs": {
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/qualified-04/supervisor/control/output/hillslope-jobs/H1/H1.hbp": "cbc9258f17cc132ac496845766434bcee7eda74ef9228cb48f507d750f929420",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/qualified-04/parser-build/probe": "f182c06e816b03d0e6184dbb4cf7b20bf056618662ee2143f6354a975fcad2c7",
+    "/tmp/openwepp-dependency-release-20261223-target/release/deps/libopenwepp_input_contract-6fe58a71d9dcf2f1.rlib": "a430df630f29bb2a3033d42b53b6c9aae2b6c1af4ff79e783df56dffb73cb2b5",
+    "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/native-hbp-independent-oracle.py": "4ddfa97ee8d042cea985017028866dbb3ebde75381cd361a8d011dffbbe3ab0e",
+    "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-refusal-mutations.py": "6edc54283cc8a3000d4d129762c6fea5700d538984534f398b5a7397193817c6",
+    "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/hbp-parser-probe.rs": "d65bcfef41fc18cc7ee97b0bf9d5b606edb78ee885b162c840e03774dc623be5",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/qualified-04/parser-build/result.json": "1c230a969bc8f2d6779b5270bf8e4051e865b72f9ac79123b656ee11b1e6ce1d",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/qualified-04/restart/trusted-private-prefix.hbp": "5b769385383e6a4acf7db19ce9c020fb7fa54d302d79dc26376c99578ecd881a"
+  },
+  "negative_cases": [
+    "body-length",
+    "version",
+    "hour",
+    "upper-lane",
+    "refusing-lane",
+    "diagnostic",
+    "refusal-count-tag",
+    "discarded-count",
+    "disposition",
+    "upper-active",
+    "lower-result",
+    "receipt-count-range",
+    "negative-width",
+    "nonfinite-coefficient",
+    "negative-qin",
+    "fraction-domain",
+    "fraction-sum",
+    "zero-qin-nonzero-fractions",
+    "refused-hour-nonzero-sediment",
+    "duplicate-hour",
+    "unsorted-hours",
+    "truncated",
+    "payload-corruption",
+    "private-prefix-not-complete"
+  ],
+  "positive_stdout": "ACCEPT days=2 refusals=1",
+  "expected_negative_exit": 1
+}

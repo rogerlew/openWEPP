@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/dependency-waiver-remote-deny
+  scratch: /tmp/openwepp-roger-dependency-waiver-remote-deny
+  cache:   /workdir/.cache/openwepp
+warning[license-not-encountered]: license was not encountered
+   ┌─ /home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/deny.toml:14:4
+   │
+14 │   "MIT-0",
+   │    ━━━━━ unmatched license allowance
+
+advisories ok, bans ok, licenses ok, sources ok

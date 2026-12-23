@@ -1,0 +1,15 @@
+{
+  "observed_utc": "2026-12-23T19:53:58.860704+00:00",
+  "filesystems": {
+    "/home/roger": {
+      "device": 64513,
+      "available_bytes": 66455601152,
+      "reserve_bytes": 10000000000
+    },
+    "/tmp": {
+      "device": 64514,
+      "available_bytes": 148550967296,
+      "reserve_bytes": 65000000000
+    }
+  }
+}

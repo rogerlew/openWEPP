@@ -1,0 +1,10 @@
+{
+  "deleted_files": 552,
+  "allocated_bytes_released": 197398908928,
+  "protected_files": 17338,
+  "protected_inventory_unchanged": true,
+  "free_bytes_before": 148486041600,
+  "free_bytes_after": 345884364800,
+  "journal_sha256": "c5d9626ab7f06abdbc7a1fd43fb9dcda79ddf7435036b1d139b42b75862b4e87",
+  "active_run_root_excluded": "/tmp/owc.FzlpD6"
+}

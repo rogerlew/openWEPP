@@ -1,0 +1,6 @@
+{
+  "checkpoint_sha256": "f9877c5b48b126b7aeff66f7e509943aa77f2a571582d9979a17784fb3662494",
+  "committed_day_interval_id": 1,
+  "committed_day_ordinal": 0,
+  "schema": "openwepp.supplied-native-checkpoint-ready-v1"
+}

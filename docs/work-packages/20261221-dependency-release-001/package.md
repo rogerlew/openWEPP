@@ -2,13 +2,14 @@
 
 ## Principal decision, 2026-12-21 Pacific
 
-**Owner waiver granted for RUSTSEC-2026-0543; publication work resumed.**
-Nine findings are resolved; chrono's unmaintained status is accepted by the owner,
-not technically fixed. Apply only this named advisory exception, revalidate on
-clean committed source, independently review, integrate into origin/main and
-reproduce from the remote checkout. Legacy Direct remains the default; wider
-release qualification and activation remain separate. Historical blocked results
-below retain their original meaning.
+**COMPLETE, 2026-12-23, under the owner-approved chrono waiver.**
+Nine findings are resolved and RUSTSEC-2026-0543 is explicitly owner-waived, not
+technically fixed. Source **b0e7cb817** is published on origin/main and reproduced
+from an independent remote clone. All qualification, workflow and comparison
+checks pass, and both independent reviewers accept completion. Legacy Direct
+remains the default; broader release qualification and activation remain separate.
+The original no-waiver plan and blocked records below retain their historical
+meaning; the explicit owner amendment governs the single current exception.
 
 Deliver a locked workspace that passes
 the existing dependency checks and preserves the qualified hillslope and
@@ -572,3 +573,134 @@ repeat candidate workflows and return that evidence for pre-publication review.
 Authorized fast-forward/push precedes remote-checkout reproduction by necessity;
 package closure remains pending until the remote reproduction and comparisons
 are independently reviewed. No new branch or temporary remote ref is planned.
+
+
+### Published source and independent remote reproduction
+
+Ran: exact source **b0e7cb817ac53b8274fb5b4dd6a9114f4fcad4a9** passes
+[qualification-03](artifacts/qualification-03/full.log): **28/28 command exits
+zero**, including cargo-deny under the single owner waiver, full correctness
+**3,226/3,226** in 1,602.415 seconds with 42 unchanged skips, 611 dependency
+consumer tests, eight root compatibility tests, strict workspace Clippy,
+doctests, assurance and physical authority/custody checks. The subsequent
+candidate workflow passes all 14 recorded steps and preserves the signed outlet
+increment 0.23568598088577514 m³. Source, HEAD, index and execution drivers stayed
+frozen throughout. All three candidate binaries are byte-identical to the
+pre-waiver qualified binaries; the waiver changes policy, not executable bytes.
+
+The same independent reviewers accepted publication after inspecting those
+primary results: [correctness pre-publication](artifacts/remote-reproduction-03/reviews/correctness-prepublish.md)
+and [QA pre-publication](artifacts/remote-reproduction-03/reviews/qa-prepublish.md).
+Origin/main was refreshed immediately, confirmed at 7e59ce7d, and fast-forwarded
+without force to b0e7cb817. The [push and remote-ref evidence](artifacts/remote-reproduction-03/publication-push.log)
+confirms publication of the exact reviewed source. No other worktree or its
+local main branch was switched or reset.
+
+A new shallow HTTPS clone from origin/main at
+`/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout`
+uses independent Git objects (no alternates) and its own LFS store. All **111 LFS
+entries** were materialized from the remote and `git lfs fsck --objects HEAD`
+passed. The checkout was clean at b0e7cb817. A previously absent, separate Cargo
+target under `/tmp/openwepp-dependency-release-20261223-remote-target` rebuilt the
+three executables under the same pinned Nix paths. [Input maps, policy and all
+three binary hashes match](artifacts/remote-reproduction-03/remote-binary-identity.json).
+Cargo-deny also passes inside the remote clone. The cheap external build-identity
+helper was repeated with before/after script hashes to bind its custody; the
+initial result remains retained and byte-identical. Original command shorthand
+records remain alongside exact executed argv transcripts.
+
+The remote workflow passes all **14/14** steps: event/control reconstruction,
+six scientific mutations, restart/terminal repair, late-worker failure,
+39 receiver negatives, 16 inventory checks, 25 parser checks, protected
+connected/wheat/dry/snow outputs and input/source/binary stability. Candidate and
+remote runs at the same physical job root pass the unchanged v3 structural
+comparison. [All comparison exits are zero](artifacts/remote-reproduction-03/comparisons.console):
+old-to-candidate and candidate-to-remote each preserve 26 public tables, all
+20 protected daily files remain byte-identical, and all nine comparison
+challenges reject. The independently reconstructed outlet increment remains
+**0.23568598088577514 m³**. This fulfills the post-publication remote-reproduction
+obligation; it is not a claim of broader-domain release or default activation.
+
+### Bounded storage recovery during qualification
+
+The prior two completed qualification scratch roots retained 552 generated
+`native-test-binary` copies, consuming 197,398,908,928 allocated bytes. The fixed
+capacity floor passed before qualification-03, but inventory exposed the repeated
+per-run footprint and its pressure on the remaining reserve. No active source,
+input, scientific output, raw log, pinned library or required release executable
+was selected for cleanup. The source test helper and old run records establish
+that these are isolated copies of completed test executables with no remaining
+live or exact-byte retention obligation. The old records retain their historical
+binary identities; the obsolete copy paths are explicitly released.
+
+A fresh [552-file manifest](artifacts/storage-03/selection-manifest.json) binds
+only regular single-link copies under `/tmp/owc.zYs3sr` and `/tmp/owc.NZ5EbA`.
+A draft lock-path error was corrected before independent approval or execution:
+no existing lock owns those completed private roots, while the active host-heavy
+lock governs a different target/run. The final script uses a dedicated cleanup
+lock, per-file identity and live-user checks, symlink refusal, and fsynced deletion
+journals. The active `/tmp/owc.FzlpD6` run and Cargo target were excluded.
+
+[Independent QA](artifacts/storage-03/qa-review.md) approved the exact manifest
+and script conditionally on matching hashes immediately before execution; both
+matched. Execution exits zero, deletes exactly 552 listed copies, and preserves
+all **17,338 protected inventory entries** with identical before/after hash
+04fcadd0fb14fd9a59e6e338a2e3ca9b505616a28c5ea5e5caba46f822a58974.
+Free space rose from 148,486,041,600 to 345,884,364,800 bytes. The same reviewer
+verified the journal, absent selected files and intact protected inventory.
+No broader cleanup was authorized. Full host process preflight stays in durable
+external custody; the scoped manifest, script, review and mutation journal are
+retained in this package.
+
+### Terminal review and custody after publication
+
+Both original independent reviewers accept overall completion, conditional only
+on source-neutral final evidence binding: [correctness](artifacts/remote-reproduction-03/reviews/correctness-complete.md)
+and [QA](artifacts/remote-reproduction-03/reviews/qa-complete.md). They verified
+publication, independent remote Git/LFS custody, fresh build identities, actual
+workflows, negative cases and all comparisons. No terminal defect remains.
+No new implementation changes were made. The closure diff is limited
+to this package's evidence/status, the roadmap and active locator, superseding
+stale proposed/blocked locator wording without rewriting historical failures.
+
+Durable current execution custody is
+`/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03`: qualified-04,
+fresh-05, common-05, qualification-03, fresh-build-05, remote-checkout and storage
+hold exact source, inputs, binaries, results and cleanup evidence. Earlier
+package records/run trees remain intact except the explicitly released test
+copies. Principal retains Nix pin `dependency-release-20261223` and the archived
+reference binaries for separate release/default-adoption baseline custody;
+release the pin when that owner accepts replacement custody or explicitly
+releases these reference executions. Cargo targets remain regenerable cache,
+not the sole custody of required artifacts.
+
+The 20:48 checkpoint charges approximately 3.48 cumulative hours, including the
+prior 2.5-hour charge and all continuation waits once; about 4.52 hours remain.
+No prior package hours or renewed budget were added. Final exact clock and
+post-evidence-commit source/policy/remote identity reconciliation will be retained
+in this execution root. Historical no-waiver FAIL/BLOCKED records remain valid
+for their original policy; current acceptance is nine findings resolved and
+one explicitly owner-waived maintenance advisory.
+
+
+### Final evidence-only publication
+
+The final collection changes only this package's reports/status, docs/ROADMAP.md
+and docs/work-packages/active.md. The qualified implementation and single-ID
+waiver stay at the b0e7cb817 input identity. Whitespace and helper syntax checks
+pass; the raw copied logs retain their original bytes. Final source, policy and
+remote-head reconciliation is retained at
+`/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/terminal-source-reconciliation.json`
+and the final clock ledger at `effort-final.json` beside it. These compare all
+qualified build/input/workflow maps, allow only the documentation commit ID,
+verify the unchanged deny.toml hash, and confirm the published remote head and
+clean remote checkout after the evidence commit.
+
+Conservatively reserve **4.0 cumulative active hours** for the entire execution,
+including the first 2.5-hour charge and all continuation waits/overlaps once;
+**4.0 hours of the original eight-hour ceiling remain unused**. The exact ledger
+records the observed continuation time below that charge. No budget renewal.
+Disposition: **COMPLETE under the explicit owner waiver**, with nine findings
+resolved, one maintenance risk accepted, qualified source integrated/published,
+and independent remote reproduction verified. No default activation or broader
+release-domain qualification is claimed.

@@ -1,0 +1,28 @@
+{
+  "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+  "commands": [
+    [
+      "git",
+      "fetch",
+      "origin",
+      "main"
+    ],
+    [
+      "git",
+      "push",
+      "--porcelain",
+      "origin",
+      "HEAD:refs/heads/main"
+    ],
+    [
+      "git",
+      "ls-remote",
+      "origin",
+      "refs/heads/main"
+    ]
+  ],
+  "expected_before": "7e59ce7d4b24d8911acd7490fbdf3e148e129166",
+  "published": "b0e7cb817ac53b8274fb5b4dd6a9114f4fcad4a9",
+  "force": false,
+  "basis": "Exact publication action argv; guard conditions and results in publication logs."
+}

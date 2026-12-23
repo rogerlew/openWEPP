@@ -1,0 +1,1 @@
+Repeated the cheap build-identity check solely to bind the external helper with pre/post hashes. Initial result retained and byte-identical; no source or scientific predicate changed.

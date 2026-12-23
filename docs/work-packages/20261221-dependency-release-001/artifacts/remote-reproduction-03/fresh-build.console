@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/dependency-waiver-remote-build
+  scratch: /tmp/openwepp-roger-dependency-waiver-remote-build
+  cache:   /workdir/.cache/openwepp

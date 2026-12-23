@@ -1,0 +1,1 @@
+tools/dev/heavy cargo nextest run --locked --test land_surface_energy_balance_authority_contract --test joint_native_enthalpy_authority_contract --test snow_terminal_enthalpy_event_numerics_contract --status-level fail 

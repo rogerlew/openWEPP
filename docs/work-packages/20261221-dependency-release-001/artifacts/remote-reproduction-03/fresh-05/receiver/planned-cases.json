@@ -1,0 +1,325 @@
+[
+  {
+    "name": "xks_m_s",
+    "kind": "profile",
+    "field": "xks_m_s",
+    "value": 0.001,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "xsm_m",
+    "kind": "profile",
+    "field": "xsm_m",
+    "value": 0.0,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "depression_storage_m",
+    "kind": "profile",
+    "field": "depression_storage_m",
+    "value": 0.01,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "cbase_m3_s_m2",
+    "kind": "profile",
+    "field": "cbase_m3_s_m2",
+    "value": 0.001,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "start_utc",
+    "kind": "profile",
+    "field": "start_utc",
+    "value": "1990-05-08T00:00:00Z",
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "end_utc_exclusive",
+    "kind": "profile",
+    "field": "end_utc_exclusive",
+    "value": "1990-05-12T00:00:00Z",
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "hillslope_id",
+    "kind": "profile",
+    "field": "hillslope_id",
+    "value": 2,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "channel_id",
+    "kind": "profile",
+    "field": "channel_id",
+    "value": 2,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "structure_element_id",
+    "kind": "profile",
+    "field": "structure_element_id",
+    "value": 3,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "negative_zero_xks",
+    "kind": "profile",
+    "field": "xks_m_s",
+    "value": -0.0,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "bed_area",
+    "kind": "profile",
+    "field": "channel_bed_area_m2",
+    "value": 11.0,
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "foreign_run",
+    "kind": "profile",
+    "field": "native_run_id",
+    "value": 2026122199,
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "nonzero_p_m",
+    "kind": "day",
+    "field": "p_m",
+    "value": 0.001,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "nonzero_plaint_m",
+    "kind": "day",
+    "field": "plaint_m",
+    "value": 0.001,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "nonzero_resint_m",
+    "kind": "day",
+    "field": "resint_m",
+    "value": 0.001,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "nonzero_snowmelt_m",
+    "kind": "day",
+    "field": "snowmelt_m",
+    "value": 0.001,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "nonzero_irrigation_m",
+    "kind": "day",
+    "field": "irrigation_m",
+    "value": 0.001,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "nonzero_evaporation_m",
+    "kind": "day",
+    "field": "evaporation_m",
+    "value": 0.001,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "nonzero_condensation_m",
+    "kind": "day",
+    "field": "condensation_m",
+    "value": 0.001,
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "extra_source",
+    "kind": "extra_source",
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "stale_source_digest",
+    "kind": "stale_source",
+    "error": "CLIWAT-E-050"
+  },
+  {
+    "name": "ipeak",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 2,
+    "token": 0,
+    "original": "3",
+    "value": "4",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "ishape",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 7,
+    "token": 0,
+    "original": "2",
+    "value": "3",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "icntrl",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 8,
+    "token": 0,
+    "original": "1",
+    "value": "2",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "ienslp",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 9,
+    "token": 0,
+    "original": "1",
+    "value": "2",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "flgout",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 10,
+    "token": 0,
+    "original": "0",
+    "value": "1",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "chnz",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 11,
+    "token": 0,
+    "original": "1.0",
+    "value": "1.1",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "chnnbr",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 11,
+    "token": 1,
+    "original": "0.04",
+    "value": "0.03",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "chnn",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 12,
+    "token": 0,
+    "original": "0.04",
+    "value": "0.05",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "chnk",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 12,
+    "token": 1,
+    "original": "0.0",
+    "value": "0.001",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "negative_zero_chnk",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 12,
+    "token": 1,
+    "original": "0.0",
+    "value": "-0.0",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "chntcr",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 12,
+    "token": 2,
+    "original": "19.0",
+    "value": "20.0",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "chnedm",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 12,
+    "token": 3,
+    "original": "0.0",
+    "value": "0.01",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "chneds",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 12,
+    "token": 4,
+    "original": "0.0",
+    "value": "0.01",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "ctlslp",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 13,
+    "token": 0,
+    "original": "0.02",
+    "value": "0.03",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "ctlz",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 13,
+    "token": 1,
+    "original": "1.0",
+    "value": "1.1",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "ctln",
+    "kind": "source",
+    "file": "receiver.chn",
+    "line": 13,
+    "token": 2,
+    "original": "0.04",
+    "value": "0.05",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "dtchr",
+    "kind": "source",
+    "file": "chan.inp",
+    "line": 0,
+    "token": 1,
+    "original": "600",
+    "value": "300",
+    "error": "CLIWAT-E-051"
+  },
+  {
+    "name": "parsed_cbase",
+    "kind": "source",
+    "file": "chan.inp",
+    "line": 1,
+    "token": 0,
+    "original": "0.0",
+    "value": "0.001",
+    "error": "CLIWAT-E-051"
+  }
+]

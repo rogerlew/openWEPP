@@ -1,0 +1,11 @@
+{
+  "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+  "argv": [
+    "bash",
+    "-euc",
+    "h=$1; test ! -e \"$h/remote-checkout\"; GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --single-branch --branch main --no-checkout https://github.com/rogerlew/openWEPP \"$h/remote-checkout\"; test \"$(git -C \"$h/remote-checkout\" rev-parse origin/main)\" = b0e7cb817ac53b8274fb5b4dd6a9114f4fcad4a9; GIT_LFS_SKIP_SMUDGE=1 git -C \"$h/remote-checkout\" checkout --detach b0e7cb817ac53b8274fb5b4dd6a9114f4fcad4a9; git -C \"$h/remote-checkout\" config --local lfs.storage \"$h/remote-checkout/.git/lfs\"; test ! -e \"$h/remote-checkout/.git/objects/info/alternates\"; git -C \"$h/remote-checkout\" lfs pull origin; git -C \"$h/remote-checkout\" lfs fsck --objects HEAD; git -C \"$h/remote-checkout\" lfs ls-files --long > \"$h/remote-lfs-files.txt\"; cp -a .venv \"$h/remote-checkout/.venv\"; test -z \"$(git -C \"$h/remote-checkout\" status --porcelain)\"; git -C \"$h/remote-checkout\" rev-parse HEAD; git -C \"$h/remote-checkout\" status --short --branch",
+    "bash",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03"
+  ],
+  "basis": "Exact executed action arguments; original shorthand retained separately"
+}

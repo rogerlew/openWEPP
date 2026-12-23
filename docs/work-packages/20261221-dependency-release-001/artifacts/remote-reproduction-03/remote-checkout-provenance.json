@@ -1,0 +1,11 @@
+{
+  "source_commit": "b0e7cb817ac53b8274fb5b4dd6a9114f4fcad4a9",
+  "origin_main": "b0e7cb817ac53b8274fb5b4dd6a9114f4fcad4a9",
+  "origin_url": "https://github.com/rogerlew/openWEPP",
+  "is_shallow": "true",
+  "git_objects_alternates_present": false,
+  "lfs_storage": "/home/roger/.cache/openwepp/dependency-release-20261223/waiver-03/remote-checkout/.git/lfs",
+  "materialized_lfs_entries": 111,
+  "lfs_fsck": "Git LFS fsck OK (remote-clone.console; outer set-e exit 0)",
+  "status_clean": true
+}

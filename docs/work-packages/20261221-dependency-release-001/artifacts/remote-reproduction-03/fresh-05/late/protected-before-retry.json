@@ -1,0 +1,18 @@
+{
+  "H1.manifest.json": "bafd614982f0aab6a22efe69363a2c1ae46da94fc068ade3ef5308d0facc084f",
+  "H1.hbp.creation-utc": "e5dbc6db7fb2611b67418d25499221a415517f9e58dfc8110b1de69a7f042320",
+  "H1.hbp": "fc1ee5d2240dcdd19f350978f4e5ed1fd1b5a072dc2c0c297c7adead24ac753e",
+  "native-days/2026122101/connected-pair/day-1.json": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+  "native-days/2026122101/connected-pair/day-2.json": "ef6aff1b229f915076fe2c8c77e3ffbcd59c4e818b3db62216f172cd30a38bff",
+  "native-days/2026122101/native-wave1-erosion/day-1.json": "a4751d1eecb0a3a3a67d2907fefb8362ab96982a324fd1ef7a9bf9485dc30377",
+  "native-days/2026122101/native-wave1-erosion/day-2.json": "4ad43dacfe469e5fb1e5b88877fd2970343606452b82ea424e6b95f2baa92ebf",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.transaction.json": "d666694c8f6afc3ca31045f4c15abc386f8d693b858b6623dfd5b28b603edd96",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.marker.json": "0f4ccdab8ae52599a3311c7a2ff6a285e452df27018a94d828563e340a377bc3",
+  "native-days/2026122101/native-wave1-composite/final-native-capsule.json": "e536d44088b84bd8743ff1772c2eddc656d46a0af40be7aa31058860777ec953",
+  "native-days/2026122101/native-wave1-composite/final-native-capsule.marker.json": "596d66d2301500e96142e0691d0b0395f2ef4d0ae81a82b4530093f94d0ec7ee",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.json": "7e5262ddc6f0f82a4202ac3a3be85a318e2e0fcc59aa37c0edfc98d87ab0a483",
+  "native-days/2026122101/native-wave1-composite/final-native-hbp.stage": "fc1ee5d2240dcdd19f350978f4e5ed1fd1b5a072dc2c0c297c7adead24ac753e",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.envelope.json": "2f9ae3bbe1ecce2fb3839bd00097056c208e4b5f00645704da499d0ebf750324",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.sink.stage": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46",
+  "native-days/2026122101/native-wave1-composite/day-1.restart.manifest.stage": "99465bca306516f2833738ffa889c1ae122322b2bdbb012e47481c9648c19a46"
+}
