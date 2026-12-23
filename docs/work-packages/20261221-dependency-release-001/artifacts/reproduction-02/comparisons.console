@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/dependency-comparisons
+  scratch: /tmp/openwepp-roger-dependency-comparisons
+  cache:   /workdir/.cache/openwepp
+old-public exit=0
+fresh-public exit=0
+protected exit=0
+structural exit=0
+challenges exit=0
+source-freeze exit=0
+tracked-freeze exit=0

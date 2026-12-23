@@ -1,0 +1,1 @@
+cmp /home/roger/.cache/openwepp/dependency-release-20261223/fresh-build-05/final-build-record.json /home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/build-record.json 

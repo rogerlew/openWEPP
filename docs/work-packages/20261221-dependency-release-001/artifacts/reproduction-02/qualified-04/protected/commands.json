@@ -1,0 +1,159 @@
+[
+  {
+    "label": "connected-cli",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/execution-record.json",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/inputs/connected",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/connected-cli"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:32:03.109643+00:00",
+    "end_utc": "2026-12-23T19:32:09.488378+00:00",
+    "exit": 0
+  },
+  {
+    "label": "connected-worker",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "--worker-binary",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/bin/open_wepp_runner",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/execution-record.json",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/inputs/connected",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/connected-worker"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:32:09.488523+00:00",
+    "end_utc": "2026-12-23T19:32:15.882966+00:00",
+    "exit": 0
+  },
+  {
+    "label": "upper-control",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/execution-record.json",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/inputs/upstream-control",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/upper-control"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:32:15.883135+00:00",
+    "end_utc": "2026-12-23T19:32:21.660835+00:00",
+    "exit": 0
+  },
+  {
+    "label": "isolated-lower",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/execution-record.json",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/inputs/isolated-lower",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/isolated-lower"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:32:21.661039+00:00",
+    "end_utc": "2026-12-23T19:32:22.421485+00:00",
+    "exit": 0
+  },
+  {
+    "label": "restart",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/compare-connected-restart.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/connected-cli",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/restart"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:32:22.421650+00:00",
+    "end_utc": "2026-12-23T19:32:29.172174+00:00",
+    "exit": 0
+  },
+  {
+    "label": "reconstruction",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/independent-correctness/connected-final-reconstruction-v2.py",
+      "--candidate-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/connected-cli",
+      "--output",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/reconstruction.json",
+      "--expected-run-id",
+      "2026122001",
+      "--expected-days",
+      "2",
+      "--expected-upper-area-m2",
+      "100",
+      "--expected-lower-area-m2",
+      "250",
+      "--upper-control-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/upper-control",
+      "--isolated-lower-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/isolated-lower"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:32:29.172413+00:00",
+    "end_utc": "2026-12-23T19:32:29.250318+00:00",
+    "exit": 0
+  },
+  {
+    "label": "wheat-limited",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/execution-record.json",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/limited",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/wheat-limited"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:32:29.251339+00:00",
+    "end_utc": "2026-12-23T19:32:29.915538+00:00",
+    "exit": 0
+  },
+  {
+    "label": "wheat-sufficient",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261220-native-connected-hillslope-001/artifacts/run-case.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/execution-record.json",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261218-native-vegetated-hillslope-001/inputs/sufficient",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/wheat-sufficient"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:32:29.916130+00:00",
+    "end_utc": "2026-12-23T19:32:30.881862+00:00",
+    "exit": 0
+  },
+  {
+    "label": "dry-snow",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/cli_compare.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/bin/openwepp-cli-hill",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/dry-snow"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:32:30.882526+00:00",
+    "end_utc": "2026-12-23T19:33:15.099980+00:00",
+    "exit": 0
+  },
+  {
+    "label": "dry-snow-protected",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/openWEPP-dependency-release-20261223/docs/work-packages/20261218-native-vegetated-hillslope-001/artifacts/validation/compare_protected_bytes.py",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/protected/dry-snow"
+    ],
+    "cwd": "/home/roger/openWEPP-dependency-release-20261223",
+    "start_utc": "2026-12-23T19:33:15.100204+00:00",
+    "end_utc": "2026-12-23T19:33:15.122796+00:00",
+    "exit": 0
+  }
+]

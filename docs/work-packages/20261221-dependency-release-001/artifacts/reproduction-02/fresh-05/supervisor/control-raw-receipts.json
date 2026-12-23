@@ -1,0 +1,77 @@
+{
+  "audit": "raw-receipt-audit-v2",
+  "days": [
+    {
+      "checks": {
+        "ordinary_hours": 23,
+        "passby_hours": 0,
+        "refused_hours": 1
+      },
+      "day": 1,
+      "failures": [],
+      "gate": {
+        "authority": "wave1_day_routes_sediment (irs.for/contin.for global day gate)",
+        "lower_dispatch_count": 24,
+        "peakro_m_s": 4.738025943297572e-06,
+        "routes_sediment": true,
+        "runoff_depth_m": 0.028519460886014043
+      },
+      "identity": {
+        "day_interval_id": 1,
+        "day_ordinal": 0,
+        "utc_date": "1990-05-09"
+      },
+      "refusal_hours": [
+        1
+      ]
+    },
+    {
+      "checks": {
+        "ordinary_hours": 0,
+        "passby_hours": 24,
+        "refused_hours": 0
+      },
+      "day": 2,
+      "failures": [],
+      "gate": {
+        "authority": "wave1_day_routes_sediment (irs.for/contin.for global day gate)",
+        "lower_dispatch_count": 0,
+        "peakro_m_s": 3.4465858856376155e-28,
+        "routes_sediment": false,
+        "runoff_depth_m": 2.3522948669476725e-24
+      },
+      "identity": {
+        "day_interval_id": 2,
+        "day_ordinal": 1,
+        "utc_date": "1990-05-10"
+      },
+      "refusal_hours": []
+    }
+  ],
+  "dependencies": {
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/qa/raw-receipt-audit-v1.py": "650ea4ab4f54a0ff2aa9e221c12613813543c66bd2d72a0435e66a0e3e7e1c8f"
+  },
+  "inputs": {
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/supervisor/control/inputs/erosion-sources/lane-0.slp": "3d274b4edfee0a774f54d210de60ca19149eeb0317fd66f86de9cb5a08f4aa85",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/supervisor/control/output/hillslope-jobs/H1/native-days/2026122001/native-wave1-erosion/day-1.json": "a381bb48187abf0d9ab6c194bf79294789096d4727c0a679a7174ceae8de67ff",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/supervisor/control/output/hillslope-jobs/H1/native-days/2026122001/native-wave1-erosion/day-2.json": "557de6e9963a7ba36b0e47b30d6084edc344f6eb07c82bc21b8127ed3b215666"
+  },
+  "mutations": {
+    "coefficient": true,
+    "duplicate-refusal-hour": true,
+    "qsout": true,
+    "slope-endpoint": true
+  },
+  "not_proven": [
+    "HBP framing",
+    "receiver/channel routing",
+    "thermodynamic witness",
+    "fatal classification"
+  ],
+  "scope": "V2 independent raw receipt audit: v1 joins plus duplicate refusal and endpoint checks.",
+  "slope_endpoints": [
+    0.1,
+    0.1
+  ],
+  "status": "PASS"
+}

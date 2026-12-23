@@ -1,0 +1,10 @@
+{
+  "observed_utc": "2026-12-23T19:47:14.964873+00:00",
+  "start_utc": "2026-12-23T17:24:00+00:00",
+  "elapsed_hours": 2.3874902425,
+  "conservatively_reserved_total_hours": 2.5,
+  "ceiling_hours": 8,
+  "excluded_waits_hours": 0,
+  "overlaps_counted_once": true,
+  "disposition": "BLOCKED: chrono advisory; local maintenance and reproduction independently accepted"
+}

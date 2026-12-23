@@ -1,0 +1,74 @@
+[
+  {
+    "label": "stop",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/protected/restart/run",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/protected/restart/run/output",
+      "--policy",
+      "compat",
+      "--supplied-native-stop-after-commit"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "start_utc": "2026-12-23T19:39:17.818882+00:00",
+    "end_utc": "2026-12-23T19:39:20.999664+00:00",
+    "wall_seconds": 3.1807860599365085,
+    "user_cpu_seconds": 3.129346,
+    "system_cpu_seconds": 0.012997
+  },
+  {
+    "label": "resume",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/protected/restart/run",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/protected/restart/run/output",
+      "--policy",
+      "compat",
+      "--supplied-native-resume",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/protected/restart/run/native-days/2026122001/connected-pair/day-1.restart.json",
+      "--supplied-native-checkpoint-sha256",
+      "f9877c5b48b126b7aeff66f7e509943aa77f2a571582d9979a17784fb3662494"
+    ],
+    "exit": 0,
+    "expected_exit": 0,
+    "start_utc": "2026-12-23T19:39:21.116264+00:00",
+    "end_utc": "2026-12-23T19:39:24.217744+00:00",
+    "wall_seconds": 3.1014817660907283,
+    "user_cpu_seconds": 3.0439879999999997,
+    "system_cpu_seconds": 0.04289899999999999
+  },
+  {
+    "label": "completed-replay",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/protected/restart/run",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/protected/restart/run/output",
+      "--policy",
+      "compat",
+      "--supplied-native-resume",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/protected/restart/run/native-days/2026122001/connected-pair/day-1.restart.json",
+      "--supplied-native-checkpoint-sha256",
+      "f9877c5b48b126b7aeff66f7e509943aa77f2a571582d9979a17784fb3662494"
+    ],
+    "exit": 1,
+    "expected_exit": 1,
+    "start_utc": "2026-12-23T19:39:24.306617+00:00",
+    "end_utc": "2026-12-23T19:39:24.309956+00:00",
+    "wall_seconds": 0.003334635985083878,
+    "user_cpu_seconds": 0.0030540000000005563,
+    "system_cpu_seconds": 0.0
+  }
+]

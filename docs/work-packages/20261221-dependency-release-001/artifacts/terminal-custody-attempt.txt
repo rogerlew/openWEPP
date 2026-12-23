@@ -1,0 +1,7 @@
+Pre-commit closure check, 2026-12-23: build-record.py capture refused the dirty
+tracked documentation with RuntimeError: Build custody requires clean tracked
+source (capture exit 1). No snapshot was produced; no identity equality was
+established by that attempt. Qualification/reproduction had already completed
+on clean frozen 880924111. Current edits are package evidence and ROADMAP only.
+Rerun capture after the local evidence commit, and compare every source map to
+the frozen qualification record, allowing only the new documentation commit ID.

@@ -1,0 +1,8 @@
+{
+  "durable_execution_root": "/home/roger/.cache/openwepp/dependency-release-20261223",
+  "source_commit": "880924111ad84d9f1d748a78218245fe02d51e61",
+  "report_files_copied_and_byte_verified": 575,
+  "report_bytes": 71502058,
+  "binary_and_full_run_tree_location": "qualified-04, fresh-05 and common-05 under durable_execution_root; retained there, not duplicated in Git",
+  "additional_execution_timing_reports_copied_and_byte_verified": 4
+}

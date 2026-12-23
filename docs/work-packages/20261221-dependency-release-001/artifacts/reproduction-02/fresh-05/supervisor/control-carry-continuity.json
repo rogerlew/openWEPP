@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "scope": "Check actual adjacent erosion carries by IEEE bits; not width-normalizer parity.",
+  "source_files": {
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/supervisor/control/output/hillslope-jobs/H1/native-days/2026122001/native-wave1-erosion/day-1.json": "a381bb48187abf0d9ab6c194bf79294789096d4727c0a679a7174ceae8de67ff",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/supervisor/control/output/hillslope-jobs/H1/native-days/2026122001/native-wave1-erosion/day-2.json": "557de6e9963a7ba36b0e47b30d6084edc344f6eb07c82bc21b8127ed3b215666"
+  },
+  "driver_sha256": "444098c36a9c12dd463234b7143a5971ed9bafbac5965cbcaa867e56aaf61851",
+  "carries": [
+    {
+      "lane": 0,
+      "f64_bits": {
+        "rfcum_m": "a679c7293a92cb3f",
+        "daydis": "0000000000c05640",
+        "rill_width_m": "333333333333c33f"
+      },
+      "ifrost": 0
+    },
+    {
+      "lane": 1,
+      "f64_bits": {
+        "rfcum_m": "666666666666c63f",
+        "daydis": "0000000000c05640",
+        "rill_width_m": "333333333333c33f"
+      },
+      "ifrost": 0
+    }
+  ],
+  "first_day_refusal_count": 1,
+  "not_proven": [
+    "canonical initial width normalization",
+    "producer fatal error classification"
+  ]
+}

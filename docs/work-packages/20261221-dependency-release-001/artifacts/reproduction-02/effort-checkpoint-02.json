@@ -1,0 +1,20 @@
+{
+  "observed_utc": "2026-12-23T19:23:50.008544+00:00",
+  "conservative_start_utc": "2026-12-23T17:24:00+00:00",
+  "charged_elapsed_hours": 1.9972245955555556,
+  "excluded_wait_hours": 0,
+  "overlaps_counted_once": true,
+  "owner_ceiling_hours": 8,
+  "remaining_hours": 6.002775404444444,
+  "source_commit": "880924111ad84d9f1d748a78218245fe02d51e61",
+  "decision": "continue bounded qualification and local unmerged reproduction",
+  "evidence": [
+    "nine original findings resolved in locked graph",
+    "both reviewers accepted codec and contract-binding corrections",
+    "corrected full regression passed 3226 tests with 42 unchanged skips",
+    "corrected admission, lint, doctests, physical and root integration checks passed",
+    "611 consumer tests currently running without reported failure"
+  ],
+  "blocker": "chrono RUSTSEC-2026-0543 prevents dependency clearance and merge; no waiver",
+  "next": "finish fixed qualification, candidate/fresh workflows, comparisons and same-reviewer terminal verification"
+}

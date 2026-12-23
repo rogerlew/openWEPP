@@ -67,10 +67,13 @@ adoption and release.
    added 0.235685981 m³ at the outlet. Restart, failure recovery and all
    20 protected daily files passed. Scope is two crop elements, liquid
    forcing, no groundwater and one impermeable channel.
-3. Execute the [dependency clearance ExecPlan](work-packages/20261221-dependency-release-001/package.md)
-   when commissioned. The last acceptance checkpoint recorded 94.2341
-   cumulative hours plus unobserved publication time. Require a clean
-   dependency check and real consumer compatibility before adoption.
+3. The [dependency clearance package](work-packages/20261221-dependency-release-001/package.md)
+   resolves nine of ten findings in local candidate `880924111` (2026-12-23).
+   Full regression passes 3,226 tests; clean local reproduction yields identical
+   release binaries, all 20 protected daily files and the unchanged outlet
+   response. Chrono's all-version unmaintained advisory remains a no-waiver
+   blocker. No merge/push occurred; delivered main retains its recorded holds.
+   Require a maintained compatible graph and clean dependency check before adoption.
 4. Qualify the supported release domain across both runners. Retain
    refreeze, exact-boundary, wider forcing and cover obligations where
    applicable. Reopen physics only for a demonstrated gap. Require independent

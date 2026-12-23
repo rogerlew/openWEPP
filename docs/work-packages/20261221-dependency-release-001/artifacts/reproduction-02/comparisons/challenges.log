@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "rejections": {
+    "different_real_producer": "context producer digest does not match actual hill binary",
+    "record_count": "footer fields",
+    "whole_crc": "file CRC32C",
+    "payload": "file CRC32C",
+    "header": "header CRC32C",
+    "manifest_missing": "missing",
+    "manifest_digest mismatch": "digest mismatch",
+    "manifest_escapes": "escapes",
+    "manifest_unexpected absolute": "unexpected absolute"
+  },
+  "legacy_mask_remaining_differences_from_end": {
+    "event": [
+      -16,
+      -15,
+      -14,
+      -13
+    ],
+    "control": [
+      -16,
+      -15,
+      -14,
+      -13
+    ]
+  }
+}

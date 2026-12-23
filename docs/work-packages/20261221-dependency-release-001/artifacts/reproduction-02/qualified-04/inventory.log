@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "scope": "Production supervisor inventory negatives; no routing/worker execution claim.",
+  "inputs_unchanged": true,
+  "cases": 16,
+  "passed": 16
+}

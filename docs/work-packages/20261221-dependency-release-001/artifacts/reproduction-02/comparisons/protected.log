@@ -1,0 +1,114 @@
+{
+  "utc": "2026-12-23T19:41:08.142593+00:00",
+  "status": "PASS",
+  "protected_files": [
+    {
+      "path": "connected-cli/native-days/2026122001/connected-pair/day-1.json",
+      "sha256": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c"
+    },
+    {
+      "path": "connected-cli/native-days/2026122001/connected-pair/day-2.json",
+      "sha256": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112"
+    },
+    {
+      "path": "connected-worker/native-days/2026122001/connected-pair/day-1.json",
+      "sha256": "48654876f8a995c0d00dc293ab953ee375f8a521c24805772a389b25b00cef4c"
+    },
+    {
+      "path": "connected-worker/native-days/2026122001/connected-pair/day-2.json",
+      "sha256": "2e884663dc80da77b221530cac0eade73bb52e999d76d60675b5aef4fc094112"
+    },
+    {
+      "path": "upper-control/native-days/2026122001/lane-000/day-1.json",
+      "sha256": "2fbae82522a556c4da0bc7453e4c7d955b277deb792c066d0e42fa44932556af"
+    },
+    {
+      "path": "upper-control/native-days/2026122001/lane-000/day-2.json",
+      "sha256": "39e71218276bfd695898c6761f123d7e92446fffbc33bfb5ae03850a17436fdd"
+    },
+    {
+      "path": "isolated-lower/native-days/2026122001/lane-000/day-1.json",
+      "sha256": "1e3a8a7af0dab8ec8eed11fe6b273838b79140b9272430e5065893f568098f18"
+    },
+    {
+      "path": "isolated-lower/native-days/2026122001/lane-000/day-2.json",
+      "sha256": "598c656b334f3226154b21ed5d03f102fc78abf7218230b482921f0f3acbe346"
+    },
+    {
+      "path": "wheat-limited/native-days/2026121801/lane-000/day-1.json",
+      "sha256": "72e258abe9c47c24c272fe826468cc917fc9d6ee7af9fd46ddc1ce97ef6f808f"
+    },
+    {
+      "path": "wheat-limited/native-days/2026121801/lane-000/day-2.json",
+      "sha256": "fb605d30738ff8f890c79e8d6f74ca98e27f3dcc00943044d1f7ebdbe69fd4d3"
+    },
+    {
+      "path": "wheat-sufficient/native-days/2026121801/lane-000/day-1.json",
+      "sha256": "3f43a38fa3b8bfcdacc4f203cf6953fed959d5dda9b130474682644a2b236a7a"
+    },
+    {
+      "path": "wheat-sufficient/native-days/2026121801/lane-000/day-2.json",
+      "sha256": "734977de6217bf5ec0b9aa8052d78e06ba8e5b3a0e129e8a24b36b21bb3f73c7"
+    },
+    {
+      "path": "dry-snow/dry-restart/native-days/2026121701/lane-000/day-1.json",
+      "sha256": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215"
+    },
+    {
+      "path": "dry-snow/dry-restart/native-days/2026121701/lane-000/day-2.json",
+      "sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9"
+    },
+    {
+      "path": "dry-snow/dry-uninterrupted/native-days/2026121701/lane-000/day-1.json",
+      "sha256": "4849770a0d2a766cc1e4063c94b0d29ae64a741cf4a6fc3201245133fcffc215"
+    },
+    {
+      "path": "dry-snow/dry-uninterrupted/native-days/2026121701/lane-000/day-2.json",
+      "sha256": "e4d5064491b9844fa7cbf0e227e542c3836590396df9186ff2777298e216c9b9"
+    },
+    {
+      "path": "dry-snow/snow-restart/native-days/20240501/lane-000/day-1.json",
+      "sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc"
+    },
+    {
+      "path": "dry-snow/snow-restart/native-days/20240501/lane-000/day-2.json",
+      "sha256": "3a3e255fb6f12d6849ff2811b495091e5fa2d4fad2e3951571a2dfc3cb49090c"
+    },
+    {
+      "path": "dry-snow/snow-uninterrupted/native-days/20240501/lane-000/day-1.json",
+      "sha256": "8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc"
+    },
+    {
+      "path": "dry-snow/snow-uninterrupted/native-days/20240501/lane-000/day-2.json",
+      "sha256": "3a3e255fb6f12d6849ff2811b495091e5fa2d4fad2e3951571a2dfc3cb49090c"
+    }
+  ],
+  "prior_comparison_sha256": "12a6733be9777f5c00fcc7a28e2fea08cda94af701863b927e98ebbc56cd4669",
+  "all_build_input_maps_equal": true,
+  "builds": [
+    {
+      "path": "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04",
+      "build_commit": "880924111ad84d9f1d748a78218245fe02d51e61",
+      "build_record_sha256": "ae29521e7c84712615ce0c3aad450aba9a5afdcd00d5c5fd4b48aae3253ba717",
+      "source_counts": {
+        "source_files": 9846,
+        "additional_source_files": 123,
+        "workflow_files": 63
+      },
+      "protected_whole_run_equal": true,
+      "protected_lower_response_equal": true
+    },
+    {
+      "path": "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05",
+      "build_commit": "880924111ad84d9f1d748a78218245fe02d51e61",
+      "build_record_sha256": "8acb70df266d20b16abfbb7c1b91ba20562621095b861371a1c4653cfe15edf0",
+      "source_counts": {
+        "source_files": 9846,
+        "additional_source_files": 123,
+        "workflow_files": 63
+      },
+      "protected_whole_run_equal": true,
+      "protected_lower_response_equal": true
+    }
+  ]
+}

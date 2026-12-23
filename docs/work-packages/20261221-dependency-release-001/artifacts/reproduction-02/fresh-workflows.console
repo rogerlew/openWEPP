@@ -1,0 +1,18 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/dependency-fresh-workflows
+  scratch: /tmp/openwepp-roger-dependency-fresh-workflows
+  cache:   /workdir/.cache/openwepp
+supervisor exit=0
+scientific-mutations exit=0
+restart exit=0
+late exit=0
+receiver exit=0
+inventory-build exit=0
+inventory exit=0
+parser-build exit=0
+parser exit=0
+protected exit=0
+connected-day-1 exit=0
+connected-day-2 exit=0
+source-stable exit=0
+build-stable exit=0

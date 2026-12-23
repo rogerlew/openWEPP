@@ -1,0 +1,41 @@
+{
+  "argv": [
+    "tools/dev/heavy",
+    "rustc",
+    "--edition=2024",
+    "-C",
+    "lto=thin",
+    "-C",
+    "opt-level=3",
+    "--crate-name",
+    "native_production_probe",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-probe.rs",
+    "-L",
+    "dependency=/tmp/openwepp-dependency-release-20261223-fresh-target/release/deps",
+    "--extern",
+    "openwepp_runner=/tmp/openwepp-dependency-release-20261223-fresh-target/release/deps/libopenwepp_runner-946862b01767256e.rlib",
+    "-o",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/inventory-build/probe"
+  ],
+  "inputs_before": {
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-probe.rs": "01f347a4dedaac76c962cd4cf25277c0b8d02c750b62d58768e66aa76d0de4e7",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/execution-record.json": "d724fd24e691e0e427f98e8c9a2986ab58ee9955ab97fa6dec173e3dd0e27b90",
+    "/tmp/openwepp-dependency-release-20261223-fresh-target/release/deps/libopenwepp_runner-946862b01767256e.rlib": "5671c285f061b9c2b6079bf0adee9da86448a407c7c065d3705ddb404b58438b",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/build-production-probe.py": "6db7542b85d405a8dd47bca3224c158d7ba5b40d7e2dd5da5e6c8273bd62c3dc"
+  },
+  "source_sha256": "01f347a4dedaac76c962cd4cf25277c0b8d02c750b62d58768e66aa76d0de4e7",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 21.1.8\n",
+  "start_utc": "2026-12-23T19:38:46.868824+00:00",
+  "exit": 0,
+  "wall_seconds": 4.435723043046892,
+  "end_utc": "2026-12-23T19:38:51.304789+00:00",
+  "inputs_after": {
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/native-inventory-probe.rs": "01f347a4dedaac76c962cd4cf25277c0b8d02c750b62d58768e66aa76d0de4e7",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/execution-record.json": "d724fd24e691e0e427f98e8c9a2986ab58ee9955ab97fa6dec173e3dd0e27b90",
+    "/tmp/openwepp-dependency-release-20261223-fresh-target/release/deps/libopenwepp_runner-946862b01767256e.rlib": "5671c285f061b9c2b6079bf0adee9da86448a407c7c065d3705ddb404b58438b",
+    "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-checkout/docs/work-packages/20261221-native-watershed-handoff-001/artifacts/build-production-probe.py": "6db7542b85d405a8dd47bca3224c158d7ba5b40d7e2dd5da5e6c8273bd62c3dc"
+  },
+  "inputs_unchanged": true,
+  "output_sha256": "9ac040d76ef2d1b17ec4ad64773d846a08ddd022d9afb34217717fa04ba4e61d",
+  "output_path": "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/inventory-build/probe"
+}

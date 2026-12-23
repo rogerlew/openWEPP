@@ -1,0 +1,7 @@
+candidate-workflows exit=0
+fresh-build exit=0
+fresh-binary-identity exit=0
+fresh-workflows exit=0
+common-qualified exit=0
+common-fresh exit=0
+comparisons exit=0

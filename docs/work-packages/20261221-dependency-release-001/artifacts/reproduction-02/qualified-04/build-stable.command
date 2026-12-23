@@ -1,0 +1,1 @@
+cmp /home/roger/.cache/openwepp/dependency-release-20261223/qualification-02/final-build-record.json /home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/build-record.json 

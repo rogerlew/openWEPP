@@ -1,0 +1,7 @@
+{
+  "source_commit": "880924111ad84d9f1d748a78218245fe02d51e61",
+  "logical_cpus": 16,
+  "OPENWEPP_HEAVY_TEST_THREADS": "16",
+  "CARGO_TARGET_DIR": "/tmp/openwepp-dependency-release-20261223-target",
+  "source_edits_prohibited_while_running": true
+}

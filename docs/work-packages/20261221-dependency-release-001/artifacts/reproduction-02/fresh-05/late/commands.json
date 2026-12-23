@@ -1,0 +1,42 @@
+[
+  {
+    "label": "late-failure",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/bin/openwepp-cli-watershed",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/late/inputs/watershed",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/late/output",
+      "--hillslope-binary",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/late/late-failure-worker.sh",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-23T19:36:15.520681+00:00",
+    "exit": 1,
+    "wall_seconds": 6.744487378047779,
+    "end_utc": "2026-12-23T19:36:22.265218+00:00"
+  },
+  {
+    "label": "supervisor-retry",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/bin/openwepp-cli-watershed",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/late/inputs/watershed",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/late/output",
+      "--hillslope-binary",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/late/late-failure-worker.sh",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-23T19:36:22.373678+00:00",
+    "exit": 1,
+    "wall_seconds": 0.0013302750885486603,
+    "end_utc": "2026-12-23T19:36:22.375112+00:00"
+  }
+]

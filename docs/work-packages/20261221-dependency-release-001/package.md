@@ -2,10 +2,12 @@
 
 ## Principal decision, 2026-12-21 Pacific
 
-**Execution in progress; dependency clearance BLOCKED.** The candidate resolves
-nine original findings; chrono remains an independently confirmed external
-blocker. Full qualification and clean reproduction are pending. No merge, release
-or default activation is authorized by these partial results.
+**Dependency clearance BLOCKED; nine of ten findings resolved locally.**
+The reviewed candidate passes full correctness and authentic workflow reproduction
+from a separate clean checkout. Chrono remains an independently confirmed
+no-waiver blocker. No merge, push, release or default activation occurred.
+Both independent terminal reviewers accept the bounded maintenance and local
+reproduction; overall package acceptance remains BLOCKED as recorded below. Legacy Direct remains the default.
 
 Deliver a locked workspace that passes
 the existing dependency checks and preserves the qualified hillslope and
@@ -380,3 +382,136 @@ Freeze the next local commit for qualification-02, then authentic candidate and
 separate clean-checkout workflows, same-path reproduction and independent public
 comparisons. Reuse the unchanged qualified workflow drivers. No source/HEAD/index
 changes during execution. About 84 minutes used; about 6 h 36 min remain.
+
+
+### Corrected qualification and authentic reproduction, 19:42 UTC
+
+Ran: frozen local source `880924111ad84d9f1d748a78218245fe02d51e61`,
+based on clean origin/main `7e59ce7d4b24d8911acd7490fbdf3e148e129166`.
+[Qualification-02](artifacts/qualification-02/full.log) passes 3,226 full-profile
+tests in 1,587.237 seconds, with the same 42 skips. Of 28 recorded command exits, 27 pass; only `dependencies` is nonzero. Admission, whitespace, Python imports, anti-evasion,
+formatting, strict workspace Clippy, doctests, auth11, phase/constitutive
+witnesses, consumer/root targets, assurance generation, default release build
+and all source/HEAD/index/driver custody checks pass. The six-crate consumer
+selection separately passes 611/611; the named root selection passes 8/8.
+The first failed admission and both failed metadata experiments remain visible
+in qualification-01 and correction-02; the accepted fixes were independently
+verified before this second freeze.
+
+Final cargo-deny exits 1 solely for **RUSTSEC-2026-0543: chrono is unmaintained**;
+bans, licenses and sources pass. The active Cargo advisory database remains
+`6c06395c4661f1b5e775137d274fe4a5b7bab578` under the pinned Cargo home.
+[Finding disposition](artifacts/finding-disposition.json) binds all ten originals
+to the final lock: nine resolved, chrono blocked. No ignore/waiver was added;
+the obsolete paste ignore was removed. The published Arrow/Parquet graph still
+requires chrono, whose advisory affects all versions with no patched release.
+A graph substitution that removes required workflows is not an acceptable fix.
+
+[Reproduction evidence](artifacts/reproduction-02/reproduction.console) records
+all seven outer stages exiting zero. The original qualified workflow driver ran
+on both candidate and fresh binaries: supervised event/control, independent
+water/heat and outlet reconstruction, six scientific mutation cases, restart
+including terminal retry and partial-publication repair, late worker failure,
+39 receiver negatives, 16 inventory mutations, 25 parser cases, protected
+connected/wheat/dry/snow behavior and source/binary/input custody. Every recorded
+workflow command passes. Each run verifies 31 staged inputs and the archived
+binaries against its execution record.
+
+The clean detached checkout at
+`/home/roger/.cache/openwepp/dependency-release-20261223/fresh-checkout`
+built the same source in a previously absent target directory. The pinned shell
+was entered from the candidate path before changing checkout, retaining matched
+Nix paths. [All three release executables are byte-identical](artifacts/reproduction-02/fresh-binary-identity.json).
+This is **clean local unmerged reproduction**, not merged/remote reproduction.
+
+The [old-to-candidate public comparison](artifacts/reproduction-02/comparisons/old-public.json)
+and [candidate-to-fresh comparison](artifacts/reproduction-02/comparisons/fresh-public.json)
+each pass all 26 Parquet tables: schema/metadata, physical schema, values,
+nullability, dates, ordering, precision, units and codecs. Both reconstruct the
+unchanged signed event-minus-control outlet increment **0.23568598088577514 m³**.
+The [protected comparison](artifacts/reproduction-02/comparisons/protected.log)
+confirms all 20 daily files byte-identical to the retained qualified controls,
+with whole-run reconstruction and downstream response preserved. Same-physical-
+path candidate/fresh runs pass the unchanged reviewed v3 structural comparison;
+only its previously authorized creation-time fields and dependent checksums are
+normalized after framing/CRC/context validation. All nine negative comparison
+challenges reject, including a genuinely different old producer.
+
+QA also reviewed the external fixed-invocation wrapper and required self-hash
+custody across the entire reproduction. Its corrected EXIT trap preserves the
+original failure status, records before/after identity, and fails on drift;
+the same reviewer accepted the fix. Both wrapper hashes match after execution.
+All comparison-driver and source-freeze checks pass. No physics, C3, tolerance,
+calibration, default, contractual byte requirement or scientific comparison was
+relaxed. Actual workflow execution records retain wall/user/system costs; runtime
+remains non-blocking for this bounded functional recovery, with no deployability
+or wider release-domain claim.
+
+The 19:23:50 UTC checkpoint charges 1.997 elapsed hours, excluding no waits,
+with overlaps counted once and 6.003 hours remaining. Continue only to final
+independent evidence review, documentation and local preservation. Merge/push
+remain blocked by the unmet zero-findings criterion.
+
+### Custody and remaining acceptance
+
+Executable/test/authority source is frozen at `880924111`; later edits are
+package evidence and roadmap status only. The terminal implementation consists
+of narrow manifest/lock updates, obsolete-ignore removal, YAML/Arrow/Parquet
+compatibility tests and four historical fixtures, plus the three exact manifest
+contract bindings. No production Rust source changed. Source commit
+`fd37205e9` and its failed first qualification remain recoverable locally.
+
+Raw reports and executed drivers are copied and byte-verified under
+[reproduction-02](artifacts/reproduction-02/copy-verification.json); complete
+binary and run trees remain in durable custody at
+`/home/roger/.cache/openwepp/dependency-release-20261223`, especially
+`qualified-04`, `fresh-05`, `common-05`, `qualification-02` and `fresh-build-05`.
+The mutable recovery checkout remains `/home/roger/openWEPP-dependency-release-20261223`.
+Disposable Cargo targets are separate under `/tmp`; they are not the sole copy
+of required source, binaries or results. Principal owns retention of these
+checkouts, run trees and Nix pin `dependency-release-20261223` until the blocked
+follow-on is resolved and verified replacement custody discharges recovery.
+Existing unrelated worktrees and dirty work are preserved.
+
+Overall package acceptance remains **BLOCKED**. Required zero-findings dependency
+clearance, qualified merge/push and merged-checkout reproduction are unmet;
+no waiver or retrospective deferral converts them to PASS. The independent fixes
+and local reproduction are useful preserved progress. A maintained compatible
+Arrow/Parquet graph resolving chrono is the remaining prerequisite. Release
+qualification and default activation remain separate obligations.
+
+
+### Independent terminal disposition and local preservation
+
+Both original reviewers completed their independent terminal evidence review:
+[/root/correctness_review](artifacts/reviews/correctness-terminal.md) and
+[/root/qa_review](artifacts/reviews/qa-terminal.md). Each was independent of the
+implementation writer, parent and advisers, and verified the accepted fixes in
+its own scope. Both inspected primary qualification/workflow/comparison and
+source/binary custody evidence; both found **no new defect** and accepted the
+bounded maintenance and local unmerged reproduction. Neither waived chrono:
+overall **BLOCKED / no merge, release or activation** remains their verdict.
+The inherited workspace-wide Rust 1.85 inconsistency remains explicitly separate
+from the unchanged pinned Rust 1.95 compiler and the selected dependencies'
+non-increased declared floor.
+
+Final diff reconciliation: seven manifests, Cargo.lock, deny.toml, two integration
+tests, four old IPC/Parquet fixtures and three entries in the existing direct
+contract map account for the implementation. Package-local execution scripts,
+review/evidence artifacts and the roadmap account for the remaining changes.
+There is no difference from qualified source `880924111` in production, tests,
+tools, science contracts, build configuration or workflow inputs. Whitespace
+checks pass for maintained prose; copied raw evidence retains its original bytes.
+No repeat scientific execution is required for the subsequent evidence-only
+commit. The clean post-commit source-map comparison is retained externally as
+`/home/roger/.cache/openwepp/dependency-release-20261223/terminal-source-reconciliation.json`;
+it checks every frozen build/input/workflow map and permits only the different
+Git commit ID caused by this documentation commit. The preliminary capture
+correctly refused dirty documentation and is retained as a failed attempt.
+
+Conservatively charge **2.5 active hours** for this execution, including all waits
+and concurrent work once, rounded upward from the observed ledger; about **5.5
+hours** of the eight-hour ceiling remain unused. No prior watershed hours are
+charged. Stop at the evidenced external dependency blocker, not budget exhaustion.
+The precise final clock ledger is retained beside the terminal source comparison.
+All changes remain local and recoverable; no merge or push was attempted.

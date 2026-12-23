@@ -1,0 +1,161 @@
+[
+  {
+    "label": "full",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/full/inputs/hbp-comparison",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/full/output",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-23T19:29:03.410176+00:00",
+    "exit": 0,
+    "wall_seconds": 6.746262563043274,
+    "user_cpu_seconds": 6.4295539999999995,
+    "system_cpu_seconds": 0.211109,
+    "end_utc": "2026-12-23T19:29:10.156524+00:00"
+  },
+  {
+    "label": "stop",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/hbp-comparison",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/output",
+      "--policy",
+      "compat",
+      "--supplied-native-stop-after-commit"
+    ],
+    "start_utc": "2026-12-23T19:29:10.314033+00:00",
+    "exit": 0,
+    "wall_seconds": 3.443707063095644,
+    "user_cpu_seconds": 3.296444000000001,
+    "system_cpu_seconds": 0.09201199999999998,
+    "end_utc": "2026-12-23T19:29:13.757874+00:00"
+  },
+  {
+    "label": "resume",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/hbp-comparison",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/output",
+      "--policy",
+      "compat",
+      "--supplied-native-resume",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/hbp-comparison/native-days/2026122101/native-wave1-composite/day-1.restart.json",
+      "--supplied-native-checkpoint-sha256",
+      "afa91106d621dcba194ea2c3be0f7047ada32538c4f967c69fa40efce1035941"
+    ],
+    "start_utc": "2026-12-23T19:29:14.514328+00:00",
+    "exit": 0,
+    "wall_seconds": 3.56611867796164,
+    "user_cpu_seconds": 3.33957,
+    "system_cpu_seconds": 0.178877,
+    "end_utc": "2026-12-23T19:29:18.080570+00:00"
+  },
+  {
+    "label": "full-oracle",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/oracle.executed.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/full/inputs/hbp-comparison/H1.hbp",
+      "--descriptor",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/full/inputs/handoff-comparison/handoff.json",
+      "--supplied-v4",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/full/inputs/handoff-comparison/input.json",
+      "--runfile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/full/inputs/hbp-comparison/case.run",
+      "--receiver-profile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/full/inputs/receiver/receiver.json",
+      "--native-days",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/full/inputs/hbp-comparison/native-days/2026122101",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/full-hbp-audit.json"
+    ],
+    "start_utc": "2026-12-23T19:29:18.262638+00:00",
+    "exit": 0,
+    "wall_seconds": 0.043543844018131495,
+    "user_cpu_seconds": 0.03621699999999883,
+    "system_cpu_seconds": 0.007041999999999993,
+    "end_utc": "2026-12-23T19:29:18.306338+00:00"
+  },
+  {
+    "label": "resumed-oracle",
+    "argv": [
+      "/home/roger/openWEPP-dependency-release-20261223/.venv/bin/python",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/oracle.executed.py",
+      "--hbp",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/hbp-comparison/H1.hbp",
+      "--descriptor",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/handoff-comparison/handoff.json",
+      "--supplied-v4",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/handoff-comparison/input.json",
+      "--runfile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/hbp-comparison/case.run",
+      "--receiver-profile",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/receiver/receiver.json",
+      "--native-days",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/hbp-comparison/native-days/2026122101",
+      "--out",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed-hbp-audit.json"
+    ],
+    "start_utc": "2026-12-23T19:29:18.560848+00:00",
+    "exit": 0,
+    "wall_seconds": 0.042438494972884655,
+    "user_cpu_seconds": 0.033331000000000444,
+    "system_cpu_seconds": 0.008823000000000025,
+    "end_utc": "2026-12-23T19:29:18.603424+00:00"
+  },
+  {
+    "label": "final-retry",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/hbp-comparison",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/output",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-23T19:29:18.908948+00:00",
+    "exit": 0,
+    "wall_seconds": 0.6125637399964035,
+    "user_cpu_seconds": 0.45525899999999986,
+    "system_cpu_seconds": 0.13407799999999997,
+    "end_utc": "2026-12-23T19:29:19.521665+00:00"
+  },
+  {
+    "label": "terminal-partial-retry",
+    "argv": [
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/bin/openwepp-cli-hill",
+      "--run-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/inputs/hbp-comparison",
+      "--run-file",
+      "case.run",
+      "--output-dir",
+      "/home/roger/.cache/openwepp/dependency-release-20261223/qualified-04/restart/resumed/output",
+      "--policy",
+      "compat"
+    ],
+    "start_utc": "2026-12-23T19:29:19.752674+00:00",
+    "exit": 0,
+    "wall_seconds": 0.6337135940557346,
+    "user_cpu_seconds": 0.45556599999999925,
+    "system_cpu_seconds": 0.13320500000000002,
+    "end_utc": "2026-12-23T19:29:20.386541+00:00"
+  }
+]

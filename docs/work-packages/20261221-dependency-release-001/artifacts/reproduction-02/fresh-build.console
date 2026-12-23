@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/dependency-fresh-build
+  scratch: /tmp/openwepp-roger-dependency-fresh-build
+  cache:   /workdir/.cache/openwepp

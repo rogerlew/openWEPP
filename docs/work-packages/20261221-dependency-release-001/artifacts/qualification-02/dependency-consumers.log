@@ -1,0 +1,6 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+────────────
+ Nextest run ID fa88d670-5acc-4c01-a7b3-793dc20a5658 with nextest profile: default
+    Starting 611 tests across 22 binaries (4 tests skipped)
+────────────
+     Summary [ 786.837s] 611 tests run: 611 passed (34 slow), 4 skipped

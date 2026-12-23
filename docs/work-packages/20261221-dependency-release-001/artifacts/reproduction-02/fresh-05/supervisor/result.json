@@ -1,0 +1,7 @@
+{
+  "scope": "event/control execution and independent reconstruction only",
+  "status": "PASS",
+  "package_acceptance": "requires separate qualification and review",
+  "signed_comparison": "/home/roger/.cache/openwepp/dependency-release-20261223/fresh-05/supervisor/signed-comparison.json",
+  "helpers_unchanged": true
+}

@@ -1,6 +1,6 @@
 {
   "base": "7e59ce7d4b24d8911acd7490fbdf3e148e129166",
-  "source_commit": "fd37205e9ea425a9915d8a71e201f0239ce14aba",
+  "source_commit": "880924111ad84d9f1d748a78218245fe02d51e61",
   "lock_sha256": "1e02d8a0b40228c7cd1badf2a53658fd8ed83c3fb07d46c3ceb0a85d475983b9",
   "advisory_db": "6c06395c4661f1b5e775137d274fe4a5b7bab578",
   "cargo_deny_version": "0.19.6",
@@ -134,5 +134,8 @@
     "paste": []
   },
   "evidence": "execution-01/cargo-deny-final-freeze-candidate.log",
-  "claim_scope": "Dependency graph only. Mandatory cargo-deny remains FAIL; no merge, release or activation clearance."
+  "claim_scope": "Dependency graph only. Mandatory cargo-deny remains FAIL; no merge, release or activation clearance.",
+  "qualification_evidence": "qualification-02/dependencies.log",
+  "local_reproduction": "reproduction-02/reproduction.console",
+  "overall_disposition": "BLOCKED; no merge, push, release or activation"
 }
