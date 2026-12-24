@@ -113,6 +113,7 @@ fn arr<'a>(v: &'a Value, key: &str, len: usize) -> Result<&'a Vec<Value>> {
     }
     Ok(a)
 }
+#[cfg_attr(test, track_caller)]
 fn eq(a: f64, b: f64) -> Result<()> {
     if a != b {
         return invalid();
@@ -759,6 +760,7 @@ pub fn reduce_native_daily_energy_v4(document: &Value) -> Result<EnergyAccountin
                 "cold_v2" => "cold",
                 "phase_v3" => "phase",
                 "common_node_v4" => "common_node",
+                "litter_phase_v7" => "litter_phase",
                 _ => return invalid(),
             },
         )?;
@@ -806,6 +808,9 @@ pub fn reduce_native_daily_energy_v4(document: &Value) -> Result<EnergyAccountin
         };
         let raw = if kind == "common_node_v4" {
             common(body, &identity, &mut transfers)?
+        } else if kind == "litter_phase_v7" {
+            litter_phase_v7(body)?;
+            litter_phase_raw(body)?
         } else {
             separate(body, kind == "phase_v3")?
         };
@@ -840,6 +845,7 @@ pub fn reduce_native_daily_energy_v4(document: &Value) -> Result<EnergyAccountin
                 .get("common_node")
                 .or_else(|| first.get("cold"))
                 .or_else(|| first.get("phase"))
+                .or_else(|| first.get("litter_phase"))
                 .ok_or(NativeEnergyError::Serialize)?;
             if get(hour, "pre_state")? != get(get(firstbody, "ground")?, "pre_state")? {
                 return invalid();
@@ -854,9 +860,15 @@ pub fn reduce_native_daily_energy_v4(document: &Value) -> Result<EnergyAccountin
             final_stores = b;
         }
     }
+    let has_common = clocks
+        .iter()
+        .any(|record| record.get("kind").and_then(Value::as_str) == Some("common_node_v4"));
+    let has_v7 = clocks
+        .iter()
+        .any(|record| record.get("kind").and_then(Value::as_str) == Some("litter_phase_v7"));
     if prior_ground != get(document, "final_state")?
         || prior_snow != snow(get(cold, "final_snow")?)?
-        || transfers.is_empty()
+        || (has_common || !has_v7) && transfers.is_empty()
     {
         return invalid();
     }
@@ -878,6 +890,7 @@ pub(crate) fn validate_thermal_record(record: &Value) -> Result<()> {
             "cold_v2" => "cold",
             "phase_v3" => "phase",
             "common_node_v4" => "common_node",
+            "litter_phase_v7" => "litter_phase",
             _ => return invalid(),
         },
     )?;
@@ -886,6 +899,9 @@ pub(crate) fn validate_thermal_record(record: &Value) -> Result<()> {
     let mut transfers = Vec::new();
     let raw = if kind == "common_node_v4" {
         common(body, &id, &mut transfers)?
+    } else if kind == "litter_phase_v7" {
+        litter_phase_v7(body)?;
+        litter_phase_raw(body)?
     } else {
         separate(body, kind == "phase_v3")?
     };
@@ -905,6 +921,664 @@ pub(crate) fn validate_thermal_record(record: &Value) -> Result<()> {
     let mut book = Books::default();
     raw.apply(&mut book, &a, &b)?;
     book.finish(&b)?;
+    Ok(())
+}
+
+/// Validate the closed R58 history before it reaches the shared owner reducer.
+/// The physical owner coordinates live only in `phase_history`; the ordinary
+/// ground carrier remains caloric and is checked against its raw aliases.
+#[allow(clippy::float_cmp, clippy::too_many_lines)] // Exact serialized chronology is custody, not numerical comparison.
+fn litter_phase_v7(body: &Value) -> Result<()> {
+    let id: EnergyClockIdentityV4 = serde_json::from_value(get(body, "identity")?.clone())
+        .map_err(|_| NativeEnergyError::Serialize)?;
+    if id.exact_end_seconds.checked_sub(id.exact_start_seconds) != Some(1800) {
+        return invalid();
+    }
+    let history = get(body, "phase_history")?;
+    closed(
+        history,
+        &[
+            "initial_regime",
+            "final_regime",
+            "events",
+            "intervals",
+            "whole",
+        ],
+    )?;
+    let initial = regime(get(history, "initial_regime")?, true)?;
+    let final_regime = regime(get(history, "final_regime")?, false)?;
+    let events = get(history, "events")?
+        .as_array()
+        .ok_or(NativeEnergyError::Serialize)?;
+    let intervals = get(history, "intervals")?
+        .as_array()
+        .ok_or(NativeEnergyError::Serialize)?;
+    if intervals.len()
+        != events
+            .len()
+            .checked_add(1)
+            .ok_or(NativeEnergyError::Serialize)?
+    {
+        return invalid();
+    }
+    let raw = |value: &Value| -> Result<[f64; 32]> {
+        closed(
+            value,
+            &[
+                "snow_frost_in_kg_m2",
+                "snow_sublimation_out_kg_m2",
+                "snow_vapor_energy_in_j_m2",
+                "snow_vapor_energy_out_j_m2",
+                "litter_liquid_vapor_in_kg_m2",
+                "litter_liquid_vapor_out_kg_m2",
+                "litter_liquid_vapor_energy_in_j_m2",
+                "litter_liquid_vapor_energy_out_j_m2",
+                "litter_ice_vapor_in_kg_m2",
+                "litter_ice_vapor_out_kg_m2",
+                "litter_ice_vapor_energy_in_j_m2",
+                "litter_ice_vapor_energy_out_j_m2",
+                "litter_gross_melt_kg_m2",
+                "litter_gross_freeze_kg_m2",
+                "snow_sw_j_m2",
+                "snow_lw_j_m2",
+                "snow_sensible_in_j_m2",
+                "litter_sw_j_m2",
+                "litter_lw_j_m2",
+                "litter_sensible_in_j_m2",
+                "litter_to_snow_j_m2",
+                "soil_faces_down_j_m2",
+                "snow_age_increment_days",
+            ],
+        )?;
+        let faces = arr(value, "soil_faces_down_j_m2", 10)?;
+        let keys = [
+            "snow_frost_in_kg_m2",
+            "snow_sublimation_out_kg_m2",
+            "snow_vapor_energy_in_j_m2",
+            "snow_vapor_energy_out_j_m2",
+            "litter_liquid_vapor_in_kg_m2",
+            "litter_liquid_vapor_out_kg_m2",
+            "litter_liquid_vapor_energy_in_j_m2",
+            "litter_liquid_vapor_energy_out_j_m2",
+            "litter_ice_vapor_in_kg_m2",
+            "litter_ice_vapor_out_kg_m2",
+            "litter_ice_vapor_energy_in_j_m2",
+            "litter_ice_vapor_energy_out_j_m2",
+            "litter_gross_melt_kg_m2",
+            "litter_gross_freeze_kg_m2",
+            "snow_sw_j_m2",
+            "snow_lw_j_m2",
+            "snow_sensible_in_j_m2",
+            "litter_sw_j_m2",
+            "litter_lw_j_m2",
+            "litter_sensible_in_j_m2",
+            "litter_to_snow_j_m2",
+            "snow_age_increment_days",
+        ];
+        let mut out = [0.; 32];
+        for (index, key) in keys.iter().enumerate() {
+            out[index] = n(value, key)?;
+        }
+        for (index, face) in faces.iter().enumerate() {
+            out[22 + index] = num(face)?;
+        }
+        if out[..14].iter().any(|x| *x < 0.) {
+            return invalid();
+        }
+        Ok(out)
+    };
+    let mut folded = [0.; 32];
+    let mut previous_end = 0.;
+    let mut previous_state: Option<&Value> = None;
+    for (index, interval) in intervals.iter().enumerate() {
+        closed(
+            interval,
+            &[
+                "phase",
+                "start_elapsed_s",
+                "end_elapsed_s",
+                "start_state",
+                "end_state",
+                "raw",
+                "assertions",
+            ],
+        )?;
+        regime(get(interval, "phase")?, false)?;
+        let start = n(interval, "start_elapsed_s")?;
+        let end = n(interval, "end_elapsed_s")?;
+        if start != previous_end || end < start || end > 1800. || (end == start && end != 1800.) {
+            return invalid();
+        }
+        previous_end = end;
+        let current = raw(get(interval, "raw")?)?;
+        if end == start
+            && (current.iter().any(|value| *value != 0.)
+                || get(interval, "start_state")? != get(interval, "end_state")?)
+        {
+            return invalid();
+        }
+        for (total, term) in folded.iter_mut().zip(current) {
+            *total += term;
+        }
+        let start_state = get(interval, "start_state")?;
+        let end_state = get(interval, "end_state")?;
+        snapshot(start_state)?;
+        snapshot(end_state)?;
+        if previous_state.is_some_and(|state| state != start_state) {
+            return invalid();
+        }
+        previous_state = Some(end_state);
+        assertions(
+            start_state,
+            end_state,
+            get(interval, "raw")?,
+            get(interval, "assertions")?,
+        )?;
+        if index == 0 && start != 0. {
+            return invalid();
+        }
+    }
+    if previous_end != 1800. {
+        return invalid();
+    }
+    let whole = get(history, "whole")?;
+    closed(whole, &["start_state", "end_state", "raw", "assertions"])?;
+    let total = raw(get(whole, "raw")?)?;
+    for (a, b) in folded.iter().zip(total) {
+        eq(*a, b)?;
+    }
+    assertions(
+        get(whole, "start_state")?,
+        get(whole, "end_state")?,
+        get(whole, "raw")?,
+        get(whole, "assertions")?,
+    )?;
+    if get(whole, "start_state")? != get(&intervals[0], "start_state")?
+        || get(whole, "end_state")? != get(&intervals[intervals.len() - 1], "end_state")?
+    {
+        return invalid();
+    }
+    event_sequence(initial, final_regime, events, intervals)?;
+    let g = get(body, "ground")?;
+    history_joins(body, whole, events, intervals)?;
+    let ledger = get(g, "ledger")?;
+    eq(n(ledger, "liquid_in_kg_m2")?, total[4])?;
+    eq(n(ledger, "liquid_out_kg_m2")?, total[5])?;
+    eq(n(ledger, "ice_in_kg_m2")?, total[8])?;
+    eq(n(ledger, "ice_out_kg_m2")?, total[9])?;
+    eq(n(ledger, "liquid_energy_in_j_m2")?, total[6])?;
+    eq(n(ledger, "liquid_energy_out_j_m2")?, total[7])?;
+    eq(n(ledger, "ice_energy_in_j_m2")?, total[10])?;
+    eq(n(ledger, "ice_energy_out_j_m2")?, total[11])?;
+    eq(n(ledger, "vapor_energy_in_j_m2")?, total[6] + total[10])?;
+    eq(n(ledger, "vapor_energy_out_j_m2")?, total[7] + total[11])?;
+    eq(n(ledger, "litter_melt_kg_m2")?, total[12])?;
+    eq(n(ledger, "litter_freeze_kg_m2")?, total[13])?;
+    eq(n(ledger, "q_sw_j_m2")?, total[17])?;
+    eq(n(ledger, "q_lw_j_m2")?, total[18])?;
+    eq(n(ledger, "sensible_j_m2")?, -total[19])?;
+    eq(n(g, "snow_contact_out_j_m2")?, total[20])?;
+    let snow_report = get(body, "snow")?;
+    eq(n(snow_report, "frost_kg_m2")?, total[0])?;
+    eq(n(snow_report, "sublimation_kg_m2")?, total[1])?;
+    eq(n(snow_report, "vapor_in_j_m2")?, total[2])?;
+    eq(n(snow_report, "vapor_out_j_m2")?, total[3])?;
+    eq(n(snow_report, "sw_j_m2")?, total[14])?;
+    eq(n(snow_report, "lw_j_m2")?, total[15])?;
+    eq(n(snow_report, "sensible_in_j_m2")?, total[16])?;
+    eq(n(snow_report, "contact_in_j_m2")?, total[20])?;
+    for key in [
+        "rain_mass_in_kg_m2",
+        "drain_mass_out_kg_m2",
+        "rain_energy_in_j_m2",
+        "drain_energy_out_j_m2",
+    ] {
+        eq(n(ledger, key)?, 0.)?;
+    }
+    let whole_raw = get(whole, "raw")?;
+    let faces = arr(whole_raw, "soil_faces_down_j_m2", 10)?;
+    eq(n(g, "top_litter_debit_j_m2")?, num(&faces[0])?)?;
+    eq(n(g, "top_soil_credit_j_m2")?, -num(&faces[0])?)?;
+    let owners = arr(g, "internal_owner_debits_j_m2", 9)?;
+    let credits = arr(g, "internal_receiver_credits_j_m2", 9)?;
+    for index in 0..9 {
+        eq(num(&owners[index])?, num(&faces[index + 1])?)?;
+        eq(num(&credits[index])?, -num(&faces[index + 1])?)?;
+    }
+    Ok(())
+}
+
+/// The V7 history is independently closed above; this is deliberately the same
+/// ordinary SC47 receipt reconstruction used by the other separate-litter tags.
+fn litter_phase_raw(body: &Value) -> Result<RawClock> {
+    separate(body, false)
+}
+
+fn history_joins(body: &Value, whole: &Value, events: &[Value], intervals: &[Value]) -> Result<()> {
+    let g = get(body, "ground")?;
+    for (owner, ordinary) in [
+        (get(whole, "start_state")?, get(g, "pre_state")?),
+        (get(whole, "end_state")?, get(g, "post_state")?),
+    ] {
+        let litter = get(owner, "litter")?;
+        let public = get(ordinary, "litter")?;
+        for (history, wire) in [
+            ("total_kg_m2", "total_water_kg_m2"),
+            ("liquid_kg_m2", "liquid_kg_m2"),
+            ("ice_kg_m2", "ice_kg_m2"),
+            ("caloric_enthalpy_j_m2", "enthalpy_j_m2"),
+            ("temperature_k", "temperature_k"),
+        ] {
+            eq(n(litter, history)?, n(public, wire)?)?;
+        }
+        for (left, right) in arr(owner, "soil", 10)?
+            .iter()
+            .zip(arr(ordinary, "soil", 10)?)
+        {
+            for key in [
+                "total_water_kg_m2",
+                "enthalpy_j_m2",
+                "temperature_k",
+                "liquid_kg_m2",
+                "ice_kg_m2",
+            ] {
+                if key == "liquid_kg_m2" || key == "ice_kg_m2" {
+                    continue;
+                }
+                eq(n(left, key)?, n(right, key)?)?;
+            }
+        }
+    }
+    let start_snow = get(get(whole, "start_state")?, "snow")?;
+    let pre_snow = get(body, "pre_snow")?;
+    eq(n(start_snow, "mass_kg_m2")?, n(pre_snow, "mass_kg_m2")?)?;
+    eq(
+        n(start_snow, "enthalpy_j_m2")?,
+        n(pre_snow, "enthalpy_j_m2")?,
+    )?;
+    let survivor = get(get(whole, "end_state")?, "snow")?;
+    let endpoint = get(body, "endpoint_receipt")?;
+    let endpoint_mass = if endpoint.is_null() {
+        0.
+    } else {
+        n(endpoint, "mass_kg_m2")?
+    };
+    let endpoint_h = if endpoint.is_null() {
+        0.
+    } else {
+        n(endpoint, "enthalpy_j_m2")?
+    };
+    let post_snow = get(body, "post_snow")?;
+    eq(
+        n(post_snow, "mass_kg_m2")?,
+        n(survivor, "mass_kg_m2")? + endpoint_mass,
+    )?;
+    eq(
+        n(post_snow, "enthalpy_j_m2")?,
+        n(survivor, "enthalpy_j_m2")? + endpoint_h,
+    )?;
+    let start_litter = get(get(whole, "start_state")?, "litter")?;
+    eq(
+        n(start_litter, "physical_enthalpy_j_m2")?,
+        n(start_litter, "caloric_enthalpy_j_m2")?,
+    )?;
+    if events
+        .iter()
+        .any(|event| get(event, "kind").ok().and_then(Value::as_str) == Some("lower"))
+    {
+        let lower = events
+            .iter()
+            .find(|event| get(event, "kind").ok().and_then(Value::as_str) == Some("lower"))
+            .ok_or(NativeEnergyError::Serialize)?;
+        let lower_litter = get(get(lower, "state")?, "litter")?;
+        eq(n(lower_litter, "caloric_enthalpy_j_m2")?, 0.)?;
+        let retained_offset = -n(lower_litter, "physical_enthalpy_j_m2")?;
+        let lower_index = events
+            .iter()
+            .position(|event| get(event, "kind").ok().and_then(Value::as_str) == Some("lower"))
+            .ok_or(NativeEnergyError::Serialize)?;
+        for interval in intervals.iter().skip(lower_index.saturating_add(1)) {
+            let litter = get(get(interval, "end_state")?, "litter")?;
+            eq(
+                n(litter, "caloric_enthalpy_j_m2")?,
+                n(litter, "physical_enthalpy_j_m2")? + retained_offset,
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn closed(value: &Value, names: &[&str]) -> Result<()> {
+    let object = value.as_object().ok_or(NativeEnergyError::Serialize)?;
+    if object.len() != names.len() || names.iter().any(|name| !object.contains_key(*name)) {
+        return invalid();
+    }
+    Ok(())
+}
+fn regime(value: &Value, initial: bool) -> Result<&str> {
+    let name = value.as_str().ok_or(NativeEnergyError::Serialize)?;
+    if matches!(name, "warm" | "plateau" | "cold")
+        || (initial && matches!(name, "upper_boundary" | "lower_boundary"))
+    {
+        Ok(name)
+    } else {
+        invalid()
+    }
+}
+fn snapshot(value: &Value) -> Result<()> {
+    closed(value, &["litter", "snow", "soil"])?;
+    let litter = get(value, "litter")?;
+    closed(
+        litter,
+        &[
+            "total_kg_m2",
+            "liquid_kg_m2",
+            "ice_kg_m2",
+            "caloric_enthalpy_j_m2",
+            "physical_enthalpy_j_m2",
+            "temperature_k",
+            "capacity_state",
+        ],
+    )?;
+    for key in [
+        "total_kg_m2",
+        "liquid_kg_m2",
+        "ice_kg_m2",
+        "caloric_enthalpy_j_m2",
+        "physical_enthalpy_j_m2",
+        "temperature_k",
+    ] {
+        n(litter, key)?;
+    }
+    if get(litter, "capacity_state")?.as_str() != Some("Free") {
+        return invalid();
+    }
+    let snow = get(value, "snow")?;
+    closed(
+        snow,
+        &["mass_kg_m2", "enthalpy_j_m2", "temperature_k", "age_days"],
+    )?;
+    for key in ["mass_kg_m2", "enthalpy_j_m2", "temperature_k", "age_days"] {
+        n(snow, key)?;
+    }
+    if n(snow, "mass_kg_m2")? <= 0. || n(snow, "age_days")? < 0. {
+        return invalid();
+    }
+    for soil in arr(value, "soil", 10)? {
+        closed(
+            soil,
+            &[
+                "total_water_kg_m2",
+                "enthalpy_j_m2",
+                "temperature_k",
+                "liquid_kg_m2",
+                "ice_kg_m2",
+            ],
+        )?;
+        for key in [
+            "total_water_kg_m2",
+            "enthalpy_j_m2",
+            "temperature_k",
+            "liquid_kg_m2",
+            "ice_kg_m2",
+        ] {
+            n(soil, key)?;
+        }
+        eq(n(soil, "liquid_kg_m2")?, n(soil, "total_water_kg_m2")?)?;
+        eq(n(soil, "ice_kg_m2")?, 0.)?;
+    }
+    Ok(())
+}
+#[allow(clippy::too_many_lines)] // The closed R58 assertion grammar is one independent reconstruction.
+fn assertions(a: &Value, b: &Value, raw: &Value, published: &Value) -> Result<()> {
+    closed(
+        published,
+        &[
+            "snow_mass_kg_m2",
+            "litter_mass_kg_m2",
+            "litter_liquid_kg_m2",
+            "litter_ice_kg_m2",
+            "soil_water_kg_m2",
+            "column_water_kg_m2",
+            "snow_energy_j_m2",
+            "litter_physical_energy_j_m2",
+            "soil_energy_j_m2",
+            "column_energy_j_m2",
+            "litter_caloric_projection_j_m2",
+            "snow_age_days",
+        ],
+    )?;
+    let al = get(a, "litter")?;
+    let bl = get(b, "litter")?;
+    let asn = get(a, "snow")?;
+    let bsn = get(b, "snow")?;
+    let check = |key: &str, value: f64, tolerance: f64| -> Result<()> {
+        let advertised = n(published, key)?;
+        // Assertions are recomputed from the ordered raw operands. They are
+        // not custody aliases: permit only the canonical dimensional residual
+        // bound, never bitwise equality across independent summation order.
+        if !advertised.is_finite()
+            || !value.is_finite()
+            || (advertised - value).abs() > tolerance
+            || advertised.abs() > tolerance
+            || value.abs() > tolerance
+        {
+            return invalid();
+        }
+        Ok(())
+    };
+    check(
+        "snow_mass_kg_m2",
+        n(bsn, "mass_kg_m2")? - n(asn, "mass_kg_m2")? - n(raw, "snow_frost_in_kg_m2")?
+            + n(raw, "snow_sublimation_out_kg_m2")?,
+        1e-9,
+    )?;
+    check(
+        "litter_mass_kg_m2",
+        n(bl, "total_kg_m2")? - n(al, "total_kg_m2")? - n(raw, "litter_liquid_vapor_in_kg_m2")?
+            + n(raw, "litter_liquid_vapor_out_kg_m2")?
+            - n(raw, "litter_ice_vapor_in_kg_m2")?
+            + n(raw, "litter_ice_vapor_out_kg_m2")?,
+        1e-9,
+    )?;
+    check(
+        "litter_liquid_kg_m2",
+        n(bl, "liquid_kg_m2")? - n(al, "liquid_kg_m2")? - n(raw, "litter_liquid_vapor_in_kg_m2")?
+            + n(raw, "litter_liquid_vapor_out_kg_m2")?
+            - n(raw, "litter_gross_melt_kg_m2")?
+            + n(raw, "litter_gross_freeze_kg_m2")?,
+        1e-9,
+    )?;
+    check(
+        "litter_ice_kg_m2",
+        n(bl, "ice_kg_m2")? - n(al, "ice_kg_m2")? - n(raw, "litter_ice_vapor_in_kg_m2")?
+            + n(raw, "litter_ice_vapor_out_kg_m2")?
+            + n(raw, "litter_gross_melt_kg_m2")?
+            - n(raw, "litter_gross_freeze_kg_m2")?,
+        1e-9,
+    )?;
+    check(
+        "snow_energy_j_m2",
+        n(bsn, "enthalpy_j_m2")?
+            - n(asn, "enthalpy_j_m2")?
+            - n(raw, "snow_sw_j_m2")?
+            - n(raw, "snow_lw_j_m2")?
+            - n(raw, "snow_sensible_in_j_m2")?
+            - n(raw, "snow_vapor_energy_in_j_m2")?
+            + n(raw, "snow_vapor_energy_out_j_m2")?
+            - n(raw, "litter_to_snow_j_m2")?,
+        1e-6,
+    )?;
+    check(
+        "litter_physical_energy_j_m2",
+        n(bl, "physical_enthalpy_j_m2")?
+            - n(al, "physical_enthalpy_j_m2")?
+            - n(raw, "litter_sw_j_m2")?
+            - n(raw, "litter_lw_j_m2")?
+            - n(raw, "litter_sensible_in_j_m2")?
+            - n(raw, "litter_liquid_vapor_energy_in_j_m2")?
+            + n(raw, "litter_liquid_vapor_energy_out_j_m2")?
+            - n(raw, "litter_ice_vapor_energy_in_j_m2")?
+            + n(raw, "litter_ice_vapor_energy_out_j_m2")?
+            + n(raw, "litter_to_snow_j_m2")?
+            + num(&arr(raw, "soil_faces_down_j_m2", 10)?[0])?,
+        1e-6,
+    )?;
+    eq(
+        n(published, "litter_caloric_projection_j_m2")?,
+        n(bl, "caloric_enthalpy_j_m2")? - n(bl, "physical_enthalpy_j_m2")?,
+    )?;
+    check(
+        "snow_age_days",
+        n(bsn, "age_days")? - n(asn, "age_days")? - n(raw, "snow_age_increment_days")?,
+        1e-9,
+    )?;
+    for (i, (aw, bw)) in arr(a, "soil", 10)?
+        .iter()
+        .zip(arr(b, "soil", 10)?)
+        .enumerate()
+    {
+        let water = n(bw, "total_water_kg_m2")? - n(aw, "total_water_kg_m2")?;
+        let advertised_water = num(&arr(published, "soil_water_kg_m2", 10)?[i])?;
+        if !water.is_finite()
+            || !advertised_water.is_finite()
+            || (advertised_water - water).abs() > 1e-9
+            || advertised_water.abs() > 1e-9
+            || water.abs() > 1e-9
+        {
+            return invalid();
+        }
+        let faces = arr(raw, "soil_faces_down_j_m2", 10)?;
+        let energy = n(bw, "enthalpy_j_m2")? - n(aw, "enthalpy_j_m2")? - num(&faces[i])?
+            + if i == 9 { 0. } else { num(&faces[i + 1])? };
+        let advertised_energy = num(&arr(published, "soil_energy_j_m2", 10)?[i])?;
+        if !energy.is_finite()
+            || !advertised_energy.is_finite()
+            || (advertised_energy - energy).abs() > 1e-6
+            || advertised_energy.abs() > 1e-6
+            || energy.abs() > 1e-6
+        {
+            return invalid();
+        }
+    }
+    let water_a = n(asn, "mass_kg_m2")?
+        + n(al, "total_kg_m2")?
+        + arr(a, "soil", 10)?
+            .iter()
+            .map(|soil| n(soil, "total_water_kg_m2"))
+            .collect::<Result<Vec<_>>>()?
+            .iter()
+            .sum::<f64>();
+    let water_b = n(bsn, "mass_kg_m2")?
+        + n(bl, "total_kg_m2")?
+        + arr(b, "soil", 10)?
+            .iter()
+            .map(|soil| n(soil, "total_water_kg_m2"))
+            .collect::<Result<Vec<_>>>()?
+            .iter()
+            .sum::<f64>();
+    check(
+        "column_water_kg_m2",
+        water_b - water_a - n(raw, "snow_frost_in_kg_m2")? + n(raw, "snow_sublimation_out_kg_m2")?
+            - n(raw, "litter_liquid_vapor_in_kg_m2")?
+            + n(raw, "litter_liquid_vapor_out_kg_m2")?
+            - n(raw, "litter_ice_vapor_in_kg_m2")?
+            + n(raw, "litter_ice_vapor_out_kg_m2")?,
+        1e-9,
+    )?;
+    let energy_a = n(asn, "enthalpy_j_m2")?
+        + n(al, "physical_enthalpy_j_m2")?
+        + arr(a, "soil", 10)?
+            .iter()
+            .map(|soil| n(soil, "enthalpy_j_m2"))
+            .collect::<Result<Vec<_>>>()?
+            .iter()
+            .sum::<f64>();
+    let energy_b = n(bsn, "enthalpy_j_m2")?
+        + n(bl, "physical_enthalpy_j_m2")?
+        + arr(b, "soil", 10)?
+            .iter()
+            .map(|soil| n(soil, "enthalpy_j_m2"))
+            .collect::<Result<Vec<_>>>()?
+            .iter()
+            .sum::<f64>();
+    check(
+        "column_energy_j_m2",
+        energy_b
+            - energy_a
+            - n(raw, "snow_sw_j_m2")?
+            - n(raw, "litter_sw_j_m2")?
+            - n(raw, "snow_lw_j_m2")?
+            - n(raw, "litter_lw_j_m2")?
+            - n(raw, "snow_sensible_in_j_m2")?
+            - n(raw, "litter_sensible_in_j_m2")?
+            - n(raw, "snow_vapor_energy_in_j_m2")?
+            + n(raw, "snow_vapor_energy_out_j_m2")?
+            - n(raw, "litter_liquid_vapor_energy_in_j_m2")?
+            + n(raw, "litter_liquid_vapor_energy_out_j_m2")?
+            - n(raw, "litter_ice_vapor_energy_in_j_m2")?
+            + n(raw, "litter_ice_vapor_energy_out_j_m2")?,
+        1e-6,
+    )?;
+    Ok(())
+}
+#[allow(clippy::float_cmp)] // Event timestamps are exact copied custody joins.
+fn event_sequence(
+    initial: &str,
+    final_regime: &str,
+    events: &[Value],
+    intervals: &[Value],
+) -> Result<()> {
+    let kinds: Vec<&str> = events
+        .iter()
+        .map(|event| {
+            closed(event, &["kind", "elapsed_s", "state"])?;
+            snapshot(get(event, "state")?)?;
+            let elapsed = n(event, "elapsed_s")?;
+            if !(elapsed > 0. && elapsed <= 1800.) {
+                return invalid();
+            }
+            get(event, "kind")?
+                .as_str()
+                .filter(|v| matches!(*v, "upper" | "lower"))
+                .ok_or(NativeEnergyError::Serialize)
+        })
+        .collect::<Result<_>>()?;
+    let allowed = match initial {
+        "warm" => kinds.is_empty() || kinds == ["upper"] || kinds == ["upper", "lower"],
+        "plateau" | "upper_boundary" => kinds.is_empty() || kinds == ["lower"],
+        "lower_boundary" | "cold" => kinds.is_empty(),
+        _ => false,
+    };
+    let phases: Vec<&str> = intervals
+        .iter()
+        .map(|interval| regime(get(interval, "phase")?, false))
+        .collect::<Result<_>>()?;
+    let expected = match initial {
+        "warm" if kinds.is_empty() => (vec!["warm"], "warm"),
+        "warm" if kinds == ["upper"] => (vec!["warm", "plateau"], "plateau"),
+        "warm" if kinds == ["upper", "lower"] => (vec!["warm", "plateau", "cold"], "cold"),
+        "plateau" | "upper_boundary" if kinds.is_empty() => (vec!["plateau"], "plateau"),
+        "plateau" | "upper_boundary" if kinds == ["lower"] => (vec!["plateau", "cold"], "cold"),
+        "lower_boundary" | "cold" if kinds.is_empty() => (vec!["cold"], "cold"),
+        _ => return invalid(),
+    };
+    if !allowed || phases != expected.0 || final_regime != expected.1 {
+        return invalid();
+    }
+    for (index, event) in events.iter().enumerate() {
+        let at = n(event, "elapsed_s")?;
+        if index > 0 && at <= n(&events[index - 1], "elapsed_s")? {
+            return invalid();
+        }
+        if at != n(&intervals[index], "end_elapsed_s")?
+            || at != n(&intervals[index + 1], "start_elapsed_s")?
+            || get(event, "state")? != get(&intervals[index], "end_state")?
+            || get(event, "state")? != get(&intervals[index + 1], "start_state")?
+        {
+            return invalid();
+        }
+    }
     Ok(())
 }
 #[allow(clippy::too_many_lines)] // Projection, joint material, and retirement are one custody transaction.

@@ -23,12 +23,15 @@ passes25tests covering all9 failures plus R58 controls, strict workspaceClippy,
 formatting and doctests, with default stack settings and stable source. Both
 original reviewers report no static blocker in review04/QA03. Full02 on clean
 cafa13cfaec790646ed1ec8bbcc6f6e8d1a68463 now PASS3248/42existing skips,
-source-stable,1712.764s wall; same-reviewer result verification is underway.
+source-stable,1712.764s wall; both original reviewers accepted the bounded fix.
+Full02 did not save RUST_MIN_STACK; verified default-stack evidence is the
+focused PASS25. The full02 pass is not current V7 development acceptance.
 
-PublicV7/shared accounting and authenticated restart remain unimplemented. The
-sole implementer may now draft source patches ONLY in external
-continuation-01/v7-draft-01/work; the tested checkout is frozen. Root owns the
-maintained record, integration and execution. Original A–F remain binding.
+PublicV7 and authenticated restart remain incomplete. Shared accounting is in
+development after genuine behavioral RED, preserved at local66ad14860. Sole
+writer /root/r58_actual_transaction_test supplied the actual transaction test;
+root owns recorded validation, package.md and integration. Freeze all source
+during each run. External renderer drafts remain unapplied. Original A–F bind.
 
 Prior actual refreeze-v1 CLI/worker failures and all passing protected evidence
 remain unchanged. No push, branch change or default activation. Legacy Direct
@@ -2890,3 +2893,226 @@ No broader release qualification follows. V7 production remains draft-only;
 root rejected another added raw snow-age key/tautological projection because
 the inherited public snow report has exactly eight flux fields. Actual typed
 age/count/ownership checks belong at the typed seam, not new wire keys.
+
+### Shared reducer implementation intent,13:46Z
+
+Root applies stage07 composite to resolved.rs/native_energy_v4.rs/
+native_energy_v4_typed.rs and corrected negative-test-v6 to the existing RED.
+These are development changes after actual behavioral RED, not accepted
+production. Write scope is shared history projection, closed history decoder,
+independent interval/whole physical reconstruction, exact public aliases,
+ordinary caloric accounting and typed report age custody. Original numerical
+solver, tolerances, old-version schemas, fixtures and physical equations remain
+outside this delta. The tests mutate the actual accepted fixture's face,
+endpoint, assertion, age, event and unknown/missing raw keys.
+
+Classify critical for conservation/public-output semantics. Run pinned format,
+focused R58/affected energy tests and strict lint as edit-loop feedback; inspect
+all failures before correction. Same reviewers then verify actual source and
+negative/reconstruction coverage, followed by immediate full workspace before
+increment acceptance. V7 renderer/strict reader/restart remain subsequent
+required implementation; the internal reducer candidate does not close them.
+
+### Four-hour feasibility reassessment,13:53:42Z
+
+Charged continuation elapsed239.567minutes,240.433remain to17:54:08Z; prior
+458.213minutes remain separate, no waits deducted. This records the four-hour
+checkpoint26seconds early, without resetting any budget. Internal milestone:
+the original kernel/stack correction now has full3248PASS and both independent
+reviews. There is still no newly qualified ordinary public V7/refreeze/restart
+milestone. Whole originalA–F release completion within the remaining allowance
+is unestablished; public custody, original common-node refreeze and broader
+forcing/cover/hydraulic/vegetation/watershed obligations remain substantial.
+
+The shared-reducer edit loop reached compiled23tests with22PASS/1FAIL, twice;
+focused01 first failed compilation. Canonical separate(body,false) now supplies
+the existing caloric accounting/endpoint handling after history validation,
+removing a draft's erroneous internal-contact external-energy term. Diagnostic
+01/02 localize the remaining positive rejection to exact ordered raw folding:
+litter sensible and top face differ from independently accumulated whole by
+7.275957614183426e-12J/m2. Preserve all failures; no tolerance or equality waiver.
+Strict lint01 also failed20diagnostics; current code is not increment-accepted.
+
+OriginalSol review v7-reducer-correctness-01 is HOLD on two HIGH findings:
+duplicated whole/history receipt/report/live-age custody, and ordinary no-common
+R58 clocks bypassing the new per-clock typed validator. Root agrees. Concrete
+continue action: construct whole once from accepted interval raw in order;
+independently recompute whole endpoint assertions; make history.whole the sole
+receipt/report/live-age authority; retain guards against poisoned objects.
+Route each actual new clock through typed validation before atomic handoff,
+with real typed-clock/rollback tests. Keep existing solver, actual states,
+Hphys lineage, counts, old ordinary path and dimensional limits unchanged.
+Complete focused/strict checks and same-review fixes, then immediate full
+workspace before accepting the increment. The author now owns actual solver,
+resolved, raw/typed reducer and the necessary00_core_frames caller changes;
+no other source writer or concurrent source mutation during runs.
+
+V7 renderer/selection drafts are retained but unapplied; strict reader/restart
+and authentic original-runner acceptance remain required. No fake48-clockday,
+new wire-field shortcut, failed-guard bypass or narrowed release claim is
+authorized. Runtime remains nonblocking; recorded completed-OFE-day targets
+remain unestablished. No performance campaign, push or default activation.
+
+Capacity: root10.046GB/tmp124.389GB measured before the next large boundary;
+required root10GB/tmp110GB unchanged. Read-only fresh inventory of generated
+native-test-binary copies under n19pWA and AoVMzF is authorized for potential
+reviewed release, not deletion. All source/evidence/pins and existing failed
+full01 live binary custody remain protected. No old cleanup manifest is reused.
+
+### Ordered fold GREEN and environment correction,13:59Z
+
+Ran: root v7-reducer-focused-04 PASS23/23,20.061651s wall, source-stable on
+66ad14860 plus the retained five-Rust-file delta. This includes actual history
+admission and its seven mutation cases, R58 controls, existing shared energy
+tests and warm regression. The earlier focused01 compileFAIL, focused02/03
+22PASS/1FAIL and diagnostic01/02 FAIL remain preserved. Whole raw/SW/age now
+fold accepted intervals in order and whole assertions reconstruct independently;
+receipt/report/live age use history.whole. Required actual typed-clock/rollback
+and exact-fold/whole-poison tests remain outstanding, so increment stays HOLD.
+
+The implementer's claimed libtest11/11 is UNRECORDED/UNVERIFIED, not acceptance.
+Its saved nextest/Clippy attempts instead show ENOSPC before execution because
+the Nix hook-selected /workdir target was used. Root corrected target selection
+to established /tmp/openwepp-release-domain-20261223-target after develop and
+obtained the recorded PASS23 above. Author is again limited to external test
+drafts while root owns validation; no concurrent source edits. Wrong-target
+generated intermediates filled /workdir to802816bytes free; fresh read-only
+inventory is preparing scope04. No whole-target deletion is authorized.
+
+Scope03 fresh obsolete-test-copy release proposal has originalQA approval:
+165regular single-link files,59705966592allocatedbytes, exact manifest
+a91d4ba1a6ea91b688de78eaebffe51dec6ddb811c4f5aca6d5036b81127b85e,
+helper740540108dab5990db6dcad0a29a3680fa8048453aba3ce83c73547f28bcc372.
+These successful-run generated copies have no remaining exact-byte obligation;
+source/results/pins and failed-full01 live binary remain retained. Full02 scratch
+association is inferred, not a newly recovered runtime-environment claim.
+Execute only that approved manifest under actual heavy lease with fresh
+per-action hashes/process/custody checks, protected comparison and fsynced
+journal. Scope04 remains inventory-only until its own review.
+
+### Recorded strict pass, actual fixture route and storage disposition,14:06Z
+
+Ran: v7-reducer-lint-02 strict workspace/all-target Clippy PASS,15.762345s,
+source-stable using the authorized /tmp target. The subsequent test-only fold
+assertions remain unrun. Root removed a draft test's call back into the producer
+assertion helper rather than calling that independent reconstruction; actual
+shared decoder and retained independent reference remain the reconstruction
+evidence. Fold testv9 retains exact ordered raw/SW/age checks and whole poison.
+
+Static actual transaction recipe is adopted from the science adviser in
+r58-actual-hour-fixture-advice-01.md: qualified r9 clock52 supplies unchanged
+prefix ground/snow/full cover history, frozen refreeze request27 supplies changed
+forcing, original endpoint47 supplies snow provenance. Implement a new canonical
+seed adapter using the existing clock10 helper as a pattern, never substitute
+clock10 physical state. Test late second-record alias corruption after both real
+solves, then untouched-owner retry. This new fixture adapter is explicitly
+authorized; its absence is an implementation task, not an owner-permission block.
+No forcing retune or invented cover is authorized. Second-clock success remains
+unexecuted and any genuine unsupported boundary must be retained.
+
+Ran: scope03 removed exactly165 approved obsolete executables and recovered
+59,705,966,592allocatedbytes; tmpfree184,424,890,368, protected comparison true.
+OriginalQA verified165intent/deletion pairs, zero survivors, clean users/lease,
+unchanged protected files and failed-full01 live custody in scope03/qa-result.md.
+
+Scope04 root corrected the initial inventory's false no-lock claim:23 .lock
+rows are excluded, original inventory/summary and correction.md retained.
+OriginalQA approved exact293regular single-link nonexecutable compiler outputs
+for the failed wrong-target build,1,355,964,416allocatedbytes. Manifest
+c44002de6ff5086a84df0ab6bf280d8525d24d4037841b53e0ae0b8f2786b954;
+helperdcb54ed3a91ccee090ec6b11ff09c2dc61e11ca1a28391f7460409e6a25b18b3.
+Execute only this reviewed selection under shared heavy lease; preserve all
+locks/hardlinks/executables/shared libraries/source/evidence/pins/current target
+and compare protected wrong-target inventory before/after. This is not permission
+to remove a whole target. Rust authoring may continue; no source validation runs
+concurrently with this storage operation.
+
+### Actual transaction source and completed storage checks,14:14Z
+
+After the previous writer again stopped at the missing-adapter report, root
+assigned the authorized clock52 helper/test to fresh sole implementer
+/root/r58_actual_transaction_test. It delivered source in resolved.rs/solver.rs:
+real clock52/53 provenance reconstruction, cfg(test) post-solve second receipt
+q_lw+1J/m2 corruption only, first typed-admission/second-failure observation,
+unchanged owner/checkpoint and retry/control equality. No production physics or
+forcing change. This code is UNRUN; root now formats and executes the focused
+suite with genuine second-clock failure retained if it occurs. Host rustfmt was
+unavailable to the author; the pinned wrapper supplies it. No test claim follows
+from source delivery or diff whitespace.
+
+Ran: scope04 selected deletion completed293/1,355,964,416bytes, protected
+comparison true; workdirfree1,356,767,232. OriginalQA accepted journal/result/
+failed-full01 custody. Qualification:23 excluded incremental .lock entries were
+already absent from the execution before-snapshot; no journal deletion names
+them, but persistence cannot be claimed. Initial inventory and correction remain;
+cause is unestablished. No scientific source/output loss is established by this
+generated-lock provenance gap.
+
+OriginalQA approved and verified exact-content hardlink dedup of scope03/04
+protected.before/after JSON pairs, retaining both original paths and hashes,
+releasing7,061,504allocatedbytes. Durable snapshot-dedup-01.jsonl records original
+stats/hashes, intent and verified completion. Process deviation: root executed
+this small artifact-only dedup directly with .venv Python, without the required
+develop/heavy wrapper; no host-heavy lease or pinned-environment claim follows.
+The deviation remains recorded, not retroactively repaired by replay. Both
+immutable evidence paths/content were independently verified unchanged.
+
+### Actual two-clock transaction PASS and continuing review,14:20Z
+
+Ran: v7-reducer-focused-05 failed compilation (incorrect test-only occupied
+snow type path); no behavioral claim. Corrected path/comment, then focused-06
+PASS24/24,46.379626s command wall,32.648s actual transaction test, source-stable
+with default RUST_MIN_STACK:null recorded. Actual clock52/53 control completed,
+first/second typed validation passed, post-solve second-receipt q_lw corruption
+failed, owner/checkpoint stayed identical and same-owner retry matched control.
+This is internal typed transaction evidence, not public bytes/restart acceptance.
+
+Quality03 failed formatting after that namespace correction; pinned fmt fixed
+only wrapping. Quality04 fmt passed but strict Clippy failed test-only digit
+format/float comparisons and non-test unused mut. Root uses exact zero-bit
+assertions and cfg(test) local mutation shadow; no physical input or production
+numerics changed. Quality05 is running. All failed logs/diffs remain retained.
+Original Sol reviewer is verifying both HIGH fixes and actual rollback evidence;
+internal increment remains HOLD pending review and full regression.
+
+The original renderer draft weakens public V4 admission and would create new
+history tags under V4 before relabeling; it is rejected as an integration route.
+Fresh implementer is drafting a shared private V4/V7 renderer with explicit
+version admission in external selected-file copies only, while the live tree
+remains frozen. V4 must reject history; V7 requires actual history. No runner
+selection until strict reader/restart custody exists. The original A–F matrix,
+public V7/restart and common-node refreeze obligations remain unchanged.
+At14:20:44 charged continuation266.600minutes,213.400remain to17:54:08;
+prior458.213minutes separate, no waits deducted, concurrency counted once.
+
+### Internal reducer freeze for full regression,14:25Z
+
+Original Sol review02 verifies both HIGH corrections, removal of all nine dead
+outcome aliases and the two caloric/physical co-mutations. No remaining static
+blocker within internal reducer/typed handoff; no public/restart approval.
+The actual ordered first/second validation plus second-only corruption and clean
+control provides the first-pass observation without another test counter.
+
+Ran: focused07 compileFAIL retained (test-local overlapping mutable borrow).
+Root moved the unchanged-raw assertion before ground mutation. Focused08 now
+PASS24/24,43.066504s, source-stable; quality06 fmt/strict workspace all-target
+Clippy PASS16.821293s source-stable. This final cut includes the actual transaction,
+all nine duplicate-field deletions and both energy-lineage mutations. Independent
+QA is inspecting current evidence and exact fixture custody.
+
+Freeze this internal five-Rust-file increment in a local commit, then run immediate
+full workspace on that exact clean source with default stack explicitly recorded,
+short scratch, pinned Python/zlib and the established /tmp target. Applicable
+A1/A3/consumer/auth11 tests are in the unchanged full profile; the42 pre-existing
+external-cohort exclusions retain their prior classification. A0 admission,
+binding/unit checks and source anti-evasion are run directly before full; doctests
+and placeholder scan follow full. No dependency/toolchain/policy changed since
+accepted dependency evidence; release qualification will retain exact-head policy.
+
+The full run is a required internal critical-increment check, not release closure.
+Public renderer/reader/ExpectedV7/wrapper3 work remains external draft only. Root
+owns all builds and source integration; source/evidence and package environment
+pin remain retained. No push or default activation.
+
+Ran: v7-reducer-admission-01, bindings-01, units-01 and anti-01 all PASS
+on the frozen substantive cut; each recorded source-stable.

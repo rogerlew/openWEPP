@@ -31,6 +31,7 @@ use super::{
 use openwepp_meteorology::precipitation_caloric::{
     PrecipitationCaloricReceipt, PrescribedPrecipitationPhase,
 };
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 /// Separate signed integrated receipts from the selected resolved-volume clock.
@@ -912,6 +913,10 @@ pub struct NativeGroundGenericColdClock {
 }
 
 impl NativeGroundGenericColdClock {
+    pub(crate) fn litter_phase_history_json(&self) -> Option<Value> {
+        litter_phase_history_json(self)
+    }
+
     #[must_use]
     pub const fn identity(&self) -> &NativeGroundGenericColdClockIdentity {
         &self.identity
@@ -976,6 +981,75 @@ impl NativeGroundGenericColdClock {
     pub fn history_receipts(&self) -> &[SnowHistoryReceipt] {
         &self.history_receipts
     }
+}
+
+/// Lossless Revision-58 history projection. The typed energy reducer is the
+/// sole consumer; ordinary ground and snow records retain their pre-existing
+/// canonical projections while this carries the distinct physical-H lineage.
+pub(crate) fn litter_phase_history_json(clock: &NativeGroundGenericColdClock) -> Option<Value> {
+    let outcome = clock.litter_phase.as_deref()?;
+    let snapshot = |s: &solver::LitterPhaseOwnerSnapshot| {
+        let capacity = match s.litter.capacity_state {
+            super::NativeGroundCapacityState::Free => "Free",
+            super::NativeGroundCapacityState::CapacityActive => "CapacityActive",
+        };
+        json!({
+            "litter":{"total_kg_m2":s.litter.total_kg_m2,"liquid_kg_m2":s.litter.liquid_kg_m2,"ice_kg_m2":s.litter.ice_kg_m2,"caloric_enthalpy_j_m2":s.litter.caloric_enthalpy_j_m2,"physical_enthalpy_j_m2":s.litter.physical_enthalpy_j_m2,"temperature_k":s.litter.temperature_k,"capacity_state":capacity},
+            "snow":{"mass_kg_m2":s.snow.mass_kg_m2,"enthalpy_j_m2":s.snow.enthalpy_j_m2,"temperature_k":s.snow.temperature_k,"age_days":s.snow.age_days},
+            "soil":s.soil.iter().map(|x|json!({"total_water_kg_m2":x.total_water_kg_m2,"enthalpy_j_m2":x.enthalpy_j_m2,"temperature_k":x.temperature_k,"liquid_kg_m2":x.liquid_kg_m2,"ice_kg_m2":x.ice_kg_m2})).collect::<Vec<_>>(),
+        })
+    };
+    let raw = |q: &[f64; 43], snow_sw: f64, litter_sw: f64, age: f64| {
+        json!({
+            "snow_frost_in_kg_m2":q[14],"snow_sublimation_out_kg_m2":q[15],"snow_vapor_energy_in_j_m2":q[20],"snow_vapor_energy_out_j_m2":q[21],"litter_liquid_vapor_in_kg_m2":q[16],"litter_liquid_vapor_out_kg_m2":q[17],"litter_liquid_vapor_energy_in_j_m2":q[22],"litter_liquid_vapor_energy_out_j_m2":q[23],"litter_ice_vapor_in_kg_m2":q[18],"litter_ice_vapor_out_kg_m2":q[19],"litter_ice_vapor_energy_in_j_m2":q[24],"litter_ice_vapor_energy_out_j_m2":q[25],"litter_gross_melt_kg_m2":q[41],"litter_gross_freeze_kg_m2":q[42],"snow_sw_j_m2":snow_sw,"snow_lw_j_m2":q[26],"snow_sensible_in_j_m2":q[28],"litter_sw_j_m2":litter_sw,"litter_lw_j_m2":q[27],"litter_sensible_in_j_m2":q[29],"litter_to_snow_j_m2":q[30],"soil_faces_down_j_m2":&q[31..41],"snow_age_increment_days":age
+        })
+    };
+    let assertions = |a: &solver::LitterPhaseAssertions| {
+        json!({
+            "snow_mass_kg_m2":a.snow_mass_residual_kg_m2,"litter_mass_kg_m2":a.litter_mass_residual_kg_m2,"litter_liquid_kg_m2":a.litter_liquid_residual_kg_m2,"litter_ice_kg_m2":a.litter_ice_residual_kg_m2,"soil_water_kg_m2":a.soil_water_residual_kg_m2,"column_water_kg_m2":a.column_water_residual_kg_m2,"snow_energy_j_m2":a.snow_energy_residual_j_m2,"litter_physical_energy_j_m2":a.litter_physical_energy_residual_j_m2,"soil_energy_j_m2":a.soil_energy_residual_j_m2,"column_energy_j_m2":a.column_energy_residual_j_m2,"litter_caloric_projection_j_m2":a.litter_caloric_projection_j_m2,"snow_age_days":a.snow_age_residual_days
+        })
+    };
+    let regime = |r| match r {
+        solver::LitterPhaseRegime::Warm => "warm",
+        solver::LitterPhaseRegime::Plateau => "plateau",
+        solver::LitterPhaseRegime::UpperBoundary => "upper_boundary",
+        solver::LitterPhaseRegime::LowerBoundary => "lower_boundary",
+        solver::LitterPhaseRegime::Cold => "cold",
+    };
+    // Preserve a malformed producer witness as a malformed V7 object for the
+    // typed reducer to reject; never erase a declared event during projection.
+    let event = |kind: &str, value: &Option<(f64, [f64; 43])>| {
+        value.as_ref().map(|(elapsed_s, _)| {
+            let state = outcome
+                .history
+                .snapshots
+                .iter()
+                .find(|(time, _)| time.to_bits() == elapsed_s.to_bits());
+            state.map_or(
+                Value::Null,
+                |(_, state)| json!({"kind":kind,"elapsed_s":elapsed_s,"state":snapshot(state)}),
+            )
+        })
+    };
+    let events = [
+        event("upper", &outcome.event),
+        event("lower", &outcome.lower_event),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>();
+    let intervals = outcome.history.intervals.iter().enumerate().map(|(index, part)| {
+        let start = outcome.history.snapshots.get(index);
+        let end = outcome.history.snapshots.get(index.saturating_add(1));
+        match (start, end) {
+            (Some((_, start)), Some((_, end))) => json!({"phase":regime(part.regime),"start_elapsed_s":part.start_elapsed_s,"end_elapsed_s":part.end_elapsed_s,"start_state":snapshot(start),"end_state":snapshot(end),"raw":raw(&part.raw,part.snow_sw_j_m2,part.litter_sw_j_m2,part.snow_age_increment_days),"assertions":assertions(&part.assertions)}),
+            _ => Value::Null,
+        }
+    }).collect::<Vec<_>>();
+    let whole = &outcome.history.whole;
+    Some(
+        json!({"initial_regime":regime(outcome.history.initial_regime),"final_regime":regime(outcome.history.final_regime),"events":events,"intervals":intervals,"whole":{"start_state":snapshot(&whole.start_state),"end_state":snapshot(&whole.end_state),"raw":raw(&whole.raw,whole.snow_sw_j_m2,whole.litter_sw_j_m2,whole.snow_age_increment_days),"assertions":assertions(&whole.assertions)}}),
+    )
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1220,13 +1294,25 @@ impl NativeGroundConsumer {
         candidate.binding = Some(requested_binding);
         let first = candidate.generic_cold_clock(request, &clocks[0], &geometry, 0)?;
         let second = candidate.generic_cold_clock(request, &clocks[1], &geometry, 1)?;
+        #[cfg(test)]
+        let second = {
+            let mut second = second;
+            corrupt_second_generic_cold_receipt_for_rollback_test(&mut second);
+            second
+        };
         candidate.generic_cold_endpoint_ids.extend(endpoint_ids);
         let mut receipt = Self::generic_clock_receipt(&first);
         super::add(&mut receipt, &Self::generic_clock_receipt(&second));
-        if first.common_node().is_some() || second.common_node().is_some() {
+        if first.common_node().is_some()
+            || second.common_node().is_some()
+            || first.litter_phase_history_json().is_some()
+            || second.litter_phase_history_json().is_some()
+        {
             for clock in [&first, &second] {
                 if let Some(common) = clock.common_node() {
                     validate_common_node_owner_epoch(common, &self.parameters)?;
+                    crate::native_energy_v4_typed::validate_thermal(clock, &self.parameters)?;
+                } else if clock.litter_phase_history_json().is_some() {
                     crate::native_energy_v4_typed::validate_thermal(clock, &self.parameters)?;
                 } else {
                     super::thermal_closure(
@@ -1313,12 +1399,13 @@ impl NativeGroundConsumer {
     pub(super) fn generic_litter_phase_receipt(
         history: &solver::LitterPhaseOutcome,
     ) -> NativeGroundReceipt {
-        let raw = history.whole;
+        let whole = &history.history.whole;
+        let raw = whole.raw;
         let faces = raw[31..41].to_vec();
         let internal = faces[1..].to_vec();
         NativeGroundReceipt {
             energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
-            q_sw: history.litter_sw_j_m2,
+            q_sw: whole.litter_sw_j_m2,
             q_lw: raw[27],
             sensible: -raw[29],
             top_conduction: faces[0],
@@ -1354,19 +1441,20 @@ impl NativeGroundConsumer {
     pub(super) fn generic_litter_phase_report(
         history: &solver::LitterPhaseOutcome,
     ) -> Result<NativeGroundNightReport, NativeGroundError> {
-        let raw = history.whole;
+        let whole = &history.history.whole;
+        let raw = whole.raw;
         Ok(NativeGroundNightReport {
             sublimation: mass(raw[15])?,
             frost: mass(raw[14])?,
             vapor_in: energy(raw[20])?,
             vapor_out: energy(raw[21])?,
-            age_days: history.snow_age_days,
+            age_days: whole.end_state.snow.age_days,
             reversal_s: None,
-            snow_sw: energy(history.snow_sw_j_m2)?,
+            snow_sw: energy(whole.snow_sw_j_m2)?,
             snow_lw: energy(raw[26])?,
             snow_sensible: energy(raw[28])?,
             snow_vapor: energy(raw[20] - raw[21])?,
-            litter_sw: energy(history.litter_sw_j_m2)?,
+            litter_sw: energy(whole.litter_sw_j_m2)?,
             litter_lw: energy(raw[27])?,
             litter_sensible: energy(raw[29])?,
             litter_to_snow: energy(raw[30])?,
@@ -1695,7 +1783,7 @@ impl NativeGroundConsumer {
             GenericColdOutcome::LitterPhaseV7(history) => {
                 let report = Self::generic_litter_phase_report(&history)?;
                 let receipt = Self::generic_litter_phase_receipt(&history);
-                let survivor_age = history.snow_age_days;
+                let survivor_age = history.history.whole.end_state.snow.age_days;
                 (Some(report), None, Some(history), receipt, survivor_age)
             }
             GenericColdOutcome::Cold {
@@ -2152,6 +2240,46 @@ impl NativeGroundConsumer {
             lower_mass: None,
             lower_enthalpy: None,
         })
+    }
+}
+
+// Deliberately corrupts only a completed second-clock receipt for the
+// transaction rollback regression. It is test-only, thread-local, and runs
+// after both physical solves; it can neither select nor supply physics.
+#[cfg(test)]
+thread_local! {
+    static CORRUPT_SECOND_GENERIC_COLD_RECEIPT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(test)]
+pub(crate) struct CorruptSecondGenericColdReceiptForRollbackTest {
+    prior: bool,
+    not_send: std::marker::PhantomData<std::rc::Rc<()>>,
+}
+
+#[cfg(test)]
+impl CorruptSecondGenericColdReceiptForRollbackTest {
+    pub(crate) fn new() -> Self {
+        Self {
+            prior: CORRUPT_SECOND_GENERIC_COLD_RECEIPT.with(|active| active.replace(true)),
+            not_send: std::marker::PhantomData,
+        }
+    }
+}
+
+#[cfg(test)]
+impl Drop for CorruptSecondGenericColdReceiptForRollbackTest {
+    fn drop(&mut self) {
+        CORRUPT_SECOND_GENERIC_COLD_RECEIPT.with(|active| active.set(self.prior));
+    }
+}
+
+#[cfg(test)]
+fn corrupt_second_generic_cold_receipt_for_rollback_test(clock: &mut NativeGroundGenericColdClock) {
+    if CORRUPT_SECOND_GENERIC_COLD_RECEIPT.with(std::cell::Cell::get) {
+        // A finite nonzero alias perturbation must be rejected by the existing
+        // typed reducer; history, states, and physical rates remain untouched.
+        clock.ground_receipt.q_lw += 1.;
     }
 }
 

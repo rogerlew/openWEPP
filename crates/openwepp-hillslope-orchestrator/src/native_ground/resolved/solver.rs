@@ -671,18 +671,10 @@ struct LitterPhaseComponentResult<'a> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct LitterPhaseOutcome {
     pub(super) state: NativeGroundState,
-    pub(super) snow_mass: f64,
-    pub(super) snow_enthalpy: f64,
     /// Only a physically crossed upper boundary is recorded. Initial
     /// plateau/cold admission must not synthesize an elapsed-zero event.
     pub(super) event: Option<(f64, [f64; 43])>,
     pub(super) lower_event: Option<(f64, [f64; 43])>,
-    pub(super) observation: (f64, [f64; 43]),
-    pub(super) intervals: Vec<([f64; 14], [f64; 14], [f64; 43])>,
-    pub(super) whole: [f64; 43],
-    pub(super) snow_sw_j_m2: f64,
-    pub(super) litter_sw_j_m2: f64,
-    pub(super) snow_age_days: f64,
     /// Complete owned R58 interval custody.  These values are copied from
     /// accepted controller ledgers; no exchange is inferred from endpoints.
     pub(super) history: LitterPhaseHistory,
@@ -2366,25 +2358,43 @@ fn assertions_from_snapshots(
 fn history_whole(
     start_state: LitterPhaseOwnerSnapshot,
     end_state: LitterPhaseOwnerSnapshot,
-    interval: &LitterPhaseInterval,
-) -> LitterPhaseHistoryWhole {
+    intervals: &[LitterPhaseHistoryInterval],
+) -> Result<LitterPhaseHistoryWhole, Error> {
+    let first = intervals
+        .first()
+        .ok_or(Error::Invalid("resolved litter history"))?;
+    let mut raw = [0.; 43];
+    let mut snow_sw_j_m2 = 0.;
+    let mut litter_sw_j_m2 = 0.;
+    let mut snow_age_increment_days = 0.;
+    for interval in intervals {
+        for (whole, value) in raw.iter_mut().zip(interval.raw) {
+            *whole += value;
+        }
+        snow_sw_j_m2 += interval.snow_sw_j_m2;
+        litter_sw_j_m2 += interval.litter_sw_j_m2;
+        snow_age_increment_days += interval.snow_age_increment_days;
+    }
     let assertions = assertions_from_snapshots(
         &start_state,
         &end_state,
-        &interval.ledger,
-        interval.snow_shortwave_j_m2,
-        interval.litter_shortwave_j_m2,
-        interval.snow_age_increment_days,
+        &raw,
+        snow_sw_j_m2,
+        litter_sw_j_m2,
+        snow_age_increment_days,
     );
-    LitterPhaseHistoryWhole {
+    if first.start_elapsed_s != 0. || intervals.last().map(|v| v.end_elapsed_s) != Some(1800.) {
+        return Err(Error::Invalid("resolved litter history timing"));
+    }
+    Ok(LitterPhaseHistoryWhole {
         start_state,
         end_state,
-        raw: interval.ledger,
-        snow_sw_j_m2: interval.snow_shortwave_j_m2,
-        litter_sw_j_m2: interval.litter_shortwave_j_m2,
-        snow_age_increment_days: interval.snow_age_increment_days,
+        raw,
+        snow_sw_j_m2,
+        litter_sw_j_m2,
+        snow_age_increment_days,
         assertions,
-    }
+    })
 }
 
 fn validate_litter_phase_assertions(assertions: &LitterPhaseAssertions) -> Result<(), Error> {
@@ -2860,36 +2870,13 @@ impl Clock<'_> {
 impl LitterPhaseComponentResult<'_> {
     #[allow(clippy::too_many_lines)] // Complete owner-history construction remains atomic.
     fn into_outcome(self, counts: Counts) -> Result<LitterPhaseOutcome, Error> {
-        let mut intervals = vec![
-            (
-                self.prefix.start_owner,
-                self.prefix.end_owner,
-                self.prefix.ledger,
-            ),
-            (
-                self.post_event.start_owner,
-                self.post_event.end_owner,
-                self.post_event.ledger,
-            ),
-        ];
-        if let Some(cold) = self.cold.as_ref() {
-            intervals.push((cold.start_owner, cold.end_owner, cold.ledger));
-        }
         LitterPhaseOutcome {
             state: self.observation_state.clone(),
-            snow_mass: self.observation.coordinates[0],
-            snow_enthalpy: self.observation.coordinates[1],
             event: Some((self.event.elapsed_s, self.event.coordinates)),
             lower_event: self
                 .lower_event
                 .as_ref()
                 .map(|value| (value.elapsed_s, value.coordinates)),
-            observation: (self.observation.elapsed_s, self.observation.coordinates),
-            intervals,
-            whole: self.whole.ledger,
-            snow_sw_j_m2: self.whole.snow_shortwave_j_m2,
-            litter_sw_j_m2: self.whole.litter_shortwave_j_m2,
-            snow_age_days: self.observation.mean_age_days,
             history: {
                 let custody = &self.custody;
                 let mut snapshots = vec![
@@ -2949,7 +2936,23 @@ impl LitterPhaseComponentResult<'_> {
                     litter_phase_physical_enthalpy(&custody.owner.state, self.accepted_end),
                 )?;
                 snapshots.push((self.observation.elapsed_s, end_snapshot.clone()));
-                let whole = history_whole(snapshots[0].1.clone(), end_snapshot, &self.whole);
+                let intervals = phase_history_intervals(
+                    &self.prefix,
+                    LitterPhaseRegime::Warm,
+                    0.,
+                    self.event.elapsed_s,
+                    &self.post_event,
+                    LitterPhaseRegime::Plateau,
+                    self.event.elapsed_s,
+                    self.lower_event
+                        .as_ref()
+                        .map_or(self.observation.elapsed_s, |value| value.elapsed_s),
+                    self.cold.as_ref(),
+                    self.lower_event.as_ref().map(|value| value.elapsed_s),
+                    self.observation.elapsed_s,
+                    &snapshots,
+                );
+                let whole = history_whole(snapshots[0].1.clone(), end_snapshot, &intervals)?;
                 LitterPhaseHistory {
                     initial_regime: LitterPhaseRegime::Warm,
                     final_regime: if self.lower_event.is_some() {
@@ -2957,22 +2960,7 @@ impl LitterPhaseComponentResult<'_> {
                     } else {
                         LitterPhaseRegime::Plateau
                     },
-                    intervals: phase_history_intervals(
-                        &self.prefix,
-                        LitterPhaseRegime::Warm,
-                        0.,
-                        self.event.elapsed_s,
-                        &self.post_event,
-                        LitterPhaseRegime::Plateau,
-                        self.event.elapsed_s,
-                        self.lower_event
-                            .as_ref()
-                            .map_or(self.observation.elapsed_s, |value| value.elapsed_s),
-                        self.cold.as_ref(),
-                        self.lower_event.as_ref().map(|value| value.elapsed_s),
-                        self.observation.elapsed_s,
-                        &snapshots,
-                    ),
+                    intervals,
                     accepted_pairs: counts.accepted,
                     rejected_pairs: counts.rejected,
                     whole,
@@ -4327,19 +4315,8 @@ fn litter_phase_initial_outcome(
     }
     LitterPhaseOutcome {
         state: state.clone(),
-        snow_mass: end_owner[0],
-        snow_enthalpy: end_owner[1],
         event: None,
         lower_event: Some((lower.seconds, phase56_coordinates(lower_owner, lower))),
-        observation: (end.seconds, phase56_coordinates(end_owner, *end)),
-        intervals: vec![
-            (plateau.start_owner, plateau.end_owner, plateau.ledger),
-            (cold.start_owner, cold.end_owner, cold.ledger),
-        ],
-        whole: whole.ledger,
-        snow_sw_j_m2: whole.snow_shortwave_j_m2,
-        litter_sw_j_m2: whole.litter_shortwave_j_m2,
-        snow_age_days: clock.initial_age + end.age_days,
         history: {
             let snapshots = vec![
                 (
@@ -4379,30 +4356,31 @@ fn litter_phase_initial_outcome(
                     )?,
                 ),
             ];
+            let intervals = vec![
+                history_interval(
+                    &plateau,
+                    LitterPhaseRegime::Plateau,
+                    0.,
+                    lower.seconds,
+                    &snapshots[0].1,
+                    &snapshots[1].1,
+                ),
+                history_interval(
+                    &cold,
+                    LitterPhaseRegime::Cold,
+                    lower.seconds,
+                    end.seconds,
+                    &snapshots[1].1,
+                    &snapshots[2].1,
+                ),
+            ];
             LitterPhaseHistory {
                 initial_regime: initial_litter_regime(clock)?,
                 final_regime: LitterPhaseRegime::Cold,
-                intervals: vec![
-                    history_interval(
-                        &plateau,
-                        LitterPhaseRegime::Plateau,
-                        0.,
-                        lower.seconds,
-                        &snapshots[0].1,
-                        &snapshots[1].1,
-                    ),
-                    history_interval(
-                        &cold,
-                        LitterPhaseRegime::Cold,
-                        lower.seconds,
-                        end.seconds,
-                        &snapshots[1].1,
-                        &snapshots[2].1,
-                    ),
-                ],
+                intervals: intervals.clone(),
                 accepted_pairs: counts.accepted,
                 rejected_pairs: counts.rejected,
-                whole: history_whole(snapshots[0].1.clone(), snapshots[2].1.clone(), &whole),
+                whole: history_whole(snapshots[0].1.clone(), snapshots[2].1.clone(), &intervals)?,
                 snapshots,
             }
         },
@@ -4443,16 +4421,8 @@ fn litter_phase_zero_event_outcome(
     };
     LitterPhaseOutcome {
         state: state.clone(),
-        snow_mass: end_owner[0],
-        snow_enthalpy: end_owner[1],
         event: None,
         lower_event: None,
-        observation: (end.seconds, phase56_coordinates(end_owner, *end)),
-        intervals: vec![(whole.start_owner, whole.end_owner, whole.ledger)],
-        whole: whole.ledger,
-        snow_sw_j_m2: whole.snow_shortwave_j_m2,
-        litter_sw_j_m2: whole.litter_shortwave_j_m2,
-        snow_age_days: clock.initial_age + end.age_days,
         history: {
             let snapshots = vec![
                 (
@@ -4480,20 +4450,21 @@ fn litter_phase_zero_event_outcome(
                     )?,
                 ),
             ];
+            let intervals = vec![history_interval(
+                &whole,
+                interval_regime,
+                0.,
+                end.seconds,
+                &snapshots[0].1,
+                &snapshots[1].1,
+            )];
             LitterPhaseHistory {
                 initial_regime,
                 final_regime,
-                intervals: vec![history_interval(
-                    &whole,
-                    interval_regime,
-                    0.,
-                    end.seconds,
-                    &snapshots[0].1,
-                    &snapshots[1].1,
-                )],
+                intervals: intervals.clone(),
                 accepted_pairs: counts.accepted,
                 rejected_pairs: counts.rejected,
-                whole: history_whole(snapshots[0].1.clone(), snapshots[1].1.clone(), &whole),
+                whole: history_whole(snapshots[0].1.clone(), snapshots[1].1.clone(), &intervals)?,
                 snapshots,
             }
         },
@@ -5781,6 +5752,291 @@ mod tests {
             }
         }
         (owner, cover, output)
+    }
+
+    /// Reconstruct the retained actual pre-clock-52 owner without replaying
+    /// its accepted prefix.  The day-two r9 output supplies the captured
+    /// physical state; refreeze-v1 supplies the unchanged request and the
+    /// canonical prior dry-snow receipt identity.
+    #[allow(
+        clippy::too_many_lines,
+        reason = "actual R58 transaction custody is intentionally explicit"
+    )]
+    fn actual_clock_fifty_two_transaction_fixture() -> (
+        NativeGroundConsumer,
+        NativeGroundRunRequest,
+        NativeGroundHourlyRainReceipt,
+        [NativeGroundGenericColdClockIdentity; 2],
+    ) {
+        let input = frozen_json(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261223-native-release-domain-qualification-001/inputs/refreeze-v1/input.json"
+        ));
+        let output = frozen_json(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261218-native-snow-bare-return-001/artifacts/validation/v4-qualified-cli-r9/snow-uninterrupted/native-days/20240501/lane-000/day-2.json"
+        ));
+        let parameters = &input["initial"]["native_parameters"];
+        let parameters = NativeGroundParameters {
+            litter_depth_m: frozen_f64(parameters, &["litter_depth_m"]),
+            litter_dry_density_kg_m3: frozen_f64(parameters, &["litter_dry_density_kg_m3"]),
+            litter_specific_heat_j_kg_k: frozen_f64(parameters, &["litter_specific_heat_j_kg_k"]),
+            soil_depth_m: frozen_f64s(parameters, &["soil_depth_m"]),
+            soil_porosity: frozen_f64s(parameters, &["soil_porosity"]),
+            soil_solid_heat_capacity_j_m3_k: frozen_f64s(
+                parameters,
+                &["soil_solid_heat_capacity_j_m3_k"],
+            ),
+            soil_suction_m: frozen_f64s(parameters, &["soil_suction_m"]),
+            soil_b: frozen_f64s(parameters, &["soil_b"]),
+            soil_solid_k_w_m_k: frozen_f64s(parameters, &["soil_solid_k_w_m_k"]),
+            soil_dry_k_w_m_k: frozen_f64s(parameters, &["soil_dry_k_w_m_k"]),
+        };
+        let common = &output["cold_snow"]["clocks"][4]["common_node"];
+        let pre = &common["ground"]["pre_state"];
+        let soil = pre["soil"].as_array().expect("actual ten soil layers");
+        let state = project_native_ground_seed(
+            &parameters,
+            &NativeGroundSeed {
+                litter_enthalpy: AreaEnergy::try_new(frozen_f64(pre, &["litter", "enthalpy_j_m2"]))
+                    .expect("actual litter H"),
+                litter_raw_liquid: AreaMass::try_new(frozen_f64(pre, &["litter", "liquid_kg_m2"]))
+                    .expect("actual litter liquid"),
+                litter_raw_ice: AreaMass::try_new(frozen_f64(pre, &["litter", "ice_kg_m2"]))
+                    .expect("actual litter ice"),
+                soil_total_water: soil
+                    .iter()
+                    .map(|layer| {
+                        AreaMass::try_new(frozen_f64(layer, &["total_water_kg_m2"]))
+                            .expect("actual soil M")
+                    })
+                    .collect(),
+                soil_enthalpy: soil
+                    .iter()
+                    .map(|layer| {
+                        AreaEnergy::try_new(frozen_f64(layer, &["enthalpy_j_m2"]))
+                            .expect("actual soil H")
+                    })
+                    .collect(),
+            },
+        )
+        .expect("actual pre-clock-52 state");
+        let cover_value = &common["pre_cover"];
+        let next = &cover_value["next_clock"];
+        let cover = SnowCoverState::new(
+            SnowFraction::new(frozen_f64(cover_value, &["fraction"]))
+                .expect("actual cover fraction"),
+            SnowMassKgM2::new(frozen_f64(cover_value, &["history_kg_m2"]))
+                .expect("actual cover history"),
+            SnowMassKgM2::new(frozen_f64(cover_value, &["prior_drainage_kg_m2"]))
+                .expect("actual cover drainage"),
+            SnowCoverSiteIdentity {
+                tile: 0,
+                provider: 0,
+                sigma_topo_m: frozen_f64(cover_value, &["sigma_topo_m"]),
+            },
+            SnowCoverClockIdentity {
+                tile: next["tile"].as_u64().expect("tile"),
+                provider: next["provider"].as_u64().expect("provider"),
+                ordinal: next["ordinal"].as_u64().expect("ordinal"),
+                exact_start_seconds: next["exact_start_seconds"].as_u64().expect("start"),
+                exact_end_seconds: next["exact_end_seconds"].as_u64().expect("end"),
+            },
+            SnowCoverSourceRegime::SelectedNonlakeNonurban,
+        )
+        .expect("actual clock-52 cover");
+        assert_eq!(
+            cover.fraction().get().to_bits(),
+            0.019_367_890_952_278_866_f64.to_bits()
+        );
+        assert_eq!(
+            cover.history().get().to_bits(),
+            2_020.512_218_382_663_f64.to_bits()
+        );
+        let mut owner = NativeGroundConsumer::new(parameters, state).expect("actual owner");
+        let prior_request = &input["days"][1]["requests"][1];
+        owner.binding = Some(super::super::NativeGroundBinding {
+            provider_id: prior_request["provider_id"]
+                .as_str()
+                .expect("provider")
+                .into(),
+            area_id: prior_request["area_id"].as_str().expect("area").into(),
+        });
+        owner.last = Some(NativeGroundIdentity {
+            interval_id: prior_request["interval_id"].as_u64().expect("request 26"),
+            provider_id: prior_request["provider_id"]
+                .as_str()
+                .expect("provider")
+                .into(),
+            area_id: prior_request["area_id"].as_str().expect("area").into(),
+        });
+        owner.last_end_time_s = Some(93_600.);
+        owner.generic_cold_cover = Some(cover.clone());
+
+        let prior_day: ColdSnowDayV1 = frozen_decode(input["days"][0]["cold_snow"].clone());
+        let arrival = &prior_day.clocks[47];
+        let admitted = admit_dry_snow_receipt(
+            arrival
+                .right_endpoint_dry_snow
+                .as_ref()
+                .expect("actual endpoint"),
+        )
+        .expect("canonical actual endpoint admission")
+        .expect("positive actual endpoint");
+        let arrival_identity = original_clock_identity(arrival);
+        let NativeGroundGenericColdEndpointSeal::Positive(endpoint) = arrival_identity.endpoint
+        else {
+            panic!("actual endpoint identity")
+        };
+        let arrival_snow = super::super::super::generic_dry_snow_arrival_store(
+            endpoint.event_id,
+            &endpoint.source,
+            &admitted,
+            100.,
+            &arrival_identity.clock,
+            cover.fraction().get(),
+        )
+        .expect("actual endpoint snow store");
+        let snow = NativeGroundConsumer::generic_cold_store(
+            &arrival_snow,
+            frozen_f64(&common["pre"]["snow"], &["mass_kg_m2"]),
+            frozen_f64(&common["pre"]["snow"], &["enthalpy_j_m2"]),
+            frozen_f64(&common["pre"]["snow"], &["age_days"]),
+        )
+        .expect("actual captured snow store");
+        owner.occupied_snow_event = Some(Box::new(
+            crate::native_ground::NativeGroundOccupiedSnowEvent {
+                snow,
+                cover: cover.clone(),
+                stage: crate::native_ground::OccupiedSnowStage::GenericCold,
+            },
+        ));
+        for day in input["days"].as_array().expect("two days") {
+            for request in day["requests"].as_array().expect("requests") {
+                if request["interval_id"].as_u64().expect("interval") <= 26 {
+                    owner
+                        .consumed_interval_ids
+                        .insert(request["interval_id"].as_u64().expect("interval"));
+                }
+            }
+            let cold: ColdSnowDayV1 = frozen_decode(day["cold_snow"].clone());
+            for clock in &cold.clocks {
+                if clock.clock_ordinal <= 51 {
+                    owner
+                        .consumed_interval_ids
+                        .insert(clock.thermal_interval_id);
+                    owner.consumed_interval_ids.insert(clock.cover_proposal_id);
+                    let identity = original_clock_identity(clock);
+                    if let Some((event_id, source)) = identity.endpoint.identity() {
+                        owner
+                            .generic_cold_endpoint_ids
+                            .insert(format!("event:{event_id}"));
+                        owner
+                            .generic_cold_endpoint_ids
+                            .insert(format!("receipt:{}", source.receipt_id));
+                    }
+                }
+            }
+        }
+        let request_wire: SuppliedNativeEnvelopeRequest =
+            frozen_decode(input["days"][1]["requests"][2].clone());
+        let rain_wire: SuppliedNativeEnvelopeRainReceipt =
+            frozen_decode(input["days"][1]["rain_receipts"][2].clone());
+        let clocks_day: ColdSnowDayV1 = frozen_decode(input["days"][1]["cold_snow"].clone());
+        let clocks = [
+            original_clock_identity(&clocks_day.clocks[4]),
+            original_clock_identity(&clocks_day.clocks[5]),
+        ];
+        assert_eq!(clocks[0].clock.ordinal, 52);
+        assert_eq!(clocks[1].clock.ordinal, 53);
+        (
+            owner,
+            native_request(&request_wire),
+            native_rain(&rain_wire),
+            clocks,
+        )
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "the actual two-clock rollback proof keeps custody and retry comparisons adjacent"
+    )]
+    fn actual_r58_typed_clock_transaction_rolls_back_late_alias_failure() {
+        let (owner, request, rain, clocks) = actual_clock_fifty_two_transaction_fixture();
+        let source = NativeGroundDirectSourceIdentity {
+            source_id: "native-b-prescribed-20240501".into(),
+            tile_id: "RME-DouglasFir-NRP1-native-ground".into(),
+            day_index: 1,
+        };
+        let radiation = NativeGroundRadiationInput {
+            latitude_deg: 43.068_584_402_488_334,
+            longitude_deg: 243.241_106_655_292_16,
+            utc_year: 2024,
+            utc_day_of_year: 123,
+            utc_hour: 2,
+        };
+        assert_eq!(request.interval.interval_id, 27);
+        assert_eq!(request.start_time_s.to_bits(), 93_600_f64.to_bits());
+        assert_eq!(rain.mass.as_kg_m2().to_bits(), 0_f64.to_bits());
+        assert_eq!(rain.enthalpy.as_j_m2().to_bits(), 0_f64.to_bits());
+        let before = owner.clone();
+        let checkpoint = owner
+            .serialize_checkpoint()
+            .expect("actual pre-transaction checkpoint");
+        let (control, control_records) = owner
+            .propose_generic_cold_hour(&request, &rain, source.clone(), clocks.clone(), radiation)
+            .expect("actual clock-52/53 control");
+        assert!(
+            control_records[0].litter_phase_history_json().is_some(),
+            "clock 52 R58 history"
+        );
+        crate::native_energy_v4_typed::validate_thermal(&control_records[0], &before.parameters)
+            .expect("clock 52 typed validation");
+        crate::native_energy_v4_typed::validate_thermal(&control_records[1], &before.parameters)
+            .expect("clock 53 typed validation");
+        assert_eq!(owner, before, "proposal leaves live actual owner unchanged");
+
+        let error = {
+            let _corrupt = super::super::CorruptSecondGenericColdReceiptForRollbackTest::new();
+            owner
+                .propose_generic_cold_hour(
+                    &request,
+                    &rain,
+                    source.clone(),
+                    clocks.clone(),
+                    radiation,
+                )
+                .expect_err("second completed record alias must fail typed validation")
+        };
+        assert_eq!(error, Error::Conservation("SC47 owner epochs"));
+        assert_eq!(
+            owner, before,
+            "late typed failure rolls back the live owner"
+        );
+        assert_eq!(
+            owner
+                .serialize_checkpoint()
+                .expect("post-failure checkpoint"),
+            checkpoint
+        );
+
+        let (retry, retry_records) = owner
+            .propose_generic_cold_hour(&request, &rain, source, clocks, radiation)
+            .expect("same-owner retry after seam removal");
+        assert_eq!(
+            retry.consumer, control.consumer,
+            "retry consumer equals uninterrupted control"
+        );
+        assert_eq!(
+            retry.thermal_report(),
+            control.thermal_report(),
+            "retry report equals control"
+        );
+        assert_eq!(
+            retry_records, control_records,
+            "both completed records equal control"
+        );
     }
 
     #[allow(clippy::large_stack_arrays, reason = "single frozen test envelope")]
@@ -9873,7 +10129,12 @@ println!(
         })
     }
 
-    fn phase58_raw_value(raw: &[f64; 43], snow_sw_j_m2: f64, litter_sw_j_m2: f64, age: f64) -> Value {
+    fn phase58_raw_value(
+        raw: &[f64; 43],
+        snow_sw_j_m2: f64,
+        litter_sw_j_m2: f64,
+        age: f64,
+    ) -> Value {
         json!({
             "snow_frost_in_kg_m2": raw[14],
             "snow_sublimation_out_kg_m2": raw[15],
@@ -9951,8 +10212,9 @@ println!(
             None,
         )
         .expect("actual zero shortwave");
-        let accepted = super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar)
-            .expect("accepted R58 GenericCold outcome");
+        let accepted =
+            super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar)
+                .expect("accepted R58 GenericCold outcome");
         let super::GenericColdOutcome::LitterPhaseV7(history) = &accepted.3 else {
             panic!("actual fixture must retain R58 history");
         };
@@ -9961,6 +10223,23 @@ println!(
             .expect("production report projection");
         let whole = &history.history.whole;
         let raw = &whole.raw;
+        let mut ordered_raw = [0.; 43];
+        let (mut ordered_snow_sw, mut ordered_litter_sw, mut ordered_age) = (0., 0., 0.);
+        for interval in &history.history.intervals {
+            for (whole, value) in ordered_raw.iter_mut().zip(interval.raw) {
+                *whole += value;
+            }
+            ordered_snow_sw += interval.snow_sw_j_m2;
+            ordered_litter_sw += interval.litter_sw_j_m2;
+            ordered_age += interval.snow_age_increment_days;
+        }
+        assert_eq!(
+            ordered_raw, whole.raw,
+            "whole raw is the ordered interval fold"
+        );
+        assert_eq!(ordered_snow_sw, whole.snow_sw_j_m2);
+        assert_eq!(ordered_litter_sw, whole.litter_sw_j_m2);
+        assert_eq!(ordered_age, whole.snow_age_increment_days);
         assert_eq!(
             receipt.energy_ownership,
             crate::NativeGroundEnergyOwnership::SeparateLitter
@@ -9992,8 +10271,7 @@ println!(
         assert_eq!(report.litter_to_snow.as_j_m2(), raw[30]);
         assert_eq!(report.age_days, whole.end_state.snow.age_days);
         assert!(
-            (report.age_days - whole.start_state.snow.age_days
-                - whole.snow_age_increment_days)
+            (report.age_days - whole.start_state.snow.age_days - whole.snow_age_increment_days)
                 .abs()
                 <= 1e-9,
             "reported age preserves the whole raw age integral"
@@ -10013,7 +10291,10 @@ println!(
 
         // The fixture supplies the actual interval start/duration; this
         // reducer-only identity has no daily-continuation implication.
-        assert_eq!(interval.start_time_s.to_bits(), f64::from(93_600_u32).to_bits());
+        assert_eq!(
+            interval.start_time_s.to_bits(),
+            f64::from(93_600_u32).to_bits()
+        );
         assert_eq!(interval.duration_s.to_bits(), 1800_f64.to_bits());
         let events = [
             ("upper", history.event.as_ref()),
@@ -10109,10 +10390,162 @@ println!(
             },
         });
 
-        assert!(
-            crate::native_energy_v4::validate_thermal_record(&record).is_ok(),
-            "V7 shared thermal reducer must accept the complete one-clock R58 history"
+        // Each rejection mutates the same accepted GenericCold-derived record;
+        // no synthetic thermal history is used for this decoder RED.
+        for (label, mutate) in [
+            (
+                "face",
+                Box::new(|value: &mut Value| {
+                    value["litter_phase"]["phase_history"]["whole"]["raw"]["soil_faces_down_j_m2"]
+                        [0] = json!(1.);
+                }) as Box<dyn Fn(&mut Value)>,
+            ),
+            (
+                "whole_fold",
+                Box::new(|value: &mut Value| {
+                    value["litter_phase"]["phase_history"]["whole"]["raw"]["litter_sensible_in_j_m2"] =
+                        json!(1.);
+                }),
+            ),
+            (
+                "endpoint",
+                Box::new(|value: &mut Value| {
+                    value["litter_phase"]["endpoint_receipt"] =
+                        json!({"mass_kg_m2": 1., "enthalpy_j_m2": 1.});
+                }),
+            ),
+            (
+                "assertion",
+                Box::new(|value: &mut Value| {
+                    value["litter_phase"]["phase_history"]["whole"]["assertions"]["snow_mass_kg_m2"] =
+                        json!(1.);
+                }),
+            ),
+            (
+                "age",
+                Box::new(|value: &mut Value| {
+                    value["litter_phase"]["phase_history"]["whole"]["raw"]["snow_age_increment_days"] =
+                        json!(1.);
+                }),
+            ),
+            (
+                "event",
+                Box::new(|value: &mut Value| {
+                    value["litter_phase"]["phase_history"]["events"][0]["elapsed_s"] = json!(1.);
+                }),
+            ),
+            (
+                "unknown",
+                Box::new(|value: &mut Value| {
+                    value["litter_phase"]["phase_history"]["whole"]["raw"]["poison"] = json!(0.);
+                }),
+            ),
+            (
+                "missing",
+                Box::new(|value: &mut Value| {
+                    value["litter_phase"]["phase_history"]["whole"]["raw"]
+                        .as_object_mut()
+                        .expect("fixture raw object")
+                        .remove("snow_sw_j_m2");
+                }),
+            ),
+        ] {
+            let mut poisoned = record.clone();
+            mutate(&mut poisoned);
+            assert!(
+                crate::native_energy_v4::validate_thermal_record(&poisoned).is_err(),
+                "{label}"
+            );
+        }
+
+        // These are direct public-history custody mutations, not inverse
+        // probes: the raw physical exchange remains byte-identical while the
+        // only altered aliases are the copied Hphys/Hcal projection fields.
+        let mut zero_offset = record.clone();
+        let history = &mut zero_offset["litter_phase"]["phase_history"];
+        let raw_before = history["intervals"]
+            .as_array()
+            .expect("intervals")
+            .iter()
+            .map(|interval| interval["raw"].clone())
+            .collect::<Vec<_>>();
+        for interval in history["intervals"].as_array_mut().expect("intervals") {
+            for endpoint in ["start_state", "end_state"] {
+                let litter = &mut interval[endpoint]["litter"];
+                litter["physical_enthalpy_j_m2"] = json!(
+                    litter["physical_enthalpy_j_m2"]
+                        .as_f64()
+                        .expect("physical H")
+                        + 1.
+                );
+            }
+            let assertion = &mut interval["assertions"]["litter_caloric_projection_j_m2"];
+            *assertion = json!(assertion.as_f64().expect("projection") - 1.);
+        }
+        for event in history["events"].as_array_mut().expect("events") {
+            let litter = &mut event["state"]["litter"];
+            litter["physical_enthalpy_j_m2"] =
+                json!(litter["physical_enthalpy_j_m2"].as_f64().expect("event H") + 1.);
+        }
+        for endpoint in ["start_state", "end_state"] {
+            let litter = &mut history["whole"][endpoint]["litter"];
+            litter["physical_enthalpy_j_m2"] = json!(
+                litter["physical_enthalpy_j_m2"]
+                    .as_f64()
+                    .expect("whole physical H")
+                    + 1.
+            );
+        }
+        let assertion = &mut history["whole"]["assertions"]["litter_caloric_projection_j_m2"];
+        *assertion = json!(assertion.as_f64().expect("whole projection") - 1.);
+        assert_eq!(
+            raw_before,
+            history["intervals"]
+                .as_array()
+                .expect("intervals")
+                .iter()
+                .map(|interval| interval["raw"].clone())
+                .collect::<Vec<_>>(),
+            "zero-offset mutation does not alter physical raw operands"
         );
+        assert!(crate::native_energy_v4::validate_thermal_record(&zero_offset).is_err());
+
+        let mut retained_lower_offset = record.clone();
+        let history = &mut retained_lower_offset["litter_phase"]["phase_history"];
+        let raw_before = history["whole"]["raw"].clone();
+        let last = history["intervals"]
+            .as_array_mut()
+            .expect("intervals")
+            .last_mut()
+            .expect("last interval");
+        let litter = &mut last["end_state"]["litter"];
+        litter["caloric_enthalpy_j_m2"] = json!(
+            litter["caloric_enthalpy_j_m2"]
+                .as_f64()
+                .expect("final Hcal")
+                + 1.
+        );
+        let assertion = &mut last["assertions"]["litter_caloric_projection_j_m2"];
+        *assertion = json!(assertion.as_f64().expect("final projection") + 1.);
+        let litter = &mut history["whole"]["end_state"]["litter"];
+        litter["caloric_enthalpy_j_m2"] = json!(
+            litter["caloric_enthalpy_j_m2"]
+                .as_f64()
+                .expect("whole Hcal")
+                + 1.
+        );
+        let assertion = &mut history["whole"]["assertions"]["litter_caloric_projection_j_m2"];
+        *assertion = json!(assertion.as_f64().expect("whole projection") + 1.);
+        assert_eq!(
+            history["whole"]["raw"], raw_before,
+            "retained-offset mutation keeps raw operands"
+        );
+        let ground = &mut retained_lower_offset["litter_phase"]["ground"]["post_state"]["litter"];
+        ground["enthalpy_j_m2"] =
+            json!(ground["enthalpy_j_m2"].as_f64().expect("ground Hcal") + 1.);
+        assert!(crate::native_energy_v4::validate_thermal_record(&retained_lower_offset).is_err());
+        crate::native_energy_v4::validate_thermal_record(&record)
+            .expect("V7 shared thermal reducer must accept the complete one-clock R58 history");
     }
 
     /// Contract-derived R58 admission RED.  These are valid persisted

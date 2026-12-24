@@ -29,6 +29,10 @@ fn clock(c: &NativeGroundGenericColdClock) -> Value {
         }
     };
     let mut g = ground(c.pre_ground(), c.post_ground(), c.ground_receipt());
+    if let Some(history) = c.litter_phase_history_json() {
+        let snow_report = c.report().map_or(Value::Null, night_report);
+        return json!({"kind":"litter_phase_v7","litter_phase":{"identity":id,"request_interval_id":c.request().interval.interval_id,"thermal_interval_id":c.identity().thermal_interval_id(),"cover_proposal_id":c.identity().cover_proposal_id(),"pre_snow":snow(c.pre_snow()),"post_snow":snow(c.post_snow()),"endpoint_receipt":endpoint,"ground":g,"snow":snow_report,"phase_history":history}});
+    }
     if let Some(r) = c.common_node() {
         g["energy_owner"] = json!("composite_surface_epochs");
         let mut cg = ground(&r.contact_ground, &r.common_ground, &r.common_receipt);
@@ -115,11 +119,25 @@ fn night_report(value: &crate::NativeGroundNightReport) -> serde_json::Value {
     serde_json::json!({"frost_kg_m2":value.frost.as_kg_m2(),"sublimation_kg_m2":value.sublimation.as_kg_m2(),"vapor_in_j_m2":value.vapor_in.as_j_m2(),"vapor_out_j_m2":value.vapor_out.as_j_m2(),"sw_j_m2":value.snow_sw.as_j_m2(),"lw_j_m2":value.snow_lw.as_j_m2(),"sensible_in_j_m2":value.snow_sensible.as_j_m2(),"contact_in_j_m2":value.litter_to_snow.as_j_m2()})
 }
 
+#[allow(clippy::float_cmp)] // Report age is exact retained history custody.
 pub(crate) fn validate_thermal(
     c: &NativeGroundGenericColdClock,
     parameters: &NativeGroundParameters,
 ) -> Result<(), NativeGroundError> {
     validate_scope(c)?;
+    if let Some(history) = c.litter_phase_history_json() {
+        let report = c
+            .report()
+            .ok_or(NativeGroundError::Conservation("R58 snow report"))?;
+        let history_age = history
+            .pointer("/whole/end_state/snow/age_days")
+            .and_then(Value::as_f64)
+            .filter(|age| age.is_finite())
+            .ok_or(NativeGroundError::Conservation("R58 snow history age"))?;
+        if report.age_days != history_age {
+            return Err(NativeGroundError::Conservation("R58 snow age custody"));
+        }
+    }
     if let Some(common) = c.common_node() {
         crate::native_ground::validate_common_node_owner_epoch(common, parameters)?;
     }

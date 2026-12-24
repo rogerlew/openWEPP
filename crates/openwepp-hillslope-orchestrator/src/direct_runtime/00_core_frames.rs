@@ -2117,6 +2117,12 @@ impl DirectNativeDailyInventory {
                             field: "native_daily_inventory.common_terminal_join",
                         });
                     }
+                } else if record.litter_phase_history_json().is_some() {
+                    crate::native_energy_v4_typed::validate_thermal(
+                        record,
+                        self.parameters.as_ref(),
+                    )
+                    .map_err(DirectRuntimeError::NativeGroundAdmission)?;
                 } else {
                     crate::native_ground::thermal_closure(
                         record.pre_ground(),
