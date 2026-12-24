@@ -411,7 +411,7 @@ pub struct NativeGroundCommonNodeContactProjection {
 pub enum GenericColdOutcome {
     /// Revision 58 accepted separate-litter history.  It remains an internal
     /// handoff until the record/receipt transaction validates every alias.
-    LitterPhaseV7(solver::LitterPhaseOutcome),
+    LitterPhaseV7(Box<solver::LitterPhaseOutcome>),
     Cold {
         report: NativeGroundNightReport,
         litter_condensation_kg_m2: f64,
@@ -901,7 +901,7 @@ pub struct NativeGroundGenericColdClock {
     pub(crate) phase: Option<NativeGroundPhaseReport>,
     /// R58's owned raw phase history; this is deliberately distinct from the
     /// pre-existing lossy `phase` diagnostic view.
-    pub(crate) litter_phase: Option<solver::LitterPhaseOutcome>,
+    pub(crate) litter_phase: Option<Box<solver::LitterPhaseOutcome>>,
     /// Present only for the V4 common-node continuation.  Its absence is
     /// authoritative for historic V1/V2/V3 clock records.
     pub(crate) common_node: Option<NativeGroundCommonNodeReport>,
@@ -1312,11 +1312,11 @@ impl NativeGroundConsumer {
     /// the snow report's endpoint fields.
     pub(super) fn generic_litter_phase_receipt(
         history: &solver::LitterPhaseOutcome,
-    ) -> Result<NativeGroundReceipt, NativeGroundError> {
+    ) -> NativeGroundReceipt {
         let raw = history.whole;
         let faces = raw[31..41].to_vec();
         let internal = faces[1..].to_vec();
-        Ok(NativeGroundReceipt {
+        NativeGroundReceipt {
             energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
             q_sw: history.litter_sw_j_m2,
             q_lw: raw[27],
@@ -1348,7 +1348,7 @@ impl NativeGroundConsumer {
             capacity_contacts: Vec::new(),
             accepted_steps: history.history.accepted_pairs,
             warm_zero_ice_witness: false,
-        })
+        }
     }
 
     pub(super) fn generic_litter_phase_report(
@@ -1694,7 +1694,7 @@ impl NativeGroundConsumer {
         let (report, phase, litter_phase, ground_receipt, survivor_age) = match outcome {
             GenericColdOutcome::LitterPhaseV7(history) => {
                 let report = Self::generic_litter_phase_report(&history)?;
-                let receipt = Self::generic_litter_phase_receipt(&history)?;
+                let receipt = Self::generic_litter_phase_receipt(&history);
                 let survivor_age = history.snow_age_days;
                 (Some(report), None, Some(history), receipt, survivor_age)
             }

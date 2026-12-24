@@ -15,21 +15,19 @@ UNOBSERVED. `continuation-01/execution-start.json` retains the separate ledger.
 **ACTIVE; whole release still HOLD.** The continuation started at evidence
 commit `3665cae89b79e88c0d17bfa26e7c52d64096f2a1`, with qualified production
 `7c3e8f398a093997d49b6a0e991973d93459a165`. The R58 kernel increment derives from
-`327cfe0ccd214ecfbd1d4fef85610895a7ae001e`; its frozen source and subsequent
-local commit are bound in continuation-01/r58-kernel-review-03/identity.json. Revision58 authority and the
-independent full-clock reference are complete; public V7/shared accounting and
-restart implementation are pending. Recorded kernel slice
-`continuation-01/r58-kernel-finish-final-01` passed ten tests with stable source.
-Same-reviewer snapshot02 cleared all five prior findings, but raised one HIGH:
-independently reconstructed full-owner/age assertions must be fail-closed
-validated before returning the production outcome. Exact warm-wet old cold_v2
-regression and direct history/receipt/report count equality are still pending.
-Source is frozen after the completed assertion enforcement and count tests;
-root owns local preservation and immediate full regression. Both independent
-reviewers verify the final affected source and evidence before disposition. Root owns integration and this record. At12:15:17Z,
-141.150 charged minutes are consumed and338.850 remain; the17:54:08Z deadline
-is unchanged. Next: finish warm regression, enforce production assertions and
-count tests, same-reviewer verification, then public V7/reducer/restart work.
+`327cfe0ccd214ecfbd1d4fef85610895a7ae001e`; owner-history source was preserved
+at local5decc136d and subsequently corrected by the frozen review04 boxing/lint
+patch. Full01 on5decc failed9 runner tests (8stack overflows and1dependent abort
+receipt failure); that result remains FAIL. Recorded correction validation now
+passes25tests covering all9 failures plus R58 controls, strict workspaceClippy,
+formatting and doctests, with default stack settings and stable source. Both
+original reviewers report no static blocker in review04/QA03. Full02 remains
+required before increment acceptance.
+
+PublicV7/shared accounting and authenticated restart remain unimplemented. The
+sole implementer may now draft source patches ONLY in external
+continuation-01/v7-draft-01/work; the tested checkout is frozen. Root owns the
+maintained record, integration and execution. Original A–F remain binding.
 
 Prior actual refreeze-v1 CLI/worker failures and all passing protected evidence
 remain unchanged. No push, branch change or default activation. Legacy Direct
@@ -2696,3 +2694,122 @@ full-workspace run; no push or release acceptance. Both original reviewers
 verify affected fixes against snapshot03 while source remains frozen. The final
 V7/shared-reducer/restart implementation is still pending and no actual original
 refreeze/publication claim follows from this internal kernel increment.
+
+### Three-hour reassessment and actual full regression failure,12:54Z
+
+Ran: clean5decc136d full workspace (`r58-kernel-full-01`) completed exit100,
+1599.922s wall, source-stable:3239passed/9failed/42unchanged skips. Eight old
+V2/V3 runner recovery tests abort with stack overflow; a ninth lacks its expected
+child abort receipt. Full source, command, raw failures and runtime environment
+are retained; RUST_MIN_STACK was unset. Both reviewers had cleared the bounded
+internal guard/count/warm-test fixes (review03 and QA02), but execution reopens
+increment acceptance. This run is FAIL, not qualified.
+
+Ran: admission, strictbinding, units and anti-evasion checks pass on5decc136d.
+Strict lint01 fails39 test-build diagnostics, including new3552-byte inline
+GenericColdPrefix/IntegrateOutcome variants. Root authorizes a minimal owned
+Box transport through those and GenericColdOutcome/clock history fields, plus
+new strict-lint corrections. Keep one allocation moved through the history path,
+all raw values/physics unchanged, exact physical boundary predicates exact, no
+stack-limit increase or test filtering. Run all9 failing tests plus R58 controls
+and strict lint before the immediate full02 rerun. Same reviewers verify fixes.
+
+At12:54Z approximately180 charged minutes of the additional480 are consumed;
+300remain, deadline17:54:08Z unchanged. Prior458.213minutes remain separate.
+Concrete progress is dual-reviewed internal owner history/reference/guard
+coverage, but no new ordinary public functional milestone. PublicV7/shared
+reducer/restart and originalA–F remain open. Continue bounded representation
+correction, then the already mapped publication work; reassess at13:54:08Z.
+
+Full01 scratch /tmp/owc.PkyauL occupies44.43GB, including120generated
+native-test-binary copies of363311856bytes each (hash equality not yet assumed).
+Prepare fresh exact duplicate inventory and durable retention before any deletion;
+all nonselected scientific data remain protected. Existing storage thresholds
+are unchanged. Historical cleanup manifests cannot be replayed.
+
+Static scientific advice (`continuation-01/zero-event-plateau-advice-01.md`)
+proposes a separately named diagnostic with larger admitted latent reservoir and
+wind0.5m/s. It is NOT adopted or run yet and cannot replace unchangedrefreeze-v1
+or the separate real clock-end witness. Public/stack correction takes priority.
+
+### Fresh duplicate release proposal for completed full01
+
+Prepared, NO DELETION: `continuation-01/storage-recovery-02/prepared.json`
+binds120 single-link regular executable copies under /tmp/owc.PkyauL, manifest
+c1642f7ae32b821731b721dd0daa027a073c48f3644340049664ea630b83342e.
+All hash8c88f8a28008a950fa35561fbf851bb41e23d7e86667e94c22df6deec8fa1bce.
+An exact fsynced363311856-byte live copy and custody.json now reside durably at
+/workdir/.cache/openwepp/retained-release-domain-r58-kernel-01, outside the
+original dirty checkout. Root owns retention until stack correction/reproduction
+and package release obligations end; no automatic release. Workdir retains
+373MB free; root10.076GB and/tmp142.963GB remain. No source, pins or old
+retained binaries were displaced. The full01 source/logs/env remain bound.
+
+Proposed deletion releases only those redundant executable copies, allocated
+43,598,274,560bytes; every other scratch object remains protected. Adapted
+scope01 helper preserves fresh per-action stat/hash, live retained-copy, actual
+ancestor-held host-heavy lease, privileged read-only process-user and protected
+file checks. This is a new manifest/cohort, not old cleanup replay. OriginalQA
+reviews exact helper/manifest/custody before root mutation. It does not waive
+root10GB/tmp110GB qualification admission or change full01FAIL.
+
+Ran: scope02 cleanup exited0 under the pinned environment/shared heavy lease,
+removed exactly120 reviewed duplicates and recovered43,598,274,560allocated
+bytes. Protected before/after equality passed and/tmp free became186.220GB.
+The exact failed-full01 executable remains live in its durable/workdir custody.
+OriginalQA is verifying the execution journal/result. No other scratch files,
+source, target, archive, or pin was removed.
+
+The boxed R58 slice passed10tests, but runner regressions remain pending. Root
+rejected the author's first lint patch before acceptance: it used module-wide
+test allowances and needless-question-mark/value-copy suppression. The writer
+is replacing those with local justified fixture/boundary annotations and small
+borrow/direct-return corrections. This is a concrete continuation after failed
+full/lint boundaries, not an allowance reset or relaxation. Strict lint and all
+9failed runner tests plus R58 controls must pass before full02.
+
+### Parallel patch preparation without changing the tested source
+
+After the static boxing review, root authorizes one implementer to prepare V7
+test/implementation patches in `continuation-01/v7-draft-01/work` only. Its
+immutable base copies are bound by base-identity.json to5decc+review04. These
+small source-file drafts avoid a second12.6GB hydrated checkout and leave the
+running test checkout byte-for-byte frozen. No build, solver run, patch apply
+or source mutation in the tested checkout occurs during regression. Root owns
+application after the current increment passes required regression/review.
+
+First patch must add behavioral RED through existing validate_thermal_record
+using the actual frozen R58 outcome and complete operands; no missing-symbol
+compileRED or synthetic48-clockday. Later production patch extends one shared
+reducer, exact V7wire and authenticated restartV3 under adoptedSC58. Old version
+bytes/guards, endpoint receipt order and originalA–F remain unchanged obligations.
+Drafts are unexecuted source artifacts, never PASS evidence or another maintained
+package narrative. One mutable draft/source writer, no nested delegation.
+
+### Recorded boxing correction and exact full02 intent, 13:12:00Z
+
+Ran: r58-box-format-01 and r58-box-lint-01 PASS; r58-box-regressions-01
+PASS25/exit0/source-stable,321.883s; r58-box-docs-01 PASS/exit0/source-stable,
+11.420s. Runtime environment records RUST_MIN_STACK unset,16heavytestthreads,
+/tmp/owc.AoVMzF and pinned Python/zlib paths. All9 prior failed runner names
+were explicitly selected with the16 R58/related controls; no skip/filter change.
+The earlier author-reported boxed10-test/directlint checks were UNRECORDED and
+are not used for final-source acceptance. Current durable recorded results
+supersede that evidence gap without relabeling any prior failure.
+
+Static: originalSol review04 and originalQA03 find no blocker in the narrow
+boxed transport/borrow/local-lint delta; runtime acceptance remains contingent
+on exact-source full02. Snapshot04 binds solver
+de9bcd25af28477d6cb8fc22e48cfe48ed41fd04e8559ef41b035a64f20bfe66 and resolved
+654ef32f83e0a2d0eac9926b8d25109ea9137a4bd77665dea15901492a73d1ac.
+Root commits this increment locally, then runs the unchanged fullworkspace full
+profile on the clean commit. No push, default change or release qualification.
+
+Effort: 197.881additional charged minutes consumed, 282.119remain;
+17:54:08Z deadline unchanged, no waits deducted, prior458.213minutes separate.
+Four-hour feasibility check remains13:54:08Z. Source drafting outside the frozen
+checkout is unexecuted preparation and cannot claim current publicV7 success.
+
+OriginalQA has verified scope02 cleanup execution (qa-result.md): exact120
+intent/deletion pairs, no selected survivors, protected content and durable
+failed-full01 executable unchanged. No broader cache release is authorized.

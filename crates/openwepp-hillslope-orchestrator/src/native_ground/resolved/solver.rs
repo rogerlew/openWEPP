@@ -2201,6 +2201,7 @@ fn phase56_interval(
     }
 }
 
+#[allow(clippy::too_many_arguments)] // Interval timing and snapshots are explicit custody joins.
 fn phase_history_intervals(
     first: &LitterPhaseInterval,
     first_regime: LitterPhaseRegime,
@@ -2257,7 +2258,7 @@ fn history_interval(
     let assertions = assertions_from_snapshots(
         start_state,
         end_state,
-        interval.ledger,
+        &interval.ledger,
         interval.snow_shortwave_j_m2,
         interval.litter_shortwave_j_m2,
         interval.snow_age_increment_days,
@@ -2282,7 +2283,7 @@ fn history_interval(
 fn assertions_from_snapshots(
     a: &LitterPhaseOwnerSnapshot,
     b: &LitterPhaseOwnerSnapshot,
-    q: [f64; 43],
+    q: &[f64; 43],
     snow_sw_j_m2: f64,
     litter_sw_j_m2: f64,
     snow_age_increment_days: f64,
@@ -2370,7 +2371,7 @@ fn history_whole(
     let assertions = assertions_from_snapshots(
         &start_state,
         &end_state,
-        interval.ledger,
+        &interval.ledger,
         interval.snow_shortwave_j_m2,
         interval.litter_shortwave_j_m2,
         interval.snow_age_increment_days,
@@ -2507,7 +2508,7 @@ struct Counts {
 /// immutable accepted prefix can seed the phase continuation.
 enum GenericColdPrefix {
     Complete(Ledger),
-    LitterPhase(Ledger, LitterPhaseOutcome),
+    LitterPhase(Ledger, Box<LitterPhaseOutcome>),
     Warming(Ledger),
     Suspension(Ledger),
     Isothermal,
@@ -2517,7 +2518,7 @@ enum IntegrateOutcome {
     Complete(Ledger),
     ColdCrossing(Ledger),
     Suspension(Ledger),
-    LitterPhase(Ledger, LitterPhaseOutcome),
+    LitterPhase(Ledger, Box<LitterPhaseOutcome>),
 }
 
 enum SuspensionLocalization {
@@ -2857,6 +2858,7 @@ impl Clock<'_> {
 }
 
 impl LitterPhaseComponentResult<'_> {
+    #[allow(clippy::too_many_lines)] // Complete owner-history construction remains atomic.
     fn into_outcome(self, counts: Counts) -> Result<LitterPhaseOutcome, Error> {
         let mut intervals = vec![
             (
@@ -2873,7 +2875,7 @@ impl LitterPhaseComponentResult<'_> {
         if let Some(cold) = self.cold.as_ref() {
             intervals.push((cold.start_owner, cold.end_owner, cold.ledger));
         }
-        Ok(LitterPhaseOutcome {
+        LitterPhaseOutcome {
             state: self.observation_state.clone(),
             snow_mass: self.observation.coordinates[0],
             snow_enthalpy: self.observation.coordinates[1],
@@ -2978,7 +2980,7 @@ impl LitterPhaseComponentResult<'_> {
                 }
             },
         }
-        .validated()?)
+        .validated()
     }
 
     #[allow(clippy::float_cmp)] // Canonical owned endpoints and custody identities require exact equality.
@@ -3194,6 +3196,7 @@ impl LitterPhaseInterval {
 }
 
 impl Clock<'_> {
+    #[allow(clippy::float_cmp)] // Exact persisted phase identities are contractual admission predicates.
     fn litter_chart_eligible(&self, segment: Segment) -> bool {
         let l = &self.owner.state.litter;
         matches!(
@@ -3222,6 +3225,7 @@ impl Clock<'_> {
             && self.solar_prepared.is_some()
     }
 
+    #[allow(clippy::float_cmp)] // Exact persisted phase identities select the canonical frame.
     fn initial_litter_frame(&self) -> Result<LitterFrame, Error> {
         let litter = &self.owner.state.litter;
         let mass = litter.total_water.as_kg_m2();
@@ -3244,7 +3248,7 @@ impl Clock<'_> {
 
     /// Exact initial phase boundaries have no event, but their outgoing
     /// direction is still an admission predicate.  Probe the real selected
-    /// GenericCold stage before the controller can accept any proposal.
+    /// `GenericCold` stage before the controller can accept any proposal.
     fn require_initial_litter_direction(&self, frame: LitterFrame) -> Result<(), Error> {
         let regime = initial_litter_regime(self)?;
         if !matches!(
@@ -3594,14 +3598,14 @@ impl Clock<'_> {
             if context.event.is_none() {
                 return Ok(IntegrateOutcome::LitterPhase(
                     end,
-                    litter_phase_initial_outcome(self, end, context, *counts)?,
+                    Box::new(litter_phase_initial_outcome(self, &end, &context, *counts)?),
                 ));
             }
             let result = self.litter_phase_result(end, context)?;
             result.validate_publication()?;
             return Ok(IntegrateOutcome::LitterPhase(
                 end,
-                result.into_outcome(*counts)?,
+                Box::new(result.into_outcome(*counts)?),
             ));
         }
         Ok(outcome)
@@ -4267,15 +4271,16 @@ fn generic_cold_complete(
 /// regime.  A real lower boundary is retained as an anchor and splits the
 /// plateau and cold ledgers; it is never represented as an elapsed-zero
 /// upper event.
+#[allow(clippy::too_many_lines)] // Complete lower-anchor custody remains one atomic construction.
 fn litter_phase_initial_outcome(
     clock: &Clock<'_>,
-    end: Ledger,
-    context: LitterController,
+    end: &Ledger,
+    context: &LitterController,
     counts: Counts,
 ) -> Result<LitterPhaseOutcome, Error> {
     let Some(lower) = context.lower_event else {
-        let state = clock.ground_with_litter_phase(&end, None, None)?;
-        return litter_phase_zero_event_outcome(clock, end, state, counts);
+        let state = clock.ground_with_litter_phase(end, None, None)?;
+        return litter_phase_zero_event_outcome(clock, end, &state, counts);
     };
     if context.lower_event_h != Some(0.) || !matches!(context.frame, LitterFrame::ColdTime { .. }) {
         return Err(Error::Conservation("resolved litter lower initial custody"));
@@ -4285,7 +4290,7 @@ fn litter_phase_initial_outcome(
         Some((litter_phase_mass(&clock.owner.state, lower), 0.)),
         Some(LitterPhaseTag::IncomingLowerEndpoint),
     )?;
-    let state = clock.ground_with_litter_phase(&end, None, Some(LitterPhaseTag::ColdInterior))?;
+    let state = clock.ground_with_litter_phase(end, None, Some(LitterPhaseTag::ColdInterior))?;
     let start_owner =
         phase56_owner_coordinates(&clock.owner.state, clock.initial_ice, clock.initial_heat);
     let lower_owner = phase56_owner_coordinates(
@@ -4300,7 +4305,7 @@ fn litter_phase_initial_outcome(
     );
     let plateau = phase56_interval(start_owner, lower_owner, lower);
     let cold = phase56_interval(lower_owner, end_owner, end.add(lower, -1.));
-    let whole = phase56_interval(start_owner, end_owner, end);
+    let whole = phase56_interval(start_owner, end_owner, *end);
     plateau.validate_closure()?;
     cold.validate_closure()?;
     whole.validate_closure()?;
@@ -4320,13 +4325,13 @@ fn litter_phase_initial_outcome(
     {
         return Err(Error::Conservation("resolved litter lower initial fold"));
     }
-    Ok(LitterPhaseOutcome {
+    LitterPhaseOutcome {
         state: state.clone(),
         snow_mass: end_owner[0],
         snow_enthalpy: end_owner[1],
         event: None,
         lower_event: Some((lower.seconds, phase56_coordinates(lower_owner, lower))),
-        observation: (end.seconds, phase56_coordinates(end_owner, end)),
+        observation: (end.seconds, phase56_coordinates(end_owner, *end)),
         intervals: vec![
             (plateau.start_owner, plateau.end_owner, plateau.ledger),
             (cold.start_owner, cold.end_owner, cold.ledger),
@@ -4370,7 +4375,7 @@ fn litter_phase_initial_outcome(
                         end_owner[1],
                         clock.initial_age + end.age_days,
                         state.litter.enthalpy.as_j_m2(),
-                        litter_phase_physical_enthalpy(&clock.owner.state, end),
+                        litter_phase_physical_enthalpy(&clock.owner.state, *end),
                     )?,
                 ),
             ];
@@ -4402,7 +4407,7 @@ fn litter_phase_initial_outcome(
             }
         },
     }
-    .validated()?)
+    .validated()
 }
 
 /// R58 initial plateau/cold admission owns a complete one-interval history,
@@ -4410,18 +4415,18 @@ fn litter_phase_initial_outcome(
 /// ledger supplies the raw terms; endpoint stores only supply snapshots.
 fn litter_phase_zero_event_outcome(
     clock: &Clock<'_>,
-    end: Ledger,
-    state: NativeGroundState,
+    end: &Ledger,
+    state: &NativeGroundState,
     counts: Counts,
 ) -> Result<LitterPhaseOutcome, Error> {
     let start_owner =
         phase56_owner_coordinates(&clock.owner.state, clock.initial_ice, clock.initial_heat);
     let end_owner = phase56_owner_coordinates(
-        &state,
+        state,
         end.ice(clock.initial_ice),
         clock.initial_heat + end.heat(),
     );
-    let whole = phase56_interval(start_owner, end_owner, end);
+    let whole = phase56_interval(start_owner, end_owner, *end);
     whole.validate_closure()?;
     let initial_regime = initial_litter_regime(clock)?;
     let interval_regime = match initial_regime {
@@ -4436,13 +4441,13 @@ fn litter_phase_zero_event_outcome(
     } else {
         LitterPhaseRegime::Warm
     };
-    Ok(LitterPhaseOutcome {
+    LitterPhaseOutcome {
         state: state.clone(),
         snow_mass: end_owner[0],
         snow_enthalpy: end_owner[1],
         event: None,
         lower_event: None,
-        observation: (end.seconds, phase56_coordinates(end_owner, end)),
+        observation: (end.seconds, phase56_coordinates(end_owner, *end)),
         intervals: vec![(whole.start_owner, whole.end_owner, whole.ledger)],
         whole: whole.ledger,
         snow_sw_j_m2: whole.snow_shortwave_j_m2,
@@ -4465,7 +4470,7 @@ fn litter_phase_zero_event_outcome(
                 (
                     end.seconds,
                     owner_snapshot(
-                        &state,
+                        state,
                         &clock.owner.parameters,
                         end_owner[0],
                         end_owner[1],
@@ -4493,9 +4498,10 @@ fn litter_phase_zero_event_outcome(
             }
         },
     }
-    .validated()?)
+    .validated()
 }
 
+#[allow(clippy::float_cmp)] // Exact owned upper/lower boundary identities are contractual.
 fn initial_litter_regime(clock: &Clock<'_>) -> Result<LitterPhaseRegime, Error> {
     let litter = &clock.owner.state.litter;
     let mass = litter.total_water.as_kg_m2();
@@ -9238,6 +9244,10 @@ println!(
         )
     }
 
+    #[allow(
+        clippy::float_cmp,
+        reason = "The frozen R58 snow-store readback is an exact custody check."
+    )]
     fn phase58_actual_generic_fixture() -> (
         NativeGroundConsumer,
         NativeGroundRunRequest,
@@ -9272,6 +9282,11 @@ println!(
     }
 
     #[test]
+    #[allow(
+        clippy::float_cmp,
+        clippy::too_many_lines,
+        reason = "The qualified warm-wet witness preserves exact input custody and all frozen endpoints together."
+    )]
     fn phase58_warm_wet_no_event_generic_cold_regression() {
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -9311,9 +9326,14 @@ println!(
         interval.interval.interval_id = request["interval_id"].as_u64().expect("interval id");
         interval.interval.provider_id = request["provider_id"].as_str().expect("provider").into();
         interval.interval.area_id = request["area_id"].as_str().expect("area").into();
-        interval.start_time_s = fixture["clock"]["cold"]["identity"]["exact_start_seconds"]
-            .as_u64()
-            .expect("clock start") as f64;
+        interval.start_time_s = f64::from(
+            u32::try_from(
+                fixture["clock"]["cold"]["identity"]["exact_start_seconds"]
+                    .as_u64()
+                    .expect("clock start"),
+            )
+            .expect("clock start fits exact f64 timestamp range"),
+        );
         interval.duration_s = 1800.;
         let forcing = &request["forcing"];
         interval.forcing.boundary_temperature =
@@ -9491,17 +9511,17 @@ println!(
         reason = "R58's new public outcome is intentionally absent while this behavioral RED is red."
     )]
     fn phase58_is_new_public_outcome(outcome: &super::GenericColdOutcome) -> bool {
-        match outcome {
-            super::GenericColdOutcome::Cold { .. }
-            | super::GenericColdOutcome::Phase(_)
-            | super::GenericColdOutcome::CommonNode { .. } => false,
-            _ => true,
-        }
+        matches!(outcome, super::GenericColdOutcome::LitterPhaseV7(_))
     }
 
-    /// Contract-derived R58 behavioral RED through the ordinary GenericCold
+    /// Contract-derived R58 behavioral RED through the ordinary `GenericCold`
     /// entry. Current production reaches the R57 custody hold instead.
     #[test]
+    #[allow(
+        clippy::float_cmp,
+        clippy::too_many_lines,
+        reason = "The qualified R58 full-clock witness retains exact history joins and frozen custody values."
+    )]
     fn phase58_actual_two_event_clock_publication_red() {
         let (owner, interval, snow, f) = phase58_actual_generic_fixture();
         let prepared = crate::ColdThermalPrepared::continuous_actual_longwave(
@@ -9524,8 +9544,7 @@ println!(
         let super::GenericColdOutcome::LitterPhaseV7(history) = &accepted.3 else {
             panic!("R58 owned history");
         };
-        let receipt = super::super::NativeGroundConsumer::generic_litter_phase_receipt(history)
-            .expect("production receipt projection");
+        let receipt = super::super::NativeGroundConsumer::generic_litter_phase_receipt(history);
         let report = super::super::NativeGroundConsumer::generic_litter_phase_report(history)
             .expect("production report projection");
         assert_eq!(receipt.accepted_steps, history.history.accepted_pairs);
@@ -9622,7 +9641,7 @@ println!(
         let poisoned_age = super::assertions_from_snapshots(
             &whole.start_state,
             &poisoned_end,
-            whole.raw,
+            &whole.raw,
             whole.snow_sw_j_m2,
             whole.litter_sw_j_m2,
             whole.snow_age_increment_days,
@@ -9635,7 +9654,7 @@ println!(
         let poisoned_energy = super::assertions_from_snapshots(
             &whole.start_state,
             &poisoned_end,
-            whole.raw,
+            &whole.raw,
             whole.snow_sw_j_m2,
             whole.litter_sw_j_m2,
             whole.snow_age_increment_days,
@@ -9755,8 +9774,12 @@ println!(
     }
 
     /// Contract-derived R58 admission RED.  These are valid persisted
-    /// plateau/cold litter states and must enter the one existing GenericCold
+    /// plateau/cold litter states and must enter the one existing `GenericCold`
     /// controller; current production refuses them before a candidate.
+    #[allow(
+        clippy::float_cmp,
+        reason = "Initial R58 interval joins are exact persisted clock identities."
+    )]
     fn phase58_initial_phase_admission_red(cold: bool) {
         let (owner, interval, snow, fraction) = phase58_actual_generic_fixture();
         let prepared = crate::ColdThermalPrepared::continuous_actual_longwave(
