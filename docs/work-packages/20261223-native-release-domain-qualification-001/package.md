@@ -2291,3 +2291,36 @@ base2106cd4f4; authority digest
 b226075823b49c484f330e5a6538bcbf54a629a1a648cb9bec3aa46f85e823b8),
 and git diff --check PASS. Production remains unchanged from7c3. These are
 contract-admission checks, not execution or behavioral acceptance.
+
+### Frozen full-clock execution admission, 10:38Z
+
+Both independent reviewers now accept the one prepared reference run: Sol
+review-reference-full-clock-correctness-02.md and QA
+review-reference-full-clock-qa-01.md. Sol withdrew an added numerical+1-second
+comparison request after checking the prospectively chosen immutable-control
+option; original finding and principal response remain retained. Old v5 producer,
+result and raw data are independently hash-checked before/after; no extra
+observation or changed numerical schedule was introduced. QA verified the
+launcher's final parse-adjusted execution receipt.
+
+Freeze: full_clock_reference_v2.py
+38db1ea55b66bb8c3a34f463bcf5a57166b6f5ae34bda5edc9c96bb604f63995;
+control manifest706fd0504be01bf49ead5352a4efcd04d88cbf75b126c7e23c6eda29a6b8321a;
+hash listc1e99b0743825eeab39889cc6e43e2c9a7d85cfa6f2b8d628f9a761b7e97a62d;
+launcher262b4afba81372881a68bbbaaf2dc80269666071ff6de24d539300fb20446435.
+The single execution includes unchanged .5/.25 arms to exact1800 seconds and
+the named D/C stage-only controls. All result and failure paths are create-only
+under continuation-01/reference-full-clock-run-01. Original input/parameters,
+43 coordinates, guards, tolerances, exact support and all primary evidence remain
+unchanged. No source edits are allowed during the run. This small component
+calculation fits current storage; full qualification's root10GB/tmp110GB reserve
+remains unchanged and blocked until retirement. No runtime/release claim precedes
+execution and independent result inspection.
+
+Ran: ScopeB v4 read-only verification completed exit0 in9.70s. Receipt
+verification-01/verification.json SHA
+14e4b054e26d2121ea5ed4f55fb27fada905bf133acd27292f6c8bfa888e3910
+binds helper412ee46548545bb62ecd2299279d16763466bc9cd49621dd924be1bac9dfa4f1,
+original/restored source/metadata, compressed/decompressed archive,2088 protected
+paths, exact parents and privileged before/after live-user checks with no users
+or denials, under heavy lock inode2910929. No originals retired.
